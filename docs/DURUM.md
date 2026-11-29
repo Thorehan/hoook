@@ -12,6 +12,7 @@
 
 ## Törehan için sıradaki iş (29/11, Muhammed'in devir notu)
 
+0. **İstişare 8 · Game Design (29/11, Törehan onayı):** `docs/istisare-8-game-design.md`. Sıra P0 → P1 → P2: **P0** harita kamerası (Vazgeç'te hareket yok, "Sıradakine dön" düğmesi, tek kesintisiz kayma), puan doğrulama (Workers Paid), ucuz Android'de performans ölçümü; **P1** sistem sadeleştirme, kademeli açılış, bölge sonu anı, ikinci yolculuk çeşitliliği; **P2** kıl payı anı (yalnız his), "Bugün" kartı, az oyunculu lig. **Red:** akrobat itişi, şimdilik yeni çekirdek mekanik. Bundan sonra her yeni mekanik 6 soruluk karar filtresinden geçer.
 1. **Telefonda deneme:** `docs/telefon-testi.md` §27–§41 (v0.84–v0.98) telefonda denenmedi. Önce §39–§41: video sayacı ve tek tek videolar (uygulamadan çıkıp dönünce sürmeli, Vazgeç ve geri tuşu ödül vermemeli), kutu açılışı, bitişli Günlük, harita perdesi ve geri tırmanış, düşüş sınırı. Tarayıcı önizlemesi gizliyken animasyonlar akmadığı için akıcılık yalnız ölçümle denetlendi.
 2. **Onay bekleyen kararlar (Muhammed, Törehan'a sorulmadan; ekonomi ve görsel yön §7):**
    - Para birimi **Kıvılcım** (v0.97): harcanan para yolda toplanan ateşböceğinden ayrıldı ("toplanan ile harcanan aynı birim değil"). Her ateşböceği sonuçta 1 kıvılcıma döner; fiyat, ödül, kayıt aynı (`save.cuzdan.ates`), ekonomi ~145/gün. Geri dönmek kolay: yazılar ve `.ikon-ates` çizimi.
