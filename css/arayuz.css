@@ -1447,3 +1447,18 @@ body:has(#oyunEkrani:not([hidden])) .hikaye-kart { top: calc(84px + env(safe-are
 .ikon-ates { border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.6c1 6.2 3.4 8.8 10.2 10.4-6.8 1.6-9.2 4.2-10.2 10.4-1-6.2-3.4-8.8-10.2-10.4C8.6 10.4 11 7.8 12 1.6z' fill='%23ff8a2b' stroke='%2315112a' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12 7.2c.5 2.9 1.5 4 4.4 4.8-2.9.8-3.9 1.9-4.4 4.8-.5-2.9-1.5-4-4.4-4.8 2.9-.8 3.9-1.9 4.4-4.8z' fill='%23ffe27a'/%3E%3Ccircle cx='19.6' cy='4.4' r='1.7' fill='%23ffd04a' stroke='%2315112a' stroke-width='1.3'/%3E%3C/svg%3E") center / contain no-repeat; }
 .askida .m-bas h3 { justify-content: flex-start; flex: none; white-space: nowrap; }
 .askida .m-urun.yeni .m-nad { left: 17px; }
+
+/* v0.99 (İstişare 8 P0·1): haritada "Sıradakine dön". Sıradaki halka ekranın dışındayken alt menünün üstünde kayarak çıkar
+   (büyüme yok); ok sıradakinin yönünü gösterir. Çıkartma dili: kor turuncusu, kalın çizgi, sert gölge, hafif eğik. */
+.hr-don { position: absolute; z-index: 6; left: 50%; bottom: calc(var(--a-alt-boy) + 36px + env(safe-area-inset-bottom, 0px));
+  display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px 0 10px; border-radius: 16px;
+  background: var(--s-kor); color: #fff; border: 3px solid var(--s-cizgi); box-shadow: 0 4px 0 var(--s-cizgi);
+  font: 400 17px var(--font-afis); letter-spacing: .3px; text-shadow: 0 2px 0 rgba(21,17,42,.55); white-space: nowrap;
+  transform: translate(-50%, 140%) rotate(-2deg); opacity: 0; pointer-events: none;
+  transition: transform .26s cubic-bezier(.3, 1.3, .5, 1), opacity .18s ease; }
+.hr-don.acik { transform: translate(-50%, 0) rotate(-2deg); opacity: 1; pointer-events: auto; }
+.hr-don.acik:active { transform: translate(-50%, 4px) rotate(-2deg); box-shadow: 0 0 0 var(--s-cizgi); }
+.hr-don-ok { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--s-krem); border: 2.5px solid var(--s-cizgi); transition: transform .2s ease; }
+.hr-don-ok svg { width: 18px; height: 18px; }
+.hr-don.asagi .hr-don-ok { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .hr-don, .hr-don-ok { transition: none; } }

@@ -1144,17 +1144,19 @@
   function hrUstTabela(ac) { var t = $('hrUstTabela'); if (t && t.classList.contains('iner') !== ac) t.classList.toggle('iner', ac); }
   function hrGeriKay() {
     var k = $('hrKuyu'), m = hrEnUst();
-    if (!m || hrDokunuyor || hrUcus || k.scrollTop >= m - 1) return;
+    if (!m || hrDokunuyor || hrUcus || hrKay || k.scrollTop >= m - 1) return;
     k.scrollTo({ top: m, behavior: reduceMotion ? 'auto' : 'smooth' });
   }
   $('hrKuyu').addEventListener('scroll', function () {
+    hrDonGuncelle();
     var m = hrEnUst();
     if (!m) { hrUstTabela(false); return; }
     if (this.scrollTop < m - HR_ESNEK) this.scrollTop = m - HR_ESNEK;
     hrUstTabela(this.scrollTop <= m + 24);
     clearTimeout(hrGeriT); hrGeriT = setTimeout(hrGeriKay, 160);
   }, { passive: true });
-  $('hrKuyu').addEventListener('touchstart', function () { hrDokunuyor = true; clearTimeout(hrGeriT); }, { passive: true });
+  $('hrKuyu').addEventListener('touchstart', function () { hrDokunuyor = true; hrKay = null; clearTimeout(hrGeriT); }, { passive: true });
+  $('hrKuyu').addEventListener('wheel', function () { hrKay = null; }, { passive: true });
   function hrBirak() { hrDokunuyor = false; clearTimeout(hrGeriT); hrGeriT = setTimeout(hrGeriKay, 160); }
   $('hrKuyu').addEventListener('touchend', hrBirak, { passive: true });
   $('hrKuyu').addEventListener('touchcancel', hrBirak, { passive: true });
@@ -1176,16 +1178,22 @@
       hrRaf = requestAnimationFrame(kare);
     })(performance.now());
   }
-  function hrDur() { cancelAnimationFrame(hrRaf); hrRaf = 0; hrUcus = null; if (!$('hrKatman').hidden) hrKapat(true); }
+  function hrDur() { cancelAnimationFrame(hrRaf); hrRaf = 0; hrUcus = null; hrKay = null; if (!$('hrKatman').hidden) hrKapat(true); }
   // atlama: ip hedef halkaya uzanır (0,26 sn) → Çıra kavisle atlar (0,52 sn) → ipinde savrulur
   // o (v0.97): { ip, uc } süreler (ms), takip: kamera her karede Çıra'yı izler (uzun ve hızlı atlamalar), sessiz: savrulmasın
   function hrAtla(a, b, bitti, o) {
     o = o || {};
     if (reduceMotion) { hrCiraKoy(b); hrKaydir(b, false); if (bitti) bitti(); return; }
     var bas = hrAsili(a), son = hrAsili(b), hx = hrKonum[b].x, hy = hrUstten(hrKonum[b].y) + 12, c = $('hrCira'), kuyu = $('hrKuyu');
-    var IP = o.ip || 260, UC = o.uc || 520, t0 = performance.now(), ucus = { a: a, b: b };
-    hrUcus = ucus;
-    if (!o.takip) hrKaydir(b, true);
+    var IP = o.ip || 260, UC = o.uc || 520, t0 = performance.now(), ucus = { a: a, b: b }, izT = 0;
+    hrUcus = ucus; hrDonGuncelle();
+    // v0.99: kamera Çıra'ya sert kilitlenmez. Takipte her karede hedefe yumuşakça yaklaşır (sönümlü), sonunda kısa bir kaymayla oturur;
+    // takip yoksa (sıradaki bölüme geçiş) baştan tek kesintisiz kayma.
+    function izle(y, now) {
+      var hedef = Math.max(hrEnUst(), y - kuyu.clientHeight * 0.55), dt = izT ? Math.min(0.05, (now - izT) / 1000) : 0.016; izT = now;
+      kuyu.scrollTop += (hedef - kuyu.scrollTop) * (1 - Math.exp(-dt * 9));
+    }
+    if (!o.takip) hrKamKay(hrKamHedef(b));
     // yedek (v0.97): kareler durursa (arka plan, yavaş cihaz) atlama süresinden biraz sonra kendiliğinden biter
     setTimeout(function () {
       if (hrUcus !== ucus) return;
@@ -1206,10 +1214,10 @@
         var x = (1 - k) * (1 - k) * bas.x + 2 * (1 - k) * k * cx + k * k * son.x, y = (1 - k) * (1 - k) * bas.y + 2 * (1 - k) * k * cy + k * k * son.y;
         c.style.left = x + 'px'; c.style.top = y + 'px';
         hrAtisIp(hx, hy, x + 32, y + 34);
-        if (o.takip) kuyu.scrollTop = Math.max(hrEnUst(), y - kuyu.clientHeight * 0.55);
+        if (o.takip) izle(y, now);
       } else {
         hrAtisIp(0, 0, 0, 0); hrUcus = null; hrCiraKoy(b); if (!o.sessiz) hrSavrulT = now;
-        if (o.takip) kuyu.scrollTop = Math.max(hrEnUst(), son.y - kuyu.clientHeight * 0.55);
+        if (o.takip) hrKamKay(hrKamHedef(b)); else hrDonGuncelle();
         if (bitti) bitti();
         return;
       }
@@ -1217,19 +1225,46 @@
     })(t0);
   }
   // v0.97: geçilmiş bir bölüme dokununca Çıra önce tek atışla oraya iner ve asılı bekler, bölüm sayfası sonra açılır.
-  // Vazgeçilirse kaldığı (sıradaki) bölüme hızlıca tırmanır: en çok 5 ara halka, toplam ~0,7 sn (oyuncu kaydırmadan önce yetişir).
+  // v0.99 (İstişare 8 P0·1, Törehan 29/11): vazgeçilince hiçbir şey hareket etmez; Çıra baktığın bölümde asılı kalır,
+  // kamera yerinde durur (eski 5 atlamalı geri tırmanış göz yoruyordu). Sıradaki halka ekranın dışındaysa altta
+  // "Sıradakine dön" çıkar; basınca kamera tek ve kesintisiz kayar (hızlı başlar, yumuşak durur; en çok ~0,8 sn).
   function hrSira() { return Math.min(nextLevel(), G.bolumSayi); }
-  function hrTirman(a, b) {
-    if (b <= a || reduceMotion) { hrCiraKoy(b); hrKaydir(b, false); return; }
-    var adim = b - a, N = Math.min(5, adim), durak = [], cur = a;
-    for (var i = 1; i <= N; i++) durak.push(a + Math.round(adim * i / N));
-    (function sonraki() {
-      if (!durak.length || current !== 'ekHarita') return;
-      var h = durak.shift(), from = cur; cur = h;
-      hrAtla(from, h, sonraki, { ip: 50, uc: 90, takip: true, sessiz: durak.length > 0 });
-    })();
+  function hrKamHedef(n) { var k = $('hrKuyu'); return Math.max(hrEnUst(), hrUstten(hrKonum[n].y) - k.clientHeight * 0.55); }
+  var hrKay = null; // süren kamera kayması
+  function hrKamKay(top, bitti) {
+    var k = $('hrKuyu'), y0 = k.scrollTop, d = top - y0, ben = {};
+    hrKay = null;
+    if (reduceMotion || Math.abs(d) < 2) { k.scrollTop = top; hrDonGuncelle(); if (bitti) bitti(); return; }
+    var sure = Math.min(800, 260 + Math.sqrt(Math.abs(d)) * 8), t0 = performance.now(); // 1 bölüm ~0,34 sn, 50 bölüm ~0,8 sn
+    hrKay = ben;
+    (function kare(now) {
+      if (hrKay !== ben) return;
+      if (current !== 'ekHarita') { hrKay = null; return; }
+      var u = Math.min(1, (now - t0) / sure), e = 1 - Math.pow(1 - u, 3);
+      k.scrollTop = y0 + d * e;
+      if (u < 1) { requestAnimationFrame(kare); return; }
+      hrKay = null; hrDonGuncelle(); if (bitti) bitti();
+    })(t0);
   }
-  function hrGeriDon() { var s = hrSira(); if (current === 'ekHarita' && !hrUcus && hrCiraN !== s) hrTirman(hrCiraN, s); }
+  // sıradaki halka görünmüyorsa düğme çıkar; ok sıradakinin yönünü gösterir
+  function hrDonGuncelle() {
+    var b = $('hrDon'); if (!b) return;
+    var s = hrSira(), k = $('hrKuyu'), goster = false, asagi = false;
+    if (current === 'ekHarita' && hrKonum[s] && !hrUcus && !hrKay && $('hrKatman').hidden && !$('ekHarita').classList.contains('ileri')) {
+      var y = hrUstten(hrKonum[s].y), ust = k.scrollTop + 70, alt = k.scrollTop + k.clientHeight - 90; // üstte kiriş, altta alt menü
+      asagi = y > alt; goster = asagi || y < ust;
+    }
+    if (b.classList.contains('acik') !== goster) b.classList.toggle('acik', goster);
+    b.classList.toggle('asagi', asagi);
+    b.setAttribute('aria-hidden', goster ? 'false' : 'true'); b.tabIndex = goster ? 0 : -1;
+  }
+  $('hrDon').addEventListener('click', function () {
+    var s = hrSira(); if (hrUcus || !hrKonum[s]) return;
+    if (hrCiraN !== s) hrCiraKoy(s); // Çıra sıradaki halkada beklesin; kamera oraya kayar
+    $('hrDon').classList.remove('acik');
+    hrKamKay(hrKamHedef(s), function () { if (!reduceMotion) hrSavrulT = performance.now(); });
+  });
+  function hrGeriDon() { hrDonGuncelle(); }
   function openHarita() {
     var s = save(), sira = Math.min(nextLevel(), G.bolumSayi), son = s.haritaSon || 0;
     var bas = son && son < sira ? sira - 1 : sira; // birden çok bölüm geçildiyse yalnız son atlama gösterilir
@@ -1239,6 +1274,7 @@
     hrDongu();
     if (bas !== sira) setTimeout(function () { if (current === 'ekHarita') hrAtla(bas, sira); }, 380);
     if (s.haritaSon !== sira) { s.haritaSon = sira; G.persist(); }
+    hrDonGuncelle();
   }
   // Sıradaki bölüme geçiş (v0.94, İstişare 7 Faz 1): sonuç kartındaki "Bölüm N ›" haritayı açar, Çıra a'dan b'ye atlar
   // ve bölüm kendiliğinden başlar. Haritaya dokunmak beklemeyi keser (hemen başlar); başka ekrana geçilirse iptal.
@@ -1295,13 +1331,13 @@
     if (hemen === true || reduceMotion) { k.hidden = true; k.classList.remove('kapaniyor'); odak(); if (hemen !== true) hrGeriDon(); return; }
     k.classList.add('kapaniyor');
     hrKapT = setTimeout(function () { k.hidden = true; k.classList.remove('kapaniyor'); $('hrSayfa').style.transform = ''; odak(); }, 220);
-    setTimeout(hrGeriDon, 120); // vazgeçildi: Çıra sıradaki bölüme geri tırmanır (OYNA'da hemen kapanır, tırmanmaz)
+    setTimeout(hrGeriDon, 240); // v0.99: vazgeçildi: hiçbir şey hareket etmez, yalnız "Sıradakine dön" düğmesinin durumu güncellenir
   }
   $('hrDuvar').addEventListener('click', function (e) {
     var b = e.target.closest('.hr-halka'); if (!b || hrUcus) return;
     var n = +b.dataset.n;
     // v0.97: geçilmiş bölüm: Çıra önce oraya iner (tek atış, ~0,5 sn), sayfa sonra açılır
-    if (G.acikMi(n) && n < hrSira() && n !== hrCiraN && !reduceMotion) { hrAtla(hrCiraN, n, function () { hrAc(n); }, { ip: 150, uc: 340, takip: true }); return; }
+    if (G.acikMi(n) && n <= hrSira() && n !== hrCiraN && !reduceMotion) { hrAtla(hrCiraN, n, function () { hrAc(n); }, { ip: 150, uc: 340, takip: true }); return; }
     hrAc(n);
   });
   $('hrKatman').addEventListener('click', function (e) { if (e.target === this) hrKapat(); });

@@ -306,6 +306,12 @@ Hikâye ekranındaki "Yeni Maden", "Yeni Kristal Mağara" ve "Yeni Eski Kule · 
 - [ ] Kristal ve sonrasında (izleyen su) karanlık çizilmiyor, su görünüyor mu?
 - [ ] Oyunda yeni bir halka tanıtılınca kartın "YENİ" etiketi düzgün mü?
 
+## 42. Harita kamerası (v0.99, 3 dk)
+- [ ] Haritada 50 bölüm kadar aşağı in, geçilmiş bir bölüme dokun, sayfada "Vazgeç": ekran yerinde kalıyor mu, göz yormuyor mu?
+- [ ] Altta "Sıradakine dön" çıkıyor mu, ok doğru yönü gösteriyor mu? Basınca tek kaymayla, 1 saniyeden kısa sürede sıradakine dönüyor mu? Yavaş hissettiriyor mu?
+- [ ] Sonuç kartından sıradaki bölüme geçiş ve geçilmiş bölüme atlama: kamera yumuşak mı?
+- [ ] Kayarken ekrana dokununca kayma duruyor mu?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

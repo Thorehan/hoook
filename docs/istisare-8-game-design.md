@@ -34,7 +34,7 @@ Sınıflar: **P0** mutlaka yapılmalı · **P1** yüksek değerli iyileştirme �
 
 ## P0 · Mutlaka
 
-### 1 · Harita kamerası
+### 1 · Harita kamerası ✅ (v0.99, 29/11; telefonda deneme bekliyor)
 **Sorun (Törehan'ın gözlemi, 102. bölümden 50 bölüm geriye inerek denendi):** Bölüm sayfasında "Vazgeç"e basınca Çıra sıradaki bölüme 5 kesik atlamayla (~0,14 sn'de bir) geri tırmanıyor, kamera her karede Çıra'ya kilitleniyor (`screens.js` → `hrGeriDon`, `hrTirman`, `hrAtla` `takip: true`). 50 bölüm 0,7 sn'de 5 hamleyle geçiliyor; göz her hamlede yeniden odaklanıyor. Kameranın Çıra'yı sürekli takip etmesine gerek yok.
 
 **Yapılacak:**
