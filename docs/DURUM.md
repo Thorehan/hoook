@@ -24,8 +24,9 @@
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.7)
+## Son durum (v0.99.8)
 
+- **v0.99.8** (30/11/2026, Törehan): Hikâye'de akış kolaylaştı: akış hedefi ortalama %20 düşük (13,8 → 11,0), asılı kalma payı 0,45 → 0,55 sn. Günlük ve Haftalık aynı. Bot, tek taraf, temkinli oyuncu ve nişan ölçümleri temiz. Telefonda denenecek: `docs/telefon-testi.md` §48.
 - **v0.99.7** (30/11/2026, Törehan): İstişare 8 P2 tamam: kıl payı anı (yalnız his), "Bugün" (Görevler etiketi ve sayfası), Haftalık sıralamada az oyuncu varken "yapay" işaretli geçici rakipler. Telefonda denenecek: `docs/telefon-testi.md` §47. **İstişare 8'de kalan:** P0·2 puan doğrulama (Törehan Workers Paid alacak), P0·3 telefonda performans ölçümü (`?olcum=1`).
 - **v0.99.6** (30/11/2026, Törehan): İstişare 8 P1·7 ikinci yolculuk bölge kuralları (Taş II ayna, Maden II karanlık, Kristal II ayna + karanlık, Kule II su 1 m daha yakın). Bot 83/83, tek taraf 0, temkinli oyuncu hepsini bitiriyor. **İstişare 8 P1 tamam.** Telefonda denenecek: `docs/telefon-testi.md` §46. Sırada P2 (kıl payı anı, "Bugün" kartı, az oyunculu lig) ve bekleyen P0 maddeleri (puan doğrulama için Workers Paid, telefonda performans ölçümü).
 - **v0.99.5** (29/11/2026, Törehan): İstişare 8 P1·6 bölge sonu anı: kutlama tabelası ve 8 satılmayan bölge görünümü (geriye dönük de verilir). Telefonda denenecek: `docs/telefon-testi.md` §45. Sırada P1·7 ikinci yolculuk kuralları.

@@ -339,6 +339,10 @@ Hikâye ekranındaki "Yeni Maden", "Yeni Kristal Mağara" ve "Yeni Eski Kule · 
 - [ ] Ana ekranda "Bugün 2/5" etiketi ve sayfadaki liste anlaşılır mı? Düğmeler doğru yere götürüyor mu?
 - [ ] Haftalık sıralamada "yapay" satırlar ve "(+N yapay)" yazısı nasıl görünüyor?
 
+## 48. Akış (v0.99.8, 5 dk)
+- [ ] Hikâye'de akış madalyası (3. yıldız) artık ulaşılabilir mi? Hâlâ zor mu, fazla mı kolay?
+- [ ] İpi biraz geç bırakınca zincir hemen kopmuyor mu?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

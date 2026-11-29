@@ -819,6 +819,9 @@
   // sayıları da artar (saat başı ateşböceği değişmez), akış hedefi de. Öğret ×1,2; diğerleri ×1,5; bölge sonu (18, 36, 60, 83) iki bölme
   // ×1,1 ve aralarında fener (90–120 sn). Öğret bölmesinde öğretilen halka en az 3 kez (geçit 2); hız ve geçit öğretiminde bir ateşböceği
   // o halkanın hemen ardında (ffYeni: kullanan alır). Boş tırmanış eklenmez. Tarifler (bolumler.js) değişmez; dönüşüm burada.
+  // v0.99.8 (Törehan 30/11: akış zorlaşmıştı): bölüm uzarken akış hedefi aynı oranda büyümez; zincir tek hatada koptuğu için
+  // uzun hedef doğrusal değil hızla zorlaşır. Akış hedefi: öğret ve final ×1, diğerleri ×1,2 (Faz 2'de ×1,2 / ×1,1 / ×1,5 idi).
+  var AKIS_UZAT = { ogret: 1.0, diger: 1.2, final: 1.0 }, AKIS_ASILI = 0.55;
   var UZAT = { ogret: 1.2, diger: 1.5, final: 1.1 }, UZAT_SAY = ['ff', 'hiz', 'kor', 'yay', 'kapi', 'sarkac', 'gecit', 'dal', 'zincir', 'cark', 'akinti'];
   var OGRET_EN_AZ = { hiz: 3, kor: 3, yay: 3, sarkac: 3, gecit: 2, cark: 3, akinti: 3 };
   function uzatBolme(b, k, ogret) {
@@ -832,16 +835,16 @@
     var b = t.bolmeler[0];
     if (kisaFinal(T, t.no)) { var b2 = uzatBolme(b, UZAT.final, false); b2.yazilar = (b.yazilar || []).filter(function (yz) { return yz[0] === 'kova'; }); b2.kutu = false; b2.dal = 0; b2.akinti = 0; // fırlatma yolu ve akıntı ilk parçada (ikinci parçada yay ile akıntı üst üste gelince ateşböceği rotası kopuyordu)
       var b1 = uzatBolme(b, UZAT.final, false); b1.yazilar = (b.yazilar || []).filter(function (yz) { return yz[0] !== 'kova'; });
-      return Object.assign({}, t, { bolmeler: [b1, b2], akis: Math.round(t.akis * UZAT.final), final: true }); }
+      return Object.assign({}, t, { bolmeler: [b1, b2], akis: Math.round(t.akis * AKIS_UZAT.final), final: true }); }
     var ogret = b.tur === 'ogret', k = ogret ? UZAT.ogret : UZAT.diger;
-    return Object.assign({}, t, { bolmeler: [uzatBolme(b, k, ogret)].concat(t.bolmeler.slice(1)), akis: Math.round(t.akis * k) });
+    return Object.assign({}, t, { bolmeler: [uzatBolme(b, k, ogret)].concat(t.bolmeler.slice(1)), akis: Math.round(t.akis * (ogret ? AKIS_UZAT.ogret : AKIS_UZAT.diger)) });
   }
   function createKisa(no) {
     var T = tarifler(), t = T && T.kisaBul && T.kisaBul(no);
     if (!t) return null;
     var tarif = kisaUzat(T, t);
     var d = bolumKur(tarif, 100 + no, 900001 + no * 7919);
-    d.kisa = no; d.fenerli = !!tarif.final;
+    d.kisa = no; d.fenerli = !!tarif.final; d.comboHang = AKIS_ASILI; // v0.99.8: Hikâye'de asılı kalma payı biraz geniş
     return d;
   }
   // İkinci yolculuğun kısa bölümleri (v0.93, A5.3): ilk yolculuğun kısa tarifinden, uzun ikinci yolculuğun kurallarıyla (ikinciTarif):
@@ -888,7 +891,7 @@
     var tarif = Object.assign({}, t, { bolmeler: bl, takip: Math.min(t.takip || 99, IKINCI_TAKIP[t.bolge]) - (t.bolge === 3 ? KULE2_YAKIN : 0), su: 0, suFener: null, not: 0, ikinci: true,
       ipucu: 'İkinci yolculuk: su baştan ve daha yakından izliyor. ' + kural + t.ipucu });
     var d = bolumKur(tarif, 200 + no, 1900003 + no * 7927);
-    d.kisa = no; d.kisaIkinci = no; d.fenerli = !!t.final;
+    d.kisa = no; d.kisaIkinci = no; d.fenerli = !!t.final; d.comboHang = AKIS_ASILI;
     if (AYNA_BOLGE.indexOf(t.bolge) >= 0) aynala(d);
     if (KARANLIK_BOLGE.indexOf(t.bolge) >= 0) d.karanlik = true;
     return d;

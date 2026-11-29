@@ -724,7 +724,7 @@
       // tutunma gücü ve akış
       else if (rp && atMin) {
         s.hang += dt;
-        if (s.hang > CFG.COMBO_HANG && s.combo > 0) breakCombo(s, 'asılı');
+        if (s.hang > (s.def.comboHang || CFG.COMBO_HANG) && s.combo > 0) breakCombo(s, 'asılı'); // v0.99.8: Hikâye'de 0,55 sn
         if (s.hang > s.grip) { s.slips++; detach(s, 'slip'); }
       }
     } else if (!rp) {
