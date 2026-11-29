@@ -2,15 +2,28 @@
 
 > Her oturumun başında okunur, iş bitince güncellenir. Kısa tutulur (~40 satır).
 
-## Devir kimde: **Muhammed**
+## Devir kimde: **Törehan**
 
-- Devir tarihi: 24/11/2026 · Törehan → Muhammed
-- Devir noktası: v0.83 (yayında), etiket `geri-donus-v0.83`. Bu dönemdeki her sürüm ayrı commit; `git revert` ile tek tek geri alınabilir.
-- Devir Muhammed'deyken Törehan (ve Mustafa) projede geliştirme yapmaz; yalnız oynar, not alır, istişare eder. Geri devir `docs/DEVIR-MUHAMMED.md` §8'deki adımlarla.
-- **Muhammed için başlangıç:** `docs/DEVIR-MUHAMMED.md` (kurulum, ilk oturum metni, yapılacaklar listesi §6, arayüz ilkeleri §5).
-- **Kapsam (Törehan, 24/11):** yalnız arayüz Aşama 2–4 (Market, Koleksiyon, Yarışma, Profil, pencereler, açılış ve sonuç kartları). Her aşama sonunda Törehan telefonda dener, onaylar. Online, ekonomi, oynanış çekirdeği, görsel yön ve hikâyede son söz Törehan'da (`DEVIR-MUHAMMED.md` §7).
+- Devir tarihi: 29/11/2026 · Muhammed → Törehan
+- Devir noktası: v0.98 (yayında, canlıda doğrulandı), geri dönüş etiketleri `geri-donus-v0.94` … `geri-donus-v0.97`. Muhammed döneminin (v0.84–v0.98) her sürümü ayrı commit; `git revert` ile tek tek geri alınabilir. (27/11'deki ilk devir commit'i 28/11'de geri alındı; son güncellemeler v0.97–v0.98 ondan sonra yapıldı.)
+- Devir Törehan'dayken Muhammed (ve Mustafa) projede geliştirme yapmaz; yalnız oynar, not alır, istişare eder.
+- **Törehan için başlangıç:** `git pull`, sonra aşağıdaki "Törehan için sıradaki iş". Muhammed döneminin ayrıntısı aşağıda v0.84–v0.98 satırlarında ve `docs/gelistirme-sureci.md` → Yapılanlar.
+- Eski devir: 24/11/2026 Törehan → Muhammed (v0.83, `docs/DEVIR-MUHAMMED.md`).
 
-## Son durum (v0.83)
+## Törehan için sıradaki iş (29/11, Muhammed'in devir notu)
+
+1. **Telefonda deneme:** `docs/telefon-testi.md` §27–§41 (v0.84–v0.98) telefonda denenmedi. Önce §39–§41: video sayacı ve tek tek videolar (uygulamadan çıkıp dönünce sürmeli, Vazgeç ve geri tuşu ödül vermemeli), kutu açılışı, bitişli Günlük, harita perdesi ve geri tırmanış, düşüş sınırı. Tarayıcı önizlemesi gizliyken animasyonlar akmadığı için akıcılık yalnız ölçümle denetlendi.
+2. **Onay bekleyen kararlar (Muhammed, Törehan'a sorulmadan; ekonomi ve görsel yön §7):**
+   - Para birimi **Kıvılcım** (v0.97): harcanan para yolda toplanan ateşböceğinden ayrıldı ("toplanan ile harcanan aynı birim değil"). Her ateşböceği sonuçta 1 kıvılcıma döner; fiyat, ödül, kayıt aynı (`save.cuzdan.ates`), ekonomi ~145/gün. Geri dönmek kolay: yazılar ve `.ikon-ates` çizimi.
+   - Bitişli Günlük yıldız ödülü +25/+20/+15 (v0.96; eskisi +5/+5/+10): koşu kısaldığı için ortalama gün ~110'a düşüyordu, bu ödülle ~145. `ekonomi.js` → `GUN_BITIS.odul`.
+   - Ana menüde renk eşitliği (v0.97): yalnız OYNA parlak, yan etiketler kırık tonlar (`arayuz.css` sonundaki v0.97 bloğu).
+   - Düşüş sınırı karanlık olarak çizildi (v0.98), su değil (Taş Kuyu susuz).
+3. **Bitişli Günlük 28/11'de başladı** (`ekonomi.js` → `GUN_BITIS`): 500 m, yıldız süreleri 75/35 sn bot ölçümünden (temkinli ~46 sn, akışla ~13 sn); insan süreleriyle ayarlanabilir.
+4. **Haftalık hedefler** kuyuya çizgi olarak değil, rozetlerin altında "Sıradaki: …" satırı olarak (hedef puanla ölçülür, yüksekliğe bağlanamaz).
+5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
+6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
+
+## Son durum (v0.98)
 
 - **v0.98** (28/11/2026, Muhammed): Görsel hata düzeltmesi: Hikâye'de düşüş sınırı görünür oldu. Tutunulan en yüksek yerin 520 birim (~26 m) altına düşmek Çıra'yı söndürüyordu (v0.57 kuralı) ama ekranda çizilmiyordu; oyuncu "su görünmeden yandım" sanıyordu. Artık sınırın altı karanlık, kenarı kesik ince çizgi (Çıra yaklaşınca parlar); sınır ekranın altındayken yaklaştıkça alt kenarda mor uyarı; düşerek sönünce "çok düştün". Su sınırdan yukarıdaysa (izleyen su) çizilmez. Kural ve fizik aynı. Ayrıca v0.97'nin Market "yeni" rozeti oyundaki tanıtım kartının "YENİ" etiketiyle aynı sınıf adını kullanıyordu; ayrıldı (`m-yeni`). Telefonda denenecek: `docs/telefon-testi.md` §41.
 - **v0.97** (28/11/2026, Muhammed): Muhammed'in son güncellemeleri (devirden önce): videolar tek tek (her video ayrı, bitince "1/3 izlendi" onayı, izlenenler saklanır; kutu ve ad değiştirme); harita sıradakinin 12 bölüm üstüne kadar görünür, "Karanlık" tabelası en üste gelince kirişten iple iner, sınırın 150 px ötesine kaydırılabilir ve bırakınca geri kayar; haritada geçilmiş bölüme dokununca Çıra önce oraya iner (tek atış), sayfa sonra açılır, vazgeçince en çok 5 ara halkadan ~0,7 sn'de geri tırmanır; ana menüde yalnız OYNA parlak, yan etiketler aynı tonda kırık renkler; Market'te nadirlik mini çerçevesi (köşede 1–3 taş) ve yeni ürün rozeti (ürün, bölüm başlığı, kategori sekmesi; ürünü açmak bütün rozetlerini, sekmeye dokunmak sekmenin rozetini siler); harcanan para birimi Kıvılcım (yolda toplanan ateşböceği ayrı; her ateşböceği sonuçta 1 kıvılcıma döner, fiyat ve ödüller aynı, ekonomi ~145/gün). Para birimi ayrımı Muhammed'in kararı (28/11: "toplanan ile harcanan aynı birim değil"); Törehan'a iletilecek. Telefonda denenecek: `docs/telefon-testi.md` §40.
@@ -89,3 +102,4 @@
 | 11/11/2026 | Törehan → Mustafa | v0.51 | İlk devir; `CLAUDE.md`, bu dosya ve `DEVIR-MUSTAFA.md` eklendi |
 | 17/11/2026 | Mustafa → Törehan | v0.55 | Bölge suyu, ekonomi dengesi ve ışık yolu, Haftalık Kuyu ve lig, meydan okuma, skor tablosu istemcisi (kapalı); yayında, telefonda denenmedi |
 | 24/11/2026 | Törehan → Muhammed | v0.83 | İstişare 3 (his, yeni mekanikler), skor tablosu, Hoook adı, İstişare 4–5 arayüz (Askıda Menü Aşama 1), asılı başlangıç; `DEVIR-MUHAMMED.md` eklendi |
+| 29/11/2026 | Muhammed → Törehan | v0.98 | İstişare 5 arayüz Aşama 2–4 (Askıda Menü), İstişare 6 kısa bölümler (166 bölüm, harita, yıldızlar), İstişare 7 (sıralı ilerleme, uzun bölümler, kutu, bitişli Günlük), Kıvılcım para birimi, düşüş sınırı; yayında, v0.84'ten beri telefonda denenmedi |
