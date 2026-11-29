@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-11-30 · v0.99.9 · Düşüş sınırı yükselen su olarak çizilir (her bölüm), sönme daha etkili.
 - 2026-11-30 · v0.99.8 · Hikâye'de akış kolaylaştı: hedef ortalama %20 düşük, asılı kalma payı 0,55 sn.
 - 2026-11-30 · v0.99.7 · İstişare 8 P2: kıl payı anı, Bugün (Görevler etiketi ve sayfası), Haftalık sıralamada geçici yapay rakipler.
 - 2026-11-30 · v0.99.6 · İstişare 8 P1·7 ikinci yolculuk bölge kuralları: Taş II ayna, Maden II karanlık, Kristal II ayna + karanlık, Kule II su 1 m daha yakın.

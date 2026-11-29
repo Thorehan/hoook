@@ -16,16 +16,17 @@
 1. **Telefonda deneme:** `docs/telefon-testi.md` §27–§41 (v0.84–v0.98) telefonda denenmedi. Önce §39–§41: video sayacı ve tek tek videolar (uygulamadan çıkıp dönünce sürmeli, Vazgeç ve geri tuşu ödül vermemeli), kutu açılışı, bitişli Günlük, harita perdesi ve geri tırmanış, düşüş sınırı. Tarayıcı önizlemesi gizliyken animasyonlar akmadığı için akıcılık yalnız ölçümle denetlendi.
 2. **Onay bekleyen kararlar (Muhammed, Törehan'a sorulmadan; ekonomi ve görsel yön §7):**
    - ✅ Karar (29/11): para birimi yeniden **ateşböceği** (v0.99.3). Eski not: Para birimi **Kıvılcım** (v0.97): harcanan para yolda toplanan ateşböceğinden ayrıldı ("toplanan ile harcanan aynı birim değil"). Her ateşböceği sonuçta 1 kıvılcıma döner; fiyat, ödül, kayıt aynı (`save.cuzdan.ates`), ekonomi ~145/gün. Geri dönmek kolay: yazılar ve `.ikon-ates` çizimi.
-   - Bitişli Günlük yıldız ödülü +25/+20/+15 (v0.96; eskisi +5/+5/+10): koşu kısaldığı için ortalama gün ~110'a düşüyordu, bu ödülle ~145. `ekonomi.js` → `GUN_BITIS.odul`.
-   - Ana menüde renk eşitliği (v0.97): yalnız OYNA parlak, yan etiketler kırık tonlar (`arayuz.css` sonundaki v0.97 bloğu).
-   - Düşüş sınırı karanlık olarak çizildi (v0.98), su değil (Taş Kuyu susuz).
+   - ✅ Karar (30/11): kalsın. Bitişli Günlük yıldız ödülü +25/+20/+15 (v0.96; eskisi +5/+5/+10): koşu kısaldığı için ortalama gün ~110'a düşüyordu, bu ödülle ~145. `ekonomi.js` → `GUN_BITIS.odul`.
+   - ✅ Karar (30/11): kalsın. Ana menüde renk eşitliği (v0.97): yalnız OYNA parlak, yan etiketler kırık tonlar (`arayuz.css` sonundaki v0.97 bloğu).
+   - ✅ Karar (30/11): düşüş sınırı yükselen su olarak çizilsin, sönme daha etkili (v0.99.9). Eski not: düşüş sınırı karanlık olarak çizildi (v0.98).
 3. **Bitişli Günlük 28/11'de başladı** (`ekonomi.js` → `GUN_BITIS`): 500 m, yıldız süreleri 75/35 sn bot ölçümünden (temkinli ~46 sn, akışla ~13 sn); insan süreleriyle ayarlanabilir.
 4. **Haftalık hedefler** kuyuya çizgi olarak değil, rozetlerin altında "Sıradaki: …" satırı olarak (hedef puanla ölçülür, yüksekliğe bağlanamaz).
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.8)
+## Son durum (v0.99.9)
 
+- **v0.99.9** (30/11/2026, Törehan): düşüş sınırı her bölümde yükselen su olarak çizilir (Taş Kuyu dahil), sönme daha etkili (sıçrama, buhar, halka, parlama, ses, titreşim). Muhammed'in onay bekleyen kararları kapandı (aşağıda). Telefonda denenecek: `docs/telefon-testi.md` §49.
 - **v0.99.8** (30/11/2026, Törehan): Hikâye'de akış kolaylaştı: akış hedefi ortalama %20 düşük (13,8 → 11,0), asılı kalma payı 0,45 → 0,55 sn. Günlük ve Haftalık aynı. Bot, tek taraf, temkinli oyuncu ve nişan ölçümleri temiz. Telefonda denenecek: `docs/telefon-testi.md` §48.
 - **v0.99.7** (30/11/2026, Törehan): İstişare 8 P2 tamam: kıl payı anı (yalnız his), "Bugün" (Görevler etiketi ve sayfası), Haftalık sıralamada az oyuncu varken "yapay" işaretli geçici rakipler. Telefonda denenecek: `docs/telefon-testi.md` §47. **İstişare 8'de kalan:** P0·2 puan doğrulama (Törehan Workers Paid alacak), P0·3 telefonda performans ölçümü (`?olcum=1`).
 - **v0.99.6** (30/11/2026, Törehan): İstişare 8 P1·7 ikinci yolculuk bölge kuralları (Taş II ayna, Maden II karanlık, Kristal II ayna + karanlık, Kule II su 1 m daha yakın). Bot 83/83, tek taraf 0, temkinli oyuncu hepsini bitiriyor. **İstişare 8 P1 tamam.** Telefonda denenecek: `docs/telefon-testi.md` §46. Sırada P2 (kıl payı anı, "Bugün" kartı, az oyunculu lig) ve bekleyen P0 maddeleri (puan doğrulama için Workers Paid, telefonda performans ölçümü).

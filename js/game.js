@@ -506,7 +506,7 @@
   }
   function newEndlessDef0() { return meydan ? (meydan.tur === 'h' ? GEN.createHaftalik(meydan.seed, korAyar(haftaKey(), KOR_HAFTALIK)) : GEN.createEndless(meydan.seed, null, korAyar(todayKey(), KOR_GUNLUK))) : dailyKey ? GEN.createEndless(dailySeed(dailyKey), GEN.gunKurali(dailyKey), korAyar(dailyKey, KOR_GUNLUK)) : weekKey ? GEN.createHaftalik(tohum('kuyu-haftalik-' + weekKey), korAyar(weekKey, KOR_HAFTALIK)) : GEN.createEndless((Date.now() ^ (Math.random() * 1e9)) >>> 0, null, { kor: true, cark: true, akinti: true }); }
   function reset() {
-    kpMin = Infinity; takla = null; // v0.99.7: kıl payı
+    kpMin = Infinity; takla = null; dusSuY = null; sonmeDalga = null; flas = null; // v0.99.7: kıl payı · v0.99.9: su ve sönme
     // Günlük ve Haftalık Kuyu (v0.64): her koşu bir deneme hakkı harcar (Yeniden dene ve Baştan başla dahil). Hak yoksa
     // koşu başlamaz; hak penceresi açılır (video ile yenileme ya da Hikâye'ye devam). Meydan okuma hak harcamaz.
     if (mode === 'endless' && !meydan && (dailyKey || weekKey)) {
@@ -749,6 +749,31 @@
     floaters.push({ x: x, y: y, text: text, color: color, size: size || 15, life: 0.9, max: 0.9 });
   }
 
+  // ---------- güçlü sönme (v0.99.9, Törehan 30/11: "sönme daha efektif hissettirilsin") ----------
+  // Suya düşünce: büyük sıçrama, yüzeyde yayılan halka, kısa ekran parlaması, derin "tıss" ve güçlü titreşim. Kural aynı.
+  var sonmeDalga = null, flas = null;
+  function sonmeGuclu(x, wy) {
+    if (wy == null) wy = sim.p.y;
+    tone(95, 0.28, 'sine', 0.09, 55); setTimeout(function () { tone(2400, 0.4, 'sine', 0.014, 700); }, 40);
+    buzz([30, 30, 90]); shake = Math.max(shake, 7);
+    burst(x, wy - 4, 20, COL.suAcik, 280, 0.75, 520);
+    burst(x, wy - 10, 8, 'rgba(230,240,240,0.8)', 70, 1.1, -60); // buhar yükselir
+    if (reduceMotion) return;
+    sonmeDalga = { x: x, y: wy, t0: lastT }; flas = { t0: lastT };
+  }
+  function drawSonmeDalga(t) {
+    if (!sonmeDalga) return;
+    var k = (t - sonmeDalga.t0) / 750; if (k > 1) { sonmeDalga = null; return; }
+    ctx.save(); ctx.strokeStyle = 'rgba(190,240,245,' + (0.85 * (1 - k)).toFixed(3) + ')'; ctx.lineWidth = 3 * (1 - k) + 1;
+    for (var i = 0; i < 2; i++) { var r = (20 + 140 * k) * (1 - i * 0.4); ctx.beginPath(); ctx.ellipse(sonmeDalga.x, sonmeDalga.y, r, r * 0.22, 0, 0, 6.29); ctx.stroke(); }
+    ctx.restore();
+  }
+  function drawFlas(t) {
+    if (!flas) return;
+    var k = (t - flas.t0) / 220; if (k > 1) { flas = null; return; }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(200,245,250,' + (0.32 * (1 - k)).toFixed(3) + ')'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();
+  }
+
   // ---------- kıl payı anı (v0.99.7, İstişare 8 P2·8) ----------
   // Çıra suya ya da düşüş sınırına 40 birimden (~2 m) fazla yaklaşıp sonra bir yere tutunursa: "KIL PAYI!", kısa ağır çekim,
   // havada takla, titreşim. Yalnız his: fizik, hız, puan ve ödül değişmez (istismar edilecek bir şey yok). Hareket azaltmada yalnız yazı.
@@ -914,13 +939,14 @@
       else if (e.type === 'waterStart') { wantIntro('su'); if (!sim.def.suTakip) floatText(sim.p.x, sim.p.y + 40, 'su yükseliyor', COL.suAcik, 14); }
       else if (e.type === 'devam') { perde = Math.max(perde, 0.7); tone(523, 0.12, 'triangle', 0.06, 784); burst(e.x, e.y, 18, '#ffd36a', 180, 0.5, -40); floatText(e.x, e.y - 34, 'devam!', '#ffd36a', 16); }
       else if (e.type === 'dead') {
-        var suya = e.why === 'su';
+        var suya = e.why === 'su' || (e.why === 'düşüş' && dusSuY != null); // v0.99.9: düşüş sınırı da su
         // düşüş: kor yumuşakça söner (suda buhar), ceza gibi değil
         if (suya) { tone(420, 0.5, 'triangle', 0.045, 110); tone(1800, 0.35, 'sine', 0.012, 600); } else SFX.dead();
         shake = suya ? 4 : 6; buzz(suya ? TIT.su : TIT.dusus); hisSifirla();
         anlar.sonme = { x: sim.p.x, y: sim.p.y, t0: lastT, su: suya, buhar: 0 };
         burst(sim.p.x, sim.p.y, suya ? 10 : 16, suya ? COL.suAcik : (look().govde || COL.kahraman), suya ? 150 : 220, 0.6);
-        if (e.why === 'düşüş') floatText(sim.p.x, sim.p.y - 34, 'çok düştün', '#b9a8ff', 15); // v0.98: düşüş sınırı (su değil)
+        if (e.why === 'düşüş' && !suya) floatText(sim.p.x, sim.p.y - 34, 'çok düştün', '#b9a8ff', 15);
+        if (suya) sonmeGuclu(sim.p.x, e.why === 'su' ? sim.water : dusSuY); // v0.99.9: daha etkili sönme
         deadT = 0;
       } else if (e.type === 'won') { SFX.won(); buzz([20, 60, 30]); winT = 0; burst(sim.p.x, sim.p.y, 20, COL.gok, 200, 0.8, -60); if (e.bitis) { burst(sim.p.x, sim.p.y, 26, '#ffe066', 260, 1, -40); floatText(sim.p.x, sim.p.y - 40, 'Tepedesin!', '#ffe066', 24); } else kovaBasla(); }
     }
@@ -1308,37 +1334,23 @@
   // Önceden çizilmiyordu; oyuncu "su görünmeden yandım" sanıyordu. Sınırın altı karanlık (Taş Kuyu susuz, su değil),
   // kenarında ince çizgi; ekranın altındayken yaklaştıkça alt kenarda mor uyarı. Su sınırdan yukarıdaysa çizilmez (önce su yakalar).
   function dususY() { return mode === 'level' && sim.def.dusus && sim.dusTop != null ? sim.dusTop + sim.def.dusus : null; }
-  function drawDusus(t) {
-    var ly = dususY(); if (ly == null) return;
-    if (sim.water != null && sim.water <= ly + 10) return;
-    var alt = cam + viewH / K;
-    if (ly > alt - 4) {
-      var yak = Math.max(0, Math.min(1, 1 - (ly - alt) / 260));
-      if (yak > 0.02) {
-        var eg = ctx.createLinearGradient(0, alt, 0, alt - 80);
-        eg.addColorStop(0, 'rgba(120,90,210,' + (0.42 * yak).toFixed(3) + ')'); eg.addColorStop(1, 'rgba(120,90,210,0)');
-        ctx.fillStyle = eg; ctx.fillRect(0, alt - 80, CFG.W, 80);
-      }
-      if (ly > alt + 20) return;
-    }
-    var g = ctx.createLinearGradient(0, ly - 150, 0, ly + 40);
-    g.addColorStop(0, 'rgba(6,4,16,0)'); g.addColorStop(0.75, 'rgba(6,4,16,0.62)'); g.addColorStop(1, 'rgba(4,3,10,0.93)');
-    ctx.fillStyle = g; ctx.fillRect(0, ly - 150, CFG.W, 190);
-    ctx.fillStyle = 'rgba(4,3,10,0.93)'; ctx.fillRect(0, ly + 40, CFG.W, Math.max(0, alt - ly - 40 + 40));
-    var yakin = sim.status === 'play' ? Math.max(0, Math.min(1, 1 - (ly - sim.p.y) / 220)) : 0, nab = 0.5 + 0.5 * Math.sin(t / 180);
-    ctx.save(); ctx.setLineDash([10, 9]); ctx.lineDashOffset = -t / 60;
-    ctx.strokeStyle = 'rgba(185,168,255,' + (0.28 + 0.5 * yakin * nab).toFixed(3) + ')'; ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (var x = 0; x <= CFG.W; x += 12) { var yy = ly + Math.sin(x / 34 + t / 700) * 2.5; if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy); }
-    ctx.stroke(); ctx.restore();
+  // v0.99.9 (Törehan 30/11: "hiçbir şey çizilmemesi kötü duruyor, su/sıvı yükselişi olsun"): düşüş sınırı yükselen su olarak çizilir.
+  // Kural aynı (tutunulan en yüksek yerin 520 birim altı); su yalnız görsel ve sınıra hızla yetişir (yükselir), Taş Kuyu dahil.
+  var dusSuY = null;
+  function drawDusus(t, dt) {
+    var ly = dususY(); if (ly == null) { dusSuY = null; return; }
+    if (sim.water != null && sim.water <= ly + 10) { dusSuY = null; return; } // gerçek su sınırdan yukarıda: o çizilir
+    if (dusSuY == null || dusSuY < ly || dusSuY > ly + 600) dusSuY = ly; // ilk kare, geri dönüş ya da büyük sıçrama: hemen yerine
+    else dusSuY += (ly - dusSuY) * Math.min(1, (dt || 0.016) * 5); // yükselirken yumuşak
+    drawWater(t, dusSuY);
   }
 
   var surunmeDuyuruldu = false;
-  function drawWater(t) {
-    if (sim.water == null) return;
-    var wy = sim.water, alt = cam + viewH / K;
-    // takip eden su (Sonsuz) ekranın altındaysa: alt kenarda yakınlığa göre güçlenen mavi parıltı
-    if (sim.def.suTakip && wy > alt - 4) {
+  function drawWater(t, wyGorsel) {
+    if (sim.water == null && wyGorsel == null) return;
+    var wy = wyGorsel != null ? wyGorsel : sim.water, alt = cam + viewH / K;
+    // takip eden su (Sonsuz) ya da düşüş sınırı suyu ekranın altındaysa: alt kenarda yakınlığa göre güçlenen mavi parıltı
+    if ((sim.def.suTakip || wyGorsel != null) && wy > alt - 4) {
       var yak = Math.max(0, Math.min(1, 1 - (wy - alt) / 260)), nab = sim.surunuyor ? 0.75 + 0.25 * Math.sin(t / 160) : 1;
       if (yak > 0.02) {
         var eg = ctx.createLinearGradient(0, alt, 0, alt - 70);
@@ -1346,7 +1358,7 @@
         ctx.fillStyle = eg; ctx.fillRect(0, alt - 70, CFG.W, 70);
       }
     }
-    if (sim.def.suTakip) {
+    if (sim.def.suTakip && wyGorsel == null) {
       if (sim.surunuyor && !surunmeDuyuruldu) { surunmeDuyuruldu = true; floatText(sim.p.x, sim.p.y + 40, 'su yükseliyor', COL.suAcik, 13); }
       if (!sim.surunuyor) surunmeDuyuruldu = false;
     }
@@ -2034,9 +2046,10 @@
     } else drawSonme(t);
     drawAkanlar(t);
     drawParticles(dt);
-    drawDusus(t);
+    drawDusus(t, dt);
     if (sim.def.karanlik) drawKaranlik(t, vh);
     drawWater(t);
+    drawSonmeDalga(t);
     drawToz(t, 1.25, 6, 1.5, 0.13);
     drawFloaters(dt);
     drawKenarIsi(t, dt);
@@ -2045,6 +2058,7 @@
     drawTouchHint(dt);
     drawGucHud();
     if (finalT !== null) drawFinal();
+    drawFlas(t);
     drawPerde(dt);
   }
 

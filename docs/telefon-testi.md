@@ -343,6 +343,10 @@ Hikâye ekranındaki "Yeni Maden", "Yeni Kristal Mağara" ve "Yeni Eski Kule · 
 - [ ] Hikâye'de akış madalyası (3. yıldız) artık ulaşılabilir mi? Hâlâ zor mu, fazla mı kolay?
 - [ ] İpi biraz geç bırakınca zincir hemen kopmuyor mu?
 
+## 49. Yükselen su ve sönme (v0.99.9, 3 dk)
+- [ ] Taş Kuyu'da da aşağıda su görünüyor mu? Yükseldikçe su da yumuşakça yükseliyor mu?
+- [ ] Suya düşünce sönme etkili mi (sıçrama, halka, parlama, ses, titreşim)? Fazla mı?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:
