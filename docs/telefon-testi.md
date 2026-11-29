@@ -318,6 +318,11 @@ Hikâye ekranındaki "Yeni Maden", "Yeni Kristal Mağara" ve "Yeni Eski Kule · 
 - [ ] Şeride dokun, kopyalanan özeti Törehan'a (ya da Claude'a) gönder. Telefonun modelini de yaz.
 - [ ] Kırmızı (35 fps altı) ya da sık takılma görülen ekranı not et.
 
+## 44. Kademeli açılış (v0.99.4, 4 dk; yeni oyuncu için tarayıcıda gizli sekme ya da site verisini sil)
+- [ ] Yeni oyuncuda Market, Görevler, Günlük, Haftalık, Sıralama, Yarışma ve Kutu soluk ve kilitli mi? Dokununca kaç bölüm kaldığı yazıyor mu?
+- [ ] 3., 5., 10. ve 12. bölümden sonra ana ekranda "Yeni açıldı" duyurusu çıkıyor mu?
+- [ ] Senin mevcut kaydında hiçbir şey kilitlenmedi mi?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

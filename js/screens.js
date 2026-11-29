@@ -17,6 +17,63 @@
   function yildizTekrar(n) { var h = ''; for (var i = 0; i < n; i++) h += IK.svg('yildiz'); return h; }
 
   var SEKMELER = ['ekAna', 'ekBolumler', 'ekGorevler', 'ekDolap', 'ekProfil', 'ekAyarlar', 'ekIstat', 'ekYarisma', 'ekKoleksiyon', 'ekHarita'];
+
+  // ---------- Kademeli açılış (v0.99.4, İstişare 8 P1·5, Törehan 29/11) ----------
+  // Yeni oyuncu sistemlerle sırayla tanışır: Market 3., Görevler 5., Günlük ve Haftalık Kuyu 10., Kutu 12. bölüm geçilince açılır.
+  // Kilitli giriş soluk görünür, köşesinde kilit; dokununca ne zaman açılacağı yazar. Açıldığı an ana ekranda duyurulur.
+  // Mevcut kayıtlarda (ilerlemesi ya da bakiyesi olan) hepsi açık kalır: save.kademe = 'hepsi'.
+  var ACILIS = [
+    { id: 'market', n: 3, ad: 'Market', alt: 'Ateşböceklerinle görünüş al' },
+    { id: 'gorev', n: 5, ad: 'Görevler', alt: 'Her gün üç görev, ödül ateşböceği' },
+    { id: 'yarisma', n: 10, ad: 'Günlük ve Haftalık Kuyu', alt: 'Herkes aynı kuyuda yarışır' },
+    { id: 'kutu', n: 12, ad: 'Kutu', alt: 'Market\'te, video ile açılır' }
+  ];
+  function kademe() {
+    var s = save();
+    if (s.kademe == null) {
+      var eski = Object.keys(s.best || {}).some(function (k) { return s.best[k] && s.best[k].done; }) || ((s.cuzdan && s.cuzdan.ates) || 0) > 0;
+      s.kademe = eski ? 'hepsi' : 'yeni'; s.kademeGor = s.kademeGor || [];
+      G.persist();
+    }
+    return s.kademe;
+  }
+  function acilisBul(id) { for (var i = 0; i < ACILIS.length; i++) if (ACILIS[i].id === id) return ACILIS[i]; return null; }
+  function ozAcik(id) { var a = acilisBul(id); return !a || kademe() === 'hepsi' || nextLevel() - 1 >= a.n; }
+  function ozElemanlar() {
+    return [['market', ['paraBtn', document.querySelector('#altMenu [data-sekme="ekDolap"]')]], ['gorev', ['anaGorevBtn']],
+      ['yarisma', ['yanGunluk', 'yanHaftalik', 'tabloAcBtn', document.querySelector('#altMenu [data-sekme="ekYarisma"]')]], ['kutu', ['mKutu']]];
+  }
+  function kilitleriUygula() {
+    ozElemanlar().forEach(function (o) {
+      var acik = ozAcik(o[0]);
+      o[1].forEach(function (x) {
+        var el = typeof x === 'string' ? $(x) : x; if (!el) return;
+        el.dataset.oz = o[0];
+        el.classList.toggle('oz-kilit', !acik);
+        var ik = el.querySelector(':scope > .oz-kilit-ik');
+        if (!acik && !ik) el.insertAdjacentHTML('beforeend', '<span class="oz-kilit-ik" aria-hidden="true">' + IK.svg('kilit') + '</span>');
+        if (acik && ik) ik.remove();
+        if (!acik) el.setAttribute('aria-description', acilisBul(o[0]).n + '. bölümü geçince açılır'); else el.removeAttribute('aria-description');
+      });
+    });
+  }
+  // kilitli girişe dokunmak: hiçbir şey açılmaz, ne zaman açılacağı yazar (yakalama evresinde, asıl dinleyiciden önce)
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-oz]');
+    if (!b || ozAcik(b.dataset.oz)) return;
+    e.preventDefault(); e.stopPropagation();
+    var a = acilisBul(b.dataset.oz), kalan = a.n - (nextLevel() - 1);
+    toast(a.ad + ' ' + a.n + '. bölümü geçince açılır' + (kalan > 0 ? ' · ' + kalan + ' bölüm kaldı' : ''), 2000);
+  }, true);
+  // yeni açılanı ana ekranda duyur (her biri bir kez)
+  function acilisDuyur() {
+    if (kademe() === 'hepsi') return;
+    var s = save(), gor = s.kademeGor || (s.kademeGor = []), yeni = ACILIS.filter(function (a) { return ozAcik(a.id) && gor.indexOf(a.id) < 0; });
+    if (!yeni.length) return;
+    yeni.forEach(function (a) { gor.push(a.id); }); G.persist();
+    var a = yeni[yeni.length - 1];
+    setTimeout(function () { toast('Yeni açıldı: ' + a.ad + ' · ' + a.alt, 3400); if (G.sfx && G.sfx.firefly) G.sfx.firefly(); }, 500);
+  }
   // Ekran geçişi (v0.78): alt sekmeler arasında yöne göre kayma, diğer ekranlarda hafif büyüyerek gelme
   var SEKME_SIRA = { ekDolap: 0, ekKoleksiyon: 1, ekAna: 2, ekYarisma: 3, ekProfil: 4 };
   function gecis(onceki, id) {
@@ -42,6 +99,8 @@
     if (id !== 'ekHarita') { hrDur(); ileriIptal(); }
     if (id !== 'oyun' && id !== 'ekAcilis') G.muzikSahne('menu'); // menülerde sakin müzik
     if (SEKMELER.indexOf(id) >= 0) { $('gorevNokta').hidden = !G.gorevBekleyen(); marketNoktaYaz(id); } // Market: bugünün vitrini görülmedi
+    if (SEKMELER.indexOf(id) >= 0) kilitleriUygula(); // v0.99.4: kademeli açılış
+    if (id === 'ekAna') acilisDuyur();
   }
 
   // Hikâye kartı: ekranın üstünde, oyunu durdurmaz; dokununca ya da birkaç saniye sonra kapanır.

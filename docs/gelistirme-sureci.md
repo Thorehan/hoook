@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-11-29 · v0.99.4 · İstişare 8 P1·5 kademeli açılış: Market 3., Görevler 5., Günlük ve Haftalık 10., Kutu 12. bölümden sonra; eski kayıtlarda hepsi açık.
 - 2026-11-29 · v0.99.3 · İstişare 8 P1·4: para birimi yeniden tek ad, ateşböceği (kıvılcım kalktı).
 - 2026-11-29 · v0.99.2 · İstişare 8 P0·3: `?olcum=1` performans ölçüm göstergesi (fps, en uzun kare, takılma, ekran ekran özet); masaüstü ölçümü ve aday iyileştirmeler istişare belgesinde.
 - 2026-11-29 · v0.99.1 · Vazgeç'te Çıra tek atışla sıradaki bölüme döner, kamera takip etmez.

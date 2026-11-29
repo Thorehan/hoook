@@ -87,7 +87,7 @@ Ucuz Android'in işlemcisi masaüstünden kabaca 5–8 kat yavaş: ortalama kare
 - **Kıvılcım ve ateşböceği:** toplanan ateşböceği sonuçta 1:1 kıvılcıma dönüyor; oyuncu iki adı aynı şey sanıyor ya da hiç anlamıyor. İki yol: (a) tek ad (ateşböceği) ve tek ikon, ya da (b) farkı ilk kez görüldüğü anda tek cümleyle anlatmak. **Seçimi uygulamadan önce Törehan'a sor.**
 - **Yıldız, madalya ve ışık yolu** üçü de "iyi oynadım mı" sorusuna cevap veriyor. Her birinin tek bir işi olsun: madalya = bölümde ne yaptın, yıldız = bölümün özeti, ışık yolu = uzun vadeli ödül yolu. Çakışan gösterimler ayıklanır. Öneri listesi Törehan'a sunulur, onaydan sonra uygulanır.
 
-### 5 · Kademeli açılış
+### 5 · Kademeli açılış ✅ (v0.99.4)
 - Yeni oyuncu ilk dakikada her sistemle birden karşılaşmasın. Öneri: Market 3. bölümden sonra, Görevler 5., Günlük ve Haftalık 10. (ya da Taş Kuyu sonu, 18.), Kutu 12. bölümden sonra açılır; her açılışta kısa bir tanıtım. Kesin eşikler Törehan'a sorulur (Faz 1'de "Günlük ve Haftalık hep açık" kararı vardı; bu onu değiştirir).
 - Kayıtlı oyuncularda hepsi açık kalır.
 
