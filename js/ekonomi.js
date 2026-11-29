@@ -99,7 +99,17 @@
     // Haftalık lig görünümleri (v0.64): satın alınmaz, o lige ulaşınca açılır (lig: LIG sırası)
     { id: 'atki-altin-lig', tur: 'atki', ad: 'Altın lig', renk: '#f2c94c', lig: 2 },
     { id: 'iz-elmas', tur: 'iz', ad: 'Elmas', renk: '#9fe8ff', lig: 3 },
-    { id: 'alev-fener-lig', tur: 'alev', ad: 'Fener alevi', renk: '#ffe08a', renk2: '#ffffff', lig: 4 }
+    { id: 'alev-fener-lig', tur: 'alev', ad: 'Fener alevi', renk: '#ffe08a', renk2: '#ffffff', lig: 4 },
+    // Bölge sonu ödülleri (v0.99.5, İstişare 8 P1·6, Törehan 29/11): bölgenin son bölümü ilk kez geçilince verilir; satılmaz,
+    // kutudan çıkmaz (etkinlik alanı "nereden geldiği"). bolgeOdul: bölge + yolculuk (1 ilk, 2 ikinci).
+    { id: 'atki-yosun', tur: 'atki', ad: 'Yosun pelerin', renk: '#5f8a55', sekil: 'pelerin', bolgeOdul: 'tas1', etkinlik: 'Taş Kuyu sonu ödülü' },
+    { id: 'iz-gece-tasi', tur: 'iz', ad: 'Gece taşı', renk: '#9fb3d9', bolgeOdul: 'tas2', etkinlik: 'Taş Kuyu · ikinci yolculuk sonu ödülü' },
+    { id: 'govde-maden-feneri', tur: 'govde', ad: 'Maden feneri', renk: '#ffcf6a', renk2: '#a0601a', bolgeOdul: 'maden1', etkinlik: 'Maden sonu ödülü' },
+    { id: 'ip-komur', tur: 'ip', ad: 'Kömür ip', renk: '#4a4550', bolgeOdul: 'maden2', etkinlik: 'Maden · ikinci yolculuk sonu ödülü' },
+    { id: 'atki-kristal-kanat', tur: 'atki', ad: 'Kristal kanat', renk: '#c4b2ff', sekil: 'kanat', bolgeOdul: 'kristal1', etkinlik: 'Kristal Mağara sonu ödülü' },
+    { id: 'ip-kristal', tur: 'ip', ad: 'Kristal ip', renk: '#b48cff', bolgeOdul: 'kristal2', etkinlik: 'Kristal Mağara · ikinci yolculuk sonu ödülü' },
+    { id: 'atki-kule-bayragi', tur: 'atki', ad: 'Kule bayrağı', renk: '#d94a3a', sekil: 'pelerin', bolgeOdul: 'kule1', etkinlik: 'Eski Kule sonu ödülü' },
+    { id: 'alev-yildiz', tur: 'alev', ad: 'Yıldız alevi', renk: '#bfe3ff', renk2: '#ffffff', bolgeOdul: 'kule2', etkinlik: 'Eski Kule · ikinci yolculuk sonu ödülü' }
   ];
   // Yuvalar (v0.76): sıra Koleksiyon ve Market sekmelerinin sırasıdır. İç adlar (govde, atki) eski kayıtlar için aynı kaldı.
   var TURLER = { karakter: 'Karakter', govde: 'Renk', bas: 'Baş', yuz: 'Yüz', atki: 'Sırt', kanca: 'Kanca', ip: 'İp', iz: 'Uçuş izi', alev: 'Alev' };
@@ -505,7 +515,22 @@
     return true;
   }
 
-  var api = { HAK: HAK, YENILEME_EN: YENILEME_EN, hakDurum: hakDurum, hakKullan: hakKullan, hakVideo: hakVideo,
+  // Bölge sonu ödülü (v0.99.5): anahtar 'tas1' … 'kule2'. Yoksa sahip olunanlara ekler ve eşyayı döndürür; zaten varsa null.
+  var BOLGE_ANAHTAR = ['tas', 'maden', 'kristal', 'kule'];
+  function bolgeOdulAnahtar(bi, ikinci) { return (BOLGE_ANAHTAR[bi] || 'tas') + (ikinci ? 2 : 1); }
+  function bolgeOdul(save, anahtar) {
+    ensure(save);
+    for (var i = 0; i < KATALOG.length; i++) {
+      var it = KATALOG[i];
+      if (it.bolgeOdul !== anahtar) continue;
+      if (save.dolap.sahip.indexOf(it.id) >= 0) return null;
+      save.dolap.sahip.push(it.id);
+      return it;
+    }
+    return null;
+  }
+
+  var api = { bolgeOdul: bolgeOdul, bolgeOdulAnahtar: bolgeOdulAnahtar, HAK: HAK, YENILEME_EN: YENILEME_EN, hakDurum: hakDurum, hakKullan: hakKullan, hakVideo: hakVideo,
     YILDIZ_ODUL: YILDIZ_ODUL, gunHedef: gunHedef, yildizSay: yildizSay, GUN_BITIS: GUN_BITIS, gunBitisli: gunBitisli, gunBitisPuan: gunBitisPuan, gunSureYildiz: gunSureYildiz, gunYildizOdul: gunYildizOdul, gunYildizKaydet: gunYildizKaydet, gunYildizDurum: gunYildizDurum,
     SERI_ODUL: SERI_ODUL, gecmisYaz: gecmisYaz,
     HAFTA_YILDIZ_ODUL: HAFTA_YILDIZ_ODUL, haftaHedef: haftaHedef, haftaYildizSay: haftaYildizSay, haftaYildizKaydet: haftaYildizKaydet, haftaYildizDurum: haftaYildizDurum,

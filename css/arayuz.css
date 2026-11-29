@@ -1469,3 +1469,17 @@ body:has(#oyunEkrani:not([hidden])) .hikaye-kart { top: calc(84px + env(safe-are
   background: var(--s-krem); border: 2.5px solid var(--s-cizgi); box-shadow: 0 2px 0 var(--s-cizgi); filter: none; pointer-events: none; }
 .oz-kilit-ik .ik { width: 14px; height: 14px; }
 .alt-menu .oz-kilit-ik { top: 0; right: calc(50% - 30px); }
+
+/* v0.99.5 (İstişare 8 P1·6): bölge sonu kutlaması sonuç kartında. Kirişten iki iple asılı krem tabela; ödül varsa kor şeritle. */
+.bolge-sonu { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 10px auto 4px; padding: 10px 16px 9px;
+  max-width: 320px; border-radius: 14px; background: var(--s-krem); color: var(--s-cizgi); border: 3px solid var(--s-cizgi); box-shadow: 0 4px 0 var(--s-cizgi);
+  transform: rotate(-1.5deg); animation: bolgeIn .6s cubic-bezier(.3, 1.35, .5, 1) .2s both; }
+.bolge-sonu::before, .bolge-sonu::after { content: ''; position: absolute; top: -14px; width: 3px; height: 14px; background: var(--s-ip); }
+.bolge-sonu::before { left: 22%; } .bolge-sonu::after { right: 22%; }
+.bolge-sonu b { font: 400 21px var(--font-afis); letter-spacing: .3px; }
+.bolge-sonu span { font: 800 12px var(--font-metin); opacity: .85; }
+.bolge-sonu .bs-odul { margin-top: 3px; padding: 3px 10px; border-radius: 99px; background: var(--s-kor); color: #fff; opacity: 1; border: 2px solid var(--s-cizgi); }
+.bolge-sonu .bs-odul em { font-style: normal; font-family: var(--font-afis); font-weight: 400; letter-spacing: .3px; }
+@keyframes bolgeIn { from { transform: translateY(-40px) rotate(-6deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bolge-sonu { animation: none; } }
+.kol-kart .etk.bolge { background: var(--s-kor); }

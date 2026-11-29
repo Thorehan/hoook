@@ -91,7 +91,10 @@ Ucuz Android'in işlemcisi masaüstünden kabaca 5–8 kat yavaş: ortalama kare
 - Yeni oyuncu ilk dakikada her sistemle birden karşılaşmasın. Öneri: Market 3. bölümden sonra, Görevler 5., Günlük ve Haftalık 10. (ya da Taş Kuyu sonu, 18.), Kutu 12. bölümden sonra açılır; her açılışta kısa bir tanıtım. Kesin eşikler Törehan'a sorulur (Faz 1'de "Günlük ve Haftalık hep açık" kararı vardı; bu onu değiştirir).
 - Kayıtlı oyuncularda hepsi açık kalır.
 
-### 6 · Bölge sonu anı
+### 6 · Bölge sonu anı ✅ (v0.99.5)
+
+Eşyalar (çizimi hazır türlerle; Taş I başlık → pelerin, Maden I fener başlığı → gövde rengi, Maden II kanca → ip): Taş Kuyu: Yosun pelerin / Gece taşı uçuş izi · Maden: Maden feneri gövde rengi / Kömür ip · Kristal Mağara: Kristal kanat / Kristal ip · Eski Kule: Kule bayrağı pelerin / Yıldız alevi.
+
 - Bir bölge (Taş Kuyu, Maden, Kristal, Kule) bitince büyük bir an: kutlama (ateşböcekleri, fener yanar), bölgenin özeti (yıldızlar), tek bir anlamlı ödül (bölgeye özel kozmetik ya da bekçinin notu). Ödül türü Törehan'a sorulur ⚑ (ekonomi, hikâye).
 
 ### 7 · İkinci yolculuk çeşitliliği ⚑ (oynanış)

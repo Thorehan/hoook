@@ -745,6 +745,7 @@
     var EK = window.KuyuEkonomi, has = sahipMi(it.id), on = save().dolap.kusan[it.tur] === it.id, f = G.fiyat(it.id);
     if (on) return { metin: 'KUŞANILDI', sinif: 'sende' };
     if (has) return { metin: 'SENDE', sinif: 'sende' };
+    if (it.bolgeOdul) return { metin: 'BÖLGE', sinif: 'kilit' }; // v0.99.5: bölge sonu ödülü
     if (it.etkinlik) return { metin: 'ETKİNLİK', sinif: 'kilit' };
     if (it.isik) return { metin: 'IŞIK ' + it.isik, sinif: 'kilit' };
     if (it.lig != null) return { metin: EK.LIG[it.lig].ad.toLocaleUpperCase('tr-TR'), sinif: 'kilit' };
@@ -983,7 +984,7 @@
     $('kolIzgara').innerHTML = liste.map(function (it) {
       var has = sahipMi(it.id), on = kus[it.tur] === it.id, nad = EK.nadirlik(it);
       return '<button type="button" class="kol-kart n-' + nad + (has ? '' : ' kilit') + (it.id === kolSecili ? ' secili' : '') + '" data-kol-id="' + it.id + '" aria-label="' + it.ad + ', ' + EK.NADIRLIK[nad] + (on ? ', kuşanıldı' : has ? ', sende' : ', kilitli') + '">' +
-        '<img src="' + resim(it) + '" alt="">' + (on ? '<span class="tik" aria-hidden="true">' + IK.svg('tik') + '</span>' : '') + (has ? '' : '<span class="kilit-ik" aria-hidden="true">' + IK.svg('kilit') + '</span>') + (it.etkinlik ? '<span class="etk" aria-hidden="true">ETKİNLİK</span>' : '') + '<b>' + it.ad + '</b></button>';
+        '<img src="' + resim(it) + '" alt="">' + (on ? '<span class="tik" aria-hidden="true">' + IK.svg('tik') + '</span>' : '') + (has ? '' : '<span class="kilit-ik" aria-hidden="true">' + IK.svg('kilit') + '</span>') + (it.etkinlik ? '<span class="etk' + (it.bolgeOdul ? ' bolge' : '') + '" aria-hidden="true">' + (it.bolgeOdul ? 'BÖLGE' : 'ETKİNLİK') + '</span>' : '') + '<b>' + it.ad + '</b></button>';
     }).join('');
     kolBilgi();
   }
@@ -995,6 +996,7 @@
     b.disabled = false;
     if (on) { b.textContent = 'KUŞANILDI'; b.disabled = true; }
     else if (has) b.textContent = 'GİY';
+    else if (it.bolgeOdul) { b.textContent = 'BÖLGE'; b.disabled = true; ac = it.etkinlik + ' olarak açılır; Market\'te satılmaz.'; }
     else if (it.etkinlik) { b.textContent = 'ETKİNLİK'; b.disabled = true; ac = it.etkinlik + ' olarak açılır; Market\'te satılmaz.'; }
     else if (it.isik) { b.textContent = 'IŞIK ' + it.isik; b.disabled = true; ac = 'Kuyunun ışığı ' + it.isik + '. seviyeye gelince kendiliğinden açılır.'; }
     else if (it.lig != null) { b.textContent = EK.LIG[it.lig].ad.toLocaleUpperCase('tr-TR') + ' LİG'; b.disabled = true; ac = 'Haftalık Kuyu\'da ' + EK.LIG[it.lig].ad + ' ligine ulaşınca açılır.'; }

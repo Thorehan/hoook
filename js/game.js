@@ -74,6 +74,8 @@
   })();
   GOREV.ensure(save);
   EKO.ensure(save);
+  // v0.99.5: bölge sonu ödülleri geriye dönük (bölgenin son bölümü geçilmişse; sessiz, Koleksiyon'da görünür)
+  var bolgeOdulGeri = 0;
   IST.ensure(save);
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
 
@@ -135,6 +137,11 @@
     return out;
   })();
   function bolgeAraligi(n) { for (var i = 0; i < BOLGE_ARALIK.length; i++) if (n >= BOLGE_ARALIK[i].a && n <= BOLGE_ARALIK[i].b) return BOLGE_ARALIK[i]; return BOLGE_ARALIK[0]; }
+  (function () {
+    var bst = save.best || {};
+    BOLGE_ARALIK.forEach(function (r) { if (bst[r.b] && bst[r.b].done && EKO.bolgeOdul(save, EKO.bolgeOdulAnahtar(r.bi, r.ikinci))) bolgeOdulGeri++; });
+    if (bolgeOdulGeri) { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+  })();
 
   // ---------- ses ----------
   var audio = null;
@@ -2378,12 +2385,22 @@
     var onceOd = Math.max(b.ff || 0, b.odenen || 0), odenen = EKO.bolumOde(save, onceOd, Math.max(onceOd, ff));
     if (b.odenen) yeniKayit.odenen = b.odenen;
     var kaz = recordRun({ mode: 'level', won: true, ff: ff, boosts: sim.boosts, gates: sim.gates, maxCombo: sim.maxCombo, speed: speed, perfect: perfect });
-    $('kart').className = 'kart sonuc';
+    // v0.99.5 (İstişare 8 P1·6): bölgenin son bölümü ilk kez geçildi → kutlama ve bölgeye özel, satılmayan görünüm
+    var bAr = bolgeAraligi(levelNo), bOd = null, bSonu = levelNo === bAr.b;
+    if (bSonu) { bOd = EKO.bolgeOdul(save, EKO.bolgeOdulAnahtar(bAr.bi, bAr.ikinci)); if (bOd) persist(); }
+    var bYildiz = 0, bTop = 0;
+    if (bSonu) for (var bm = bAr.a; bm <= bAr.b; bm++) { var bdef = levelDef(bm), bk = bestKayit()[bm] || {}; bYildiz += yildiz(bk, (bdef.rings || []).filter(function (r) { return r[2] === 'ff'; }).length); bTop += 3; }
+    var bolgeHtml = bSonu ? '<div class="bolge-sonu' + (bOd ? ' odullu' : '') + '"><b>' + String(BOLGELER[bAr.bi] ? BOLGELER[bAr.bi].ad : 'Bölge') + (bAr.ikinci ? ' · ikinci yolculuk' : '') + ' tamam!</b>' +
+      '<span>' + (bAr.b - bAr.a + 1) + ' bölüm · ' + bYildiz + '/' + bTop + ' yıldız</span>' +
+      (bOd ? '<span class="bs-odul">Ödül: <em>' + bOd.ad + '</em> · Koleksiyon\'da</span>' : '') + '</div>' : '';
+    if (bSonu && !reduceMotion) { setTimeout(function () { tone(523, 0.18, 'triangle', 0.05); setTimeout(function () { tone(659, 0.18, 'triangle', 0.05); }, 140); setTimeout(function () { tone(784, 0.18, 'triangle', 0.05); }, 280); setTimeout(function () { tone(1047, 0.32, 'sine', 0.05); }, 420); }, 300); buzz([20, 60, 20, 60, 40]); }
+    $('kart').className = 'kart sonuc' + (bSonu ? ' bolge-sonu-kart' : '');
     $('kart').innerHTML =
       '<div class="sonuc-bas"><div class="sonuc-baslik"><h2>Gün ışığı!</h2>' + yildizHtml(yYeni, 'sonuc-yildiz') +
       (yYeni > yEski ? '<em class="yildiz-yeni">YENİ</em>' : '') + '</div><span>' + noYazi(levelNo) + '. ' + def.name + (def.ikinci ? ' · ikinci yolculuk' : '') + (first ? ' · ilk kez geçildi' : deaths ? ' · ' + (deaths + 1) + '. deneme' : '') + '</span></div>' +
       '<div class="odul-satir"><i class="ikon-odul" aria-hidden="true"></i><b id="odulSayi">0</b>' + (recReward ? '<em class="rekor-etiket">REKOR</em>' : '') + '</div>' +
       '<p class="odul-hesap">' + (mult > 1 ? base + ' × x' + fmt(mult, 2) + ' çarpan' + (E.ustalikPay(sim) > 0 ? ' (hız x' + fmt(E.hizPay(sim), 2) + ' + ustalık ' + fmt(E.ustalikPay(sim), 2) + (sim.halkaUsta ? ', ' + sim.halkaUsta + ' halka ustalığı' : '') + ')' : '') : 'Bölüm ödülü · hızlanırsan, TAM bırakırsan ve özel halkaları kullanırsan çarpan artar') + '</p>' +
+      bolgeHtml +
       '<div class="madalyalar">' +
       medal(ffT > 0 && ff >= ffT, ICON.ff, 'Ateşböceği', ff + '/' + ffT, newFF, 0) +
       medal(perfect, ICON.perfect, 'Kusursuz', sim.donus ? sim.donus + ' kez fenere döndün' : shots + '/' + def.par + ' atış', newPerfect, 1) +

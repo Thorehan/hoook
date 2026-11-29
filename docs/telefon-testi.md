@@ -323,6 +323,11 @@ Hikâye ekranındaki "Yeni Maden", "Yeni Kristal Mağara" ve "Yeni Eski Kule · 
 - [ ] 3., 5., 10. ve 12. bölümden sonra ana ekranda "Yeni açıldı" duyurusu çıkıyor mu?
 - [ ] Senin mevcut kaydında hiçbir şey kilitlenmedi mi?
 
+## 45. Bölge sonu anı (v0.99.5, 3 dk)
+- [ ] Koleksiyon'da daha önce bitirdiğin bölgelerin ödülleri "BÖLGE" etiketiyle sende mi? Giyince güzel duruyor mu?
+- [ ] Bir bölgenin son bölümünü ilk kez geçince sonuç kartında "… tamam!" tabelası, yıldızlar ve ödül çıkıyor mu? Fanfar hoş mu?
+- [ ] Kart küçük ekranda taşıyor mu?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:
