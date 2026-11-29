@@ -107,14 +107,14 @@ Uygulanan: Taş II (84–101) ayna yerleşim; Maden II (102–119) karanlık; Kr
 
 ## P2 · Opsiyonel
 
-### 8 · Kıl payı anı (akrobat hissi, yalnız his)
+### 8 · Kıl payı anı (akrobat hissi, yalnız his) ✅ (v0.99.7)
 - Çıra suya ya da düşüş sınırına çok yaklaşıp kurtulduğunda: kısa ağır çekim, Çıra'nın havada takla atması, "Kıl payı!" yazısı, titreşim.
 - **Fizik, hız, puan ve ödül değişmez** (istismar edilecek bir şey yok). Hareket azaltmada yalnız yazı.
 
-### 9 · "Bugün" kartı
+### 9 · "Bugün" kartı ✅ (v0.99.7; Törehan: Görevler etiketi "Bugün" oldu)
 - Ana ekranda tek kart: günlük giriş, Günlük Kuyu, görevler, vitrin, kutu; yapılanlar işaretli. Günlük işler tek bakışta görülür, ekranlar arasında dolaşılmaz.
 
-### 10 · Az oyunculu lig ⚑ (online)
+### 10 · Az oyunculu lig ⚑ (online) ✅ (v0.99.7; Törehan 30/11: "anlık olarak geçici sahte rakip olabilir" → Haftalık sıralamada gerçek oyuncu 20'den azsa "yapay" işaretli geçici rakipler)
 - Gerçek oyuncu azken ligler boş kalmasın: aynı ligdeki geçmiş gerçek koşuların hayaletleri (sahte rakip değil, gerçek kayıtlar) küçük gruplar halinde. Kural Törehan'la belirlenir.
 
 ## Red

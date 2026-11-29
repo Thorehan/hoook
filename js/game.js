@@ -506,6 +506,7 @@
   }
   function newEndlessDef0() { return meydan ? (meydan.tur === 'h' ? GEN.createHaftalik(meydan.seed, korAyar(haftaKey(), KOR_HAFTALIK)) : GEN.createEndless(meydan.seed, null, korAyar(todayKey(), KOR_GUNLUK))) : dailyKey ? GEN.createEndless(dailySeed(dailyKey), GEN.gunKurali(dailyKey), korAyar(dailyKey, KOR_GUNLUK)) : weekKey ? GEN.createHaftalik(tohum('kuyu-haftalik-' + weekKey), korAyar(weekKey, KOR_HAFTALIK)) : GEN.createEndless((Date.now() ^ (Math.random() * 1e9)) >>> 0, null, { kor: true, cark: true, akinti: true }); }
   function reset() {
+    kpMin = Infinity; takla = null; // v0.99.7: kıl payı
     // Günlük ve Haftalık Kuyu (v0.64): her koşu bir deneme hakkı harcar (Yeniden dene ve Baştan başla dahil). Hak yoksa
     // koşu başlamaz; hak penceresi açılır (video ile yenileme ya da Hikâye'ye devam). Meydan okuma hak harcamaz.
     if (mode === 'endless' && !meydan && (dailyKey || weekKey)) {
@@ -748,8 +749,29 @@
     floaters.push({ x: x, y: y, text: text, color: color, size: size || 15, life: 0.9, max: 0.9 });
   }
 
+  // ---------- kıl payı anı (v0.99.7, İstişare 8 P2·8) ----------
+  // Çıra suya ya da düşüş sınırına 40 birimden (~2 m) fazla yaklaşıp sonra bir yere tutunursa: "KIL PAYI!", kısa ağır çekim,
+  // havada takla, titreşim. Yalnız his: fizik, hız, puan ve ödül değişmez (istismar edilecek bir şey yok). Hareket azaltmada yalnız yazı.
+  var KP_ESIK = 40, kpMin = Infinity, kpT = -1e9, takla = null;
+  function kpTehlike() {
+    var d = Infinity, ly = dususY();
+    if (sim.water != null) d = sim.water - sim.p.y;
+    if (ly != null) d = Math.min(d, ly - sim.p.y);
+    return d;
+  }
+  function kilPayi() {
+    var p = sim.p; kpT = lastT;
+    floatText(p.x, p.y - 30, 'KIL PAYI!', '#9fe8ff', 19);
+    buzz([12, 40, 12]);
+    tone(392, 0.09, 'triangle', 0.045, 784); setTimeout(function () { tone(988, 0.12, 'sine', 0.035); }, 90);
+    if (reduceMotion) return;
+    yavas = Math.max(yavas, YAVAS_SURE * 0.7);
+    takla = { t0: lastT, yon: sim.p.x - sim.p.px >= 0 ? 1 : -1 };
+    burst(p.x, p.y + 12, 10, '#9fe8ff', 160, 0.5, 300);
+  }
   function handleEvents() {
     var ev = sim.events; sim.events = [];
+    if (sim.status === 'play' && !(sim.rope && sim.rope.kind === 'anchor')) kpMin = Math.min(kpMin, kpTehlike());
     for (var i = 0; i < ev.length; i++) {
       var e = ev[i];
       if (e.type === 'fire') SFX.fire();
@@ -791,6 +813,8 @@
       else if (e.type === 'boost') { SFX.combo(8); buzz(15); burst(e.x, e.y + 8, 12, '#6fd3ff', 180, 0.45, 200); floatText(e.x, e.y - 30, 'HIZ!', '#6fd3ff', 18); }
       else if (e.type === 'rescue') { SFX.fire(); buzz(25); floatText(sim.p.x, sim.p.y - 26, 'kurtarma kancası', COL.gok, 14); }
       else if (e.type === 'attach') {
+        if (e.what !== 'box' && kpMin < KP_ESIK && lastT - kpT > 3000 && sim.status === 'play') kilPayi(); // v0.99.7
+        kpMin = Infinity;
         SFX.attach(); shake = Math.max(shake, 3); buzz(e.what === 'box' ? TIT.kutu : TIT.tutun);
         burst(e.x, e.y, 8, e.what === 'wood' || e.what === 'box' ? COL.ahsap : COL.bakir, 140, 0.4);
         // tutunma vurgusu: halka parlar ve titrer, Çıra ipe doğru esner
@@ -2002,7 +2026,12 @@
     drawAimMarkers(t);
     drawRope();
     drawTamBolge(t);
-    if (sim.status !== 'dead') { drawHero(t); drawGrip(); } else drawSonme(t);
+    if (sim.status !== 'dead') {
+      var tk = takla ? (t - takla.t0) / 550 : 1;
+      if (tk < 1) { var ta = takla.yon * 2 * Math.PI * (1 - Math.pow(1 - tk, 3)); ctx.save(); ctx.translate(sim.p.x, sim.p.y); ctx.rotate(ta); ctx.translate(-sim.p.x, -sim.p.y); drawHero(t); ctx.restore(); }
+      else { takla = null; drawHero(t); }
+      drawGrip();
+    } else drawSonme(t);
     drawAkanlar(t);
     drawParticles(dt);
     drawDusus(t);
@@ -2940,6 +2969,7 @@
     girisKutuMu: function () { return EKO.girisKutuMu(save, todayKey()); },
     girisKutuAl: function () { var r = EKO.girisKutuAl(save, todayKey()); GORUNUM = null; persist(); return r; },
     kutuDurum: function () { return EKO.kutuDurum(save, todayKey()); },
+    vitrinBugun: function () { return EKO.marketDurum(save).gorulen === todayKey(); }, // v0.99.7: Bugün listesi
     kutuVideo: function () { var r = EKO.kutuVideo(save, todayKey()); persist(); return r; },
     kutuAc: function () { var r = EKO.kutuAc(save, todayKey(), 'market'); GORUNUM = null; persist(); return r; },
     videoAtesDurum: function () { return EKO.videoAtesDurum(save, todayKey()); },

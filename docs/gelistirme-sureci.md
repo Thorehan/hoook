@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-11-30 · v0.99.7 · İstişare 8 P2: kıl payı anı, Bugün (Görevler etiketi ve sayfası), Haftalık sıralamada geçici yapay rakipler.
 - 2026-11-30 · v0.99.6 · İstişare 8 P1·7 ikinci yolculuk bölge kuralları: Taş II ayna, Maden II karanlık, Kristal II ayna + karanlık, Kule II su 1 m daha yakın.
 - 2026-11-29 · v0.99.5 · İstişare 8 P1·6 bölge sonu anı: kutlama tabelası, 8 bölgeye özel satılmayan görünüm.
 - 2026-11-29 · v0.99.4 · İstişare 8 P1·5 kademeli açılış: Market 3., Görevler 5., Günlük ve Haftalık 10., Kutu 12. bölümden sonra; eski kayıtlarda hepsi açık.

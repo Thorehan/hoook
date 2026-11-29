@@ -1483,3 +1483,22 @@ body:has(#oyunEkrani:not([hidden])) .hikaye-kart { top: calc(84px + env(safe-are
 @keyframes bolgeIn { from { transform: translateY(-40px) rotate(-6deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .bolge-sonu { animation: none; } }
 .kol-kart .etk.bolge { background: var(--s-kor); }
+
+/* v0.99.7 (İstişare 8 P2·9): Bugün listesi. Her iş bir çıkartma satır; yapılan yeşil tik, kilitli soluk. */
+.bugun-liste { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 14px; }
+.bugun-satir { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 12px; border-radius: 14px; text-align: left;
+  background: var(--s-krem); color: var(--s-cizgi); border: 3px solid var(--s-cizgi); box-shadow: 0 3px 0 var(--s-cizgi); }
+.bugun-satir:active { transform: translateY(3px); box-shadow: 0 0 0 var(--s-cizgi); }
+.bugun-satir.tamam { background: #dff5e4; }
+.bugun-satir.kilitli { filter: grayscale(.8); opacity: .7; }
+.bugun-satir .bg-ik { width: 28px; height: 28px; flex: none; display: grid; place-items: center; }
+.bugun-satir .bg-ik .ik { width: 24px; height: 24px; }
+.bugun-satir .bg-bos { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--s-cizgi); display: block; background: #fff; }
+.bugun-satir .bg-yazi { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.bugun-satir .bg-yazi b { font: 400 16px var(--font-afis); letter-spacing: .3px; }
+.bugun-satir .bg-yazi small { font: 700 12px var(--font-metin); opacity: .75; }
+.bugun-satir .bg-git { font: 400 26px var(--font-afis); color: var(--s-kor2); }
+.bugun-satir.gidilir { background: #fff; }
+/* P2·10: yapay rakip satırı (az oyuncu varken) */
+li.yapay { opacity: .72; }
+.sr-yapay { margin-left: 6px; padding: 0 6px; border-radius: 99px; font: 800 10px var(--font-metin); letter-spacing: .3px; background: rgba(21,17,42,.25); color: inherit; font-style: normal; vertical-align: middle; }

@@ -334,6 +334,11 @@ Hikâye ekranındaki "Yeni Maden", "Yeni Kristal Mağara" ve "Yeni Eski Kule · 
 - [ ] Kristal II (120–143): ayna + karanlık birlikte çok mu zor?
 - [ ] Kule II (144–166): su daha yakın; sıkıştırıyor mu, haksız mı?
 
+## 47. P2: kıl payı, Bugün, yapay rakipler (v0.99.7, 4 dk)
+- [ ] Günlük ya da Haftalık'ta suya çok yaklaşıp tutununca "KIL PAYI!", takla ve ağır çekim çıkıyor mu? Hoş mu, rahatsız edici mi?
+- [ ] Ana ekranda "Bugün 2/5" etiketi ve sayfadaki liste anlaşılır mı? Düğmeler doğru yere götürüyor mu?
+- [ ] Haftalık sıralamada "yapay" satırlar ve "(+N yapay)" yazısı nasıl görünüyor?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

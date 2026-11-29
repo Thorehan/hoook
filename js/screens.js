@@ -256,6 +256,40 @@
   }
   var girisSorulan = null;
   // Ana menüdeki görev şeridi: kaç görev bitti, tamamlanmaya en yakın görev, alınmamış ödül, yenilenmeye kalan süre.
+  // ---------- Bugün (v0.99.7, İstişare 8 P2·9, Törehan 30/11) ----------
+  // Günün işleri tek yerde: günlük giriş, Günlük Kuyu, görevler, vitrin, kutu. Ana ekranda Görevler etiketi "Bugün 2/5" olur;
+  // sayfada üstte bu liste, altında giriş ve görevler. Kademeli açılışta kilitli olanlar sayılmaz, kilitli görünür.
+  function bugunListe() {
+    var gi = G.giris(), di = G.dailyInfo(), gl = G.gorevler(), gb = gl.filter(function (m) { return m.done; }).length, kd = G.kutuDurum(), vb = G.vitrinBugun();
+    var L = [
+      { id: 'giris', ad: 'Günlük giriş', alt: gi.hazir ? 'Ödül hazır · aşağıda' : 'Alındı', tamam: !gi.hazir },
+      { id: 'gunluk', oz: 'yarisma', ad: 'Günlük Kuyu', alt: di.playedToday ? di.yildiz + ' yıldız' : 'Bugün oynanmadı', tamam: !!di.playedToday, git: function () { G.startDaily(); } },
+      { id: 'gorev', ad: 'Görevler', alt: gb + '/' + gl.length + ' tamam', tamam: gb === gl.length },
+      { id: 'vitrin', oz: 'market', ad: 'Günlük vitrin', alt: vb ? 'Bakıldı' : 'Bugünün ürünleri', tamam: vb, git: function () { openDolap('market'); } },
+      { id: 'kutu', oz: 'kutu', ad: 'Kutu', alt: kd.acilan + '/' + kd.gunluk + ' açıldı', tamam: kd.kalan === 0, git: function () { openDolap('market'); } }
+    ];
+    L.forEach(function (x) { x.kilit = !!(x.oz && !ozAcik(x.oz)); });
+    return L;
+  }
+  function bugunSay(L) { var a = L.filter(function (x) { return !x.kilit; }); return { bitti: a.filter(function (x) { return x.tamam; }).length, top: a.length }; }
+  function renderBugun() {
+    var L = bugunListe(), el = $('bugunListe'); if (!el) return;
+    el.innerHTML = L.map(function (x) {
+      var ik = x.tamam ? IK.svg('tik') : x.kilit ? IK.svg('kilit') : '<i class="bg-bos"></i>';
+      var alt = x.kilit ? acilisBul(x.oz).n + '. bölümü geçince açılır' : x.alt;
+      return '<button type="button" class="bugun-satir' + (x.tamam ? ' tamam' : '') + (x.kilit ? ' kilitli' : '') + (x.git && !x.kilit && !x.tamam ? ' gidilir' : '') + '" data-bugun="' + x.id + '">' +
+        '<span class="bg-ik" aria-hidden="true">' + ik + '</span><span class="bg-yazi"><b>' + x.ad + '</b><small>' + alt + '</small></span>' +
+        (x.git && !x.kilit && !x.tamam ? '<span class="bg-git" aria-hidden="true">›</span>' : '') + '</button>';
+    }).join('');
+  }
+  $('bugunListe').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-bugun]'); if (!b) return;
+    var x = bugunListe().filter(function (y) { return y.id === b.dataset.bugun; })[0]; if (!x) return;
+    if (x.kilit) { toast(acilisBul(x.oz).ad + ' ' + acilisBul(x.oz).n + '. bölümü geçince açılır', 1800); return; }
+    if (x.id === 'giris') { var gs = $('girisSatir'); if (gs) gs.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
+    if (x.id === 'gorev') { var gl2 = $('gorevListe'); if (gl2) gl2.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
+    if (x.git) x.git();
+  });
   function renderAnaGorev() {
     var list = G.gorevler(), bitti = 0, bekleyen = 0, cubuk = '';
     list.forEach(function (m) {
@@ -273,12 +307,15 @@
       var en = list.filter(function (m) { return !m.done; }).sort(function (a, b) { return b.prog / b.target - a.prog / a.target; })[0];
       alt = window.KuyuGorev.missionText(en) + ' · ' + en.prog + '/' + en.target;
     }
-    $('anaGorevBaslik').textContent = 'Görevler';
-    $('anaGorevAlt').textContent = bekleyen ? 'Ödül hazır' : bitti + '/' + list.length;
+    // v0.99.7: etiket "Bugün": günün işlerinden kaçı yapıldı; çubuk her iş için bir parça
+    var BL = bugunListe(), bs = bugunSay(BL);
+    cubuk = BL.filter(function (x) { return !x.kilit; }).map(function (x) { return '<i class="' + (x.tamam ? 'alindi' : '') + '"><i style="width:' + (x.tamam ? 100 : 0) + '%"></i></i>'; }).join('');
+    $('anaGorevBaslik').textContent = 'Bugün';
+    $('anaGorevAlt').textContent = bekleyen ? 'Ödül hazır' : bs.bitti + '/' + bs.top;
     $('anaGorevNokta').hidden = !bekleyen;
     $('anaGorevCubuk').innerHTML = cubuk;
     $('anaGorevBtn').classList.toggle('hazir', bekleyen > 0);
-    $('anaGorevBtn').setAttribute('aria-label', 'Bugünün görevleri: ' + bitti + ' / ' + list.length + ' tamam. ' + alt);
+    $('anaGorevBtn').setAttribute('aria-label', 'Bugün: ' + bs.bitti + ' / ' + bs.top + ' iş tamam. Görevler: ' + bitti + ' / ' + list.length + '. ' + alt);
   }
   $('anaGorevBtn').addEventListener('click', function () { openTasks(); });
   // v0.75: ana ekranın yan kartları ve üst çubuğu
@@ -352,7 +389,7 @@
   function tabloSatir(sira, r, ben, tur) {
     var li = yeniEl('li', ben ? 'ben' : '');
     li.appendChild(yeniEl('b', 'sr-halka', sira));
-    var ad = yeniEl('span', 'sr-ad', r.ad); if (ben) ad.appendChild(yeniEl('i', 'sr-sen', 'sen'));
+    var ad = yeniEl('span', 'sr-ad', r.ad); if (ben) ad.appendChild(yeniEl('i', 'sr-sen', 'sen')); if (r.yapay) { ad.appendChild(yeniEl('i', 'sr-yapay', 'yapay')); li.classList.add('yapay'); }
     li.appendChild(ad);
     li.appendChild(yeniEl('small', '', r.metre ? sayi(r.metre) + ' m' : ''));
     li.appendChild(yeniEl('em', '', puanYazi(tur, r.puan)));
@@ -363,7 +400,8 @@
     li.appendChild(yeniEl('b', 'sr-madalya', sira));
     var ad = yeniEl('span', 'sr-ad', r.ad); li.appendChild(ad);
     li.appendChild(yeniEl('em', '', puanYazi(tur, r.puan)));
-    li.appendChild(yeniEl('small', '', ben ? 'sen' : r.metre ? sayi(r.metre) + ' m' : ''));
+    li.appendChild(yeniEl('small', '', ben ? 'sen' : r.yapay ? 'yapay' : r.metre ? sayi(r.metre) + ' m' : ''));
+    if (r.yapay) li.classList.add('yapay');
     return li;
   }
   // üst kart: Haftalık'ta ligin ve sonraki lige kalan puan; Günlük'te bugünkü en iyin ve yıldızların
@@ -416,10 +454,32 @@
   // hemen çizilir; 30 sn'den eskiyse arkada tazelenir (yükleniyor yazısı yalnız ilk açılışta). İlk açılışta kendi satırın
   // boş kalmaz: yerel en iyin "sıran geliyor" ile görünür.
   var tabloOnbellek = {};
+  // v0.99.7 (İstişare 8 P2·10, Törehan 30/11): az oyuncu varken Haftalık sıralama boş görünmesin diye geçici yapay rakipler.
+  // Gerçek oyuncu 20'den azsa liste 20'ye tamamlanır. Yapay satırlar "yapay" işaretli; haftaya göre hep aynı (herkes aynısını görür);
+  // lig kademelerine, ödüllere ve sunucuya etkisi yok. Gerçek oyuncu 20'yi geçince kendiliğinden kalkar.
+  var YAPAY_HEDEF = 20, YAPAY_AD = ['Fitil', 'Kor Kanca', 'Mavi İp', 'Gece Çırası', 'Bakır Halka', 'Kıvrak', 'Yosun', 'Çark Ustası', 'Akıntı', 'Fener Bekçisi',
+    'Kaya Kuşu', 'Ateşböceği', 'Sarkaç', 'Kule Kedisi', 'Derin Su', 'Gölge', 'Kıvılcım', 'Taş Yürek', 'Rüzgâr', 'Işıltı'];
+  function yapayRakip(tahta, gercekSay) {
+    var eksik = YAPAY_HEDEF - gercekSay; if (eksik <= 0) return [];
+    var h = 2166136261; for (var i = 0; i < tahta.length; i++) { h ^= tahta.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    function r() { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296; }
+    var adlar = YAPAY_AD.slice(), out = [];
+    for (var k = 0; k < eksik; k++) {
+      var ad = adlar.splice(Math.floor(r() * adlar.length), 1)[0] || 'Tırmanıcı ' + (k + 1), u = r();
+      var puan = Math.round((u < 0.25 ? 200 + r() * 300 : u < 0.75 ? 500 + r() * 2500 : 3000 + r() * 4500) / 10) * 10; // çoğu Gümüş çevresi
+      out.push({ ad: ad, puan: puan, metre: Math.round(puan / 6 + r() * 80), yapay: true });
+    }
+    return out;
+  }
   function tabloYaz(tur, t, T) {
     var liste = $('tabloListe'), bilgi = $('tabloBilgi'), pod = $('srPodyum');
     liste.innerHTML = ''; pod.innerHTML = '';
-    bilgi.textContent = (t.satirlar.length ? sayi(t.toplam) + ' oyuncu · ' : '') + (tur === 'haftalik' ? 'Hafta bitimine ' + T.haftaKalan : 'Gün bitimine ' + T.gunKalan);
+    var yapay = tur === 'haftalik' ? yapayRakip(T[tur], t.satirlar.length) : [];
+    if (yapay.length) { // gerçek ve yapay satırlar puana göre birlikte dizilir; senin yerin yeniden hesaplanır
+      var benR = t.ben && !t.ben.eski ? t.satirlar[t.ben.sira - 1] : null, sat = t.satirlar.concat(yapay).sort(function (a, b) { return b.puan - a.puan; });
+      t = { satirlar: sat, toplam: t.toplam, ben: t.ben ? Object.assign({}, t.ben, benR ? { sira: sat.indexOf(benR) + 1 } : {}) : null };
+    }
+    bilgi.textContent = (t.satirlar.length ? sayi(t.toplam) + ' oyuncu' + (yapay.length ? ' (+' + yapay.length + ' yapay)' : '') + ' · ' : '') + (tur === 'haftalik' ? 'Hafta bitimine ' + T.haftaKalan : 'Gün bitimine ' + T.gunKalan);
     if (!t.satirlar.length) {
       pod.hidden = true; $('srBen').hidden = true; tabloBen = null;
       srDurum('bos', (tur === 'haftalik' ? 'Bu hafta' : 'Bugün') + ' henüz kimse yok. İlk sen ol!', { ad: (tur === 'haftalik' ? 'Haftalık' : 'Günlük') + ' Kuyu\'yu oyna', fn: function () { oynaTur(tur); } });
@@ -566,7 +626,7 @@
   // ---------- görevler ve başarımlar ----------
   var KADEME_AD = ['', 'Bronz', 'Gümüş', 'Altın'], ZORLUK = ['Kolay', 'Orta', 'Zor'], ODUL = [5, 10, 15]; // ateşböceği
   var ROZET = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6.2" fill="currentColor" opacity=".22"/><circle cx="12" cy="9" r="6.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.6 14l-1.6 7.5L12 19l5 2.5-1.6-7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
-  function openTasks() { renderTasks(); show('ekGorevler'); $('ekGorevler').scrollTop = 0; }
+  function openTasks() { renderTasks(); renderBugun(); show('ekGorevler'); $('ekGorevler').scrollTop = 0; }
   function renderGirisSatir() {
     var gd = G.giris();
     $('girisSatir').innerHTML = '<i class="ikon-ates" aria-hidden="true"></i><span><b>Günlük giriş · ' + (gd.gun + 1) + '. gün</b><small>' +
