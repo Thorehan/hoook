@@ -15,7 +15,7 @@
 0. **İstişare 8 · Game Design (29/11, Törehan onayı):** `docs/istisare-8-game-design.md`. Sıra P0 → P1 → P2: **P0** harita kamerası (Vazgeç'te hareket yok, "Sıradakine dön" düğmesi, tek kesintisiz kayma), puan doğrulama (Workers Paid), ucuz Android'de performans ölçümü; **P1** sistem sadeleştirme, kademeli açılış, bölge sonu anı, ikinci yolculuk çeşitliliği; **P2** kıl payı anı (yalnız his), "Bugün" kartı, az oyunculu lig. **Red:** akrobat itişi, şimdilik yeni çekirdek mekanik. Bundan sonra her yeni mekanik 6 soruluk karar filtresinden geçer.
 1. **Telefonda deneme:** `docs/telefon-testi.md` §27–§41 (v0.84–v0.98) telefonda denenmedi. Önce §39–§41: video sayacı ve tek tek videolar (uygulamadan çıkıp dönünce sürmeli, Vazgeç ve geri tuşu ödül vermemeli), kutu açılışı, bitişli Günlük, harita perdesi ve geri tırmanış, düşüş sınırı. Tarayıcı önizlemesi gizliyken animasyonlar akmadığı için akıcılık yalnız ölçümle denetlendi.
 2. **Onay bekleyen kararlar (Muhammed, Törehan'a sorulmadan; ekonomi ve görsel yön §7):**
-   - Para birimi **Kıvılcım** (v0.97): harcanan para yolda toplanan ateşböceğinden ayrıldı ("toplanan ile harcanan aynı birim değil"). Her ateşböceği sonuçta 1 kıvılcıma döner; fiyat, ödül, kayıt aynı (`save.cuzdan.ates`), ekonomi ~145/gün. Geri dönmek kolay: yazılar ve `.ikon-ates` çizimi.
+   - ✅ Karar (29/11): para birimi yeniden **ateşböceği** (v0.99.3). Eski not: Para birimi **Kıvılcım** (v0.97): harcanan para yolda toplanan ateşböceğinden ayrıldı ("toplanan ile harcanan aynı birim değil"). Her ateşböceği sonuçta 1 kıvılcıma döner; fiyat, ödül, kayıt aynı (`save.cuzdan.ates`), ekonomi ~145/gün. Geri dönmek kolay: yazılar ve `.ikon-ates` çizimi.
    - Bitişli Günlük yıldız ödülü +25/+20/+15 (v0.96; eskisi +5/+5/+10): koşu kısaldığı için ortalama gün ~110'a düşüyordu, bu ödülle ~145. `ekonomi.js` → `GUN_BITIS.odul`.
    - Ana menüde renk eşitliği (v0.97): yalnız OYNA parlak, yan etiketler kırık tonlar (`arayuz.css` sonundaki v0.97 bloğu).
    - Düşüş sınırı karanlık olarak çizildi (v0.98), su değil (Taş Kuyu susuz).
@@ -24,8 +24,9 @@
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.2)
+## Son durum (v0.99.3)
 
+- **v0.99.3** (29/11/2026, Törehan): İstişare 8 P1·4: para birimi yeniden tek ad, ateşböceği (kıvılcım adı ve ikonu kalktı). P1 kararları alındı (istişare belgesi §P1); sırada P1·5 kademeli açılış.
 - **v0.99.2** (29/11/2026, Törehan): İstişare 8 P0·3 ölçüm aracı: `?olcum=1` ile kare hızı şeridi ve kopyalanabilir özet. Masaüstü ölçümü ve aday iyileştirmeler `docs/istisare-8-game-design.md` §3. **Bekleyen:** ucuz bir Android telefonda ölçüm (`docs/telefon-testi.md` §43); iyileştirmeler sonuca göre seçilecek.
 - **v0.99.1** (29/11/2026, Törehan): Vazgeç'te Çıra kendiliğinden sıradaki bölüme tek atışla döner, kamera takip etmez ve yerinde kalır.
 - **v0.99** (29/11/2026, Törehan): İstişare 8 P0·1 harita kamerası: vazgeçince hareket yok, "Sıradakine dön" düğmesi, tek kesintisiz kayma (50 bölüm 0,79 sn), atlamalarda yumuşak takip. Dört ekran boyutunda denendi. Telefonda denenecek: `docs/telefon-testi.md` §42. Sırada P0·2 puan doğrulama (Workers Paid, Törehan alacak) ve P0·3 performans ölçümü.

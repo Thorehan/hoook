@@ -177,7 +177,7 @@
     var di = G.dailyInfo();
     // Haftalık Kuyu: geçen haftanın lig ödülü (varsa) ve bu haftanın durumu
     var gecen = G.haftalikKapat();
-    if (gecen) { $('toplamAtes').textContent = G.cuzdan().ates; setTimeout(function () { toast('Geçen hafta ' + gecen.ligAd + ' ligindeydin · +' + gecen.odul + ' kıvılcım', 3600); }, 1600); }
+    if (gecen) { $('toplamAtes').textContent = G.cuzdan().ates; setTimeout(function () { toast('Geçen hafta ' + gecen.ligAd + ' ligindeydin · +' + gecen.odul + ' ateşböceği', 3600); }, 1600); }
     var hf = G.haftalikInfo();
     // ana ekranın yan kartları (v0.75): kısa durum. v0.89: Yarışma sekmesindeki kartlar kalktı (sekme Sıralama oldu)
     $('yanGunlukAlt').innerHTML = IK.yildizlar(di.yildiz, 'mini') + ' · ' + (di.hak.kalan > 0 ? di.hak.kalan + '/' + di.hak.toplam : 'bitti');
@@ -438,7 +438,7 @@
     $('pHiz').textContent = fmt(st.maxSpeed, 1) + ' m/sn';
     var ik = G.isik();
     $('isikSeviye').textContent = 'Işık ' + ik.seviye + '/' + ik.en;
-    $('isikYazi').textContent = ik.toplam + ' kıvılcım' + (ik.ust ? ' · sonraki ışığa ' + (ik.ust - ik.toplam) : ' · kuyu tümüyle aydınlık') +
+    $('isikYazi').textContent = ik.toplam + ' ateşböceği' + (ik.ust ? ' · sonraki ışığa ' + (ik.ust - ik.toplam) : ' · kuyu tümüyle aydınlık') +
       (ik.siradaki ? ' · Işık ' + ik.siradaki.isik + '\'te ' + ik.siradaki.ad + ' ' + window.KuyuEkonomi.TURLER[ik.siradaki.tur].toLocaleLowerCase('tr-TR') + ' açılır' : '');
     $('isikDolu').style.width = (ik.ust ? Math.round((ik.toplam - ik.alt) / (ik.ust - ik.alt) * 100) : 100) + '%';
     $('hikayeListe').innerHTML = G.hikaye().map(function (hb) {
@@ -511,7 +511,7 @@
   function renderGirisSatir() {
     var gd = G.giris();
     $('girisSatir').innerHTML = '<i class="ikon-ates" aria-hidden="true"></i><span><b>Günlük giriş · ' + (gd.gun + 1) + '. gün</b><small>' +
-      (gd.hazir ? 'Bugünün ödülü ' + gd.odul + ' kıvılcım' : 'Bugün alındı · yarın ' + gd.odul + ' kıvılcım') + '</small></span>' +
+      (gd.hazir ? 'Bugünün ödülü ' + gd.odul + ' ateşböceği' : 'Bugün alındı · yarın ' + gd.odul + ' ateşböceği') + '</small></span>' +
       (gd.hazir ? '<button type="button" class="ana g-al" id="girisSatirBtn">Aç</button>' : '<span class="g-alindi" aria-label="alındı">' + IK.svg('tik') + '</span>');
     var b = $('girisSatirBtn'); if (b) b.onclick = openGiris;
   }
@@ -523,7 +523,7 @@
       var pct = Math.round(m.prog / m.target * 100), text = window.KuyuGorev.missionText(m);
       var sag = m.claimed ? '<span class="g-alindi">' + IK.svg('tik') + 'Alındı</span>'
         : m.done ? '<span class="g-al-ikili"><button type="button" class="ana g-al" data-al="' + i + '">Al +' + ODUL[m.tier] + '</button>' +
-          '<button type="button" class="g-al video-btn" data-al2="' + i + '" aria-label="Video izle, ' + ODUL[m.tier] * 2 + ' kıvılcım al">' + IK.svg('video') + '+' + ODUL[m.tier] * 2 + '</button></span>'
+          '<button type="button" class="g-al video-btn" data-al2="' + i + '" aria-label="Video izle, ' + ODUL[m.tier] * 2 + ' ateşböceği al">' + IK.svg('video') + '+' + ODUL[m.tier] * 2 + '</button></span>'
         : '<span class="g-odul"><i class="ikon-ates" aria-hidden="true"></i>' + ODUL[m.tier] + '</span>';
       return '<div class="gorev' + (m.done ? ' tamam' : '') + (m.claimed ? ' alindi' : '') + '">' +
         '<div class="g-ic"><small class="g-zor z' + m.tier + '">' + ZORLUK[m.tier] + '</small><b>' + text + '</b>' +
@@ -547,10 +547,10 @@
   }
   $('gorevListe').addEventListener('click', function (e) {
     var b2 = e.target.closest('[data-al2]');
-    if (b2) { video(function () { var r2 = G.gorevAl(+b2.dataset.al2, 2); if (r2) { if (G.sfx) G.sfx.firefly(); toast('+' + r2 + ' kıvılcım'); } renderTasks(); }); return; }
+    if (b2) { video(function () { var r2 = G.gorevAl(+b2.dataset.al2, 2); if (r2) { if (G.sfx) G.sfx.firefly(); toast('+' + r2 + ' ateşböceği'); } renderTasks(); }); return; }
     var b = e.target.closest('[data-al]'); if (!b) return;
     var r = G.gorevAl(+b.dataset.al);
-    if (r) { if (G.sfx) G.sfx.firefly(); toast('+' + r + ' kıvılcım'); }
+    if (r) { if (G.sfx) G.sfx.firefly(); toast('+' + r + ' ateşböceği'); }
     renderTasks();
   });
 
@@ -612,12 +612,12 @@
       var it = EK.item(s.id);
       $('kutuCikan').innerHTML = '<img src="' + resim(it) + '" alt="">';
       $('kutuNadir').textContent = EK.NADIRLIK[s.nadir] + ' · ' + EK.TURLER[it.tur]; $('kutuNadir').className = 'n-yazi n-' + s.nadir;
-      $('kutuMetin').textContent = s.yinelenen ? it.ad + ' sende vardı: +' + s.ates + ' kıvılcım' : 'Yeni: ' + it.ad;
+      $('kutuMetin').textContent = s.yinelenen ? it.ad + ' sende vardı: +' + s.ates + ' ateşböceği' : 'Yeni: ' + it.ad;
       $('kutuGiy').hidden = !!s.yinelenen; $('kutuGiy').dataset.urun = it.id;
     } else {
       $('kutuCikan').innerHTML = '<i class="ikon-ates" aria-hidden="true"></i><b>+' + s.ates + '</b>';
-      $('kutuNadir').textContent = 'Kıvılcım'; $('kutuNadir').className = 'n-yazi n-ates';
-      $('kutuMetin').textContent = '+' + s.ates + ' kıvılcım cüzdana eklendi';
+      $('kutuNadir').textContent = 'Ateşböceği'; $('kutuNadir').className = 'n-yazi n-ates';
+      $('kutuMetin').textContent = '+' + s.ates + ' ateşböceği cüzdana eklendi';
     }
     $('kutuTamam').hidden = false;
     if (G.sfx) G.sfx.firefly();
@@ -648,7 +648,7 @@
       if (!gd.hazir && i === gd.gun) durum = 'yarin';
       // v0.90: her gün ipe asılı bir etiket (hafif eğik); alınanda yeşil damga, bugünkü sarı ve parlak, 7. gün hediye
       var egim = [-2.5, 2, -1.5, 2.5, -2, 1.5, -1][i % 7];
-      h += '<div class="gun ' + durum + (i === 6 ? ' buyuk-gun' : '') + '" style="--e:' + egim + 'deg" aria-label="' + (i + 1) + '. gün, ' + (i === 6 ? 'kutu' : gd.takvim[i] + ' kıvılcım') +
+      h += '<div class="gun ' + durum + (i === 6 ? ' buyuk-gun' : '') + '" style="--e:' + egim + 'deg" aria-label="' + (i + 1) + '. gün, ' + (i === 6 ? 'kutu' : gd.takvim[i] + ' ateşböceği') +
         (durum === 'alindi' ? ', alındı' : durum === 'bugun' ? ', bugün' : durum === 'yarin' ? ', yarın' : '') + '"><small>' + (i + 1) + '. gün</small>' +
         (i === 6 ? '<span class="kutu-cizim mini" aria-hidden="true"><i class="kc-kapak"></i><i class="kc-govde"></i></span>' : '<i class="ikon-ates" aria-hidden="true"></i>') + '<b>' + (i === 6 ? 'Kutu' : gd.takvim[i]) + '</b>' +
         (durum === 'alindi' ? '<span class="gun-damga" aria-hidden="true">' + IK.svg('tik') + '</span>' : durum === 'bugun' ? '<em aria-hidden="true">BUGÜN</em>' : durum === 'yarin' ? '<em aria-hidden="true">YARIN</em>' : '') + '</div>';
@@ -665,7 +665,7 @@
   function home2() { $('toplamAtes').textContent = G.cuzdan().ates; }
   function girisAl(kat) {
     var r = G.girisAl(kat);
-    if (r) { if (G.sfx) G.sfx.firefly(); toast('+' + r + ' kıvılcım'); }
+    if (r) { if (G.sfx) G.sfx.firefly(); toast('+' + r + ' ateşböceği'); }
     closeGiris();
   }
   $('girisAlBtn').addEventListener('click', function () {
@@ -711,7 +711,7 @@
     $('mVideoAtesBas').innerHTML = '+' + vd.odul + ' <i class="ikon-ates" aria-hidden="true"></i>';
     $('mVideoAtesAlt').textContent = vd.kalan ? 'Video izle · bugün ' + vd.kalan + '/' + vd.gunluk : 'Yarın yeniden';
     $('mVideoAtes').classList.toggle('bitti', !vd.kalan);
-    $('mKutuOlasilik').textContent = 'Kutudan çıkabilenler: ' + kd.olasilik.map(function (o) { return (o[0] === 'ates' ? 'Kıvılcım (' + kd.ates.join('–') + ')' : EK.NADIRLIK[o[0]]) + ' %' + o[1]; }).join(' · ') + '. Sende olan eşya çıkarsa kıvılcıma döner.';
+    $('mKutuOlasilik').textContent = 'Kutudan çıkabilenler: ' + kd.olasilik.map(function (o) { return (o[0] === 'ates' ? 'Ateşböceği (' + kd.ates.join('–') + ')' : EK.NADIRLIK[o[0]]) + ' %' + o[1]; }).join(' · ') + '. Sende olan eşya çıkarsa ateşböceğine döner.';
   }
   $('mKutu').addEventListener('click', function () {
     var kd = G.kutuDurum(); if (!kd.kalan) { toast('Bugünkü kutular açıldı, yarın yenisi gelir', 2000); return; }
@@ -726,7 +726,7 @@
   function kutuAcMarket() { var r = G.kutuAc(); if (r) kutuGoster(r, 'Kutu'); else renderMarket(); }
   $('mVideoAtes').addEventListener('click', function () {
     if (!G.videoAtesDurum().kalan) { toast('Bugünkü videolar izlendi, yarın yeniden', 2000); return; }
-    video(function () { var n = G.videoAtesAl(); if (n) { if (G.sfx) G.sfx.firefly(); toast('+' + n + ' kıvılcım'); } renderMarket(); });
+    video(function () { var n = G.videoAtesAl(); if (n) { if (G.sfx) G.sfx.firefly(); toast('+' + n + ' ateşböceği'); } renderMarket(); });
   });
   function renderMarket() {
     var EK = window.KuyuEkonomi, T = G.tahtalar();
@@ -856,7 +856,7 @@
     if (sahipMi(it.id)) { G.kusan(it.id); resimBellek = {}; toast(it.ad + ' kuşanıldı', 1600); urunKapat(); renderMarket(); marketKutla(it.id); return; }
     var r = G.satinAl(it.id);
     if (r.ok) { resimBellek = {}; if (G.sfx) G.sfx.won(); toast(it.ad + ' alındı ve kuşanıldı'); urunKapat(); renderMarket(); marketKutla(it.id); return; }
-    if (r.neden === 'yetersiz') toast(r.eksik + ' kıvılcım eksik. Bölümlerde ateşböceği topla; Günlük ve Haftalık Kuyu, görev ve günlük giriş de kıvılcım verir.');
+    if (r.neden === 'yetersiz') toast(r.eksik + ' ateşböceği eksik. Bölümlerde ateşböceği topla; Günlük ve Haftalık Kuyu, görev ve günlük giriş de ateşböceği verir.');
     urunAc(it.id);
   });
   $('urunVideo').addEventListener('click', function () {
@@ -939,7 +939,7 @@
     else if (it.etkinlik) { b.textContent = 'ETKİNLİK'; b.disabled = true; ac = it.etkinlik + ' olarak açılır; Market\'te satılmaz.'; }
     else if (it.isik) { b.textContent = 'IŞIK ' + it.isik; b.disabled = true; ac = 'Kuyunun ışığı ' + it.isik + '. seviyeye gelince kendiliğinden açılır.'; }
     else if (it.lig != null) { b.textContent = EK.LIG[it.lig].ad.toLocaleUpperCase('tr-TR') + ' LİG'; b.disabled = true; ac = 'Haftalık Kuyu\'da ' + EK.LIG[it.lig].ad + ' ligine ulaşınca açılır.'; }
-    else { b.innerHTML = 'MARKET · <i class="ikon-ates" aria-hidden="true"></i>' + it.fiyat; ac = 'Market\'te ' + it.fiyat + ' kıvılcım.'; }
+    else { b.innerHTML = 'MARKET · <i class="ikon-ates" aria-hidden="true"></i>' + it.fiyat; ac = 'Market\'te ' + it.fiyat + ' ateşböceği.'; }
     $('kolAcilis').textContent = ac;
   }
   $('kolSekmeler').addEventListener('click', function (e) { var b = e.target.closest('[data-kol]'); if (!b) return; kolTur = b.dataset.kol; kolSecili = null; renderKol(); });
@@ -1422,7 +1422,7 @@
   }
   function adHakYaz() {
     var d = G.isimDurum ? G.isimDurum() : null, el = $('adHak'); if (!el || !d) return;
-    el.textContent = d.bedava ? '1 ücretsiz değiştirme hakkın var' : 'Sonraki değişiklik: ' + d.video + ' video' + (d.izlenen ? ' (' + d.izlenen + '/' + d.video + ' izlendi)' : '') + ' ya da ' + d.ates + ' kıvılcım';
+    el.textContent = d.bedava ? '1 ücretsiz değiştirme hakkın var' : 'Sonraki değişiklik: ' + d.video + ' video' + (d.izlenen ? ' (' + d.izlenen + '/' + d.video + ' izlendi)' : '') + ' ya da ' + d.ates + ' ateşböceği';
   }
   $('adForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -1434,8 +1434,8 @@
     if (d.izlenen >= d.video) { if (G.isimHakki('video')) adUygula(name); return; } // videolar izlenmiş
     // v0.97: videolar tek tek; her biri bitince onay, ikincisinden sonra ad değişir
     var kalanV = d.video - d.izlenen;
-    secimAc('Ad değiştirme', 'Ücretsiz değiştirme hakkını kullandın. Yeni ad için ' + d.video + ' video izle' + (d.izlenen ? ' (' + d.izlenen + '/' + d.video + ' izlendi)' : '') + ' ya da ' + d.ates + ' kıvılcım ver.',
-      IK.svg('video') + (kalanV < d.video ? 'Video izle · ' + kalanV + ' kaldı' : 'Video izle · 1/' + d.video), '<i class="ikon-ates" aria-hidden="true"></i> ' + d.ates + ' kıvılcım' + (d.yeter ? '' : ' · yetmiyor'), d.yeter,
+    secimAc('Ad değiştirme', 'Ücretsiz değiştirme hakkını kullandın. Yeni ad için ' + d.video + ' video izle' + (d.izlenen ? ' (' + d.izlenen + '/' + d.video + ' izlendi)' : '') + ' ya da ' + d.ates + ' ateşböceği ver.',
+      IK.svg('video') + (kalanV < d.video ? 'Video izle · ' + kalanV + ' kaldı' : 'Video izle · 1/' + d.video), '<i class="ikon-ates" aria-hidden="true"></i> ' + d.ates + ' ateşböceği' + (d.yeter ? '' : ' · yetmiyor'), d.yeter,
       function () {
         video(function () {
           var r = G.isimVideo();
@@ -1444,7 +1444,7 @@
           return { sira: r.izlenen + '/' + r.gerek, metin: 'Video izlendi. ' + (r.gerek - r.izlenen) + ' video daha; sıradakine Kaydet ile bas.' };
         });
       },
-      function () { if (G.isimHakki('ates')) adUygula(name); else toast('Kıvılcım yetmiyor'); });
+      function () { if (G.isimHakki('ates')) adUygula(name); else toast('Ateşböceği yetmiyor'); });
   });
   $('tanitimBtn').addEventListener('click', runIntro);
 

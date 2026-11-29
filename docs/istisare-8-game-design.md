@@ -81,7 +81,9 @@ Ucuz Android'in işlemcisi masaüstünden kabaca 5–8 kat yavaş: ortalama kare
 
 ## P1 · Yüksek değerli
 
-### 4 · Sistem sadeleştirme ⚑ (ekonomi)
+**Törehan'ın kararları (29/11):** P1·4 tek ad **ateşböceği** (kıvılcım adı kalkar) · P1·5 **kademeli açılış** (Market 3., Görevler 5., Günlük ve Haftalık 10., Kutu 12. bölümden sonra; mevcut kayıtlarda hepsi açık) · P1·6 bölge sonu ödülü **bölgeye özel, satılmayan görünüm** (4 bölge × 2 yolculuk = 8 eşya) · P1·7 ikinci yolculuk **bölgeye göre**: Taş II ayna yerleşim, Maden II karanlık, Kristal II ayna + karanlık, Kule II su daha yakın.
+
+### 4 · Sistem sadeleştirme ⚑ (ekonomi) · para adı ✅ (v0.99.3)
 - **Kıvılcım ve ateşböceği:** toplanan ateşböceği sonuçta 1:1 kıvılcıma dönüyor; oyuncu iki adı aynı şey sanıyor ya da hiç anlamıyor. İki yol: (a) tek ad (ateşböceği) ve tek ikon, ya da (b) farkı ilk kez görüldüğü anda tek cümleyle anlatmak. **Seçimi uygulamadan önce Törehan'a sor.**
 - **Yıldız, madalya ve ışık yolu** üçü de "iyi oynadım mı" sorusuna cevap veriyor. Her birinin tek bir işi olsun: madalya = bölümde ne yaptın, yıldız = bölümün özeti, ışık yolu = uzun vadeli ödül yolu. Çakışan gösterimler ayıklanır. Öneri listesi Törehan'a sunulur, onaydan sonra uygulanır.
 
