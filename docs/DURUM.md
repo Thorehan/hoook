@@ -102,7 +102,7 @@
 ## Açık sorular (Törehan'a)
 
 - Puan doğrulama için Workers Paid (ayda 5 $) alınsın mı?
-- Ölçüm (analitik) eklensin mi, hangi hizmet?
+- **Ölçüm (analitik): P1 (30/11 karar).** Hangi hizmet? (seçenekler Törehan'a sunuldu)
 - Bekçinin adı. İki para birimi mi, tek mi. Müzik parçaları (Mustafa'dan).
 - ✅ **İstişare 6 (24/11) yanıtlandı:** kararlar `docs/istisare-6-bolum-hesap.md`. Kısa bölümler (önce Taş Kuyu), yıldız madalyalardan ve ödülsüz, harita ayrı ekran, tablo herkese açık (misafir de gönderir), ortak Funday Firebase projesi, giriş misafir + Google + e-posta, Workers Paid hesaplarla birlikte. Bekleyen: Törehan ortak Firebase projesini açacak ve Workers Paid'i alacak. ✅ A1 kısa bölüm kuralları: `docs/kisa-bolumler-plan.md`. ✅ A2 (v0.85): Taş Kuyu 18 kısa bölüm deneme olarak. ✅ A3 (v0.86): yıldızlar. ✅ A4 (v0.87): kuyu duvarı haritası. ✅ A5.1 (v0.88): Maden, Kristal ve Kule kısa bölümleri deneme olarak. ✅ A5.2 (v0.92): geçiş, kısa bölümler asıl Hikâye, kayıt taşındı. ✅ A5.3 (v0.93): ikinci yolculuk kısa bölümler (84–166). **Yol A tamam**; telefonda deneme bekliyor. İstişare 5 tamam (Aşama 3 v0.90, Aşama 4 v0.91); telefonda deneme bekliyor.
 

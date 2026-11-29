@@ -192,7 +192,11 @@
 
 **Faz 3 kısmen (27/11) ✅ v0.96:** Günlük bitişli (500 m, tepeye en kısa süre; 28/11'den, yıldız 75/35 sn, ödül 25/20/15), Haftalık'ın sonu yok; sıradaki hedef (haftanın yıldızları, rekorun, sonraki lig) üst panelde yazılır ve geçince kutlanır. Hedefler puanla ölçüldüğü için (metre değil) kuyuya çizgi olarak çizilmedi. Aynı sürümde kutu, video ile ateşböceği, ad hakkı, harita perdesi (6 bölüm üstü).
 
-**Bekleyen (Faz 4–5):** aşağıdaki 6. ve 8. sorular.
+**6. ve 8. sorular (30/11, Törehan onayı; İstişare 8'in karar filtresiyle):**
+- **1000 bölüm ve kuyu paketleri: P2, çıkıştan sonra ve oyuncu verisine bağlı.** Çıkış 166 bölümle. Paketler, oyuncuların nerede bıraktığı ve kaçının 166'ya ulaştığı görülünce. Yeni kuyularda "ikinci yolculuk" kalıbı tekrar etmez; her kuyu kendi zorluk eğrisiyle.
+- **Ölçüm (analitik): P1.** Bölüm bölüm takılma verisi olmadan paket dengelenmez. Hizmet seçimi Törehan'da (online).
+- **Kural (P1, hemen):** bölüm numaraları kalıcı; yeni bölümler yalnız sona eklenir (bir daha kayıt taşınmasın).
+- **Yeni halkalar:** şimdi yok. İlk paketin tek yeni mekaniği **yüzen halka** (suyla yükselir), ikincisinin **tek kullanımlık halka**. **Red:** ray halkası (çark ve sarkaçla aynı iş), akış halkası (fırlatma yolu ve akış ateşböcekleri aynı işi yapıyor), hız zinciri (hız halkası ve alevlenme), kova asansörü (fener zaten dinlenme anı).
 
 ## 6b · Karar soruları (ilk liste)
 
