@@ -13,7 +13,7 @@
    Kayıt nesnesi üzerinde çalışır, DOM bilmez; Node'da da yüklenir (tools/gecis-test.js). */
 (function (root) {
   'use strict';
-  var KISA_DENEME = 100, IKINCI_FARK = 59, SURUM = 3, SURUM_IKINCI = 4, SURUM_FAZ2 = 5;
+  var KISA_DENEME = 100, IKINCI_FARK = 59, SURUM = 3, SURUM_IKINCI = 4, SURUM_FAZ2 = 5, SURUM_AYNA = 6;
 
   // eski bölüm numarası → yeni numara (null: artık yok)
   function esle(eski, kisaSayi) {
@@ -89,7 +89,16 @@
     return true;
   }
 
-  var api = { kisaGecis: kisaGecis, ikinciGecis: ikinciGecis, faz2Sifirla: faz2Sifirla, esle: esle, SURUM: SURUM, SURUM_IKINCI: SURUM_IKINCI, SURUM_FAZ2: SURUM_FAZ2, IKINCI_FARK: IKINCI_FARK };
+  // v0.99.6 (İstişare 8 P1·7): Taş II ve Kristal II aynalandı; o bölümlerin hayaletleri eski yolu gösterir, bir kez silinir.
+  // Madalyalar, yıldızlar ve en iyi süreler kalır (bölüm aynı, yalnız yansımış). aynaMi(n): bölüm aynalı mı.
+  function aynaSifirla(save, hayalet, aynaMi) {
+    if ((save.hikayeV || 0) !== SURUM_FAZ2) return false;
+    if (hayalet && hayalet.bolum) Object.keys(hayalet.bolum).forEach(function (k) { if (aynaMi(+k)) delete hayalet.bolum[k]; });
+    save.hikayeV = SURUM_AYNA;
+    return true;
+  }
+
+  var api = { aynaSifirla: aynaSifirla, SURUM_AYNA: SURUM_AYNA, kisaGecis: kisaGecis, ikinciGecis: ikinciGecis, faz2Sifirla: faz2Sifirla, esle: esle, SURUM: SURUM, SURUM_IKINCI: SURUM_IKINCI, SURUM_FAZ2: SURUM_FAZ2, IKINCI_FARK: IKINCI_FARK };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuGecis = api;
 })(typeof window !== 'undefined' ? window : this);

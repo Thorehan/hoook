@@ -97,7 +97,10 @@ Eşyalar (çizimi hazır türlerle; Taş I başlık → pelerin, Maden I fener b
 
 - Bir bölge (Taş Kuyu, Maden, Kristal, Kule) bitince büyük bir an: kutlama (ateşböcekleri, fener yanar), bölgenin özeti (yıldızlar), tek bir anlamlı ödül (bölgeye özel kozmetik ya da bekçinin notu). Ödül türü Törehan'a sorulur ⚑ (ekonomi, hikâye).
 
-### 7 · İkinci yolculuk çeşitliliği ⚑ (oynanış)
+### 7 · İkinci yolculuk çeşitliliği ⚑ (oynanış) ✅ (v0.99.6)
+
+Uygulanan: Taş II (84–101) ayna yerleşim; Maden II (102–119) karanlık; Kristal II (120–143) ayna + karanlık; Kule II (144–166) su 1 m daha yakın (2 m denendi: temkinli %5 oyuncu bir bölümü bitiremedi, %20 hata yapan oyuncu çok zorlandı). Bot 83/83, tek taraf 0, temkinli %5'in bitiremediği 0, nişanda kurala aykırı 0.
+
 - Bugün 84–166, 1–83'ün otomatik zor hâli; "aynı bölüm, daha zor" hissi veriyor.
 - Yeni mekanik eklemeden bölgeye özel kurallar: ayna görünüm (sol ve sağ yer değiştirir), karanlık (yalnız Çıra'nın ışığı), farklı su davranışı, özel halkaların farklı karışımı. Her bölgeye bir kural.
 - Bot ve denge araçlarının hepsi geçmeli (`CLAUDE.md` §4). Kurallar uygulanmadan önce Törehan'a sunulur.

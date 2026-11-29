@@ -72,6 +72,14 @@
     GC.faz2Sifirla(save, hk);
     try { if (hk) localStorage.setItem('kuyu.hayalet', JSON.stringify(hk)); localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
   })();
+  // v0.99.6 (İstişare 8 P1·7): aynalanan ikinci yolculuk bölgelerinin (Taş II, Kristal II) hayaletleri bir kez silinir (save.hikayeV 6)
+  (function ayna() {
+    var GC = window.KuyuGecis, T = window.KuyuBolumler;
+    if (!GC || !GC.aynaSifirla || !T || !T.kisaSayi || (save.hikayeV || 0) !== GC.SURUM_FAZ2) return;
+    var hk = null; try { hk = JSON.parse(localStorage.getItem('kuyu.hayalet') || 'null'); } catch (e) {}
+    GC.aynaSifirla(save, hk, function (n) { return n > T.kisaSayi && GEN.AYNA_BOLGE.indexOf((T.kisaBul(n - T.kisaSayi) || {}).bolge) >= 0; });
+    try { if (hk) localStorage.setItem('kuyu.hayalet', JSON.stringify(hk)); localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
+  })();
   GOREV.ensure(save);
   EKO.ensure(save);
   // v0.99.5: bölge sonu ödülleri geriye dönük (bölgenin son bölümü geçilmişse; sessiz, Koleksiyon'da görünür)
@@ -1998,6 +2006,7 @@
     drawAkanlar(t);
     drawParticles(dt);
     drawDusus(t);
+    if (sim.def.karanlik) drawKaranlik(t, vh);
     drawWater(t);
     drawToz(t, 1.25, 6, 1.5, 0.13);
     drawFloaters(dt);
@@ -2008,6 +2017,27 @@
     drawGucHud();
     if (finalT !== null) drawFinal();
     drawPerde(dt);
+  }
+
+  // ---------- karanlık (v0.99.6, İstişare 8 P1·7) ----------
+  // Maden II ve Kristal II: kuyuyu yalnız Çıra'nın ışığı aydınlatır. Yalnız görüntü: fizik, nişan ve botlar aynı.
+  // Adil kalsın diye kanca menzilindeki halkalar karanlığın üstünde soluk bir parıltıyla görünür, hedef işaretleri ve
+  // ateşböcekleri (kendi ışıkları var) karanlığın üstüne yeniden çizilir; su ve gösterge her zaman görünür.
+  function drawKaranlik(t, vh) {
+    var p = sim.p, ic = 150, dis = 330;
+    var g = ctx.createRadialGradient(p.x, p.y, ic, p.x, p.y, dis);
+    g.addColorStop(0, 'rgba(4,5,10,0)'); g.addColorStop(0.55, 'rgba(4,5,10,0.6)'); g.addColorStop(1, 'rgba(4,5,10,0.9)');
+    ctx.fillStyle = g; ctx.fillRect(-40, cam - 40, CFG.W + 80, vh + 80);
+    ctx.save();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,214,150,' + (0.32 + 0.08 * Math.sin(t * 3)) + ')';
+    sim.rings.forEach(function (r) {
+      var d = Math.hypot(r.x - p.x, r.y - p.y);
+      if (d < ic || d > CFG.HOOK_MAX + 20 || r.y < cam - 30 || r.y > cam + vh + 30) return;
+      ctx.beginPath(); ctx.arc(r.x, r.y, CFG.RING_R, 0, 6.29); ctx.stroke();
+    });
+    ctx.restore();
+    sim.fireflies.forEach(function (f) { if (!f.got && f.y > cam - 20 && f.y < cam + vh + 20) drawFirefly(f, t); });
+    drawAimMarkers(t);
   }
 
   // ---------- görsel akıcılık (v0.56) ----------

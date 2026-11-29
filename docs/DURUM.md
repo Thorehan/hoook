@@ -24,8 +24,9 @@
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.5)
+## Son durum (v0.99.6)
 
+- **v0.99.6** (30/11/2026, Törehan): İstişare 8 P1·7 ikinci yolculuk bölge kuralları (Taş II ayna, Maden II karanlık, Kristal II ayna + karanlık, Kule II su 1 m daha yakın). Bot 83/83, tek taraf 0, temkinli oyuncu hepsini bitiriyor. **İstişare 8 P1 tamam.** Telefonda denenecek: `docs/telefon-testi.md` §46. Sırada P2 (kıl payı anı, "Bugün" kartı, az oyunculu lig) ve bekleyen P0 maddeleri (puan doğrulama için Workers Paid, telefonda performans ölçümü).
 - **v0.99.5** (29/11/2026, Törehan): İstişare 8 P1·6 bölge sonu anı: kutlama tabelası ve 8 satılmayan bölge görünümü (geriye dönük de verilir). Telefonda denenecek: `docs/telefon-testi.md` §45. Sırada P1·7 ikinci yolculuk kuralları.
 - **v0.99.4** (29/11/2026, Törehan): İstişare 8 P1·5 kademeli açılış (Market 3., Görevler 5., Günlük ve Haftalık 10., Kutu 12.; eski kayıtlarda hepsi açık). Telefonda denenecek: `docs/telefon-testi.md` §44. Sırada P1·6 bölge sonu anı.
 - **v0.99.3** (29/11/2026, Törehan): İstişare 8 P1·4: para birimi yeniden tek ad, ateşböceği (kıvılcım adı ve ikonu kalktı). P1 kararları alındı (istişare belgesi §P1); sırada P1·5 kademeli açılış.

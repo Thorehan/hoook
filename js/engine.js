@@ -130,10 +130,13 @@
         if (r[2] === 'yay') o.yay = r[3] || 0; // okun dikeyden açısı (derece, eksi sol)
         if (r[2] === 'gecit') o.gecitId = r[3];  // geçit girişi; çıkışı aynı numaralı 'cikis'
         if (r[2] === 'cikis') o.cikisId = r[3];
-        if (r[2] === 'sarkac') { o.sarkac = true; makeSwing(o); }
+        if (r[2] === 'sarkac') { o.sarkac = true; makeSwing(o); if (def.ayna) { o.sw.ph = (((CFG.W - r[0]) * 7 + r[1] * 13) % 628) / 100 + Math.PI; swingAt(o, 0); } } // v0.99.6: ayna = asıl bölümün yansıması
         if (r[2] === 'fener') o.fener = true; // Hikâye kontrol noktası (v0.57)
         if (r[2] === 'kor') o.kor = true; // kor halka (v0.69): 1,5 sn sonra söner ve bırakır
-        if (r[2] === 'cark') makeCark(o, r[0], r[1], r[3] || 0, r[4] || 1); // döner çark halkası (v0.70): [merkez x, merkez y, 'cark', sıra, yön]
+        if (r[2] === 'cark') { // döner çark halkası (v0.70): [merkez x, merkez y, 'cark', sıra, yön]
+          makeCark(o, r[0], r[1], r[3] || 0, r[4] || 1);
+          if (def.ayna) { o.cark.a0 = Math.PI - ((r[3] || 0) * 2 * Math.PI / CFG.CARK_N + (((CFG.W - r[0]) * 3 + r[1] * 5) % 628) / 100); o.cark.w = -o.cark.w; carkAt(o, 0); }
+        }
         return o;
       }),
       goal: def.goal ? { x: def.goal[0], y: def.goal[1] } : null,

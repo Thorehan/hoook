@@ -328,6 +328,12 @@ Hikâye ekranındaki "Yeni Maden", "Yeni Kristal Mağara" ve "Yeni Eski Kule · 
 - [ ] Bir bölgenin son bölümünü ilk kez geçince sonuç kartında "… tamam!" tabelası, yıldızlar ve ödül çıkıyor mu? Fanfar hoş mu?
 - [ ] Kart küçük ekranda taşıyor mu?
 
+## 46. İkinci yolculuk kuralları (v0.99.6, 5 dk)
+- [ ] Taş II (84–101): bölüm aynalı mı (ilk yolculuktaki hâlinin yansıması)? Kafa karıştırıyor mu, tazelik veriyor mu?
+- [ ] Maden II (102–119): karanlıkta menzildeki halkalar ve hedef görünüyor mu? Adil mi, fazla mı karanlık?
+- [ ] Kristal II (120–143): ayna + karanlık birlikte çok mu zor?
+- [ ] Kule II (144–166): su daha yakın; sıkıştırıyor mu, haksız mı?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

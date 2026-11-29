@@ -847,16 +847,50 @@
   // İkinci yolculuğun kısa bölümleri (v0.93, A5.3): ilk yolculuğun kısa tarifinden, uzun ikinci yolculuğun kurallarıyla (ikinciTarif):
   // yazı ve kutu yok, öğret → sına (en az 1 ateşböceği), su baştan ve daha yakından izler, halkalar biraz seyrek, not yok.
   // Kendi tohum alanı (ilk yolculuğun aynı bölümünün farklı kuyusu); öteki üreticilerin rastgele sayı sırası değişmez.
+  // İkinci yolculuğun bölge kuralları (v0.99.6, İstişare 8 P1·7, Törehan 29/11): "aynı bölüm, daha zor" hissini kırmak için.
+  // Taş II ayna yerleşim, Maden II karanlık, Kristal II ayna + karanlık, Kule II su daha yakın. Ayna, kurulan bölümün sonradan
+  // yansıtılmasıdır (rastgele sayı çekilmez; ilk yolculuk, Günlük ve Haftalık aynı kalır); kontrol aynı (sol yarı sol hedef).
+  var AYNA_BOLGE = [0, 2], KARANLIK_BOLGE = [1, 2], KULE2_YAKIN = 1;
+  function aynala(d) {
+    var W = 360;
+    function ax(x) { return Math.round((W - x) * 100) / 100; }
+    d.rings = d.rings.map(function (r) {
+      var o = r.slice(); o[0] = ax(r[0]);
+      if (r[2] === 'yay') o[3] = -(r[3] || 0);
+      return o;
+    });
+    d.rects = (d.rects || []).map(function (r) {
+      var o = r.slice(); o[0] = Math.round((W - r[0] - r[2]) * 100) / 100;
+      if (o[5] === 'l') o[5] = 'r'; else if (o[5] === 'r') o[5] = 'l';
+      return o;
+    });
+    d.start = [ax(d.start[0]), d.start[1]];
+    if (d.goal) d.goal = [ax(d.goal[0]), d.goal[1]];
+    ['akintilar'].forEach(function (k) { if (d[k]) d[k] = d[k].map(function (a) { var o = a.slice(); o[0] = Math.round((W - a[0] - a[2]) * 100) / 100; return o; }); });
+    ['gucler', 'boxes', 'fenerler'].forEach(function (k) { if (d[k]) d[k] = d[k].map(function (a) { var o = a.slice(); o[0] = ax(a[0]); return o; }); });
+    if (d.buttons) d.buttons = d.buttons.map(function (b) { var o = b.slice(); o[0] = Math.round((W - b[0] - (b[2] || 0)) * 100) / 100; return o; });
+    if (d.yazilar) d.yazilar = d.yazilar.map(function (y) { if (Array.isArray(y)) { var o = y.slice(); o[0] = ax(y[0]); return o; } var c = Object.assign({}, y); if (c.x != null) c.x = ax(c.x); return c; });
+    if (d.dalB2) d.dalB2 = Array.isArray(d.dalB2) ? [ax(d.dalB2[0]), d.dalB2[1]] : Object.assign({}, d.dalB2, d.dalB2.x != null ? { x: ax(d.dalB2.x) } : {});
+    ['route', 'ffRoute', 'hizRoute', 'dalRoute'].forEach(function (k) {
+      if (d[k]) d[k] = d[k].map(function (st) { if ((st[0] === 'hook' || st[0] === 'fling') && typeof st[1] === 'number') { var o = st.slice(); o[1] = ax(st[1]); return o; } return st; });
+    });
+    d.ayna = true;
+    return d;
+  }
   function createKisaIkinci(no) {
     var T = tarifler(), t0 = T && T.kisaBul && T.kisaBul(no);
     if (!t0) return null;
     var t = kisaUzat(T, t0); // Faz 2: ikinci yolculuk da aynı uzunlukta
     // öğretten sınaya dönen bölme ve zikzaklı bölme zikzak kalır: tek tarafa basan oyuncu ilerleyemesin (hikaye-denge: tek taraf 0)
     var bl = t.bolmeler.map(function (b) { var o = ikinciBolme(b); if ((b.tur === 'ogret' && !b.panel) || b.duzen === 'zikzak') o.duzen = 'zikzak'; return o; }); // panel öğreten bölmede panel zaten yön seçtirir
-    var tarif = Object.assign({}, t, { bolmeler: bl, takip: Math.min(t.takip || 99, IKINCI_TAKIP[t.bolge]), su: 0, suFener: null, not: 0, ikinci: true,
-      ipucu: 'İkinci yolculuk: su baştan ve daha yakından izliyor. ' + t.ipucu });
+    var kural = AYNA_BOLGE.indexOf(t.bolge) >= 0 && KARANLIK_BOLGE.indexOf(t.bolge) >= 0 ? 'Kuyu aynada ve karanlık. ' : AYNA_BOLGE.indexOf(t.bolge) >= 0 ? 'Kuyu aynada: halkalar yer değiştirdi. ' :
+      KARANLIK_BOLGE.indexOf(t.bolge) >= 0 ? 'Karanlık: yalnız Çıra\'nın ışığı aydınlatır. ' : t.bolge === 3 ? 'Su daha yakın. ' : '';
+    var tarif = Object.assign({}, t, { bolmeler: bl, takip: Math.min(t.takip || 99, IKINCI_TAKIP[t.bolge]) - (t.bolge === 3 ? KULE2_YAKIN : 0), su: 0, suFener: null, not: 0, ikinci: true,
+      ipucu: 'İkinci yolculuk: su baştan ve daha yakından izliyor. ' + kural + t.ipucu });
     var d = bolumKur(tarif, 200 + no, 1900003 + no * 7927);
     d.kisa = no; d.kisaIkinci = no; d.fenerli = !!t.final;
+    if (AYNA_BOLGE.indexOf(t.bolge) >= 0) aynala(d);
+    if (KARANLIK_BOLGE.indexOf(t.bolge) >= 0) d.karanlik = true;
     return d;
   }
   function bolumKur(tarif, no, tohum) {
@@ -1117,7 +1151,7 @@
     }, ek);
   }
 
-  var api = { createBolum: createBolum, createKisa: createKisa, createKisaIkinci: createKisaIkinci, HAFTALIK_SU: HAFTALIK_SU, createHaftalik: createHaftalik, ENDLESS_WATER: { base: 38, perM: 0.3, perS: 0, cap: 300 }, createLevel: createLevel, bolumSuyu: bolumSuyu, createEndless: createEndless, KURALLAR: KURALLAR, gunKurali: gunKurali, target: target, hangOf: hangOf, ffAlternative: ffAlternative, rng: rng };
+  var api = { AYNA_BOLGE: AYNA_BOLGE, KARANLIK_BOLGE: KARANLIK_BOLGE, createBolum: createBolum, createKisa: createKisa, createKisaIkinci: createKisaIkinci, HAFTALIK_SU: HAFTALIK_SU, createHaftalik: createHaftalik, ENDLESS_WATER: { base: 38, perM: 0.3, perS: 0, cap: 300 }, createLevel: createLevel, bolumSuyu: bolumSuyu, createEndless: createEndless, KURALLAR: KURALLAR, gunKurali: gunKurali, target: target, hangOf: hangOf, ffAlternative: ffAlternative, rng: rng };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuGen = api;
 })(typeof window !== 'undefined' ? window : this);
