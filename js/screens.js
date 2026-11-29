@@ -1193,12 +1193,12 @@
       var hedef = Math.max(hrEnUst(), y - kuyu.clientHeight * 0.55), dt = izT ? Math.min(0.05, (now - izT) / 1000) : 0.016; izT = now;
       kuyu.scrollTop += (hedef - kuyu.scrollTop) * (1 - Math.exp(-dt * 9));
     }
-    if (!o.takip) hrKamKay(hrKamHedef(b));
+    if (!o.takip && !o.kamerasiz) hrKamKay(hrKamHedef(b));
     // yedek (v0.97): kareler durursa (arka plan, yavaş cihaz) atlama süresinden biraz sonra kendiliğinden biter
     setTimeout(function () {
       if (hrUcus !== ucus) return;
       hrAtisIp(0, 0, 0, 0); hrUcus = null; hrCiraKoy(b);
-      if (o.takip) kuyu.scrollTop = Math.max(hrEnUst(), son.y - kuyu.clientHeight * 0.55); else hrKaydir(b, false);
+      if (o.takip) kuyu.scrollTop = Math.max(hrEnUst(), son.y - kuyu.clientHeight * 0.55); else if (!o.kamerasiz) hrKaydir(b, false);
       if (bitti) bitti();
     }, IP + UC + 500);
     (function kare(now) {
@@ -1225,8 +1225,8 @@
     })(t0);
   }
   // v0.97: geçilmiş bir bölüme dokununca Çıra önce tek atışla oraya iner ve asılı bekler, bölüm sayfası sonra açılır.
-  // v0.99 (İstişare 8 P0·1, Törehan 29/11): vazgeçilince hiçbir şey hareket etmez; Çıra baktığın bölümde asılı kalır,
-  // kamera yerinde durur (eski 5 atlamalı geri tırmanış göz yoruyordu). Sıradaki halka ekranın dışındaysa altta
+  // v0.99 (İstişare 8 P0·1, Törehan 29/11): vazgeçilince kamera yerinde durur (eski 5 atlamalı geri tırmanış ve sert takip göz yoruyordu);
+  // Çıra tek atışla sıradakine döner (hrGeriDon). Sıradaki halka ekranın dışındaysa altta
   // "Sıradakine dön" çıkar; basınca kamera tek ve kesintisiz kayar (hızlı başlar, yumuşak durur; en çok ~0,8 sn).
   function hrSira() { return Math.min(nextLevel(), G.bolumSayi); }
   function hrKamHedef(n) { var k = $('hrKuyu'); return Math.max(hrEnUst(), hrUstten(hrKonum[n].y) - k.clientHeight * 0.55); }
@@ -1264,7 +1264,14 @@
     $('hrDon').classList.remove('acik');
     hrKamKay(hrKamHedef(s), function () { if (!reduceMotion) hrSavrulT = performance.now(); });
   });
-  function hrGeriDon() { hrDonGuncelle(); }
+  // v0.99.1 (Törehan 29/11): vazgeçilince Çıra kendiliğinden en son ulaşılan (sıradaki) bölüme döner: kancasını yukarı atar ve
+  // tek atışta oraya çıkar. Kamera takip etmez, yerinde kalır; sıradakine bakmak için "Sıradakine dön".
+  function hrGeriDon() {
+    var s = hrSira();
+    if (current !== 'ekHarita' || hrUcus || hrCiraN === s || !hrKonum[s]) { hrDonGuncelle(); return; }
+    if (reduceMotion) { hrCiraKoy(s); hrDonGuncelle(); return; }
+    hrAtla(hrCiraN, s, null, { ip: 200, uc: 460, kamerasiz: true });
+  }
   function openHarita() {
     var s = save(), sira = Math.min(nextLevel(), G.bolumSayi), son = s.haritaSon || 0;
     var bas = son && son < sira ? sira - 1 : sira; // birden çok bölüm geçildiyse yalnız son atlama gösterilir
