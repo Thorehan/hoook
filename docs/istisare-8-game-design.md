@@ -51,7 +51,30 @@ Sınıflar: **P0** mutlaka yapılmalı · **P1** yüksek değerli iyileştirme �
 - **Törehan yapar:** Cloudflare Workers Paid (ayda 5 $) alınır. Hesaplar Törehan'da; `sunucu/` değişiklikleri ve yayına alma Törehan'la birlikte.
 - Günlük hız parkuru bunun en kolay ve en adil ilk adayı (sabit tohum, ölçü süre).
 
-### 3 · Performans ölçümü
+### 3 · Performans ölçümü ⏳ (v0.99.2: ölçüm aracı hazır, telefon ölçümü bekliyor)
+
+**Ölçüm aracı (v0.99.2):** adrese `?olcum=1` eklenince (bir kez yeter, açık kalır; `?olcum=0` kapatır) sol üstte şerit: son 2 saniyenin fps'i, en uzun kare, takılma sayısı (50 ms'den uzun kare) ve ekranın adı. Renk: yeşil ≥50 fps, sarı 35–49, kırmızı <35. Şeride dokununca ekran ekran özet (ortalama fps, en kötü %1, takılma) ve cihaz bilgisi panoya kopyalanır. Kapalıyken hiçbir şey çalışmaz (`js/olcum.js`).
+
+**Masaüstü ölçümü (29/11, Claude; karede işlemci süresi, telefon görünümü 375×812, dpr 2):**
+
+| Ekran | Kare başına | Not |
+|---|---|---|
+| Ana ekran (sahne tuvali) | ort. 1,1–3,3 ms, en kötü 5,8 ms | Her karede ateşböcekleri için 8–38 yeni ışık gradyanı; 9 süren CSS animasyonu, 3'ü `filter` (her karede yeniden boyama) |
+| Harita | ort. 0,5 ms | Hafif; ama 1717 DOM düğümü (166 halka, yıldızlar, ip SVG'si) |
+| Market | ~0 ms | 14 animasyon, hepsi `transform` (ucuz) |
+| Oyun içi (bölüm 40 / 100 / Haftalık) | ort. 1,2–2,2 ms, p95 2,7–5,7 ms | Karede ~5–15 ışık gradyanı, ~50–80 yay, ~45–75 dolgu; tuval 750×1624 |
+| Oyun içi sıçramalar | 2–3 kare / 240'ta 25–41 ms | Kaynağı belirsiz: çöp toplama (karede ~3–4,5 KB ayırma) ya da önizleme penceresinin gizli olması. Telefonda doğrulanmalı |
+
+Ucuz Android'in işlemcisi masaüstünden kabaca 5–8 kat yavaş: ortalama kareler bütçede (16,7 ms) kalmalı, ama ana ekran ve oyun içi gradyan yükü ile sıçramalar sınırda olabilir.
+
+**Aday iyileştirmeler (telefon ölçümü kırmızı ya da sarı çıkarsa, sırayla):**
+1. Işık hâlelerini önceden çizilmiş tek bir görüntüden basmak (her karede yeni gradyan yerine). Görünüş aynı kalır; ana ekran ve oyun içinde gradyan sayısı ~0'a iner.
+2. Ana ekrandaki `filter` animasyonlarını (OYNA ışıması vb.) `opacity` ile yapmak; yeniden boyama kalkar.
+3. Haritada yalnız görünen halkaları çizmek (166 halkanın hepsi yerine ekranın çevresindekiler).
+4. Oyun içinde parçacık ve yazı nesnelerini yeniden kullanmak (çöp toplama sıçramalarını azaltır).
+5. Gerekirse Ayarlar'da "düşük grafik": tuval yoğunluğu 1,5, toz ve yansıma kapalı.
+
+**Kabul:** ucuz bir Android telefonda (2–3 GB bellek) ana ekran, harita, Market ve oyun içinde ortalama ≥50 fps, oyun içinde takılma dakikada 2'den az.
 - Ucuz bir Android telefonda (2–3 GB bellek) ölç: ana ekran (sallanan etiketler), harita (yüzlerce halka), Market, oyun içi (efektler, su, ışık).
 - Hedef: oyunda 60 fps'e yakın, menülerde takılma yok. Düşükse: ekran dışındaki salınımları durdur, haritada yalnız görünen halkaları çiz, efekt yoğunluğunu cihaza göre düşür (ayarlarda "düşük grafik" gerekirse).
 - Sonuç `docs/telefon-testi.md`'ye yazılır.

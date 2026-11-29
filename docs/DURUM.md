@@ -24,8 +24,9 @@
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.1)
+## Son durum (v0.99.2)
 
+- **v0.99.2** (29/11/2026, Törehan): İstişare 8 P0·3 ölçüm aracı: `?olcum=1` ile kare hızı şeridi ve kopyalanabilir özet. Masaüstü ölçümü ve aday iyileştirmeler `docs/istisare-8-game-design.md` §3. **Bekleyen:** ucuz bir Android telefonda ölçüm (`docs/telefon-testi.md` §43); iyileştirmeler sonuca göre seçilecek.
 - **v0.99.1** (29/11/2026, Törehan): Vazgeç'te Çıra kendiliğinden sıradaki bölüme tek atışla döner, kamera takip etmez ve yerinde kalır.
 - **v0.99** (29/11/2026, Törehan): İstişare 8 P0·1 harita kamerası: vazgeçince hareket yok, "Sıradakine dön" düğmesi, tek kesintisiz kayma (50 bölüm 0,79 sn), atlamalarda yumuşak takip. Dört ekran boyutunda denendi. Telefonda denenecek: `docs/telefon-testi.md` §42. Sırada P0·2 puan doğrulama (Workers Paid, Törehan alacak) ve P0·3 performans ölçümü.
 - **v0.98** (28/11/2026, Muhammed): Görsel hata düzeltmesi: Hikâye'de düşüş sınırı görünür oldu. Tutunulan en yüksek yerin 520 birim (~26 m) altına düşmek Çıra'yı söndürüyordu (v0.57 kuralı) ama ekranda çizilmiyordu; oyuncu "su görünmeden yandım" sanıyordu. Artık sınırın altı karanlık, kenarı kesik ince çizgi (Çıra yaklaşınca parlar); sınır ekranın altındayken yaklaştıkça alt kenarda mor uyarı; düşerek sönünce "çok düştün". Su sınırdan yukarıdaysa (izleyen su) çizilmez. Kural ve fizik aynı. Ayrıca v0.97'nin Market "yeni" rozeti oyundaki tanıtım kartının "YENİ" etiketiyle aynı sınıf adını kullanıyordu; ayrıldı (`m-yeni`). Telefonda denenecek: `docs/telefon-testi.md` §41.

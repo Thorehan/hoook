@@ -312,6 +312,12 @@ Hikâye ekranındaki "Yeni Maden", "Yeni Kristal Mağara" ve "Yeni Eski Kule · 
 - [ ] Sonuç kartından sıradaki bölüme geçiş ve geçilmiş bölüme atlama: kamera yumuşak mı?
 - [ ] Kayarken ekrana dokununca kayma duruyor mu?
 
+## 43. Performans ölçümü (v0.99.2, 5 dk, mümkünse ucuz bir Android'de)
+- [ ] Tarayıcıda https://thorehan.github.io/hoook/?olcum=1 aç (sol üstte şerit çıkar; kapatmak için ?olcum=0).
+- [ ] Sırayla 1'er dakika: ana ekran, harita (aşağı yukarı kaydır), Market, bir Hikâye bölümü, Günlük ya da Haftalık.
+- [ ] Şeride dokun, kopyalanan özeti Törehan'a (ya da Claude'a) gönder. Telefonun modelini de yaz.
+- [ ] Kırmızı (35 fps altı) ya da sık takılma görülen ekranı not et.
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

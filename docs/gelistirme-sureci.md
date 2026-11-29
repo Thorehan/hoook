@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-11-29 · v0.99.2 · İstişare 8 P0·3: `?olcum=1` performans ölçüm göstergesi (fps, en uzun kare, takılma, ekran ekran özet); masaüstü ölçümü ve aday iyileştirmeler istişare belgesinde.
 - 2026-11-29 · v0.99.1 · Vazgeç'te Çıra tek atışla sıradaki bölüme döner, kamera takip etmez.
 - 2026-11-29 · v0.99 · İstişare 8 P0·1 harita kamerası: vazgeçince hareket yok, "Sıradakine dön" ile tek kesintisiz kayma, atlamalarda sönümlü takip.
 - 2026-11-28 · v0.98 · Görsel hata düzeltmesi: Hikâye'de düşüş sınırı görünür oldu. Tutunulan en yüksek yerin 520 birim (~26 m) altına düşmek Çıra'yı söndürüyordu (v0.57 kuralı) ama ekranda çizilmiyordu; oyuncu "su görünmeden yandım" sanıyordu. Artık sınırın altı karanlık, kenarı kesik ince çizgi (Çıra yaklaşınca parlar); sınır ekranın altındayken yaklaştıkça alt kenarda mor uyarı; düşerek sönünce "çok düştün". Su sınırdan yukarıdaysa (izleyen su) çizilmez. Kural ve fizik aynı. Ayrıca v0.97'nin Market "yeni" rozeti oyundaki tanıtım kartının "YENİ" etiketiyle aynı sınıf adını kullanıyordu; ayrıldı (`m-yeni`).
