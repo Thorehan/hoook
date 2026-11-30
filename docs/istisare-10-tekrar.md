@@ -1,0 +1,56 @@
+# İstişare 10 · Tekrar hissi ve düşen engel (taslak, 30/11/2026)
+
+> Törehan'ın sorusu (30/11): "Oyunda çok tekrar var hissettiriyor, bölümlerin yeni başarma hissi yok, bir yerden sonra sıkılınabilir." Düşen engel fikri **kesin değil**; istişare ve testten sonra onaylanırsa gelir. Gelirse oyunun başında değil, sonraki bölümlerde. **Bu belge öneridir, karar yok; kod yazılmadı.**
+
+## 1 · Sorun nerede?
+
+Her bölüm aynı döngüyle bitiyor: sol-sağ bas, tepeye çık, yıldız al. Mekanikler değişiyor ama **bitiş anı** ve **ödül anı** hep aynı. Oyuncu "yeni bir şey başardım" demiyor, çünkü:
+- Bölüm sonu her yerde aynı sonuç kartı.
+- Nadir, beklenmedik bir an yok (her şey tarifte, her bölümde aynı yoğunlukta).
+- İlerleme haritada sayı olarak görünüyor; kuyuda iz bırakmıyor.
+
+## 2 · Oyunu değiştirmeyen, gözle görülen, tatmin eden öneriler
+
+Hepsi oynanış çekirdeğini (nişan, hız, su) değiştirmez. Önerilen sıra:
+
+| # | Öneri | Ne görülür | Etki | Bedel |
+|---|---|---|---|---|
+| 1 | **Altın ateşböceği** | Bazı bölümlerde (ör. her 4–5 bölümde bir, tarifte sabit) riskli bir köşede tek parlak ateşböceği. Alınınca kısa parıltı ve ses, +5. | "Bu bölümde bir sır vardı" hissi; tekrar oynatma nedeni. | Küçük ekonomi etkisi (⚑ Törehan). Rastgele sayı çekmez. |
+| 2 | **Akış kademeleri** | Akış x5, x10, x15'te ekran kenarında ışık halkası, sesin perdesi bir basamak yükselir, Çıra'nın izi kalınlaşır. | Ustalık anı görünür olur; ödül sayıdan hisse geçer. | Yalnız çizim ve ses. |
+| 3 | **Bölge bitişi sahnesi** | Bölgenin son bölümünde (18, 36, 60, 83) Çıra tepeye çıkınca kısa bir sahne: fener yanar, haritada o bölgenin bütün fenerleri sırayla tutuşur. | "Bir bölüm bitti" değil, "bir yer bitti" hissi. | Yalnız görüntü; 3 sn, geçilebilir. |
+| 4 | **Kuyuda iz** | Geçilen her bölüm, haritada duvara küçük kalıcı bir iz bırakır (tebeşir çentiği, Kusursuz'da yıldız çentiği). | İlerleme göze görünür birikir. | Yalnız harita çizimi. |
+| 5 | **Bitiş çeşitliliği** | Son halkaya tutunuş bölgeye göre değişir: Taş'ta kova sallanır, Maden'de vagon zili, Kristal'de kristal çınlar, Kule'de çan. | Aynı an her bölgede farklı ses ve görüntü. | Ses ve küçük animasyon. |
+| 6 | **Ateşböceği yağmuru** | Her bölgede bir "nefes" bölümü: tehlikesi az, ateşböceği çok, toplama sesi ritimli. | Zor bölümlerin arasında rahatlama ve tatmin. | Tarif değişikliği; bölüm numarası değişmez. Ekonomi (⚑). |
+
+Ölçüm: anonim ölçüm (`ONLINE.olay`) bölüm başına geçiş, ölüm ve yarıda bırakma sayılarını zaten topluyor (`node tools/olcum-rapor.js`); öneriler girmeden önce ve sonra karşılaştırılır.
+
+## 3 · Düşen engel (Törehan'ın fikri)
+
+**Dikkat:** Kalıcı kararlarda "Zorluk yok: diken ve taş yok, tek tehlike su" yazıyor. Düşen engel öldürmüyor ama yeni bir tehdit; bu kuralı Törehan açıkça değiştirmeli (⚑).
+
+**Önerilen biçim: sarkıt.**
+- **Haber verme:** Bir halkanın üstündeki tavanda sarkıt titrer, halkanın üstüne gölge düşer ve küçük bir ünlem ikonu çıkar. Düşmeden en az **0,8–1 sn** önce (tepki süresinden uzun).
+- **Etki:** Çıra o halkadaysa sarkıt halkayı sarsar, ip kopar, Çıra düşer. Yanma yok; düştüğü yerden yeniden tutunabilir. Tehlike yine sudur.
+- **Karşı hamle:** Sarkıt düşmeden diğer halkaya geçmek. Ustalık payı: sarkıt düşerken tam zamanında bırakırsan sarsıntı seni yukarı iter (TAM bırakış gibi küçük itiş).
+- **Benzerlik uyarısı:** Kor halka (1,5 sn sonra söner ve bırakır) zaten "süreli halka" hissini veriyor. Sarkıtın farkı yukarıdan haber vermesi ve itiş ödülü olmalı; yoksa tekrar olur.
+
+**Nerede?** Oyunun başında değil:
+1. **Önce Günlük Kuyu'da deneme kuralı olarak** ("Sarkıt günü"). Günlük Kuyu'nun gün kuralı sistemi hazır; Hikâye'ye dokunmaz, geri almak kolay. Yeni günden itibaren girer, eski tohumlar aynı kalır.
+2. Beğenilirse **ilk kuyu paketinde** (yüzen halkadan sonra) öğretici bölümle. Bölüm numaraları kalıcı, araya bölüm girmez.
+
+**Test ölçütleri** (onaydan önce):
+- `node tools/hata.js`: hatasız oyuncu hiç yanmamalı.
+- `node tools/nisan.js`: kurala aykırı 0.
+- `node tools/spam.js`: spam avantajı artmamalı.
+- Telefon oturumu: haber verme 375 px'te görülüyor mu, "haksızlık" hissi var mı?
+
+## 4 · Önerim
+
+Önce **1, 2 ve 3** (altın ateşböceği, akış kademeleri, bölge bitişi): az iş, oynanışı değiştirmez, tekrar hissine doğrudan dokunur. Sarkıt ayrı bir deneme olarak Günlük Kuyu kuralı biçiminde, Törehan'ın "taş yok" kuralını gevşetme kararından sonra.
+
+## Kararlar (Törehan)
+
+- [ ] Hangi öneriler (1–6)?
+- [ ] Altın ateşböceği ödülü (+5?) ve "ateşböceği yağmuru" ekonomisi
+- [ ] "Diken ve taş yok" kuralı sarkıt için gevşesin mi?
+- [ ] Sarkıt önce Günlük Kuyu kuralı olarak denensin mi?

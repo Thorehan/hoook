@@ -358,6 +358,11 @@ Hikâye ekranındaki "Yeni Maden", "Yeni Kristal Mağara" ve "Yeni Eski Kule · 
 - [ ] Önerilenlerdeki tür ikonları ürünün ne olduğunu anlatıyor mu?
 - [ ] Video merdiveni (+5 → +20) anlaşılır mı? Beşinciden sonra video açılmıyor mu?
 
+## 52. İngilizce menüler (v0.99.16, 3 dk)
+- [ ] Ayarlar → Oyun → Dil → English. Ana ekran, Bugün, Market, Koleksiyon, Yarışma, Profil, harita ve bölüm sayfası İngilizce mi? (Görevler, eşya adları, bölüm adları ve hikâye henüz Türkçe; sonraki aşamada.)
+- [ ] Uzun İngilizce metin kartlardan taşıyor mu (Market kutu kartı, video kartı, Bugün listesi)?
+- [ ] Türkçeye dönünce her şey eskisi gibi mi?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-11-30 · v0.99.16 · Çok dil A2: menülerin değişken metinleri İngilizce; İstişare 10 taslağı (tekrar hissi, düşen engel).
 - 2026-11-30 · v0.99.15 · Ad Hoook!; Market: hafif sallanma, tür ikonları, artan video merdiveni.
 - 2026-11-30 · v0.99.14 · Çok dil A1: altyapı, ilk girişte dil seçimi, Ayarlar'da dil, sabit metinler İngilizce.
 - 2026-11-30 · v0.99.13 · Kilitli görev süzgeci: yarışma kilitliyken Günlük ve metre görevleri Hikâye görevine döner.

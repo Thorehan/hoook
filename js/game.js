@@ -2341,7 +2341,7 @@
   }
   var YILDIZ_YOL = 'M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z';
   function yildizHtml(n, cls) {
-    var h = '<span class="yildizlar' + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + n + ' yıldız">';
+    var h = '<span class="yildizlar' + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + (window.KuyuDil ? window.KuyuDil.T('{n} yıldız', { n: n }) : n + ' yıldız') + '">';
     for (var i = 0; i < 3; i++) h += '<svg viewBox="0 0 24 24" class="' + (i < n ? 'dolu' : '') + '" style="--i:' + i + '" aria-hidden="true"><path d="' + YILDIZ_YOL + '"/></svg>';
     return h + '</span>';
   }

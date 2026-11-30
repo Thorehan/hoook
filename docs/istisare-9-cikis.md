@@ -29,7 +29,7 @@ Usta (akışlı) oyuncu her yerde çok daha hızlı (3–9 sn); beceri ödüllen
 ### Faz A · Claude (şimdi)
 1. **Çok dil altyapısı + İngilizce**, dört aşama:
    - ✅ A1 (v0.99.14): altyapı (`js/dil.js`), ilk girişte dil seçimi, Ayarlar'da dil, `index.html`'deki sabit metinler.
-   - A2: menülerin değişken metinleri (`screens.js`).
+   - ✅ A2 (v0.99.16): menülerin değişken metinleri (`screens.js`), bölge, tür, nadirlik ve lig adları.
    - A3: oyun içi (`game.js`: gösterge, sonuç kartları, bildirimler), görevler, Market eşyaları.
    - A4: hikâye ve bölümler (bölüm adları, ipuçları, tebeşir yazıları, bekçinin notları).
 2. **Düşünmeden basma kuralı** (Maden'den itibaren), bütün bot ve denge ölçümleriyle.
