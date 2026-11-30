@@ -1,0 +1,50 @@
+# İstişare 9 · Çıkış yolu (30/11/2026)
+
+> v0.99.13 üzerinden "neredeyiz, ne kaldı" istişaresi. Törehan'ın kararları aynı gün. Plan sırası aşağıda; her aşama ayrı sürüm.
+
+## Kararlar (Törehan, 30/11)
+
+1. **Çıkış: Play Store ve App Store.** Web kodu bir mağaza paketiyle (Capacitor) Android ve iOS uygulamasına dönüşür; gerçek ödüllü reklam bununla gelir.
+2. **Dil: İngilizce + seçilebilir diller.** Oyunun ana dili İngilizce olur, Türkçe kalır, ileride başka diller eklenebilir. **İlk girişte "dilini seç" sorulur;** Ayarlar'dan değiştirilebilir.
+3. **Önerilerin hepsi uygulanır:**
+   - Telefon oturumu (P0): `docs/telefon-testi.md` §42–49 ve `?olcum=1` performans ölçümü. **Törehan yapar.**
+   - Puan doğrulama (P0): Workers Paid (ayda 5 $) alınınca kurulur.
+   - Düşünmeden basma kuralı (P1): Taş Kuyu öğretici olduğu için kalır; **Maden'den itibaren** sırayla sol-sağ basmak dikkatli oyuncudan yavaş olmalı (bugün bölümlerin çoğunda daha hızlı; ölçüm aşağıda).
+   - Hesap bağlama (P1): Google ve Apple ile giriş (Apple'ın kuralı: başka bir giriş varsa "Sign in with Apple" da olmalı).
+   - Sezon şeridi ve yeni içerik: şimdilik yok (ölçüm verisine bağlı).
+
+## Ölçüm: düşünmeden basma (30/11, `KISA=1 node tools/hikaye-denge.js 1 1 83`)
+
+| Bölge | Dikkatli oyuncu | Sırayla sol-sağ | Sıralının daha hızlı olduğu |
+|---|---|---|---|
+| Taş Kuyu | 26 sn | 18 sn | 18'in 15'i |
+| Maden | 28 sn | 28 sn | 18'in 12'si |
+| Kristal | 33 sn | 40 sn | 24'ün 14'ü |
+| Kule | 37 sn | 54 sn | 23'ün 10'u |
+
+Usta (akışlı) oyuncu her yerde çok daha hızlı (3–9 sn); beceri ödüllendiriliyor. Hedef: Maden'den itibaren sıralı basan, bölümlerin büyük çoğunluğunda dikkatli oyuncudan yavaş olsun; dikkatli ve usta oyuncu etkilenmesin.
+
+## Yol haritası
+
+### Faz A · Claude (şimdi)
+1. **Çok dil altyapısı + İngilizce**, dört aşama:
+   - A1: altyapı (`js/dil.js`), ilk girişte dil seçimi, Ayarlar'da dil, `index.html`'deki sabit metinler.
+   - A2: menülerin değişken metinleri (`screens.js`).
+   - A3: oyun içi (`game.js`: gösterge, sonuç kartları, bildirimler), görevler, Market eşyaları.
+   - A4: hikâye ve bölümler (bölüm adları, ipuçları, tebeşir yazıları, bekçinin notları).
+2. **Düşünmeden basma kuralı** (Maden'den itibaren), bütün bot ve denge ölçümleriyle.
+
+### Faz B · Törehan (hesaplar ve deneme)
+- Telefon oturumu ve performans ölçümü.
+- Cloudflare Workers Paid → Claude puan doğrulamayı kurar.
+- **Google Play geliştirici hesabı** (bir kez 25 $), **Apple Developer** (yılda 99 $), **AdMob** hesabı.
+- iOS derlemesi için bir **Mac** (Xcode) gerekir: Mustafa'nın Mac'i ya da bulut derleme.
+
+### Faz C · Claude (mağaza paketi)
+- Capacitor ile Android projesi (önce), sonra iOS.
+- Gerçek ödüllü reklam (AdMob; şimdiki 5 sn'lik taklit videonun yerine), iOS'ta izleme izni (ATT).
+- Hesap bağlama (Google, Apple), gizlilik politikası sayfası, mağaza veri güvenliği formu, yaş derecelendirmesi.
+- Mağaza görselleri: ikon, ekran görüntüleri, kısa tanıtım metni (İngilizce ve Türkçe).
+
+### Faz D · Kapalı deneme ve çıkış
+- Play Store iç deneme ve TestFlight → geri bildirim → çıkış.

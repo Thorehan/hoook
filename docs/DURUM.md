@@ -10,6 +10,10 @@
 - **Törehan için başlangıç:** `git pull`, sonra aşağıdaki "Törehan için sıradaki iş". Muhammed döneminin ayrıntısı aşağıda v0.84–v0.98 satırlarında ve `docs/gelistirme-sureci.md` → Yapılanlar.
 - Eski devir: 24/11/2026 Törehan → Muhammed (v0.83, `docs/DEVIR-MUHAMMED.md`).
 
+## İstişare 9 · Çıkış yolu (30/11, Törehan kararı)
+
+Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil seçimi. Plan ve sıra `docs/istisare-9-cikis.md` (Faz A Claude: çok dil + düşünmeden basma kuralı · Faz B Törehan: telefon oturumu, Workers Paid, Play/Apple/AdMob hesapları, Mac · Faz C Claude: Capacitor, AdMob, hesap bağlama, gizlilik · Faz D: kapalı deneme, çıkış).
+
 ## Törehan için sıradaki iş (29/11, Muhammed'in devir notu)
 
 0. **İstişare 8 · Game Design (29/11, Törehan onayı):** `docs/istisare-8-game-design.md`. Sıra P0 → P1 → P2: **P0** harita kamerası (Vazgeç'te hareket yok, "Sıradakine dön" düğmesi, tek kesintisiz kayma), puan doğrulama (Workers Paid), ucuz Android'de performans ölçümü; **P1** sistem sadeleştirme, kademeli açılış, bölge sonu anı, ikinci yolculuk çeşitliliği; **P2** kıl payı anı (yalnız his), "Bugün" kartı, az oyunculu lig. **Red:** akrobat itişi, şimdilik yeni çekirdek mekanik. Bundan sonra her yeni mekanik 6 soruluk karar filtresinden geçer.
