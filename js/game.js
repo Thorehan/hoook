@@ -2624,7 +2624,8 @@
     noteStats(speed, 0);
     if (HY && isRecord) HY.sakla(hayaletYeri(), hayaletKayit, sc); // rekor koşu (Günlük'te günün en iyisi) hayalet olur
     var odenen = EKO.kazan(save, E.fireflyCount(sim));
-    var kaz = recordRun({ mode: dailyKey ? 'daily' : weekKey ? 'weekly' : 'endless', ff: E.fireflyCount(sim), boosts: sim.boosts, gates: sim.gates, maxCombo: sim.maxCombo, meters: m, speed: speed });
+    var kaz = recordRun({ mode: dailyKey ? 'daily' : weekKey ? 'weekly' : 'endless', ff: E.fireflyCount(sim), boosts: sim.boosts, gates: sim.gates, maxCombo: sim.maxCombo, meters: m, speed: speed,
+      yildiz: dailyKey && yz ? yz.yildiz : 0 }); // v0.99.12: Günlük görevi yıldızla ölçülür
     // Online skor tablosu (v0.55): yalnız arka uç ayarlıysa ve ortak tohumlu modlarda (Haftalık, Günlük)
     var tahta = ONLINE && ONLINE.acik() && !meydan ? (weekKey ? 'h-' + weekKey : dailyKey ? 'g-' + dailyKey : null) : null;
     $('kart').className = 'kart sonuc';

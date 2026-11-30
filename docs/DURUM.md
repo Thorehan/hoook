@@ -24,8 +24,9 @@
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.11)
+## Son durum (v0.99.12)
 
+- **v0.99.12** (30/11/2026, Törehan): Günlük Kuyu görevi deneme sayısından tek koşuluk yıldız hedefine döndü (bitir / 2 yıldız / 3 yıldız). Ölçüm canlıda doğrulandı (sunucuda ilk açılış kaydı).
 - **v0.99.11** (30/11/2026, Törehan): ölçüm açıldı (tablolar kuruldu, Worker yayınlandı, Ayarlar'da "Anonim istatistik" anahtarı). Rapor `node tools/olcum-rapor.js` (birkaç gün veri birikince bölüm dengesi buna göre).
 - **v0.99.10** (30/11/2026, Törehan): ölçüm altyapısı (kendi Cloudflare'imiz, kişisel veri yok) hazır ama **kapalı**. Açmak için Törehan'ın adımları `docs/online-kurulum.md` → Ölçüm (tablo kur, Worker'ı yayınla, `AYAR.olcum`). Rapor `node tools/olcum-rapor.js`.
 - **v0.99.9** (30/11/2026, Törehan): düşüş sınırı her bölümde yükselen su olarak çizilir (Taş Kuyu dahil), sönme daha etkili (sıçrama, buhar, halka, parlama, ses, titreşim). Muhammed'in onay bekleyen kararları kapandı (aşağıda). Telefonda denenecek: `docs/telefon-testi.md` §49.

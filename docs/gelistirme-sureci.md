@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-11-30 · v0.99.12 · Günlük Kuyu görevi: deneme sayısı yerine bitir / 2 yıldız / 3 yıldız.
 - 2026-11-30 · v0.99.11 · Ölçüm açıldı: tablolar ve Worker yayında, Ayarlar'da "Anonim istatistik" anahtarı.
 - 2026-11-30 · v0.99.10 · Ölçüm altyapısı (kendi Worker'ımız, /olay, kapalı) ve rapor komutu.
 - 2026-11-30 · v0.99.9 · Düşüş sınırı yükselen su olarak çizilir (her bölüm), sönme daha etkili.

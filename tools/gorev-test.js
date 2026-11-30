@@ -27,7 +27,9 @@ ok(Number.isInteger(p('hizMs').prog), 'hız ilerlemesi tam sayı');
 ok(r.ach.length === 4, 'eski kayıtla 4 başarım açılır');
 console.log('ilk koşuda açılan başarımlar:', r.ach.map(x => x.ad + ' ' + x.kademe).join(', '));
 r = G.record(save, { mode: 'daily', ff: 5, boosts: 4, maxCombo: 7, meters: 460, speed: 30 }, 'X');
-ok(p('metre').done && p('gunluk').done && p('akis').done && p('hiz').done && p('ff').done && p('hizMs').done, 'günlük koşu görevleri');
+ok(!p('gunluk').done, 'v0.99.12: Günlük görevi deneme sayısıyla değil yıldızla (yıldızsız koşu saymaz)');
+r = G.record(save, { mode: 'daily', ff: 0, boosts: 0, maxCombo: 0, meters: 500, speed: 10, yildiz: 1 }, 'X');
+ok(p('metre').done && p('gunluk').done && p('akis').done && p('hiz').done && p('ff').done && p('hizMs').done, 'günlük koşu görevleri (Günlük Kuyu\'yu bitir: 1 yıldız)');
 ok(p('bolum').prog === 1, 'günlük koşu bölüm saymaz');
 ok(save.totals.maxMeters === 620 && save.totals.ff === 13, 'toplamlar');
 // ödül alma bir kez
