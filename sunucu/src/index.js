@@ -3,6 +3,7 @@
 // Uçlar:
 //   GET  /tablo?tahta=h-2026-11-23&n=100   → { satirlar: [{ ad, puan, metre }], toplam }   (giriş gerekmez)
 //   POST /skor  { tahta, ad, puan, metre } → { yazildi, sira, toplam, puan }             (Firebase kimlik belgesi gerekir)
+//   POST /olay  { sayaclar: [[tur, bolum, sayi, sure, ilerleme], …] } → { ok }         (ölçüm; kimlik gerekir, 20 sn'de bir)
 //
 // Kimlik: istemci Firebase'de anonim giriş yapar, "Authorization: Bearer <idToken>" gönderir. Belge burada Google'ın
 // açık anahtarlarıyla (RS256) denetlenir; oyuncu kimliği belgenin "sub" alanıdır. Listede kimlik dönmez.
@@ -117,6 +118,35 @@ async function skor(istek, env, dogrula, simdi) {
   return json({ yazildi, sira: ust.n + 1, toplam: t.n, puan: ben.puan, ad });
 }
 
+// ---------- ölçüm (v0.99.10) ----------
+// Oyun deneme sonuçlarını cihazda toplayıp tek istekte gönderir; burada gün × olay × bölüm sayaçlarına eklenir.
+// Kişisel veri tutulmaz; olay_oyuncu yalnız (gün, anonim kimlik) çifti: günlük etkin oyuncu ve ertesi gün dönüş için.
+const OLAY_TUR = /^(acilis|[bgh]_(gecis|olum|terk|kosu))$/, OLAY_ARALIK = 20000, OLAY_EN = 60;
+async function olay(istek, env, dogrula, simdi) {
+  const belge = (istek.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  const uid = belge ? await dogrula(belge) : null;
+  if (!uid) return json({ hata: 'kimlik' }, 401);
+  let b; try { b = await istek.json(); } catch (e) { return json({ hata: 'gövde' }, 400); }
+  const s = Array.isArray(b && b.sayaclar) ? b.sayaclar.slice(0, OLAY_EN) : null;
+  if (!s || !s.length) return json({ hata: 'değer' }, 400);
+  const anahtar = 'olay:' + uid;
+  const son = await env.DB.prepare('SELECT zaman FROM gonderim WHERE uid = ?').bind(anahtar).first();
+  if (son && simdi - son.zaman < OLAY_ARALIK) return json({ hata: 'çok sık' }, 429);
+  await env.DB.prepare('INSERT INTO gonderim (uid, zaman) VALUES (?, ?) ON CONFLICT(uid) DO UPDATE SET zaman = excluded.zaman').bind(anahtar, simdi).run();
+  const gun = gunKey(simdi);
+  let yazilan = 0;
+  for (const r of s) {
+    if (!Array.isArray(r)) continue;
+    const tur = String(r[0] || ''), bolum = Math.floor(+r[1] || 0), sayi = Math.floor(+r[2] || 0), sure = Math.floor(+r[3] || 0), il = Math.floor(+r[4] || 0);
+    if (!OLAY_TUR.test(tur) || !(bolum >= 0 && bolum <= 5000) || !(sayi >= 1 && sayi <= 500) || !(sure >= 0 && sure <= sayi * 3600) || !(il >= 0 && il <= sayi * 100)) continue;
+    await env.DB.prepare('INSERT INTO olay_sayac (gun, tur, bolum, sayi, sure, ilerleme) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(gun, tur, bolum) DO UPDATE SET sayi = sayi + excluded.sayi, sure = sure + excluded.sure, ilerleme = ilerleme + excluded.ilerleme')
+      .bind(gun, tur, bolum, sayi, sure, il).run();
+    yazilan++;
+  }
+  await env.DB.prepare('INSERT OR IGNORE INTO olay_oyuncu (gun, uid) VALUES (?, ?)').bind(gun, uid).run();
+  return json({ ok: true, yazilan });
+}
+
 // ek: testler için { dogrula(belge) → uid|null, simdi: ms }
 export async function isle(istek, env, ek) {
   ek = ek || {};
@@ -128,6 +158,7 @@ export async function isle(istek, env, ek) {
   try {
     if (istek.method === 'GET' && url.pathname === '/tablo') yanit = await tablo(url, env);
     else if (istek.method === 'POST' && url.pathname === '/skor') yanit = await skor(istek, env, dogrula, ek.simdi || Date.now());
+    else if (istek.method === 'POST' && url.pathname === '/olay') yanit = await olay(istek, env, dogrula, ek.simdi || Date.now());
     else yanit = json({ hata: 'yok' }, 404);
   } catch (e) { yanit = json({ hata: 'sunucu' }, 500); }
   for (const k in c) yanit.headers.set(k, c[k]);

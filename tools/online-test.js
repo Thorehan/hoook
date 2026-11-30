@@ -51,7 +51,7 @@ async function belgeTesti() {
 // ---- istemci + sunucu uçtan uca ----
 let saat = Date.UTC(2026, 10, 25, 9, 0), adim = 6000; // 25/11/2026 çarşamba 12:00 (Türkiye); her istekte saat ilerler
 const H = 'h-2026-11-23', G = 'g-2026-11-25';
-const { sunucu } = kur({ saat: () => (saat += adim) });
+const KUR = kur({ saat: () => (saat += adim) }), { sunucu } = KUR;
 const OTURUM = 'kuyu.oturum';
 const oyuncu = o => { if (o) kasa[OTURUM] = o; else delete kasa[OTURUM]; };
 
@@ -110,6 +110,18 @@ O.gonder({}, H, 'A', 10, 5).then(() => ok(false, 'kapalıyken gönderilmemeli'),
   y = await fetch(url + '/tablo?tahta=' + H, { headers: { Origin: 'http://localhost:8766' } });
   const y2 = await fetch(url + '/tablo?tahta=' + H, { headers: { Origin: 'https://kotu.example' } });
   ok(y.headers.get('access-control-allow-origin') === 'http://localhost:8766' && !y2.headers.get('access-control-allow-origin'), 'yalnız izinli sayfa okuyabilir');
+  // ölçüm (v0.99.10): kapalıyken birikmez; açıkken sayaç olarak toplanır, tek istekte gider, sunucuda gün × olay × bölüm toplanır
+  O.olay('b_gecis', 5, 30, 1); ok(!localStorage.getItem('kuyu.olay'), 'ölçüm kapalıyken birikmez');
+  localStorage.setItem('kuyu.online', JSON.stringify({ url, firebase: 'deneme', kimlikUrl: url, yenileUrl: url, olcum: true }));
+  O.olay('b_gecis', 5, 30.4, 1); O.olay('b_olum', 5, 12, 0.5); O.olay('b_olum', 5, 8, 0.25); O.olay('acilis', 0);
+  ok(Object.keys(JSON.parse(localStorage.getItem('kuyu.olay'))).length === 3, 'olaylar cihazda sayaç olarak toplanır');
+  ok(await O.olayGonder() === true && Object.keys(JSON.parse(localStorage.getItem('kuyu.olay') || '{}')).length === 0, 'tek istekte gider, cihazdaki sayaç düşer');
+  const osat = KUR.db.prepare('SELECT tur, bolum, sayi, sure, ilerleme FROM olay_sayac').all(), bul = t => osat.find(r => r.tur === t) || {};
+  ok(osat.length === 3 && bul('b_olum').sayi === 2 && bul('b_olum').ilerleme === 75 && bul('b_gecis').sure === 30 && bul('b_gecis').bolum === 5, 'sunucuda gün × olay × bölüm toplamları');
+  ok(KUR.db.prepare('SELECT COUNT(*) AS n FROM olay_oyuncu').get().n === 1, 'günlük etkin oyuncu (anonim kimlik)');
+  let yo = await fetch(url + '/olay', { method: 'POST', body: JSON.stringify({ sayaclar: [['b_gecis', 1, 1, 0, 0]] }) });
+  ok(yo.status === 401, 'kimliksiz ölçüm 401');
+  localStorage.setItem('kuyu.online', JSON.stringify({ url, firebase: 'deneme', kimlikUrl: url, yenileUrl: url }));
   // oturum yenileme
   kasa[OTURUM] = JSON.stringify(Object.assign(JSON.parse(kasa[OTURUM]), { bitis: 0 }));
   await O.oturum();
@@ -121,6 +133,6 @@ O.gonder({}, H, 'A', 10, 5).then(() => ok(false, 'kapalıyken gönderilmemeli'),
   O.ayarBaglanti('yerel'); ok(O.ayar().url === O.YEREL.url, '?online=yerel ile yerel sunucu');
 }).catch(e => { bad++; console.log('HATA:', e.stack || e.message); }).then(() => {
   sunucu.close();
-  console.log(bad ? bad + ' hata' : 'Tamam: meydan okuma bağlantısı, skor tablosu istemcisi, skor sunucusu (Worker + D1 kuralları, Firebase belgesi)');
+  console.log(bad ? bad + ' hata' : 'Tamam: meydan okuma bağlantısı, skor tablosu istemcisi, skor sunucusu (Worker + D1 kuralları, Firebase belgesi), ölçüm');
   process.exit(bad ? 1 : 0);
 });

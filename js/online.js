@@ -156,7 +156,43 @@
   }
   function meydanBaglanti(taban, m) { return taban + '?meydan=' + meydanKodla(m); }
 
-  var api = { AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
+  // ---------- ölçüm (v0.99.10, İstişare 7/8: bölüm bölüm takılma verisi) ----------
+  // Deneme sonuçları cihazda sayaç olarak toplanır (kuyu.olay: "tur:bolum" → [sayi, sure, ilerleme]) ve en çok 20 sn'de bir
+  // tek istekte gönderilir; gönderilemezse cihazda kalır. Kişisel veri yok. KAPALI başlar: sunucuda tablo kurulunca
+  // AYAR.olcum = true yapılır (ya da denemede ?olcum_gonder=1). Online kapalıysa hiçbir şey birikmez.
+  var OLAY = 'kuyu.olay', olaySon = 0, olayT = 0;
+  function olcumAcik() {
+    if (!acik()) return false;
+    try { var q = (location.search.match(/[?&]olcum_gonder=([01])/) || [])[1]; if (q === '1') localStorage.setItem('kuyu.olcum.gonder', '1'); if (q === '0') localStorage.removeItem('kuyu.olcum.gonder'); } catch (e) {}
+    var a = ayar(); if (a.olcum === true || AYAR.olcum === true) return true;
+    try { return localStorage.getItem('kuyu.olcum.gonder') === '1'; } catch (e) { return false; }
+  }
+  function olay(tur, bolum, sure, ilerleme) {
+    if (!olcumAcik()) return;
+    var q = oku(OLAY) || {}, k = tur + ':' + (bolum || 0), o = q[k] || (q[k] = [0, 0, 0]);
+    o[0]++; o[1] += Math.max(0, Math.round(sure || 0)); o[2] += Math.max(0, Math.min(100, Math.round((ilerleme || 0) * 100)));
+    yaz(OLAY, q);
+    clearTimeout(olayT); olayT = setTimeout(olayGonder, Math.max(1500, 20000 - (Date.now() - olaySon))); if (olayT && olayT.unref) olayT.unref();
+  }
+  function olayGonder() {
+    if (!olcumAcik()) return Promise.resolve(false);
+    var q = oku(OLAY) || {}, ks = Object.keys(q).slice(0, 60);
+    if (!ks.length || Date.now() - olaySon < 20000) return Promise.resolve(false);
+    olaySon = Date.now();
+    var gonderilen = {}; ks.forEach(function (k) { gonderilen[k] = q[k]; });
+    var sayaclar = ks.map(function (k) { var i = k.lastIndexOf(':'); return [k.slice(0, i), +k.slice(i + 1), q[k][0], q[k][1], q[k][2]]; });
+    return oturum().then(function (o) {
+      return getir(adres('/olay'), { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + o.belge }, body: JSON.stringify({ sayaclar: sayaclar }) });
+    }).then(function (y) {
+      if (y.kod !== 200) return false;
+      var g = oku(OLAY) || {}; // gönderilenleri düş (bu arada yenileri eklenmiş olabilir)
+      Object.keys(gonderilen).forEach(function (k) { var a = g[k], b = gonderilen[k]; if (!a) return; a[0] -= b[0]; a[1] -= b[1]; a[2] -= b[2]; if (a[0] <= 0) delete g[k]; });
+      yaz(OLAY, g); return true;
+    }, function () { return false; });
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', function () { if (document.hidden) olayGonder(); });
+
+  var api = { olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
     gonder: gonder, tablo: tablo, ozet: ozet, tamTablo: tamTablo, benim: benim, meydanKodla: meydanKodla, meydanCoz: meydanCoz, meydanBaglanti: meydanBaglanti };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KuyuOnline = api;
 })(typeof window !== 'undefined' ? window : this);

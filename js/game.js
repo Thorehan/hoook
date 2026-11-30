@@ -82,6 +82,7 @@
   })();
   GOREV.ensure(save);
   EKO.ensure(save);
+  if (ONLINE && ONLINE.olay) ONLINE.olay('acilis', 0); // v0.99.10: ölçüm (kapalıysa hiçbir şey yapmaz)
   // v0.99.5: bölge sonu ödülleri geriye dönük (bölgenin son bölümü geçilmişse; sessiz, Koleksiyon'da görünür)
   var bolgeOdulGeri = 0;
   IST.ensure(save);
@@ -413,6 +414,12 @@
     if (!sim || sim._istat) return;
     if (tur === 'terk' && (sim.status !== 'play' || sim.t < 1)) return; // 1 sn'den kısa denemeler sayılmaz
     sim._istat = true;
+    // v0.99.10: ölçüm (sunucuda açılana kadar kapalı; kişisel veri yok): deneme nasıl bitti, kaç sn, bölümün neresinde
+    if (ONLINE && ONLINE.olay) {
+      var oTop = mode === 'level' && sim.goal ? sim.startY - sim.goal.y : 0;
+      ONLINE.olay((mode === 'level' ? 'b_' : dailyKey ? 'g_' : 'h_') + tur, mode === 'level' ? levelNo : 0, sim.t,
+        tur === 'gecis' ? 1 : oTop > 0 ? Math.max(0, Math.min(1, (sim.startY - sim.p.y) / oTop)) : 0);
+    }
     var c = { t: sim.t, boosts: sim.boosts, gates: sim.gates, springs: sim.springs, portals: sim.portals, swings: sim.swings,
       misses: sim.misses, rescues: sim.rescues, slips: sim.slips, shots: sim.shots };
     if (mode === 'level') {

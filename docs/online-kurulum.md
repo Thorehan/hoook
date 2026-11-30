@@ -58,3 +58,19 @@ Firebase kimlik belgesi (anonim hesap; e-posta yok), oyuncu adı, puan, metre ve
 
 ## Meydan okuma bağlantısı
 `?meydan=s-<tohum>-<puan>-<ad>` (Sonsuz kuralları) ya da `h-...` (Haftalık kuralları). Sonuç kartındaki **Meydan oku** düğmesi telefonun paylaşım menüsünü açar (yoksa bağlantıyı panoya kopyalar). Açan aynı kuyuyu oynar, sonuç iki puanı karşılaştırır; **Karşılık ver** kendi puanınla yeni bağlantı üretir. Puan beyana dayanır (arkadaşlar arası).
+
+## Ölçüm (v0.99.10, İstişare 7/8 · P1)
+
+Bölüm bölüm deneme, geçme, sönme ve bırakma sayaçları; günlük etkin oyuncu ve ertesi gün dönüş. Kişisel veri, çerez ve üçüncü taraf yok:
+oyun deneme sonuçlarını cihazda toplar, en çok 20 sn'de bir tek istekte kendi Worker'ımıza (`POST /olay`) gönderir; sunucu yalnız
+gün × olay × bölüm toplamlarını (`olay_sayac`) ve günlük (gün, anonim kimlik) çiftini (`olay_oyuncu`) tutar.
+
+**Kod hazır ama KAPALI.** Açmak için (Törehan, Cloudflare hesabıyla; Workers Paid gerekmez ama P0·2 ile birlikte alınacak):
+1. `sunucu/` klasöründe tabloyu kur (var olanlara dokunmaz): `npx wrangler@4 d1 execute hoook-skor --remote --file=schema.sql`
+2. Worker'ı yayınla: `npx wrangler@4 deploy`
+3. `js/online.js` → `AYAR` içine `olcum: true` ekle, sürümü artırıp yayınla. (Önce denemek için tek cihazda `?olcum_gonder=1`.)
+4. Gizlilik metnine (Ayarlar) bir cümle: "Hangi bölümün zorlandığını görmek için anonim oyun istatistikleri toplanır; kişisel veri yok."
+
+**Rapor:** `node tools/olcum-rapor.js [gün]` (varsayılan 7 gün; `sunucu/` klasöründe `npx wrangler@4 login` bir kez). Bölüm bölüm geçme oranı,
+ortalama süre, ölümde bölümün neresinde kalındığı, bırakma; en çok takılınan bölümler; günlük etkin oyuncu, ertesi gün dönüş; Günlük ve Haftalık koşular.
+`olay_oyuncu` 60 günden eski satırlar silinebilir: `DELETE FROM olay_oyuncu WHERE gun < date('now','-60 days')`.

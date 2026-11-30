@@ -25,7 +25,7 @@ Devir elindeyken iş bitirme ve devretme adımları `docs/DEVIR-MUHAMMED.md` §8
 | `docs/hikaye.md` | Hikâye "Çıra": tek kaynak, metin kuralları |
 | `docs/telefon-testi.md` | Telefonda deneme listesi |
 
-Kod: `js/engine.js` (deterministik fizik ve kurallar, DT 1/120), `js/gen.js` (bölüm, Sonsuz ve Günlük üreticisi), `js/game.js` (çizim, ses, oyun döngüsü, sonuç kartları), `js/screens.js` (menüler), `js/ekonomi.js`, `js/gorev.js`, `js/hayalet.js`, `js/notlar.js`, `js/muzik.js`, `js/online.js` (meydan okuma bağlantısı, skor tablosu istemcisi), `js/karakter.js` (karakter ve takı çizimi, v0.76), `js/ikon.js` (arayüz SVG ikonları, v0.90), `js/olcum.js` (performans ölçüm göstergesi, `?olcum=1`, v0.99.2); stil `css/` (`css/arayuz.css`: İstişare 4 tasarım dili).
+Kod: `js/engine.js` (deterministik fizik ve kurallar, DT 1/120), `js/gen.js` (bölüm, Sonsuz ve Günlük üreticisi), `js/game.js` (çizim, ses, oyun döngüsü, sonuç kartları), `js/screens.js` (menüler), `js/ekonomi.js`, `js/gorev.js`, `js/hayalet.js`, `js/notlar.js`, `js/muzik.js`, `js/online.js` (meydan okuma bağlantısı, skor tablosu istemcisi, ölçüm kuyruğu `olay`/`olayGonder`, v0.99.10, kapalı), `js/karakter.js` (karakter ve takı çizimi, v0.76), `js/ikon.js` (arayüz SVG ikonları, v0.90), `js/olcum.js` (performans ölçüm göstergesi, `?olcum=1`, v0.99.2); stil `css/` (`css/arayuz.css`: İstişare 4 tasarım dili).
 
 ## 3 · Kalıcı tasarım kararları (Törehan'ın kararları; değiştirmeden önce sor)
 
@@ -75,4 +75,4 @@ Kod: `js/engine.js` (deterministik fizik ve kurallar, DT 1/120), `js/gen.js` (b�
   - Yalnız `main` var. Push edilince Pages yayınlar; `curl https://thorehan.github.io/hoook/index.html` ile yeni sürüm etiketi doğrulanır.
   - **`main`'e zorla push (force push) yok.** Geri dönüş gerekirse `git revert` ya da etiketten yeni dal açılır.
   - Geri dönüş etiketleri (`geri-donus-v0.17`, `v0.45`, `v0.47`, `v0.51`, … `v0.91`) silinmez.
-- **Gizlilik:** E-posta, anahtar ya da parola dosyalara ve commit'lere yazılmaz.
+- **Gizlilik:** E-posta, anahtar ya da parola dosyalara ve commit'lere yazılmaz. Ölçüm yalnız toplam sayaçtır (kişisel veri, çerez, üçüncü taraf yok); yeni olay türü eklenirse `sunucu/src/index.js` → `OLAY_TUR` ve `tools/olcum-rapor.js` birlikte güncellenir.

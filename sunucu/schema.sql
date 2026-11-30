@@ -16,3 +16,22 @@ CREATE TABLE IF NOT EXISTS gonderim (
   uid   TEXT    PRIMARY KEY,
   zaman INTEGER NOT NULL
 );
+
+-- Ölçüm (İstişare 7/8, Törehan 30/11): gün × olay × bölüm sayaçları. Kişisel veri yok, yalnız toplamlar.
+--   tur: acilis · b_gecis / b_olum / b_terk (Hikâye bölümü, bolum = bölüm no) · g_… / h_… (Günlük / Haftalık, bolum = 0)
+--   sure: toplam saniye · ilerleme: ölüm ve terkte bölümün yüzde kaçına gelindi (toplam)
+CREATE TABLE IF NOT EXISTS olay_sayac (
+  gun      TEXT    NOT NULL,
+  tur      TEXT    NOT NULL,
+  bolum    INTEGER NOT NULL,
+  sayi     INTEGER NOT NULL,
+  sure     INTEGER NOT NULL DEFAULT 0,
+  ilerleme INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (gun, tur, bolum)
+);
+-- Günlük etkin oyuncu (anonim Firebase kimliği; ertesi gün dönüş oranı için). 60 günden eski satırlar silinebilir.
+CREATE TABLE IF NOT EXISTS olay_oyuncu (
+  gun TEXT NOT NULL,
+  uid TEXT NOT NULL,
+  PRIMARY KEY (gun, uid)
+);
