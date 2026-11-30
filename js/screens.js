@@ -116,7 +116,7 @@
   // Hikâye kartı: ekranın üstünde, oyunu durdurmaz; dokununca ya da birkaç saniye sonra kapanır.
   var hikayeT = null;
   function hikaye(baslik, metin, ms) {
-    $('hkBaslik').textContent = baslik; $('hkMetin').textContent = metin;
+    $('hkBaslik').textContent = tx(baslik); $('hkMetin').textContent = tx(metin);
     $('hikayeKart').hidden = false; $('hikayeKart').classList.remove('gizlen');
     clearTimeout(hikayeT);
     hikayeT = setTimeout(hikayeKapat, ms || 5200);

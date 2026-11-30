@@ -363,6 +363,12 @@ Hikâye ekranındaki "Yeni Maden", "Yeni Kristal Mağara" ve "Yeni Eski Kule · 
 - [ ] Uzun İngilizce metin kartlardan taşıyor mu (Market kutu kartı, video kartı, Bugün listesi)?
 - [ ] Türkçeye dönünce her şey eskisi gibi mi?
 
+## 53. İngilizce oyun içi (v0.99.17, 3 dk)
+- [ ] English seçiliyken bir bölüm oyna: üstteki rozetler, yüzen yazılar (PERFECT, FLOW x5, CHAIN…), tanıtım kartları, sonuç kartı İngilizce mi? Uzun yazı taşıyor mu?
+- [ ] Günlük Kuyu: "Today's rule" kartı, gösterge, sonuç kartı İngilizce mi?
+- [ ] Market'te eşya adları, Görevler'de görev ve başarım yazıları İngilizce mi?
+- [ ] Türkçeye dönünce her şey eskisi gibi mi (ondalık virgül dahil)?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

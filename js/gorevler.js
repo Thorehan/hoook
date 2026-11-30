@@ -6,22 +6,29 @@
 (function (root) {
   'use strict';
 
+  // v0.99.17: metinler dile göre (js/dil.js); Node'da (testler) Türkçe kaynak döner
+  function L(t, v) {
+    var D = root && root.KuyuDil;
+    if (D) return D.T(t, v);
+    return v ? t.replace(/\{(\w+)\}/g, function (m, k) { return v[k] != null ? v[k] : m; }) : t;
+  }
+
   // ---------- günlük görevler ----------
   // Her gün 3 görev: kolay, orta, zor (farklı türlerden). Hedefler hata yapan oyuncu modellerinin ölçtüğü oynanışa
   // göre (v0.53, takip eden sudan sonra; tools/ekonomi-olcum.js): yeni oyuncu koşu başına ~550 m ve 4 ateşböceği,
   // ortalama ~1600 m, 10 ateşböceği ve 11 hız halkası; asılarak oynayan ~41 m/sn, akışla oynayan ~57 m/sn.
   // Kolay tek koşuda, orta 2–3 koşuda, zor 4–6 koşuda (ya da beceriyle) biter.
   var MISSIONS = {
-    ff:       { ad: function (n) { return n + ' ateşböceği topla'; }, how: 'sum', key: 'ff', t: [8, 20, 40] },
-    hiz:      { ad: function (n) { return n + ' hız halkasından geç'; }, how: 'sum', key: 'boosts', t: [5, 15, 30] },
-    akis:     { ad: function (n) { return 'Bir koşuda x' + n + ' akışa ulaş'; }, how: 'max', key: 'maxCombo', t: [6, 10, 16] },
-    bolum:    { ad: function (n) { return n + ' bölüm geç'; }, how: 'sum', key: 'won', only: 'level', t: [1, 2, 3] }, // v0.62: bölümler uzun (1–2,5 dk)
-    kusursuz: { ad: function (n) { return n === 1 ? 'Bir bölümü Kusursuz geç' : n + ' bölümü Kusursuz geç'; }, how: 'sum', key: 'perfect', only: 'level', t: [1, 1, 2] },
-    metre:    { ad: function (n) { return 'Tek koşuda ' + n + ' m tırman (Günlük ya da Haftalık)'; }, how: 'max', key: 'meters', only: 'endless', t: [400, 1000, 2000] },
+    ff:       { ad: function (n) { return L('{n} ateşböceği topla', { n: n }); }, how: 'sum', key: 'ff', t: [8, 20, 40] },
+    hiz:      { ad: function (n) { return L('{n} hız halkasından geç', { n: n }); }, how: 'sum', key: 'boosts', t: [5, 15, 30] },
+    akis:     { ad: function (n) { return L('Bir koşuda x{n} akışa ulaş', { n: n }); }, how: 'max', key: 'maxCombo', t: [6, 10, 16] },
+    bolum:    { ad: function (n) { return L('{n} bölüm geç', { n: n }); }, how: 'sum', key: 'won', only: 'level', t: [1, 2, 3] }, // v0.62: bölümler uzun (1–2,5 dk)
+    kusursuz: { ad: function (n) { return n === 1 ? L('Bir bölümü Kusursuz geç') : L('{n} bölümü Kusursuz geç', { n: n }); }, how: 'sum', key: 'perfect', only: 'level', t: [1, 1, 2] },
+    metre:    { ad: function (n) { return L('Tek koşuda {n} m tırman (Günlük ya da Haftalık)', { n: n }); }, how: 'max', key: 'meters', only: 'endless', t: [400, 1000, 2000] },
     // v0.99.12 (Törehan 30/11): deneme sayısı değil tek koşuluk hedef; Günlük Kuyu'yu tekrar tekrar oynamaya zorlamaz
-    gunluk:   { ad: function (n) { return n === 1 ? 'Günlük Kuyu\'yu bitir' : 'Günlük Kuyu\'da ' + n + ' yıldız al'; }, how: 'max', key: 'yildiz', only: 'daily', t: [1, 2, 3] },
-    serit:    { ad: function (n) { return n + ' rüzgâr şeridinden geç'; }, how: 'sum', key: 'gates', t: [2, 5, 9] },
-    hizMs:    { ad: function (n) { return 'Bir koşuda ' + n + ' m/sn hıza çık'; }, how: 'max', key: 'speed', t: [25, 40, 52] }
+    gunluk:   { ad: function (n) { return n === 1 ? L('Günlük Kuyu\'yu bitir') : L('Günlük Kuyu\'da {n} yıldız al', { n: n }); }, how: 'max', key: 'yildiz', only: 'daily', t: [1, 2, 3] },
+    serit:    { ad: function (n) { return L('{n} rüzgâr şeridinden geç', { n: n }); }, how: 'sum', key: 'gates', t: [2, 5, 9] },
+    hizMs:    { ad: function (n) { return L('Bir koşuda {n} m/sn hıza çık', { n: n }); }, how: 'max', key: 'speed', t: [25, 40, 52] }
   };
   var KINDS = Object.keys(MISSIONS);
   var REWARD = [5, 10, 15]; // ateşböceği (v0.22'den önce ödül puanıydı; o puanlar odulEk'te kalır)
@@ -82,12 +89,12 @@
     { id: 'ates', ad: 'Ateşböceği avcısı', acik: 'Toplam ateşböceği', t: [50, 500, 2500], val: function (s) { return s.totals.ff; } },
     { id: 'ruzgar', ad: 'Rüzgâr', acik: 'Toplam hız halkası', t: [25, 200, 1000], val: function (s) { return s.totals.boosts; } },
     { id: 'akis', ad: 'Akış ustası', acik: 'Bir koşuda en uzun akış', t: [10, 30, 80], val: function (s) { return s.totals.maxCombo; }, fmt: function (n) { return 'x' + n; } },
-    { id: 'hizli', ad: 'Işık hızı', acik: 'En yüksek hız', t: [30, 45, 55], val: function (s) { return Math.floor((s.stats && s.stats.maxSpeed) || 0); }, fmt: function (n) { return n + ' m/sn'; } },
+    { id: 'hizli', ad: 'Işık hızı', acik: 'En yüksek hız', t: [30, 45, 55], val: function (s) { return Math.floor((s.stats && s.stats.maxSpeed) || 0); }, fmt: function (n) { return L('{n} m/sn', { n: n }); } },
     { id: 'kasif', ad: 'Kâşif', acik: 'Geçilen bölüm', t: [18, 83, 166], // v0.93: 166 kısa bölüm (v0.92: 18 / 60 / 107, eskiden 6 / 24 / 48)
        val: function (s) { return count(s, 'done'); } },
     { id: 'kusursuz', ad: 'Kusursuz', acik: 'Kusursuz geçilen bölüm', t: [3, 12, 30], val: function (s) { return count(s, 'perfect'); } },
     { id: 'derin', ad: 'Derin kuyu', acik: 'Bir koşuda en yüksek metre', t: [500, 2000, 5000], val: function (s) { return Math.max(s.totals.maxMeters, (s.endless && s.endless.meters) || 0); }, fmt: function (n) { return n + ' m'; } },
-    { id: 'sadik', ad: 'Sadık', acik: 'En uzun Günlük Kuyu serisi', t: [3, 7, 30], val: function (s) { return (s.streak && s.streak.max) || 0; }, fmt: function (n) { return n + ' gün'; } },
+    { id: 'sadik', ad: 'Sadık', acik: 'En uzun Günlük Kuyu serisi', t: [3, 7, 30], val: function (s) { return (s.streak && s.streak.max) || 0; }, fmt: function (n) { return L('{n} gün', { n: n }); } },
     { id: 'koleksiyon', ad: 'Koleksiyoncu', acik: 'Dolap\'ta toplanan görünüm', t: [3, 12, 30], val: function (s) { return Math.max(0, ((s.dolap && s.dolap.sahip) || []).length - 6); } },
     { id: 'gorevci', ad: 'Görevci', acik: 'Tamamlanan görev', t: [5, 25, 100], val: function (s) { return s.totals.missions; } }
   ];
@@ -112,8 +119,8 @@
     return ACH.map(function (a) {
       // kazanılmış kademe geri alınmaz (v0.53'te eşikler yükseldi; eski kayıttaki kademe kalır)
       var v = a.val(save), t = Math.max(tierOf(a, v), Math.min(3, save.ach[a.id] || 0)), f = a.fmt || String;
-      return { id: a.id, ad: a.ad, acik: a.acik, val: v, tier: t, next: t < 3 ? a.t[t] : null, prev: t > 0 ? a.t[t - 1] : 0,
-        valText: f(v), nextText: t < 3 ? f(a.t[t]) : null, kademe: t ? KADEME[t - 1] : null };
+      return { id: a.id, ad: L(a.ad), acik: L(a.acik), val: v, tier: t, next: t < 3 ? a.t[t] : null, prev: t > 0 ? a.t[t - 1] : 0,
+        valText: f(v), nextText: t < 3 ? f(a.t[t]) : null, kademe: t ? L(KADEME[t - 1]) : null };
     });
   }
   // Yeni kazanılan kademeler (kayıtta işaretlenir).

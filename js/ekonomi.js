@@ -13,6 +13,8 @@
   var BASARIM_ATES = [10, 25, 50];              // bronz / gümüş / altın kademe
 
   // Dolap. Fiyatlar tools/ekonomi-olcum.js ile ölçülen kazanca göre (README → Ekonomi).
+  // v0.99.17: metinler dile göre (js/dil.js); Node'da (testler) Türkçe
+  function dilT(t, v) { var D = root && root.KuyuDil; return D ? D.T(t, v) : (v ? t.replace(/\{(\w+)\}/g, function (m, k) { return v[k] != null ? v[k] : m; }) : t); }
   var KATALOG = [
     // Karakterler (v0.76, İstişare 4 Aşama 2): renk alanı çizim anahtarıdır (js/karakter.js). Hepsi aynı boyut ve fizik, yalnız görünüş.
     // Nadirlik: Nadir · Destansı · Efsane; etkinlik karakterleri Market'te satılmaz (etkinlik: nereden geldiği).
@@ -126,6 +128,11 @@
   }
   // Işık yolu (v0.53): ömür boyu kazanılan ateşböceği (harcamak düşürmez) 20 ışık seviyesine bölünür. İlk 10 seviye
   // v0.40'taki "Kuyunun ışığı"; 11–20 uzun vadeli hedef. Bazı seviyeler satın alınamayan bir görünüm açar (isik: N).
+  // v0.99.17: eşya adları ve "nereden açılır" yazıları dile göre (js/dil.js; dil değişince sayfa yeniden yüklenir, Node'da Türkçe)
+  (function () {
+    var D = root && root.KuyuDil; if (!D || D.aktif() === 'tr') return;
+    KATALOG.forEach(function (it) { it.ad = D.T(it.ad); if (it.etkinlik) it.etkinlik = D.T(it.etkinlik); });
+  })();
   var ISIK = [0, 25, 60, 120, 200, 320, 480, 700, 1000, 1400, 2000, 2700, 3500, 4400, 5400, 6500, 7700, 9000, 10500, 12000, 14000];
   function isikSeviye(save) {
     var n = (save.cuzdan && save.cuzdan.kazanilan) || 0, sv = 0;
@@ -392,11 +399,11 @@
   function gunBitisPuan(sn) { return Math.max(1000, 10000 - Math.round(sn * 10)); }
   function gunSureYildiz(sn) { return sn == null ? 0 : sn <= GUN_BITIS.sure[1] ? 3 : sn <= GUN_BITIS.sure[0] ? 2 : 1; }
   function gunHedef(key) {
-    if (gunBitisli(key)) return { metre: GUN_BITIS.metre, bitis: true, sure: GUN_BITIS.sure.slice(), yazi: 'tepe ' + GUN_BITIS.metre + ' m' };
+    if (gunBitisli(key)) return { metre: GUN_BITIS.metre, bitis: true, sure: GUN_BITIS.sure.slice(), yazi: dilT('tepe {n} m', { n: GUN_BITIS.metre }) };
     var h = 2166136261 >>> 0;
     for (var i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
     var m = 600 + (h % 9) * 50;
-    return { metre: m, esik: [m, Math.round(m * 1.5), m * 2], yazi: 'hedef ' + m + ' m' };
+    return { metre: m, esik: [m, Math.round(m * 1.5), m * 2], yazi: dilT('hedef {n} m', { n: m }) };
   }
   function yildizSay(key, metre) { var e = gunHedef(key).esik, n = 0; if (!e) return 0; for (var i = 0; i < 3; i++) if (metre >= e[i]) n = i + 1; return n; }
   // Koşu bitti: bugünün yıldızlarını güncelle, yeni yıldızların ödülünü öde. Döner: { yildiz, yeni, odul }

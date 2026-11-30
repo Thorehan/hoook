@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.16)
+## Son durum (v0.99.17)
 
+- **v0.99.17** (30/11/2026, Törehan): İstişare 9 Faz A3: oyun içi metinler, görevler, başarımlar, Market eşya adları, günün kuralları İngilizce. **Bilinen:** bölüm adları ve hikâye (A4) henüz Türkçe. Telefonda denenecek: `docs/telefon-testi.md` §53.
 - **v0.99.16** (30/11/2026, Törehan): İstişare 9 Faz A2: menülerin değişken metinleri İngilizce (`screens.js`, ~260 metin). **Bilinen:** görevler, Market eşya adları, Günlük kuralları (A3) ve bölüm adları, hikâye (A4) henüz Türkçe. Taslak: `docs/istisare-10-tekrar.md` (tekrar hissi ve düşen engel; karar bekliyor). Telefonda denenecek: `docs/telefon-testi.md` §52.
 - **v0.99.15** (30/11/2026, Törehan): ad **Hoook!**; Market'te asılı ürünler hafif sallanır, önerilenlerde tür ikonları, video ile ateşböceği artan merdiven (5/8/12/15/20, günde en çok 60). Telefonda denenecek: `docs/telefon-testi.md` §51.
 - **v0.99.14** (30/11/2026, Törehan): İstişare 9 Faz A1: çok dil altyapısı (`js/dil.js`, `js/dil/en.js`), ilk girişte dil seçimi, Ayarlar'da dil, sayfadaki sabit metinler İngilizce. **Bilinen:** İngilizce seçilince kodla yazılan metinler (bölüm adları, Market eşyaları, görevler, oyun içi yazılar, hikâye) henüz Türkçe; A2–A4'te. Telefonda denenecek: `docs/telefon-testi.md` §50.

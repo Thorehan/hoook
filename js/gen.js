@@ -528,6 +528,9 @@
     { id: 'gecit', ad: 'Geçit günü', metin: 'Geçit çiftleri sık: girişe tutun, yukarıda çık.', o: { portalGap: 6 } },
     { id: 'hiz', ad: 'Hız günü', metin: 'Mavi hız halkaları daha sık: tut, bırak, fırla.', o: { ffP: 0.15 } }
   ];
+  // v0.99.17: kural adı ve açıklaması dile göre (rastgele sayıya dokunmaz)
+  function dilT(t) { var D = typeof root !== 'undefined' && root && root.KuyuDil; return D ? D.T(t) : t; }
+  KURALLAR.forEach(function (k) { k.ad = dilT(k.ad); k.metin = dilT(k.metin); });
   // Gün sırasıyla döner: art arda iki gün aynı kural gelmez, altı günde hepsi bir kez.
   function gunKurali(key) {
     var gun = Math.floor(Date.parse(key + 'T12:00:00Z') / 864e5);
@@ -549,8 +552,8 @@
     var startY = 0;
     var st = { hp: { x: 180, y: startY }, prevKind: null, nodes: [], frontier: startY, segs: [], anchors: [], prevHp: null, prevT: null, lastFF: -9, altPrev: true, lastGate: -9, lastYay: -9, prevRing: null, hist: [], lastPortal: -9, portalN: 0, lastSw: -9, lastDal: -99, lastKor: -9, lastCark: -99, lastAkinti: -99 };
     var def = {
-      id: 'sonsuz', name: 'Sonsuz Kuyu', endless: true, seed: seed, kural: kural ? kural.id : null,
-      hint: 'Su altında bekler, yalnız düşersen yakalar. Sağa ya da sola dokunarak tırman; ipi erken bırakıp zincirlersen ekstra puan.',
+      id: 'sonsuz', name: dilT('Sonsuz Kuyu'), endless: true, seed: seed, kural: kural ? kural.id : null,
+      hint: dilT('Su altında bekler, yalnız düşersen yakalar. Sağa ya da sola dokunarak tırman; ipi erken bırakıp zincirlersen ekstra puan.'),
       start: [180, startY - 20], rects: [[WL, startY, W - 2 * WL, 60, 's']], rings: [], fireflies: [],
       grip: Infinity, waterStart: 380, kurtarmaYok: true, bosBirak: true, bosKilit: 0.4,
       // Takip eden su (İstişare 2, 2026-11-12): zaman değil yanlış karar yakalatır. Su, tutunduğun en yüksek noktanın
@@ -753,9 +756,9 @@
   var HAFTALIK_SU = { bas: 26, son: 18, daralma: 800, bekle: 4, bekleSon: 2, surunme: 150, hiz: 220 };
   function createHaftalik(seed, ayar) {
     var def = createEndless(seed, null, ayar);
-    def.id = 'haftalik'; def.name = 'Haftalık Kuyu'; def.haftalik = true;
+    def.id = 'haftalik'; def.name = dilT('Haftalık Kuyu'); def.haftalik = true;
     def.suTakip = { bas: HAFTALIK_SU.bas, son: HAFTALIK_SU.son, daralma: HAFTALIK_SU.daralma, bekle: HAFTALIK_SU.bekle, bekleSon: HAFTALIK_SU.bekleSon, surunme: HAFTALIK_SU.surunme, hiz: HAFTALIK_SU.hiz };
-    def.hint = 'Haftalık Kuyu: bu hafta herkes aynı kuyuda. Su Sonsuz Kuyu\'dan erken sıkışır, devam hakkı yok. Haftanın en iyi puanın ligini belirler.';
+    def.hint = dilT('Haftalık Kuyu: bu hafta herkes aynı kuyuda. Su Sonsuz Kuyu\'dan erken sıkışır, devam hakkı yok. Haftanın en iyi puanın ligini belirler.');
     return def;
   }
 
