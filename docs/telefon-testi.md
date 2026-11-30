@@ -347,6 +347,11 @@ Hikâye ekranındaki "Yeni Maden", "Yeni Kristal Mağara" ve "Yeni Eski Kule · 
 - [ ] Taş Kuyu'da da aşağıda su görünüyor mu? Yükseldikçe su da yumuşakça yükseliyor mu?
 - [ ] Suya düşünce sönme etkili mi (sıçrama, halka, parlama, ses, titreşim)? Fazla mı?
 
+## 50. Dil seçimi (v0.99.14, 2 dk)
+- [ ] İlk açılışta (ya da tarayıcı verisini silince) "Choose your language" ekranı geliyor mu? Seçince oyun devam ediyor mu?
+- [ ] English seçince menülerin sabit yazıları İngilizce mi? (Bölüm adları, Market eşyaları, görevler henüz Türkçe; sonraki aşamada.)
+- [ ] Ayarlar → Oyun → Dil ile Türkçeye dönülüyor mu?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

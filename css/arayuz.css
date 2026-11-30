@@ -1502,3 +1502,15 @@ body:has(#oyunEkrani:not([hidden])) .hikaye-kart { top: calc(84px + env(safe-are
 /* P2·10: yapay rakip satırı (az oyuncu varken) */
 li.yapay { opacity: .72; }
 .sr-yapay { margin-left: 6px; padding: 0 6px; border-radius: 99px; font: 800 10px var(--font-metin); letter-spacing: .3px; background: rgba(21,17,42,.25); color: inherit; font-style: normal; vertical-align: middle; }
+
+/* v0.99.14 (İstişare 9): dil seçimi. Giriş panosu düzeninde; her dil büyük bir çıkartma düğme, seçili olan kor turuncusu. */
+.dil-ekran .dil-kart h2 { margin-bottom: 0; }
+.dil-ekran .dil-alt { margin: 2px 0 14px; opacity: .8; }
+.dil-liste { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.dil-sec { min-height: 52px; border-radius: 14px; background: var(--s-krem); color: var(--s-cizgi); border: 3px solid var(--s-cizgi); box-shadow: 0 4px 0 var(--s-cizgi);
+  font: 400 20px var(--font-afis); letter-spacing: .3px; }
+.dil-sec.secili { background: var(--s-kor); color: #fff; text-shadow: 0 2px 0 rgba(21,17,42,.5); }
+.dil-sec:active { transform: translateY(4px); box-shadow: 0 0 0 var(--s-cizgi); }
+.dil-geri { margin-top: 14px; }
+.dil-btn { min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--s-krem); color: var(--s-cizgi); border: 3px solid var(--s-cizgi); box-shadow: 0 3px 0 var(--s-cizgi); font: 400 16px var(--font-afis); }
+.dil-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--s-cizgi); }

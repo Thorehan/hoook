@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-11-30 · v0.99.14 · Çok dil A1: altyapı, ilk girişte dil seçimi, Ayarlar'da dil, sabit metinler İngilizce.
 - 2026-11-30 · v0.99.13 · Kilitli görev süzgeci: yarışma kilitliyken Günlük ve metre görevleri Hikâye görevine döner.
 - 2026-11-30 · v0.99.12 · Günlük Kuyu görevi: deneme sayısı yerine bitir / 2 yıldız / 3 yıldız.
 - 2026-11-30 · v0.99.11 · Ölçüm açıldı: tablolar ve Worker yayında, Ayarlar'da "Anonim istatistik" anahtarı.

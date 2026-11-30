@@ -5,7 +5,7 @@
   var G = window.KuyuGame;
   var $ = function (id) { return document.getElementById(id); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var EKRANLAR = ['ekAcilis', 'ekGiris', 'ekTanitim', 'ekAna', 'ekBolumler', 'ekAyarlar', 'ekProfil', 'ekGorevler', 'ekDolap', 'ekIstat', 'ekYarisma', 'ekKoleksiyon', 'ekHarita'];
+  var EKRANLAR = ['ekAcilis', 'ekDil', 'ekGiris', 'ekTanitim', 'ekAna', 'ekBolumler', 'ekAyarlar', 'ekProfil', 'ekGorevler', 'ekDolap', 'ekIstat', 'ekYarisma', 'ekKoleksiyon', 'ekHarita'];
   var current = 'ekAcilis';
   var q = new URLSearchParams(location.search);
   var ONL = window.KuyuOnline;
@@ -141,7 +141,27 @@
       else requestAnimationFrame(stepLoad);
     })(t0);
   }
+  // ---------- dil seçimi (v0.99.14, İstişare 9) ----------
+  // İlk girişte bir kez sorulur (KuyuDil.secildi() false); Ayarlar'daki "Dil" düğmesi de açar. Dil değişince sayfa yeniden yüklenir
+  // (kodla yazılmış metinler de yeni dilde gelsin); ilk girişte Türkçeden başka dile geçişte yüklemeye gerek yok.
+  function dilSor(sonra, ayardan) {
+    var D = window.KuyuDil; if (!D) { sonra(); return; }
+    var once = D.aktif();
+    $('dilListe').innerHTML = D.DILLER.map(function (d) {
+      return '<button type="button" class="dil-sec' + (d.kod === once ? ' secili' : '') + '" role="radio" aria-checked="' + (d.kod === once) + '" data-dil="' + d.kod + '"><b>' + d.ad + '</b></button>';
+    }).join('');
+    $('dilGeri').hidden = !ayardan;
+    $('dilGeri').onclick = function () { sonra(); };
+    $('dilListe').onclick = function (e) {
+      var b = e.target.closest('[data-dil]'); if (!b) return;
+      var k = b.dataset.dil, r = D.sec(k);
+      if (r === 'yenile' || (ayardan && k !== once)) { location.reload(); return; }
+      sonra();
+    };
+    show('ekDil');
+  }
   function afterSplash() {
+    if (window.KuyuDil && !window.KuyuDil.secildi()) { dilSor(afterSplash); return; } // v0.99.14: ilk girişte dil
     if (!save().profile) { show('ekGiris'); $('oyuncuAd').focus({ preventScroll: true }); return; }
     if (deepLink) return openDeepLink();
     runIntro();
@@ -1501,7 +1521,9 @@
   });
 
   // ---------- ayarlar ----------
+  $('dilBtn').addEventListener('click', function () { dilSor(openSettings, true); });
   function openSettings() {
+    if (window.KuyuDil) { var dk = window.KuyuDil.aktif(); $('dilBtn').textContent = (window.KuyuDil.DILLER.filter(function (d) { return d.kod === dk; })[0] || {}).ad || dk; }
     var s = save();
     $('sesAnahtar').setAttribute('aria-checked', s.mute ? 'false' : 'true');
     $('titresimAnahtar').setAttribute('aria-checked', s.haptics === false ? 'false' : 'true');

@@ -2,7 +2,7 @@
 
 > Eski adı Kuyu (v0.72'ye kadar). Oyunun dünyası hâlâ bir kuyu; mod adları (Günlük Kuyu, Haftalık Kuyu) ve koddaki iç adlar (`window.Kuyu*`, `kuyu.*` kayıt anahtarları, `KUYU1.` yedek kodu) uyumluluk için aynı kaldı.
 
-**Funday Morning Games** · 2D mobil oyun · prototip v0.99.13
+**Funday Morning Games** · 2D mobil oyun · prototip v0.99.14
 
 Derin bir kuyunun dibindesin. Telefonu tek elle tut: ekranın soluna ya da sağına dokun, kanca o taraftaki hedefe fırlasın; basılı tut, ipe sarıl; bırak, savrul. Halkadan halkaya, ahşaptan ahşaba tırmanıp kuyudan çık.
 
@@ -135,6 +135,7 @@ Serbest Sonsuz Kuyu kalktı (eski bağlantılar Günlük Kuyu'ya gider; eski rek
 - **Deneme hakkı:** Günlük günde 3, Haftalık haftada 5 (`ekonomi.js` → `HAK`). Her koşu bir hak harcar; "Bir daha dene" ve "Baştan başla" dahil. Meydan okuma bağlantısı hak harcamaz.
 - **Hak yenileme (video):** Hak bitince pencere açılır. Video izleyerek +1 deneme: 1. yenileme 1 video, 2. yenileme 2 video, … 5. yenileme 5 video (`hakVideo`). 5 yenilemeden sonra o gün/hafta başka reklam ve deneme yok; pencere oyuncuyu Hikâye'de sıradaki bölüme yönlendirir. Video yalnız oyuncu seçerse oynar.
 - **Günün hedefi:** (28/11'den beri bitişli, v0.96 maddesine bak) Eski günlerde her gün bir hedef metre (600–1000, tarihten). 1 yıldız hedef, 2 yıldız 1,5 kat, 3 yıldız 2 kat; her yıldız günde bir kez +5 / +5 / +10 ateşböceği (`gunHedef`, `gunYildizKaydet`). Kartta ve sonuç kartında yıldızlar.
+- **Çok dil A1 (v0.99.14, İstişare 9, Törehan 30/11):** Oyun İngilizce + seçilebilir diller (şimdilik English, Türkçe). İlk girişte açılıştan sonra "Choose your language · Dilini seç" ekranı (tarayıcı diline göre öneri seçili); Ayarlar → Oyun → Dil ile değiştirilir (değişince sayfa yeniden yüklenir). Altyapı `js/dil.js`: kaynak dil Türkçe, sözlükler `js/dil/<kod>.js` (`Türkçe → çeviri`); sayfadaki metin düğümleri ve aria-label/title/placeholder/alt, sözlükte birebir karşılığı varsa kendiliğinden çevrilir (kodla sonradan yazılanlar dahil); sayı ya da ad içeren metinler `KuyuDil.T('{n}. bölüm', { n })` ile. `data-dil-yok` olan alan çevrilmez. A1'de sayfadaki ~190 sabit metin İngilizce; kodla yazılan menü, oyun içi, görev, Market ve hikâye metinleri A2–A4'te.
 - **Kilitli görev süzgeci (v0.99.13):** Kademeli açılışta Günlük ve Haftalık Kuyu henüz kilitliyken (yeni oyuncu, 10. bölümden önce) onlara bağlı günlük görevler ("Günlük Kuyu'yu bitir", "Tek koşuda N m tırman") aynı zorlukta Hikâye'de yapılabilen bir görevle değişir; açık oyuncularda görevler aynı (`gorevler.js` → `kilit`, `yarismaSuzgec`).
 - **Günlük Kuyu görevi (v0.99.12, Törehan 30/11):** Görev artık deneme sayısı istemiyor ("Günlük Kuyu'da 3 deneme yap" kalktı); tek koşuluk hedef: kolay "Günlük Kuyu'yu bitir", orta "Günlük Kuyu'da 2 yıldız al", zor "3 yıldız al". İlerleme günün en iyi koşusuyla ölçülür, tek denemede tamamlanabilir.
 - **Ölçüm açıldı (v0.99.11, 30/11):** Sunucuda tablolar kuruldu ve Worker yayınlandı; `AYAR.olcum` açık. Ayarlar → Oyuncu'da "Anonim istatistik" anahtarı (varsayılan açık; kapatınca hiçbir şey gönderilmez, biriken sayaçlar silinir). İstatistikler sayfasındaki yazı "ayrıntılar cihazında kalır; yalnız anonim toplamlar gönderilir" oldu.

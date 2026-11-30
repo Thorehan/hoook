@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.13)
+## Son durum (v0.99.14)
 
+- **v0.99.14** (30/11/2026, Törehan): İstişare 9 Faz A1: çok dil altyapısı (`js/dil.js`, `js/dil/en.js`), ilk girişte dil seçimi, Ayarlar'da dil, sayfadaki sabit metinler İngilizce. **Bilinen:** İngilizce seçilince kodla yazılan metinler (bölüm adları, Market eşyaları, görevler, oyun içi yazılar, hikâye) henüz Türkçe; A2–A4'te. Telefonda denenecek: `docs/telefon-testi.md` §50.
 - **v0.99.13** (30/11/2026, Törehan): Günlük ve Haftalık kilitliyken yapılamayan günlük görevler (Günlük Kuyu, tek koşuda N m) Hikâye görevine döner.
 - **v0.99.12** (30/11/2026, Törehan): Günlük Kuyu görevi deneme sayısından tek koşuluk yıldız hedefine döndü (bitir / 2 yıldız / 3 yıldız). Ölçüm canlıda doğrulandı (sunucuda ilk açılış kaydı).
 - **v0.99.11** (30/11/2026, Törehan): ölçüm açıldı (tablolar kuruldu, Worker yayınlandı, Ayarlar'da "Anonim istatistik" anahtarı). Rapor `node tools/olcum-rapor.js` (birkaç gün veri birikince bölüm dengesi buna göre).
