@@ -809,7 +809,7 @@
     var t = T.bul(no - T.sayi);
     if (!t) return null;
     return Object.assign({}, t, { no: no, bolmeler: t.bolmeler.map(ikinciBolme), takip: Math.min(t.takip || 99, IKINCI_TAKIP[t.bolge]), su: 0, suFener: null, not: 0, ikinci: true,
-      ipucu: 'İkinci yolculuk: su baştan ve daha yakından izliyor, öğretici yazı yok. ' + t.ipucu });
+      ipucu: dilT('İkinci yolculuk: su baştan ve daha yakından izliyor, öğretici yazı yok.') + ' ' + t.ipucu });
   }
   function createBolum(no) {
     var T = tarifler(), tarif = T && (no > T.sayi ? ikinciTarif(T, no) : T.bul(no));
@@ -889,10 +889,10 @@
     var t = kisaUzat(T, t0); // Faz 2: ikinci yolculuk da aynı uzunlukta
     // öğretten sınaya dönen bölme ve zikzaklı bölme zikzak kalır: tek tarafa basan oyuncu ilerleyemesin (hikaye-denge: tek taraf 0)
     var bl = t.bolmeler.map(function (b) { var o = ikinciBolme(b); if ((b.tur === 'ogret' && !b.panel) || b.duzen === 'zikzak') o.duzen = 'zikzak'; return o; }); // panel öğreten bölmede panel zaten yön seçtirir
-    var kural = AYNA_BOLGE.indexOf(t.bolge) >= 0 && KARANLIK_BOLGE.indexOf(t.bolge) >= 0 ? 'Kuyu aynada ve karanlık. ' : AYNA_BOLGE.indexOf(t.bolge) >= 0 ? 'Kuyu aynada: halkalar yer değiştirdi. ' :
-      KARANLIK_BOLGE.indexOf(t.bolge) >= 0 ? 'Karanlık: yalnız Çıra\'nın ışığı aydınlatır. ' : t.bolge === 3 ? 'Su daha yakın. ' : '';
+    var kural = AYNA_BOLGE.indexOf(t.bolge) >= 0 && KARANLIK_BOLGE.indexOf(t.bolge) >= 0 ? 'Kuyu aynada ve karanlık.' : AYNA_BOLGE.indexOf(t.bolge) >= 0 ? 'Kuyu aynada: halkalar yer değiştirdi.' :
+      KARANLIK_BOLGE.indexOf(t.bolge) >= 0 ? 'Karanlık: yalnız Çıra\'nın ışığı aydınlatır.' : t.bolge === 3 ? 'Su daha yakın.' : '';
     var tarif = Object.assign({}, t, { bolmeler: bl, takip: Math.min(t.takip || 99, IKINCI_TAKIP[t.bolge]) - (t.bolge === 3 ? KULE2_YAKIN : 0), su: 0, suFener: null, not: 0, ikinci: true,
-      ipucu: 'İkinci yolculuk: su baştan ve daha yakından izliyor. ' + kural + t.ipucu });
+      ipucu: dilT('İkinci yolculuk: su baştan ve daha yakından izliyor.') + ' ' + (kural ? dilT(kural) + ' ' : '') + t.ipucu });
     var d = bolumKur(tarif, 200 + no, 1900003 + no * 7927);
     d.kisa = no; d.kisaIkinci = no; d.fenerli = !!t.final; d.comboHang = AKIS_ASILI;
     if (AYNA_BOLGE.indexOf(t.bolge) >= 0) aynala(d);

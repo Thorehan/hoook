@@ -744,6 +744,16 @@
       ] }] }
   ];
   function bul(no) { for (var i = 0; i < BOLUMLER.length; i++) if (BOLUMLER[i].no === no) return BOLUMLER[i]; return null; }
+  // v0.99.18 (A4): bölüm adı, ipucu ve tebeşir yazıları dile göre (js/dil.js). Yalnız metin değişir: yerleşim,
+  // rastgele sayılar ve kayıt aynı. Dil değişince sayfa yeniden yüklenir; Node'da (testler) Türkçe.
+  (function () {
+    var D = root && root.KuyuDil; if (!D || D.aktif() === 'tr') return;
+    KISA.forEach(function (t) {
+      if (t.ad) t.ad = D.T(t.ad);
+      if (t.ipucu) t.ipucu = D.T(t.ipucu);
+      (t.bolmeler || []).forEach(function (b) { (b.yazilar || []).forEach(function (y) { y[1] = D.T(y[1]); }); });
+    });
+  })();
   function kisaBul(no) { for (var i = 0; i < KISA.length; i++) if (KISA[i].no === no) return KISA[i]; return null; }
   var api = { BOLUMLER: BOLUMLER, bul: bul, sayi: BOLUMLER.length, KISA: KISA, kisaBul: kisaBul, kisaSayi: KISA.length };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-12-01 · v0.99.18 · Çok dil A4: bölüm adları, ipuçları, tebeşir yazıları, bölge hikâyeleri, bekçinin notları İngilizce (A1–A4 tamam).
 - 2026-11-30 · v0.99.17 · Çok dil A3: oyun içi metinler, görevler, başarımlar, Market eşya adları, günün kuralları İngilizce.
 - 2026-11-30 · v0.99.16 · Çok dil A2: menülerin değişken metinleri İngilizce; İstişare 10 taslağı (tekrar hissi, düşen engel).
 - 2026-11-30 · v0.99.15 · Ad Hoook!; Market: hafif sallanma, tür ikonları, artan video merdiveni.

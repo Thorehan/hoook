@@ -26,6 +26,8 @@
     { bolum: 83, metin: 'Az kaldı Çıra. Pencerede seni bekliyorum.' }
   ];
   NOTLAR.forEach(function (n, i) { n.no = i + 1; n.bolge = Math.floor(i / 3); });
+  // v0.99.18 (A4): notlar dile göre (js/dil.js; Node'da Türkçe)
+  (function () { var D = root && root.KuyuDil; if (!D || D.aktif() === 'tr') return; NOTLAR.forEach(function (n) { n.metin = D.T(n.metin); }); })();
 
   function bolumde(n) {
     for (var i = 0; i < NOTLAR.length; i++) if (NOTLAR[i].bolum === n) return NOTLAR[i];

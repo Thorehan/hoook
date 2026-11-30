@@ -388,7 +388,7 @@
     } else {
       $('hakMetin').textContent = tx(tur === 'gunluk' ? '{ad} · video izleyerek 1 deneme daha alabilirsin. Her yenilemede bir video daha gerekir (1, 2, 3, 4, 5); {n} yenilemeden sonra yarına kadar başka deneme yok.' : '{ad} · video izleyerek 1 deneme daha alabilirsin. Her yenilemede bir video daha gerekir (1, 2, 3, 4, 5); {n} yenilemeden sonra haftaya kadar başka deneme yok.', { ad: ad, n: window.KuyuEkonomi.YENILEME_EN });
       $('hakVideoSay').innerHTML = (d.yenileme + 1) + '. yenileme: ' + Array.apply(null, Array(d.bedel)).map(function (x, i) { return '<i class="' + (i < d.izlenen ? 'var' : '') + '"></i>'; }).join('');
-      $('hakVideoBtn').hidden = false; $('hakVideoBtn').innerHTML = IK.svg('video') + 'Video izle (' + (d.izlenen + 1) + '/' + d.bedel + ')';
+      $('hakVideoBtn').hidden = false; $('hakVideoBtn').innerHTML = IK.svg('video') + tx('Video izle ({a}/{b})', { a: d.izlenen + 1, b: d.bedel });
     }
     $('hakHikayeBtn').textContent = G.hikayeBitti() ? 'Hikâye' : tx('Hikâye\'ye devam · {n}. bölüm', { n: G.siradaki() });
     pencereAc('hakKatman');
@@ -806,7 +806,7 @@
     var kutuGunu = G.girisKutuMu && G.girisKutuMu(); // v0.96: 7. gün ateşböceği yerine kutu
     $('girisAlBtn').hidden = !gd.hazir; $('girisVideoBtn').hidden = !gd.hazir || kutuGunu;
     $('girisAlBtn').textContent = kutuGunu ? 'Kutuyu aç' : tx('Al +{n}', { n: gd.odul });
-    $('girisVideoBtn').innerHTML = IK.svg('video') + 'Video izle, +' + gd.odul * 2 + ' al';
+    $('girisVideoBtn').innerHTML = IK.svg('video') + tx('Video izle, +{n} al', { n: gd.odul * 2 });
     $('girisKapat').textContent = gd.hazir ? 'Sonra' : 'Kapat';
     pencereAc('girisKatman');
   }
@@ -1286,7 +1286,7 @@
     h += '<canvas class="hr-cira" id="hrCira" width="128" height="168" aria-hidden="true"></canvas>';
     duvar.innerHTML = h;
     $('hrToplamSayi').textContent = toplam + '/' + G.bolumSayi * 3;
-    $('hrToplam').setAttribute('aria-label', 'toplam ' + toplam + ' yıldız');
+    $('hrToplam').setAttribute('aria-label', tx('toplam {n} yıldız', { n: toplam }));
     hrCiraKoy(ciraN || Math.min(sira, G.bolumSayi));
   }
   // Çıra halkanın altında iple asılı: tuval 64×84, ipin bağlandığı nokta tuvalin tepesi (32, 0)

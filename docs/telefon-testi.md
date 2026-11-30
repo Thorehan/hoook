@@ -369,6 +369,12 @@ Hikâye ekranındaki "Yeni Maden", "Yeni Kristal Mağara" ve "Yeni Eski Kule · 
 - [ ] Market'te eşya adları, Görevler'de görev ve başarım yazıları İngilizce mi?
 - [ ] Türkçeye dönünce her şey eskisi gibi mi (ondalık virgül dahil)?
 
+## 54. İngilizce hikâye (v0.99.18, 3 dk)
+- [ ] English seçiliyken haritada bölüm adları ve bölüm sayfasındaki ipuçları İngilizce mi?
+- [ ] Bölümde duvardaki tebeşir yazıları İngilizce ve okunaklı mı (satır kırılması, taşma)?
+- [ ] Yeni bölge kartı, bölge sonu kartı ve Profil'deki bekçinin notları İngilizce mi?
+- [ ] Türkçeye dönünce her şey eskisi gibi mi?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

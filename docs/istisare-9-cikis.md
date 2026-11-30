@@ -31,7 +31,7 @@ Usta (akışlı) oyuncu her yerde çok daha hızlı (3–9 sn); beceri ödüllen
    - ✅ A1 (v0.99.14): altyapı (`js/dil.js`), ilk girişte dil seçimi, Ayarlar'da dil, `index.html`'deki sabit metinler.
    - ✅ A2 (v0.99.16): menülerin değişken metinleri (`screens.js`), bölge, tür, nadirlik ve lig adları.
    - ✅ A3 (v0.99.17): oyun içi (`game.js`: gösterge, yüzen yazılar, tanıtım ve sonuç kartları), görevler ve başarımlar, Market eşyaları, günün kuralları.
-   - A4: hikâye ve bölümler (bölüm adları, ipuçları, tebeşir yazıları, bekçinin notları).
+   - ✅ A4 (v0.99.18): hikâye ve bölümler (bölüm adları, ipuçları, tebeşir yazıları, bölge hikâyeleri, bekçinin notları).
 2. **Düşünmeden basma kuralı** (Maden'den itibaren), bütün bot ve denge ölçümleriyle.
 
 ### Faz B · Törehan (hesaplar ve deneme)
