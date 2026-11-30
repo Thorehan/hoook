@@ -1539,3 +1539,20 @@ li.yapay { opacity: .72; }
 .mv-merdiven i.siradaki { background: var(--s-bocek); color: var(--s-cizgi); box-shadow: 0 0 0 2px var(--s-cizgi); }
 .m-video-ates.bitti .mv-merdiven i { background: var(--s-yesil); color: var(--s-cizgi); }
 #mVideoAtesBas .ik { width: 18px; height: 18px; margin-right: 3px; vertical-align: -3px; }
+
+/* v0.99.19 (İstişare 10): akış hedefine varınca akış rozeti bir kez salınır ve parlar (büyüme yok) */
+#oyunEkrani .rozet.r-akis.parla { animation: rozetParla .9s ease-out; }
+@keyframes rozetParla {
+  0% { transform: rotate(0); box-shadow: 0 0 0 0 rgba(255,224,102,.0); }
+  15% { transform: rotate(-6deg); box-shadow: 0 0 0 4px rgba(255,224,102,.75); }
+  35% { transform: rotate(5deg); }
+  55% { transform: rotate(-3deg); box-shadow: 0 0 0 7px rgba(255,224,102,.25); }
+  75% { transform: rotate(1.5deg); }
+  100% { transform: rotate(0); box-shadow: 0 0 0 10px rgba(255,224,102,0); }
+}
+@media (prefers-reduced-motion: reduce) { #oyunEkrani .rozet.r-akis.parla { animation: none; box-shadow: 0 0 0 3px rgba(255,224,102,.7); } }
+
+/* v0.99.19 (İstişare 10): kraliçe ateşböceği bölüm sayfası satırı */
+.hr-s-kralice { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 6px 0 0; font-size: 13px; font-weight: 700; color: #e6d4ff; }
+.hr-s-kralice .hr-isaret { position: static; width: 20px; height: 20px; flex: none; transform: none; }
+.hr-s-kralice.alindi { color: #cfe8c8; }

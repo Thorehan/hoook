@@ -9,6 +9,7 @@
   'use strict';
 
   var GIRIS = [5, 5, 10, 10, 15, 15, 50];      // 7 günlük takvim; 7. günden sonra başa döner
+  var KRALICE_ATES = 5;                         // v0.99.19 (İstişare 10): kraliçe ateşböceği, bölüm başına bir kez
   var GOREV_ATES = [5, 10, 15];                 // kolay / orta / zor görev
   var BASARIM_ATES = [10, 25, 50];              // bronz / gümüş / altın kademe
 
@@ -552,7 +553,7 @@
     GIRIS: GIRIS, GOREV_ATES: GOREV_ATES, BASARIM_ATES: BASARIM_ATES, KATALOG: KATALOG, TURLER: TURLER, VARSAYILAN: VARSAYILAN, NADIRLIK: NADIRLIK, nadirlik: nadirlik,
     satilir: satilir, satista: satista, vitrin: vitrin, haftalikUrun: haftalikUrun, fiyatBugun: fiyatBugun, vitrinVideo: vitrinVideo, vitrinGordu: vitrinGordu, marketDurum: marketDurum,
     yeniUrunler: yeniUrunler, urunYeniMi: urunYeniMi, urunGordu: urunGordu, sekmeYeniMi: sekmeYeniMi, sekmeGordu: sekmeGordu, yeniVarMi: yeniVarMi,
-    ensure: ensure, kazan: kazan, bolumOde: bolumOde, girisDurum: girisDurum, girisAl: girisAl,
+    ensure: ensure, kazan: kazan, bolumOde: bolumOde, KRALICE_ATES: KRALICE_ATES, girisDurum: girisDurum, girisAl: girisAl,
     LIG: LIG, ligOf: ligOf, ligOdul: ligOdul, haftalikDurum: haftalikDurum, haftalikKaydet: haftalikKaydet, haftalikKapat: haftalikKapat,
     ISIK: ISIK, isikSeviye: isikSeviye, isikOdul: isikOdul, isikSiradaki: isikSiradaki,
     item: item, sahip: sahip, satinAl: satinAl, kusan: kusan, gorunum: gorunum, DEVAM_BEDEL: DEVAM_BEDEL, devamBedel: devamBedel, devamOde: devamOde,

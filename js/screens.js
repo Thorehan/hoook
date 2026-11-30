@@ -1212,6 +1212,9 @@
   var HR_RENK = ['#222b2d', '#30241a', '#251f45', '#1b2a44'], HR_RENK2 = ['#1c2330', '#2a1f28', '#211b3d', '#17223a'];
   var hrKonum = {}, hrH = 0, hrCiraN = 1, hrRaf = 0, hrUcus = null, hrSavrulT = 0, hrSonW = 0, hrAcikN = 0;
   var HR_IK = {
+    // v0.99.19: kraliçe ateşböceği tacı (dolu: alındı)
+    tac: '<svg class="hr-isaret tac" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 19l-1-10 6 5 4-8 4 8 6-5-1 10z" fill="#fff4dc" stroke="#15112a" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+    tacDolu: '<svg class="hr-isaret tac" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 19l-1-10 6 5 4-8 4 8 6-5-1 10z" fill="#d7b8ff" stroke="#15112a" stroke-width="2.4" stroke-linejoin="round"/><circle cx="13" cy="15" r="1.8" fill="#fff"/></svg>',
     gunes: '<svg class="hr-isaret" viewBox="0 0 26 26" aria-hidden="true"><g stroke-linecap="round"><path d="M13 2v3M13 21v3M2 13h3M21 13h3M5.2 5.2l2.1 2.1M18.7 18.7l2.1 2.1M5.2 20.8l2.1-2.1M18.7 7.3l2.1-2.1" stroke="#15112a" stroke-width="5"/><path d="M13 2v3M13 21v3M2 13h3M21 13h3M5.2 5.2l2.1 2.1M18.7 18.7l2.1 2.1M5.2 20.8l2.1-2.1M18.7 7.3l2.1-2.1" stroke="#ffe066" stroke-width="2.2"/></g><circle cx="13" cy="13" r="5.6" fill="#ffe066" stroke="#15112a" stroke-width="2.4"/></svg>',
     kagit: '<svg class="hr-isaret" viewBox="0 0 26 26" aria-hidden="true"><path d="M5 4h12l4 4v14H5z" fill="#fff4dc" stroke="#15112a" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 11h8M9 15h8M9 19h5" stroke="#15112a" stroke-width="2" stroke-linecap="round"/></svg>'
   };
@@ -1268,7 +1271,7 @@
         (durum === 'siradaki' ? ' aria-current="step"' : '') + ' aria-label="' + tx('Bölüm {n}, {ad}', { n: r, ad: g.d.name }) + (done ? ', ' + tx('{n} yıldız', { n: g.y }) : durum === 'siradaki' ? ', ' + tx('sıradaki') : !G.acikMi(r) ? ', ' + tx('kilitli') : '') + '">' +
         '<i class="h" aria-hidden="true"></i><span class="no" aria-hidden="true">' + r + '</span>' +
         (durum === 'bekliyor kilitli' ? '<span class="hr-kilit" aria-hidden="true">' + IK.svg('kilit') + '</span>' : '') +
-        (final ? HR_IK.gunes : tf && tf.not ? HR_IK.kagit : '') +
+        (final ? HR_IK.gunes : tf && tf.not && r <= G.kisaSayi ? HR_IK.kagit : G.kraliceBolum && G.kraliceBolum(r) ? (g.b.kralice ? HR_IK.tacDolu : HR_IK.tac) : '') +
         (done ? G.yildizHtml(g.y, 'hr-yildiz') : '') +
         (durum === 'siradaki' ? '<span class="hr-sira" aria-hidden="true">Sıradaki</span>' : '') + '</button>';
     }
@@ -1486,6 +1489,7 @@
       md(pVar, IK.perfect, 'Kusursuz', pVar ? tx('alındı') : tx('en çok {n} atış', { n: d.par }), 1.5) +
       md(aVar, IK.flow, 'Akış', aVar ? tx('alındı') : tx('hedef x{n}', { n: d.flow }), -1) + '</div>' +
       '<p class="hr-s-bilgi">' + bilgi + '</p>' +
+      (d.kralice ? '<p class="hr-s-kralice' + (b.kralice ? ' alindi' : '') + '">' + HR_IK[b.kralice ? 'tacDolu' : 'tac'] + '<span>' + (b.kralice ? tx('Kraliçe ateşböceği alındı') : tx('Bu bölümde bir kraliçe ateşböceği var · +{n}', { n: window.KuyuEkonomi.KRALICE_ATES })) + '</span></p>' : '') +
       (d.hint ? '<p class="hr-s-ipucu">' + d.hint + '</p>' : '') + // v0.94: oyundaki alt yazı kalktı, bölümün ipucu burada
       '<button type="button" class="ana buyuk genis" id="hrOyna">' + (done ? 'Tekrar oyna' : 'OYNA') + '</button>' +
       '<button type="button" class="metin-btn" id="hrVazgec">Vazgeç</button>';

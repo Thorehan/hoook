@@ -127,6 +127,7 @@
       rings: (def.rings || []).map(function (r) {
         var o = { x: r[0], y: r[1], ff: r[2] === 'ff', hiz: r[2] === 'hiz', kapi: r[2] === 'kapi', firlat: r[2] === 'firlat' };
         if (r[2] === 'ff' && r[3] === 'dal') o.dal = true; // fırlatma yolunun ateşböceği: yalnız akışla alınır
+        if (r[2] === 'ff' && def.kralice && r[0] === def.kralice[0] && r[1] === def.kralice[1]) o.kralice = true; // v0.99.19: kraliçe ateşböceği (yalnız görünüş ve ödül)
         if (r[2] === 'yay') o.yay = r[3] || 0; // okun dikeyden açısı (derece, eksi sol)
         if (r[2] === 'gecit') o.gecitId = r[3];  // geçit girişi; çıkışı aynı numaralı 'cikis'
         if (r[2] === 'cikis') o.cikisId = r[3];
@@ -788,7 +789,8 @@
         // zincir ateşböceği tek başına sayılmaz (herkes ip sarılırken geçer): ödül yalnızca zincir akışla tamamlanınca
         if (f.zincir != null) { zincirAl(s, f); continue; }
         if (f.ring) f.ring.got = true; s.fireflyPts += 25; s.ffGot++;
-        s.events.push({ type: 'firefly', x: f.x, y: f.y });
+        if (f.ring && f.ring.kralice) s.kralice = true;
+        s.events.push({ type: 'firefly', x: f.x, y: f.y, kralice: !!(f.ring && f.ring.kralice) });
       }
     }
 
@@ -912,7 +914,7 @@
     if (rg.dal && !akista(s)) return; // fırlatma yolunun ateşböceği akışsız alınmaz
     for (var i = 0; i < s.fireflies.length; i++) {
       var f = s.fireflies[i];
-      if (f.ring === rg && !f.got) { f.got = true; rg.got = true; s.fireflyPts += 25; s.ffGot++; s.events.push({ type: 'firefly', x: f.x, y: f.y }); }
+      if (f.ring === rg && !f.got) { f.got = true; rg.got = true; s.fireflyPts += 25; s.ffGot++; if (rg.kralice) s.kralice = true; s.events.push({ type: 'firefly', x: f.x, y: f.y, kralice: !!rg.kralice }); }
     }
   }
   // Çarpan = hız payı (1,00 – 1,50, 0,05 adımlarla) + ustalık payı (her TAM bırakış ve her halka ustalığı +0,05, en çok +0,50).

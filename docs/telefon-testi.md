@@ -375,6 +375,12 @@ Hikâye ekranındaki "Yeni Maden", "Yeni Kristal Mağara" ve "Yeni Eski Kule · 
 - [ ] Yeni bölge kartı, bölge sonu kartı ve Profil'deki bekçinin notları İngilizce mi?
 - [ ] Türkçeye dönünce her şey eskisi gibi mi?
 
+## 55. Akış kademeleri ve kraliçe ateşböceği (v0.99.19, 5 dk)
+- [ ] Bir bölümde akışı hedefe (üst paneldeki x?/hedef) ulaştır: "AKIŞ MADALYASI!" yazısı, rozetin salınması, kenar ışığı hoş mu, fazla mı?
+- [ ] 19., 23. ya da 27. bölümde kraliçe ateşböceği (mor haleli) göze çarpıyor mu? Almaya değer mi, çok mu zor ya da kolay?
+- [ ] Haritada taçlar ve bölüm sayfasındaki "kraliçe" satırı anlaşılıyor mu?
+- [ ] Aynı bölümü adrese `?i10=0` ekleyerek oyna: fark hissediliyor mu, hangisi daha iyi?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

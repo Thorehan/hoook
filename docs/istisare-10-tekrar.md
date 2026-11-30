@@ -53,4 +53,8 @@ Hepsi oynanış çekirdeğini (nişan, hız, su) değiştirmez. Önerilen sıra:
 - [x] **Yapılacak öneriler:** 1 altın ateşböceği, 2 akış kademeleri, 3 bölge bitişi sahnesi, 4 + 5 kuyuda iz ve bölgeye göre bitiş sesi. (6 ateşböceği yağmuru şimdilik yok.)
 - [x] **Altın ateşböceği ödülü: +5 ateşböceği.** Ekonomi ölçümü (`tools/ekonomi-olcum.js`) uygulamadan sonra yeniden yapılır.
 - [x] **Sarkıt: Günlük Kuyu'da denenir.** "Diken ve taş yok" kuralı yalnız sarkıt için gevşer: öldürmez, haber verir (≥0,8 sn), karşı hamlesi var, tehlike yine su. Önce Günlük Kuyu'da "Sarkıt günü" kuralı (yeni günden itibaren, eski tohumlar aynı); Hikâye'ye dokunmaz. Beğenilirse ilk kuyu paketine öğretici bölümle girer.
-- [ ] Sıra ve tasarım yaklaşımı: her öneri için önce görsel yaklaşım yazılır ve onaylanır (arayüz ilkesi).
+- [x] Tasarım yaklaşımı onaylandı (01/12). Ad: **kraliçe ateşböceği** ("altın" zincirde kullanılıyor). Sıra: akış kademeleri → kraliçe → iz ve bitiş sesi → harita tutuşması.
+
+## Uygulama
+- ✅ v0.99.19: akış kademeleri (Hikâye'de hedefin yarısı / hedef / 1,5 katı; hedefe varış anı) ve kraliçe ateşböceği (19'dan itibaren her 4 bölümde bir, ikinci yolculukta 102'den; +5 bir kez).
+- Karşılaştırma testi: adrese `?i10=0` eklenince yenilikler kapanır. Geri dönüş etiketi: `geri-donus-v0.99.18` (İstişare 10'dan hemen önce).

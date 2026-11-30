@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.18)
+## Son durum (v0.99.19)
 
+- **v0.99.19** (01/12/2026, Törehan): İstişare 10: akış kademeleri (Hikâye'de hedefe bağlı, hedefe varış anı) ve kraliçe ateşböceği (+5, 34 bölüm). Karşılaştırma için `?i10=0`; geri dönüş `geri-donus-v0.99.18`. Sırada: haritada iz + bölgeye göre bitiş sesi, harita tutuşması. Telefonda denenecek: `docs/telefon-testi.md` §55.
 - **v0.99.18** (01/12/2026, Törehan): İstişare 9 Faz A4: bölüm adları, ipuçları, tebeşir yazıları, bölge hikâyeleri ve bekçinin notları İngilizce. **Çok dil (A1–A4) tamam.** Telefonda denenecek: `docs/telefon-testi.md` §54.
 - **v0.99.17** (30/11/2026, Törehan): İstişare 9 Faz A3: oyun içi metinler, görevler, başarımlar, Market eşya adları, günün kuralları İngilizce. **Bilinen:** bölüm adları ve hikâye (A4) henüz Türkçe. Telefonda denenecek: `docs/telefon-testi.md` §53.
 - **v0.99.16** (30/11/2026, Törehan): İstişare 9 Faz A2: menülerin değişken metinleri İngilizce (`screens.js`, ~260 metin). **Bilinen:** görevler, Market eşya adları, Günlük kuralları (A3) ve bölüm adları, hikâye (A4) henüz Türkçe. İstişare 10 kararları (01/12): altın ateşböceği (+5), akış kademeleri, bölge bitişi sahnesi, kuyuda iz ve bitiş sesi yapılacak; sarkıt Günlük Kuyu'da denenecek (`docs/istisare-10-tekrar.md`). Telefonda denenecek: `docs/telefon-testi.md` §52.

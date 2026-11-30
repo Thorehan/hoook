@@ -1083,6 +1083,14 @@
     // A4: deneme videosu
     'Video izle ({a}/{b})': 'Watch video ({a}/{b})',
     // A4: düğmeler
-    'Tekrar oyna': 'Play again'
+    'Tekrar oyna': 'Play again',
+    // İstişare 10: akış kademeleri (v0.99.19)
+    'AKIŞ MADALYASI!': 'FLOW MEDAL!',
+    'AKIŞ HEDEFİ!': 'FLOW TARGET!',
+    // İstişare 10: kraliçe ateşböceği (v0.99.19)
+    'KRALİÇE! +{n}': 'QUEEN! +{n}',
+    'Kraliçe ateşböceği': 'Queen firefly',
+    'Kraliçe ateşböceği alındı': 'Queen firefly collected',
+    'Bu bölümde bir kraliçe ateşböceği var · +{n}': 'A queen firefly lives in this level · +{n}'
   });
 })(typeof window !== 'undefined' ? window : this);

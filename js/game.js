@@ -135,8 +135,21 @@
   function noYazi(n) { return n; } // ekranda görünen numara (v0.92'den beri bölüm numarasıyla aynı)
   function levelDef(n) {
     n = Math.max(1, Math.min(BOLUM_SAYI, Math.floor(n) || 1));
-    if (!genCache[n]) genCache[n] = kisaMi(n) ? GEN.createKisa(n) : GEN.createKisaIkinci(n - KISA_SAYI);
+    if (!genCache[n]) { genCache[n] = kisaMi(n) ? GEN.createKisa(n) : GEN.createKisaIkinci(n - KISA_SAYI); kraliceKur(genCache[n], n); }
     return genCache[n];
+  }
+  // v0.99.19 (İstişare 10, Törehan 01/12): kraliçe ateşböceği. Taş Kuyu'da yok; 19. bölümden itibaren her 4 bölümde bir
+  // (ikinci yolculukta aynı sıra: 102, 106, …). Yeni nesne yok: bölümdeki ateşböceği halkalarından biri kraliçe olur.
+  // Önce fırlatma yolunun ateşböceği (akış ister), yoksa duvara en yakın olan; bekçinin notunun halkası seçilmez.
+  function kraliceBolum(n) { var k = n > KISA_SAYI ? n - KISA_SAYI : n; return I10 && k >= 19 && (k - 19) % 4 === 0; }
+  function kraliceKur(d, n) {
+    if (!d || !kraliceBolum(n)) return;
+    var not = !d.ikinci && d.not && NOT && NOT.halka ? NOT.halka(d) : null;
+    var aday = (d.rings || []).filter(function (r) { return r[2] === 'ff' && !(not && r[0] === not[0] && r[1] === not[1]); });
+    if (!aday.length) return;
+    var dal = aday.filter(function (r) { return r[3] === 'dal'; });
+    var sec = (dal.length ? dal : aday).slice().sort(function (a, b) { return Math.abs(b[0] - 180) - Math.abs(a[0] - 180) || a[1] - b[1]; })[0];
+    d.kralice = [sec[0], sec[1]];
   }
   // Bölgeler: kısa bölümlerin tarifindeki bölgeden (Taş 1–18, Maden 19–36, Kristal 37–60, Kule 61–83); ikinci yolculukta aynı aralıklar + 83
   var BOLGE_ARALIK = (function () {
@@ -213,6 +226,10 @@
   function hisSifirla() { durak = 0; yavas = 0; nefes = 0; vurgu = null; ezil = null; }
   // Tatmin anları (v0.68, İstişare 3 Aşama B): kovaya varış, fener yanması, uzun akış, düşüş ve dönüş. Yalnız görüntü ve ses.
   var anlar = null, kenarIsi = 0, UNVAN = ['Isındın!', 'Yanıyorsun!', 'KOR!'];
+  var akisParla = false; // v0.99.19: akış hedefine varınca üst paneldeki akış rozeti bir kez parlar
+  // v0.99.19: İstişare 10 oyun içi yenilikleri (akış kademeleri, kraliçe ateşböceği, bitiş sesi, harita izi).
+  // Karşılaştırma testi için adrese ?i10=0 eklenince kapanır; geri dönüş etiketi geri-donus-v0.99.18.
+  var I10 = !/[?&]i10=0(&|$)/.test(location.search);
   function anlarSifirla() { anlar = { kova: null, akanlar: [], dalga: [], unvan: null, sonme: null, yanma: null }; kenarIsi = 0; }
   anlarSifirla();
   function setMuteIcon() {
@@ -745,7 +762,8 @@
       $('cipler').innerHTML =
         (ffT ? rozet('r-ates' + (n >= ffT ? ' tam' : ''), 'atesbocegi', n + '/' + ffT, dl('ateşböceği'), dl('ateşböceği {a} / {b}', { a: n, b: ffT })) : '') +
         rozet('r-atis' + (kusursuz ? '' : ' kacti'), 'kanca', kusursuz ? dl('{n} kaldı', { n: kalan }) : dl('kaçtı'), dl('atış'), kusursuz ? dl('Kusursuz için {n} atış kaldı', { n: kalan }) : dl('Kusursuz kaçtı')) +
-        rozet('r-akis' + (akisTam ? ' tam' : '') + (combo >= 2 ? ' aktif' : ''), 'akis', 'x' + combo + '/' + def.flow, dl('akış'), dl('akış x{n}, hedef x{h}', { n: combo, h: def.flow }), alevPip(combo));
+        rozet('r-akis' + (akisTam ? ' tam' : '') + (combo >= 2 ? ' aktif' : '') + (akisParla ? ' parla' : ''), 'akis', 'x' + combo + '/' + def.flow, dl('akış'), dl('akış x{n}, hedef x{h}', { n: combo, h: def.flow }), alevPip(combo));
+      akisParla = false;
     }
   }
 
@@ -861,7 +879,13 @@
       } else if (e.type === 'combo') {
         wantIntro('akis');
         SFX.combo(e.combo);
-        if (e.combo % 10 === 0 && e.combo <= 30) {
+        if (I10 && mode === 'level' && def && def.flow && e.combo === def.flow && !sim._akisHedef) {
+          // v0.99.19: akış hedefine varış (Akış madalyası bu koşuda kazanıldı): büyük yazı, rozet parlar, üç nota
+          sim._akisHedef = true; akisParla = true;
+          anlar.unvan = { t0: lastT, m: (bestKayit()[levelNo] || {}).flow ? 'AKIŞ HEDEFİ!' : 'AKIŞ MADALYASI!', renk: '#ffe066' };
+          [0, 1, 2].forEach(function (i) { setTimeout(function () { tone(akisNota(e.combo + 2 + i * 3) * 2, 0.18, 'triangle', 0.05); }, 80 + i * 90); });
+          buzz([12, 30, 12, 30, 20]);
+        } else if (e.combo % 10 === 0 && e.combo <= 30) {
           if (!reduceMotion) { yavas = YAVAS_SURE; nefes = NEFES_SURE; } // uzun akış: kısa ağır çekim
           anlar.unvan = { t0: lastT, m: UNVAN[e.combo / 10 - 1] }; // kısa unvan yazısı
           [0, 1, 2].forEach(function (i) { setTimeout(function () { tone(akisNota(e.combo + i * 2) * 2, 0.16, 'triangle', 0.045); }, 90 + i * 75); });
@@ -931,6 +955,12 @@
         floatText(e.x, e.y - 22, 'kor söndü', '#c9a48a', 13);
       }
       else if (e.type === 'clink') { SFX.clink(); burst(e.x, e.y, 7, '#e9f3f0', 220, 0.25, 0); }
+      else if (e.type === 'firefly' && e.kralice) {
+        // v0.99.19: kraliçe ateşböceği: büyük ışık halkası, üç notalı arpej, ödül yazısı
+        SFX.firefly(); [0, 1, 2].forEach(function (i) { setTimeout(function () { tone([1047, 1319, 1568][i], 0.2, 'sine', 0.05); }, 70 + i * 85); });
+        buzz([10, 30, 10, 30, 30]); burst(e.x, e.y, 26, 'rgb(225,205,255)', 220, 0.8, -40); burst(e.x, e.y, 12, '#ffffff', 140, 0.6, -60);
+        floatText(e.x, e.y - 28, dl('KRALİÇE! +{n}', { n: EKO.KRALICE_ATES }), '#e6d4ff', 18); notAl(e);
+      }
       else if (e.type === 'firefly') { SFX.firefly(); buzz([8, 40, 8]); burst(e.x, e.y, 16, COL.atesbocegi, 160, 0.6, -40); if (mode === 'endless') floatText(e.x, e.y - 10, '+25', COL.atesbocegi, 14); notAl(e); }
       else if (e.type === 'gecit') {
         tone(330, 0.25, 'sine', 0.08, 990); buzz([10, 30, 10]);
@@ -1306,6 +1336,7 @@
     drawFireflyRingIc(r, t);
   }
   function drawFireflyRingIc(r, t) {
+    if (r.kralice) { drawKralice(r, t); return; }
     var a = 0.75 + 0.25 * Math.sin(t / 260 + r.x);
     var g = ctx.createRadialGradient(r.x, r.y, 0, r.x, r.y, 30);
     g.addColorStop(0, 'rgba(232,242,124,' + (0.55 * a) + ')'); g.addColorStop(1, 'rgba(232,242,124,0)');
@@ -1313,6 +1344,21 @@
     ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(232,242,124,' + (0.9 * a) + ')';
     ctx.beginPath(); ctx.arc(r.x, r.y, CFG.RING_R + 2, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = '#fbffd8'; ctx.beginPath(); ctx.arc(r.x + Math.cos(t / 300) * 2, r.y + Math.sin(t / 240) * 2, 3, 0, Math.PI * 2); ctx.fill();
+  }
+  // Kraliçe ateşböceği (v0.99.19): daha büyük, beyaz-mor hale, yavaş nabız, çevresinde üç kıvılcım döner
+  function drawKralice(r, t) {
+    var a = reduceMotion ? 0.9 : 0.78 + 0.22 * Math.sin(t / 420 + r.x);
+    var g = ctx.createRadialGradient(r.x, r.y, 0, r.x, r.y, 46);
+    g.addColorStop(0, 'rgba(255,255,255,' + (0.6 * a) + ')'); g.addColorStop(0.35, 'rgba(205,170,255,' + (0.45 * a) + ')'); g.addColorStop(1, 'rgba(205,170,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(r.x - 46, r.y - 46, 92, 92);
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(225,205,255,' + (0.95 * a) + ')';
+    ctx.beginPath(); ctx.arc(r.x, r.y, CFG.RING_R + 3, 0, Math.PI * 2); ctx.stroke();
+    for (var i = 0; i < 3; i++) {
+      var aci = (reduceMotion ? 0 : t / 700) + i * Math.PI * 2 / 3, rr = CFG.RING_R + 9;
+      ctx.fillStyle = 'rgba(255,240,200,' + (0.85 * a) + ')'; ctx.beginPath(); ctx.arc(r.x + Math.cos(aci) * rr, r.y + Math.sin(aci) * rr, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(r.x + Math.cos(t / 360) * 2, r.y + Math.sin(t / 300) * 2, 4.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(205,170,255,0.9)'; ctx.beginPath(); ctx.arc(r.x + Math.cos(t / 360) * 2, r.y + Math.sin(t / 300) * 2, 2.2, 0, Math.PI * 2); ctx.fill();
   }
   function drawFirefly(f, t) {
     if (f.got || f.ring) return;
@@ -1630,9 +1676,14 @@
       ctx.restore();
     }
   }
-  // Uzun akış: x10, x20, x30'da ekran kenarı ısınır (akış sürdükçe kalır, kopunca söner)
+  // Uzun akış: x10, x20, x30'da ekran kenarı ısınır (akış sürdükçe kalır, kopunca söner).
+  // v0.99.19 (İstişare 10): Hikâye'de kademeler bölümün akış hedefine bağlı: hedefin yarısı, hedef, 1,5 katı
+  function akisKademe(c) {
+    if (I10 && mode === 'level' && def && def.flow) { var f = def.flow; return c >= Math.ceil(f * 1.5) ? 3 : c >= f ? 2 : c >= Math.ceil(f / 2) ? 1 : 0; }
+    return c >= 30 ? 3 : c >= 20 ? 2 : c >= 10 ? 1 : 0;
+  }
   function drawKenarIsi(t, dt) {
-    var c = sim.status === 'play' ? sim.combo : 0, hedef = c >= 30 ? 3 : c >= 20 ? 2 : c >= 10 ? 1 : 0;
+    var c = sim.status === 'play' ? sim.combo : 0, hedef = akisKademe(c);
     kenarIsi += (hedef - kenarIsi) * Math.min(1, dt * 3);
     if (kenarIsi < 0.03) return;
     var W = canvas.width, H = canvas.height, w = W * 0.16, pu = reduceMotion ? 1 : 0.85 + 0.15 * Math.sin(t / 180), a = Math.min(0.42, 0.13 * kenarIsi) * pu;
@@ -1657,8 +1708,8 @@
     ctx.translate(canvas.width / 2, canvas.height * 0.3); ctx.scale(s * S, s * S);
     ctx.globalAlpha = Math.max(0, a); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '800 34px "Baloo 2", system-ui, sans-serif';
-    ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(40,16,6,0.8)'; ctx.strokeText(u.m, 0, 0);
-    ctx.fillStyle = u.m === 'KOR!' ? '#ffe08a' : '#ffb347'; ctx.fillText(u.m, 0, 0);
+    ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(40,16,6,0.8)'; ctx.strokeText(dl(u.m), 0, 0);
+    ctx.fillStyle = u.renk || (u.m === 'KOR!' ? '#ffe08a' : '#ffb347'); ctx.fillText(dl(u.m), 0, 0);
     ctx.restore();
   }
   // Düşüş: kor yumuşakça söner; suya düştüyse buhar yükselir
@@ -1871,7 +1922,7 @@
     if (trail.length > 2) {
       ctx.strokeStyle = alev ? alevRenk(alev) : hot ? COL.atesbocegi : trailCol(t); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       for (var i = 1; i < trail.length; i++) {
-        ctx.lineWidth = (alev ? 6 + alev : hot ? 6 : 5) - i * 0.55;
+        ctx.lineWidth = (alev ? 6 + alev : hot ? 6 : 5) + (I10 ? Math.min(1.5, kenarIsi * 0.75) : 0) - i * 0.55; // v0.99.19: akış kademesiyle iz kalınlaşır
         if (ctx.lineWidth <= 0) break;
         ctx.beginPath(); ctx.moveTo(trail[i - 1].x, trail[i - 1].y + 3); ctx.lineTo(trail[i].x, trail[i].y + 3 + i * 0.6); ctx.stroke();
       }
@@ -2404,6 +2455,7 @@
   };
   function kazanimHtml(r, ates) {
     var items = [];
+    if (r.kralice) items.push('<li class="kz-ates kz-kralice"><i class="ikon-ates" aria-hidden="true"></i><span><small>' + dl('Kraliçe ateşböceği') + '</small>' + dl('cüzdana eklendi') + '</span><em>+' + r.kralice + '</em></li>');
     if (ates > 0) items.push('<li class="kz-ates"><i class="ikon-ates" aria-hidden="true"></i><span><small>' + dl('Ateşböceği') + '</small>' + dl('cüzdana eklendi') + '</span><em>+' + ates + '</em></li>');
     r.missions.forEach(function (m) { items.push('<li class="kz-gorev">' + KAZ_IK.gorev + '<span><small>' + dl('Görev · Görevler\'den al') + '</small>' + m.text + '</span><em>+' + m.reward + '</em></li>'); });
     r.ach.forEach(function (a) { items.push('<li class="kz-basarim t' + a.tier + '">' + KAZ_IK.basarim + '<span><small>' + a.kademe + '</small>' + a.ad + '</span>' + (a.ates ? '<em>+' + a.ates + '</em>' : '') + '</li>'); });
@@ -2462,6 +2514,8 @@
       perfect: !!(b.perfect || perfect), flow: !!(b.flow || flow), done: true,
       reward: Math.max(b.reward || 0, reward), speed: Math.max(b.speed || 0, speed)
     };
+    if (b.kralice || sim.kralice) yeniKayit.kralice = true;
+    var kraliceOd = sim.kralice && !b.kralice ? EKO.kazan(save, EKO.KRALICE_ATES) : 0; // v0.99.19: bir kez
     var yYeni = yildiz(yeniKayit, ffT), yIpucu = yildizIpucu(yeniKayit, ffT);
     noteStats(speed, reward);
     if (levelNo + 1 > save.maxLevel) save.maxLevel = Math.min(BOLUM_SAYI, levelNo + 1);
@@ -2470,6 +2524,7 @@
     var onceOd = Math.max(b.ff || 0, b.odenen || 0), odenen = EKO.bolumOde(save, onceOd, Math.max(onceOd, ff));
     if (b.odenen) yeniKayit.odenen = b.odenen;
     var kaz = recordRun({ mode: 'level', won: true, ff: ff, boosts: sim.boosts, gates: sim.gates, maxCombo: sim.maxCombo, speed: speed, perfect: perfect });
+    kaz.kralice = kraliceOd;
     // v0.99.5 (İstişare 8 P1·6): bölgenin son bölümü ilk kez geçildi → kutlama ve bölgeye özel, satılmayan görünüm
     var bAr = bolgeAraligi(levelNo), bOd = null, bSonu = levelNo === bAr.b;
     if (bSonu) { bOd = EKO.bolgeOdul(save, EKO.bolgeOdulAnahtar(bAr.bi, bAr.ikinci)); if (bOd) persist(); }
@@ -3054,6 +3109,7 @@
           son: finalGoruldu(i) ? B.final : null, ikinci: save.ikinci && save.ikinci[B.id] ? B.ikinci : null };
       });
     },
+    i10: I10, kraliceBolum: kraliceBolum, kraliceVar: function (n) { return !!levelDef(n).kralice; },
     bolgeAdi: function (n) { var d = levelDef(n); return BOLGELER[d.bolge || 0].ad + (d.ikinci ? ' · ikinci yolculuk' : ''); },
     istatOzet: function () { return IST.ozet(save); },
     istatSifirla: function () { IST.sifirla(save); persist(); },
