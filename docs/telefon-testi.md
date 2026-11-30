@@ -381,6 +381,11 @@ Hikâye ekranındaki "Yeni Maden", "Yeni Kristal Mağara" ve "Yeni Eski Kule · 
 - [ ] Haritada taçlar ve bölüm sayfasındaki "kraliçe" satırı anlaşılıyor mu?
 - [ ] Aynı bölümü adrese `?i10=0` ekleyerek oyna: fark hissediliyor mu, hangisi daha iyi?
 
+## 56. Bitiş sesi ve harita izi (v0.99.20, 3 dk)
+- [ ] Farklı bölgelerde bir bölüm bitir: bitiş sesi bölgeye göre değişiyor mu (kova, zil, kristal, çan)? Hoş mu, fazla mı?
+- [ ] Haritada üç yıldızlı bölümler altın halkalı mı, bitmiş bölgenin tabelasında fener var mı?
+- [ ] Bir bölgenin son bölümünü ilk kez geçince haritada halkalar sırayla parlıyor mu?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-12-01 · v0.99.20 · İstişare 10: bölgeye göre bitiş sesi, haritada altın halka ve bölge feneri, harita tutuşması (dört öneri tamam).
 - 2026-12-01 · v0.99.19 · İstişare 10: akış kademeleri (hedefe bağlı, varış anı) ve kraliçe ateşböceği (+5, 34 bölüm); `?i10=0` karşılaştırma anahtarı, geri dönüş `geri-donus-v0.99.18`.
 - 2026-12-01 · v0.99.18 · Çok dil A4: bölüm adları, ipuçları, tebeşir yazıları, bölge hikâyeleri, bekçinin notları İngilizce (A1–A4 tamam).
 - 2026-11-30 · v0.99.17 · Çok dil A3: oyun içi metinler, görevler, başarımlar, Market eşya adları, günün kuralları İngilizce.

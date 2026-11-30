@@ -57,4 +57,6 @@ Hepsi oynanış çekirdeğini (nişan, hız, su) değiştirmez. Önerilen sıra:
 
 ## Uygulama
 - ✅ v0.99.19: akış kademeleri (Hikâye'de hedefin yarısı / hedef / 1,5 katı; hedefe varış anı) ve kraliçe ateşböceği (19'dan itibaren her 4 bölümde bir, ikinci yolculukta 102'den; +5 bir kez).
+- ✅ v0.99.20: bölgeye göre bitiş sesi, haritada altın halka (3 yıldız) ve bölge feneri, bölge ilk kez bitince harita tutuşması.
+- Sırada: sarkıt, Günlük Kuyu'da "Sarkıt günü" denemesi (önce tasarım yaklaşımı).
 - Karşılaştırma testi: adrese `?i10=0` eklenince yenilikler kapanır. Geri dönüş etiketi: `geri-donus-v0.99.18` (İstişare 10'dan hemen önce).

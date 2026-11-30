@@ -990,7 +990,7 @@
         if (e.why === 'düşüş' && !suya) floatText(sim.p.x, sim.p.y - 34, 'çok düştün', '#b9a8ff', 15);
         if (suya) sonmeGuclu(sim.p.x, e.why === 'su' ? sim.water : dusSuY); // v0.99.9: daha etkili sönme
         deadT = 0;
-      } else if (e.type === 'won') { SFX.won(); buzz([20, 60, 30]); winT = 0; burst(sim.p.x, sim.p.y, 20, COL.gok, 200, 0.8, -60); if (e.bitis) { burst(sim.p.x, sim.p.y, 26, '#ffe066', 260, 1, -40); floatText(sim.p.x, sim.p.y - 40, 'Tepedesin!', '#ffe066', 24); } else kovaBasla(); }
+      } else if (e.type === 'won') { SFX.won(); if (I10 && mode === 'level') bitisSesi(def.bolge || 0, sim.p.x, sim.p.y); buzz([20, 60, 30]); winT = 0; burst(sim.p.x, sim.p.y, 20, COL.gok, 200, 0.8, -60); if (e.bitis) { burst(sim.p.x, sim.p.y, 26, '#ffe066', 260, 1, -40); floatText(sim.p.x, sim.p.y - 40, 'Tepedesin!', '#ffe066', 24); } else kovaBasla(); }
     }
   }
 
@@ -1344,6 +1344,16 @@
     ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(232,242,124,' + (0.9 * a) + ')';
     ctx.beginPath(); ctx.arc(r.x, r.y, CFG.RING_R + 2, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = '#fbffd8'; ctx.beginPath(); ctx.arc(r.x + Math.cos(t / 300) * 2, r.y + Math.sin(t / 240) * 2, 3, 0, Math.PI * 2); ctx.fill();
+  }
+  // v0.99.20 (İstişare 10): bölümün sonunda bölgeye göre ses ve küçük ışık; ortak bitiş arpeji (SFX.won) üstüne çalar.
+  // Taş Kuyu kova gıcırtısı ve damla, Maden vagon zili, Kristal yankılı çınlama, Kule çan. Sesler sentez (dosya yok).
+  function bitisSesi(b, x, y) {
+    var B = BOLGELER[b] || BOLGELER[0], sonra = function (ms, fn) { setTimeout(fn, ms); };
+    if (b === 0) { sonra(380, function () { tone(240, 0.28, 'sawtooth', 0.018, 330); }); sonra(700, function () { tone(1500, 0.09, 'sine', 0.05, 620); }); }
+    else if (b === 1) { [0, 200].forEach(function (d) { sonra(380 + d, function () { tone(1568, 0.4, 'sine', 0.05); tone(2349, 0.3, 'sine', 0.02); }); }); }
+    else if (b === 2) { [0, 130, 260, 460].forEach(function (d, i) { sonra(360 + d, function () { tone([2093, 2637, 3136, 2637][i], 0.5, 'sine', 0.04 / (1 + i * 0.6)); }); }); }
+    else { sonra(380, function () { tone(392, 1.1, 'sine', 0.07); tone(784, 0.8, 'sine', 0.03); tone(1175, 0.5, 'sine', 0.014); }); }
+    if (!reduceMotion) setTimeout(function () { if (sim) burst(x, y - 10, 14, 'rgb(' + B.isik + ')', 150, 0.8, -50); }, 380);
   }
   // Kraliçe ateşböceği (v0.99.19): daha büyük, beyaz-mor hale, yavaş nabız, çevresinde üç kıvılcım döner
   function drawKralice(r, t) {

@@ -1212,6 +1212,8 @@
   var HR_RENK = ['#222b2d', '#30241a', '#251f45', '#1b2a44'], HR_RENK2 = ['#1c2330', '#2a1f28', '#211b3d', '#17223a'];
   var hrKonum = {}, hrH = 0, hrCiraN = 1, hrRaf = 0, hrUcus = null, hrSavrulT = 0, hrSonW = 0, hrAcikN = 0;
   var HR_IK = {
+    // v0.99.20: bölge tabelasının feneri (bölge bitince yanar)
+    fener: '<svg class="hr-bfener" viewBox="0 0 20 26" aria-hidden="true"><path d="M7 3h6M10 1v2" stroke="#15112a" stroke-width="2.2" stroke-linecap="round"/><path d="M5 6h10l-1 14H6z" fill="#ffd25a" stroke="#15112a" stroke-width="2.2" stroke-linejoin="round"/><path d="M4 22h12" stroke="#15112a" stroke-width="2.6" stroke-linecap="round"/><circle cx="10" cy="13" r="2.4" fill="#fff6d6"/></svg>',
     // v0.99.19: kraliçe ateşböceği tacı (dolu: alındı)
     tac: '<svg class="hr-isaret tac" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 19l-1-10 6 5 4-8 4 8 6-5-1 10z" fill="#fff4dc" stroke="#15112a" stroke-width="2.4" stroke-linejoin="round"/></svg>',
     tacDolu: '<svg class="hr-isaret tac" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 19l-1-10 6 5 4-8 4 8 6-5-1 10z" fill="#d7b8ff" stroke="#15112a" stroke-width="2.4" stroke-linejoin="round"/><circle cx="13" cy="15" r="1.8" fill="#fff"/></svg>',
@@ -1248,7 +1250,8 @@
       var ad = tx(String(G.bolgeAdi(a)).replace(' · ikinci yolculuk', '')) + (ikinci ? ' · II' : '');
       var ky = hrUstten(b.tabelaY + 30);
       h += '<div class="hr-bkiris" style="top:' + ky + 'px" aria-hidden="true"></div>';
-      h += '<div class="hr-btabela" style="top:' + (ky + 32) + 'px;--egim:' + (b.g % 2 ? 2 : -2) + 'deg"><b>' + ad + '</b><small>' + a + '–' + son + ' · ' + top + '/' + (son - a + 1) * 3 + IK.svg('yildiz') + '</small></div>';
+      var yandi = G.i10 && gs[son].b.done; // v0.99.20 (İstişare 10): bölge bitince tabelada fener yanar
+      h += '<div class="hr-btabela' + (yandi ? ' yandi' : '') + '" data-bolge="' + (ikinci ? '2-' : '1-') + b.r.bi + '" style="top:' + (ky + 32) + 'px;--egim:' + (b.g % 2 ? 2 : -2) + 'deg"><b>' + (yandi ? HR_IK.fener : '') + ad + '</b><small>' + a + '–' + son + ' · ' + top + '/' + (son - a + 1) * 3 + IK.svg('yildiz') + '</small></div>';
       if (b.ikinciBas) h += '<div class="hr-btabela buyuk" style="top:' + hrUstten(b.alt + 78) + 'px;--egim:-1.5deg"><b>İkinci yolculuk</b><small>Su baştan izler</small></div>';
     });
     var renk = bantlar.slice().reverse().map(function (b) { return (b.r.ikinci ? HR_RENK2 : HR_RENK)[b.r.bi] + ' ' + (hrUstten((b.alt + b.ust) / 2) / hrH * 100).toFixed(2) + '%'; });
@@ -1267,7 +1270,7 @@
     var T = window.KuyuBolumler;
     for (var r = 1; r <= G.bolumSayi; r++) {
       var g = gs[r], done = !!g.b.done, durum = done ? 'gecildi' : r === sira ? 'siradaki' : G.acikMi(r) ? 'bekliyor' : 'bekliyor kilitli', final = hrBuyuk(r), tf = T && r <= G.kisaSayi ? T.kisaBul(r) : null;
-      h += '<button type="button" class="hr-halka ' + durum + (final ? ' final' : '') + (r > G.kisaSayi ? ' ikinci' : '') + '" data-n="' + r + '" style="left:' + hrKonum[r].x + 'px;top:' + hrUstten(hrKonum[r].y) + 'px"' +
+      h += '<button type="button" class="hr-halka ' + durum + (final ? ' final' : '') + (r > G.kisaSayi ? ' ikinci' : '') + (G.i10 && done && g.y >= 3 ? ' tam3' : '') + '" data-n="' + r + '" style="left:' + hrKonum[r].x + 'px;top:' + hrUstten(hrKonum[r].y) + 'px"' +
         (durum === 'siradaki' ? ' aria-current="step"' : '') + ' aria-label="' + tx('Bölüm {n}, {ad}', { n: r, ad: g.d.name }) + (done ? ', ' + tx('{n} yıldız', { n: g.y }) : durum === 'siradaki' ? ', ' + tx('sıradaki') : !G.acikMi(r) ? ', ' + tx('kilitli') : '') + '">' +
         '<i class="h" aria-hidden="true"></i><span class="no" aria-hidden="true">' + r + '</span>' +
         (durum === 'bekliyor kilitli' ? '<span class="hr-kilit" aria-hidden="true">' + IK.svg('kilit') + '</span>' : '') +
@@ -1442,6 +1445,27 @@
     if (reduceMotion) { hrCiraKoy(s); hrDonGuncelle(); return; }
     hrAtla(hrCiraN, s, null, { ip: 200, uc: 460, kamerasiz: true });
   }
+  // v0.99.20 (İstişare 10): bir bölge (ilk ya da ikinci yolculuk) ilk kez bitince haritaya dönüşte bölgenin halkaları
+  // alttan üste sırayla kısa bir ışıkla parlar, tabeladaki fener tutuşur. Bir kez (save.hrTutus); ilk açılışta eski
+  // kayıtlardaki bitmiş bölgeler sessizce görülmüş sayılır. Hareket azaltmada yalnız fener görünür.
+  function hrTutus() {
+    if (!G.i10) return;
+    var s = save(), ilk = !s.hrTutus, yeni = [];
+    if (ilk) s.hrTutus = {};
+    G.bolgeAraliklari.forEach(function (r) {
+      var k = (r.ikinci ? '2-' : '1-') + r.bi, bb = (s.best || {})[r.b];
+      if (bb && bb.done && !s.hrTutus[k]) { s.hrTutus[k] = 1; if (!ilk) yeni.push({ r: r, k: k }); }
+    });
+    if (ilk || yeni.length) G.persist();
+    if (reduceMotion) return;
+    yeni.forEach(function (o) {
+      var r = o.r, n = r.b - r.a + 1, adim = Math.min(90, 1400 / n), duvar = $('hrDuvar');
+      for (var m = r.a; m <= r.b; m++) (function (m, i) {
+        setTimeout(function () { var el = duvar.querySelector('.hr-halka[data-n="' + m + '"]'); if (el) el.classList.add('tutus'); }, 350 + i * adim);
+      })(m, m - r.a);
+      setTimeout(function () { var t = duvar.querySelector('.hr-btabela[data-bolge="' + o.k + '"]'); if (t) t.classList.add('tutusuyor'); if (G.sfx && G.sfx.firefly) G.sfx.firefly(); }, 350 + n * adim);
+    });
+  }
   function openHarita() {
     var s = save(), sira = Math.min(nextLevel(), G.bolumSayi), son = s.haritaSon || 0;
     var bas = son && son < sira ? sira - 1 : sira; // birden çok bölüm geçildiyse yalnız son atlama gösterilir
@@ -1452,6 +1476,7 @@
     if (bas !== sira) setTimeout(function () { if (current === 'ekHarita') hrAtla(bas, sira); }, 380);
     if (s.haritaSon !== sira) { s.haritaSon = sira; G.persist(); }
     hrDonGuncelle();
+    hrTutus();
   }
   // Sıradaki bölüme geçiş (v0.94, İstişare 7 Faz 1): sonuç kartındaki "Bölüm N ›" haritayı açar, Çıra a'dan b'ye atlar
   // ve bölüm kendiliğinden başlar. Haritaya dokunmak beklemeyi keser (hemen başlar); başka ekrana geçilirse iptal.
@@ -1464,6 +1489,7 @@
     hrCiz(a); hrKaydir(a, false); hrDongu();
     var s = save(), sira = Math.min(nextLevel(), G.bolumSayi);
     if (s.haritaSon !== sira) { s.haritaSon = sira; G.persist(); } // haritayı sonra açınca aynı atlama yinelenmesin
+    hrTutus();
     ileriB = b;
     $('ekHarita').classList.add('ileri');
     $('ekHarita').addEventListener('pointerdown', ileriDokun, true);
