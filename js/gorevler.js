@@ -45,9 +45,23 @@
     }
     return out;
   }
+  // v0.99.13: kademeli açılışta Günlük ve Haftalık Kuyu henüz kilitliyse (yeni oyuncu, 10. bölümden önce) onlara bağlı görevler
+  // (gunluk, metre) yapılamaz; aynı zorlukta Hikâye'de yapılabilen bir görevle değiştirilir. Kilit bilgisi ekrandan gelir (kilit()).
+  var YARISMA_TUR = ['gunluk', 'metre'], yarismaKapali = null;
+  function kilit(fn) { yarismaKapali = typeof fn === 'function' ? fn : null; }
+  function yarismaSuzgec(list, key) {
+    if (!yarismaKapali || !yarismaKapali()) return;
+    list.forEach(function (m, i) {
+      if (YARISMA_TUR.indexOf(m.k) < 0 || m.prog || m.done) return;
+      var pool = KINDS.filter(function (k) { return YARISMA_TUR.indexOf(k) < 0 && !list.some(function (x) { return x.k === k; }); });
+      var k = pool[hash('kuyu-gorev-yerine-' + key + '-' + i) % pool.length];
+      list[i] = { k: k, tier: m.tier, target: MISSIONS[k].t[m.tier], prog: 0, done: false, claimed: false };
+    });
+  }
   // Bugünün görevlerini getir; gün değiştiyse yenisini kur.
   function daily(save, key) {
     if (!save.missions || save.missions.date !== key) save.missions = { date: key, list: pick(key) };
+    yarismaSuzgec(save.missions.list, key);
     return save.missions.list;
   }
   function missionText(m) { return MISSIONS[m.k].ad(m.target); }
@@ -140,7 +154,7 @@
   }
   function unclaimed(save, key) { return daily(save, key).filter(function (m) { return m.done && !m.claimed; }).length; }
 
-  var api = { MISSIONS: MISSIONS, ACH: ACH, REWARD: REWARD, TIER_AD: TIER_AD, KADEME: KADEME,
+  var api = { kilit: kilit, MISSIONS: MISSIONS, ACH: ACH, REWARD: REWARD, TIER_AD: TIER_AD, KADEME: KADEME,
     pick: pick, daily: daily, missionText: missionText, record: record, claim: claim, unclaimed: unclaimed,
     achList: achList, newAch: newAch, ensure: ensure };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KuyuGorev = api;

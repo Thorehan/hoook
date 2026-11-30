@@ -45,5 +45,15 @@ ok(G.achList(es).find(a => a.id === 'ates').tier === 2 && G.newAch(es).length ==
 ok(G.newAch(save).length === 0, 'başarım tekrar bildirilmez');
 // gün değişince yeni görevler
 G.daily(save, '2026-11-12'); ok(save.missions.date === '2026-11-12' && save.missions.list.every(m => !m.done), 'yeni gün sıfırlanır');
-console.log(bad ? bad + ' hata' : 'Tamam: görevler ve başarımlar');
+// v0.99.13: Günlük ve Haftalık kilitliyken onlara bağlı görevler aynı zorlukta Hikâye görevine döner; açılınca değişmez
+{
+  let gun = null; for (let d = 1; d <= 60 && !gun; d++) { const k = new Date(Date.UTC(2026, 11, d)).toISOString().slice(0, 10); if (G.pick(k).some(m => m.k === 'gunluk' || m.k === 'metre')) gun = k; }
+  let kap = true; G.kilit(() => kap);
+  const s1 = {}, l1 = G.daily(s1, gun);
+  ok(!l1.some(m => m.k === 'gunluk' || m.k === 'metre') && l1.map(m => m.tier).join() === '0,1,2', 'kilitliyken yarışma görevi gelmez, zorluk sırası aynı');
+  ok(new Set(l1.map(m => m.k)).size === 3, 'yerine gelen görev listede yinelenmez');
+  kap = false; const s2 = {}; ok(G.daily(s2, gun).some(m => m.k === 'gunluk' || m.k === 'metre'), 'açık oyuncuda görevler aynı');
+  G.kilit(null);
+}
+console.log(bad ? bad + ' hata' : 'Tamam: görevler ve başarımlar, kilitli görev süzgeci');
 process.exit(bad ? 1 : 0);

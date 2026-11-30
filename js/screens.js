@@ -38,6 +38,8 @@
     return s.kademe;
   }
   function acilisBul(id) { for (var i = 0; i < ACILIS.length; i++) if (ACILIS[i].id === id) return ACILIS[i]; return null; }
+  // v0.99.13: Günlük ve Haftalık kilitliyken onlara bağlı görevler (Günlük Kuyu'yu bitir, tek koşuda N m) Hikâye görevine döner
+  if (window.KuyuGorev && window.KuyuGorev.kilit) window.KuyuGorev.kilit(function () { return !ozAcik('yarisma'); });
   function ozAcik(id) { var a = acilisBul(id); return !a || kademe() === 'hepsi' || nextLevel() - 1 >= a.n; }
   function ozElemanlar() {
     return [['market', ['paraBtn', document.querySelector('#altMenu [data-sekme="ekDolap"]')]], ['gorev', ['anaGorevBtn']],
