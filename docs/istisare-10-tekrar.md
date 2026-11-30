@@ -1,6 +1,6 @@
-# İstişare 10 · Tekrar hissi ve düşen engel (taslak, 30/11/2026)
+# İstişare 10 · Tekrar hissi ve düşen engel (30/11/2026, kararlar 01/12)
 
-> Törehan'ın sorusu (30/11): "Oyunda çok tekrar var hissettiriyor, bölümlerin yeni başarma hissi yok, bir yerden sonra sıkılınabilir." Düşen engel fikri **kesin değil**; istişare ve testten sonra onaylanırsa gelir. Gelirse oyunun başında değil, sonraki bölümlerde. **Bu belge öneridir, karar yok; kod yazılmadı.**
+> Törehan'ın sorusu (30/11): "Oyunda çok tekrar var hissettiriyor, bölümlerin yeni başarma hissi yok, bir yerden sonra sıkılınabilir." Düşen engel fikri **kesin değil**; istişare ve testten sonra onaylanırsa gelir. Gelirse oyunun başında değil, sonraki bölümlerde. Kararlar en altta (Törehan, 01/12/2026); henüz kod yazılmadı.
 
 ## 1 · Sorun nerede?
 
@@ -50,7 +50,7 @@ Hepsi oynanış çekirdeğini (nişan, hız, su) değiştirmez. Önerilen sıra:
 
 ## Kararlar (Törehan)
 
-- [ ] Hangi öneriler (1–6)?
-- [ ] Altın ateşböceği ödülü (+5?) ve "ateşböceği yağmuru" ekonomisi
-- [ ] "Diken ve taş yok" kuralı sarkıt için gevşesin mi?
-- [ ] Sarkıt önce Günlük Kuyu kuralı olarak denensin mi?
+- [x] **Yapılacak öneriler:** 1 altın ateşböceği, 2 akış kademeleri, 3 bölge bitişi sahnesi, 4 + 5 kuyuda iz ve bölgeye göre bitiş sesi. (6 ateşböceği yağmuru şimdilik yok.)
+- [x] **Altın ateşböceği ödülü: +5 ateşböceği.** Ekonomi ölçümü (`tools/ekonomi-olcum.js`) uygulamadan sonra yeniden yapılır.
+- [x] **Sarkıt: Günlük Kuyu'da denenir.** "Diken ve taş yok" kuralı yalnız sarkıt için gevşer: öldürmez, haber verir (≥0,8 sn), karşı hamlesi var, tehlike yine su. Önce Günlük Kuyu'da "Sarkıt günü" kuralı (yeni günden itibaren, eski tohumlar aynı); Hikâye'ye dokunmaz. Beğenilirse ilk kuyu paketine öğretici bölümle girer.
+- [ ] Sıra ve tasarım yaklaşımı: her öneri için önce görsel yaklaşım yazılır ve onaylanır (arayüz ilkesi).
