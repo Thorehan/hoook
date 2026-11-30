@@ -13,7 +13,7 @@
   'use strict';
   // Hesaplar açılınca doldurulur. url: Worker adresi; firebase: Firebase web apiKey (herkese açık olacak şekilde
   // tasarlanmıştır, gizli anahtar değildir). Boşken online kapalıdır.
-  var AYAR = { url: 'https://hoook-skor.torehan-anbarli.workers.dev', firebase: 'AIzaSyB4PlqU2y8fzorDA8cDaGJt0_C0MboReJM' };
+  var AYAR = { url: 'https://hoook-skor.torehan-anbarli.workers.dev', firebase: 'AIzaSyB4PlqU2y8fzorDA8cDaGJt0_C0MboReJM', olcum: true }; // olcum: v0.99.11 açıldı (30/11)
   var YEREL = { url: 'http://localhost:8767', firebase: 'yerel-deneme', kimlikUrl: 'http://localhost:8767', yenileUrl: 'http://localhost:8767' };
   var KIMLIK_URL = 'https://identitytoolkit.googleapis.com', YENILE_URL = 'https://securetoken.googleapis.com';
   var DEPO = 'kuyu.online', OTURUM = 'kuyu.oturum', SEN_DEPO = 'kuyu.online.sen'; // SEN_DEPO: tahta başına son gönderimin sırası ve puanı (v0.73)
@@ -163,6 +163,7 @@
   var OLAY = 'kuyu.olay', olaySon = 0, olayT = 0;
   function olcumAcik() {
     if (!acik()) return false;
+    try { if (localStorage.getItem('kuyu.olcum.kapali') === '1') return false; } catch (e) {} // oyuncu Ayarlar'dan kapattı
     try { var q = (location.search.match(/[?&]olcum_gonder=([01])/) || [])[1]; if (q === '1') localStorage.setItem('kuyu.olcum.gonder', '1'); if (q === '0') localStorage.removeItem('kuyu.olcum.gonder'); } catch (e) {}
     var a = ayar(); if (a.olcum === true || AYAR.olcum === true) return true;
     try { return localStorage.getItem('kuyu.olcum.gonder') === '1'; } catch (e) { return false; }
@@ -192,7 +193,13 @@
   }
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', function () { if (document.hidden) olayGonder(); });
 
-  var api = { olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
+  // Ayarlar'daki "Anonim istatistik" anahtarı: kapatınca hiçbir şey gönderilmez, cihazda biriken sayaçlar silinir
+  function olcumIzin(ac) {
+    try { if (ac) localStorage.removeItem('kuyu.olcum.kapali'); else { localStorage.setItem('kuyu.olcum.kapali', '1'); yaz(OLAY, null); } } catch (e) {}
+    return olcumAcik();
+  }
+  function olcumIzinli() { try { return localStorage.getItem('kuyu.olcum.kapali') !== '1'; } catch (e) { return true; } }
+  var api = { olcumIzin: olcumIzin, olcumIzinli: olcumIzinli, olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
     gonder: gonder, tablo: tablo, ozet: ozet, tamTablo: tamTablo, benim: benim, meydanKodla: meydanKodla, meydanCoz: meydanCoz, meydanBaglanti: meydanBaglanti };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KuyuOnline = api;
 })(typeof window !== 'undefined' ? window : this);

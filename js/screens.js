@@ -1506,6 +1506,7 @@
     $('muzikAnahtar').setAttribute('aria-checked', G.muzikAcik() ? 'true' : 'false');
     $('yaziAnahtar').setAttribute('aria-checked', s.buyukYazi ? 'true' : 'false');
     $('hayaletAnahtar').setAttribute('aria-checked', G.hayaletAcik() ? 'true' : 'false');
+    if (window.KuyuOnline && window.KuyuOnline.olcumIzinli) $('istatGonderAnahtar').setAttribute('aria-checked', window.KuyuOnline.olcumIzinli() ? 'true' : 'false'); // v0.99.11
     adHakYaz();
     $('adDegis').value = (s.profile && s.profile.name) || '';
     show('ekAyarlar');
@@ -1529,6 +1530,11 @@
   $('hayaletAnahtar').addEventListener('click', function () {
     var on = G.toggleHayalet();
     $('hayaletAnahtar').setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+  $('istatGonderAnahtar').addEventListener('click', function () { // v0.99.11: anonim istatistik izni
+    var O = window.KuyuOnline; if (!O || !O.olcumIzin) return;
+    var on = $('istatGonderAnahtar').getAttribute('aria-checked') !== 'true';
+    O.olcumIzin(on); $('istatGonderAnahtar').setAttribute('aria-checked', on ? 'true' : 'false');
   });
   $('titresimAnahtar').addEventListener('click', function () {
     var on = G.toggleHaptics();

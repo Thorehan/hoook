@@ -16,9 +16,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Figtree:wght@400;600;800&family=Lilita+One&display=swap">
-<link rel="stylesheet" href="css/kuyu.css?v=0.99.10">
-<link rel="stylesheet" href="css/ekranlar.css?v=0.99.10">
-<link rel="stylesheet" href="css/arayuz.css?v=0.99.10">
+<link rel="stylesheet" href="css/kuyu.css?v=0.99.11">
+<link rel="stylesheet" href="css/ekranlar.css?v=0.99.11">
+<link rel="stylesheet" href="css/arayuz.css?v=0.99.11">
 </head>
 <body>
 <!-- v0.90: oyun alanı tam ekran; bölüm adı, göstergeler ve duraklat düğmesi oyunun içinde, saydam çıkartmalar.
@@ -71,7 +71,7 @@
   <img id="acilisLogo" class="marka-logo" src="assets/funday-morning-logo.webp" alt="Funday Morning Games">
   <div class="yukleme" aria-hidden="true"><div id="yuklemeDolgu"></div></div>
   <div class="yukleme-not" id="yuklemeNot">Yükleniyor…</div>
-  <div class="ek-surum">Hoook v0.99.10</div>
+  <div class="ek-surum">Hoook v0.99.11</div>
 </section>
 
 <!-- Giriş: yalnızca ilk açılışta -->
@@ -237,7 +237,7 @@
 <section class="ekran sayfa-ekran sekmeli askida istat" id="ekIstat" hidden>
   <div class="sayfa-ust"><h2>İstatistikler</h2></div>
   <div class="sayfa-ic">
-    <p class="not" id="istatBas">Bu cihazda oynadıkların. Hiçbir yere gönderilmez.</p>
+    <p class="not" id="istatBas">Bu cihazda oynadıkların. Bu sayfadaki ayrıntılar cihazında kalır; Ayarlar'da açıksa yalnız anonim toplamlar gönderilir.</p>
     <div class="profil-izgara" id="istatGenel"></div>
     <h3>En çok zorlanılan bölümler</h3>
     <div class="istat-liste" id="istatZor"></div>
@@ -333,6 +333,7 @@
       <div class="git"><input id="adDegis" maxlength="16" autocomplete="nickname"><button type="submit">Kaydet</button></div>
     </form>
     <div class="ayar-satir"><div><b>Hesap</b><span id="hesapYazi">Misafir · ilerleme bu cihazda</span></div></div>
+    <div class="ayar-satir"><div><b>Anonim istatistik</b><span>Hangi bölümün zorlandığını görmek için yalnız toplam sayılar gönderilir (kaç deneme, kaç geçiş). Kişisel veri, reklam takibi yok.</span></div><button type="button" class="anahtar" id="istatGonderAnahtar" role="switch" aria-checked="true" aria-label="Anonim istatistik"><i></i></button></div>
     <div class="ayar-satir"><div><b>Yedek</b><span>İlerleme bu cihazda durur. Kodu sakla; telefon değiştirince ya da tarayıcı verisi silinince geri yükle.</span></div></div>
     <div class="dur-iki"><button type="button" id="yedekAlBtn">Yedek kodu al</button><button type="button" id="yedekYukleBtn">Yedekten yükle</button></div>
     </div>
@@ -353,7 +354,7 @@
     <button type="button" class="ay-git" id="tanitimBtn">Tanıtımı yeniden izle</button>
     <button type="button" class="ay-git" id="ipucuSifirBtn">Tanıtım kartlarını yeniden göster</button>
     </div>
-    <p class="surum">Hoook v0.99.10 · prototip · Funday Morning Games</p>
+    <p class="surum">Hoook v0.99.11 · prototip · Funday Morning Games</p>
   </div>
 </section>
 
@@ -449,22 +450,22 @@
 <div class="hikaye-kart" id="hikayeKart" role="status" hidden><b id="hkBaslik"></b><span id="hkMetin"></span></div>
 <div class="bildirim" id="bildirim" role="status" hidden></div>
 
-<script src="js/engine.js?v=0.99.10"></script>
-<script src="js/levels.js?v=0.99.10"></script>
-<script src="js/bolumler.js?v=0.99.10"></script>
-<script src="js/gen.js?v=0.99.10"></script>
-<script src="js/gorevler.js?v=0.99.10"></script>
-<script src="js/ekonomi.js?v=0.99.10"></script>
-<script src="js/istatistik.js?v=0.99.10"></script>
-<script src="js/muzik.js?v=0.99.10"></script>
-<script src="js/notlar.js?v=0.99.10"></script>
-<script src="js/hayalet.js?v=0.99.10"></script>
-<script src="js/online.js?v=0.99.10"></script>
-<script src="js/karakter.js?v=0.99.10"></script>
-<script src="js/gecis.js?v=0.99.10"></script>
-<script src="js/ikon.js?v=0.99.10"></script>
-<script src="js/game.js?v=0.99.10"></script>
-<script src="js/screens.js?v=0.99.10"></script>
-<script src="js/olcum.js?v=0.99.10"></script>
+<script src="js/engine.js?v=0.99.11"></script>
+<script src="js/levels.js?v=0.99.11"></script>
+<script src="js/bolumler.js?v=0.99.11"></script>
+<script src="js/gen.js?v=0.99.11"></script>
+<script src="js/gorevler.js?v=0.99.11"></script>
+<script src="js/ekonomi.js?v=0.99.11"></script>
+<script src="js/istatistik.js?v=0.99.11"></script>
+<script src="js/muzik.js?v=0.99.11"></script>
+<script src="js/notlar.js?v=0.99.11"></script>
+<script src="js/hayalet.js?v=0.99.11"></script>
+<script src="js/online.js?v=0.99.11"></script>
+<script src="js/karakter.js?v=0.99.11"></script>
+<script src="js/gecis.js?v=0.99.11"></script>
+<script src="js/ikon.js?v=0.99.11"></script>
+<script src="js/game.js?v=0.99.11"></script>
+<script src="js/screens.js?v=0.99.11"></script>
+<script src="js/olcum.js?v=0.99.11"></script>
 </body>
 </html>

@@ -65,7 +65,9 @@ Bölüm bölüm deneme, geçme, sönme ve bırakma sayaçları; günlük etkin o
 oyun deneme sonuçlarını cihazda toplar, en çok 20 sn'de bir tek istekte kendi Worker'ımıza (`POST /olay`) gönderir; sunucu yalnız
 gün × olay × bölüm toplamlarını (`olay_sayac`) ve günlük (gün, anonim kimlik) çiftini (`olay_oyuncu`) tutar.
 
-**Kod hazır ama KAPALI.** Açmak için (Törehan, Cloudflare hesabıyla; Workers Paid gerekmez ama P0·2 ile birlikte alınacak):
+**30/11/2026'da açıldı (v0.99.11):** tablolar kuruldu, Worker yayınlandı (sürüm b1a271cf), `AYAR.olcum` açık, Ayarlar'da "Anonim istatistik" anahtarı (varsayılan açık; kapatınca hiçbir şey gönderilmez, cihazdaki sayaçlar silinir). Yerelde (localhost:8766) denerken olaylar gerçek sunucuya gider: Ayarlar'dan kapat ya da `?olcum_gonder=0`.
+
+İlk kurulum adımları (kayıt için): (Törehan, Cloudflare hesabıyla; Workers Paid gerekmez ama P0·2 ile birlikte alınacak):
 1. `sunucu/` klasöründe tabloyu kur (var olanlara dokunmaz): `npx wrangler@4 d1 execute hoook-skor --remote --file=schema.sql`
 2. Worker'ı yayınla: `npx wrangler@4 deploy`
 3. `js/online.js` → `AYAR` içine `olcum: true` ekle, sürümü artırıp yayınla. (Önce denemek için tek cihazda `?olcum_gonder=1`.)

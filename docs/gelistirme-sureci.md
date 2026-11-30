@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-11-30 · v0.99.11 · Ölçüm açıldı: tablolar ve Worker yayında, Ayarlar'da "Anonim istatistik" anahtarı.
 - 2026-11-30 · v0.99.10 · Ölçüm altyapısı (kendi Worker'ımız, /olay, kapalı) ve rapor komutu.
 - 2026-11-30 · v0.99.9 · Düşüş sınırı yükselen su olarak çizilir (her bölüm), sönme daha etkili.
 - 2026-11-30 · v0.99.8 · Hikâye'de akış kolaylaştı: hedef ortalama %20 düşük, asılı kalma payı 0,55 sn.

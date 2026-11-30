@@ -111,7 +111,8 @@ O.gonder({}, H, 'A', 10, 5).then(() => ok(false, 'kapalıyken gönderilmemeli'),
   const y2 = await fetch(url + '/tablo?tahta=' + H, { headers: { Origin: 'https://kotu.example' } });
   ok(y.headers.get('access-control-allow-origin') === 'http://localhost:8766' && !y2.headers.get('access-control-allow-origin'), 'yalnız izinli sayfa okuyabilir');
   // ölçüm (v0.99.10): kapalıyken birikmez; açıkken sayaç olarak toplanır, tek istekte gider, sunucuda gün × olay × bölüm toplanır
-  O.olay('b_gecis', 5, 30, 1); ok(!localStorage.getItem('kuyu.olay'), 'ölçüm kapalıyken birikmez');
+  O.olcumIzin(false); O.olay('b_gecis', 5, 30, 1); ok(!localStorage.getItem('kuyu.olay') && !O.olcumAcik(), 'oyuncu Ayarlardan kapatınca birikmez');
+  O.olcumIzin(true); ok(O.olcumAcik(), 'yeniden açılır');
   localStorage.setItem('kuyu.online', JSON.stringify({ url, firebase: 'deneme', kimlikUrl: url, yenileUrl: url, olcum: true }));
   O.olay('b_gecis', 5, 30.4, 1); O.olay('b_olum', 5, 12, 0.5); O.olay('b_olum', 5, 8, 0.25); O.olay('acilis', 0);
   ok(Object.keys(JSON.parse(localStorage.getItem('kuyu.olay'))).length === 3, 'olaylar cihazda sayaç olarak toplanır');

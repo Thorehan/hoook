@@ -24,8 +24,9 @@
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.10)
+## Son durum (v0.99.11)
 
+- **v0.99.11** (30/11/2026, Törehan): ölçüm açıldı (tablolar kuruldu, Worker yayınlandı, Ayarlar'da "Anonim istatistik" anahtarı). Rapor `node tools/olcum-rapor.js` (birkaç gün veri birikince bölüm dengesi buna göre).
 - **v0.99.10** (30/11/2026, Törehan): ölçüm altyapısı (kendi Cloudflare'imiz, kişisel veri yok) hazır ama **kapalı**. Açmak için Törehan'ın adımları `docs/online-kurulum.md` → Ölçüm (tablo kur, Worker'ı yayınla, `AYAR.olcum`). Rapor `node tools/olcum-rapor.js`.
 - **v0.99.9** (30/11/2026, Törehan): düşüş sınırı her bölümde yükselen su olarak çizilir (Taş Kuyu dahil), sönme daha etkili (sıçrama, buhar, halka, parlama, ses, titreşim). Muhammed'in onay bekleyen kararları kapandı (aşağıda). Telefonda denenecek: `docs/telefon-testi.md` §49.
 - **v0.99.8** (30/11/2026, Törehan): Hikâye'de akış kolaylaştı: akış hedefi ortalama %20 düşük (13,8 → 11,0), asılı kalma payı 0,45 → 0,55 sn. Günlük ve Haftalık aynı. Bot, tek taraf, temkinli oyuncu ve nişan ölçümleri temiz. Telefonda denenecek: `docs/telefon-testi.md` §48.
@@ -103,7 +104,7 @@
 ## Açık sorular (Törehan'a)
 
 - Puan doğrulama için Workers Paid (ayda 5 $) alınsın mı?
-- **Ölçüm (analitik): P1.** Kendi Cloudflare'imizle kod hazır, kapalı (v0.99.10); açmak Törehan'da (`docs/online-kurulum.md` → Ölçüm).
+- ✅ **Ölçüm (analitik):** kendi Cloudflare'imizle açık (v0.99.11). Rapor `node tools/olcum-rapor.js`.
 - Bekçinin adı. İki para birimi mi, tek mi. Müzik parçaları (Mustafa'dan).
 - ✅ **İstişare 6 (24/11) yanıtlandı:** kararlar `docs/istisare-6-bolum-hesap.md`. Kısa bölümler (önce Taş Kuyu), yıldız madalyalardan ve ödülsüz, harita ayrı ekran, tablo herkese açık (misafir de gönderir), ortak Funday Firebase projesi, giriş misafir + Google + e-posta, Workers Paid hesaplarla birlikte. Bekleyen: Törehan ortak Firebase projesini açacak ve Workers Paid'i alacak. ✅ A1 kısa bölüm kuralları: `docs/kisa-bolumler-plan.md`. ✅ A2 (v0.85): Taş Kuyu 18 kısa bölüm deneme olarak. ✅ A3 (v0.86): yıldızlar. ✅ A4 (v0.87): kuyu duvarı haritası. ✅ A5.1 (v0.88): Maden, Kristal ve Kule kısa bölümleri deneme olarak. ✅ A5.2 (v0.92): geçiş, kısa bölümler asıl Hikâye, kayıt taşındı. ✅ A5.3 (v0.93): ikinci yolculuk kısa bölümler (84–166). **Yol A tamam**; telefonda deneme bekliyor. İstişare 5 tamam (Aşama 3 v0.90, Aşama 4 v0.91); telefonda deneme bekliyor.
 
