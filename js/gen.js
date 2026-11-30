@@ -531,6 +531,10 @@
   // v0.99.17: kural adı ve açıklaması dile göre (rastgele sayıya dokunmaz)
   function dilT(t) { var D = typeof root !== 'undefined' && root && root.KuyuDil; return D ? D.T(t) : t; }
   KURALLAR.forEach(function (k) { k.ad = dilT(k.ad); k.metin = dilT(k.metin); });
+  // v0.99.21 (İstişare 10): Sarkıt günü. Şimdilik gün sırasında YOK (sıraya eklemek bugünün ve geçmiş günlerin kuralını
+  // kaydırır); yalnız deneme modunda (?kural=sarkit). Onaylanırsa bir tarihten itibaren sıraya girer.
+  var KURAL_SARKIT = { id: 'sarkit', ad: dilT('Sarkıt günü'), metin: dilT('Bazı halkaların üstünde sarkıt var: titreyince ayrıl, düşerken asılı kalma.'), o: {} };
+  var SARKIT_ARA = 6;
   // Gün sırasıyla döner: art arda iki gün aynı kural gelmez, altı günde hepsi bir kez.
   function gunKurali(key) {
     var gun = Math.floor(Date.parse(key + 'T12:00:00Z') / 864e5);
@@ -547,10 +551,11 @@
   function akintiUzak(a, x, y) { var dx = Math.max(a.x - x, 0, x - (a.x + a.w)), dy = Math.max(a.y - y, 0, y - (a.y + a.h)); return Math.hypot(dx, dy); }
   function createEndless(seed, kural, ayar) {
     var r = rng(seed >>> 0), korAcik = !!(ayar && ayar.kor), carkAcik = !!(ayar && ayar.cark), akintiAcik = !!(ayar && ayar.akinti);
+    var sarkitAcik = !!(kural && kural.id === 'sarkit'); // v0.99.21: rastgele sayı çekmez
     var ko = (kural && kural.o) || {};
     var yayGap = ko.yayGap || YAY_GAP, sarkacGap = ko.sarkacGap || SARKAC_GAP, gateGap = ko.gateGap || 2, portalGap = ko.portalGap || 12, ffP = ko.ffP != null ? ko.ffP : 0.4;
     var startY = 0;
-    var st = { hp: { x: 180, y: startY }, prevKind: null, nodes: [], frontier: startY, segs: [], anchors: [], prevHp: null, prevT: null, lastFF: -9, altPrev: true, lastGate: -9, lastYay: -9, prevRing: null, hist: [], lastPortal: -9, portalN: 0, lastSw: -9, lastDal: -99, lastKor: -9, lastCark: -99, lastAkinti: -99 };
+    var st = { hp: { x: 180, y: startY }, prevKind: null, nodes: [], frontier: startY, segs: [], anchors: [], prevHp: null, prevT: null, lastFF: -9, altPrev: true, lastGate: -9, lastYay: -9, prevRing: null, hist: [], lastPortal: -9, portalN: 0, lastSw: -9, lastDal: -99, lastKor: -9, lastCark: -99, lastAkinti: -99, lastSarkit: -99 };
     var def = {
       id: 'sonsuz', name: dilT('Sonsuz Kuyu'), endless: true, seed: seed, kural: kural ? kural.id : null,
       hint: dilT('Su altında bekler, yalnız düşersen yakalar. Sağa ya da sola dokunarak tırman; ipi erken bırakıp zincirlersen ekstra puan.'),
@@ -715,6 +720,11 @@
           && !s.rings.some(function (rg) { return rg !== st.prevRing && Math.hypot(rg.x - st.prevRing.x, rg.y - st.prevRing.y) < CARK_R + 34; })
           && !(s.akintilar || []).some(function (a) { return akintiUzak(a, st.prevRing.x, st.prevRing.y) < CARK_R + 24; })) {
           st.prevRing.carkKur = (st.prevRing.x + st.prevRing.y) % 2 ? 1 : -1; st.lastCark = kPrev; // döner çark: motor ilk adımda üç halkayı kurar
+        }
+        // sarkıt (v0.99.21, deneme): ilk ~10 düğümden sonra her SARKIT_ARA'da bir düz ana halka; faz düğüm sırasından
+        if (sarkitAcik && st.prevRing && !altNow && !portalHere && kPrev >= 10 && kPrev - st.lastSarkit >= SARKIT_ARA && !st.prevRing.ff && !st.prevRing.hiz
+          && st.prevRing.yay == null && !st.prevRing.sarkac && !st.prevRing.kor && !st.prevRing.carkKur && !st.prevRing.gecit) {
+          st.prevRing.sarkit = 0.001 + (kPrev * 1.37) % 4; st.lastSarkit = kPrev;
         }
         // akıntı sütunu (v0.71): bu düğümün (t) 60 birim altından 400 birim üstüne; çarkların çevresinden uzak
         if (akintiAcik && k >= 12 && k - st.lastAkinti >= AKINTI_ARA && !portalHere) {
@@ -1157,7 +1167,7 @@
     }, ek);
   }
 
-  var api = { AYNA_BOLGE: AYNA_BOLGE, KARANLIK_BOLGE: KARANLIK_BOLGE, createBolum: createBolum, createKisa: createKisa, createKisaIkinci: createKisaIkinci, HAFTALIK_SU: HAFTALIK_SU, createHaftalik: createHaftalik, ENDLESS_WATER: { base: 38, perM: 0.3, perS: 0, cap: 300 }, createLevel: createLevel, bolumSuyu: bolumSuyu, createEndless: createEndless, KURALLAR: KURALLAR, gunKurali: gunKurali, target: target, hangOf: hangOf, ffAlternative: ffAlternative, rng: rng };
+  var api = { AYNA_BOLGE: AYNA_BOLGE, KARANLIK_BOLGE: KARANLIK_BOLGE, createBolum: createBolum, createKisa: createKisa, createKisaIkinci: createKisaIkinci, HAFTALIK_SU: HAFTALIK_SU, createHaftalik: createHaftalik, ENDLESS_WATER: { base: 38, perM: 0.3, perS: 0, cap: 300 }, createLevel: createLevel, bolumSuyu: bolumSuyu, createEndless: createEndless, KURALLAR: KURALLAR, KURAL_SARKIT: KURAL_SARKIT, gunKurali: gunKurali, target: target, hangOf: hangOf, ffAlternative: ffAlternative, rng: rng };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuGen = api;
 })(typeof window !== 'undefined' ? window : this);

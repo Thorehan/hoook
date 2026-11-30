@@ -58,5 +58,6 @@ Hepsi oynanış çekirdeğini (nişan, hız, su) değiştirmez. Önerilen sıra:
 ## Uygulama
 - ✅ v0.99.19: akış kademeleri (Hikâye'de hedefin yarısı / hedef / 1,5 katı; hedefe varış anı) ve kraliçe ateşböceği (19'dan itibaren her 4 bölümde bir, ikinci yolculukta 102'den; +5 bir kez).
 - ✅ v0.99.20: bölgeye göre bitiş sesi, haritada altın halka (3 yıldız) ve bölge feneri, bölge ilk kez bitince harita tutuşması.
-- Sırada: sarkıt, Günlük Kuyu'da "Sarkıt günü" denemesi (önce tasarım yaklaşımı).
+- ✅ v0.99.21: sarkıt denemesi, yalnız `?kural=sarkit` (gerçek Günlük, hak, sıralama, ödül, ölçüm etkilenmez). Sabit 4 sn ritim (2 sn bekle, 1 sn uyarı, düşüş, yeniden oluşma), her ~6 ana halkada bir, ilk ~10 düğümden sonra; yalnız asılıysan ipi koparır, son 0,3 sn kıl payı = halka ustalığı. `node tools/sarkit-test.js`: hatasız dikkatli oyuncu 0 yanma; kör ama yeniden basan oyuncu ~5 çarpma/koşu, 0 yanma.
+- [ ] Telefon denemesinden sonra karar: gün sırasına girsin mi (bir tarihten itibaren), ritim ve sıklık.
 - Karşılaştırma testi: adrese `?i10=0` eklenince yenilikler kapanır. Geri dönüş etiketi: `geri-donus-v0.99.18` (İstişare 10'dan hemen önce).

@@ -34,6 +34,11 @@
     COMBO_AIR: 1.1,     // havada bundan uzun tutunmadan kalmak akışı bozar
     KOR_SN: 1.5,        // kor halka (v0.69): tutunduktan bu kadar sonra söner ve seni bırakır (yayı görüp davranan yavaş oyuncu geçer; hiç tepki vermeyen takılır)
     KOR_SOGUK: 1.0,
+    // Sarkıt (v0.99.21, İstişare 10 denemesi, yalnız "Sarkıt günü" kuralında): halkanın üstünde sabit ritimle düşer.
+    // Döngü SARKIT_P sn: bekler, SARKIT_UYARI'dan itibaren titrer (haber), SARKIT_DUS'ta düşer, SARKIT_CARP'ta halkadan geçer,
+    // SARKIT_BUY'dan sonra yeniden oluşur. Yalnız o halkaya asılıysan ipi koparır (yanmak yok). Son SARKIT_KIL sn içinde
+    // o halkadan ayrılmak kıl payıdır (halka ustalığı).
+    SARKIT_P: 4.0, SARKIT_UYARI: 2.0, SARKIT_DUS: 3.0, SARKIT_CARP: 3.15, SARKIT_BUY: 3.3, SARKIT_KIL: 0.3,
     CARK_R: 50,         // döner çark (v0.70): halkaların merkeze uzaklığı (birim)
     CARK_T: 4.5,        // bir tam tur (sn); yön çarkın yerinden (deterministik)
     CARK_N: 3,          // çarktaki halka sayısı
@@ -280,6 +285,30 @@
   }
 
   // ---------- akış ----------
+  // Sarkıtın döngüdeki yeri (sn): 0 … SARKIT_P. Faz halkada (üretici yerleştirir, rastgele sayı yok).
+  function sarkitU(rg, t) { var P = CFG.SARKIT_P; return ((t + rg.sarkit) % P + P) % P; }
+  function sarkitDurum(rg, t) {
+    var u = sarkitU(rg, t);
+    return { u: u, evre: u < CFG.SARKIT_UYARI ? 'bekle' : u < CFG.SARKIT_DUS ? 'uyari' : u < CFG.SARKIT_BUY ? 'dus' : 'buyu' };
+  }
+  function sarkitAdim(s, dt) {
+    var C = CFG.SARKIT_CARP;
+    for (var i = 0; i < s.rings.length; i++) {
+      var rg = s.rings[i];
+      if (!rg.sarkit || Math.abs(rg.y - s.p.y) > 900) continue;
+      var u1 = sarkitU(rg, s.t), u0 = sarkitU(rg, s.t - dt);
+      if (!(u0 < C && u1 >= C)) continue;
+      var rp = s.rope;
+      if (rp && rp.kind === 'anchor' && rp.ref === rg) {
+        s.sarkitCarpti = (s.sarkitCarpti || 0) + 1;
+        s.events.push({ type: 'sarkitCarpti', x: rg.x, y: rg.y });
+        detach(s, 'sarkit'); s.chain = false; breakCombo(s, 'sarkıt');
+      } else if ((!rp || rp.ref !== rg) && s.lastAnchor && s.lastAnchor.ref === rg && s.t - s.lastAnchorT <= CFG.SARKIT_KIL) {
+        s.sarkitKil = (s.sarkitKil || 0) + 1;
+        s.events.push({ type: 'sarkitKil', x: rg.x, y: rg.y }); halkaUstalik(s, 'sarkit', rg.x, rg.y);
+      } else s.events.push({ type: 'sarkitDustu', x: rg.x, y: rg.y });
+    }
+  }
   function breakCombo(s, why) {
     if (s.combo >= 2) s.events.push({ type: 'comboBreak', combo: s.combo, why: why });
     s.combo = 0; s.chain = false; s.alevPuan = 0;
@@ -779,6 +808,7 @@
       s.guc.fener -= dt;
       if (s.guc.fener <= 0) { s.guc.fener = 0; s.events.push({ type: 'gucBitti', tur: 'fener' }); }
     }
+    sarkitAdim(s, dt);
     // ateşböcekleri
     for (i = 0; i < s.fireflies.length; i++) {
       var f = s.fireflies[i];
@@ -1000,7 +1030,7 @@
 
   var api = {
     CFG: CFG, createSim: createSim, step: step, press: press, release: release,
-    fireflyCount: fireflyCount, kilitli: kilitli, akista: akista, dirilt: dirilt, fenerDon: fenerDon, hookRay: hookRay, meters: meters, score: score, segRect: segRect, aim: aim,
+    fireflyCount: fireflyCount, kilitli: kilitli, akista: akista, sarkitDurum: sarkitDurum, dirilt: dirilt, fenerDon: fenerDon, hookRay: hookRay, meters: meters, score: score, segRect: segRect, aim: aim,
     candidates: candidates, reachable: reachable, currentIgnore: currentIgnore, makeSwing: makeSwing,
     speedMult: speedMult, hizPay: hizPay, ustalikPay: ustalikPay, speedMs: speedMs, finalScore: finalScore
   };

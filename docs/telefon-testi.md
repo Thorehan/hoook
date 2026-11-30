@@ -386,6 +386,14 @@ Hikâye ekranındaki "Yeni Maden", "Yeni Kristal Mağara" ve "Yeni Eski Kule · 
 - [ ] Haritada üç yıldızlı bölümler altın halkalı mı, bitmiş bölgenin tabelasında fener var mı?
 - [ ] Bir bölgenin son bölümünü ilk kez geçince haritada halkalar sırayla parlıyor mu?
 
+## 57. Sarkıt denemesi (v0.99.21, 5 dk)
+Adres: https://thorehan.github.io/hoook/?kural=sarkit → Günlük Kuyu düğmesi (deneme hakkı harcamaz, puan sayılmaz).
+- [ ] Sarkıt ve titreme (turuncu halka, "!") düşmeden önce fark ediliyor mu? 1 sn yeterli mi?
+- [ ] Çarpınca ne hissettiriyor: adil mi, sinir bozucu mu? Hemen yeniden tutunabiliyor musun?
+- [ ] Ritim (4 sn) ve sıklık (her ~6 halkada bir) fazla mı, az mı?
+- [ ] "KIL PAYI!" (son anda ayrılmak) tatmin ediyor mu?
+- [ ] Sonuç: gün sırasına girsin mi?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

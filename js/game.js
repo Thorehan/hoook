@@ -230,6 +230,9 @@
   // v0.99.19: İstişare 10 oyun içi yenilikleri (akış kademeleri, kraliçe ateşböceği, bitiş sesi, harita izi).
   // Karşılaştırma testi için adrese ?i10=0 eklenince kapanır; geri dönüş etiketi geri-donus-v0.99.18.
   var I10 = !/[?&]i10=0(&|$)/.test(location.search);
+  // v0.99.21: sarkıt denemesi. Adrese ?kural=sarkit eklenince Günlük Kuyu düğmesi "Sarkıt günü" kuralıyla bir deneme koşusu
+  // açar: gerçek Günlük Kuyu, deneme hakkı, sıralama, ödül, görev ve ölçüm etkilenmez.
+  var SARKIT_DENEME = I10 && /[?&]kural=sarkit(&|$)/.test(location.search), sarkitDeneme = false;
   function anlarSifirla() { anlar = { kova: null, akanlar: [], dalga: [], unvan: null, sonme: null, yanma: null }; kenarIsi = 0; }
   anlarSifirla();
   function setMuteIcon() {
@@ -434,6 +437,7 @@
   // Her koşu tek sonla kaydedilir: gecis, olum, atla, terk (yarıda bırakma) ya da kosu (Sonsuz/Günlük bitti).
   function istatBitir(tur) {
     if (!sim || sim._istat) return;
+    if (sarkitDeneme) { sim._istat = true; return; } // v0.99.21: deneme koşusu ölçülmez
     if (tur === 'terk' && (sim.status !== 'play' || sim.t < 1)) return; // 1 sn'den kısa denemeler sayılmaz
     sim._istat = true;
     // v0.99.10: ölçüm (sunucuda açılana kadar kapalı; kişisel veri yok): deneme nasıl bitti, kaç sn, bölümün neresinde
@@ -504,16 +508,18 @@
   }
   var sonsuzBolge = 0;
 
-  function startEndless(daily, weekly, md) {
+  function startEndless(daily, weekly, md, dn) {
     istatBitir('terk');
+    sarkitDeneme = !!dn;
     mode = 'endless'; yeni = false;
     meydan = md || null;
     dailyKey = daily && !meydan ? todayKey() : null;
     weekKey = weekly && !daily && !meydan ? haftaKey() : null;
     deaths = 0;
     $('puan').hidden = false;
-    $('baslik').textContent = dl(meydan ? 'Meydan okuma' : dailyKey ? 'Günlük Kuyu' : weekKey ? 'Haftalık Kuyu' : 'Sonsuz Kuyu');
+    $('baslik').textContent = dl(sarkitDeneme ? 'Sarkıt denemesi' : meydan ? 'Meydan okuma' : dailyKey ? 'Günlük Kuyu' : weekKey ? 'Haftalık Kuyu' : 'Sonsuz Kuyu');
     reset();
+    if (sarkitDeneme && window.KuyuScreens && window.KuyuScreens.hikaye) window.KuyuScreens.hikaye(dl('Günün kuralı · {k}', { k: GEN.KURAL_SARKIT.ad }), GEN.KURAL_SARKIT.metin + ' ' + dl('Deneme: puan, ödül ve görev sayılmaz.'), 5200);
     if (meydan && window.KuyuScreens && window.KuyuScreens.hikaye) window.KuyuScreens.hikaye(dl('{ad} sana meydan okudu', { ad: meydan.ad }), dl('Aynı kuyu, {p} puan. Geçebilir misin? Devam hakkı yok.', { p: meydan.puan }), 4200);
     var kural = dailyKey ? GEN.gunKurali(dailyKey) : null;
     // günün kuralı: koşu başında oyunu durdurmayan kısa kart
@@ -533,7 +539,7 @@
     if (gk && EKO.gunBitisli(gk)) d.bitisM = EKO.GUN_BITIS.metre;
     return d;
   }
-  function newEndlessDef0() { return meydan ? (meydan.tur === 'h' ? GEN.createHaftalik(meydan.seed, korAyar(haftaKey(), KOR_HAFTALIK)) : GEN.createEndless(meydan.seed, null, korAyar(todayKey(), KOR_GUNLUK))) : dailyKey ? GEN.createEndless(dailySeed(dailyKey), GEN.gunKurali(dailyKey), korAyar(dailyKey, KOR_GUNLUK)) : weekKey ? GEN.createHaftalik(tohum('kuyu-haftalik-' + weekKey), korAyar(weekKey, KOR_HAFTALIK)) : GEN.createEndless((Date.now() ^ (Math.random() * 1e9)) >>> 0, null, { kor: true, cark: true, akinti: true }); }
+  function newEndlessDef0() { return meydan ? (meydan.tur === 'h' ? GEN.createHaftalik(meydan.seed, korAyar(haftaKey(), KOR_HAFTALIK)) : GEN.createEndless(meydan.seed, null, korAyar(todayKey(), KOR_GUNLUK))) : dailyKey ? GEN.createEndless(dailySeed(dailyKey), GEN.gunKurali(dailyKey), korAyar(dailyKey, KOR_GUNLUK)) : weekKey ? GEN.createHaftalik(tohum('kuyu-haftalik-' + weekKey), korAyar(weekKey, KOR_HAFTALIK)) : GEN.createEndless((Date.now() ^ (Math.random() * 1e9)) >>> 0, sarkitDeneme ? GEN.KURAL_SARKIT : null, { kor: true, cark: true, akinti: true }); }
   function reset() {
     kpMin = Infinity; takla = null; dusSuY = null; sonmeDalga = null; flas = null; // v0.99.7: kıl payı · v0.99.9: su ve sönme
     // Günlük ve Haftalık Kuyu (v0.64): her koşu bir deneme hakkı harcar (Yeniden dene ve Baştan başla dahil). Hak yoksa
@@ -955,6 +961,13 @@
         floatText(e.x, e.y - 22, 'kor söndü', '#c9a48a', 13);
       }
       else if (e.type === 'clink') { SFX.clink(); burst(e.x, e.y, 7, '#e9f3f0', 220, 0.25, 0); }
+      else if (e.type === 'sarkitCarpti') {
+        // v0.99.21: sarkıt asılı olduğun halkaya düştü: ip koptu (yanmak yok), akış bitti
+        tone(140, 0.25, 'square', 0.05, 60); tone(90, 0.3, 'sine', 0.08); shake = Math.max(shake, 6); buzz([30, 20, 40]);
+        burst(e.x, e.y, 18, '#9aa3ad', 180, 0.6, 300); floatText(e.x, e.y - 30, 'SARKIT!', '#ffb08a', 17);
+      }
+      else if (e.type === 'sarkitKil') { tone(988, 0.12, 'triangle', 0.05, 1480); floatText(e.x, e.y - 30, 'KIL PAYI!', '#9fe8ff', 18); }
+      else if (e.type === 'sarkitDustu') { if (Math.abs(e.y - sim.p.y) < 500) { burst(e.x, e.y + 50, 6, 'rgba(185,190,198,0.8)', 90, 0.5, 200); tone(110, 0.15, 'sine', 0.025); } }
       else if (e.type === 'firefly' && e.kralice) {
         // v0.99.19: kraliçe ateşböceği: büyük ışık halkası, üç notalı arpej, ödül yazısı
         SFX.firefly(); [0, 1, 2].forEach(function (i) { setTimeout(function () { tone([1047, 1319, 1568][i], 0.2, 'sine', 0.05); }, 70 + i * 85); });
@@ -1354,6 +1367,45 @@
     else if (b === 2) { [0, 130, 260, 460].forEach(function (d, i) { sonra(360 + d, function () { tone([2093, 2637, 3136, 2637][i], 0.5, 'sine', 0.04 / (1 + i * 0.6)); }); }); }
     else { sonra(380, function () { tone(392, 1.1, 'sine', 0.07); tone(784, 0.8, 'sine', 0.03); tone(1175, 0.5, 'sine', 0.014); }); }
     if (!reduceMotion) setTimeout(function () { if (sim) burst(x, y - 10, 14, 'rgb(' + B.isik + ')', 150, 0.8, -50); }, 380);
+  }
+  // Sarkıt (v0.99.21, İstişare 10 denemesi): halkanın 130 birim üstünde taş tutamaktan sarkar. Zaman motorla aynı
+  // (sim.t): titreme, uyarı halkası ve "!" düşüşten 1 sn önce başlar; düşer, halkadan geçer, yavaşça yeniden oluşur.
+  function drawSarkitlar(vh) {
+    var C = CFG;
+    sim.rings.forEach(function (r) {
+      if (!r.sarkit) return;
+      var y0 = r.y - 130;
+      if (y0 > cam + vh + 40 || r.y < cam - 170) return;
+      var d = E.sarkitDurum(r, sim.t), u = d.u, L = 42, W = 18, y = y0, a = 1, sall = 0;
+      ctx.save(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#15112a'; ctx.fillStyle = '#3a3f4a';
+      ctx.beginPath(); ctx.ellipse(r.x, y0 - 4, 16, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+      if (d.evre === 'uyari') {
+        var k = (u - C.SARKIT_UYARI) / (C.SARKIT_DUS - C.SARKIT_UYARI);
+        sall = reduceMotion ? 0 : Math.sin(sim.t * 55) * (1 + 2.5 * k);
+        sarkitUyari(r, k);
+        var dongu = Math.floor((sim.t + r.sarkit) / C.SARKIT_P);
+        if (r._uyariSes !== dongu) { r._uyariSes = dongu; if (Math.abs(r.y - sim.p.y) < 450) tone(620, 0.07, 'triangle', 0.025, 520); }
+        if (!reduceMotion && Math.random() < 0.12) burst(r.x + (Math.random() - 0.5) * 12, y0 + 2, 1, 'rgba(185,190,198,0.85)', 20, 0.6, 160);
+      } else if (d.evre === 'dus') {
+        var f = (u - C.SARKIT_DUS) / (C.SARKIT_BUY - C.SARKIT_DUS); y = y0 + (r.y + 60 - y0) * f * f; a = f > 0.8 ? (1 - f) * 5 : 1;
+      } else if (d.evre === 'buyu') { a = (u - C.SARKIT_BUY) / (C.SARKIT_P - C.SARKIT_BUY); L = 42 * a; }
+      if (L < 2) return;
+      ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, a)); ctx.translate(r.x + sall, y);
+      ctx.lineWidth = 2.4; ctx.strokeStyle = '#15112a'; ctx.lineJoin = 'round'; ctx.fillStyle = '#9aa3ad';
+      ctx.beginPath(); ctx.moveTo(-W / 2, 0); ctx.lineTo(W / 2, 0); ctx.lineTo(1.5, L); ctx.lineTo(-1.5, L); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.moveTo(-W / 2 + 3, 2); ctx.lineTo(-1, 2); ctx.lineTo(-0.5, L * 0.7); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    });
+  }
+  // Uyarı: halkanın çevresinde nabız atan turuncu halka ve köşesinde "!" (sarkıt düşmeden 1 sn önce)
+  function sarkitUyari(r, k) {
+    var pu = reduceMotion ? 1 : 0.6 + 0.4 * Math.sin(sim.t * 18);
+    ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,110,60,' + ((0.55 + 0.35 * k) * pu).toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(r.x, r.y, CFG.RING_R + 7, 0, Math.PI * 2); ctx.stroke();
+    var bx = r.x + CFG.RING_R + 10, by = r.y - CFG.RING_R - 10;
+    ctx.fillStyle = '#ff6a3c'; ctx.strokeStyle = '#15112a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(bx, by, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '800 12px "Baloo 2", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', bx, by + 1);
+    ctx.restore();
   }
   // Kraliçe ateşböceği (v0.99.19): daha büyük, beyaz-mor hale, yavaş nabız, çevresinde üç kıvılcım döner
   function drawKralice(r, t) {
@@ -2103,6 +2155,7 @@
     drawAkintilar(t, vh);
     drawCarklar(t, vh);
     sim.rings.forEach(function (r) { if (r.y > cam - 30 - (r.sw ? CFG.SARKAC_L : 0) && r.y < cam + vh + 30) { if (r.kapi) { drawGate(r, t); return; } if (r.gecit || r.cikis) { drawPortal(r, t); return; } if (r.sw) drawSwingChain(r); drawCekim(r, t); drawRing(r.x, r.y); if (r.kor) drawKorHalka(r, t); if (r.cark) drawCarkHalka(r); if (r.yay != null) drawSpringRing(r, t); if (r.ff && !r.got) { drawFireflyRing(r, t); if (r === notHalka && notAktif) drawNot(r, t); } if (r.hiz) drawSpeedRing(r, t); if (r.firlat) drawFirlatRing(r, t); if (r.fener) drawFener(r, t); } });
+    if (sim.def.kural === 'sarkit') drawSarkitlar(vh);
     sim.fireflies.forEach(function (f) { if (f.y > cam - 20 && f.y < cam + vh + 20) drawFirefly(f, t); });
     sim.boxes.forEach(drawBox);
     drawVurgu(t);
@@ -2683,6 +2736,12 @@
       if (hk.yeniGorunum && hk.yeniGorunum.length) setTimeout(function () { bildir(dl('Dolap\'ta yeni: {l} (lig ödülü)', { l: hk.yeniGorunum.map(function (it) { return it.ad; }).join(', ') }), 3600); }, 900);
       recLine = dl('Haftanın en iyisi {n} puan', { n: hd.best }) + ' · ' + (hd.ligAd ? dl('{lig} ligi (hafta sonunda +{n} ateşböceği)', { lig: dl(hd.ligAd), n: hd.odul }) : dl('henüz lig yok')) +
         (hd.sonraki ? ' · ' + dl('{lig} için {n} puan daha', { lig: dl(hd.sonraki.ad), n: hd.sonraki.puan - hd.best }) : '') + ' · ' + dl('yeni kuyu {t} sonra', { t: kalanYazi(msHaftaSonu()) });
+    } else if (sarkitDeneme) {
+      // v0.99.21: sarkıt denemesi: rekor, ödül, görev yok
+      isRecord = false; recM = false;
+      title = dl('Sarkıt denemesi');
+      sub = dl('{m} m · {c} sarkıt çarpması · {k} kıl payı', { m: m, c: sim.sarkitCarpti || 0, k: sim.sarkitKil || 0 });
+      recLine = dl('Deneme: puan, ödül ve görev sayılmaz.');
     } else {
       var rec = save.endless || {};
       isRecord = sc > (rec.score || 0); recM = m > (rec.meters || 0); recC = sim.maxCombo > (rec.combo || 0);
@@ -2691,10 +2750,10 @@
       sub = dl('Sonsuz Kuyu') + ' · ' + dl('{n} sn', { n: fmt(sim.t, 0) });
       recLine = dl('Rekor {p} puan · en yüksek {m} m', { p: save.endless.score, m: save.endless.meters });
     }
-    noteStats(speed, 0);
+    if (!sarkitDeneme) noteStats(speed, 0);
     if (HY && isRecord) HY.sakla(hayaletYeri(), hayaletKayit, sc); // rekor koşu (Günlük'te günün en iyisi) hayalet olur
-    var odenen = EKO.kazan(save, E.fireflyCount(sim));
-    var kaz = recordRun({ mode: dailyKey ? 'daily' : weekKey ? 'weekly' : 'endless', ff: E.fireflyCount(sim), boosts: sim.boosts, gates: sim.gates, maxCombo: sim.maxCombo, meters: m, speed: speed,
+    var odenen = sarkitDeneme ? 0 : EKO.kazan(save, E.fireflyCount(sim));
+    var kaz = sarkitDeneme ? { missions: [], ach: [] } : recordRun({ mode: dailyKey ? 'daily' : weekKey ? 'weekly' : 'endless', ff: E.fireflyCount(sim), boosts: sim.boosts, gates: sim.gates, maxCombo: sim.maxCombo, meters: m, speed: speed,
       yildiz: dailyKey && yz ? yz.yildiz : 0 }); // v0.99.12: Günlük görevi yıldızla ölçülür
     // Online skor tablosu (v0.55): yalnız arka uç ayarlıysa ve ortak tohumlu modlarda (Haftalık, Günlük)
     var tahta = ONLINE && ONLINE.acik() && !meydan ? (weekKey ? 'h-' + weekKey : dailyKey ? 'g-' + dailyKey : null) : null;
@@ -2719,6 +2778,7 @@
       (tahta ? '<div class="skor-tablo" id="skorTablo" aria-live="polite"><small>' + dl('Skor tablosu yükleniyor…') + '</small></div>' : '') +
       '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + yenidenYazi() + '</button>' +
       (dailyKey ? '<div class="dur-iki"><button type="button" id="hikayeDonBtn">' + dl('Hikâye · {n}. bölüm', { n: siradakiBolum() }) + '</button><button type="button" id="menuDonBtn">Ana menü</button></div>'
+        : sarkitDeneme ? '<div class="dur-iki"><button type="button" id="menuDonBtn">Ana menü</button></div>'
         : '<div class="dur-iki"><button type="button" id="meydanBtn">' + (meydan ? 'Karşılık ver' : 'Meydan oku') + '</button><button type="button" id="menuDonBtn">Ana menü</button></div>');
     showSheet();
     countUp($('odulSayi'), sc);
@@ -3033,7 +3093,7 @@
     hakDurum: function (tur) { return EKO.hakDurum(save, tur, tur === 'gunluk' ? todayKey() : haftaKey()); },
     hakVideo: function (tur) { var r = EKO.hakVideo(save, tur, tur === 'gunluk' ? todayKey() : haftaKey()); persist(); return r; },
     gecmis: function () { return save.gecmis || { gunluk: {}, haftalik: {} }; },
-    startDaily: function () { ac(); startEndless(true); },
+    startDaily: function () { ac(); if (SARKIT_DENEME) startEndless(false, false, null, true); else startEndless(true); },
     startWeekly: function () { ac(); startEndless(false, true); },
     startMeydan: function (m) { ac(); startEndless(false, false, m); },
     // Yedek (v0.55): ilerleme tek bir metin kodu olarak dışa verilir; başka cihazda ya da tarayıcı verisi silinince geri yüklenir

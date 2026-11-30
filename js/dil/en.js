@@ -1091,6 +1091,16 @@
     'KRALİÇE! +{n}': 'QUEEN! +{n}',
     'Kraliçe ateşböceği': 'Queen firefly',
     'Kraliçe ateşböceği alındı': 'Queen firefly collected',
-    'Bu bölümde bir kraliçe ateşböceği var · +{n}': 'A queen firefly lives in this level · +{n}'
+    'Bu bölümde bir kraliçe ateşböceği var · +{n}': 'A queen firefly lives in this level · +{n}',
+    // İstişare 10: sarkıt denemesi (v0.99.21)
+    'Sarkıt günü': 'Stalactite day',
+    'Bazı halkaların üstünde sarkıt var: titreyince ayrıl, düşerken asılı kalma.': 'Some rings have a stalactite above them: let go when it shakes, don\'t hang there when it falls.',
+    'sarkıt': 'stalactite',
+    // İstişare 10: sarkıt denemesi oyun (v0.99.21)
+    'Sarkıt denemesi': 'Stalactite trial',
+    'Deneme: puan, ödül ve görev sayılmaz.': 'Trial: score, rewards and missions don\'t count.',
+    '{m} m · {c} sarkıt çarpması · {k} kıl payı': '{m} m · {c} stalactite hits · {k} close calls',
+    'SARKIT!': 'STALACTITE!',
+    'Bir daha dene': 'Try again'
   });
 })(typeof window !== 'undefined' ? window : this);
