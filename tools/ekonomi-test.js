@@ -149,7 +149,8 @@ ok(dv.cuzdan.harcanan === 75, 'harcanan sayılır');
 {
   const sv = { best: {} }; K.ensure(sv); const once = sv.cuzdan.ates; let t = 0;
   for (let i = 0; i < 7; i++) t += K.videoAtesAl(sv, 'g1');
-  ok(t === 10 && sv.cuzdan.ates - once === 10 && K.videoAtesDurum(sv, 'g2').kalan === 5, 'video ateşböceği günde 5 × 2');
+  const vd = K.videoAtesDurum(sv, 'g1');
+  ok(t === 60 && sv.cuzdan.ates - once === 60 && vd.kalan === 0 && vd.odul === 0 && vd.toplanan === 60 && K.videoAtesDurum(sv, 'g2').kalan === 5 && K.videoAtesDurum(sv, 'g2').odul === 5, 'video merdiveni 5, 8, 12, 15, 20 (günde en çok 60), sonra açılmaz');
 }
 // ad değiştirme (v0.96): ilki bedava, sonra 2 video ya da 250 ateşböceği
 {

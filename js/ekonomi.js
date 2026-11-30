@@ -495,10 +495,18 @@
     return kutuAc(save, key, 'giris', rnd);
   }
 
-  // ---------- Video ile ateşböceği (v0.96, Törehan onayı): bir bölümden az verir, oyuncu oynamaya yönelsin ----------
-  var VIDEO_ATES = { odul: 2, gunluk: 5 };
-  function videoAtesDurum(save, gunKey) { var n = save.videoAtes && save.videoAtes.gun === gunKey ? save.videoAtes.n : 0; return { odul: VIDEO_ATES.odul, gunluk: VIDEO_ATES.gunluk, izlenen: n, kalan: Math.max(0, VIDEO_ATES.gunluk - n) }; }
-  function videoAtesAl(save, gunKey) { var d = videoAtesDurum(save, gunKey); if (!d.kalan) return 0; save.videoAtes = { gun: gunKey, n: d.izlenen + 1 }; return kazan(save, VIDEO_ATES.odul); }
+  // ---------- Video ile ateşböceği (v0.96; v0.99.15 Törehan 30/11: "çok az veriyor") ----------
+  // Artan merdiven: her video bir öncekinden çok verir (+5, +8, +12, +15, +20 = günde en çok 60). Son basamaktan sonra o gün
+  // video açılmaz. Arayüz basamakları, toplananı ve sıradaki ödülü gösterir.
+  var VIDEO_ATES = { merdiven: [5, 8, 12, 15, 20] };
+  VIDEO_ATES.gunluk = VIDEO_ATES.merdiven.length;
+  VIDEO_ATES.toplam = VIDEO_ATES.merdiven.reduce(function (a, b) { return a + b; }, 0);
+  function videoAtesDurum(save, gunKey) {
+    var M = VIDEO_ATES.merdiven, n = save.videoAtes && save.videoAtes.gun === gunKey ? Math.min(save.videoAtes.n, M.length) : 0;
+    var toplanan = 0; for (var i = 0; i < n; i++) toplanan += M[i];
+    return { odul: n < M.length ? M[n] : 0, merdiven: M.slice(), gunluk: M.length, izlenen: n, kalan: M.length - n, toplanan: toplanan, toplam: VIDEO_ATES.toplam };
+  }
+  function videoAtesAl(save, gunKey) { var d = videoAtesDurum(save, gunKey); if (!d.kalan) return 0; save.videoAtes = { gun: gunKey, n: d.izlenen + 1 }; return kazan(save, d.odul); }
 
   // ---------- Ad değiştirme (v0.96): ilki bedava; sonrakiler art arda 2 video ya da 250 ateşböceği (video öne çıksın diye pahalı) ----------
   var ISIM = { bedava: 1, video: 2, ates: 250 };

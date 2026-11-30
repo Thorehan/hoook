@@ -352,6 +352,12 @@ Hikâye ekranındaki "Yeni Maden", "Yeni Kristal Mağara" ve "Yeni Eski Kule · 
 - [ ] English seçince menülerin sabit yazıları İngilizce mi? (Bölüm adları, Market eşyaları, görevler henüz Türkçe; sonraki aşamada.)
 - [ ] Ayarlar → Oyun → Dil ile Türkçeye dönülüyor mu?
 
+## 51. Market ve ad (v0.99.15, 3 dk)
+- [ ] Tanıtımda ve sekme başlığında ad "Hoook!" mı?
+- [ ] Market'teki kartların sallanması hoş mu, yorucu mu? Basınca savrulma yeterli mi?
+- [ ] Önerilenlerdeki tür ikonları ürünün ne olduğunu anlatıyor mu?
+- [ ] Video merdiveni (+5 → +20) anlaşılır mı? Beşinciden sonra video açılmıyor mu?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

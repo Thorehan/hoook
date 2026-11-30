@@ -182,7 +182,7 @@
     'Tamam': 'OK',
     'Vazgeç (ödül yok)': 'Cancel (no reward)',
     'Dokun, kutu açılsın': 'Tap to open the box',
-    'Hoook. Bir noktaya bas ve basılı tut: kanca oraya fırlar, ipe sarılırsın. Bırakınca düşersin.': 'Hoook. Press and hold a point: the hook flies there and you reel in. Let go and you fall.',
+    'Hoook! Bir noktaya bas ve basılı tut: kanca oraya fırlar, ipe sarılırsın. Bırakınca düşersin.': 'Hoook! Press and hold a point: the hook flies there and you reel in. Let go and you fall.',
     'Duraklat': 'Pause',
     'Ayarlar: ses ve titreşim': 'Settings: sound and vibration',
     "Ateşböceği bakiyesi, Market'i aç": 'Firefly balance, open the Shop',
@@ -201,6 +201,12 @@
     'Son 28 günün Günlük Kuyu yıldızları': 'Daily Well stars of the last 28 days',
     'Hayalet': 'Ghost',
     'Ana gezinme': 'Main navigation',
+    // Market (v0.99.15)
+    'toplandı': 'collected',
+    'Video izle · toplanan {a}/{b}': 'Watch video · collected {a}/{b}',
+    'Bugünün videoları tamam · yarın yeniden': "Today's videos done · back tomorrow",
+    'Video izle, +{n} ateşböceği; bugün {a}/{b} toplandı': 'Watch a video, +{n} fireflies; {a}/{b} collected today',
+    'Bugünün videoları tamam': "Today's videos done",
     // dil seçimi
     'Dil': 'Language',
     'Dilini seç': 'Choose your language',

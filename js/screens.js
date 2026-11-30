@@ -16,6 +16,8 @@
   var IK = window.KuyuIkon; // v0.90: çizilmiş SVG ikonlar (js/ikon.js), yazı simgeleri yerine
   function yildizTekrar(n) { var h = ''; for (var i = 0; i < n; i++) h += IK.svg('yildiz'); return h; }
 
+  // v0.99.15: çeviri yardımcısı (js/dil.js; yoksa Türkçe, yer tutucular doldurulur)
+  function tx(s, v) { return window.KuyuDil ? window.KuyuDil.T(s, v) : (v ? s.replace(/\{(\w+)\}/g, function (m, k) { return v[k] != null ? v[k] : m; }) : s); }
   var SEKMELER = ['ekAna', 'ekBolumler', 'ekGorevler', 'ekDolap', 'ekProfil', 'ekAyarlar', 'ekIstat', 'ekYarisma', 'ekKoleksiyon', 'ekHarita'];
 
   // ---------- Kademeli açılış (v0.99.4, İstişare 8 P1·5, Törehan 29/11) ----------
@@ -839,10 +841,23 @@
   var TAS = { baslangic: 0, sira: 0, nadir: 1, destansi: 2, efsane: 3 };
   function yeniRozet(id) { return '<i class="m-yeni"' + (id ? ' id="' + id + '"' : '') + ' aria-hidden="true">' + IK.svg('yeni') + '</i>'; }
   function cerceve(it, nad) { var t = ''; for (var i = 0; i < (TAS[nad] || 0); i++) t += '<i></i>'; return '<span class="m-cerceve"><img src="' + resim(it) + '" alt="">' + (t ? '<span class="m-taslar" aria-hidden="true">' + t + '</span>' : '') + '</span>'; }
-  function urunKart(it, ek) {
+  // v0.99.15: önerilenlerde (vitrin, haftanın ürünü) türü belli eden küçük ikon: karakter, renk, baş, yüz, sırt, kanca, ip, iz, alev
+  var TUR_IK = {
+    karakter: '<circle cx="12" cy="13" r="8" fill="#ff7a2f"/><circle cx="12" cy="12" r="3.2" fill="#fff"/><circle cx="12.6" cy="12.4" r="1.5" fill="#15112a"/>',
+    govde: '<path d="M12 3c3 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.5 6-11z" fill="#5ec8ff"/><path d="M9 14a3 3 0 0 0 3 3" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+    bas: '<path d="M4 16c0-5 3.6-9 8-9s8 4 8 9z" fill="#9b6bff"/><rect x="2.5" y="15" width="19" height="3.4" rx="1.6" fill="#9b6bff"/>',
+    yuz: '<circle cx="8" cy="12" r="3.6" fill="none" stroke="#fff4dc" stroke-width="2.2"/><circle cx="16" cy="12" r="3.6" fill="none" stroke="#fff4dc" stroke-width="2.2"/><path d="M11.6 12h.8" stroke="#fff4dc" stroke-width="2.2"/>',
+    atki: '<path d="M5 5c4 2 10 2 14 0v4c-4 2-10 2-14 0z" fill="#ff6fa8"/><path d="M13 9l2 10h-4l1-10z" fill="#ff6fa8"/>',
+    kanca: '<path d="M12 3v10a4 4 0 1 1-4-4" fill="none" stroke="#fff4dc" stroke-width="2.4" stroke-linecap="round"/>',
+    ip: '<path d="M5 6c4 0 4 4 7 4s3-4 7-4M5 12c4 0 4 4 7 4s3-4 7-4" fill="none" stroke="#efe2c4" stroke-width="2.4" stroke-linecap="round"/>',
+    iz: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="#ffe066"/><circle cx="18" cy="18" r="1.6" fill="#ffe066"/>',
+    alev: '<path d="M12 3c2.5 3.5 5 5.8 5 9.5A5 5 0 0 1 7 12.5C7 10 8.6 8.4 9.6 7c.3 1.8 1 2.8 2 3.3C11.6 7.6 11.4 5.4 12 3z" fill="#ff7a2f"/>'
+  };
+  function turIkon(it) { var p = TUR_IK[it.tur]; return p ? '<svg class="m-tur" viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>' : ''; }
+  function urunKart(it, ek, turGoster) {
     var EK = window.KuyuEkonomi, nad = EK.nadirlik(it), d = urunDurum(it), yeni = G.urunYeni(it.id);
     return '<button type="button" class="m-urun n-' + nad + (d.sinif === 'kilit' ? ' kilit' : '') + (yeni ? ' yeni' : '') + '" data-urun="' + it.id + '" aria-label="' + it.ad + (yeni ? ', yeni' : '') + ', ' + EK.NADIRLIK[nad] + ', ' + d.metin.replace(/<[^>]+>/g, '') + '">' +
-      (yeni ? yeniRozet() : '') + '<span class="m-nad">' + EK.NADIRLIK[nad].toLocaleUpperCase('tr-TR') + '</span>' + (ek || '') + cerceve(it, nad) + '<b>' + it.ad + '</b><span class="m-fiyat ' + d.sinif + '">' + d.metin + '</span></button>';
+      (yeni ? yeniRozet() : '') + '<span class="m-nad">' + (turGoster ? turIkon(it) : '') + EK.NADIRLIK[nad].toLocaleUpperCase('tr-TR') + '</span>' + (ek || '') + cerceve(it, nad) + '<b>' + it.ad + '</b><span class="m-fiyat ' + d.sinif + '">' + d.metin + '</span></button>';
   }
   // v0.96: Market'te kutu ve video ile kıvılcım kartları
   function marketEkstra() {
@@ -850,8 +865,11 @@
     var kv = kd.izlenen >= kd.video ? 'Kutun hazır, aç!' : kd.izlenen ? kd.izlenen + '/' + kd.video + ' video izlendi' : kd.video + ' video izle, aç';
     $('mKutuAlt').innerHTML = kd.kalan ? IK.svg('video') + kv + ' · bugün ' + kd.kalan + '/' + kd.gunluk : 'Yarın yeni kutu';
     $('mKutu').classList.toggle('bitti', !kd.kalan); $('mKutu').setAttribute('aria-label', 'Kutu: ' + kv + '; bugün ' + kd.kalan + ' kutu kaldı');
-    $('mVideoAtesBas').innerHTML = '+' + vd.odul + ' <i class="ikon-ates" aria-hidden="true"></i>';
-    $('mVideoAtesAlt').textContent = vd.kalan ? 'Video izle · bugün ' + vd.kalan + '/' + vd.gunluk : 'Yarın yeniden';
+    // v0.99.15: artan merdiven; basamaklar, toplanan ve sıradaki ödül görünür; bitince video açılmaz
+    $('mVideoAtesBas').innerHTML = vd.kalan ? '+' + vd.odul + ' <i class="ikon-ates" aria-hidden="true"></i>' : IK.svg('tik') + vd.toplam + ' <i class="ikon-ates" aria-hidden="true"></i>';
+    $('mVideoAtesAlt').textContent = vd.kalan ? tx('Video izle · toplanan {a}/{b}', { a: vd.toplanan, b: vd.toplam }) : tx('Bugünün videoları tamam · yarın yeniden');
+    $('mVideoMerdiven').innerHTML = vd.merdiven.map(function (o, i) { return '<i class="' + (i < vd.izlenen ? 'alindi' : i === vd.izlenen ? 'siradaki' : '') + '">+' + o + '</i>'; }).join('');
+    $('mVideoAtes').setAttribute('aria-label', vd.kalan ? tx('Video izle, +{n} ateşböceği; bugün {a}/{b} toplandı', { n: vd.odul, a: vd.toplanan, b: vd.toplam }) : tx('Bugünün videoları tamam'));
     $('mVideoAtes').classList.toggle('bitti', !vd.kalan);
     $('mKutuOlasilik').textContent = 'Kutudan çıkabilenler: ' + kd.olasilik.map(function (o) { return (o[0] === 'ates' ? 'Ateşböceği (' + kd.ates.join('–') + ')' : EK.NADIRLIK[o[0]]) + ' %' + o[1]; }).join(' · ') + '. Sende olan eşya çıkarsa ateşböceğine döner.';
   }
@@ -867,7 +885,7 @@
   });
   function kutuAcMarket() { var r = G.kutuAc(); if (r) kutuGoster(r, 'Kutu'); else renderMarket(); }
   $('mVideoAtes').addEventListener('click', function () {
-    if (!G.videoAtesDurum().kalan) { toast('Bugünkü videolar izlendi, yarın yeniden', 2000); return; }
+    if (!G.videoAtesDurum().kalan) { toast(tx('Bugünün videoları tamam · yarın yeniden'), 2000); return; } // son basamaktan sonra video açılmaz
     video(function () { var n = G.videoAtesAl(); if (n) { if (G.sfx) G.sfx.firefly(); toast('+' + n + ' ateşböceği'); } renderMarket(); });
   });
   function renderMarket() {
@@ -880,7 +898,7 @@
     if (hu) {
       var dh = urunDurum(hu);
       $('mHaftalik').className = 'm-haftalik n-' + EK.nadirlik(hu); $('mHaftalik').dataset.urun = hu.id;
-      $('mHaftalikImg').src = resim(hu); $('mHaftalikAd').textContent = hu.ad;
+      $('mHaftalikImg').src = resim(hu); $('mHaftalikAd').innerHTML = turIkon(hu) + '<span>' + hu.ad + '</span>'; $('mHaftalikAd').title = EK.TURLER[hu.tur];
       $('mHaftalikSure').innerHTML = IK.svg('saat') + T.haftaKalan;
       $('mHaftalikFiyat').innerHTML = dh.metin; $('mHaftalikFiyat').className = 'm-fiyat ' + dh.sinif;
       $('mHaftalikYeni').hidden = !G.urunYeni(hu.id); $('mHaftalikYeni').innerHTML = IK.svg('yeni'); // v0.97: yeni rozeti
@@ -891,7 +909,7 @@
     $('mVitrinYeni').hidden = !G.yeniVar('vitrin'); $('mVitrinYeni').innerHTML = IK.svg('yeni'); // başlık: vitrinde görülmemiş yeni ürün varsa
     $('mVitrin').innerHTML = v.urunler.map(function (id) {
       var it = EK.item(id), ind = id === v.indirimli && !sahipMi(id);
-      return urunKart(it, ind ? '<span class="m-serit">' + (G.vitrinIndirimde(id) ? '%50 İNDİRİM' : IK.svg('video') + '%50') + '</span>' : '');
+      return urunKart(it, ind ? '<span class="m-serit">' + (G.vitrinIndirimde(id) ? '%50 İNDİRİM' : IK.svg('video') + '%50') + '</span>' : '', true);
     }).join('');
     // kategoriler
     $('mSekmeler').innerHTML = Object.keys(EK.TURLER).map(function (t) { var y = G.sekmeYeni(t); return '<button type="button" role="tab" data-mtur="' + t + '" aria-selected="' + (t === dolapTur) + '"' + (y ? ' class="yeni" aria-label="' + EK.TURLER[t] + ', yeni ürün var"' : '') + '>' + EK.TURLER[t] + (y ? yeniRozet() : '') + '</button>'; }).join('');
@@ -1938,6 +1956,9 @@
   document.addEventListener('pointerdown', function (e) {
     var b = e.target.closest('button, [role="tab"]');
     if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
+    // v0.99.15: Market'teki asılı ürün kartına basınca biraz daha savrulur
+    var mk = !reduceMotion && b.classList && b.classList.contains('m-urun') ? b : null;
+    if (mk) { mk.classList.remove('savrul'); void mk.offsetWidth; mk.classList.add('savrul'); }
     // v0.82: asılı etikete basınca ipinde savrulur (hareket azaltma açıksa yok)
     var as = !reduceMotion && b.parentNode && b.parentNode.classList && b.parentNode.classList.contains('aski') ? b.parentNode : null;
     if (as) { as.classList.remove('savrul'); void as.offsetWidth; as.classList.add('savrul'); }
@@ -1945,7 +1966,7 @@
   }, { passive: true });
 
   // savrulma bitince etiket olağan salınımına döner (iç içe etiketlerde yalnız kendi animasyonu)
-  document.addEventListener('animationend', function (e) { if (e.animationName === 'askiSavrul') e.target.classList.remove('savrul'); });
+  document.addEventListener('animationend', function (e) { if (e.animationName === 'askiSavrul' || e.animationName === 'urunSavrul') e.target.classList.remove('savrul'); });
 
   boot();
 })();

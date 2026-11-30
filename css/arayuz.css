@@ -1514,3 +1514,28 @@ li.yapay { opacity: .72; }
 .dil-geri { margin-top: 14px; }
 .dil-btn { min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--s-krem); color: var(--s-cizgi); border: 3px solid var(--s-cizgi); box-shadow: 0 3px 0 var(--s-cizgi); font: 400 16px var(--font-afis); }
 .dil-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--s-cizgi); }
+
+/* v0.99.15: ad "Hoook!" (üç o ve ünlem); tanıtım tabelasında ünlem biraz eğik */
+.tb-harf.tb-unlem { margin-left: .02em; transform: rotate(8deg); }
+
+/* v0.99.15 (Törehan 30/11): Market'teki asılı ürünler çivisinde çok hafif sallanır (yormaz: ±0,8°, 4–5 sn); basınca biraz daha savrulur.
+   Basma hissi translate ile (animasyon transform'u döndürürken de çalışır). Hareket azaltmada durur. */
+.askida .m-urun { animation: urunSal 4.4s ease-in-out infinite alternate; }
+.askida .m-urun:nth-child(3n+1) { animation-duration: 4.9s; animation-delay: -1.6s; }
+.askida .m-urun:nth-child(3n+2) { animation-duration: 4.1s; animation-delay: -3.1s; }
+.askida .m-urun:active { translate: 0 4px; }
+@keyframes urunSal { from { transform: rotate(calc(var(--egim) - .8deg)); } to { transform: rotate(calc(var(--egim) + .8deg)); } }
+.askida .m-urun.savrul { animation: urunSavrul .75s cubic-bezier(.3, .6, .4, 1); }
+@keyframes urunSavrul { 0% { transform: rotate(var(--egim)); } 25% { transform: rotate(calc(var(--egim) - 5deg)); } 55% { transform: rotate(calc(var(--egim) + 3deg)); } 80% { transform: rotate(calc(var(--egim) - 1deg)); } 100% { transform: rotate(var(--egim)); } }
+@media (prefers-reduced-motion: reduce) { .askida .m-urun, .askida .m-urun.savrul { animation: none; } }
+/* tür ikonu: nadirlik etiketinin başında */
+.m-nad .m-tur { width: 13px; height: 13px; margin: -2px 3px -2px -1px; vertical-align: middle; filter: drop-shadow(0 1px 0 rgba(21,17,42,.8)); }
+#mHaftalikAd { display: inline-flex; align-items: center; gap: 5px; }
+#mHaftalikAd .m-tur { width: 18px; height: 18px; flex: none; filter: drop-shadow(0 1px 0 rgba(21,17,42,.8)); }
+/* video merdiveni: beş basamak; alınan yeşil tik, sıradaki parlak */
+.mv-merdiven { display: flex; gap: 3px; margin-top: 4px; }
+.mv-merdiven i { flex: 1; min-width: 0; padding: 1px 0; border-radius: 6px; font: 800 10px var(--font-metin); font-style: normal; text-align: center; background: rgba(21,17,42,.35); color: rgba(255,255,255,.7); }
+.mv-merdiven i.alindi { background: var(--s-yesil); color: var(--s-cizgi); }
+.mv-merdiven i.siradaki { background: var(--s-bocek); color: var(--s-cizgi); box-shadow: 0 0 0 2px var(--s-cizgi); }
+.m-video-ates.bitti .mv-merdiven i { background: var(--s-yesil); color: var(--s-cizgi); }
+#mVideoAtesBas .ik { width: 18px; height: 18px; margin-right: 3px; vertical-align: -3px; }
