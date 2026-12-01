@@ -2881,6 +2881,8 @@
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="none" stroke="#8fd3c7" stroke-width="2" stroke-dasharray="4 5" opacity=".6"/><path d="M32 32L32 12M32 32L49 42M32 32L15 42" stroke="#46504e" stroke-width="3"/><circle cx="32" cy="32" r="5" fill="#2a302f" stroke="#8fd3c7" stroke-width="2"/><circle cx="32" cy="12" r="6" fill="none" stroke="#d08a45" stroke-width="3.5"/><circle cx="49" cy="42" r="6" fill="none" stroke="#d08a45" stroke-width="3.5"/><circle cx="15" cy="42" r="6" fill="none" stroke="#d08a45" stroke-width="3.5"/><path d="M52 22a22 22 0 0 0-8-9" fill="none" stroke="#8fd3c7" stroke-width="2.5" stroke-linecap="round"/></svg>' },
     kor: { t: 'Kor halka', m: 'Kızıl halka kordur: tutunabilirsin ama 1,5 saniye sonra söner ve seni bırakır. Çevresindeki yay kalan süreyi gösterir. Asılı bekleme, sıradakine atıl. Sönen kor bir an sonra yeniden kızarır.',
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="16" fill="#ff6a3a" opacity=".18"/><circle cx="32" cy="34" r="11" fill="none" stroke="#ff6a3a" stroke-width="4"/><path d="M32 15a19 19 0 0 1 18 13" fill="none" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/><path d="M28 56c0-4 4-5 4-9 2 3 4 5 4 9" fill="#ffb347" opacity=".8"/></svg>' },
+    sarkit: { t: 'Sarkıt', m: 'Bazı halkaların üstünde sarkıt var. Titremeye başlayınca o halkadan ayrıl: düşerken asılıysan ipi koparır. Yanmazsın, hemen başka halkaya tutun. Son anda ayrılmak ustalıktır.',
+      i: '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="9" rx="14" ry="5" fill="#3a3f4a" stroke="#15112a" stroke-width="2.5"/><path d="M24 12h16l-6 22h-4z" fill="#9aa3ad" stroke="#15112a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="48" r="10" fill="none" stroke="#ff6a3c" stroke-width="4"/><circle cx="48" cy="38" r="7" fill="#ff6a3c" stroke="#15112a" stroke-width="2"/><path d="M48 34v5M48 41.5v.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>' },
     kayma: { t: 'El yorulur', m: 'Sonsuz Kuyu\'da asılı kaldıkça çevrendeki yay azalır; bitince elin kayar. Akışta kal, beklemeden tırman.',
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="10" fill="#f26a3a"/><circle cx="32" cy="34" r="18" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="4"/><path d="M32 16a18 18 0 0 1 17 12" fill="none" stroke="#f26a3a" stroke-width="4" stroke-linecap="round"/></svg>' }
   };
@@ -2890,7 +2892,7 @@
   // Yeni öğe kartları (halka türleri, ahşap, kutu): el yapımı 1–6. bölümler dışında bir koşuda en çok bir tane;
   // kalanı sonraki bölümlerde gelir. 7. bölümde yay, sarkaç ve şerit birlikte ilk kez çıkıyordu (art arda 3 kart).
   // Acil kartlar (boş atış, kurtarma, su, akış, el yorulması) sınırsız.
-  var OGE_KARTLARI = ['ff', 'hiz', 'ahsap', 'kutu', 'kapi', 'yay', 'gecit', 'sarkac', 'firlat', 'zincir', 'kor', 'cark', 'akinti'], introOgeSayisi = 0;
+  var OGE_KARTLARI = ['ff', 'hiz', 'ahsap', 'kutu', 'kapi', 'yay', 'gecit', 'sarkac', 'firlat', 'zincir', 'kor', 'cark', 'akinti', 'sarkit'], introOgeSayisi = 0;
   function ogeSiniri() { return mode !== 'level' && introOgeSayisi >= 1; } // Hikâye bölümleri öğreticidir: kart sınırı yok
   function maybeIntro() {
     if (introOpen || pauseOpen || sim.t < 0.6) return;
@@ -2903,6 +2905,7 @@
     if (!save.seen.sarkac && sim.rings.some(function (r) { return r.sw && inView(r.y); })) wantIntro('sarkac');
     if (!save.seen.firlat && sim.rings.some(function (r) { return r.firlat && inView(r.y); })) wantIntro('firlat');
     if (!save.seen.kor && sim.rings.some(function (r) { return r.kor && inView(r.y); })) wantIntro('kor');
+    if (!save.seen.sarkit && sim.rings.some(function (r) { return r.sarkit && inView(r.y - 130); })) wantIntro('sarkit');
     if (!save.seen.cark && sim.rings.some(function (r) { return r.cark && inView(r.y); })) wantIntro('cark');
     if (!save.seen.akinti && sim.akintilar && sim.akintilar.some(function (a) { return inView(a.y + a.h - 60); })) wantIntro('akinti');
     if (sim.gucler) ['kalkan', 'fener', 'kanat'].forEach(function (tr) { if (!save.seen['guc_' + tr] && sim.gucler.some(function (g) { return g.tur === tr && !g.got && inView(g.y); })) wantIntro('guc_' + tr); });

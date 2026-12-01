@@ -531,14 +531,19 @@
   // v0.99.17: kural adı ve açıklaması dile göre (rastgele sayıya dokunmaz)
   function dilT(t) { var D = typeof root !== 'undefined' && root && root.KuyuDil; return D ? D.T(t) : t; }
   KURALLAR.forEach(function (k) { k.ad = dilT(k.ad); k.metin = dilT(k.metin); });
-  // v0.99.21 (İstişare 10): Sarkıt günü. Şimdilik gün sırasında YOK (sıraya eklemek bugünün ve geçmiş günlerin kuralını
-  // kaydırır); yalnız deneme modunda (?kural=sarkit). Onaylanırsa bir tarihten itibaren sıraya girer.
+  // v0.99.21 (İstişare 10): Sarkıt günü. v0.99.22'den beri 02/12/2026'dan itibaren gün sırasında (gunKurali);
+  // deneme modu (?kural=sarkit) da kalır.
   var KURAL_SARKIT = { id: 'sarkit', ad: dilT('Sarkıt günü'), metin: dilT('Bazı halkaların üstünde sarkıt var: titreyince ayrıl, düşerken asılı kalma.'), o: {} };
   var SARKIT_ARA = 6;
   // Gün sırasıyla döner: art arda iki gün aynı kural gelmez, altı günde hepsi bir kez.
+  // v0.99.22 (Törehan 01/12): Sarkıt günü 02/12/2026'dan itibaren sırada (yedi kural). Önceki günler aynı kalır.
+  // Yeni sıranın ilk günü sarkıt; ardından eski sıranın o gün gelecek kuralından devam eder (art arda aynı kural gelmez).
+  var SARKIT_GUN = '2026-12-02', SARKIT_GUN0 = Math.floor(Date.parse(SARKIT_GUN + 'T12:00:00Z') / 864e5);
   function gunKurali(key) {
-    var gun = Math.floor(Date.parse(key + 'T12:00:00Z') / 864e5);
-    return KURALLAR[((gun % KURALLAR.length) + KURALLAR.length) % KURALLAR.length];
+    var gun = Math.floor(Date.parse(key + 'T12:00:00Z') / 864e5), n = KURALLAR.length;
+    if (key < SARKIT_GUN) return KURALLAR[((gun % n) + n) % n];
+    var j = (gun - SARKIT_GUN0) % (n + 1);
+    return j === 0 ? KURAL_SARKIT : KURALLAR[(SARKIT_GUN0 + j - 1) % n];
   }
 
   // ---------- sonsuz koşu ----------

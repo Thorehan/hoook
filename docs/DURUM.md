@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.21)
+## Son durum (v0.99.22)
 
+- **v0.99.22** (01/12/2026, Törehan): Sarkıt günü 02/12/2026'dan itibaren Günlük Kuyu kural sırasında (yedi kural; önceki günler aynı). Sarkıt tanıtım kartı. Sırada: oyun içi yazılar yerine his veren animasyon ve ses (önce tasarım yaklaşımı).
 - **v0.99.21** (01/12/2026, Törehan): İstişare 10: sarkıt denemesi, yalnız `?kural=sarkit` ile (gerçek Günlük ve sıralama etkilenmez). Karar bekliyor: telefonda denendikten sonra gün sırasına girsin mi, ritim ve sıklık uygun mu. Telefonda denenecek: `docs/telefon-testi.md` §57.
 - **v0.99.20** (01/12/2026, Törehan): İstişare 10: bölgeye göre bitiş sesi, haritada altın halka (3 yıldız) ve bölge feneri, bölge ilk kez bitince harita tutuşması. İstişare 10'un dört önerisi tamam (`?i10=0` ile kapanır; geri dönüş `geri-donus-v0.99.18`). Sırada: sarkıt Günlük Kuyu denemesi (önce tasarım yaklaşımı). Telefonda denenecek: `docs/telefon-testi.md` §55–56.
 - **v0.99.19** (01/12/2026, Törehan): İstişare 10: akış kademeleri (Hikâye'de hedefe bağlı, hedefe varış anı) ve kraliçe ateşböceği (+5, 34 bölüm). Karşılaştırma için `?i10=0`; geri dönüş `geri-donus-v0.99.18`. Sırada: haritada iz + bölgeye göre bitiş sesi, harita tutuşması. Telefonda denenecek: `docs/telefon-testi.md` §55.

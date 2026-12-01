@@ -1101,6 +1101,9 @@
     'Deneme: puan, ödül ve görev sayılmaz.': 'Trial: score, rewards and missions don\'t count.',
     '{m} m · {c} sarkıt çarpması · {k} kıl payı': '{m} m · {c} stalactite hits · {k} close calls',
     'SARKIT!': 'STALACTITE!',
-    'Bir daha dene': 'Try again'
+    'Bir daha dene': 'Try again',
+    // v0.99.22: sarkıt tanıtım kartı
+    'Sarkıt': 'Stalactite',
+    'Bazı halkaların üstünde sarkıt var. Titremeye başlayınca o halkadan ayrıl: düşerken asılıysan ipi koparır. Yanmazsın, hemen başka halkaya tutun. Son anda ayrılmak ustalıktır.': 'Some rings have a stalactite above them. When it starts shaking, leave that ring: if you\'re hanging there when it falls, it snaps your rope. You won\'t burn, just grab another ring right away. Leaving at the last moment is mastery.'
   });
 })(typeof window !== 'undefined' ? window : this);
