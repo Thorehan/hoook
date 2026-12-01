@@ -397,6 +397,7 @@ Adres: https://thorehan.github.io/hoook/?kural=sarkit → Günlük Kuyu düğmes
 ## 58. Yazı yerine his (v0.99.23, 5 dk)
 - [ ] Birkaç bölüm oyna: tırmanırken ekranda okunacak yazı kalmadı mı? TAM, akış, alevlenme, hız halkası, zincir anları yine de hissediliyor mu?
 - [ ] Alevlenme anı (akışta 2. TAM): alev halkasının Çıra'ya oturması ve kıvılcımlar tatmin edici mi?
+- [ ] (v0.99.24) Alev yeterince görünüyor mu? Akış sürdükçe büyüyüp en çok boyuta varıyor mu, fazla mı büyük?
 - [ ] Akış hedefine varınca madalyanın akış rozetine uçması fark ediliyor mu?
 - [ ] "Alevlendin!" gibi açıklamalar koşu bitince çıkıyor mu, yerinde mi?
 - [ ] Aynı bölümü adrese `?yazi=1` ekleyerek oyna: hangisi daha iyi?

@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.23)
+## Son durum (v0.99.24)
 
+- **v0.99.24** (01/12/2026, Törehan): Alev daha büyük; tutuşunca büyüyerek gelir, kademe ve akışla en çok boyuta kadar büyür, sönünce küçülür.
 - **v0.99.23** (01/12/2026, Törehan): Tırmanırken yazı yok: yüzen yazılar yerine efekt, ses ve titreşim; tırmanış ortası kartlar koşu sonuna. Karşılaştırma `?yazi=1`. Telefonda denenecek: `docs/telefon-testi.md` §58.
 - **v0.99.22** (01/12/2026, Törehan): Sarkıt günü 02/12/2026'dan itibaren Günlük Kuyu kural sırasında (yedi kural; önceki günler aynı). Sarkıt tanıtım kartı. Sırada: oyun içi yazılar yerine his veren animasyon ve ses (önce tasarım yaklaşımı).
 - **v0.99.21** (01/12/2026, Törehan): İstişare 10: sarkıt denemesi, yalnız `?kural=sarkit` ile (gerçek Günlük ve sıralama etkilenmez). Karar bekliyor: telefonda denendikten sonra gün sırasına girsin mi, ritim ve sıklık uygun mu. Telefonda denenecek: `docs/telefon-testi.md` §57.

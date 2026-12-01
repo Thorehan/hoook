@@ -546,7 +546,7 @@
   }
   function newEndlessDef0() { return meydan ? (meydan.tur === 'h' ? GEN.createHaftalik(meydan.seed, korAyar(haftaKey(), KOR_HAFTALIK)) : GEN.createEndless(meydan.seed, null, korAyar(todayKey(), KOR_GUNLUK))) : dailyKey ? GEN.createEndless(dailySeed(dailyKey), GEN.gunKurali(dailyKey), korAyar(dailyKey, KOR_GUNLUK)) : weekKey ? GEN.createHaftalik(tohum('kuyu-haftalik-' + weekKey), korAyar(weekKey, KOR_HAFTALIK)) : GEN.createEndless((Date.now() ^ (Math.random() * 1e9)) >>> 0, sarkitDeneme ? GEN.KURAL_SARKIT : null, { kor: true, cark: true, akinti: true }); }
   function reset() {
-    dalgalar = []; ucanlar = []; hizIz = 0;
+    dalgalar = []; ucanlar = []; hizIz = 0; alevBoy = 0; alevBasCombo = 0;
     kpMin = Infinity; takla = null; dusSuY = null; sonmeDalga = null; flas = null; // v0.99.7: kıl payı · v0.99.9: su ve sönme
     // Günlük ve Haftalık Kuyu (v0.64): her koşu bir deneme hakkı harcar (Yeniden dene ve Baştan başla dahil). Hak yoksa
     // koşu başlamaz; hak penceresi açılır (video ile yenileme ya da Hikâye'ye devam). Meydan okuma hak harcamaz.
@@ -932,6 +932,7 @@
         if (e.guc >= 300) buzz(10);
       }
       else if (e.type === 'alev') {
+        if (e.seviye > 0 && !e.onceki) alevBasCombo = sim.combo; // v0.99.24: büyüme bu akıştan sayılır
         if (e.seviye > e.onceki) {
           tone([392, 523, 659][e.seviye - 1], 0.3, 'sawtooth', 0.035, [523, 659, 880][e.seviye - 1]);
           burst(sim.p.x, sim.p.y, 14 + 4 * e.seviye, alevRenk(e.seviye), 200, 0.5, -60);
@@ -1830,20 +1831,35 @@
   // Alev rengi Dolap'tan (v0.53): taban renk 1. basamak, uç renk 3. basamak (TAM ALEV), 2. basamak ikisinin ortası
   function alevTon(a, r1, r2) { return rgbS(karis(hexRgb(r1) || [255, 154, 60], hexRgb(r2) || [255, 224, 138], (a - 1) / 2)); }
   function alevRenk(a) { return alevTon(a, look().alev, look().alev2); }
-  function drawAlev(p, t, a) { alevCiz(ctx, p.x, p.y, CFG.R, t, a, look().alev, look().alev2); }
-  function alevCiz(c, x, y, R, t, a, r1, r2) {
-    var taban = hexRgb(r1) || [255, 154, 60], k1 = R / CFG.R;
-    var r = R * (1.7 + 0.45 * a), fl = 0.85 + 0.15 * Math.sin(t / 60);
+  // v0.99.24 (Törehan 01/12): oyunda alev daha büyük ve büyüyerek gelir. alevBoy: tutuşunca 0'dan basamağa doğru büyür,
+  // alevliyken her akış tutunuşuyla biraz daha büyür; en çok ALEV_MAX (basamak 3 + 1). Alev sönünce küçülerek kaybolur.
+  var alevBoy = 0, alevBasCombo = 0, alevSonT = 0, ALEV_MAX = 4;
+  function drawAlev(p, t, a) {
+    var dtA = Math.min(0.05, Math.max(0, (t - (alevSonT || t)) / 1000)); alevSonT = t;
+    var hedef = a ? Math.min(ALEV_MAX, a + Math.min(1, Math.max(0, sim.combo - alevBasCombo) / 12)) : 0;
+    alevBoy += (hedef - alevBoy) * Math.min(1, dtA * (hedef > alevBoy ? 3.5 : 6));
+    if (alevBoy < 0.05) return;
+    alevCiz(ctx, p.x, p.y, CFG.R, t, alevBoy, look().alev, look().alev2, true);
+  }
+  function alevCiz(c, x, y, R, t, a, r1, r2, oyun) {
+    var taban = hexRgb(r1) || [255, 154, 60], k1 = R / CFG.R, ar = Math.min(3, Math.max(1, a)); // renk 1–3 arası
+    var r = oyun ? R * (2.1 + 0.75 * a) : R * (1.7 + 0.45 * a), fl = 0.85 + 0.15 * Math.sin(t / 60);
     var g = c.createRadialGradient(x, y, R * 0.6, x, y, r * fl);
-    g.addColorStop(0, rgbS(taban, 0.35 + 0.12 * a)); g.addColorStop(1, rgbS(taban, 0));
+    g.addColorStop(0, rgbS(taban, Math.min(0.75, (oyun ? 0.42 : 0.35) + 0.12 * a))); g.addColorStop(1, rgbS(taban, 0));
     c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
-    // yukarı kıvrılan alev dilleri
-    c.fillStyle = alevTon(a, r1, r2);
+    // yukarı kıvrılan alev dilleri (oyunda daha uzun, geniş ve dolgun)
+    c.fillStyle = alevTon(ar, r1, r2);
+    var gen = oyun ? 6 + 1.2 * a : 4, boy = oyun ? 1.25 + 0.6 * a : 0.9 + 0.35 * a;
     for (var k = 0; k < 3 + a; k++) {
-      var ph = t / 90 + k * 2.1, ox = Math.sin(ph) * R * 0.7, h = R * (0.9 + 0.35 * a) * (0.7 + 0.3 * Math.sin(ph * 1.7));
-      c.globalAlpha = 0.55;
-      c.beginPath(); c.moveTo(x + ox - 4 * k1, y - R * 0.5); c.quadraticCurveTo(x + ox + Math.sin(ph * 2) * 4 * k1, y - R * 0.5 - h * 0.6, x + ox, y - R * 0.5 - h);
-      c.quadraticCurveTo(x + ox + 2 * k1, y - R * 0.5 - h * 0.4, x + ox + 4 * k1, y - R * 0.5); c.closePath(); c.fill();
+      var ph = t / 90 + k * 2.1, ox = Math.sin(ph) * R * 0.7, h = R * boy * (0.7 + 0.3 * Math.sin(ph * 1.7));
+      c.globalAlpha = oyun ? 0.68 : 0.55;
+      c.beginPath(); c.moveTo(x + ox - gen * k1, y - R * 0.5); c.quadraticCurveTo(x + ox + Math.sin(ph * 2) * gen * k1, y - R * 0.5 - h * 0.6, x + ox, y - R * 0.5 - h);
+      c.quadraticCurveTo(x + ox + gen * 0.5 * k1, y - R * 0.5 - h * 0.4, x + ox + gen * k1, y - R * 0.5); c.closePath(); c.fill();
+    }
+    if (oyun && a > 1.5) { // içte parlak çekirdek dili: alev büyüdükçe sarı-beyaz
+      c.fillStyle = 'rgba(255,245,200,' + Math.min(0.7, 0.25 * (a - 1)).toFixed(3) + ')';
+      var hc = R * (0.8 + 0.35 * a) * (0.85 + 0.15 * Math.sin(t / 70));
+      c.beginPath(); c.moveTo(x - 5 * k1, y - R * 0.4); c.quadraticCurveTo(x, y - R * 0.4 - hc * 1.1, x + 5 * k1, y - R * 0.4); c.closePath(); c.fill();
     }
     c.globalAlpha = 1;
   }
@@ -1996,7 +2012,7 @@
     var hot = sim.combo >= 2, alev = sim.alev || 0;
     drawGucEtki(p, t);
     if (kenarIsi > 0.05) parilti(p.x, p.y, CFG.R * (2.6 + kenarIsi), alev ? '255,170,80' : '255,211,106', 0.16 * kenarIsi); // uzun akışta alev büyür
-    if (alev) drawAlev(p, t, alev);
+    if (alev || alevBoy > 0.05) drawAlev(p, t, alev);
     var yS = 1;
     if (anlar.yanma) { // fenerden dönüş: kor kıvılcımdan büyür
       var ye = (t - anlar.yanma.t0) / 1000 - 0.12;
