@@ -394,6 +394,13 @@ Adres: https://thorehan.github.io/hoook/?kural=sarkit → Günlük Kuyu düğmes
 - [ ] "KIL PAYI!" (son anda ayrılmak) tatmin ediyor mu?
 - [ ] Sonuç: gün sırasına girsin mi?
 
+## 58. Yazı yerine his (v0.99.23, 5 dk)
+- [ ] Birkaç bölüm oyna: tırmanırken ekranda okunacak yazı kalmadı mı? TAM, akış, alevlenme, hız halkası, zincir anları yine de hissediliyor mu?
+- [ ] Alevlenme anı (akışta 2. TAM): alev halkasının Çıra'ya oturması ve kıvılcımlar tatmin edici mi?
+- [ ] Akış hedefine varınca madalyanın akış rozetine uçması fark ediliyor mu?
+- [ ] "Alevlendin!" gibi açıklamalar koşu bitince çıkıyor mu, yerinde mi?
+- [ ] Aynı bölümü adrese `?yazi=1` ekleyerek oyna: hangisi daha iyi?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

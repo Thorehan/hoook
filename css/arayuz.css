@@ -1569,3 +1569,10 @@ li.yapay { opacity: .72; }
 .hr-halka.tutus::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(255,214,110,.75), rgba(255,214,110,0) 70%); opacity: 0; animation: hrTutus 1.1s ease-out forwards; }
 @keyframes hrTutus { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+
+/* v0.99.23: yazı yerine his: rozet bir kez zıplayıp parlar (büyüme yok), akış kopunca rozet sönüp sarsılır */
+#oyunEkrani .rozet.zipla, #puan.zipla, #hudHedef.zipla { animation: rozetZipla .45s ease-out; }
+@keyframes rozetZipla { 0% { transform: translateY(0); filter: none; } 30% { transform: translateY(-5px) rotate(-3deg); filter: brightness(1.5) drop-shadow(0 0 6px rgba(255,224,102,.9)); } 65% { transform: translateY(1px) rotate(2deg); } 100% { transform: none; filter: none; } }
+#oyunEkrani .rozet.koptu { animation: rozetKopus .45s ease-out; }
+@keyframes rozetKopus { 0% { transform: none; filter: none; } 20% { transform: translateX(-3px) rotate(-2deg); filter: grayscale(1) brightness(.7); } 45% { transform: translateX(3px) rotate(2deg); } 70% { transform: translateX(-1px); } 100% { transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { #oyunEkrani .rozet.zipla, #puan.zipla, #hudHedef.zipla, #oyunEkrani .rozet.koptu { animation: none; } }
