@@ -30,7 +30,7 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 
 ## Son durum (v0.99.26)
 
-- **v0.99.26** (01/12/2026, Törehan): Mağaza hazırlığı: gizlilik politikası sayfası ve Ayarlar bağlantısı, sunucuda 60 günlük saklama (Worker yeniden yüklenmeli), mağaza metinleri ve veri güvenliği taslağı, ekran görüntüleri ve öne çıkan görsel taslağı (`docs/magaza/`). Spam kuralı kapandı (yeni kural yok; ölçüm aşağıda). **Bekleyen:** Worker yüklemesi, geliştirici e-postası ve paket adı kararı, Android derlemesi için Java + Android SDK kurulumu.
+- **v0.99.26** (01/12/2026, Törehan): Mağaza hazırlığı: gizlilik politikası sayfası ve Ayarlar bağlantısı, sunucuda 60 günlük saklama (Worker 01/12'de yüklendi), mağaza metinleri ve veri güvenliği taslağı, ekran görüntüleri ve öne çıkan görsel taslağı (`docs/magaza/`). Spam kuralı kapandı (yeni kural yok; ölçüm aşağıda). **Bekleyen:** geliştirici e-postası ve paket adı kararı, Android derlemesi için Java + Android SDK kurulumu.
 - **v0.99.25** (01/12/2026, Törehan): Mini yazılar (akış sayısı, TAM, zincir, küçük bilgiler) küçük boyutta geri; büyük yazılar yok kalır.
 - **v0.99.24** (01/12/2026, Törehan): Alev daha büyük; tutuşunca büyüyerek gelir, kademe ve akışla en çok boyuta kadar büyür, sönünce küçülür.
 - **v0.99.23** (01/12/2026, Törehan): Tırmanırken yazı yok: yüzen yazılar yerine efekt, ses ve titreşim; tırmanış ortası kartlar koşu sonuna. Karşılaştırma `?yazi=1`. Telefonda denenecek: `docs/telefon-testi.md` §58.
