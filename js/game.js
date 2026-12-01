@@ -1851,17 +1851,20 @@
     c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
     // yukarı kıvrılan alev dilleri (oyunda daha uzun, geniş ve dolgun)
     c.fillStyle = alevTon(ar, r1, r2);
-    var gen = oyun ? 6 + 1.2 * a : 4, boy = oyun ? 1.25 + 0.6 * a : 0.9 + 0.35 * a;
+    // v0.99.27 (Törehan 01/12): oyunda diller başın üstünden değil gövdenin ortasından (biraz altından) çıkar,
+    // gövdenin iki yanını sarıp yukarı uzanır; Çıra önde çizildiği için alev gövdenin arkasından yanar gibi görünür
+    var gen = oyun ? 6 + 1.2 * a : 4, boy = oyun ? 1.55 + 0.6 * a : 0.9 + 0.35 * a;
+    var taban = oyun ? y + R * 0.45 : y - R * 0.5, yay = oyun ? 0.95 : 0.7;
     for (var k = 0; k < 3 + a; k++) {
-      var ph = t / 90 + k * 2.1, ox = Math.sin(ph) * R * 0.7, h = R * boy * (0.7 + 0.3 * Math.sin(ph * 1.7));
+      var ph = t / 90 + k * 2.1, ox = Math.sin(ph) * R * yay, h = R * boy * (0.7 + 0.3 * Math.sin(ph * 1.7));
       c.globalAlpha = oyun ? 0.68 : 0.55;
-      c.beginPath(); c.moveTo(x + ox - gen * k1, y - R * 0.5); c.quadraticCurveTo(x + ox + Math.sin(ph * 2) * gen * k1, y - R * 0.5 - h * 0.6, x + ox, y - R * 0.5 - h);
-      c.quadraticCurveTo(x + ox + gen * 0.5 * k1, y - R * 0.5 - h * 0.4, x + ox + gen * k1, y - R * 0.5); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(x + ox - gen * k1, taban); c.quadraticCurveTo(x + ox + Math.sin(ph * 2) * gen * k1, taban - h * 0.6, x + ox, taban - h);
+      c.quadraticCurveTo(x + ox + gen * 0.5 * k1, taban - h * 0.4, x + ox + gen * k1, taban); c.closePath(); c.fill();
     }
-    if (oyun && a > 1.5) { // içte parlak çekirdek dili: alev büyüdükçe sarı-beyaz
+    if (oyun && a > 1.5) { // içte parlak çekirdek dili: alev büyüdükçe sarı-beyaz, gövdenin ortasından
       c.fillStyle = 'rgba(255,245,200,' + Math.min(0.7, 0.25 * (a - 1)).toFixed(3) + ')';
-      var hc = R * (0.8 + 0.35 * a) * (0.85 + 0.15 * Math.sin(t / 70));
-      c.beginPath(); c.moveTo(x - 5 * k1, y - R * 0.4); c.quadraticCurveTo(x, y - R * 0.4 - hc * 1.1, x + 5 * k1, y - R * 0.4); c.closePath(); c.fill();
+      var hc = R * (1.4 + 0.35 * a) * (0.85 + 0.15 * Math.sin(t / 70));
+      c.beginPath(); c.moveTo(x - 6 * k1, y + R * 0.3); c.quadraticCurveTo(x, y + R * 0.3 - hc * 1.1, x + 6 * k1, y + R * 0.3); c.closePath(); c.fill();
     }
     c.globalAlpha = 1;
   }

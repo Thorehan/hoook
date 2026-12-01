@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-12-01 · v0.99.27 · Sarkıt Günlük sırasından çıktı (ileriye karar, deneme modu kalır); alev gövdenin ortasından.
 - 2026-12-01 · v0.99.26 · Mağaza hazırlığı: gizlilik politikası, 60 günlük saklama (sunucu), mağaza metinleri, ekran görüntüleri; spam kuralı kapandı; çeviri düzeltmeleri.
 - 2026-12-01 · v0.99.25 · Mini yazılar geri (akış x, TAM, zincir, küçük bilgiler; en çok 14 px); büyük yazılar yok.
 - 2026-12-01 · v0.99.24 · Büyüyen alev: daha büyük, kademe ve akışla en çok boyuta kadar büyür.
