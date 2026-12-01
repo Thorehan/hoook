@@ -41,7 +41,8 @@ Usta (akışlı) oyuncu her yerde çok daha hızlı (3–9 sn); beceri ödüllen
 - iOS derlemesi için bir **Mac** (Xcode) gerekir: Mustafa'nın Mac'i ya da bulut derleme.
 
 ### Faz C · Claude (mağaza paketi)
-- Capacitor ile Android projesi (önce), sonra iOS.
+- ✅ Hazırlık (v0.99.26): gizlilik politikası, mağaza metinleri, veri güvenliği taslağı, ekran görüntüleri (`docs/magaza/`). Geliştirici adı Funday Morning Games, yaş 13+ (Törehan 01/12).
+- **En son (Törehan 01/12):** oyun tam hazır denince Android Studio kurulur, Capacitor ile Android projesi ve deneme APK'sı; sonra iOS.
 - Gerçek ödüllü reklam (AdMob; şimdiki 5 sn'lik taklit videonun yerine), iOS'ta izleme izni (ATT).
 - Hesap bağlama (Google, Apple), gizlilik politikası sayfası, mağaza veri güvenliği formu, yaş derecelendirmesi.
 - Mağaza görselleri: ikon, ekran görüntüleri, kısa tanıtım metni (İngilizce ve Türkçe).

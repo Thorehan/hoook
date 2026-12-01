@@ -63,7 +63,8 @@ Kısa ya da uzun, internetsiz bile oyna. Hikâyede seni acele ettiren sayaç yok
 - **Etiketler / anahtar kelimeler (App Store, 100 karakter):** `swing,hook,rope,climb,arcade,one thumb,casual,flow,well,firefly`
 - **Gizlilik politikası adresi:** https://thorehan.github.io/hoook/privacy.html
 - **Web sitesi:** https://thorehan.github.io/hoook/
-- **Geliştirici e-postası:** ⚑ hesap açılırken girilir (bu belgeye yazılmaz).
+- **Geliştirici adı:** Funday Morning Games (Törehan 01/12).
+- **Geliştirici e-postası:** stüdyonun Gmail hesabı (Törehan 01/12); hesap açılırken girilir, bu belgeye yazılmaz.
 
 ## 4 · İçerik derecelendirmesi (IARC anketi yanıt taslağı)
 - Şiddet: yok (karakter suya düşünce "söner"; kan, yaralanma yok).
@@ -93,8 +94,11 @@ Kısa ya da uzun, internetsiz bile oyna. Hikâyede seni acele ettiren sayaç yok
 - Uygulama simgesi 512×512: `assets/icons/icon-512.png` (mevcut).
 - Öne çıkan görsel 1024×500 ve ekran görüntüleri: `docs/magaza/gorseller/` (taslak).
 
-## ⚑ Karar bekleyenler (Törehan)
-- Geliştirici e-postası ve geliştirici adı ("Funday Morning Games").
-- Yaş hedefi: 13+ önerildi (AdMob ve sıralama nedeniyle "Aileler" programına girilmez).
+## Kararlar (Törehan, 01/12)
+- ✅ Geliştirici adı **Funday Morning Games**; geliştirici e-postası stüdyonun Gmail hesabı (dosyalara yazılmaz).
+- ✅ Yaş hedefi **13+** (AdMob ve sıralama nedeniyle "Aileler" programına girilmez).
+- ✅ **Android paketi en son:** oyun "tam olarak hazır" denince. O zaman Android Studio (Java + Android SDK, birkaç GB) kurulur, Capacitor projesi kurulur ve telefona yüklenebilir deneme paketi (APK) çıkarılır; sonra iOS.
+
+## ⚑ Hâlâ bekleyen
+- Uygulama kimliği (paket adı): öneri `com.fundaymorning.hoook` (Android aşamasında kesinleşir; mağazaya bir kez yüklenince değişmez).
 - App Store alt başlığı ve kısa açıklama tonu.
-- Uygulama kimliği (paket adı) önerisi: `com.fundaymorning.hoook`.
