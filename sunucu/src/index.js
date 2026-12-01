@@ -144,7 +144,20 @@ async function olay(istek, env, dogrula, simdi) {
     yazilan++;
   }
   await env.DB.prepare('INSERT OR IGNORE INTO olay_oyuncu (gun, uid) VALUES (?, ?)').bind(gun, uid).run();
+  await temizle(env, simdi);
   return json({ ok: true, yazilan });
+}
+// Saklama süresi (v0.99.26, gizlilik politikası): 60 günden eski günlük oyuncu kimlikleri, sıralama satırları ve hız
+// sınırı kayıtları silinir. Günde en çok bir kez çalışır (gonderim tablosunda 'temizlik' satırı).
+const SAKLA_GUN = 60;
+async function temizle(env, simdi) {
+  const son = await env.DB.prepare('SELECT zaman FROM gonderim WHERE uid = ?').bind('temizlik').first();
+  if (son && simdi - son.zaman < 864e5) return;
+  await env.DB.prepare("INSERT INTO gonderim (uid, zaman) VALUES ('temizlik', ?) ON CONFLICT(uid) DO UPDATE SET zaman = excluded.zaman").bind(simdi).run();
+  const sinir = gunKey(simdi - SAKLA_GUN * 864e5);
+  await env.DB.prepare('DELETE FROM olay_oyuncu WHERE gun < ?').bind(sinir).run();
+  await env.DB.prepare('DELETE FROM skorlar WHERE substr(tahta, 3) < ?').bind(sinir).run();
+  await env.DB.prepare("DELETE FROM gonderim WHERE uid != 'temizlik' AND zaman < ?").bind(simdi - SAKLA_GUN * 864e5).run();
 }
 
 // ek: testler için { dogrula(belge) → uid|null, simdi: ms }

@@ -32,7 +32,7 @@ Usta (akışlı) oyuncu her yerde çok daha hızlı (3–9 sn); beceri ödüllen
    - ✅ A2 (v0.99.16): menülerin değişken metinleri (`screens.js`), bölge, tür, nadirlik ve lig adları.
    - ✅ A3 (v0.99.17): oyun içi (`game.js`: gösterge, yüzen yazılar, tanıtım ve sonuç kartları), görevler ve başarımlar, Market eşyaları, günün kuralları.
    - ✅ A4 (v0.99.18): hikâye ve bölümler (bölüm adları, ipuçları, tebeşir yazıları, bölge hikâyeleri, bekçinin notları).
-2. **Düşünmeden basma kuralı** (Maden'den itibaren), bütün bot ve denge ölçümleriyle.
+2. ~~**Düşünmeden basma kuralı** (Maden'den itibaren)~~ **Kapandı (Törehan 01/12):** yeni kural yok. Ölçüm (v0.99.25, `KISA=1 SADE=1 node tools/hikaye-denge.js 1 1 83`): spam Maden'den itibaren dikkatli oyuncuyla aşağı yukarı aynı hızda (ortanca Maden 36/34 sn, Kristal 36/36, Kule 46/39), usta oyuncu her yerde ~4 kat hızlı (8–9 sn). Sert kural yeni oyuncuyu da cezalandırır; çıkıştan sonra gerçek ölçüm verisine göre yeniden bakılır.
 
 ### Faz B · Törehan (hesaplar ve deneme)
 - Telefon oturumu ve performans ölçümü.

@@ -247,7 +247,7 @@
     for (var gn = bA.a; gn <= bA.b; gn++) if (s.best[gn] && s.best[gn].done) gGec++;
     $('dokunBaslik').textContent = bitti ? 'BÖLÜMLER' : 'OYNA';
     $('dokunAlt').textContent = bitti ? 'Bir bölümü yeniden oyna, hedefleri tamamla' : tx('{n}. bölüm · {ad}', { n: cur, ad: curDef.name });
-    $('dokunBolge').textContent = bitti ? G.bolumSayi + ' bölüm geçildi' : G.bolgeAdi(cur) + ' · ' + gGec + '/' + (bA.b - bA.a + 1);
+    $('dokunBolge').textContent = bitti ? tx('{n} bölüm geçildi', { n: G.bolumSayi }) : bolgeAd(cur) + ' · ' + gGec + '/' + (bA.b - bA.a + 1);
     $('dokunIpucu').textContent = bitti ? 'Bölümler için dokun' : 'Başlamak için dokun';
     $('dokunBtn').setAttribute('aria-label', bitti ? 'Hikâye tamam: bölümleri aç' : tx('Başla: {n}. bölüm, {ad}, {b}', { n: cur, ad: curDef.name, b: bolgeAd(cur) }));
     $('oynaHedef').hidden = bitti;
@@ -354,6 +354,9 @@
   $('paraBtn').addEventListener('click', function () { openDolap('market'); });
   $('ayarBtn').addEventListener('click', function () { openSettings(); });
   $('bolumHap').addEventListener('click', function () { openHarita(); }); // v0.87: "harita ›" çipi kuyu duvarı haritasını açar
+  // v0.99.26: CSS ::after yazıları dile göre (data- özniteliğinden)
+  document.querySelectorAll('.bh-alt').forEach(function (e) { e.setAttribute('data-harita', tx('harita ›')); });
+  if ($('ekHarita')) $('ekHarita').setAttribute('data-ileri', tx('Dokun, hemen başla'));
   // Yarışma sekmesi = Sıralama (v0.89): skor tablosu tam sayfa. Günlük ve Haftalık Kuyu ana ekranda.
   // Ana ekrandaki "Sıralama" etiketi ve sonuç kartındaki "Tam tablo ›" da buraya gelir (tur: 'haftalik' | 'gunluk').
   function openYarisma(tur) {
@@ -915,7 +918,7 @@
     $('mVitrinYeni').hidden = !G.yeniVar('vitrin'); $('mVitrinYeni').innerHTML = IK.svg('yeni'); // başlık: vitrinde görülmemiş yeni ürün varsa
     $('mVitrin').innerHTML = v.urunler.map(function (id) {
       var it = EK.item(id), ind = id === v.indirimli && !sahipMi(id);
-      return urunKart(it, ind ? '<span class="m-serit">' + (G.vitrinIndirimde(id) ? '%50 İNDİRİM' : IK.svg('video') + '%50') + '</span>' : '', true);
+      return urunKart(it, ind ? '<span class="m-serit">' + (G.vitrinIndirimde(id) ? '%50 İNDİRİM' : IK.svg('video') + tx('%{n}', { n: 50 })) + '</span>' : '', true);
     }).join('');
     // kategoriler
     $('mSekmeler').innerHTML = Object.keys(EK.TURLER).map(function (t) { var y = G.sekmeYeni(t); return '<button type="button" role="tab" data-mtur="' + t + '" aria-selected="' + (t === dolapTur) + '"' + (y ? ' class="yeni" aria-label="' + tx('{t}, yeni ürün var', { t: tx(EK.TURLER[t]) }) + '"' : '') + '>' + EK.TURLER[t] + (y ? yeniRozet() : '') + '</button>'; }).join('');

@@ -1104,6 +1104,12 @@
     'Bir daha dene': 'Try again',
     // v0.99.22: sarkıt tanıtım kartı
     'Sarkıt': 'Stalactite',
-    'Bazı halkaların üstünde sarkıt var. Titremeye başlayınca o halkadan ayrıl: düşerken asılıysan ipi koparır. Yanmazsın, hemen başka halkaya tutun. Son anda ayrılmak ustalıktır.': 'Some rings have a stalactite above them. When it starts shaking, leave that ring: if you\'re hanging there when it falls, it snaps your rope. You won\'t burn, just grab another ring right away. Leaving at the last moment is mastery.'
+    'Bazı halkaların üstünde sarkıt var. Titremeye başlayınca o halkadan ayrıl: düşerken asılıysan ipi koparır. Yanmazsın, hemen başka halkaya tutun. Son anda ayrılmak ustalıktır.': 'Some rings have a stalactite above them. When it starts shaking, leave that ring: if you\'re hanging there when it falls, it snaps your rope. You won\'t burn, just grab another ring right away. Leaving at the last moment is mastery.',
+    // v0.99.26: gizlilik
+    'Gizlilik politikası': 'Privacy policy',
+    // v0.99.26: harita çipi
+    'harita ›': 'map ›',
+    'Dokun, hemen başla': 'Tap to start now',
+    '{n} bölüm geçildi': '{n} levels cleared'
   });
 })(typeof window !== 'undefined' ? window : this);

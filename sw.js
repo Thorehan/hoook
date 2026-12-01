@@ -8,11 +8,11 @@
 // v1'de her ?v= ayrı kaydediliyordu ve internetsizken en ESKİ kayıt açılıyordu; v2 eskisini silerek başlar.
 // v0.73: ad Hoook oldu, adres /hoook/. Önbellek adları değişti; eski kuyu-* önbellekleri silinir.
 // Aynı sitedeki (thorehan.github.io) başka oyunların önbelleklerine dokunulmaz (önceden hepsi siliniyordu).
-const CODE = 'hoook-code-v1';
+const CODE = 'hoook-code-v2'; // v0.99.26: gizlilik sayfası ve sayfa anahtarı düzeltmesi
 const MEDIA = 'hoook-media-v1';
 
 const CORE = [
-  './', 'index.html', 'manifest.webmanifest',
+  './', 'index.html', 'privacy.html', 'manifest.webmanifest',
   'css/kuyu.css', 'css/ekranlar.css', 'css/arayuz.css',
   'js/dil/en.js', 'js/dil.js', 'js/engine.js', 'js/levels.js', 'js/bolumler.js', 'js/gen.js', 'js/gorevler.js', 'js/ekonomi.js', 'js/istatistik.js', 'js/muzik.js', 'js/notlar.js', 'js/hayalet.js', 'js/online.js', 'js/karakter.js', 'js/gecis.js', 'js/ikon.js', 'js/game.js', 'js/screens.js', 'js/olcum.js',
 ];
@@ -63,7 +63,9 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Önbellek anahtarı: sorgu (?v=, ?bolum=, ?mod=) atılmış adres; sayfa açılışları index.html.
-  const key = req.mode === 'navigate' ? new URL('index.html', location.href).href : url.origin + url.pathname;
+  // v0.99.26: yalnız oyunun kendi sayfası (/hoook/ ya da index.html) index.html sayılır; privacy.html gibi sayfalar kendi adıyla
+  const oyunSayfasi = req.mode === 'navigate' && (/\/$/.test(url.pathname) || /\/index\.html$/.test(url.pathname));
+  const key = oyunSayfasi ? new URL('index.html', location.href).href : url.origin + url.pathname;
   e.respondWith((async () => {
     const cache = await caches.open(CODE);
     try {
