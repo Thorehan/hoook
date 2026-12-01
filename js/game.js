@@ -1842,6 +1842,38 @@
     alevBoy += (hedef - alevBoy) * Math.min(1, dtA * (hedef > alevBoy ? 3.5 : 6));
     if (alevBoy < 0.05) return;
     alevCiz(ctx, p.x, p.y, CFG.R, t, alevBoy, look().alev, look().alev2, true);
+    if (!reduceMotion && a && Math.random() < dtA * (3 + 3 * alevBoy)) burst(p.x + (Math.random() - 0.5) * CFG.R * 1.6, p.y - CFG.R * 0.6, 1, Math.random() < 0.5 ? '#fff0b0' : alevRenk(Math.min(3, a)), 50, 0.6, -150);
+  }
+  // v0.99.28 (Törehan 01/12: "yanma çok png gözüküyor, etrafı saran bir alev olmalı, alt kısım dümdüz olmasın"):
+  // oyunda alev Çıra'yı her yandan saran bir zarf. Kutupsal çizim: aşağıda gövdeyi yuvarlak saran ince bir kenar,
+  // yukarı doğru dillere ayrılır; dillerin sayısı, boyu ve yeri zamanla dalgalanır (sabit resim gibi durmaz).
+  // Üç katman: dış (taban renk), orta (ara renk), iç çekirdek (sarı-beyaz). Çıra önde çizilir.
+  function alevKatman(c, x, y, rr, L, t, faz, dilSay) {
+    var N = 72;
+    c.beginPath();
+    for (var i = 0; i <= N; i++) {
+      var f = -Math.PI + (i / N) * Math.PI * 2;                 // 0 = yukarı, ±π = aşağı
+      var yuk = Math.max(0, Math.cos(f)), yan = Math.pow(yuk, 1.3);
+      var dil = 0.55 + 0.45 * Math.abs(Math.sin(f * dilSay * 0.5 + t / 140 + faz));   // dil dişleri
+      var tit = 0.82 + 0.18 * Math.sin(t / 55 + f * 7 + faz) * Math.sin(t / 97 + f * 3 - faz); // titreme (açıya bağlı, yumuşak)
+      var kenar = rr * (1 + 0.05 * Math.sin(t / 70 + f * 4 + faz) + 0.03 * Math.sin(t / 43 - f * 6));  // altta da yumuşak kıpırdar
+      var rad = kenar + L * yan * dil * tit;
+      var sal = Math.sin(t / 260 + faz) * L * 0.08 * yan;      // dil uçları hafifçe sallanır
+      var px = x + Math.sin(f) * rad + sal, py = y - Math.cos(f) * rad;
+      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.closePath(); c.fill();
+  }
+  function alevZarf(c, x, y, R, t, a, r1, r2) {
+    var ar = Math.min(3, Math.max(1, a)), L = R * (0.9 + 0.55 * a);
+    c.save(); c.lineJoin = 'round';
+    c.fillStyle = alevTon(1, r1, r2); c.globalAlpha = 0.62;
+    alevKatman(c, x, y, R * (1.28 + 0.06 * a), L, t, 0, 5 + Math.round(a));
+    c.fillStyle = alevTon(Math.min(3, ar + 0.6), r1, r2); c.globalAlpha = 0.72;
+    alevKatman(c, x, y + R * 0.05, R * (1.12 + 0.04 * a), L * 0.72, t * 1.15, 1.7, 4 + Math.round(a));
+    c.fillStyle = 'rgba(255,246,205,1)'; c.globalAlpha = Math.min(0.75, 0.3 + 0.12 * a);
+    alevKatman(c, x, y + R * 0.1, R * 0.95, L * 0.45, t * 1.3, 3.1, 3);
+    c.restore();
   }
   function alevCiz(c, x, y, R, t, a, r1, r2, oyun) {
     var taban = hexRgb(r1) || [255, 154, 60], k1 = R / CFG.R, ar = Math.min(3, Math.max(1, a)); // renk 1–3 arası
@@ -1851,20 +1883,14 @@
     c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
     // yukarı kıvrılan alev dilleri (oyunda daha uzun, geniş ve dolgun)
     c.fillStyle = alevTon(ar, r1, r2);
-    // v0.99.27 (Törehan 01/12): oyunda diller başın üstünden değil gövdenin ortasından (biraz altından) çıkar,
-    // gövdenin iki yanını sarıp yukarı uzanır; Çıra önde çizildiği için alev gövdenin arkasından yanar gibi görünür
-    var gen = oyun ? 6 + 1.2 * a : 4, boy = oyun ? 1.55 + 0.6 * a : 0.9 + 0.35 * a;
-    var taban = oyun ? y + R * 0.45 : y - R * 0.5, yay = oyun ? 0.95 : 0.7;
+    if (oyun) { alevZarf(c, x, y, R, t, a, r1, r2); c.globalAlpha = 1; return; }
+    // Dolap önizlemesi: yukarı kıvrılan alev dilleri (eski çizim)
+    var gen = 4, boy = 0.9 + 0.35 * a;
     for (var k = 0; k < 3 + a; k++) {
-      var ph = t / 90 + k * 2.1, ox = Math.sin(ph) * R * yay, h = R * boy * (0.7 + 0.3 * Math.sin(ph * 1.7));
-      c.globalAlpha = oyun ? 0.68 : 0.55;
-      c.beginPath(); c.moveTo(x + ox - gen * k1, taban); c.quadraticCurveTo(x + ox + Math.sin(ph * 2) * gen * k1, taban - h * 0.6, x + ox, taban - h);
-      c.quadraticCurveTo(x + ox + gen * 0.5 * k1, taban - h * 0.4, x + ox + gen * k1, taban); c.closePath(); c.fill();
-    }
-    if (oyun && a > 1.5) { // içte parlak çekirdek dili: alev büyüdükçe sarı-beyaz, gövdenin ortasından
-      c.fillStyle = 'rgba(255,245,200,' + Math.min(0.7, 0.25 * (a - 1)).toFixed(3) + ')';
-      var hc = R * (1.4 + 0.35 * a) * (0.85 + 0.15 * Math.sin(t / 70));
-      c.beginPath(); c.moveTo(x - 6 * k1, y + R * 0.3); c.quadraticCurveTo(x, y + R * 0.3 - hc * 1.1, x + 6 * k1, y + R * 0.3); c.closePath(); c.fill();
+      var ph = t / 90 + k * 2.1, ox = Math.sin(ph) * R * 0.7, h = R * boy * (0.7 + 0.3 * Math.sin(ph * 1.7));
+      c.globalAlpha = 0.55;
+      c.beginPath(); c.moveTo(x + ox - gen * k1, y - R * 0.5); c.quadraticCurveTo(x + ox + Math.sin(ph * 2) * gen * k1, y - R * 0.5 - h * 0.6, x + ox, y - R * 0.5 - h);
+      c.quadraticCurveTo(x + ox + gen * 0.5 * k1, y - R * 0.5 - h * 0.4, x + ox + gen * k1, y - R * 0.5); c.closePath(); c.fill();
     }
     c.globalAlpha = 1;
   }

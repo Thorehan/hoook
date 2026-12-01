@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.27)
+## Son durum (v0.99.28)
 
+- **v0.99.28** (01/12/2026, Törehan): Alev Çıra'yı her yandan saran, altı yuvarlak, sürekli titreyen üç katmanlı bir zarf; yukarı kıvılcımlar.
 - **v0.99.27** (01/12/2026, Törehan): Sarkıt Günlük sırasından çıktı (ileriye karar; 02/12 gelmeden geri alındı, deneme modu duruyor). Alev Çıra'nın gövdesinin ortasından yanıyor. Törehan: "onun dışında gelen özellikler güzel."
 - **v0.99.26** (01/12/2026, Törehan): Mağaza hazırlığı: gizlilik politikası sayfası ve Ayarlar bağlantısı, sunucuda 60 günlük saklama (Worker 01/12'de yüklendi), mağaza metinleri ve veri güvenliği taslağı, ekran görüntüleri ve öne çıkan görsel taslağı (`docs/magaza/`). Spam kuralı kapandı (yeni kural yok; ölçüm aşağıda). Kararlar (Törehan 01/12): geliştirici adı Funday Morning Games (e-posta stüdyo Gmail'i), yaş hedefi 13+, **Android paketi en son** (oyun tam hazır denince Android Studio kurulur, Capacitor ile deneme APK'sı çıkarılır). Bekleyen: paket adı (öneri `com.fundaymorning.hoook`).
 - **v0.99.25** (01/12/2026, Törehan): Mini yazılar (akış sayısı, TAM, zincir, küçük bilgiler) küçük boyutta geri; büyük yazılar yok kalır.
