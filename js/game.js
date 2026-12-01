@@ -625,7 +625,7 @@
     var p = HY.yer(hayaletIz, sim.t);
     if (!p) return;
     var x = p.x, y = sim.startY + p.y;
-    if (!hayaletGecildi && sim.t > 3 && sim.p.y < y - 40 && mode === 'level') { hayaletGecildi = true; floatText(sim.p.x, sim.p.y - 30, 'hayaletini geçtin', '#dff3f6', 13); burst(sim.p.x, sim.p.y + 30, 8, 'rgba(223,243,246,0.8)', 90, 0.6, -40); }
+    if (!hayaletGecildi && sim.t > 3 && sim.p.y < y - 40 && mode === 'level') { hayaletGecildi = true; floatText(sim.p.x, sim.p.y - 30, 'hayaletini geçtin', '#dff3f6', 13, 'mini'); burst(sim.p.x, sim.p.y + 30, 8, 'rgba(223,243,246,0.8)', 90, 0.6, -40); }
     var bas = 0.38 * Math.min(1, sim.t / 0.4) * Math.max(0, Math.min(1, (3 - sim.t) / 0.8));
     var yak = Math.abs(y - sim.p.y), yakin = sim.t >= 2.2 && yak < 160 ? 0.2 * (1 - yak / 160) : 0;
     var a = Math.max(bas, yakin);
@@ -789,7 +789,9 @@
     }
   }
   function floatText(x, y, text, color, size, kalsin) {
-    if (!YAZI && !kalsin) return; // v0.99.23: yalnız koşu bittikten sonraki yazılar (kalsin) çıkar
+    // v0.99.23: büyük yazılar yok; v0.99.25 (Törehan 01/12): sayı ve küçük bilgi gösteren mini yazılar ('mini') kalır, küçük boyutta
+    if (!YAZI && !kalsin) return;
+    if (!YAZI && kalsin === 'mini') size = Math.min(size || 13, 14);
     floaters.push({ x: x, y: y, text: dl(String(text)), color: color, size: size || 15, life: 0.9, max: 0.9 });
   }
 
@@ -856,17 +858,17 @@
         // fener yanması: duvar boyunca yayılan ışık dalgası ve üç notalı kısa tını
         [659, 988, 1319].forEach(function (f, i) { setTimeout(function () { tone(f, 0.4 - i * 0.06, 'sine', 0.05); }, i * 70); });
         anlar.dalga.push({ x: e.x, y: e.y - 32, t0: lastT });
-        burst(e.x, e.y - 26, 20, '#ffd36a', 160, 0.7, -50); floatText(e.x, e.y - 46, 'fener yandı', '#ffd36a', 15); buzz([15, 30, 15]);
+        burst(e.x, e.y - 26, 20, '#ffd36a', 160, 0.7, -50); floatText(e.x, e.y - 46, 'fener yandı', '#ffd36a', 15, 'mini'); buzz([15, 30, 15]);
       }
       else if (e.type === 'fenerDon') {
         // fenerden dönüş: kor küçük bir kıvılcımdan yeniden alevlenir
         anlar.sonme = null; anlar.yanma = { t0: lastT };
         setTimeout(function () { tone(330, 0.4, 'triangle', 0.05, 660); }, 120);
-        floatText(e.x, e.y - 40, 'fenerden devam', '#ffd36a', 14);
+        floatText(e.x, e.y - 40, 'fenerden devam', '#ffd36a', 14, 'mini');
       }
       else if (e.type === 'kalkan') { perde = Math.max(perde, 0.55); tone(523, 0.15, 'triangle', 0.06, 1047); burst(e.x, e.y, 22, 'rgb(127,214,255)', 220, 0.6, -40); floatText(e.x, e.y - 34, 'kalkan kurtardı!', 'rgb(127,214,255)', 15); buzz([20, 40, 20]); }
       else if (e.type === 'cekildi') burst(e.x, e.y, 4, COL.atesbocegi, 80, 0.25, 0);
-      else if (e.type === 'zincirAdim') { tone(e.bozuk ? 440 : 523 + e.n * 110, 0.09, 'sine', 0.05); burst(e.x, e.y, 6, e.bozuk ? '#8fa09c' : '#ffd36a', 120, 0.35, -20); floatText(e.x + 14, e.y - 16, e.n + '/' + CFG.ZINCIR_N, e.bozuk ? '#8fa09c' : '#ffd36a', 12); if (!e.bozuk) dalga(e.x, e.y, 'rgba(255,211,106,0.9)', 8, 24 + e.n * 6, 0.35, 2.5); }
+      else if (e.type === 'zincirAdim') { tone(e.bozuk ? 440 : 523 + e.n * 110, 0.09, 'sine', 0.05); burst(e.x, e.y, 6, e.bozuk ? '#8fa09c' : '#ffd36a', 120, 0.35, -20); floatText(e.x + 14, e.y - 16, e.n + '/' + CFG.ZINCIR_N, e.bozuk ? '#8fa09c' : '#ffd36a', 12, 'mini'); if (!e.bozuk) dalga(e.x, e.y, 'rgba(255,211,106,0.9)', 8, 24 + e.n * 6, 0.35, 2.5); }
       else if (e.type === 'zincir') {
         tone(659, 0.12, 'triangle', 0.06); setTimeout(function () { tone(880, 0.12, 'triangle', 0.06); }, 80); setTimeout(function () { tone(1175, 0.2, 'triangle', 0.06); }, 160);
         burst(e.x, e.y, 22, '#ffd36a', 220, 0.6, -40); buzz([10, 30, 10, 30, 10]);
@@ -878,9 +880,9 @@
         burst(e.x, e.y, 18, '#ffd36a', 200, 0.6, -30);
         floatText(e.x, e.y + 40, 'TAM KOVA!', '#ffd36a', 18);
       }
-      else if (e.type === 'erken') { if (sim.combo >= 2) { floatText(e.x, e.y - 24, 'erken!', '#8fa09c', 13); burst(e.x, e.y, 5, 'rgba(143,160,156,0.8)', 60, 0.35, 40); } }
+      else if (e.type === 'erken') { if (sim.combo >= 2) { floatText(e.x, e.y - 24, 'erken!', '#8fa09c', 13, 'mini'); burst(e.x, e.y, 5, 'rgba(143,160,156,0.8)', 60, 0.35, 40); } }
       else if (e.type === 'kilit') tone(180, 0.05, 'square', 0.025);
-      else if (e.type === 'missShot') { if (!sim.def.bosBirak) wantIntro('bos'); tone(300, 0.08, 'triangle', 0.04, 200); floatText(sim.p.x + (aim.x < 0 ? -30 : 30), sim.p.y - 26, 'bu tarafta yok', '#8fa09c', 12); burst(sim.p.x + (aim.x < 0 ? -44 : 44), sim.p.y - 52, 7, 'rgba(143,160,156,0.85)', 80, 0.45, 90); }
+      else if (e.type === 'missShot') { if (!sim.def.bosBirak) wantIntro('bos'); tone(300, 0.08, 'triangle', 0.04, 200); floatText(sim.p.x + (aim.x < 0 ? -30 : 30), sim.p.y - 26, 'bu tarafta yok', '#8fa09c', 12, 'mini'); burst(sim.p.x + (aim.x < 0 ? -44 : 44), sim.p.y - 52, 7, 'rgba(143,160,156,0.85)', 80, 0.45, 90); }
       else if (e.type === 'boost') { SFX.combo(8); buzz(15); burst(e.x, e.y + 8, 12, '#6fd3ff', 180, 0.45, 200); floatText(e.x, e.y - 30, 'HIZ!', '#6fd3ff', 18); hizIz = reduceMotion ? 0 : 0.6; dalga(e.x, e.y, 'rgba(111,211,255,0.9)', 12, 44, 0.35, 3); }
       else if (e.type === 'rescue') { SFX.fire(); buzz(25); floatText(sim.p.x, sim.p.y - 26, 'kurtarma kancası', COL.gok, 14); }
       else if (e.type === 'attach') {
@@ -910,11 +912,11 @@
           buzz([10, 30, 10, 30, 25]);
         }
         var pts = Math.min(e.combo, CFG.COMBO_CAP) * CFG.COMBO_PTS;
-        floatText(e.x, e.y - 16, dl('AKIŞ x{n}', { n: e.combo }) + (mode === 'endless' ? '  +' + pts : ''), e.combo >= 8 ? COL.atesbocegi : COL.gok, 13 + Math.min(e.combo, 10));
+        floatText(e.x, e.y - 16, dl('AKIŞ x{n}', { n: e.combo }) + (mode === 'endless' ? '  +' + pts : ''), e.combo >= 8 ? COL.atesbocegi : COL.gok, 13 + Math.min(e.combo, 10), 'mini');
         if (!YAZI) dalga(e.x, e.y, e.combo >= 8 ? COL.atesbocegi : COL.gok, CFG.RING_R, CFG.RING_R + 10 + Math.min(e.combo, 12) * 1.5, 0.3, 2);
-      } else if (e.type === 'comboBreak') { if (e.combo >= 3) SFX.kopus(e.combo); floatText(sim.p.x, sim.p.y - 26, dl('akış bitti ({w})', { w: dl(e.why) }), '#8fa09c', 12); if (e.combo >= 2) rozetKopus(); }
+      } else if (e.type === 'comboBreak') { if (e.combo >= 3) SFX.kopus(e.combo); floatText(sim.p.x, sim.p.y - 26, dl('akış bitti ({w})', { w: dl(e.why) }), '#8fa09c', 12, 'mini'); if (e.combo >= 2) rozetKopus(); }
       else if (e.type === 'basDus') { burst(e.x, e.y, 7, '#c9a27a', 90, 0.45, 260); } // başlangıç çengeli düştü (v0.83)
-      else if (e.type === 'slip') { SFX.slip(); buzz(30); floatText(sim.p.x, sim.p.y - 24, 'el kaydı!', COL.kahraman, 15); burst(sim.p.x, sim.p.y - CFG.R, 8, '#ffd36a', 140, 0.35, 260); }
+      else if (e.type === 'slip') { SFX.slip(); buzz(30); floatText(sim.p.x, sim.p.y - 24, 'el kaydı!', COL.kahraman, 15, 'mini'); burst(sim.p.x, sim.p.y - CFG.R, 8, '#ffd36a', 140, 0.35, 260); }
       else if (e.type === 'tam') {
         // Tam zamanında bırakma: altın ışıltı, iki notalı tını; sonsuzda puanı da yazar. Her 3. art arda TAM'da ek itiş.
         var seri3 = e.seri && e.seri % 3 === 0;
@@ -922,7 +924,7 @@
         durak = seri3 ? 0.085 : 0.065; // kısa donma: bırakış anı "oturur"
         if (!reduceMotion) nefes = NEFES_SURE;
         burst(e.x, e.y, seri3 ? 18 : 10, '#ffd36a', 190, 0.35, -30);
-        floatText(e.x + 18, e.y - 14, (seri3 ? dl('TAM x{n}!', { n: e.seri }) : 'TAM!') + (mode === 'endless' ? ' +' + CFG.TAM_PTS : ''), '#ffd36a', seri3 ? 17 : 14);
+        floatText(e.x + 18, e.y - 14, (seri3 ? dl('TAM x{n}!', { n: e.seri }) : 'TAM!') + (mode === 'endless' ? ' +' + CFG.TAM_PTS : ''), '#ffd36a', seri3 ? 17 : 14, 'mini');
         dalga(e.x, e.y, 'rgba(255,211,106,0.95)', 8, seri3 ? 46 : 32, 0.32, seri3 ? 4 : 3); if (seri3) dalga(e.x, e.y, 'rgba(255,240,190,0.8)', 6, 26, 0.4, 2);
       }
       else if (e.type === 'itis') {
@@ -959,7 +961,7 @@
         // halka ustalığı: küçük renkli "+ustalık" yazısı ve kıvılcım; ilk seferde oyunu durdurmayan kısa açıklama
         if (sim.def.halkaUstalik === false) continue;
         var hRenk = 'rgb(' + (e.tur === 'akinti' ? COL_AKINTI : CEKIM_RENK[e.tur] || '255,224,102') + ')';
-        floatText(e.x, e.y + 24, '+ustalık', hRenk, 12);
+        floatText(e.x, e.y + 24, '+ustalık', hRenk, 12, 'mini');
         burst(e.x, e.y, 6, hRenk, 110, 0.35, -20);
         dalga(e.x, e.y, hRenk, 8, 30, 0.35, 2.5); if (mode === 'endless') rozetZipla('#cipler .r-hiz');
         if (!save.seen.halkaUsta && window.KuyuScreens && window.KuyuScreens.hikaye) {
@@ -978,7 +980,7 @@
         // kor söndü: tıslayan ses, duman, kısa titreşim; ip bırakıldı
         tone(700, 0.35, 'sine', 0.03, 160); buzz(20);
         burst(e.x, e.y, 8, 'rgba(150,140,130,0.8)', 70, 0.6, -60);
-        floatText(e.x, e.y - 22, 'kor söndü', '#c9a48a', 13);
+        floatText(e.x, e.y - 22, 'kor söndü', '#c9a48a', 13, 'mini');
         burst(e.x, e.y - 6, 6, 'rgba(150,140,135,0.7)', 50, 0.8, -70);
       }
       else if (e.type === 'clink') { SFX.clink(); burst(e.x, e.y, 7, '#e9f3f0', 220, 0.25, 0); }
@@ -996,11 +998,11 @@
         floatText(e.x, e.y - 28, dl('KRALİÇE! +{n}', { n: EKO.KRALICE_ATES }), '#e6d4ff', 18); notAl(e);
         dalga(e.x, e.y, 'rgba(225,205,255,0.95)', 12, 60, 0.5, 4); ucur(e.x, e.y, '#cipler .r-ates', 'tac', 0.15);
       }
-      else if (e.type === 'firefly') { SFX.firefly(); buzz([8, 40, 8]); burst(e.x, e.y, 16, COL.atesbocegi, 160, 0.6, -40); if (mode === 'endless') floatText(e.x, e.y - 10, '+25', COL.atesbocegi, 14); notAl(e); }
+      else if (e.type === 'firefly') { SFX.firefly(); buzz([8, 40, 8]); burst(e.x, e.y, 16, COL.atesbocegi, 160, 0.6, -40); if (mode === 'endless') floatText(e.x, e.y - 10, '+25', COL.atesbocegi, 14, 'mini'); notAl(e); }
       else if (e.type === 'gecit') {
         tone(330, 0.25, 'sine', 0.08, 990); buzz([10, 30, 10]);
         burst(e.x, e.y, 14, 'rgb(' + GECIT_COL + ')', 160, 0.45, 0); burst(e.x2, e.y2, 18, 'rgb(' + GECIT_COL + ')', 200, 0.55, -40);
-        floatText(e.x2, e.y2 - 24, dl('GEÇİT +{n} m', { n: Math.round((e.y - e.y2) / 20) }), 'rgb(' + GECIT_COL + ')', 16);
+        floatText(e.x2, e.y2 - 24, dl('GEÇİT +{n} m', { n: Math.round((e.y - e.y2) / 20) }), 'rgb(' + GECIT_COL + ')', 16, 'mini');
         dalga(e.x2, e.y2, 'rgb(' + GECIT_COL + ')', 46, 10, 0.35, 4); dalga(e.x, e.y, 'rgb(' + GECIT_COL + ')', 10, 40, 0.3, 3);
         trail = [];
       }
@@ -1011,11 +1013,11 @@
       else if (e.type === 'kapi') {
         SFX.combo(e.combo + 3); buzz(10); burst(e.x, e.y, 14, COL.atesbocegi, 170, 0.5, -60);
         var kp = Math.min(e.combo, CFG.COMBO_CAP) * CFG.COMBO_PTS;
-        floatText(e.x, e.y - 18, dl('RÜZGÂR · AKIŞ x{n}', { n: e.combo }) + (mode === 'endless' ? '  +' + kp : ''), COL.atesbocegi, 14);
+        floatText(e.x, e.y - 18, dl('RÜZGÂR · AKIŞ x{n}', { n: e.combo }) + (mode === 'endless' ? '  +' + kp : ''), COL.atesbocegi, 14, 'mini');
         dalga(e.x, e.y, COL.atesbocegi, 14, 46, 0.35, 3);
       }
       else if (e.type === 'gateOpen') { SFX.gate(); buzz(35); shake = Math.max(shake, 5); }
-      else if (e.type === 'waterStart') { wantIntro('su'); if (!sim.def.suTakip) { floatText(sim.p.x, sim.p.y + 40, 'su yükseliyor', COL.suAcik, 14); tone(70, 0.7, 'sine', 0.05, 55); shake = Math.max(shake, 2); } }
+      else if (e.type === 'waterStart') { wantIntro('su'); if (!sim.def.suTakip) { floatText(sim.p.x, sim.p.y + 40, 'su yükseliyor', COL.suAcik, 14, 'mini'); tone(70, 0.7, 'sine', 0.05, 55); shake = Math.max(shake, 2); } }
       else if (e.type === 'devam') { perde = Math.max(perde, 0.7); tone(523, 0.12, 'triangle', 0.06, 784); burst(e.x, e.y, 18, '#ffd36a', 180, 0.5, -40); floatText(e.x, e.y - 34, 'devam!', '#ffd36a', 16); }
       else if (e.type === 'dead') {
         var suya = e.why === 'su' || (e.why === 'düşüş' && dusSuY != null); // v0.99.9: düşüş sınırı da su
@@ -1503,7 +1505,7 @@
       }
     }
     if (sim.def.suTakip && wyGorsel == null) {
-      if (sim.surunuyor && !surunmeDuyuruldu) { surunmeDuyuruldu = true; floatText(sim.p.x, sim.p.y + 40, 'su yükseliyor', COL.suAcik, 13); tone(70, 0.7, 'sine', 0.04, 55); }
+      if (sim.surunuyor && !surunmeDuyuruldu) { surunmeDuyuruldu = true; floatText(sim.p.x, sim.p.y + 40, 'su yükseliyor', COL.suAcik, 13, 'mini'); tone(70, 0.7, 'sine', 0.04, 55); }
       if (!sim.surunuyor) surunmeDuyuruldu = false;
     }
     if (wy > alt + 20) return;
