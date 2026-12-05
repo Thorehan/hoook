@@ -1,0 +1,220 @@
+/* Hoook · Kapışma (İstişare 11, Törehan 05/12/2026): 1v1 saf paralel maç. İki oyuncu aynı kuyuda, AYRI sim'lerde tırmanır;
+   birbirine dokunamaz. Rakip bir "rakip kaynağı"nın arkasındadır (şimdi bot, Görev 4'te ağ): oyun rakibi yalnız konum
+   akışından çizer, sonuç sim zamanına göre belirlenir, oyuncunun dokunuş günlüğü tutulur (ileride sunucu doğrulaması).
+   Üç mod: Yarış (ilk tepeye varan), 30 Saniye (en yüksek anlık yukarı hız), Sudan Kaç (son hayatta kalan).
+   DOM bilmez; Node'da da çalışır (tools/kapisma-olcum.js). Tarayıcıda window.KuyuKapisma. */
+(function (root) {
+  'use strict';
+  var E = (root && root.KuyuEngine) || (typeof require === 'function' ? require('./engine.js') : null);
+  var G = (root && root.KuyuGen) || (typeof require === 'function' ? require('./gen.js') : null);
+  var C = E.CFG, DT = C.DT;
+
+  var MODLAR = ['yaris', 'otuz', 'su'];
+  // Mod ayarları (ölçüm: node tools/kapisma-olcum.js). Süreler sim saniyesi; uzunluklar birim (20 birim = 1 m).
+  var AYAR = {
+    yaris: { bitisM: 500, dusus: 520, donus: 1.0, enCok: 150 },              // Günlük gibi 500 m; Orta bot ~35 sn (hedef 30–40)
+    otuz: { sure: 30, maxV: 2600, dusus: 520, donus: 1.0, esik: 0 },         // hız tavanı bu modda yüksek; esik: bu kadar yakın hız berabere (yüksekte olan kazanır)
+    su: { suBas: 260, suHiz0: 45, suIki: 8, suTavan: 3000, enCok: 180 }       // su hızı her suIki saniyede ikiye katlanır; Orta ~35 sn, İyi ~48 sn
+  };
+  // Parkurda yalnız oyuncunun Hikâye'de öğrendiği türler (gen ayarıyla açılanlar): kor 20., çark 50., akıntı 69. bölümde
+  var OGRENME = { kor: 20, cark: 50, akinti: 69 };
+  function acikTurler(enYuksek) { var n = enYuksek == null ? 999 : enYuksek; return { kor: n >= OGRENME.kor, cark: n >= OGRENME.cark, akinti: n >= OGRENME.akinti }; }
+
+  // Botla önceden elenmiş tohum havuzu (tools/kapisma-olcum.js HAVUZ=1 ile üretilir). Boşsa tohum serbest.
+  // v0.99.31 AYAR'ıyla üretildi (tüm halka türleri açık); AYAR değişirse yeniden üretilir.
+  var HAVUZ = {
+    yaris: [4096,2654439857,1013908322,3668344083,2027812548,387281013,3041716774,1401185239,4055621000,2415089465,774557930,3428993691,1788462156,147930621,2802366382,1161834847,3816270608,2175739073,535207538,3189643299,1549111764,4203547525,2563015990,922484455,3576920216,1936388681,295857146,2950292907,1309761372,3964197133,2323665598,683134063,3337569824,1697038289,56506754,2710942515,1070410980,3724846741,2084315206,443783671,3098219432,1457687897,4112123658,2471592123,831060588,3485496349,1844964814,204433279,2858869040,1218337505,3872773266,2232241731,591710196,3246145957,1605614422,4260050183,2619518648,978987113,3633422874,1992891339,352359804,3006795565,1366264030,4020699791],
+    otuz: [4096,2654439857,3668344083,2027812548,387281013,3041716774,4055621000,774557930,3428993691,1788462156,147930621,2802366382,2175739073,535207538,3189643299,295857146,2950292907,1309761372,2323665598,683134063,3337569824,1697038289,56506754,2710942515,1070410980,3724846741,2084315206,443783671,3098219432,1457687897,4112123658,2471592123,831060588,3485496349,1844964814,2858869040,1218337505,3872773266,2232241731,591710196,1605614422,4260050183,3633422874,1992891339,3006795565,1366264030,4020699791,2380168256,739636721,3394072482,1753540947,113009412,1126913638,3781349399,2140817864,500286329,2528094781,3541999007,260935937,3929275924,2288744389,648212854,3302648615,1662117080],
+    su: [4096,2654439857,1013908322,3668344083,2027812548,387281013,3041716774,1401185239,4055621000,2415089465,774557930,3428993691,1788462156,147930621,2802366382,1161834847,3816270608,2175739073,535207538,3189643299,1549111764,4203547525,2563015990,922484455,3576920216,1936388681,295857146,2950292907,1309761372,3964197133,2323665598,683134063,3337569824,1697038289,56506754,2710942515,1070410980,3724846741,2084315206,443783671,3098219432,1457687897,4112123658,2471592123,831060588,3485496349,1844964814,204433279,2858869040,1218337505,3872773266,2232241731,591710196,3246145957,1605614422,4260050183,2619518648,978987113,3633422874,1992891339,352359804,3006795565,1366264030,4020699791]
+  };
+
+  function rng(seed) { var x = (seed >>> 0) || 1; return function () { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
+  function karistir(a) { var h = 2166136261 >>> 0; for (var i = 0; i < a.length; i++) { h ^= a.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
+
+  // ---------- parkur ----------
+  function parkur(mod, tohum, acik) {
+    var A = AYAR[mod];
+    acik = acik || acikTurler();
+    var d = G.createEndless(tohum >>> 0, null, { kor: acik.kor, cark: acik.cark, akinti: acik.akinti, kapisma: true });
+    d.kapisma = mod; d.id = 'kapisma';
+    d.suTakip = null; d.water = 0; d.waterSpeed = null; d.gucler = null;
+    if (mod === 'yaris') { d.bitisM = A.bitisM; d.dusus = A.dusus; }
+    else if (mod === 'otuz') { d.maxV = A.maxV; d.dusus = A.dusus; }
+    else if (mod === 'su') {
+      // iki tarafa AYNI su: yüksekliği yalnız sim zamanına bağlı (Taraf.suAdim yazar); motorun kendi su hızı 0, sonsuz mod yaklaştırması etkisiz
+      d.waterStart = A.suBas;
+      d.waterSpeed = function () { return 0; };
+    }
+    return d;
+  }
+
+  // ---------- bir tarafın (oyuncu ya da bot) sim'i: mod kuralları ve ölçüler ----------
+  function Taraf(mod, def) {
+    this.mod = mod; this.s = E.createSim(def); this.olumT = null; this.maxVy = 0; this.bitti = false; this.sondu = false;
+    this.donus = 0; this.evi = 0; this.sonHizT = -9; this.maxHizdan = false; // 30 Saniye ölçümü: en yüksek hız hız halkasından mı
+    if (mod === 'su') { this.su0 = this.s.water; this.suD = 0; this.s.waterFrom = 0; } // su ilk kancayı beklemez: maç başında başlar
+  }
+  // Sudan Kaç suyu: WATER_GRACE sonra suHiz0'dan başlar, her suIki saniyede ikiye katlanır (suTavan'a dek)
+  function suHizi(t) { var A = AYAR.su, sec = t - C.WATER_GRACE; return sec <= 0 ? 0 : Math.min(A.suTavan, A.suHiz0 * Math.pow(2, sec / A.suIki)); }
+  Taraf.prototype.suAdim = function () { this.suD += suHizi(this.s.t) * DT; this.s.water = this.su0 - this.suD; };
+  // Bir DT adımı: canlıysa motor adımı; Yarış ve 30 Saniye'de düşünce ~1 sn sonra son tutunduğu halkaya döner (sim zamanı akar)
+  Taraf.prototype.adim = function () {
+    var s = this.s, A = AYAR[this.mod];
+    if (this.bitti) return;
+    if (s.status === 'play') {
+      if (this.mod === 'su') this.suAdim();
+      E.step(s);
+      if (this.mod === 'su') s.water = this.su0 - this.suD;
+      // son tutunulan güvenli halka (motor bunu yalnız izleyen suda tutar; düşüşte buraya dönülür)
+      var r = s.rope;
+      if (r && r.kind === 'anchor' && !(r.ref && (r.ref.yay != null || r.ref.gecit || r.ref.cikis || r.ref.cark))) this.son = { x: r.x, y: r.y, ref: r.ref, hedef: r.target };
+      var ev = s.events; if (ev.length < this.evi) this.evi = 0;
+      for (; this.evi < ev.length; this.evi++) if (ev[this.evi].type === 'boost') this.sonHizT = s.t;
+      if (s.status === 'play') { var vy = (s.p.py - s.p.y) / DT; if (vy > this.maxVy) { this.maxVy = vy; this.maxHizdan = s.t - this.sonHizT < 0.6; } } // yalnız YUKARI hız
+    } else if (s.status === 'dead') {
+      if (this.mod === 'su') { this.sondu = true; this.bitti = true; return; }
+      if (this.olumT == null) this.olumT = s.t;
+      s.t += DT; // sim zamanı akar: düşüş zaman kaybettirir
+      if (s.t - this.olumT >= A.donus) {
+        this.olumT = null;
+        if (this.son) s.sonGuvenli = this.son;
+        if (E.dirilt(s)) { s.dusTop = s.p.y; this.donus++; } else { this.sondu = true; this.bitti = true; }
+      }
+    } else if (s.status === 'won') { this.bitti = true; }
+  };
+  Taraf.prototype.durum = function () {
+    var s = this.s, r = s.rope, h = s.hook;
+    return { x: s.p.x, y: s.p.y, ip: r && r.kind === 'anchor' ? { x: r.x, y: r.y } : h ? { x: h.x, y: h.y } : null,
+      t: s.t, m: E.meters(s), maxVy: this.maxVy, maxHizdan: this.maxHizdan, status: s.status, bitisT: s.bitisT, sondu: this.sondu, donus: this.donus };
+  };
+
+  // ---------- bot ----------
+  // Güç kademeleri (temkinli → akış); hata: yanlış taraf ya da geç kalma olasılığı (tools/hata.js modeli), tepki: insan gecikmesi.
+  var GUCLER = [
+    { ad: 'Acemi', tarz: 'temkinli', hata: 0.10, tepki: 0.26 },
+    { ad: 'Orta', tarz: 'temkinli', hata: 0.04, tepki: 0.18 },
+    { ad: 'İyi', tarz: 'akis', birak: 35, hata: 0.06, tepki: 0.14 },
+    { ad: 'Usta', tarz: 'akis', birak: 60, hata: 0.03, tepki: 0.10 },
+    { ad: 'Efsane', tarz: 'akis', birak: 90, hata: 0.015, tepki: 0.07 }
+  ];
+  // Ölçüm için ek tarzlar (oyunda yok): sırayla sol-sağ basan (spam) ve hep aynı tarafa basan (tek)
+  var TEST_TARZ = { spam: { ad: 'Spam', tarz: 'spam' }, tek: { ad: 'Tek taraf', tarz: 'tek' } };
+  function iyiTaraf(s) {
+    var L = E.aim(s, 0.25), R = E.aim(s, 0.75), y = function (a) { return (a.bekle || a).y; }, ok = function (a) { return (a.kind !== 'none' && !a.miss) || a.bekle; };
+    return ok(L) && ok(R) ? (y(L) <= y(R) ? 0.25 : 0.75) : ok(L) ? 0.25 : ok(R) ? 0.75 : null;
+  }
+  function Bot(guc, tohum) {
+    this.g = typeof guc === 'object' ? guc : GUCLER[Math.max(0, Math.min(GUCLER.length - 1, guc | 0))];
+    this.r = rng(tohum); this.durum = 'karar'; this.t0 = 0; this.bekleT = 0; this.bekS = 0; this.L = 60; this.k = 0;
+  }
+  // Motor adımından önce çağrılır: karar → atış → asılı (akış: erken bırak; temkinli: sarılınca sıradakine)
+  Bot.prototype.adim = function (s) {
+    var g = this.g, t = s.t;
+    if (s.status !== 'play') { this.durum = 'karar'; this.bekleT = t + 0.3; return; }
+    if (t < this.bekleT) return;
+    if (g.tarz === 'spam' || g.tarz === 'tek') {
+      if (this.durum === 'basili') { E.release(s); this.durum = 'karar'; this.bekleT = t + 0.1 + (this.r() * 2 - 1) * 0.05; return; }
+      var f0 = g.tarz === 'tek' ? 0.75 : (this.k++ % 2 ? 0.75 : 0.25), a0 = E.aim(s, f0);
+      E.press(s, a0.x, a0.y, { keep: !!a0.miss }); this.durum = 'basili'; this.bekleT = t + 0.15 + (this.r() * 2 - 1) * 0.05; return;
+    }
+    if (this.durum === 'karar') {
+      var f = iyiTaraf(s);
+      if (f == null) { this.bekleT = t + 0.1; return; }
+      if (this.r() < g.hata) { if (!s.rope || this.r() < 0.5) f = 1 - f; else { this.bekleT = t + 0.9; return; } }
+      var a = E.aim(s, f);
+      if (a.bekle) { // nişan kuralı: yukarı hedef menzile girecekse kısa bekle (oyundaki gibi)
+        if (!this.bekS) this.bekS = t + C.BEKLE_SN;
+        if (t < this.bekS && s.p.y - s.p.py < 0) return;
+      }
+      this.bekS = 0;
+      if (g.tarz === 'temkinli') E.release(s);
+      E.press(s, a.x, a.y, { keep: !!a.miss });
+      this.durum = 'atis'; this.t0 = t;
+      return;
+    }
+    if (this.durum === 'atis') {
+      if ((s.rope && !s.hook) || !s.hook || t - this.t0 > 0.8) {
+        if (!s.rope) { this.durum = 'karar'; this.bekleT = t + 0.3; }
+        else { this.durum = 'asili'; this.t0 = t; this.L = (g.birak || 60) + (this.r() * 2 - 1) * 12; }
+      }
+      return;
+    }
+    if (this.durum === 'asili') {
+      if (!s.rope) { this.durum = 'karar'; this.bekleT = t + g.tepki * (0.5 + this.r()); return; }
+      if (g.tarz === 'temkinli') {
+        var hiz = Math.hypot(s.p.x - s.p.px, s.p.y - s.p.py) / DT;
+        if (t - this.t0 > 1.6 || (s.rope.len <= C.MIN_LEN + 0.01 && hiz < 120)) { this.durum = 'karar'; this.bekleT = t + g.tepki * (0.5 + this.r()); }
+      } else if (t - this.t0 > 1.2 || s.rope.len <= this.L) {
+        E.release(s); this.durum = 'karar'; this.bekleT = t + 0.08 + g.tepki * 0.3 * this.r();
+      }
+    }
+  };
+
+  // ---------- rakip kaynağı: bot ----------
+  // Arayüz (ağ kaynağı da aynısını sağlayacak): baslat(mod, tohum, acik) · adim() bir DT · durum() → konum ve ölçüler ·
+  // yapay (bot mu) · ad. Oyun rakibi yalnız durum()'dan çizer.
+  function BotKaynagi(guc, tohum) { this.guc = guc; this.tohum = tohum >>> 0; this.yapay = true; this.ad = (typeof guc === 'object' ? guc : GUCLER[guc | 0]).ad; }
+  BotKaynagi.prototype.baslat = function (mod, tohum, acik) {
+    this.T = new Taraf(mod, parkur(mod, tohum, acik));
+    this.bot = new Bot(this.guc, karistir('bot:' + this.tohum + ':' + tohum));
+  };
+  BotKaynagi.prototype.adim = function () { if (!this.T.bitti && this.T.s.status === 'play') this.bot.adim(this.T.s); this.T.adim(); };
+  BotKaynagi.prototype.durum = function () { return this.T.durum(); };
+
+  // ---------- maç ----------
+  // o: { mod, tohum, rakip (kaynak), acik (öğrenilen türler), oyuncuBot (ölçüm için; oyunda yok) }
+  function Mac(o) {
+    this.mod = o.mod; this.tohum = o.tohum >>> 0; this.A = AYAR[o.mod]; this.t = 0; this.bitti = false; this.sonuc = null;
+    this.oy = new Taraf(o.mod, parkur(o.mod, this.tohum, o.acik));
+    this.rakip = o.rakip; this.rakip.baslat(o.mod, this.tohum, o.acik);
+    this.oyuncuBot = o.oyuncuBot || null;
+    this.gunluk = []; // oyuncunun dokunuşları: [sim zamanı, 'b' | 'k', x, y] (Görev 4: sunucu doğrulaması)
+  }
+  Mac.prototype.sim = function () { return this.oy.s; };
+  // Oyuncunun kancası ve bırakışı günlüğe yazılarak motora gider (oyun girişleri bunları çağırır)
+  Mac.prototype.bas = function (x, y, op) { this.gunluk.push([Math.round(this.oy.s.t * 1000) / 1000, 'b', Math.round(x), Math.round(y)]); E.press(this.oy.s, x, y, op); };
+  Mac.prototype.birak = function () { this.gunluk.push([Math.round(this.oy.s.t * 1000) / 1000, 'k']); E.release(this.oy.s); };
+  // Bir DT: iki taraf aynı sim zamanında ilerler, sonra mod kuralı bakılır
+  Mac.prototype.adim = function () {
+    if (this.bitti) return;
+    if (this.oyuncuBot && this.oy.s.status === 'play') this.oyuncuBot.adim(this.oy.s);
+    this.oy.adim(); this.rakip.adim(); this.t += DT;
+    this.karar();
+  };
+  Mac.prototype.karar = function () {
+    var a = this.oy.durum(), b = this.rakip.durum(), A = this.A, m = this.mod, kazanan = null, neden = '';
+    if (m === 'yaris') {
+      var aw = a.status === 'won', bw = b.status === 'won';
+      if (aw || bw) {
+        if (aw && bw) kazanan = a.bitisT < b.bitisT ? 'oy' : b.bitisT < a.bitisT ? 'rakip' : 'berabere';
+        else kazanan = aw ? 'oy' : 'rakip';
+        neden = 'tepe';
+      } else if (this.t >= A.enCok) { kazanan = a.m > b.m ? 'oy' : b.m > a.m ? 'rakip' : 'berabere'; neden = 'sure'; }
+    } else if (m === 'otuz') {
+      if (this.t >= A.sure) {
+        var fark = a.maxVy - b.maxVy;
+        var ayri = Math.abs(fark) >= Math.max(1, A.esik || 0);
+        kazanan = ayri ? (fark > 0 ? 'oy' : 'rakip') : a.m > b.m ? 'oy' : b.m > a.m ? 'rakip' : 'berabere';
+        neden = ayri ? 'hiz' : 'yukseklik';
+      }
+    } else if (m === 'su') {
+      if (a.sondu || b.sondu) {
+        if (a.sondu && b.sondu) { kazanan = a.m > b.m ? 'oy' : b.m > a.m ? 'rakip' : 'berabere'; neden = 'ikisi'; }
+        else { kazanan = a.sondu ? 'rakip' : 'oy'; neden = 'su'; }
+      } else if (this.t >= A.enCok) { kazanan = a.m > b.m ? 'oy' : b.m > a.m ? 'rakip' : 'berabere'; neden = 'sure'; }
+    }
+    if (kazanan) { this.bitti = true; this.sonuc = { kazanan: kazanan, neden: neden, sure: this.t, oy: a, rakip: b, gunluk: this.gunluk.length }; }
+  };
+  // Tümünü koştur (ölçüm araçları)
+  Mac.prototype.kostur = function () { var n = 0; while (!this.bitti && n++ < 120 * 400) this.adim(); return this.sonuc; };
+
+  // ---------- akış iskeleti ----------
+  // Ranked: mod tohumdan rastgele (ileride sunucu belirler); sıradan: oyuncu seçer. Bu görevde ücret, altın, rank puanı yok.
+  function cark(tohum) { return MODLAR[karistir('cark:' + (tohum >>> 0)) % MODLAR.length]; }
+  function havuzTohum(mod, r) { var h = HAVUZ[mod]; if (!h || !h.length) return (r() * 4294967296) >>> 0; return h[Math.floor(r() * h.length) % h.length]; }
+
+  var api = { MODLAR: MODLAR, AYAR: AYAR, OGRENME: OGRENME, HAVUZ: HAVUZ, GUCLER: GUCLER, TEST_TARZ: TEST_TARZ,
+    acikTurler: acikTurler, suHizi: suHizi, parkur: parkur, Taraf: Taraf, Bot: Bot, BotKaynagi: BotKaynagi, Mac: Mac, cark: cark, havuzTohum: havuzTohum, rng: rng };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.KuyuKapisma = api;
+})(typeof window !== 'undefined' ? window : this);

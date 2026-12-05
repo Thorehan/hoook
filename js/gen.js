@@ -557,6 +557,9 @@
     var r = rng(seed >>> 0), korAcik = !!(ayar && ayar.kor), carkAcik = !!(ayar && ayar.cark), akintiAcik = !!(ayar && ayar.akinti);
     var sarkitAcik = !!(kural && kural.id === 'sarkit'); // v0.99.21: rastgele sayı çekmez
     var zincirHalkaAcik = !!(ayar && ayar.zincirHalka); // v0.99.30: zincir halkalarda (Günlük 06/12, Haftalık 07/12 haftasından)
+    // v0.99.31 (İstişare 11, Kapışma parkuru): ateşböceği, zincir ve güç yok; yan yol halkaları sade halka olarak kalır.
+    // Rastgele sayı çağrıları aynı (yalnız sonuç nesneleri farklı), kapalıyken hiçbir şey değişmez.
+    var kapismaAcik = !!(ayar && ayar.kapisma);
     var ko = (kural && kural.o) || {};
     var yayGap = ko.yayGap || YAY_GAP, sarkacGap = ko.sarkacGap || SARKAC_GAP, gateGap = ko.gateGap || 2, portalGap = ko.portalGap || 12, ffP = ko.ffP != null ? ko.ffP : 0.4;
     var startY = 0;
@@ -609,6 +612,7 @@
     }
     function sonsuzZincir(s) {
       var nd = st.nodes, c = nd.length - 4;
+      if (kapismaAcik) return;
       if (c < 6 || c - (st.lastZincir == null ? -99 : st.lastZincir) < ZINCIR_ARALIK || Math.abs(c - st.lastDal) < 4) return;
       var noktalar = [];
       if (zincirHalkaAcik) {
@@ -660,9 +664,9 @@
       var halkalar = yakin.map(function (g) { return g.sw ? { x: g.sw.px, y: g.sw.py + 100, sarkac: true } : { x: g.x, y: g.y, sarkac: !!g.sarkac }; });
       var dl = dalBul(allPts, nd, dk, halkalar, hatlar);
       if (!dl || !dalMini(yakin.filter(function (g) { return !g.sw && !g.sarkac && !g.kapi; }), from, dl.b1, dl.b2)) return;
-      var b1 = { x: dl.b1.x, y: dl.b1.y, firlat: true }, b2 = { x: dl.b2.x, y: dl.b2.y, ff: true, dal: true };
+      var b1 = { x: dl.b1.x, y: dl.b1.y, firlat: true }, b2 = kapismaAcik ? { x: dl.b2.x, y: dl.b2.y } : { x: dl.b2.x, y: dl.b2.y, ff: true, dal: true };
       s.rings.push(b1, b2);
-      s.fireflies.push({ x: b2.x, y: b2.y, got: false, ring: b2 });
+      if (!kapismaAcik) s.fireflies.push({ x: b2.x, y: b2.y, got: false, ring: b2 });
       def.dallar.push({ i: dk, k: dl.k, b1: [b1.x, b1.y], b2: [b2.x, b2.y], from: [from.x, from.y] });
       st.lastDal = dk;
     }
@@ -696,9 +700,9 @@
           var alt = ffAlternative(r, st.prevHp, st.prevT, t, near);
           if (alt) {
             var isFF = r() < ffP;
-            var fr = { x: alt.x, y: alt.y, ff: isFF, hiz: !isFF };
+            var fr = { x: alt.x, y: alt.y, ff: isFF && !kapismaAcik, hiz: !isFF };
             s.rings.push(fr);
-            if (isFF) s.fireflies.push({ x: alt.x, y: alt.y, got: false, ring: fr });
+            if (isFF && !kapismaAcik) s.fireflies.push({ x: alt.x, y: alt.y, got: false, ring: fr });
             st.lastAltFF = isFF;
             st.lastFF = st.nodes.length;
           }
@@ -761,7 +765,7 @@
         st.frontier = t.y;
         sonsuzDal(s);
         sonsuzZincir(s);
-        if (s.gucler) sonsuzGuc(s);
+        if (s.gucler && !kapismaAcik) sonsuzGuc(s);
       }
       // çok aşağıda kalanları temizle
       if (s.water != null && s.t % 1 < 0.01) {

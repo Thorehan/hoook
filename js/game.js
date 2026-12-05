@@ -317,7 +317,7 @@
   function yolculukAdi(d) { return d === 1 ? 'ikinci yolculuk' : (d + 1) + '. yolculuk'; }
   var SONSUZ_BOLGE_M = 500;
   function bolgeY(y) {
-    if (mode !== 'endless' || !sim) return levelBolge;
+    if ((mode !== 'endless' && mode !== 'kapisma') || !sim) return levelBolge; // v0.99.31: Kapışma parkuru sonsuz kuyu gibi
     var m = Math.max(0, (sim.startY - y) / 20);
     return Math.floor(m / SONSUZ_BOLGE_M) % BOLGELER.length;
   }
@@ -440,7 +440,7 @@
   // Her koşu tek sonla kaydedilir: gecis, olum, atla, terk (yarıda bırakma) ya da kosu (Sonsuz/Günlük bitti).
   function istatBitir(tur) {
     if (!sim || sim._istat) return;
-    if (sarkitDeneme) { sim._istat = true; return; } // v0.99.21: deneme koşusu ölçülmez
+    if (sarkitDeneme || mode === 'kapisma') { sim._istat = true; return; } // v0.99.21: deneme koşusu ölçülmez; v0.99.31: Kapışma da
     if (tur === 'terk' && (sim.status !== 'play' || sim.t < 1)) return; // 1 sn'den kısa denemeler sayılmaz
     sim._istat = true;
     // v0.99.10: ölçüm (sunucuda açılana kadar kapalı; kişisel veri yok): deneme nasıl bitti, kaç sn, bölümün neresinde
@@ -559,11 +559,12 @@
     }
     istatBitir('terk'); // Baştan başla / Yeni koşu
     if (mode === 'endless') def = newEndlessDef();
-    sim = E.createSim(def); hisSifirla(); anlarSifirla();
+    if (mode === 'kapisma') kapKur(); else sim = E.createSim(def); // v0.99.31: Kapışma'da sim maçın oyuncu tarafı
+    hisSifirla(); anlarSifirla();
     notKur();
     hayaletKur();
     sonsuzBolge = 0;
-    if (mode === 'endless') MZ.sahne('tas');
+    if (mode === 'endless' || mode === 'kapisma') MZ.sahne('tas');
     MZ.kis(false);
     devamKapat();
     parts = []; floaters = []; trail = []; winT = null; deadT = null; finalT = null; bekleyen = null; resultShown = false; lastHud = ''; introOgeSayisi = 0;
@@ -591,7 +592,7 @@
   function hayaletKur() {
     hayaletKayit = HY ? HY.yeni(sim.startY) : null;
     hayaletGecildi = false; rekorGecildi = false;
-    hayaletIz = HY && hayaletAcik() ? HY.al(hayaletYeri()) : null;
+    hayaletIz = HY && hayaletAcik() && mode !== 'kapisma' ? HY.al(hayaletYeri()) : null;
   }
   // Hayalet sade gösterilir (dikkat dağıtmasın): koşunun ilk 3 saniyesinde görünüp söner; sonra yalnızca sana
   // dikeyde yakınken (160 birim) soluk belirir. Geçince bir kez "hayaletini geçtin". Ekran kenarı işareti yok.
@@ -621,6 +622,7 @@
     ctx.restore();
   }
   function drawHayalet(t) {
+    if (mode === 'kapisma') { drawRakip(t); return; }
     if (sim.status !== 'play') return;
     drawRekorCizgisi();
     if (!hayaletIz) return;
@@ -693,9 +695,10 @@
 
   function camTarget() {
     var vh = viewH / K;
-    var t = sim.p.y - vh * (mode === 'endless' ? 0.58 : 0.62) + camBak;
+    var sonsuz = mode === 'endless' || mode === 'kapisma';
+    var t = sim.p.y - vh * (sonsuz ? 0.58 : 0.62) + camBak;
     if (winT !== null) t = sim.p.y - vh * 0.5;
-    if (mode === 'endless') return Math.min(sim.startY + 80 - vh, t);
+    if (sonsuz) return Math.min(sim.startY + 80 - vh, t);
     return Math.max(-170, Math.min(sim.H + 30 - vh, t));
   }
 
@@ -746,6 +749,7 @@
   // rozet satırının altındaki sıradaki hedef yazısı (v0.96; Hikâye'de gizli)
   function hudHedef(h) { var el = $('hudHedef'); if (!el || el._h === h) return; el._h = h; el.innerHTML = h; el.hidden = !h; }
   function updateHud(force) {
+    if (mode === 'kapisma') return kapHud(force);
     var m = E.meters(sim), mult = E.speedMult(sim), combo = sim.combo;
     if (mode === 'endless' && sim.def.bitisM) {
       // v0.96: bitişli Günlük: ortada süre; altında sıradaki yıldızın süresi. Rozetler: tepeye kalan metre, akış
@@ -1051,7 +1055,7 @@
     // bölgenin ortam ışığı (taş kuyuda yok)
     var ob = BOLGELER[bolgeY(cam + vh / 2)];
     if (ob.id !== 'tas') { ctx.fillStyle = 'rgba(' + ob.isik + ',0.07)'; ctx.fillRect(0, cam, CFG.W, vh); }
-    if (mode === 'endless') {
+    if (mode === 'endless' || mode === 'kapisma') {
       // derinlik hissi: yükseldikçe kuyu biraz aydınlanır
       var m = E.meters(sim), a = Math.max(0.18, 0.55 - m / 3000);
       ctx.fillStyle = 'rgba(6,10,11,' + a + ')'; ctx.fillRect(0, cam, CFG.W, vh);
@@ -2579,7 +2583,8 @@
     // oyun ekranı gizliyse (menüye başka yoldan geçildi) çizme ve ilerleme: boyutu 0 tuvale çizim hata verir, pil harcar
     if (canvas.offsetParent === null) { lastT = 0; return; }
     var dt = Math.min(0.05, (t - (lastT || t)) / 1000); lastT = t;
-    if (sim.status === 'play') {
+    if (mode === 'kapisma') kapKare(dt);
+    else if (sim.status === 'play') {
       acc += dt * zamanOlcek(dt);
       var n = 0;
       while (acc >= CFG.DT && n < 8) { E.step(sim); acc -= CFG.DT; n++; if (sim.status !== 'play') break; }
@@ -2608,10 +2613,111 @@
     handleEvents();
     if (window.KuyuMuzik) window.KuyuMuzik.yogunluk(sim.status === 'play' && sim.combo >= 2 ? (sim.combo - 1) / 12 : 0);
     if (mode === 'endless' && sim.status === 'play') { var nb = bolgeY(sim.topY); if (nb !== sonsuzBolge) { /* en yüksek noktaya göre: sınırda inip çıkınca tekrar etmez */ sonsuzBolge = nb; MZ.sahne(BOLGELER[nb].id); floatText(sim.p.x, sim.p.y - 40, BOLGELER[nb].ad, 'rgb(' + BOLGELER[nb].isik + ')', 18); bolgeDuyur(nb, E.meters(sim) + ' m'); } }
-    if (sim.status === 'play' && !paused) maybeIntro();
+    if (sim.status === 'play' && !paused && mode !== 'kapisma') maybeIntro(); // maç tanıtım kartıyla durmaz
     kameraIlerlet(dt);
     render(t, dt);
     updateHud();
+  }
+
+  // ---------- Kapışma (v0.99.31, İstişare 11 Görev 1): 1v1 saf paralel, şimdilik bota karşı ----------
+  // Menüde yok; adresle açılır: ?kapisma=yaris|otuz|su|cark (cark: ranked gibi mod tohumdan) · &bot=0–4 (Acemi…Efsane,
+  // varsayılan 1 Orta) · &tohum=N. Rakip yalnız konum akışından soluk çizilir (efekt, ses, titreşim yok); maç js/kapisma.js'de.
+  var KAP = window.KuyuKapisma || null, kap = null, kapAyar = null;
+  var KAP_AD = { yaris: 'Yarış', otuz: '30 Saniye', su: 'Sudan Kaç' };
+  function startKapisma(mod, guc, tohum) {
+    if (!KAP) return;
+    istatBitir('terk');
+    dailyKey = null; weekKey = null; meydan = null; sarkitDeneme = false;
+    mode = 'kapisma'; yeni = false; deaths = 0;
+    kapAyar = { mod: mod, ranked: mod === 'cark', guc: guc == null ? 1 : guc, tohum: tohum };
+    $('puan').hidden = false;
+    reset();
+  }
+  function kapKur() {
+    var A = kapAyar, r = KAP.rng((Date.now() ^ (Math.random() * 1e9)) >>> 0);
+    var tohum = A.tohum != null ? A.tohum >>> 0 : null, mod = A.mod;
+    if (A.ranked) { if (tohum == null) tohum = (r() * 4294967296) >>> 0; mod = KAP.cark(tohum); } // ranked: mod tohumdan (ileride sunucu)
+    else if (tohum == null) tohum = KAP.havuzTohum(mod, r); // sıradan: botla elenmiş havuzdan
+    var enYuksek = siradakiBolum() - 1; // parkurda yalnız Hikâye'de öğrenilen halka türleri
+    var rakip = new KAP.BotKaynagi(A.guc, (r() * 4294967296) >>> 0);
+    kap = { mod: mod, tohum: tohum, mac: new KAP.Mac({ mod: mod, tohum: tohum, rakip: rakip, acik: KAP.acikTurler(enYuksek) }), donus: 0, sonT: 0 };
+    sim = kap.mac.sim(); def = sim.def;
+    $('baslik').textContent = dl(KAP_AD[mod]) + (A.ranked ? ' · ' + dl('çark') : '');
+  }
+  // Bir kare: iki taraf aynı sim zamanında ilerler (yavaşlatma yok: rakiple aynı saat)
+  function kapKare(dt) {
+    var M = kap.mac;
+    if (!M.bitti) {
+      acc += dt; var n = 0;
+      while (acc >= CFG.DT && n < 8 && !M.bitti) { M.adim(); acc -= CFG.DT; n++; }
+      if (n === 8) acc = 0;
+      if (bekleyen && sim.status === 'play') bekleyeniAt();
+      if (M.oy.donus !== kap.donus) { kap.donus = M.oy.donus; anlar.sonme = null; anlar.yanma = { t0: lastT }; perde = Math.max(perde, 0.6); trail = []; deadT = null; } // düşüşten son halkaya dönüş
+    } else if (!resultShown) { kap.sonT += dt; if (kap.sonT > 1) kapSonuc(); }
+  }
+  // Soluk rakip: silik siluet ve ince ip; ekran dışındaysa kenarda küçük ok ve metre farkı
+  function drawRakip(t) {
+    if (!kap) return;
+    var d = kap.mac.rakip.durum(), vh = viewH / K, a = d.status === 'dead' ? 0.12 : 0.3;
+    ctx.save();
+    ctx.globalAlpha = a;
+    if (d.ip) { ctx.strokeStyle = '#dff3f6'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.ip.x, d.ip.y); ctx.stroke(); }
+    ctx.fillStyle = '#dff3f6'; ctx.beginPath(); ctx.arc(d.x, d.y, CFG.R, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    var ust = cam + vh * 0.17, alt = cam + vh - 18, fark = Math.round((sim.p.y - d.y) / 20);
+    if (d.y > ust && d.y < alt) return;
+    var yukari = d.y <= ust, x = Math.max(16, Math.min(CFG.W - 16, d.x)), y = yukari ? ust : alt;
+    ctx.save();
+    ctx.globalAlpha = 0.7; ctx.fillStyle = '#dff3f6';
+    ctx.beginPath(); ctx.moveTo(x, y + (yukari ? -6 : 6)); ctx.lineTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.closePath(); ctx.fill();
+    ctx.font = '700 11px "Figtree", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = yukari ? 'top' : 'bottom';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,13,14,0.8)';
+    var yz = (fark > 0 ? '+' : '') + fark + ' m';
+    ctx.strokeText(yz, x, y + (yukari ? 3 : -3)); ctx.fillText(yz, x, y + (yukari ? 3 : -3));
+    ctx.restore();
+    void t;
+  }
+  function kapHud(force) {
+    var M = kap.mac, a = M.oy.durum(), b = M.rakip.durum(), A = KAP.AYAR[kap.mod], m = a.m;
+    var key = 'k' + Math.floor(M.t * 10) + '|' + m + '|' + b.m + '|' + Math.round(a.maxVy) + '|' + Math.round(b.maxVy);
+    if (key === lastHud && !force) return; lastHud = key;
+    var rk = function (deger, aria) { return rozet('r-rakip', 'metre', deger, dl('rakip'), aria); };
+    if (kap.mod === 'otuz') {
+      $('puan').innerHTML = Math.max(0, Math.ceil(A.sure - M.t)) + '<small>' + dl('sn') + '</small>';
+      $('cipler').innerHTML = rozet('r-hiz', 'hiz', fmt(E.speedMs(a.maxVy), 0), dl('en yüksek'), dl('en yüksek hızın {n} m/sn', { n: fmt(E.speedMs(a.maxVy), 0) })) +
+        rk(fmt(E.speedMs(b.maxVy), 0), dl('rakibin en yüksek hızı {n} m/sn', { n: fmt(E.speedMs(b.maxVy), 0) }));
+    } else {
+      $('puan').innerHTML = sureYazi(M.t).replace(/,\d$/, '') + '<small>' + dl('süre') + '</small>';
+      $('cipler').innerHTML = rozet('r-metre', 'metre', kap.mod === 'yaris' ? Math.min(m, A.bitisM) + '/' + A.bitisM : m + ' m', dl('yükseklik'), dl('{n} metre', { n: m })) +
+        rk(b.m + ' m', dl('rakip {n} metrede', { n: b.m }));
+    }
+    hudHedef(dl('Rakip: {ad} · yapay', { ad: dl(M.rakip.ad) }));
+  }
+  function kapSonuc() {
+    resultShown = true;
+    kartlariGoster(700);
+    var M = kap.mac, s = M.sonuc, a = s.oy, b = s.rakip, A = KAP.AYAR[kap.mod];
+    var ben = s.kazanan === 'oy', ber = s.kazanan === 'berabere';
+    var title = dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin');
+    var neden = { tepe: 'Tepeye ilk varan kazanır', hiz: 'En yüksek hıza ulaşan kazanır', yukseklik: 'Hızlar eşit: yüksekte olan kazandı', su: 'İlk sönen kaybeder', ikisi: 'İkiniz de söndünüz: yüksekte olan kazandı', sure: 'Süre doldu: yüksekte olan kazandı' }[s.neden] || '';
+    function deger(d) {
+      if (kap.mod === 'yaris') return d.status === 'won' ? sureYazi(d.bitisT) : dl('{n} m kaldı', { n: Math.max(0, A.bitisM - d.m) });
+      if (kap.mod === 'otuz') return dl('{n} m/sn', { n: fmt(E.speedMs(d.maxVy), 0) }) + ' · ' + d.m + ' m';
+      return (d.sondu ? sureYazi(d.t) : sureYazi(s.sure)) + ' · ' + d.m + ' m';
+    }
+    $('kart').className = 'kart sonuc';
+    $('kart').innerHTML =
+      '<div class="sonuc-bas"><h2>' + title + '</h2><span>' + dl(KAP_AD[kap.mod]) + ' · ' + dl(neden) + '</span></div>' +
+      '<div class="istatistik">' +
+      stat(IK.metre, dl('Sen') + ' · ' + deger(a), dl('Sen'), false) +
+      stat(IK.akis, dl(M.rakip.ad) + ' (' + dl('yapay') + ') · ' + deger(b), dl('Rakip: {ad} · yapay', { ad: dl(M.rakip.ad) }), false) +
+      '</div>' +
+      '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Rövanş') + '</button>' +
+      '<div class="dur-iki"><button type="button" id="menuDonBtn">Ana menü</button></div>';
+    showSheet();
+    $('menuDonBtn').onclick = function () { goHome(); };
+    $('yenidenBtn').onclick = function () { reset(); };
+    $('yenidenBtn').focus({ preventScroll: true });
   }
 
   // ---------- sonuçlar ----------
@@ -3117,7 +3223,10 @@
     MZ.kis(true);
     active = null; // parmak panelde kalkarsa ip bırakılmasın
     var m = E.meters(sim);
-    if (mode === 'endless') {
+    if (mode === 'kapisma' && kap) {
+      $('duraklatBilgi').textContent = dl(KAP_AD[kap.mod]) + ' · ' + m + ' m · ' + dl('Rakip: {ad} · yapay', { ad: dl(kap.mac.rakip.ad) });
+      $('bastanYazi').textContent = dl('Yeni maç');
+    } else if (mode === 'endless') {
       $('duraklatBilgi').textContent = dl(dailyKey ? 'Günlük Kuyu' : weekKey ? 'Haftalık Kuyu' : 'Sonsuz Kuyu') + ' · ' + m + ' m · ' + dl('{p} puan · akış x{n}', { p: E.score(sim), n: sim.combo });
       $('bastanYazi').textContent = dl('Yeni koşu');
     } else {
@@ -3163,7 +3272,7 @@
   // Bölüm sonu yürüyüşü ya da bölge finali sürerken menü düğmesi sonuç kartını açar (bölüm kaydedilmeden çıkılmasın).
   $('menuBtn').onclick = function () {
     if (devamDurum) { devamBitir(false); return; } // teklif açıkken: geç (koşu kaydedilir)
-    if (sim && sim.status === 'won' && !resultShown) { if (mode === 'endless') showEndlessResult(); else if (finalT !== null) finalBitir(); else showLevelResult(); return; }
+    if (sim && sim.status === 'won' && !resultShown) { if (mode === 'kapisma') kapSonuc(); else if (mode === 'endless') showEndlessResult(); else if (finalT !== null) finalBitir(); else showLevelResult(); return; }
     if (sim && sim.status === 'play' && !paused) pauseGame(); else goHome();
   };
   $('devamBtn').onclick = resumeGame;
@@ -3191,7 +3300,7 @@
     ev.preventDefault();
     ac();
     if (finalT !== null) { if (finalT > 1) finalBitir(); return; }
-    if (!sim || paused || sim.status !== 'play') return;
+    if (!sim || paused || sim.status !== 'play' || (mode === 'kapisma' && kap && kap.mac.bitti)) return;
     active = ev.pointerId;
     try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
     // Tek el: dokunuşun ekrandaki yatay yeri yönü seçer (sol / orta / sağ), nişan yardımı hedefi bulur.
@@ -3206,7 +3315,7 @@
     // Yükselirken yukarıdaki hedef menzilin hemen ötesindeyse kanca kısa süre bekler (nişan kuralı: yukarısı öncelikli)
     if (tgt.bekle) { bekleyen = { f: f, son: sim.t + CFG.BEKLE_SN }; return; }
     bekleyen = null;
-    E.press(sim, tgt.x, tgt.y, { rescue: !!tgt.rescue, keep: !!tgt.miss });
+    basK(tgt.x, tgt.y, { rescue: !!tgt.rescue, keep: !!tgt.miss });
   });
   // Bekleyen atış: yukarı hedef menzile girince ona; süre biter ya da düşmeye başlarsan o taraftaki hedefe (aşağıdaki)
   var bekleyen = null;
@@ -3217,12 +3326,14 @@
     bekleyen = null;
     var dx = a.x - sim.p.x, dy = a.y - sim.p.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
     aim = { x: dx / d, y: dy / d };
-    E.press(sim, a.x, a.y, { rescue: !!a.rescue, keep: !!a.miss });
+    basK(a.x, a.y, { rescue: !!a.rescue, keep: !!a.miss });
   }
+  // Kapışma'da kanca ve bırakış maçın dokunuş günlüğüne yazılarak gider (Görev 4: sunucu doğrulaması)
+  function basK(x, y, op) { if (mode === 'kapisma' && kap) kap.mac.bas(x, y, op); else E.press(sim, x, y, op); }
   function up(ev) {
     if (ev.pointerId !== active) return;
     active = null;
-    E.release(sim);
+    if (mode === 'kapisma' && kap) kap.mac.birak(); else E.release(sim);
   }
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
@@ -3249,10 +3360,15 @@
     // test: oyun döngüsü çalışmazken (gizli sekme) sonuç kartını göster
     sonuc: function () { if (sim) { sim.status = mode === 'level' ? 'won' : 'dead'; if (mode === 'level') showLevelResult(); else showEndlessResult(); } },
     // test: döngü durmuşken (gizli panel) motoru n adım ilerletip bir kare çizer. t gerçek saatle (performance.now() ve sonrası) verilmeli: ileri bir t, gerçek döngüde eksi dt verir ve kamerayı bozar
-    kare: function (n, t) { for (var i = 0; i < (n || 0) && sim.status === 'play'; i++) E.step(sim); lastT = t || lastT; handleEvents(); kameraIlerlet(1 / 60); render(t || lastT, 1 / 60); updateHud(); } };
+    kare: function (n, t) {
+      if (mode === 'kapisma' && kap) { for (var j = 0; j < (n || 0) && !kap.mac.bitti; j++) kap.mac.adim(); kap.sonT = kap.mac.bitti ? 9 : 0; if (kap.mac.bitti && !resultShown) kapSonuc(); }
+      else for (var i = 0; i < (n || 0) && sim.status === 'play'; i++) E.step(sim);
+      lastT = t || lastT; handleEvents(); kameraIlerlet(1 / 60); render(t || lastT, 1 / 60); updateHud(); },
+    kapisma: function () { return kap; } };
 
   // Ekran yöneticisinin kullandığı arayüz
   window.KuyuGame = {
+    startKapisma: function (mod, guc, tohum) { ac(); startKapisma(mod, guc, tohum); }, // v0.99.31: menüde yok (Görev 1)
     // skor tablosu (v0.73): bugünün ve bu haftanın tahta adı, bitişe kalan süre
     tahtalar: function () { return { gunluk: 'g-' + todayKey(), haftalik: 'h-' + haftaKey(), haftaKalan: kalanYazi(msHaftaSonu()), gunKalan: kalanYazi(864e5 - (Date.now() + GUN_KAYMA) % 864e5) }; },
     onlineAcik: function () { return !!(ONLINE && ONLINE.acik()); },

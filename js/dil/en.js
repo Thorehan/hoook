@@ -1110,6 +1110,34 @@
     // v0.99.26: harita çipi
     'harita ›': 'map ›',
     'Dokun, hemen başla': 'Tap to start now',
-    '{n} bölüm geçildi': '{n} levels cleared'
+    '{n} bölüm geçildi': '{n} levels cleared',
+    // v0.99.31 · Kapışma (İstişare 11, Görev 1; menüde yok)
+    'Yarış': 'Race',
+    '30 Saniye': '30 Seconds',
+    'Sudan Kaç': 'Outrun the Water',
+    'çark': 'wheel',
+    'sn': 's',
+    'en yüksek': 'top',
+    'en yüksek hızın {n} m/sn': 'your top speed {n} m/s',
+    'rakip': 'rival',
+    'rakibin en yüksek hızı {n} m/sn': "rival's top speed {n} m/s",
+    'rakip {n} metrede': 'rival at {n} m',
+    'Rakip: {ad} · yapay': 'Rival: {ad} · bot',
+    'Berabere': 'Draw',
+    'Kaybettin': 'You lost',
+    'Tepeye ilk varan kazanır': 'First to the top wins',
+    'En yüksek hıza ulaşan kazanır': 'Top speed wins',
+    'Hızlar eşit: yüksekte olan kazandı': 'Speeds tied: the higher climber won',
+    'İlk sönen kaybeder': 'First to go out loses',
+    'İkiniz de söndünüz: yüksekte olan kazandı': 'You both went out: the higher climber won',
+    'Süre doldu: yüksekte olan kazandı': "Time's up: the higher climber won",
+    '{n} m kaldı': '{n} m to go',
+    'Sen': 'You',
+    'yapay': 'bot',
+    'Rövanş': 'Rematch',
+    'Yeni maç': 'New match',
+    'Acemi': 'Rookie',
+    'İyi': 'Good',
+    'Usta': 'Expert'
   });
 })(typeof window !== 'undefined' ? window : this);

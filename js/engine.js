@@ -283,9 +283,9 @@
     return dx * dx + dy * dy < R * R;
   }
 
-  function integrate(b, dt) {
+  function integrate(b, dt, maxV) {
     var vx = (b.x - b.px) * 0.9995, vy = (b.y - b.py) * 0.9995;
-    var max = CFG.MAXV * dt, sp = Math.sqrt(vx * vx + vy * vy);
+    var max = (maxV || CFG.MAXV) * dt, sp = Math.sqrt(vx * vx + vy * vy); // v0.99.31: Kapışma 30 Saniye'de def.maxV
     if (sp > max) { vx *= max / sp; vy *= max / sp; }
     b.px = b.x; b.py = b.y;
     b.x += vx; b.y += vy + CFG.G * dt * dt;
@@ -702,7 +702,7 @@
     }
 
     // oyuncu
-    integrate(p, dt);
+    integrate(p, dt, s.def.maxV);
     // kanat: kancasız, sabit hızla yukarı; yatayda kuyunun ortasına doğru süzül
     if (s.guc && s.guc.kanat > 0) {
       s.guc.kanat -= dt;

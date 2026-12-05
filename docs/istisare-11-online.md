@@ -25,7 +25,7 @@
 
 | Görev | Kapsam | Durum |
 |---|---|---|
-| **1** | Üç modu bota karşı oynanır hâle getirmek (mekanik çekirdek, menüde görünmez, adres parametresiyle) ve arayüz yaklaşımı | sürüyor |
+| **1** | Üç modu bota karşı oynanır hâle getirmek (mekanik çekirdek, menüde görünmez, adres parametresiyle) ve arayüz yaklaşımı | Adım B v0.99.31; Adım C yaklaşımı onay bekliyor (`docs/istisare-11-arayuz.md`) |
 | 2 | Altın (İngilizce coin) parası ve ranked giriş ekonomisi; "altın zincir" mekaniğinin adı değişecek | bekliyor |
 | 3 | Rank kademeleri, puan dengesi, maç içi özel görevler | bekliyor |
 | 4 | Canlı eşleşme (Durable Objects, sunucu doğrulaması) | bekliyor |
@@ -48,4 +48,33 @@ Giriş noktası (varsayılan: Yarışma sekmesi, 10. bölümden sonra), sıradan
 
 ## Uygulama günlüğü
 
-(Görev 1 ilerledikçe sürüm sürüm eklenir.)
+### v0.99.31 (05/12/2026) · Görev 1 Adım B: mekanik çekirdek
+
+- **Kod:** `js/kapisma.js` (DOM bilmez, Node'da da çalışır): `parkur(mod, tohum, acik)`, `Taraf` (bir tarafın sim'i ve mod kuralları), `Bot` (güç kademeleri Acemi, Orta (temkinli), İyi, Usta, Efsane (akış); hata ve tepki gecikmesi), `BotKaynagi` (rakip kaynağı arayüzü: `baslat`, `adim`, `durum`, `yapay`, `ad`; Görev 4'te ağ kaynağı aynısını sağlar), `Mac` (iki taraf aynı sim zamanında; `bas`/`birak` dokunuş günlüğüne yazar; `karar` mod kuralı), `cark(tohum)`, `HAVUZ` (botla elenmiş tohumlar).
+- **Üretici:** `gen.createEndless(..., { kapisma: true })` ateşböceği, zincir ve güç koymaz; yan yol halkaları sade halka olur. Rastgele sayı çağrıları aynı; kapalıyken çıktı birebir aynı (Günlük, Haftalık, kısa bölümler ve ikinci yolculuk: 697 tanımın özeti öncekiyle aynı).
+- **Motor:** `integrate` hız tavanını `def.maxV`'den alabilir (yalnız 30 Saniye'de 2600; diğer her yerde `CFG.MAXV` 1150).
+- **Modlar (ayarlar `AYAR`):**
+  - Yarış: 500 m (Günlük'ün bitişi gibi), su yok. Düşüş: tutunulan en yüksek yerin 520 birim altı → 1 sn sonra son tutunulan halkaya dönüş (sim zamanı akar, hata zaman kaybettirir). Motor güvenli halkayı yalnız izleyen suda tuttuğu için `Taraf` kendisi tutar.
+  - 30 Saniye: sınırsız kuyu, tam 30 sn; yalnız yukarı anlık hız; beraberlikte yüksekte olan.
+  - Sudan Kaç: iki tarafa aynı su; yüksekliği yalnız sim zamanına bağlı (`Taraf.suAdim`): 1 sn sonra 45 birim/sn'den başlar, her 8 sn'de ikiye katlanır. Maç başında başlar (ilk kancayı beklemez). Sonsuz modun "su çok geride kalmasın" yaklaştırması uygulanmaz.
+- **Parkur:** öğrenilmemiş türler kapalı (kor 20., çark 50., akıntı 69. bölüm); yay, sarkaç, geçit, kapı, dal Günlük'teki gibi her zaman var (Günlük de bunları açık tutuyor).
+- **Oyunda:** menüde yok; `?kapisma=yaris|otuz|su|cark&bot=0–4&tohum=N` (`cark`: ranked gibi mod tohumdan). Rakip silik daire + ince ip; ekran dışındaysa kenarda ok ve metre farkı (mini yazı). Efekt, ses, titreşim yok. Maç tanıtım kartıyla durmaz, istatistik ve ölçüm yazılmaz, ödül yok. Üst panelde mod ölçüsü ve "Rakip: Orta · yapay"; sonuç kartı ve Rövanş (deneme hâli; asıl arayüz Adım C onayından sonra).
+- **Ölçüm** (`node tools/kapisma-olcum.js 20`, oyundaki gibi havuz tohumlarıyla):
+
+| Eşleşme | Yarış | 30 Saniye | Sudan Kaç |
+|---|---|---|---|
+| Acemi = Acemi | 10-10 · 39,2 sn | 12-8 · hız 1680 | 11-9 · 33,2 sn |
+| Orta = Orta | 9-11 · 35,0 sn · kaybeden ~2,0 sn geride | 13-7 · 1673 | 6-12 (2 ber.) · 35,5 sn |
+| İyi = İyi | 9-11 · 14,7 sn | 5-15 · 2378 | 7-13 · 47,8 sn |
+| Usta = Usta | 11-9 · 11,5 sn | 14-6 · 2665 | 11-9 · 53,3 sn |
+| Efsane = Efsane | 11-9 · 11,2 sn | 10-10 · 2768 | 9-11 · 54,7 sn |
+| Orta > Acemi | 18-2 | 12-8 | 18-2 |
+| İyi > Orta | 20-0 | 20-0 | 20-0 |
+| Usta > İyi | 20-0 | 17-3 | 20-0 |
+| Efsane > Usta | 17-3 | 18-2 | 20-0 |
+| Spam – İyi | 1-19 | 2-18 | 0-20 |
+| Spam – Acemi | 20-0 | 16-4 | 18-2 |
+| Tek taraf – Acemi / Orta / İyi | 0 / 0 / 0 | **10 / 11 / 1** (20'de) | 0 / 0 / 0 |
+
+- **30 Saniye bulgusu (Fable'a soruldu):** en yüksek hız kademe arasında akış botlarında ayrışıyor (İyi 2378, Usta 2665, Efsane 2768; üst kademe 17-3, 18-2 kazanıyor), temkinli botlarda ayrışmıyor (Acemi 1680, Orta 1673; 12-8). Akış botlarında en yüksek hızın %70–90'ı bir hız halkasından sonraki 0,6 sn içinde: tek bir hız halkası sonucu büyük ölçüde belirliyor. Serbest uçuşta hız tavana (2600) dayanıyor. Tek tarafa basan temkinli oyuncuyu yarı yarıya yeniyor (ip çekme ve sallanmanın anlık hızı, dikkatli oynayanınkinden düşük değil); ölçülen pencereler (0,25–5 sn ortalama, yalnız serbest uçuş, yalnız yeni yükseklik, yalnız itişten sonra) bunu değiştirmedi. Seçenekler raporda.
+- **Mevcut ölçümler** (bot, nişan, oyuncu, spam, hata 6, geri 16, hikaye-olcum, hikaye-denge, denge, ekonomi-olcum, sarkit-test, zincir-olcum ve altı birim testi): önceki sürümle birebir aynı çıktı.

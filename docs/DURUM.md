@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.30)
+## Son durum (v0.99.31)
 
+- **v0.99.31** (05/12/2026, İstişare 11 Görev 1 Adım B): Kapışma çekirdeği (`js/kapisma.js`), üç mod bota karşı, menüde yok (`?kapisma=yaris|otuz|su|cark&bot=0–4`). Ölçüm `node tools/kapisma-olcum.js`. Açık: 30 Saniye'de tek taraf temkinli bota yarı yarıya kazanıyor (Fable'a soruldu); arayüz yaklaşımı `docs/istisare-11-arayuz.md` onay bekliyor. Sırada: Haftalık hak değişikliği, Görev 2 (altın), Görev 3 (rank).
 - **İstişare 11 · Kapışma (05/12/2026):** Hoook'a 1v1 "Kapışma" geliyor (Yarış, 30 Saniye, Sudan Kaç; önce bota karşı). Görevler Fable sohbetinden gelir. Plan ve kararlar `docs/istisare-11-online.md`. Paket 1 için karar yok.
 - **v0.99.30** (05/12/2026, Törehan): Altın zincir Günlük'te 06/12'den, Haftalık'ta 07/12 haftasından itibaren halkalarda; halkadaki zincirin alma yarıçapı 40 (Hikâye'de de). Bugünkü kuyular değişmedi.
 - **v0.99.29** (05/12/2026, Törehan): Altın zincir düzeltmesi: zincir ana yolun üç ardışık halkasında (akışla art arda tutun), ayna bölümlerinde aynalanıyor. Tamamlanamayan zincirli bölüm 16 → 0 (`node tools/zincir-olcum.js`). Telefonda denenecek: `docs/telefon-testi.md` §59.
