@@ -355,34 +355,57 @@
     return out;
   }
 
-  // ---------- Günlük ve Haftalık Kuyu: deneme hakları (v0.64) ----------
+  // ---------- Günlük ve Haftalık Kuyu: deneme hakları (v0.64; Haftalık v0.99.32) ----------
   // Serbest Sonsuz Kuyu kalktı; yarışma modlarında her koşu bir hak harcar (Yeniden dene ve Baştan başla dahil).
-  // Hak bitince video ile +1 deneme: 1. yenileme 1 video, 2. yenileme 2 video, … 5. yenileme 5 video; sonra o gün/hafta
-  // başka reklam ve deneme yok, oyuncu Hikâye'ye yönlendirilir. Video yalnız oyuncu seçerse oynar.
-  var HAK = { gunluk: 3, haftalik: 5 }, YENILEME_EN = 5;
-  function hakKayit(save, tur, key) {
+  // Günlük: günde 3 deneme; bitince video ile +1: 1. yenileme 1 video, 2. yenileme 2 video, … 5. yenileme 5 video; sonra
+  // o gün başka reklam ve deneme yok, oyuncu Hikâye'ye yönlendirilir.
+  // Haftalık (v0.99.32, Törehan 05/12): günde 1 ücretsiz deneme; sonrakiler her biri 1 video, günde en çok 4 (toplam 5).
+  // Gün Günlük Kuyu ile aynı anda döner, kullanılmayan hak birikmez; haftalık sıralama ve lig aynen (haftanın en iyisi).
+  // Eski kural (haftada 5 deneme, artan video) kalktı; yürüyen haftada eski kuraldan kalan denemeler o hafta sonuna dek
+  // ücretsiz deneme olarak durur (devir), kimse hak kaybetmez. Video yalnız oyuncu seçerse oynar.
+  var HAK = { gunluk: 3, haftalik: 1 }, YENILEME_EN = 5;
+  var YENILEME = { gunluk: { en: 5, artan: true }, haftalik: { en: 4, artan: false } };
+  var HAK_ESKI_HAFTALIK = 5; // v0.99.31'e kadar haftada 5 deneme (devir hesabı için)
+  var HAFTA_UCRETSIZ = HAK.haftalik * 7; // ölçüm: haftada ücretsiz Haftalık denemesi
+  // Aylık pass (Görev 4) için tek denetim: pass varsa deneme sınırı ve hak videosu yok. Pass gelene kadar hep false.
+  function passAktif(save) { return !!(save && save.pass && save.pass.aktif && (!save.pass.bitis || save.pass.bitis > Date.now())); }
+  function hakKayit(save, tur, key, hafta) {
     if (!save.haklar) save.haklar = {};
     var h = save.haklar[tur];
-    if (!h || h.key !== key) h = save.haklar[tur] = { key: key, kullanilan: 0, ek: 0, yenileme: 0, izlenen: 0 };
+    if (tur === 'haftalik' && h && !h.gun && hafta && h.key === hafta) {
+      // eski haftalık kayıt (bu hafta): kalan denemeler hafta sonuna dek devreder
+      save.haklar.haftalikDevir = { hafta: hafta, n: Math.max(0, HAK_ESKI_HAFTALIK + (h.ek || 0) - (h.kullanilan || 0)) };
+    }
+    if (!h || h.key !== key || (tur === 'haftalik' && !h.gun)) h = save.haklar[tur] = { key: key, kullanilan: 0, ek: 0, yenileme: 0, izlenen: 0, gun: tur === 'haftalik' || undefined };
     return h;
   }
-  function hakDurum(save, tur, key) {
-    var h = hakKayit(save, tur, key), toplam = HAK[tur] + h.ek;
-    return { kalan: Math.max(0, toplam - h.kullanilan), toplam: toplam, kullanilan: h.kullanilan, yenileme: h.yenileme,
-      bedel: h.yenileme < YENILEME_EN ? h.yenileme + 1 : null, izlenen: h.izlenen, son: h.yenileme >= YENILEME_EN };
+  function devir(save, tur, hafta) {
+    var d = tur === 'haftalik' && save.haklar && save.haklar.haftalikDevir;
+    return d && hafta && d.hafta === hafta ? d : null;
   }
-  function hakKullan(save, tur, key) {
-    if (hakDurum(save, tur, key).kalan <= 0) return false;
-    hakKayit(save, tur, key).kullanilan++;
-    return true;
+  // tur 'haftalik' için key günün anahtarı, hafta haftanın anahtarı (devir için)
+  function hakDurum(save, tur, key, hafta) {
+    var h = hakKayit(save, tur, key, hafta), Y = YENILEME[tur], dv = devir(save, tur, hafta), dn = dv ? dv.n : 0;
+    if (passAktif(save)) return { kalan: 99, toplam: 99, kullanilan: h.kullanilan, yenileme: h.yenileme, bedel: null, izlenen: 0, son: false, sinirsiz: true };
+    var toplam = HAK[tur] + h.ek + dn;
+    return { kalan: Math.max(0, HAK[tur] + h.ek - h.kullanilan) + dn, toplam: toplam, kullanilan: h.kullanilan, yenileme: h.yenileme,
+      bedel: h.yenileme < Y.en ? (Y.artan ? h.yenileme + 1 : 1) : null, izlenen: h.izlenen, son: h.yenileme >= Y.en, devir: dn, enCok: Y.en };
+  }
+  function hakKullan(save, tur, key, hafta) {
+    var h = hakKayit(save, tur, key, hafta);
+    if (passAktif(save)) { h.kullanilan++; return true; }
+    if (h.kullanilan < HAK[tur] + h.ek) { h.kullanilan++; return true; } // önce günün hakkı
+    var dv = devir(save, tur, hafta);
+    if (dv && dv.n > 0) { dv.n--; return true; } // sonra eski haftadan devreden
+    return false;
   }
   // Bir video izlendi. Döner: { yenilendi, kalanVideo } ya da sınır dolduysa null
-  function hakVideo(save, tur, key) {
-    var h = hakKayit(save, tur, key);
-    if (h.yenileme >= YENILEME_EN) return null;
+  function hakVideo(save, tur, key, hafta) {
+    var h = hakKayit(save, tur, key, hafta), Y = YENILEME[tur], bedel = Y.artan ? h.yenileme + 1 : 1;
+    if (h.yenileme >= Y.en || passAktif(save)) return null;
     h.izlenen++;
-    if (h.izlenen >= h.yenileme + 1) { h.yenileme++; h.izlenen = 0; h.ek++; return { yenilendi: true, kalanVideo: 0 }; }
-    return { yenilendi: false, kalanVideo: h.yenileme + 1 - h.izlenen };
+    if (h.izlenen >= bedel) { h.yenileme++; h.izlenen = 0; h.ek++; return { yenilendi: true, kalanVideo: 0 }; }
+    return { yenilendi: false, kalanVideo: bedel - h.izlenen };
   }
   // ---------- Günün hedefi (v0.64) ----------
   // Her gün bir hedef metre (600–1000, günün tarihinden); 1 yıldız hedef, 2 yıldız 1,5 kat, 3 yıldız 2 kat.
@@ -546,7 +569,7 @@
     return null;
   }
 
-  var api = { bolgeOdul: bolgeOdul, bolgeOdulAnahtar: bolgeOdulAnahtar, HAK: HAK, YENILEME_EN: YENILEME_EN, hakDurum: hakDurum, hakKullan: hakKullan, hakVideo: hakVideo,
+  var api = { bolgeOdul: bolgeOdul, bolgeOdulAnahtar: bolgeOdulAnahtar, HAK: HAK, YENILEME_EN: YENILEME_EN, YENILEME: YENILEME, HAFTA_UCRETSIZ: HAFTA_UCRETSIZ, passAktif: passAktif, hakDurum: hakDurum, hakKullan: hakKullan, hakVideo: hakVideo,
     YILDIZ_ODUL: YILDIZ_ODUL, gunHedef: gunHedef, yildizSay: yildizSay, GUN_BITIS: GUN_BITIS, gunBitisli: gunBitisli, gunBitisPuan: gunBitisPuan, gunSureYildiz: gunSureYildiz, gunYildizOdul: gunYildizOdul, gunYildizKaydet: gunYildizKaydet, gunYildizDurum: gunYildizDurum,
     SERI_ODUL: SERI_ODUL, gecmisYaz: gecmisYaz,
     HAFTA_YILDIZ_ODUL: HAFTA_YILDIZ_ODUL, haftaHedef: haftaHedef, haftaYildizSay: haftaYildizSay, haftaYildizKaydet: haftaYildizKaydet, haftaYildizDurum: haftaYildizDurum,

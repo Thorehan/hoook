@@ -276,7 +276,7 @@
     $('yanGunluk').setAttribute('aria-label', tx('Günlük Kuyu: {kural}, {hedef}, {y} yıldız, {hak}', { kural: tx(di.kural.ad), hedef: di.hedef.yazi, y: di.yildiz, hak: hakYazi(di.hak, 'yarın') }) +
       (di.streak ? ', ' + tx('{n} gün seri', { n: di.streak }) : ''));
     $('yanHaftalikAlt').textContent = (hf.ligAd ? hf.ligAd + ' · ' : '') + (hf.hak.kalan > 0 ? hf.hak.kalan + '/' + hf.hak.toplam : 'bitti');
-    $('yanHaftalik').setAttribute('aria-label', tx('Haftalık Kuyu: hedef {p} puan, {y} yıldız, {lig}, {hak}', { p: hf.hedef.puan, y: hf.yildiz, lig: hf.ligAd ? tx('{lig} ligi', { lig: tx(hf.ligAd) }) : tx('lig yok'), hak: hakYazi(hf.hak, 'pazartesi') }));
+    $('yanHaftalik').setAttribute('aria-label', tx('Haftalık Kuyu: hedef {p} puan, {y} yıldız, {lig}, {hak}', { p: hf.hedef.puan, y: hf.yildiz, lig: hf.ligAd ? tx('{lig} ligi', { lig: tx(hf.ligAd) }) : tx('lig yok'), hak: hakYazi(hf.hak, 'yarın') }));
     isikGuncelle();
     var ik = G.isik ? G.isik() : null;
     if (ik && ik.seviye > ik.gorulen) { G.isikGordu(ik.seviye); setTimeout(function () { toast(tx('Kuyu biraz daha aydınlandı · Işık {a}/{b}', { a: ik.seviye, b: ik.en }) + (ik.odul ? ' · ' + tx('Dolap\'ta yeni: {ad} {tur}', { ad: tx(ik.odul.ad), tur: tx(window.KuyuEkonomi.TURLER[ik.odul.tur]).toLocaleLowerCase(yerKod()) }) : ''), ik.odul ? 3600 : 2400); }, 700); }
@@ -388,11 +388,11 @@
     var d = G.hakDurum(tur), ad = tur === 'gunluk' ? tx('Günlük Kuyu') : tx('Haftalık Kuyu'), taban = window.KuyuEkonomi.HAK[tur];
     $('hakBaslik').textContent = 'Denemeler bitti'; // v0.90: kısa tabela; mod adı metnin başında
     if (d.son) {
-      $('hakMetin').textContent = tx(tur === 'gunluk' ? '{ad} · bugün başka deneme yok. Yarın {n} yeni deneme. Bu arada Hikâye seni bekliyor.' : '{ad} · bu hafta başka deneme yok. Pazartesi {n} yeni deneme. Bu arada Hikâye seni bekliyor.', { ad: ad, n: taban });
+      $('hakMetin').textContent = tx(tur === 'gunluk' ? '{ad} · bugün başka deneme yok. Yarın {n} yeni deneme. Bu arada Hikâye seni bekliyor.' : '{ad} · bugün başka deneme yok. Yarın 1 yeni deneme; haftanın en iyi koşun sayılır. Bu arada Hikâye seni bekliyor.', { ad: ad, n: taban });
       $('hakVideoBtn').hidden = true; $('hakVideoSay').innerHTML = '';
     } else {
-      $('hakMetin').textContent = tx(tur === 'gunluk' ? '{ad} · video izleyerek 1 deneme daha alabilirsin. Her yenilemede bir video daha gerekir (1, 2, 3, 4, 5); {n} yenilemeden sonra yarına kadar başka deneme yok.' : '{ad} · video izleyerek 1 deneme daha alabilirsin. Her yenilemede bir video daha gerekir (1, 2, 3, 4, 5); {n} yenilemeden sonra haftaya kadar başka deneme yok.', { ad: ad, n: window.KuyuEkonomi.YENILEME_EN });
-      $('hakVideoSay').innerHTML = (d.yenileme + 1) + '. yenileme: ' + Array.apply(null, Array(d.bedel)).map(function (x, i) { return '<i class="' + (i < d.izlenen ? 'var' : '') + '"></i>'; }).join('');
+      $('hakMetin').textContent = tx(tur === 'gunluk' ? '{ad} · video izleyerek 1 deneme daha alabilirsin. Her yenilemede bir video daha gerekir (1, 2, 3, 4, 5); {n} yenilemeden sonra yarına kadar başka deneme yok.' : '{ad} · her video 1 deneme daha verir; bugün {k} video hakkın kaldı. Günde en çok 5 deneme.', { ad: ad, n: window.KuyuEkonomi.YENILEME_EN, k: d.enCok - d.yenileme });
+      $('hakVideoSay').innerHTML = tur === 'haftalik' ? '' : (d.yenileme + 1) + '. yenileme: ' + Array.apply(null, Array(d.bedel)).map(function (x, i) { return '<i class="' + (i < d.izlenen ? 'var' : '') + '"></i>'; }).join('');
       $('hakVideoBtn').hidden = false; $('hakVideoBtn').innerHTML = IK.svg('video') + tx('Video izle ({a}/{b})', { a: d.izlenen + 1, b: d.bedel });
     }
     $('hakHikayeBtn').textContent = G.hikayeBitti() ? 'Hikâye' : tx('Hikâye\'ye devam · {n}. bölüm', { n: G.siradaki() });

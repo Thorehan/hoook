@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-12-05 · v0.99.32 · Haftalık Kuyu hakkı günlük: günde 1 ücretsiz + 4 video (her biri 1 video); eski haftadan kalan hafta sonuna dek devreder; pass denetimi `EKO.passAktif` (kapalı). Ekonomi ölçümü önce/sonra ~145 → ~153.
 - 2026-12-05 · v0.99.31 · İstişare 11 Görev 1 Adım B: Kapışma çekirdeği (iki sim, rakip kaynağı, bot kademeleri, Yarış / 30 Saniye / Sudan Kaç), adresle açılır; ölçüm aracı `tools/kapisma-olcum.js`; arayüz yaklaşımı yazıldı (onay bekliyor).
 - 2026-12-05 · v0.99.30 · Altın zincir Günlük (06/12) ve Haftalık (07/12 haftası) için de halkalarda; halkadaki zincir alma yarıçapı 40.
 - 2026-12-05 · v0.99.29 · Altın zincir düzeltmesi: zincir üç ardışık ana halkada, ayna bölümlerinde aynalanıyor; tamamlanamayan zincirli bölüm 16 → 0.

@@ -58,8 +58,10 @@ const basarimToplam = GOREV.ACH.length * EKO.BASARIM_ATES.reduce((a, b) => a + b
 // Yarışma koşusu en çok 200 sn sayılır: insan koşusu 1–3 dk sürer (model çok daha uzun yaşar); 3 Günlük denemesi ~10 dk eder,
 // v0.63'teki "10 dk Sonsuz" ile karşılaştırılabilir.
 const N = 10, gunler = [], KOSU_SN = 200;
+// v0.99.32: Haftalık günde 1 ücretsiz deneme (haftada 7; video ile günde en çok 5 → haftada 35). HAFTA_DENEME=5 eski kural, =35 hepsi videoyla
+const HAFTA_DENEME = +process.env.HAFTA_DENEME || EKO.HAFTA_UCRETSIZ || EKO.HAK.haftalik;
 for (const [ad, tarz, p, ates] of PROFIL) {
-  // Günlük Kuyu (v0.64: serbest Sonsuz kalktı): günde 3 deneme (createEndless + günün kuralı); Haftalık: haftada 5 deneme
+  // Günlük Kuyu (v0.64: serbest Sonsuz kalktı): günde 3 deneme (createEndless + günün kuralı); Haftalık: haftada HAFTA_DENEME deneme (v0.99.32: 7 ücretsiz)
   let gff = 0, gm = 0, yildiz = 0, puan = [], hff = 0;
   // v0.96: Günlük 28/11'den bitişli (500 m; yıldız süreden). ESKI_GUN=1: eski metre hedefli günler (11–20 Kasım)
   const ESKI = !!process.env.ESKI_GUN;
@@ -74,7 +76,7 @@ for (const [ad, tarz, p, ates] of PROFIL) {
     gm += enM; const y = bitisli ? EKO.gunSureYildiz(enSn) : EKO.yildizSay(key, enM); yildiz += (EKO.gunYildizOdul ? EKO.gunYildizOdul(key) : EKO.YILDIZ_ODUL).slice(0, y).reduce((a, b) => a + b, 0);
   }
   let haftaYildiz = 0;
-  if (G.createHaftalik) for (let sd = 1; sd <= 4; sd++) { let en = 0; for (let d = 0; d < EKO.HAK.haftalik; d++) { const s = oyna(G.createHaftalik(sd * 7), tarz, p, sd * 11 + d, KOSU_SN, false); hff += E.fireflyCount(s); en = Math.max(en, E.finalScore(s)); } puan.push(en);
+  if (G.createHaftalik) for (let sd = 1; sd <= 4; sd++) { let en = 0; for (let d = 0; d < HAFTA_DENEME; d++) { const s = oyna(G.createHaftalik(sd * 7), tarz, p, sd * 11 + d, KOSU_SN, false); hff += E.fireflyCount(s); en = Math.max(en, E.finalScore(s)); } puan.push(en);
     if (EKO.haftaYildizSay) { const hk = '2026-12-' + String(sd * 7).padStart(2, '0'); haftaYildiz += EKO.HAFTA_YILDIZ_ODUL.slice(0, EKO.haftaYildizSay(hk, en)).reduce((a, b) => a + b, 0); } }
   puan.sort((a, b) => a - b);
   // Hikâye bölümleri: v0.92'den beri kısa bölümler 19–60 (Maden ve Kristal; eski uzun 7–18'in yerini aldılar). UZUN=1: eski ölçüm (uzun 7–18).
@@ -98,7 +100,7 @@ for (const [ad, tarz, p, ates] of PROFIL) {
   console.log(`[${ad}]`);
   console.log(`  günlük:   3 denemede ${gunlukGun.toFixed(1)} ateşböceği, en iyi ${Math.round(gm / N)} m, günün hedefi ${yildizGun.toFixed(1)} · haftalık koşu payı ${haftalikKosu.toFixed(1)} · seri payı ${seri.toFixed(1)} · haftalık en iyi puan (ortanca) ${puan.length ? puan[puan.length >> 1] : 0}, hafta yıldızı payı ${haftaYildizGun.toFixed(1)}`);
   console.log(`  bölümler: ${ILK}–${SON} arası (${UZUN ? 'uzun' : 'kısa'}) ${gecilen}/${SON - ILK + 1} bölüm, ${lff} ateşböceği, ${den} deneme, ${Math.round(lsn / 60)} dk → saatte ${Math.round(bolumSaat)}`);
-  console.log(`  tipik gün (10 dk bölüm + 3 Günlük + 5/7 Haftalık koşu, 3 görev ${gorev}, giriş ort. ${giris.toFixed(0)}${haftalik ? ', haftalık lig payı ' + haftalik.toFixed(0) : ''}): ~${gun} ateşböceği, videolarla ~${gun + gorev + Math.round(giris)}`);
+  console.log(`  tipik gün (10 dk bölüm + 3 Günlük + ${HAFTA_DENEME}/7 Haftalık koşu, 3 görev ${gorev}, giriş ort. ${giris.toFixed(0)}${haftalik ? ', haftalık lig payı ' + haftalik.toFixed(0) : ''}): ~${gun} ateşböceği, videolarla ~${gun + gorev + Math.round(giris)}`);
   console.log(`  Dolap ${Math.ceil(Math.max(0, dolapToplam - basarimToplam) / gun)} günde biter (başarımların ${basarimToplam} ateşböceği düşülerek); ışık yolu ${EKO.ISIK.length - 1}. seviye ${Math.ceil(EKO.ISIK[EKO.ISIK.length - 1] / gun)} günde`);
 }
 console.log(`Dolap: ${fiyatlar.length} satılık ürün (en ucuz ${fiyatlar[0]}, en pahalı ${fiyatlar[fiyatlar.length - 1]}, hepsi ${dolapToplam}) + ${EKO.KATALOG.filter(i => i.isik).length} ışık ödülü; başarımlar bir kez ${basarimToplam}`);

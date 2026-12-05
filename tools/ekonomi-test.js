@@ -84,6 +84,22 @@ ok(dv.cuzdan.harcanan === 75, 'harcanan sayılır');
   let v = 0; while (K.hakVideo(hs, 'gunluk', 'G')) v++;
   ok(v === 12 && K.hakDurum(hs, 'gunluk', 'G').son && K.hakVideo(hs, 'gunluk', 'G') === null, 'en çok 5 yenileme (toplam 15 video)');
   ok(K.hakDurum(hs, 'gunluk', 'H').kalan === 3, 'yeni gün yeni haklar');
+  // v0.99.32: Haftalık günde 1 ücretsiz + 4 video (her biri 1 video), birikmez; eski haftadan kalan hafta sonuna dek devreder
+  const hw = {}; K.ensure(hw);
+  ok(K.hakKullan(hw, 'haftalik', '2026-12-08', '2026-12-07') && !K.hakKullan(hw, 'haftalik', '2026-12-08', '2026-12-07'), 'Haftalık: günde 1 ücretsiz');
+  let hv = 0; while (K.hakVideo(hw, 'haftalik', '2026-12-08', '2026-12-07')) { hv++; ok(K.hakKullan(hw, 'haftalik', '2026-12-08', '2026-12-07'), 'Haftalık: her video 1 deneme'); }
+  ok(hv === 4 && K.hakDurum(hw, 'haftalik', '2026-12-08', '2026-12-07').son && !K.hakKullan(hw, 'haftalik', '2026-12-08', '2026-12-07'), 'Haftalık: günde en çok 5 deneme (1 + 4 video)');
+  ok(K.hakDurum(hw, 'haftalik', '2026-12-09', '2026-12-07').kalan === 1, 'Haftalık: ertesi gün 1 deneme, birikmez');
+  const ho = { haklar: { haftalik: { key: '2026-11-30', kullanilan: 2, ek: 0, yenileme: 0, izlenen: 0 } } }; K.ensure(ho);
+  ok(K.hakDurum(ho, 'haftalik', '2026-12-05', '2026-11-30').kalan === 4, 'geçiş: eski haftadan kalan 3 + günün 1');
+  for (let i = 0; i < 4; i++) K.hakKullan(ho, 'haftalik', '2026-12-05', '2026-11-30');
+  ok(K.hakDurum(ho, 'haftalik', '2026-12-05', '2026-11-30').kalan === 0, 'geçiş: devir harcanır');
+  const ho2 = { haklar: { haftalik: { key: '2026-11-30', kullanilan: 1, ek: 0, yenileme: 0, izlenen: 0 } } }; K.ensure(ho2);
+  K.hakKullan(ho2, 'haftalik', '2026-12-05', '2026-11-30');
+  ok(K.hakDurum(ho2, 'haftalik', '2026-12-06', '2026-11-30').kalan === 5 && K.hakDurum(ho2, 'haftalik', '2026-12-07', '2026-12-07').kalan === 1, 'geçiş: devir hafta içinde kalır, yeni haftada biter');
+  const hp = { pass: { aktif: true } }; K.ensure(hp);
+  for (let i = 0; i < 9; i++) K.hakKullan(hp, 'haftalik', '2026-12-08', '2026-12-07');
+  ok(K.passAktif(hp) && K.hakDurum(hp, 'haftalik', '2026-12-08', '2026-12-07').sinirsiz && K.hakKullan(hp, 'gunluk', 'G') && K.hakVideo(hp, 'gunluk', 'G') === null, 'pass: sınır ve hak videosu yok');
   const g = K.gunHedef('2026-11-20');
   ok(K.gunYildizKaydet(hs, '2026-11-20', g.metre * 2).yildiz === 3 && K.gunYildizKaydet(hs, '2026-11-20', g.metre * 2).odul === 0, 'yıldız ödülü bir kez');
   // v0.96: bitişli Günlük (28/11'den): yıldız süreden, puan süreden, bitiremeyen yıldızsız
@@ -175,5 +191,5 @@ ok(dv.cuzdan.harcanan === 75, 'harcanan sayılır');
   sy.dolap.sahip.push(K.yeniUrunler(sy, '2026-11-29', h)[0].id);
   ok(K.yeniUrunler(sy, '2026-11-29', h).length === 4, 'sende olan ürün yeni sayılmaz');
 }
-console.log(bad ? bad + ' hata' : 'Tamam: cüzdan, günlük giriş, dolap, lig, haklar, günün hedefi, kutu, video ateşböceği, ad değiştirme, yeni ürün rozeti');
+console.log(bad ? bad + ' hata' : 'Tamam: cüzdan, günlük giriş, dolap, lig, haklar (Haftalık günlük, devir, pass), günün hedefi, kutu, video ateşböceği, ad değiştirme, yeni ürün rozeti');
 process.exit(bad ? 1 : 0);

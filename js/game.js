@@ -416,7 +416,7 @@
   function haftaKey() { var d = new Date(Date.now() + GUN_KAYMA); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); }
   function msHaftaSonu() { var n = new Date(Date.now() + GUN_KAYMA), t = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() - (n.getUTCDay() + 6) % 7 + 7); return t - n.getTime(); }
   function kalanYazi(ms) { var g = Math.floor(ms / 864e5), sa = Math.floor(ms % 864e5 / 36e5), dk = Math.floor(ms % 36e5 / 6e4); return g ? dl('{g} gün {s} sa', { g: g, s: sa }) : sa ? dl('{s} sa {d} dk', { s: sa, d: dk }) : dl('{d} dk', { d: dk }); }
-  function haftalikInfo() { var d = EKO.haftalikDurum(save, haftaKey()); d.kalan = kalanYazi(msHaftaSonu()); d.hak = EKO.hakDurum(save, 'haftalik', haftaKey()); d.hedef = EKO.haftaHedef(haftaKey()); d.yildiz = EKO.haftaYildizDurum(save, haftaKey()); return d; }
+  function haftalikInfo() { var d = EKO.haftalikDurum(save, haftaKey()); d.kalan = kalanYazi(msHaftaSonu()); d.hak = EKO.hakDurum(save, 'haftalik', todayKey(), haftaKey()); /* v0.99.32: Haftalık hakkı günlük */ d.hedef = EKO.haftaHedef(haftaKey()); d.yildiz = EKO.haftaYildizDurum(save, haftaKey()); return d; }
   // Hikâye'de sıradaki bölüm: geçilmemiş ilk bölüm (dokun ve başla buradan sürer, v0.64)
   function siradakiBolum() { var n = 1; while (save.best[n] && save.best[n].done && n < BOLUM_SAYI) n++; return n; }
   function hikayeBitti() { for (var n = 1; n <= BOLUM_SAYI; n++) if (!(save.best[n] && save.best[n].done)) return false; return true; }
@@ -554,7 +554,7 @@
     // koşu başlamaz; hak penceresi açılır (video ile yenileme ya da Hikâye'ye devam). Meydan okuma hak harcamaz.
     if (mode === 'endless' && !meydan && (dailyKey || weekKey)) {
       var hTur = dailyKey ? 'gunluk' : 'haftalik';
-      if (!EKO.hakKullan(save, hTur, dailyKey || weekKey)) { persist(); if (window.KuyuScreens && window.KuyuScreens.hak) window.KuyuScreens.hak(hTur); return; }
+      if (!EKO.hakKullan(save, hTur, dailyKey || todayKey(), weekKey)) { persist(); if (window.KuyuScreens && window.KuyuScreens.hak) window.KuyuScreens.hak(hTur); return; }
       persist();
     }
     istatBitir('terk'); // Baştan başla / Yeni koşu
@@ -2945,7 +2945,7 @@
   // Sonuç kartındaki ana düğme: hak varsa yeniden dene, yoksa hak penceresi (reset açar)
   function yenidenYazi() {
     if (meydan || !(dailyKey || weekKey)) return 'Bir daha dene';
-    var h = EKO.hakDurum(save, dailyKey ? 'gunluk' : 'haftalik', dailyKey || weekKey);
+    var h = EKO.hakDurum(save, dailyKey ? 'gunluk' : 'haftalik', dailyKey || todayKey(), weekKey);
     return h.kalan > 0 ? dl('Bir daha dene · {n} hak', { n: h.kalan }) : h.son ? dl('Bugünlük bu kadar') : IKS('video') + dl('Deneme yenile');
   }
   function showEndlessResult() {
@@ -3006,7 +3006,7 @@
         (hy.odul ? ' · ' + dl('+{n} ateşböceği', { n: hy.odul }) : '') + '</small></div>';
       isRecord = hk.rekor; recM = false;
       title = hk.ligAtladi ? dl('{lig} ligi!', { lig: dl(hd.ligAd) }) : dl(isRecord && hd.tries > 1 ? 'Haftanın rekoru!' : isRecord ? 'Haftanın ilk puanı' : 'Su yetişti');
-      sub = dl('Haftalık Kuyu') + ' · ' + dl('{n}. deneme', { n: hd.tries }) + ' · ' + dl('{n} deneme kaldı', { n: EKO.hakDurum(save, 'haftalik', weekKey).kalan });
+      sub = dl('Haftalık Kuyu') + ' · ' + dl('{n}. deneme', { n: hd.tries }) + ' · ' + dl('bugün {n} deneme kaldı', { n: EKO.hakDurum(save, 'haftalik', todayKey(), weekKey).kalan });
       if (hk.yeniGorunum && hk.yeniGorunum.length) setTimeout(function () { bildir(dl('Dolap\'ta yeni: {l} (lig ödülü)', { l: hk.yeniGorunum.map(function (it) { return it.ad; }).join(', ') }), 3600); }, 900);
       recLine = dl('Haftanın en iyisi {n} puan', { n: hd.best }) + ' · ' + (hd.ligAd ? dl('{lig} ligi (hafta sonunda +{n} ateşböceği)', { lig: dl(hd.ligAd), n: hd.odul }) : dl('henüz lig yok')) +
         (hd.sonraki ? ' · ' + dl('{lig} için {n} puan daha', { lig: dl(hd.sonraki.ad), n: hd.sonraki.puan - hd.best }) : '') + ' · ' + dl('yeni kuyu {t} sonra', { t: kalanYazi(msHaftaSonu()) });
@@ -3377,8 +3377,8 @@
     acikMi: acikMi,
     startEndless: function () { ac(); startEndless(true); }, // v0.64: serbest Sonsuz kalktı; eski bağlantılar Günlük Kuyu'ya
     siradaki: siradakiBolum, hikayeBitti: hikayeBitti,
-    hakDurum: function (tur) { return EKO.hakDurum(save, tur, tur === 'gunluk' ? todayKey() : haftaKey()); },
-    hakVideo: function (tur) { var r = EKO.hakVideo(save, tur, tur === 'gunluk' ? todayKey() : haftaKey()); persist(); return r; },
+    hakDurum: function (tur) { return EKO.hakDurum(save, tur, todayKey(), haftaKey()); }, // v0.99.32: iki tür de günün anahtarıyla
+    hakVideo: function (tur) { var r = EKO.hakVideo(save, tur, todayKey(), haftaKey()); persist(); return r; },
     gecmis: function () { return save.gecmis || { gunluk: {}, haftalik: {} }; },
     startDaily: function () { ac(); if (SARKIT_DENEME) startEndless(false, false, null, true); else startEndless(true); },
     startWeekly: function () { ac(); startEndless(false, true); },

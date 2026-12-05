@@ -409,6 +409,7 @@ Adres: https://thorehan.github.io/hoook/?kural=sarkit → Günlük Kuyu düğmes
 - [ ] İkinci yolculukta (132, 134, 135, 142) zincir ana yolun üstünde mi?
 - [ ] (v0.99.30, 06/12'den) Günlük Kuyu'da altın zincir halkaların içinde mi, akışla tamamlanabiliyor mu?
 - [ ] (v0.99.31, Kapışma denemesi, menüde yok) `…/hoook/?kapisma=yaris` aç: Orta bota karşı 500 m. Rakip silik görünüyor ama dikkat dağıtmıyor mu? Ekran dışındayken kenardaki ok ve metre farkı okunuyor mu? Düşünce 1 sn sonra son halkaya dönüyor mu?
+- [ ] (v0.99.32) Haftalık Kuyu: ana ekranda bugün 1 deneme (bu hafta eski kuraldan kalan varsa onlar da eklenmiş) görünüyor mu? Deneme bitince pencere "her video 1 deneme daha verir" diyor, video sonrası Haftalık hemen başlıyor mu? Beşinci denemeden sonra "bugün başka deneme yok" mu?
 - [ ] (v0.99.31) `?kapisma=su`: su baştan hissediliyor mu, 30–50 sn içinde sıkıştırıyor mu? `?kapisma=otuz`: 30 sn sonunda hız karşılaştırması anlaşılır mı? `&bot=0` (Acemi) … `&bot=4` (Efsane) farkı hissediliyor mu?
 
 ## 5. Genel izlenim (serbest)
