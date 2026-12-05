@@ -30,6 +30,7 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 
 ## Son durum (v0.99.30)
 
+- **İstişare 11 · Kapışma (05/12/2026):** Hoook'a 1v1 "Kapışma" geliyor (Yarış, 30 Saniye, Sudan Kaç; önce bota karşı). Görevler Fable sohbetinden gelir. Plan ve kararlar `docs/istisare-11-online.md`. Paket 1 için karar yok.
 - **v0.99.30** (05/12/2026, Törehan): Altın zincir Günlük'te 06/12'den, Haftalık'ta 07/12 haftasından itibaren halkalarda; halkadaki zincirin alma yarıçapı 40 (Hikâye'de de). Bugünkü kuyular değişmedi.
 - **v0.99.29** (05/12/2026, Törehan): Altın zincir düzeltmesi: zincir ana yolun üç ardışık halkasında (akışla art arda tutun), ayna bölümlerinde aynalanıyor. Tamamlanamayan zincirli bölüm 16 → 0 (`node tools/zincir-olcum.js`). Telefonda denenecek: `docs/telefon-testi.md` §59.
 - **v0.99.28** (01/12/2026, Törehan): Alev Çıra'yı her yandan saran, altı yuvarlak, sürekli titreyen üç katmanlı bir zarf; yukarı kıvılcımlar.
