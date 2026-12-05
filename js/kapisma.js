@@ -99,7 +99,8 @@
   Taraf.prototype.durum = function () {
     var s = this.s, r = s.rope, h = s.hook;
     return { x: s.p.x, y: s.p.y, ip: r && r.kind === 'anchor' ? { x: r.x, y: r.y } : h ? { x: h.x, y: h.y } : null,
-      t: s.t, m: E.meters(s), maxVy: this.maxVy, maxHizdan: this.maxHizdan, status: s.status, bitisT: s.bitisT, sondu: this.sondu, donus: this.donus };
+      t: s.t, m: E.meters(s), maxVy: this.maxVy, maxHizdan: this.maxHizdan, status: s.status, bitisT: s.bitisT, sondu: this.sondu, donus: this.donus,
+      akis: s.maxCombo || 0, tam: s.tam || 0, kanca: s.hooks || 0, bos: Math.max(0, (s.shots || 0) - (s.hooks || 0)) }; // v0.99.36: özel görev ölçüleri
   };
 
   // ---------- bot ----------
@@ -239,8 +240,40 @@
   function cark(tohum, uc) { var L = uc ? MODLAR : CARK_IKI; return L[karistir('cark:' + (tohum >>> 0)) % L.length]; }
   function havuzTohum(mod, r) { var h = HAVUZ[mod]; if (!h || !h.length) return (r() * 4294967296) >>> 0; return h[Math.floor(r() * h.length) % h.length]; }
 
+  // ---------- özel görev (Görev 3, v0.99.36) ----------
+  // Maç başına tek görev, iki oyuncuya aynı; mod ve tohumla belirlenir (ileride sunucu). Kazanmakla çelişmez, kaybeden için de
+  // ölçülür (maç kazanan varınca biter; o ana dek yapılan sayılır). Eşik bantlara göre (KuyuRank.bant: 0 Bronze–Silver,
+  // 1 Gold–Platinum, 2 Diamond+; canlıda iki oyuncudan düşük olanın bandı). null: o mod ya da bantta yok.
+  // Eşikler botlarla ayarlandı (tools/rank-olcum.js): bandın temsilci botunda tamamlama ~%30–50.
+  //   Elenenler: "hiç düşmeden" (botların ~%95'i hiç düşmüyor: kendiliğinden olur), yükseklik (kazanmayla aynı şey);
+  //   Yarış bant 2'de "hiç boş atma" (%79, kendiliğinden yakın).
+  var GOREVLER = [
+    { id: 'akis', metin: 'x{n} akış', esik: { yaris: [4, 30, 43], otuz: [4, 40, 115], su: [4, 50, 150] }, olc: function (d) { return d.akis; } },
+    { id: 'tam', metin: '{n} TAM bırakış', esik: { yaris: [null, 23, 20], otuz: [null, 45, 45], su: [null, 62, 60] }, olc: function (d) { return d.tam; } },
+    { id: 'bossuz', metin: 'Hiç boş atma', esik: { yaris: [0, 0, null], otuz: [0, 0, 0], su: [0, 0, 0] }, olc: function (d) { return -d.bos; } },
+    { id: 'azKanca', metin: 'Her kancada {n} m', esik: { yaris: [10.5, 13, 13], otuz: null, su: [10.5, 13, 13] }, olc: function (d) { return d.m / Math.max(1, d.kanca); } }
+  ];
+  function gorevSec(mod, tohum, bant) {
+    var b = Math.max(0, Math.min(2, bant | 0)), L = GOREVLER.filter(function (g) { return g.esik[mod] && g.esik[mod][b] != null; });
+    var g = L[karistir('gorev:' + mod + ':' + (tohum >>> 0)) % L.length];
+    return { id: g.id, n: g.esik[mod][b], metin: g.metin, bant: b };
+  }
+  // d: Taraf.durum() (maç sonundaki) → görev tamam mı
+  function gorevBak(gv, d) {
+    if (!gv || !d) return false;
+    var g = GOREVLER.filter(function (x) { return x.id === gv.id; })[0]; if (!g) return false;
+    return g.olc(d) >= (gv.id === 'bossuz' ? -gv.n : gv.n);
+  }
+  // Maç sürerken ilerleme (üst panel rozeti için): { deger, hedef, tamam }
+  function gorevIlerleme(gv, d) {
+    if (!gv || !d) return null;
+    var tamam = gorevBak(gv, d), v = gv.id === 'akis' ? d.akis : gv.id === 'tam' ? d.tam : gv.id === 'bossuz' ? d.bos : Math.round(d.m / Math.max(1, d.kanca) * 10) / 10;
+    return { deger: v, hedef: gv.n, tamam: tamam };
+  }
+
   var api = { MODLAR: MODLAR, CARK_IKI: CARK_IKI, AYAR: AYAR, OGRENME: OGRENME, HAVUZ: HAVUZ, GUCLER: GUCLER, TEST_TARZ: TEST_TARZ,
-    acikTurler: acikTurler, suHizi: suHizi, suTakvim: suTakvim, parkur: parkur, Taraf: Taraf, Bot: Bot, BotKaynagi: BotKaynagi, Mac: Mac, cark: cark, havuzTohum: havuzTohum, rng: rng };
+    acikTurler: acikTurler, suHizi: suHizi, suTakvim: suTakvim, parkur: parkur, Taraf: Taraf, Bot: Bot, BotKaynagi: BotKaynagi, Mac: Mac, cark: cark, havuzTohum: havuzTohum, rng: rng,
+    GOREVLER: GOREVLER, gorevSec: gorevSec, gorevBak: gorevBak, gorevIlerleme: gorevIlerleme };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuKapisma = api;
 })(typeof window !== 'undefined' ? window : this);

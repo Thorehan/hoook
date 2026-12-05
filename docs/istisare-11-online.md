@@ -27,7 +27,7 @@
 |---|---|---|
 | **1** | Üç modu bota karşı oynanır hâle getirmek (mekanik çekirdek, menüde görünmez, adres parametresiyle) ve arayüz yaklaşımı | Adım B v0.99.31; Adım C v0.99.35'te menüde (`docs/istisare-11-arayuz.md`, `docs/istisare-11-ana-ekran.md`) |
 | 2 | Altın (İngilizce coin) parası ve ranked giriş ekonomisi; "altın zincir" mekaniğinin adı "parlak zincir" oldu | v0.99.33 mekanik; v0.99.35 arayüz ve ranked ücreti menüde |
-| 3 | Rank kademeleri, puan dengesi, maç içi özel görevler | bekliyor |
+| 3 | Rank kademeleri, puan dengesi, maç içi özel görevler | v0.99.36: mekanik ve ölçüm (gizli, `?rank=1`); arayüz yaklaşımı onay bekliyor (`docs/istisare-11-rank.md`) |
 | Paket 1 | İlk kuyu paketi (yüzen halka); kapsamı ayrı görev | Görev 3'ten sonra |
 | 4 | Aylık pass | bekliyor |
 | 5a | Canlı maç çekirdeği + arkadaş odası (Durable Object, sıradan sayılır) | Görev 3'ten sonra; önce arayüz yaklaşımı ve kurulum adımları Fable'a |
@@ -50,6 +50,12 @@
 Giriş noktası (varsayılan: Yarışma sekmesi, 10. bölümden sonra), sıradan/ranked seçimi, mod seçimi, "rakip aranıyor", çark, geri sayım, maç içi üst panel, soluk rakip ve mini yükseklik göstergesi, sonuç kartı, rövanş; durumlar; dört ekran boyutu; "tırmanırken büyük yazı yok"; Askıda Menü dili. Yaklaşım Fable'a gönderilir; onay gelene kadar menüye bağlanmaz.
 
 ## Uygulama günlüğü
+
+### v0.99.36 (06/12/2026) · Görev 3 mekaniği: rank ve özel görevler (gizli)
+
+- `js/rank.js`: kademeler, puan (+25 / −10…−25 / görev +5), kademe düşme, gizli güç (Elo 1000, K 32), deneme sezonu; saf hesap, 5b'de sunucuya taşınır. `js/kapisma.js` → `GOREVLER`: akış, TAM, hiç boş atma, her kancada n m; eşikler üç banda göre.
+- `?rank=1` ile ranked: bot gücü gizli güçten, Gold'dan itibaren üç dilimli çark, maç kartında ve hedef satırında görev, sonuçta geçici rank satırı. Bayraksız ranked değişmedi.
+- Ölçüm `node tools/rank-olcum.js`: görev oranları ve rank gidişi `docs/istisare-11-rank.md` §2–§3. Arayüz yaklaşımı aynı belgede §4.
 
 ### v0.99.35 (05/12/2026) · Kapışma ve altın menüde
 

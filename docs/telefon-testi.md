@@ -429,6 +429,12 @@ Eski kayıtta (10. bölümü geçmiş) ve mümkünse yeni bir kayıtla (Ayarlar 
 - [ ] Günlük Kuyu'da altın sikkeli ateşböceği: Çıra'nın sağ üstünde asılı küçük sikke görünüyor mu? Koşu sonunda "Bugün altın a/10" satırı doğru mu, tavan dolunca sikke çıkmıyor mu?
 - [ ] Dili İngilizceye al: Kapışma ekranlarında Türkçe kalan yazı var mı? "Sıradan" düğmesi "Casual" mı?
 
+## 61. Rank ve özel görev denemesi (v0.99.36, gizli, 5 dk)
+Adres `…/hoook/?rank=1` (arayüz geçici; asıl görünüş onaydan sonra). Rank cihazda "deneme sezonu" olarak tutulur.
+- [ ] Ranked maç kartında "Görev: …" satırı görünüyor mu, anlaşılır mı? Maç içinde hedef satırında görev ilerlemesi (ör. "x4 akış 2/4", tamamlanınca ✓) okunuyor mu?
+- [ ] Görevler ulaşılabilir ama kendiliğinden olmuyor gibi mi hissettiriyor (x4 akış, hiç boş atma, her kancada 10,5 m)?
+- [ ] Sonuçta "Bronze · 25 · +25 (görev +5)" satırı doğru mu? Maçtan çıkınca görev puanı verilmiyor mu?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

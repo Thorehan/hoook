@@ -2664,6 +2664,10 @@
   // Maçta duraklat yok (iki tarafın saati aynı): duraklat düğmesi "Maçtan çık?" sorar, çıkan yenilir (ranked'de giriş altını gider).
   // Rakip yalnız konum akışından soluk çizilir (karakterin silik hattı; efekt, ses, titreşim yok); maç kuralları js/kapisma.js'de.
   var KAP = window.KuyuKapisma || null, kap = null, kapAyar = null;
+  // Rank ve özel görev (v0.99.36, Görev 3): mekanik hazır, arayüz onay bekliyor; yalnız ?rank=1 ile (deneme sezonu, cihaz kaydında)
+  var RNK = window.KuyuRank || null, RANK_ZORLA = /[?&]rank=1(&|$)/.test(location.search);
+  function rankAcik() { return !!(RNK && RANK_ZORLA); }
+  function rankKayit() { save.rank = RNK.duzelt(save.rank); return save.rank; }
   var KAP_AD = { yaris: 'Yarış', otuz: '30 Saniye', su: 'Sudan Kaç' };
   var KAP_KURAL = { yaris: 'İlk tepeye varan kazanır', otuz: 'En yüksek hıza ulaşan kazanır', su: 'Su hızlanarak yükselir, son kalan kazanır' };
   var KAP_RENK = { yaris: '#5ec8ff', otuz: '#ffe066', su: '#5fd38d' };
@@ -2693,9 +2697,16 @@
     if (A.ranked) { if (tohum == null) tohum = (r() * 4294967296) >>> 0; mod = KAP.cark(tohum, A.uc); } // ranked: mod tohumdan (ileride sunucu)
     else if (tohum == null) tohum = KAP.havuzTohum(mod, r); // sıradan: botla elenmiş havuzdan
     var enYuksek = siradakiBolum() - 1; // parkurda yalnız Hikâye'de öğrenilen halka türleri
+    var gorev = null;
+    if (A.ranked && rankAcik()) { // v0.99.36: bot gücü gizli güç puanından, Gold'dan itibaren üç dilimli çark, maç başına özel görev
+      var rk = rankKayit();
+      if (!A.sabitGuc) A.guc = RNK.botSec(rk.guc);
+      mod = KAP.cark(tohum, A.uc || RNK.ucDilim(rk.puan));
+      gorev = KAP.gorevSec(mod, tohum, RNK.bant(rk.puan));
+    }
     var rakip = new KAP.BotKaynagi(A.guc, (r() * 4294967296) >>> 0);
     kap = { mod: mod, tohum: tohum, mac: new KAP.Mac({ mod: mod, tohum: tohum, rakip: rakip, acik: KAP.acikTurler(enYuksek) }), donus: 0, sonT: 0,
-      faz: 'hazir', zam: [], raf: 0, ucret: false, sonmeT: null, rekorVy: 0, ziplaT: 0, gizliT: null, r: r };
+      faz: 'hazir', zam: [], raf: 0, ucret: false, sonmeT: null, rekorVy: 0, ziplaT: 0, gizliT: null, r: r, gorev: gorev };
     sim = kap.mac.sim(); def = sim.def;
     $('baslik').textContent = dl(KAP_AD[mod]) + (A.ranked ? ' · ' + dl('Ranked') : '');
     var ilk = A.ranked || A.ara ? 'ara' : 'kart';
@@ -2755,6 +2766,7 @@
         '<div class="kp-oy kp-rakip"><i class="kp-civi" aria-hidden="true"></i><canvas id="kpRakipC" width="96" height="96" aria-hidden="true"></canvas><b>' + dl(M.rakip.ad) + '</b><small class="kp-yapay">' + dl('yapay') + '</small></div>' +
         '</div>' +
         '<div class="kp-mod" style="--kp-renk:' + KAP_RENK[kap.mod] + '"><b>' + dl(KAP_AD[kap.mod]) + (A.ranked ? ' · ' + dl('Ranked') : '') + '</b><span>' + dl(KAP_KURAL[kap.mod]) + '</span></div>' +
+        (kap.gorev ? '<div class="kp-gorev">' + dl('Görev: {g}', { g: kapGorevYazi(kap.gorev) }) + ' · +' + RNK.GOREV + '</div>' : '') +
         (A.ranked ? '<div class="kp-pot" id="kpPot">' + IKS('sikke') + '<span>' + dl('{a} + {a} → Kazanan {k}', { a: EKO.ALTIN.giris, k: EKO.ALTIN.kazanc }) + '</span></div>' : '') +
         '<div class="kp-sayim-aski" id="kpSayim" hidden><i class="kp-ip" aria-hidden="true"></i><b id="kpSayi">3</b></div>';
       kapKartCiz();
@@ -2771,6 +2783,7 @@
       adim();
     }
   }
+  function kapGorevYazi(g) { return dl(g.metin, { n: g.n % 1 ? fmt(g.n, 1) : g.n }); }
   function kapAdTemiz(s) { return String(s || '').replace(/[<>&"]/g, '').slice(0, 16); }
   // geri sayım bitti: ranked ücreti kesilir (vazgeçilirse ya da rakip bulunmazsa kesilmez), perde yukarı kayar, maç başlar
   function kapBasla() {
@@ -2959,7 +2972,9 @@
           rk(b.m + ' m', dl('rakip {n} metrede', { n: b.m }));
       }
     }
-    hudHedef(dl('Rakip: {ad} · yapay', { ad: dl(M.rakip.ad) }));
+    var hh = dl('Rakip: {ad} · yapay', { ad: dl(M.rakip.ad) });
+    if (kap.gorev) { var gi = KAP.gorevIlerleme(kap.gorev, a); hh += ' · ' + kapGorevYazi(kap.gorev) + (gi.tamam ? ' ✓' : kap.gorev.id === 'akis' || kap.gorev.id === 'tam' ? ' ' + gi.deger + '/' + gi.hedef : ''); } // geçici: arayüz onayına dek mini satır
+    hudHedef(hh);
   }
 
   // ---------- sonuç (§9) ----------
@@ -2972,10 +2987,15 @@
     $('kapRay').hidden = true; $('kapCik').hidden = true; pauseOpen = false; $('puan').classList.remove('son5');
     var M = kap.mac, s = M.sonuc, a = s.oy, b = s.rakip, A = KAP.AYAR[kap.mod], R = kapAyar.ranked;
     var ben = s.kazanan === 'oy', ber = s.kazanan === 'berabere';
-    var altin = 0;
+    var altin = 0, rankSonuc = null;
     if (!kapAyar.deneme) {
       var K0 = kapKayit(); K0.mac++; if (ben) K0.galip++;
-      if (!kapAyar.sabitGuc) { K0.guc = Math.max(0, Math.min(4, K0.guc + (ben ? 1 : ber ? 0 : -1))); kapAyar.guc = K0.guc; }
+      if (!kapAyar.sabitGuc && !(R && rankAcik())) { K0.guc = Math.max(0, Math.min(4, K0.guc + (ben ? 1 : ber ? 0 : -1))); kapAyar.guc = K0.guc; }
+      if (R && rankAcik()) {
+        var gTamam = s.neden !== 'terk' && KAP.gorevBak(kap.gorev, a);
+        rankSonuc = RNK.isle(rankKayit(), { sonuc: s.neden === 'terk' ? 'terk' : ben ? 'galip' : ber ? 'berabere' : 'yenik', gorev: gTamam, rakipGuc: RNK.BOT_GUC[kapAyar.guc] });
+        rankSonuc.gorevTamam = gTamam;
+      }
       if (R && kap.ucret) altin = ben ? EKO.altinSonuc(save, true) : ber ? EKO.altinVer(save, EKO.ALTIN.giris) : 0; // berabere: giriş geri
       persist();
     }
@@ -2997,7 +3017,7 @@
     $('kart').innerHTML =
       '<div class="sonuc-bas"><h2>' + title + '</h2><span>' + dl(KAP_AD[kap.mod]) + (R ? ' · ' + dl('Ranked') : '') + ' · ' + dl(KAP_NEDEN[s.neden] || '') + '</span></div>' +
       '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, ben) + satir('rakip', dl(M.rakip.ad), ' <small class="kp-yapay">' + dl('yapay') + '</small>', b, s.kazanan === 'rakip') + '</div>' +
-      altinHtml +
+      altinHtml + kapRankHtml(rankSonuc) +
       (R ? '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeni maç') + '</button>' +
         '<div class="dur-iki"><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>'
         : '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Rövanş') + '</button>' +
@@ -3011,6 +3031,16 @@
       reset();
     };
     $('yenidenBtn').focus({ preventScroll: true });
+  }
+
+  // Geçici rank satırı (arayüz onayına dek, yalnız ?rank=1): kademe ve puan, değişim, görev, deneme sezonu
+  function kapRankHtml(r) {
+    if (!r) return '';
+    var K = RNK.KADEMELER, d = r.kazanc + r.gorevPuan, ad = K[r.kSonra].ad;
+    return '<div class="kap-rank"><b>' + ad + ' · ' + r.sonra + '</b><span>' + (d >= 0 ? '+' : '−') + Math.abs(d) +
+      (r.gorevPuan ? ' (' + dl('görev +{n}', { n: r.gorevPuan }) + ')' : kap.gorev ? ' (' + dl('görev olmadı') + ')' : '') +
+      (r.atladi ? ' · ' + dl('{k} kademesine çıktın!', { k: ad }) : r.dustu ? ' · ' + dl('{k} kademesine düştün', { k: ad }) : '') +
+      '</span><small>' + dl('Deneme sezonu: canlı eşleşmede sıfırlanır') + '</small></div>';
   }
 
   // ---------- sonuçlar ----------
@@ -3681,6 +3711,7 @@
   window.KuyuGame = {
     startKapisma: function (mod, guc, tohum, o) { ac(); startKapisma(mod, guc, tohum, o); }, // v0.99.35: ana ekrandaki Kapışma etiketinden (guc null: bot gücü kayıttan)
     kapSon: function () { return kapKayit().son; },
+    rank: function () { return RNK ? rankKayit() : null; },
     // v0.99.35: altın (ranked açıkken; öncesinde çağrılmaz, kayda dokunmaz)
     altin: function () { var A = EKO.altinKayit(save, todayKey()); return { bakiye: A.bakiye, bugun: A.bugun, tavan: EKO.ALTIN.tavan, giris: EKO.ALTIN.giris, kazanc: EKO.ALTIN.kazanc, hediyeVerildi: !!A.hediye, hediye: EKO.ALTIN.hediye, eksik: EKO.altinEksik(save) }; },
     altinHediye: function () { var n = EKO.altinHediye(save); if (n) persist(); return n; },

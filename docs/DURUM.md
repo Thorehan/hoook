@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.35)
+## Son durum (v0.99.36)
+
+- **v0.99.36** (06/12/2026, Fable, Görev 3): rank ve özel görev mekaniği gizli (`?rank=1`): kademeler Bronze … Challenger, +25 / −10…−25 / görev +5, gizli güç (Elo), Gold'dan itibaren üç dilimli çark, görev havuzu (botlarla ~%30–60). Ölçüm `node tools/rank-olcum.js`. Arayüz yaklaşımı `docs/istisare-11-rank.md` §4 onay bekliyor. Sırada: onaydan sonra rank arayüzü, sonra Görev 5a.
 
 - **v0.99.35** (05/12/2026, Fable): Kapışma ve altın menüde: ana ekranda Kapışma etiketi (sıradan 5., ranked ve altın 10. bölümden sonra; eski kayıtlara bir kez 30 altın), Adım C ekranlarının hepsi (mod seçimi, rakip aranıyor, çark, maç kartı, 3·2·1, üst panel, ray, silik siluet, maçtan çık = yenilgi, sonuç, rövanş), ranked giriş 10 / kazanan 17. İngilizce metinler eklendi. Telefonda: `docs/telefon-testi.md` §60. Ekran görüntüleri `docs/istisare-11/ekran/`. Sıra (Fable 05/12): Görev 3 (rank, özel görevler) → Görev 5a (canlı maç çekirdeği + arkadaş odası) → Paket 1 → Görev 4 (aylık pass) → Görev 5b (genel eşleşme; canlı ranked bağlı hesap ister).
 - **v0.99.34** (05/12/2026, Fable): Günlük bitiş altını (+2, günde bir kez), Hikâye altın olasılığı 0,25 (ortalama gün ~8,9; Günlük ~7,5). Sudan Kaç suyu kademeye göre (eşit güçte 35–43 sn). Ana ekran Kapışma girişi ve altın arayüzü onaylandı; Adım C ile birlikte menüye açılacak (sıradaki sürüm).

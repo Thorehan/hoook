@@ -1205,6 +1205,17 @@
     'Bugün {a}/{b} altın toplandı': 'Gold collected today: {a}/{b}',
     'Harika': 'Great',
     'Hediye': 'Gift',
-    'Rakip': 'Rival'
+    'Rakip': 'Rival',
+    // v0.99.36 · Rank ve özel görev (?rank=1; kademe adları iki dilde İngilizce)
+    'x{n} akış': 'x{n} Flow',
+    '{n} TAM bırakış': '{n} PERFECT releases',
+    'Hiç boş atma': 'No missed throws',
+    'Her kancada {n} m': '{n} m per hook',
+    'Görev: {g}': 'Task: {g}',
+    'görev +{n}': 'task +{n}',
+    'görev olmadı': 'task missed',
+    '{k} kademesine çıktın!': 'You reached {k}!',
+    '{k} kademesine düştün': 'You dropped to {k}',
+    'Deneme sezonu: canlı eşleşmede sıfırlanır': 'Trial season: resets when live matchmaking opens'
   });
 })(typeof window !== 'undefined' ? window : this);
