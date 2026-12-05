@@ -414,6 +414,21 @@ Adres: https://thorehan.github.io/hoook/?kural=sarkit → Günlük Kuyu düğmes
 - [ ] (v0.99.32) Haftalık Kuyu: ana ekranda bugün 1 deneme (bu hafta eski kuraldan kalan varsa onlar da eklenmiş) görünüyor mu? Deneme bitince pencere "her video 1 deneme daha verir" diyor, video sonrası Haftalık hemen başlıyor mu? Beşinci denemeden sonra "bugün başka deneme yok" mu?
 - [ ] (v0.99.31) `?kapisma=su`: su baştan hissediliyor mu, 30–50 sn içinde sıkıştırıyor mu? `?kapisma=otuz`: 30 sn sonunda hız karşılaştırması anlaşılır mı? `&bot=0` (Acemi) … `&bot=4` (Efsane) farkı hissediliyor mu?
 
+## 60. Kapışma ve altın menüde (v0.99.35, 10 dk)
+Eski kayıtta (10. bölümü geçmiş) ve mümkünse yeni bir kayıtla (Ayarlar → ilerlemeyi sıfırla değil; ikinci tarayıcı ya da gizli sekme) dene.
+- [ ] Ana ekran: sağ sütunda Sıralama yerine Kapışma etiketi (VS + Kapışma + 1v1) görünüyor mu? Çıra'nın yüzünü ya da başka etiketi kapatıyor mu? 360 px'lik telefonda üst şerit taşıyor mu?
+- [ ] Yeni kayıtta: 5. bölümden önce Kapışma görünmüyor mu? 5'i geçince "Yeni: Kapışma!" baloncuğu çıkıyor, dokununca kayboluyor mu? 5–10 arasında Ranked kilitli ("10. bölümü geçince açılır") mı?
+- [ ] Eski kayıtta: giriş penceresi kapanınca bir kez "Hediye 30 altın" kartı çıkıyor mu? Uygulamayı kapatıp açınca ikinci kez çıkmıyor mu? Üst şeritte altın hapı ve bakiye görünüyor mu, dokununca "ne işe yarar" kartı açılıyor mu?
+- [ ] Kapışma etiketi → alt sayfa: Sıradan ve Ranked düğmeleri rahat basılıyor mu? Android geri tuşu sayfayı kapatıyor (mod seçimindeyken bir geri dönüyor) mu?
+- [ ] Sıradan → mod seç → rakip aranıyor (Çıra sallanıyor, süre işliyor) → maç kartı → 3·2·1 → maç akışı akıcı mı? Vazgeç maçtan önce cezasız mı?
+- [ ] Ranked: çark dönüp bir modda duruyor mu? Maç kartında "10 + 10 → Kazanan 17" anlaşılır mı? Ücret geri sayım bitince mi kesiliyor (Vazgeç'te kesilmiyor mu)?
+- [ ] Maç içi: üst panelde mod sayısı (süre / kalan sn / suya mesafe) okunuyor mu? Sağ kenardaki ince ray duraklat düğmesiyle çakışıyor mu? Rakip silik siluet olarak görünüyor ama dikkat dağıtmıyor mu?
+- [ ] Duraklat düğmesi "Maçtan çık?" soruyor mu, maç arkada sürüyor mu? "Çık" yenilgi sayılıyor mu (ranked'te −10)? Uygulamayı 10 sn'den uzun arka plana atınca yenilgi mi?
+- [ ] Sonuç kartı: kazanan satır parlıyor mu, ranked'te +17 / −10 / iade satırı doğru mu? Sıradanda Rövanş (aramasız, yeni parkur), Mod değiştir, Ana menü; ranked'te Yeni maç çalışıyor mu?
+- [ ] Altın yetmeyince Ranked'e basınca "Altın yetmiyor" kartı ve yönlendirmeler (Günlük Kuyu, Hikâye, sıradan kapışma) çıkıyor mu?
+- [ ] Günlük Kuyu'da altın sikkeli ateşböceği: Çıra'nın sağ üstünde asılı küçük sikke görünüyor mu? Koşu sonunda "Bugün altın a/10" satırı doğru mu, tavan dolunca sikke çıkmıyor mu?
+- [ ] Dili İngilizceye al: Kapışma ekranlarında Türkçe kalan yazı var mı? "Sıradan" düğmesi "Casual" mı?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

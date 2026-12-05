@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-12-05 · v0.99.35 · Kapışma ve altın menüde (İstişare 11 ana ekran §1–§6 + Adım C §3–§11): ana ekran etiketi, alt sayfa, mod seçimi, rakip aranıyor, çark, maç kartı, geri sayım, üst panel, ray, silik siluet, maçtan çık, sonuç ve rövanş; ranked ücret; altın hapı, hediye ve bölüm sonu altın satırı; İngilizce metinler.
 - 2026-12-05 · v0.99.34 · Günlük bitiş altını (+2/gün), Hikâye altın olasılığı 0,25; Sudan Kaç su takvimi kademeye göre (`AYAR.su.takvim`).
 - 2026-12-05 · v0.99.33 · İstişare 11 Görev 2: altın mekaniği (gizli `?altin=1`), ölçüm aracı `tools/altin-olcum.js`, birim testleri; "parlak zincir" adı. Görev 1 ekleri: Sudan Kaç suyu, öğrenilmiş halka türleri, iki dilimli ranked çarkı; ana ekran girişi ve altın arayüzü yaklaşımı (onay bekliyor).
 - 2026-12-05 · v0.99.32 · Haftalık Kuyu hakkı günlük: günde 1 ücretsiz + 4 video (her biri 1 video); eski haftadan kalan hafta sonuna dek devreder; pass denetimi `EKO.passAktif` (kapalı). Ekonomi ölçümü önce/sonra ~145 → ~153.
