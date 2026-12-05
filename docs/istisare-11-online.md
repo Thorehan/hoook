@@ -6,7 +6,7 @@
 
 1. **1v1, saf paralel:** iki oyuncu aynı kuyuda tırmanır, birbirine dokunamaz, çarpışma yok.
 2. **Rakip soluk görünür:** "aşırı dikkat çekici olmamalı, tamamen görmek dikkati bozabilir". Silik siluet, ince ip; rakibin efekti, sesi, titreşimi yok.
-3. **Hedef canlı eşleşme;** şimdilik test için rakip **bot**. Canlı eşleşme sonraki aşama (Görev 4).
+3. **Hedef canlı eşleşme;** şimdilik test için rakip **bot**. Canlı eşleşme sonraki aşama (Görev 5; Görev 4 aylık pass).
 4. **Üç mod:**
    - **Yarış:** ilk tepeye varan kazanır. Ölme yok, su yok; hata zaman kaybettirir.
    - **30 Saniye:** 30 sn içinde en yüksek anlık hıza ulaşan kazanır.
@@ -19,16 +19,18 @@
 - Törehan'a doğrudan soru sorulmaz; soru ve kararlar Fable'a yazılır, cevaba bağlı olmayan işlerle devam edilir.
 - Arayüz ilkesi geçerli: önce yaklaşım, sonra onay (onay Törehan'dan Fable üzerinden).
 - "Varsayılan" yazan maddeler Fable'ın seçimi, Törehan'ın açık kararı değil; değişirse bildirilir.
-- Paket 1 (yüzen halka) için karar yok, başlanmaz.
+- Paket 1 (yüzen halka) Görev 3'ten sonra, Görev 4'ten önce (Törehan 05/12); kapsamı ayrı görev olarak gelir.
 
 ## Görevler ve sıra
 
 | Görev | Kapsam | Durum |
 |---|---|---|
 | **1** | Üç modu bota karşı oynanır hâle getirmek (mekanik çekirdek, menüde görünmez, adres parametresiyle) ve arayüz yaklaşımı | Adım B v0.99.31; Adım C yaklaşımı onay bekliyor (`docs/istisare-11-arayuz.md`) |
-| 2 | Altın (İngilizce coin) parası ve ranked giriş ekonomisi; "altın zincir" mekaniğinin adı değişecek | bekliyor |
+| 2 | Altın (İngilizce coin) parası ve ranked giriş ekonomisi; "altın zincir" mekaniğinin adı "parlak zincir" oldu | v0.99.33: mekanik ve ölçüm (gizli, `?altin=1`); arayüz yaklaşımı onay bekliyor |
 | 3 | Rank kademeleri, puan dengesi, maç içi özel görevler | bekliyor |
-| 4 | Canlı eşleşme (Durable Objects, sunucu doğrulaması) | bekliyor |
+| Paket 1 | İlk kuyu paketi (yüzen halka); kapsamı ayrı görev | Görev 3'ten sonra |
+| 4 | Aylık pass | bekliyor |
+| 5 | Canlı eşleşme (Durable Objects, sunucu doğrulaması) | bekliyor |
 
 ## Görev 1 · Mekanik çekirdek (Adım B)
 
@@ -48,9 +50,43 @@ Giriş noktası (varsayılan: Yarışma sekmesi, 10. bölümden sonra), sıradan
 
 ## Uygulama günlüğü
 
+### v0.99.33 (05/12/2026) · Görev 2 mekaniği ve Görev 1 ekleri
+
+- **Altın** (`ekonomi.js` → `ALTIN`, `altinOlasilik`, `altinTasir`, `altinOde`, `altinGiris`, `altinSonuc`, `altinHediye`; oyunda `game.js` → `altinDurum`, yalnız `?altin=1`):
+  - Ateşböceğinin kimliği yeri (`altinId`); sonsuz kuyu eski ateşböceklerini diziden attığı için sıra kullanılmaz. Taşıyıp taşımadığı `özet(altin|kaynak|gün|yer) < olasılık`: üreticinin rastgele sayısına dokunmaz (üretici çıktısı 697 tanımda aynı; ölçümler birebir).
+  - Günlük Kuyu ana kaynak: her ateşböceği altın taşır (olasılık 1). Bir koşu yalnız ~2–4 ateşböceği aldığı ve aynı gün alınan bir daha çıkmadığı için Günlük tek başına günde ~6 verir; olasılık 1'den yükseğe çıkamadığından "~6–7'si Günlük'ten" hedefine tam varmıyor (aşağıda öneri).
+  - Hikâye: sıradaki bölümde 0,35, geride uzaklıkla azalır, 30 bölüm geride 0. Zincir ve kraliçe ateşböceği taşımaz.
+  - Tavan 10/gün; ranked giriş 10, kazanan 17, hediye 30.
+- **Ölçüm** (`node tools/altin-olcum.js`, 14 gün, tipik gün 10 dk Hikâye + 3 Günlük):
+
+| Model | Hikâye + Günlük | yalnız Günlük | çok geride (sıradaki 100, oynadığı 60–69) |
+|---|---|---|---|
+| yeni | 8,0 (H 3,0 · G 5,0) · tavan 7/14 gün | 6,2 | 0 |
+| ortalama | 8,2 (H 4,1 · G 4,1) · tavan 6/14 | 5,7 | 0 |
+| akışla oynayan | 8,8 (H 3,9 · G 4,9) · tavan 9/14 | 7,8 | 0 |
+
+  - Kasma: aynı gün aynı bölüm 8 kez (olasılık 1) → ilk geçişte 1, sonrakilerde 0; 30+ bölüm geride 20 geçiş → 0.
+  - Ranked (giriş 10, kazanan 17; maç başına beklenen 17 × oran − 10: %50 → −1,5, başa baş %59): günlük gelir 8,2 ile %50 kazanan günde ~5,9 maç (bakiye ~20'de dengede), %60 ~11 maç (günde 12 maç sınırında birikir), %70 sınırda ve hızla birikir. Yalnız Günlük gelirle (5,7) %50 kazanan ~4,2 maç.
+- **Parlak zincir:** görünen bütün metinlerde ve belgelerde "altın zincir" → "parlak zincir" (EN "shining chain"); iç adlar (`zincir`, `ZINCIR_*`) aynı.
+- **Sudan Kaç suyu** (Törehan 05/12: baskı ilk ~8 sn'de, en üst kademe 50 sn'yi geçmesin): `AYAR.su` 260 / 45 / 8 → 100 / 130 / 10 (başlangıç uzaklığı, ilk hız birim/sn, kaç sn'de iki kat).
+
+| Bot | süre önce → sonra | su–oyuncu 4. sn | 8. sn |
+|---|---|---|---|
+| Acemi | 33,2 → 16,5 sn | 53 → 31 m | 78 → 33 m |
+| Orta | 35,1 → 20,1 | 57 → 35 m | 100 → 55 m |
+| İyi | 47,7 → 38,5 | 134 → 112 m | 246 → 201 m |
+| Usta | 53,4 → 45,4 | 176 → 154 m | 334 → 289 m |
+| Efsane | 54,7 → 46,5 (en çok 46,8) | 172 → 150 m | 334 → 289 m |
+
+  - Temkinli oynayan (Acemi, Orta) ile akışla oynayan arasında tırmanma hızı ~2,5 kat; bu yüzden "8. saniyede baskı" ve "üst kademe ≤ 50 sn" birlikte istenince orta oyuncunun maçı ~20 sn'ye iner. Orta ~25 sn isteniyorsa 100 / 110 / 9 (Orta 21,7, Efsane 45,0) ya da 100 / 120 / 12 (Orta 26,5, Efsane 57,5: 50'yi aşar).
+  - `node tools/kapisma-olcum.js 20 su`: eşit kademeler yakın (10-10, 10-10, 11-9, 12-8, 11-9); üst kademe her eşleşmede 20-0 (Orta > Acemi 17-3); spam İyi'ye 0-20. Tek taraf Acemi'ye 1-19 (önce 0-20): Acemi botu bir tohumda ilk kancayı kaçırıp 2,4 sn'de düşüyor; başlangıç uzaklığı 160 ya da 200 olsa da aynı (suyun yakınlığından değil). Tek taraf her maçta ~7 sn'de söner.
+- **Öğrenilmiş halka türleri:** `OGRENME` = hız 10, kor 20, yay 22, rüzgâr kapısı 25, sarkaç 28, geçit 37, fırlatma yolu 41, çark 50, akıntı 69 (`docs/kisa-bolumler-plan.md` öğretme bölümleri). Kapalı tür sade halka kalır (yay, sarkaç, hız) ya da konmaz (kapı, geçit, fırlatma yolu); rastgele sayı aynı, hepsi açıkken parkur birebir eskisi (38/38 tohum). 5. bölümdeki oyuncunun parkuru yalnız sade halkalardan.
+- **Ranked çarkı:** iki dilim (Yarış, Sudan Kaç); `&cark=3` üç dilimli deneme. Görev 3'te Gold kademesinden itibaren üç dilim.
+- **Belge:** canlı eşleşme Görev 5 (Görev 4 aylık pass) olarak düzeltildi.
+
 ### v0.99.31 (05/12/2026) · Görev 1 Adım B: mekanik çekirdek
 
-- **Kod:** `js/kapisma.js` (DOM bilmez, Node'da da çalışır): `parkur(mod, tohum, acik)`, `Taraf` (bir tarafın sim'i ve mod kuralları), `Bot` (güç kademeleri Acemi, Orta (temkinli), İyi, Usta, Efsane (akış); hata ve tepki gecikmesi), `BotKaynagi` (rakip kaynağı arayüzü: `baslat`, `adim`, `durum`, `yapay`, `ad`; Görev 4'te ağ kaynağı aynısını sağlar), `Mac` (iki taraf aynı sim zamanında; `bas`/`birak` dokunuş günlüğüne yazar; `karar` mod kuralı), `cark(tohum)`, `HAVUZ` (botla elenmiş tohumlar).
+- **Kod:** `js/kapisma.js` (DOM bilmez, Node'da da çalışır): `parkur(mod, tohum, acik)`, `Taraf` (bir tarafın sim'i ve mod kuralları), `Bot` (güç kademeleri Acemi, Orta (temkinli), İyi, Usta, Efsane (akış); hata ve tepki gecikmesi), `BotKaynagi` (rakip kaynağı arayüzü: `baslat`, `adim`, `durum`, `yapay`, `ad`; Görev 5'te ağ kaynağı aynısını sağlar), `Mac` (iki taraf aynı sim zamanında; `bas`/`birak` dokunuş günlüğüne yazar; `karar` mod kuralı), `cark(tohum)`, `HAVUZ` (botla elenmiş tohumlar).
 - **Üretici:** `gen.createEndless(..., { kapisma: true })` ateşböceği, zincir ve güç koymaz; yan yol halkaları sade halka olur. Rastgele sayı çağrıları aynı; kapalıyken çıktı birebir aynı (Günlük, Haftalık, kısa bölümler ve ikinci yolculuk: 697 tanımın özeti öncekiyle aynı).
 - **Motor:** `integrate` hız tavanını `def.maxV`'den alabilir (yalnız 30 Saniye'de 2600; diğer her yerde `CFG.MAXV` 1150).
 - **Modlar (ayarlar `AYAR`):**

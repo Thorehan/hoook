@@ -179,6 +179,56 @@
     isikOdul(save);
     return n;
   }
+  // ---------- Altın (v0.99.33, İstişare 11 Görev 2, Törehan 05/12) ----------
+  // İkinci para (İngilizce coin); ateşböceğinden ayrı. Şimdilik yalnız ranked Kapışma girişinde harcanır.
+  // Normal oyunda bazı ateşböceklerinin üstünde taşınır (ateşböceği yine sayılır). Hangisinin taşıdığı üreticinin rastgele
+  // sayısına dokunmayan ayrı bir özetle belirlenir (kaynak, gün, ateşböceğinin yeri). Altının ana kaynağı Günlük Kuyu
+  // (Törehan 05/12: olağan günde tavanın ~6–7'si Günlük'ten, ~3–4'ü Hikâye'den). Hikâye'de olasılık sıradaki (geçilmemiş)
+  // bölümde tam; geçilmiş bölümde sıradakine uzaklıkla doğru orantılı azalır, 30 bölüm geride sıfır. Günlük her gün tam.
+  // Haftalık ve Kapışma altın vermez; zincir ve kraliçe ateşböceği taşımaz (karışmasın). Normal oyundan günde en çok 10
+  // (tavan); aynı gün aynı yerde alınan altın bir daha çıkmaz (alınmayan durur). Ödeme ateşböceği kuralıyla: Hikâye'de
+  // bölüm geçilince, Günlük'te koşu bitince.
+  // Ranked: giriş 10 (iki oyuncu öder, pot 20), kazanan 17 alır (Törehan 05/12; önce 14), 3 silinir; ranked ilk açılınca
+  // bir kez 30 hediye.
+  var ALTIN = { tavan: 10, olasilik: 0.35, gunlukOlasilik: 1, uzaklik: 30, giris: 10, kazanc: 17, hediye: 30 };
+  function ozet01(str) { var h = 2166136261 >>> 0; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } h ^= h >>> 15; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; }
+  // Hikâye bölümü n için olasılık (siradaki: oyuncunun henüz geçmediği ilk bölüm)
+  function altinOlasilik(siradaki, n) { var d = siradaki - n; return d <= 0 ? ALTIN.olasilik : d >= ALTIN.uzaklik ? 0 : ALTIN.olasilik * (1 - d / ALTIN.uzaklik); }
+  function altinKayit(save, gun) {
+    if (!save.altin) save.altin = { bakiye: 0, kazanilan: 0, harcanan: 0, gun: null, bugun: 0, alinan: {}, hediye: false, mac: 0 };
+    var a = save.altin;
+    if (gun && a.gun !== gun) { a.gun = gun; a.bugun = 0; a.alinan = {}; }
+    return a;
+  }
+  // Ateşböceğinin kalıcı kimliği (yeri; sonsuz kuyu eski ateşböceklerini dizi dışına attığı için sıra kullanılmaz)
+  function altinId(f) { return Math.round(f.x) + ':' + Math.round(f.y); }
+  function altinUygun(f) { return !!f && f.zincir == null && !(f.ring && f.ring.kralice); }
+  // Bu ateşböceği bugün altın taşıyor mu (kaynak: 'b12' bölüm, 'g' Günlük; idx: altinId)
+  function altinTasir(save, gun, kaynak, idx, P) {
+    if (!(P > 0)) return false;
+    var a = altinKayit(save, gun), al = a.alinan[kaynak];
+    if (al && al.indexOf(idx) >= 0) return false; // bugün alındı: bir daha görünmez
+    return ozet01('altin|' + kaynak + '|' + gun + '|' + idx) < P;
+  }
+  // Toplanan altınları öde (tavana dek). Döner: ödenen sayı
+  function altinOde(save, gun, kaynak, idxler) {
+    var a = altinKayit(save, gun), n = 0;
+    if (!a.alinan[kaynak]) a.alinan[kaynak] = [];
+    (idxler || []).forEach(function (i) {
+      if (a.alinan[kaynak].indexOf(i) >= 0 || a.bugun >= ALTIN.tavan) return;
+      a.alinan[kaynak].push(i); a.bugun++; a.bakiye++; a.kazanilan++; n++;
+    });
+    return n;
+  }
+  function altinTavanda(save, gun) { return altinKayit(save, gun).bugun >= ALTIN.tavan; }
+  // Tavansız altın (ileride pass ve video ödülü)
+  function altinVer(save, n) { var a = altinKayit(save); n = Math.max(0, Math.floor(n || 0)); a.bakiye += n; a.kazanilan += n; return n; }
+  function altinHediye(save) { var a = altinKayit(save); if (a.hediye) return 0; a.hediye = true; return altinVer(save, ALTIN.hediye); }
+  // Ranked giriş: maç başlayınca (geri sayım bitince) kesilir. Yetmezse false (eksik: altinEksik)
+  function altinEksik(save) { return Math.max(0, ALTIN.giris - altinKayit(save).bakiye); }
+  function altinGiris(save) { var a = altinKayit(save); if (a.bakiye < ALTIN.giris) return false; a.bakiye -= ALTIN.giris; a.harcanan += ALTIN.giris; a.mac++; return true; }
+  function altinSonuc(save, kazandi) { return kazandi ? altinVer(save, ALTIN.kazanc) : 0; }
+
   // Bölüm sonu: yalnızca önceki en iyiyi aşan (ilk kez alınan) ateşböcekleri ödenir.
   function bolumOde(save, oncekiEnIyi, simdi) { return kazan(save, Math.max(0, (simdi || 0) - (oncekiEnIyi || 0))); }
 
@@ -569,7 +619,8 @@
     return null;
   }
 
-  var api = { bolgeOdul: bolgeOdul, bolgeOdulAnahtar: bolgeOdulAnahtar, HAK: HAK, YENILEME_EN: YENILEME_EN, YENILEME: YENILEME, HAFTA_UCRETSIZ: HAFTA_UCRETSIZ, passAktif: passAktif, hakDurum: hakDurum, hakKullan: hakKullan, hakVideo: hakVideo,
+  var api = { bolgeOdul: bolgeOdul, bolgeOdulAnahtar: bolgeOdulAnahtar, ALTIN: ALTIN, altinId: altinId, altinUygun: altinUygun, altinOlasilik: altinOlasilik, altinKayit: altinKayit, altinTasir: altinTasir, altinOde: altinOde, altinTavanda: altinTavanda, altinVer: altinVer, altinHediye: altinHediye, altinEksik: altinEksik, altinGiris: altinGiris, altinSonuc: altinSonuc,
+    HAK: HAK, YENILEME_EN: YENILEME_EN, YENILEME: YENILEME, HAFTA_UCRETSIZ: HAFTA_UCRETSIZ, passAktif: passAktif, hakDurum: hakDurum, hakKullan: hakKullan, hakVideo: hakVideo,
     YILDIZ_ODUL: YILDIZ_ODUL, gunHedef: gunHedef, yildizSay: yildizSay, GUN_BITIS: GUN_BITIS, gunBitisli: gunBitisli, gunBitisPuan: gunBitisPuan, gunSureYildiz: gunSureYildiz, gunYildizOdul: gunYildizOdul, gunYildizKaydet: gunYildizKaydet, gunYildizDurum: gunYildizDurum,
     SERI_ODUL: SERI_ODUL, gecmisYaz: gecmisYaz,
     HAFTA_YILDIZ_ODUL: HAFTA_YILDIZ_ODUL, haftaHedef: haftaHedef, haftaYildizSay: haftaYildizSay, haftaYildizKaydet: haftaYildizKaydet, haftaYildizDurum: haftaYildizDurum,

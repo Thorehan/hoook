@@ -177,7 +177,7 @@
   function openDeepLink() {
     var d = deepLink; deepLink = null;
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    // v0.99.31: Kapışma deneme adresi (menüde yok): ?kapisma=yaris|otuz|su|cark&bot=0-4&tohum=N
+    // v0.99.31: Kapışma deneme adresi (menüde yok): ?kapisma=yaris|otuz|su|cark&bot=0-4&tohum=N (v0.99.33: &cark=3 üç dilimli çark)
     if (d.mode === 'kapisma') { if (G.startKapisma) G.startKapisma(d.m, d.bot, d.tohum); return; }
     if (d.mode === 'meydan') G.startMeydan(d.m); else if (d.mode === 'daily') G.startDaily(); else if (d.mode === 'weekly') G.startWeekly(); else if (d.mode === 'endless') G.startEndless(); else if (d.mode === 'hikaye') G.startHikaye(d.n); else G.startLevel(d.n);
   }

@@ -191,5 +191,30 @@ ok(dv.cuzdan.harcanan === 75, 'harcanan sayılır');
   sy.dolap.sahip.push(K.yeniUrunler(sy, '2026-11-29', h)[0].id);
   ok(K.yeniUrunler(sy, '2026-11-29', h).length === 4, 'sende olan ürün yeni sayılmaz');
 }
-console.log(bad ? bad + ' hata' : 'Tamam: cüzdan, günlük giriş, dolap, lig, haklar (Haftalık günlük, devir, pass), günün hedefi, kutu, video ateşböceği, ad değiştirme, yeni ürün rozeti');
+// Altın (v0.99.33, Görev 2)
+{
+  const A = K.ALTIN, sa = {}, g1 = '2026-12-10', g2 = '2026-12-11';
+  ok(K.altinOlasilik(50, 50) === A.olasilik && K.altinOlasilik(50, 60) === A.olasilik, 'sıradaki ve ilerisi tam olasılık');
+  ok(Math.abs(K.altinOlasilik(50, 35) - A.olasilik / 2) < 1e-9 && K.altinOlasilik(50, 20) === 0 && K.altinOlasilik(50, 5) === 0, 'uzaklıkla azalır, 30 geride sıfır');
+  ok(K.altinTasir(sa, g1, 'b5', '10:20', 1) && !K.altinTasir(sa, g1, 'b5', '10:20', 0), 'olasılık 1 ve 0');
+  const ids = []; for (let i = 0; i < 2000; i++) ids.push(i + ':' + (i * 7));
+  const oran = ids.filter(id => K.altinTasir(sa, g1, 'b5', id, 0.35)).length / ids.length;
+  ok(oran > 0.3 && oran < 0.4, 'özet olasılığa uyar (' + oran.toFixed(3) + ')');
+  const gunFark = ids.filter(id => K.altinTasir(sa, g1, 'b5', id, 0.35) !== K.altinTasir(sa, g2, 'b5', id, 0.35)).length;
+  ok(gunFark > 300, 'her gün başka ateşböcekleri');
+  ok(K.altinOde(sa, g1, 'b5', ['1:1', '2:2']) === 2 && sa.altin.bakiye === 2, 'ödeme');
+  ok(!K.altinTasir(sa, g1, 'b5', '1:1', 1) && K.altinOde(sa, g1, 'b5', ['1:1']) === 0, 'aynı gün alınan bir daha çıkmaz, ödenmez');
+  ok(K.altinTasir(sa, g1, 'b6', '1:1', 1), 'başka bölümde aynı yer ayrı');
+  ok(K.altinOde(sa, g1, 'g', ids.slice(0, 30)) === 8 && K.altinTavanda(sa, g1) && sa.altin.bakiye === 10, 'günlük tavan 10');
+  ok(K.altinOde(sa, g2, 'g', ['1:1']) === 1 && sa.altin.bugun === 1, 'yeni gün sıfırlanır');
+  ok(K.altinUygun({ x: 1, y: 2 }) && !K.altinUygun({ x: 1, y: 2, zincir: 0 }) && !K.altinUygun({ x: 1, y: 2, ring: { kralice: true } }), 'zincir ve kraliçe taşımaz');
+  ok(K.altinId({ x: 10.4, y: -20.6 }) === '10:-21', 'kimlik yer');
+  const sr = {}; K.altinKayit(sr);
+  ok(K.altinEksik(sr) === A.giris && !K.altinGiris(sr), 'bakiye yetmezse giriş yok');
+  ok(K.altinHediye(sr) === A.hediye && K.altinHediye(sr) === 0, 'hediye bir kez');
+  ok(K.altinGiris(sr) && sr.altin.bakiye === A.hediye - A.giris && sr.altin.mac === 1, 'giriş kesilir');
+  ok(K.altinSonuc(sr, true) === A.kazanc && K.altinSonuc(sr, false) === 0 && sr.altin.bakiye === A.hediye - A.giris + A.kazanc, 'kazanan 17, kaybeden 0');
+  ok(A.kazanc === 17 && A.giris === 10 && A.tavan === 10 && A.hediye === 30, 'onaylı rakamlar');
+}
+console.log(bad ? bad + ' hata' : 'Tamam: cüzdan, günlük giriş, dolap, lig, haklar (Haftalık günlük, devir, pass), günün hedefi, kutu, video ateşböceği, ad değiştirme, yeni ürün rozeti, altın');
 process.exit(bad ? 1 : 0);

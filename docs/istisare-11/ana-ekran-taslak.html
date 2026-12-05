@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoook · Kapışma ana ekran girişi ve altın · taslak (İstişare 11)</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --cizgi: #1d1b2b; --krem: #fff6e0; --tas: #26332f; --tas2: #2e3d39; --gunluk: #4a95b8; --bugun: #3e8c62; --haftalik: #7652c0;
+    --sira: #a8663c; --oyna: #f47a2e; --kap: #d8433b; --altin: #ffcf3f; --altin2: #c48e16; --ates: #e8f27c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #14191b; color: #e9ecef; font: 15px/1.45 Nunito, system-ui, sans-serif; }
+  header { max-width: 1100px; margin: 0 auto; padding: 24px 20px 8px; }
+  h1 { font: 28px 'Lilita One', sans-serif; margin: 0 0 6px; letter-spacing: .5px; }
+  h2 { font: 21px 'Lilita One', sans-serif; margin: 34px 0 6px; }
+  p { margin: 6px 0; color: #c8d0d4; max-width: 860px; }
+  .not { color: #ffcf6a; }
+  section { max-width: 1100px; margin: 0 auto; padding: 0 20px 20px; }
+  .sira-row { display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start; margin-top: 14px; }
+  .kutu { display: flex; flex-direction: column; gap: 8px; }
+  .etiketA { font: 14px 'Lilita One', sans-serif; color: #fff; }
+  .etiketA small { font: 700 12px Nunito; color: #9fb0b6; display: block; }
+
+  /* telefon */
+  .tel { position: relative; overflow: hidden; border-radius: 22px; border: 3px solid #000; background:
+      repeating-linear-gradient(0deg, transparent 0 30px, rgba(0,0,0,.18) 30px 32px),
+      repeating-linear-gradient(90deg, transparent 0 58px, rgba(0,0,0,.12) 58px 60px), linear-gradient(var(--tas2), var(--tas)); }
+  .tel::after { content: ''; position: absolute; left: 22%; right: 22%; top: 0; bottom: 120px; background: radial-gradient(ellipse at 50% 30%, rgba(255,240,200,.09), transparent 70%); pointer-events: none; }
+  .ust { position: absolute; left: 0; right: 0; top: 0; height: 68px; background: #6b4a2a; border-bottom: 3px solid var(--cizgi); display: flex; align-items: center; gap: 6px; padding: 0 10px; z-index: 3; }
+  .hap { height: 38px; border-radius: 19px; background: #2a2340; border: 2.5px solid var(--cizgi); display: flex; align-items: center; gap: 6px; padding: 0 8px 0 4px; color: #fff; font: 15px 'Lilita One'; box-shadow: 0 3px 0 var(--cizgi); white-space: nowrap; }
+  .hap .yuz { width: 30px; height: 30px; border-radius: 50%; background: #e0643a; border: 2px solid var(--cizgi); flex: none; }
+  .hap.ad { min-width: 0; flex: 0 1 auto; overflow: hidden; }
+  .hap.ad span { overflow: hidden; text-overflow: ellipsis; }
+  .ates { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #fbffd8 0 25%, var(--ates) 26% 60%, #8c9a2a 61%); border: 2px solid var(--cizgi); flex: none; }
+  .sikke { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff3b0 0 18%, var(--altin) 19% 62%, var(--altin2) 63%); border: 2px solid var(--cizgi); flex: none; position: relative; }
+  .sikke::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; border: 1.5px solid rgba(120,80,0,.55); }
+  .arti { width: 20px; height: 20px; border-radius: 6px; background: #3fbf6a; border: 2px solid var(--cizgi); color: #fff; font: 15px/16px 'Lilita One'; text-align: center; }
+  .ayar { margin-left: auto; width: 40px; height: 40px; border-radius: 12px; background: #2a2340; border: 2.5px solid var(--cizgi); box-shadow: 0 3px 0 var(--cizgi); flex: none; }
+
+  .tag { position: absolute; width: 84px; border-radius: 14px; border: 3px solid var(--cizgi); box-shadow: 0 4px 0 var(--cizgi); color: #fff; text-align: center; padding: 30px 4px 8px; font: 15px 'Lilita One'; z-index: 2; transform-origin: 50% -16px; }
+  .tag::before { content: ''; position: absolute; left: 50%; top: -18px; width: 12px; height: 16px; margin-left: -6px; border: 3px solid #cfd6da; border-bottom: none; border-radius: 6px 6px 0 0; }
+  .tag i { position: absolute; left: 50%; top: 7px; width: 22px; height: 18px; margin-left: -11px; border-radius: 4px; background: rgba(255,255,255,.9); }
+  .tag small { display: block; font: 800 11px Nunito; opacity: .9; margin-top: 1px; }
+  .tag.kilit { filter: grayscale(.85) brightness(.75); }
+  .tag.kilit i { background: none; border: 3px solid #fff; border-radius: 6px 6px 3px 3px; width: 16px; margin-left: -8px; }
+  .gunluk { background: var(--gunluk); } .bugun { background: var(--bugun); } .haftalik { background: var(--haftalik); } .sirala { background: var(--sira); }
+  .kapisma { background: var(--kap); padding-top: 28px; }
+  .kapisma .vs { position: absolute; left: 50%; top: 5px; margin-left: -17px; width: 34px; height: 22px; border-radius: 7px; background: #fff; color: var(--kap); font: 15px/20px 'Lilita One'; border: 2px solid var(--cizgi); }
+  .kapisma .rozetler { display: flex; justify-content: center; gap: 3px; margin-top: 5px; }
+  .kapisma .rozet { font: 800 10px/16px Nunito; padding: 0 5px; border-radius: 8px; background: rgba(0,0,0,.28); }
+  .kapisma .rozet.r { background: var(--altin); color: #4a3200; display: inline-flex; align-items: center; gap: 2px; }
+  .kapisma .rozet.r b { width: 9px; height: 9px; border-radius: 50%; background: var(--altin2); display: inline-block; }
+  .kapisma .rozet.k { opacity: .75; }
+  .nokta { position: absolute; right: -7px; top: -7px; width: 18px; height: 18px; border-radius: 50%; background: #ff5f8a; border: 2.5px solid var(--cizgi); }
+  .ip { position: absolute; width: 2px; background: #cfd6da; z-index: 1; }
+  .cira { position: absolute; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #fff 0 18%, #222 19% 26%, #e8743a 27%); border: 3px solid var(--cizgi); z-index: 2; }
+  .halka { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #d88a3a; }
+  .oyna { position: absolute; left: 50%; border-radius: 20px; background: var(--oyna); border: 3.5px solid var(--cizgi); box-shadow: 0 6px 0 var(--cizgi); color: #fff; text-align: center; transform: translateX(-50%) rotate(-2deg); z-index: 2; }
+  .oyna b { display: block; font: 46px/1 'Lilita One'; letter-spacing: 1px; text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+  .oyna small { font: 800 12px Nunito; }
+  .harita { position: absolute; left: 50%; transform: translateX(-50%) rotate(-1.5deg); background: #fff; color: #222; border: 3px solid var(--cizgi); border-radius: 10px; text-align: center; font: 800 13px Nunito; padding: 7px 10px; z-index: 2; box-shadow: 0 3px 0 var(--cizgi); }
+  .dokun { position: absolute; left: 0; right: 0; text-align: center; font: 17px 'Lilita One'; color: rgba(255,255,255,.55); z-index: 2; }
+  .alt { position: absolute; left: 0; right: 0; bottom: 0; height: 86px; background: #1e1a2e; border-top: 3px solid var(--cizgi); display: flex; justify-content: space-around; align-items: center; padding: 0 4px 8px; z-index: 3; }
+  .alt div { width: 46px; height: 46px; border-radius: 12px; background: #2d2742; border: 2.5px solid var(--cizgi); position: relative; }
+  .alt div span { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); font: 800 11px Nunito; color: #cbd; white-space: nowrap; }
+  .alt .play { width: 58px; height: 58px; margin-top: -24px; background: var(--oyna); border-radius: 16px; }
+  .bildirim { position: absolute; left: 50%; transform: translateX(-50%); background: var(--krem); color: #3a2a1a; border: 3px solid var(--cizgi); border-radius: 12px; font: 800 12px Nunito; padding: 6px 10px; z-index: 4; white-space: nowrap; box-shadow: 0 3px 0 var(--cizgi); }
+  .olcek { transform-origin: 0 0; }
+  .yan { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 12px; }
+  .kart { background: #1d2427; border: 1px solid #2f3a3e; border-radius: 12px; padding: 12px 14px; }
+  .kart h3 { margin: 0 0 6px; font: 16px 'Lilita One'; }
+  .kart ul { margin: 6px 0 0 18px; padding: 0; color: #c8d0d4; }
+  .ornek { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+  canvas { background: #26332f; border-radius: 10px; border: 2px solid #000; }
+  .sonuc { background: var(--krem); color: #3a2a1a; border: 3px solid var(--cizgi); border-radius: 14px; padding: 10px 12px; width: 250px; box-shadow: 0 4px 0 var(--cizgi); font: 800 13px Nunito; }
+  .sonuc .sat { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px dashed #d9c9a8; }
+  .sonuc .sat:last-child { border: none; }
+  .art { color: #1f8a46; } .eks { color: #b4362e; }
+  .ucret { display: inline-flex; align-items: center; gap: 4px; background: var(--altin); color: #4a3200; border: 2.5px solid var(--cizgi); border-radius: 12px; padding: 3px 9px; font: 14px 'Lilita One'; box-shadow: 0 3px 0 var(--cizgi); }
+  .dugme { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; min-width: 150px; border-radius: 14px; border: 3px solid var(--cizgi); box-shadow: 0 4px 0 var(--cizgi); font: 17px 'Lilita One'; color: #fff; padding: 0 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kapışma · ana ekran girişi ve altın · taslak</h1>
+  <p>İstişare 11, Görev 1 (giriş yeri) ve Görev 2 (altın arayüzü). Askıda Menü dili: asılı çıkartma etiketler, kalın çizgi, sert gölge; büyüme yok, salınım ve kayma var. Kaba taslak: renk ve oranlar oyundakine yakın, çizim değil. Ayrıntılı yaklaşım <code>docs/istisare-11-ana-ekran.md</code>.</p>
+  <p class="not">Öneri (A): sağ sütundaki <b>Sıralama</b> etiketi yerine <b>Kapışma</b> etiketi. Sıralama etiketi Yarışma sekmesinin kendisini açıyor (alt çubukta zaten var); ana ekrandaki etiket sayısı 4'te kalır, OYNA'nın yeri ve boyu değişmez.</p>
+</header>
+
+<section>
+  <h2>1 · Üç durum (390 × 844)</h2>
+  <p>Solda 5. bölümden önce (bugünkü ekran: Kapışma yok, Sıralama da yok çünkü Günlük ve Haftalık 10'da açılıyor), ortada 5–10 arası (Kapışma açık: yalnız Sıradan; Ranked kilitli rozet), sağda 10'dan sonra (Sıradan ve Ranked; altın sayacı üst şeritte).</p>
+  <div class="sira-row" id="durumlar"></div>
+
+  <h2>2 · Dört ekran boyutu (10. bölümden sonra)</h2>
+  <p>360 × 640'ta etiketler 76 px'e iner, OYNA kartı biraz kısalır; altın hapı daralır (ad hapında yalnız yüz kalır). Dokunma alanları her boyutta ≥ 44 px.</p>
+  <div class="sira-row" id="boyutlar"></div>
+
+  <h2>3 · Kapışma etiketine dokununca</h2>
+  <div class="yan">
+    <div class="kart"><h3>Alt sayfa: Sıradan / Ranked</h3>
+      <p>Etikete dokununca alttan kayan sayfa (onaylı §3 mod seçimi bunun içinde açılır):</p>
+      <div class="ornek"><span class="dugme" style="background:#3b8a5c">Sıradan · ücretsiz</span></div>
+      <div class="ornek"><span class="dugme" style="background:var(--kap)">Ranked <span class="ucret"><span class="sikke" style="width:16px;height:16px"></span>10</span></span></div>
+      <p>5–10 arasında Ranked düğmesi soluk, kilitli: "10. bölümü geçince açılır". İlk açılışta tek seferlik kart: "Ranked açıldı · hediye 30 altın" (sikke yukarı uçar, büyüme yok).</p>
+    </div>
+    <div class="kart"><h3>Yarışma sekmesinde de giriş? (öneri: evet, ikincil)</h3>
+      <p>Yarışma sekmesinin üstünde dar bir Kapışma şeridi: Görev 3'ten sonra rank rozeti, kademe ilerlemesi ve "Ranked oyna". Ana ekran hızlı giriş; Yarışma sekmesi rank ve sezon bilgisinin yeri. Aynı alt sayfayı açar.</p>
+    </div>
+  </div>
+
+  <h2>4 · Altın (Görev 2)</h2>
+  <div class="yan">
+    <div class="kart"><h3>Sayaç</h3>
+      <p>Üst şeritte ateşböceği hapının sağında aynı biçimde altın hapı (sikke + sayı, "+" yok). Ranked açılınca görünür (öncesinde yer kaplamaz). Altın kazanıldığında sikke sayaca uçar, sayı tek tek artar.</p>
+      <div class="ornek"><span class="hap"><span class="ates"></span>1250</span><span class="hap"><span class="sikke"></span>34</span></div>
+      <p>Hapa dokununca küçük kart: "Altın · ranked Kapışma girişi. Günlük Kuyu ve Hikâye'deki altın ateşböceklerinden, bugün 6/10."</p>
+    </div>
+    <div class="kart"><h3>Altın taşıyan ateşböceği</h3>
+      <p>Ateşböceğinin yanında küçük altın sikke asılı; kraliçeden ayrı: kraliçe mor taçlı ve büyük, bu sarı-turuncu, sikke yuvarlak ve kenarlı. Halkadaki ateşböceğinde sikke halkanın sağ üstünde.</p>
+      <div class="ornek"><canvas id="ffc" width="260" height="90"></canvas></div>
+      <p>Alınınca: kısa iki notalı tını (ateşböceği sesinin üstüne), 8 küçük altın kıvılcım; yazı yok. Sayaca uçuş koşu bitince (ödeme anı).</p>
+    </div>
+    <div class="kart"><h3>Sonuç kartı</h3>
+      <div class="sonuc">
+        <div class="sat"><span>Ateşböceği</span><span class="art">+75</span></div>
+        <div class="sat"><span>Altın</span><span class="art">+3 <span class="sikke" style="display:inline-block;width:14px;height:14px;vertical-align:-2px"></span></span></div>
+        <div class="sat"><span style="color:#7a6a50">Bugün altın</span><span>7 / 10</span></div>
+      </div>
+      <p>Tavan dolunca: "Bugünkü altın tamam (10/10) · yarın yine" ve o günün kalan koşularında sikkeler çizilmez.</p>
+    </div>
+    <div class="kart"><h3>Ranked ücreti ve pot</h3>
+      <p>Maç kartında (onaylı §6) iki oyuncu kartının arasında pot: iki sikke yığını "10 + 10" → geri sayım bitince ortada "17" (kazanana) ve küçük "3 kuyuya". Ücret geri sayım bitince kesilir; rakip bulunmazsa ya da vazgeçilirse kesilmez.</p>
+      <div class="ornek"><span class="ucret"><span class="sikke" style="width:16px;height:16px"></span>10</span> + <span class="ucret"><span class="sikke" style="width:16px;height:16px"></span>10</span> → <span class="ucret" style="background:#ffe48a">Kazanan 17</span></div>
+      <p>Sonuç kartı: kazanınca "+17 altın" (sikke sayaca uçar), kaybedince "−10" soluk satır.</p>
+    </div>
+    <div class="kart"><h3>Yetersiz altın</h3>
+      <p>Ranked düğmesi açık kalır; basınca kart: "Ranked için 4 altın daha gerek." Altında üç yönlendirme düğmesi: <b>Günlük Kuyu</b> (altının ana kaynağı), <b>Hikâye</b>, <b>Sıradan kapışma</b> (her zaman ücretsiz).</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Taslak çizimi: her telefon aynı yapı, durum ve boyuta göre
+  function tel(w, h, durum) {
+    var dar = w < 380, kisa = h < 700, tw = dar ? 76 : 84;
+    var top = 68, alt = 86, ic = h - top - alt;
+    var t = '<div class="tel" style="width:' + w + 'px;height:' + h + 'px">';
+    // üst şerit
+    t += '<div class="ust"><span class="hap ad"><span class="yuz"></span><span>' + (dar && durum === 2 ? '' : 'Tırmanıcı') + '</span></span>';
+    t += '<span class="hap"><span class="ates"></span>' + (durum === 0 ? '40' : '1250') + (durum === 2 && dar ? '' : '<span class="arti">+</span>') + '</span>';
+    if (durum === 2) t += '<span class="hap"><span class="sikke"></span>34</span>';
+    t += '<span class="ayar"></span></div>';
+    var y1 = top + 22, y2 = y1 + (kisa ? 96 : 112);
+    function tag(cls, x, y, ad, alt2, ek) { return '<div class="tag ' + cls + '" style="width:' + tw + 'px;left:' + x + 'px;top:' + y + 'px">' + (cls.indexOf('kapisma') >= 0 ? '<span class="vs">VS</span>' : '<i></i>') + ad + (alt2 ? '<small>' + alt2 + '</small>' : '') + (ek || '') + '</div>'; }
+    var L = 16, R = w - 16 - tw;
+    if (durum === 0) {
+      t += tag('bugun', L, y1, 'Bugün', '0/5');
+    } else {
+      t += tag('gunluk' + (durum === 1 ? ' kilit' : ''), L, y1, 'Günlük', durum === 1 ? '10. bölüm' : '★★☆ · 3/3', durum === 2 ? '<span class="nokta"></span>' : '');
+      t += tag('bugun', L, y2, 'Bugün', '2/5');
+      t += tag('haftalik' + (durum === 1 ? ' kilit' : ''), R, y1, 'Haftalık', durum === 1 ? '10. bölüm' : '1/1');
+      var roz = durum === 1 ? '<div class="rozetler"><span class="rozet">Sıradan</span><span class="rozet k">🔒</span></div>'
+        : '<div class="rozetler"><span class="rozet">Sıradan</span><span class="rozet r"><b></b>10</span></div>';
+      t += tag('kapisma', R, y2, 'Kapışma', '', roz);
+    }
+    // Çıra ve halkalar
+    var cy = top + ic * (kisa ? 0.22 : 0.25);
+    t += '<div class="ip" style="left:' + (w / 2 + 2) + 'px;top:' + (cy - 46) + 'px;height:50px;transform:rotate(-14deg)"></div>';
+    t += '<div class="halka" style="left:' + (w / 2 - 4) + 'px;top:' + (cy - 60) + 'px"></div>';
+    t += '<div class="cira" style="left:' + (w / 2 - 22) + 'px;top:' + cy + 'px"></div>';
+    t += '<div class="halka" style="left:' + (w * 0.15) + 'px;top:' + (cy + 120) + 'px"></div><div class="halka" style="left:' + (w * 0.8) + 'px;top:' + (cy + 70) + 'px"></div>';
+    var ow = Math.min(196, w * 0.52), oy = top + ic * (kisa ? 0.56 : 0.6);
+    t += '<div class="oyna" style="width:' + ow + 'px;top:' + oy + 'px;padding:' + (kisa ? 8 : 12) + 'px 8px"><b style="font-size:' + (kisa ? 38 : 46) + 'px">OYNA</b><small>' + (durum === 0 ? '3. bölüm · İlk Işık' : durum === 1 ? '7. bölüm · Ahşap' : '49. bölüm · Parlak Zincir') + '</small></div>';
+    t += '<div class="harita" style="width:' + Math.min(200, w * 0.53) + 'px;top:' + (oy + (kisa ? 82 : 104)) + 'px">' + (durum === 2 ? 'Kristal Mağara · 12/24' : 'Taş Kuyu · ' + (durum === 0 ? 3 : 7) + '/12') + '<br><span style="color:#d26a1e">harita ›</span></div>';
+    if (!kisa) t += '<div class="dokun" style="top:' + (oy + 176) + 'px">Başlamak için dokun</div>';
+    if (durum === 1) t += '<div class="bildirim" style="top:' + (y2 + 104) + 'px;left:auto;right:6px;transform:none">Yeni: Kapışma!</div>';
+    t += '<div class="alt"><div><span>Market</span></div><div><span>Koleksiyon</span></div><div class="play"></div><div><span>Yarışma</span></div><div><span>Profil</span></div></div>';
+    return t + '</div>';
+  }
+  function kutu(w, h, durum, baslik, alt, olc) {
+    return '<div class="kutu"><div class="etiketA">' + baslik + '<small>' + alt + '</small></div><div style="width:' + Math.round(w * olc) + 'px;height:' + Math.round(h * olc) + 'px"><div class="olcek" style="transform:scale(' + olc + ')">' + tel(w, h, durum) + '</div></div></div>';
+  }
+  document.getElementById('durumlar').innerHTML =
+    kutu(390, 844, 0, '5. bölümden önce', 'bugünkü gibi; Kapışma yok', 0.62) +
+    kutu(390, 844, 1, '5–10 arası', 'Kapışma: Sıradan açık, Ranked kilitli', 0.62) +
+    kutu(390, 844, 2, '10. bölümden sonra', 'Sıradan + Ranked (giriş 10 altın)', 0.62);
+  document.getElementById('boyutlar').innerHTML =
+    kutu(360, 640, 2, '360 × 640', 'küçük Android', 0.6) + kutu(375, 667, 2, '375 × 667', 'iPhone SE', 0.6) +
+    kutu(390, 844, 2, '390 × 844', 'iPhone 14', 0.6) + kutu(430, 932, 2, '430 × 932', 'iPhone Pro Max', 0.6);
+  // ateşböceği örnekleri: sade, altın taşıyan, kraliçe
+  (function () {
+    var c = document.getElementById('ffc'), x = c.getContext('2d');
+    function ff(px, py) { var g = x.createRadialGradient(px, py, 0, px, py, 16); g.addColorStop(0, 'rgba(232,242,124,.9)'); g.addColorStop(.3, 'rgba(232,242,124,.35)'); g.addColorStop(1, 'rgba(232,242,124,0)'); x.fillStyle = g; x.fillRect(px - 16, py - 16, 32, 32); x.fillStyle = '#fbffd8'; x.beginPath(); x.arc(px, py, 2.6, 0, 7); x.fill(); }
+    function sikke(px, py) { x.fillStyle = '#c8901c'; x.beginPath(); x.arc(px, py + .8, 4.2, 0, 7); x.fill(); x.fillStyle = '#ffd24a'; x.beginPath(); x.arc(px, py, 4, 0, 7); x.fill(); }
+    ff(45, 40); ff(130, 40); sikke(139, 31);
+    var g = x.createRadialGradient(215, 40, 0, 215, 40, 26); g.addColorStop(0, 'rgba(225,205,255,.95)'); g.addColorStop(1, 'rgba(225,205,255,0)'); x.fillStyle = g; x.fillRect(189, 14, 52, 52);
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(215, 40, 4, 0, 7); x.fill(); x.fillStyle = '#b48cff'; x.beginPath(); x.moveTo(207, 30); x.lineTo(211, 24); x.lineTo(215, 29); x.lineTo(219, 24); x.lineTo(223, 30); x.fill();
+    x.fillStyle = '#c8d0d4'; x.font = '800 11px Nunito'; x.textAlign = 'center'; x.fillText('ateşböceği', 45, 80); x.fillText('altın taşıyan', 130, 80); x.fillText('kraliçe', 215, 80);
+  })();
+</script>
+</body>
+</html>

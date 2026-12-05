@@ -160,7 +160,7 @@ Adlar taslak (tablodaki "Ad: öğrettiği" sütununun başı bölüm adıdır); 
 | 46 | 15·uygula | pekiştir | İzleyen su ve yay | | 2 | izler 22 | |
 | 47 | 15·sina | birleştir | İşarete bak: sarkaç ve rüzgâr | | 2 | izler 22 | |
 | 48 | 15·ustalik | birleştir | Geçit ve hız | | 2 | izler 22 | |
-| 49 | 16·ogret | öğret | Altın zincir: 1, 2, 3 | | 0 → 1 | izler 22 | |
+| 49 | 16·ogret | öğret | Parlak zincir: 1, 2, 3 | | 0 → 1 | izler 22 | |
 | 50 | 16·uygula | öğret | Döner çark: yükselirken bırak | çark 3 | 1 | izler 22 | |
 | 51 | 16·sina | pekiştir | Çark ve zincir | çark 1 → **2** | 2 | izler 22 | |
 | 52 | 16·ustalik | birleştir | Zincir ve fırlatma yolu | | 1 | izler 22 | Not 8 |

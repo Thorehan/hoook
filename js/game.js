@@ -236,6 +236,27 @@
   // v0.99.21: sarkıt denemesi. Adrese ?kural=sarkit eklenince Günlük Kuyu düğmesi "Sarkıt günü" kuralıyla bir deneme koşusu
   // açar: gerçek Günlük Kuyu, deneme hakkı, sıralama, ödül, görev ve ölçüm etkilenmez.
   var SARKIT_DENEME = I10 && /[?&]kural=sarkit(&|$)/.test(location.search), sarkitDeneme = false;
+  // v0.99.33 (İstişare 11 Görev 2): altın. Arayüz onayına dek gizli: yalnız ?altin=1 ile açılır (kapalıyken kayda
+  // dokunmaz). Hangi ateşböceğinin altın taşıdığı EKO.altinTasir ile (rastgele sayıya dokunmaz); toplanan altın koşu
+  // sonunda ateşböceği kuralıyla ödenir. Görünüş geçici (küçük altın nokta); asıl görünüş Fable/Törehan onayından sonra.
+  var ALTIN_ACIK = /[?&]altin=1(&|$)/.test(location.search), altinSim = null, altinK = null, altinP = 0, altinRun = [];
+  function altinDurum() {
+    if (!ALTIN_ACIK || !sim) return null;
+    if (altinSim !== sim) {
+      altinSim = sim; altinRun = []; altinK = null; altinP = 0;
+      if (sarkitDeneme || meydan) {} // deneme ve meydan okuma altın vermez
+      else if (mode === 'level') { altinK = 'b' + levelNo; altinP = EKO.altinOlasilik(siradakiBolum(), levelNo); }
+      else if (mode === 'endless' && dailyKey) { altinK = 'g'; altinP = EKO.ALTIN.gunlukOlasilik; } // Haftalık ve Kapışma vermez
+    }
+    return altinK && altinP > 0 ? { gun: dailyKey || todayKey(), k: altinK, P: altinP } : null;
+  }
+  function altinVar(f) { var d = altinDurum(); return !!d && EKO.altinUygun(f) && EKO.altinTasir(save, d.gun, d.k, EKO.altinId(f), d.P); }
+  function altinNokta(x, y, t) { // geçici işaret: ateşböceğinin yanında küçük altın sikke
+    var sx = x + 9, sy = y - 9 + Math.sin(t / 300 + x) * 1.2;
+    ctx.fillStyle = '#c8901c'; ctx.beginPath(); ctx.arc(sx, sy + 0.8, 4.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.arc(sx, sy, 4, 0, Math.PI * 2); ctx.fill();
+  }
+  function altinOdeKos() { var d = altinDurum(); if (!d || !altinRun.length) return 0; var n = EKO.altinOde(save, d.gun, d.k, altinRun); altinRun = []; return n; }
   function anlarSifirla() { anlar = { kova: null, akanlar: [], dalga: [], unvan: null, sonme: null, yanma: null }; kenarIsi = 0; }
   anlarSifirla();
   function setMuteIcon() {
@@ -533,7 +554,7 @@
   // Kor halka (v0.69) yarışma modlarına yeni günden/haftadan itibaren girer: o gün ya da hafta oynanmış kuyular değişmez.
   // Meydan okuma bağlantısı tarih taşımaz: açıldığı gün geçerli kurala göre kurulur.
   var KOR_GUNLUK = '2026-11-24', KOR_HAFTALIK = '2026-11-30';
-  // v0.99.30: altın zincir halkalarda (Hikâye v0.99.29 düzeltmesi) Günlük'te 06/12'den, Haftalık'ta 07/12 haftasından
+  // v0.99.30: parlak zincir halkalarda (Hikâye v0.99.29 düzeltmesi) Günlük'te 06/12'den, Haftalık'ta 07/12 haftasından
   var ZINCIR_GUNLUK = '2026-12-06', ZINCIR_HAFTALIK = '2026-12-07';
   function korAyar(key, bas, zbas) { var k = key || todayKey(), y = k >= bas; return { kor: y, cark: y, akinti: y, zincirHalka: !!zbas && k >= zbas }; } // kor halka (v0.69), döner çark (v0.70) ve akıntı sütunu (v0.71) aynı tarihten
   // Halka ustalığı (v0.90) ustalık payına yeni günden (Günlük) ve yeni haftadan (Haftalık) itibaren katılır: o gün/hafta oynanmış puanlar aynı ölçüyle kalır
@@ -1004,7 +1025,7 @@
         floatText(e.x, e.y - 28, dl('KRALİÇE! +{n}', { n: EKO.KRALICE_ATES }), '#e6d4ff', 18); notAl(e);
         dalga(e.x, e.y, 'rgba(225,205,255,0.95)', 12, 60, 0.5, 4); ucur(e.x, e.y, '#cipler .r-ates', 'tac', 0.15);
       }
-      else if (e.type === 'firefly') { SFX.firefly(); buzz([8, 40, 8]); burst(e.x, e.y, 16, COL.atesbocegi, 160, 0.6, -40); if (mode === 'endless') floatText(e.x, e.y - 10, '+25', COL.atesbocegi, 14, 'mini'); notAl(e); }
+      else if (e.type === 'firefly') { if (altinVar(e)) { altinRun.push(EKO.altinId(e)); tone(1568, 0.09, 'triangle', 0.04, 2093); burst(e.x, e.y, 8, '#ffd24a', 120, 0.5, -30); } SFX.firefly(); buzz([8, 40, 8]); burst(e.x, e.y, 16, COL.atesbocegi, 160, 0.6, -40); if (mode === 'endless') floatText(e.x, e.y - 10, '+25', COL.atesbocegi, 14, 'mini'); notAl(e); }
       else if (e.type === 'gecit') {
         tone(330, 0.25, 'sine', 0.08, 990); buzz([10, 30, 10]);
         burst(e.x, e.y, 14, 'rgb(' + GECIT_COL + ')', 160, 0.45, 0); burst(e.x2, e.y2, 18, 'rgb(' + GECIT_COL + ')', 200, 0.55, -40);
@@ -1379,6 +1400,7 @@
     var sonuk = r.dal && !E.akista(sim);
     if (sonuk) { ctx.save(); ctx.globalAlpha = 0.35; drawFireflyRingIc(r, t); ctx.restore(); return; }
     drawFireflyRingIc(r, t);
+    if (ALTIN_ACIK && !r.got) { for (var ai = 0; ai < sim.fireflies.length; ai++) if (sim.fireflies[ai].ring === r) { if (altinVar(sim.fireflies[ai])) altinNokta(r.x + 8, r.y - 8, t); break; } } // kimlik ateşböceğinin ilk yerinden
   }
   function drawFireflyRingIc(r, t) {
     if (r.kralice) { drawKralice(r, t); return; }
@@ -1463,6 +1485,7 @@
     g.addColorStop(0, 'rgba(232,242,124,0.9)'); g.addColorStop(0.3, 'rgba(232,242,124,0.35)'); g.addColorStop(1, 'rgba(232,242,124,0)');
     ctx.fillStyle = g; ctx.fillRect(x - 16, y - 16, 32, 32);
     ctx.fillStyle = '#fbffd8'; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
+    if (ALTIN_ACIK && altinVar(f)) altinNokta(x, y, t);
   }
 
   // Zincir ateşböceği: altın renkli, sıra numaralı; sıradakine kesikli ince bir çizgiyle bağlı
@@ -2629,14 +2652,14 @@
     istatBitir('terk');
     dailyKey = null; weekKey = null; meydan = null; sarkitDeneme = false;
     mode = 'kapisma'; yeni = false; deaths = 0;
-    kapAyar = { mod: mod, ranked: mod === 'cark', guc: guc == null ? 1 : guc, tohum: tohum };
+    kapAyar = { mod: mod, ranked: mod === 'cark', guc: guc == null ? 1 : guc, tohum: tohum, uc: /[?&]cark=3(&|$)/.test(location.search) }; // v0.99.33: ranked çarkı iki dilim; ?cark=3 üç dilim
     $('puan').hidden = false;
     reset();
   }
   function kapKur() {
     var A = kapAyar, r = KAP.rng((Date.now() ^ (Math.random() * 1e9)) >>> 0);
     var tohum = A.tohum != null ? A.tohum >>> 0 : null, mod = A.mod;
-    if (A.ranked) { if (tohum == null) tohum = (r() * 4294967296) >>> 0; mod = KAP.cark(tohum); } // ranked: mod tohumdan (ileride sunucu)
+    if (A.ranked) { if (tohum == null) tohum = (r() * 4294967296) >>> 0; mod = KAP.cark(tohum, A.uc); } // ranked: mod tohumdan (ileride sunucu)
     else if (tohum == null) tohum = KAP.havuzTohum(mod, r); // sıradan: botla elenmiş havuzdan
     var enYuksek = siradakiBolum() - 1; // parkurda yalnız Hikâye'de öğrenilen halka türleri
     var rakip = new KAP.BotKaynagi(A.guc, (r() * 4294967296) >>> 0);
@@ -2858,6 +2881,7 @@
     persist();
     // yalnızca ilk kez alınan ateşböcekleri (v0.92: kısa bölüme taşınan uzun bölümde toplananlar odenen'de, ikinci kez ödenmez)
     var onceOd = Math.max(b.ff || 0, b.odenen || 0), odenen = EKO.bolumOde(save, onceOd, Math.max(onceOd, ff));
+    var altinOd = altinOdeKos(); if (altinOd) persist(); // v0.99.33: altın (gizli, ?altin=1)
     if (b.odenen) yeniKayit.odenen = b.odenen;
     var kaz = recordRun({ mode: 'level', won: true, ff: ff, boosts: sim.boosts, gates: sim.gates, maxCombo: sim.maxCombo, speed: speed, perfect: perfect });
     kaz.kralice = kraliceOd;
@@ -3027,6 +3051,7 @@
     if (!sarkitDeneme) noteStats(speed, 0);
     if (HY && isRecord) HY.sakla(hayaletYeri(), hayaletKayit, sc); // rekor koşu (Günlük'te günün en iyisi) hayalet olur
     var odenen = sarkitDeneme ? 0 : EKO.kazan(save, E.fireflyCount(sim));
+    var altinOd = altinOdeKos(); if (altinOd) persist(); // v0.99.33: altın (gizli, ?altin=1; yalnız Günlük)
     var kaz = sarkitDeneme ? { missions: [], ach: [] } : recordRun({ mode: dailyKey ? 'daily' : weekKey ? 'weekly' : 'endless', ff: E.fireflyCount(sim), boosts: sim.boosts, gates: sim.gates, maxCombo: sim.maxCombo, meters: m, speed: speed,
       yildiz: dailyKey && yz ? yz.yildiz : 0 }); // v0.99.12: Günlük görevi yıldızla ölçülür
     // Online skor tablosu (v0.55): yalnız arka uç ayarlıysa ve ortak tohumlu modlarda (Haftalık, Günlük)
@@ -3133,7 +3158,7 @@
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="none" stroke="#ffd36a" stroke-width="2" stroke-dasharray="4 6"/><rect x="25" y="22" width="14" height="20" fill="#2b2118"/><rect x="28" y="26" width="8" height="12" fill="#ffd36a"/><rect x="23" y="19" width="18" height="4" fill="#2b2118"/><rect x="23" y="41" width="18" height="4" fill="#2b2118"/></svg>' },
     guc_kanat: { t: 'Kanat', m: '3 saniye boyunca kendiliğinden yükselirsin; kanca atılmaz. Kanat bitince yukarı fırlarken sıradaki halkaya dokun.',
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="36" r="9" fill="#f26a3a"/><path d="M24 34c-10-2-14-10-14-18 5 5 10 7 15 8z" fill="#dcf5ff"/><path d="M40 34c10-2 14-10 14-18-5 5-10 7-15 8z" fill="#dcf5ff"/><path d="M32 20v-10M26 14l6-6 6 6" stroke="#c8f0ff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>' },
-    zincir: { t: 'Ateşböceği zinciri', m: 'Altın ateşböcekleri sıralıdır: 1, 2, 3. Hepsini akış kopmadan (ipi halkaya varmak üzereyken bırakıp havadayken tutunarak) alırsan +{n} ateşböceği kazanırsın; akış koparsa zincir söner.',
+    zincir: { t: 'Ateşböceği zinciri', m: 'Parlak ateşböcekleri sıralıdır: 1, 2, 3. Hepsini akış kopmadan (ipi halkaya varmak üzereyken bırakıp havadayken tutunarak) alırsan +{n} ateşböceği kazanırsın; akış koparsa zincir söner.',
       i: '<svg viewBox="0 0 64 64"><path d="M12 48L32 32L52 16" stroke="#ffd36a" stroke-width="2" stroke-dasharray="2 5" fill="none"/><circle cx="12" cy="48" r="6" fill="none" stroke="#ffd36a" stroke-width="2.5"/><circle cx="32" cy="32" r="6" fill="none" stroke="#ffd36a" stroke-width="2.5"/><circle cx="52" cy="16" r="6" fill="none" stroke="#ffd36a" stroke-width="2.5"/><circle cx="12" cy="48" r="2.5" fill="#fff3c4"/><circle cx="32" cy="32" r="2.5" fill="#fff3c4"/><circle cx="52" cy="16" r="2.5" fill="#fff3c4"/></svg>' },
     firlat: { t: 'Fırlatma yolu', m: 'Turuncu oklu halka yukarıdaki bir ateşböceğine çıkar: tutun, ip halkaya varmak üzereyken bırak ve fırla; ateşböceği halkası ancak uçarken menzile girer ve yalnız akışla (sönük değilken) alınır. Asılı kalırsan ulaşamazsın, ana yoldan devam edersin.',
       i: '<svg viewBox="0 0 64 64"><circle cx="22" cy="50" r="8" fill="none" stroke="#ff9a3c" stroke-width="4"/><path d="M15 36l7-6 7 6M15 28l7-6 7 6" fill="none" stroke="#ffaa50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 40C28 22 36 14 46 12" fill="none" stroke="#ffaa50" stroke-width="2" stroke-dasharray="3 4"/><circle cx="48" cy="12" r="7" fill="none" stroke="#d08a45" stroke-width="3.5"/></svg>' },
@@ -3328,7 +3353,7 @@
     aim = { x: dx / d, y: dy / d };
     basK(a.x, a.y, { rescue: !!a.rescue, keep: !!a.miss });
   }
-  // Kapışma'da kanca ve bırakış maçın dokunuş günlüğüne yazılarak gider (Görev 4: sunucu doğrulaması)
+  // Kapışma'da kanca ve bırakış maçın dokunuş günlüğüne yazılarak gider (Görev 5: sunucu doğrulaması)
   function basK(x, y, op) { if (mode === 'kapisma' && kap) kap.mac.bas(x, y, op); else E.press(sim, x, y, op); }
   function up(ev) {
     if (ev.pointerId !== active) return;

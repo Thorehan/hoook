@@ -69,7 +69,7 @@ Yayına çıkmadan yerelde denemek için: bilgisayarda `python3 -m http.server 8
 ## 9. Yeni Hikâye 13–24 (v0.61, yaklaşık 20 dk; parça parça da olur)
 - [ ] **13 Geçit, 14 Fırlatma Yolu:** öğret bölmesi mekaniği anlatıyor mu? Fırlatma yolunun ateşböceğine akışla ulaşılıyor mu?
 - [ ] **15 Su Seni İzliyor:** su seni izliyor; yanlış tarafa basınca ipin bırakılması adil mi?
-- [ ] **16 Zincir:** altın ateşböceklerini sırayla toplamak anlaşılıyor mu?
+- [ ] **16 Zincir:** parlak ateşböceklerini sırayla toplamak anlaşılıyor mu?
 - [ ] **17 Güçlendirmeler:** kalkan, fener ve kanat kartları çıkıyor; kanat seni bir şey kaçırmadan taşıyor mu?
 - [ ] **18, 24:** Kristal ve Kule finalleri oynuyor; 24. bölüm hikâyenin sonu gibi hissettiriyor mu?
 - [ ] **19–23 (Kule):** zorluk yavaş yavaş artıyor mu, bir yerde sıçrıyor mu? Fırtına'da (23) fener az; sinir bozucu mu?
@@ -403,12 +403,14 @@ Adres: https://thorehan.github.io/hoook/?kural=sarkit → Günlük Kuyu düğmes
 - [ ] "Alevlendin!" gibi açıklamalar koşu bitince çıkıyor mu, yerinde mi?
 - [ ] Aynı bölümü adrese `?yazi=1` ekleyerek oyna: hangisi daha iyi?
 
-## 59. Altın zincir (v0.99.29, 3 dk)
-- [ ] 49 (Altın Zincir), 51, 52 ya da 59. bölümde altın 1-2-3 ateşböcekleri halkaların içinde mi? Üç halkaya akışla art arda tutununca zincir tamamlanıyor mu?
+## 59. Parlak zincir (v0.99.29, 3 dk)
+- [ ] 49 (Parlak Zincir), 51, 52 ya da 59. bölümde parlak 1-2-3 ateşböcekleri halkaların içinde mi? Üç halkaya akışla art arda tutununca zincir tamamlanıyor mu?
 - [ ] Zinciri tamamlayınca Ateşböceği madalyası alınabiliyor mu (3 yıldız mümkün mü)?
 - [ ] İkinci yolculukta (132, 134, 135, 142) zincir ana yolun üstünde mi?
-- [ ] (v0.99.30, 06/12'den) Günlük Kuyu'da altın zincir halkaların içinde mi, akışla tamamlanabiliyor mu?
+- [ ] (v0.99.30, 06/12'den) Günlük Kuyu'da parlak zincir halkaların içinde mi, akışla tamamlanabiliyor mu?
 - [ ] (v0.99.31, Kapışma denemesi, menüde yok) `…/hoook/?kapisma=yaris` aç: Orta bota karşı 500 m. Rakip silik görünüyor ama dikkat dağıtmıyor mu? Ekran dışındayken kenardaki ok ve metre farkı okunuyor mu? Düşünce 1 sn sonra son halkaya dönüyor mu?
+- [ ] (v0.99.33, altın denemesi) `…/hoook/?altin=1` ile Günlük Kuyu: ateşböceklerinin yanında küçük altın sikke görünüyor mu, kraliçeyle karışıyor mu? Alınca kısa tını ve kıvılcım hissediliyor mu? (Geçici görünüş; asıl görünüş onaydan sonra.)
+- [ ] (v0.99.33) `?kapisma=su`: su ilk saniyelerde ekranda mı, baskı hissediliyor mu? `?kapisma=yaris` (Hikâye'de ilerisi az bir kayıtla): öğrenmediğin halka türü (yay, sarkaç, geçit…) çıkıyor mu?
 - [ ] (v0.99.32) Haftalık Kuyu: ana ekranda bugün 1 deneme (bu hafta eski kuraldan kalan varsa onlar da eklenmiş) görünüyor mu? Deneme bitince pencere "her video 1 deneme daha verir" diyor, video sonrası Haftalık hemen başlıyor mu? Beşinci denemeden sonra "bugün başka deneme yok" mu?
 - [ ] (v0.99.31) `?kapisma=su`: su baştan hissediliyor mu, 30–50 sn içinde sıkıştırıyor mu? `?kapisma=otuz`: 30 sn sonunda hız karşılaştırması anlaşılır mı? `&bot=0` (Acemi) … `&bot=4` (Efsane) farkı hissediliyor mu?
 

@@ -12,7 +12,7 @@
      hiz:     hız halkası sayısı
      yay, sarkac, kapi: yay halkası, sarkaç halka ve rüzgâr şeridi sayısı (v0.60)
      kutu:    true ise ilk bölmenin başında kutu-düğme-kapak bulmacası
-     gecit, dal, zincir: geçit çifti, fırlatma yolu ve altın ateşböceği zinciri sayısı (v0.61)
+     gecit, dal, zincir: geçit çifti, fırlatma yolu ve parlak ateşböceği zinciri sayısı (v0.61)
      guc:     yolda bulunan güçlendirmeler, ör. ['kalkan'] (v0.61)
      kor:     kor halka sayısı (v0.69): tutununca 1,5 sn sonra söner ve bırakır
      cark:    döner çark sayısı (v0.70): ana yoldaki halka üç halkalı dönen çarka döner
@@ -251,10 +251,10 @@
     },
     {
       no: 16, ad: 'Zincir', bolge: 2, akis: 16, takip: 22, not: 8,
-      ipucu: 'Altın ateşböcekleri sıralıdır: 1, 2, 3. Hepsini akış kopmadan topla. Döner çark: halka yükselirken tutun, yükselirken bırak; çark seni fırlatır.',
+      ipucu: 'Parlak ateşböcekleri sıralıdır: 1, 2, 3. Hepsini akış kopmadan topla. Döner çark: halka yükselirken tutun, yükselirken bırak; çark seni fırlatır.',
       bolmeler: [
         { tur: 'ogret', n: 13, dy: [180, 215], duzen: 'zikzak', zincir: 2, ff: 0, yazilar: [
-          [0, 'Altın ateşböcekleri sıralı: 1, 2, 3.'],
+          [0, 'Parlak ateşböcekleri sıralı: 1, 2, 3.'],
           [4, 'Hepsini akış kopmadan topla; zincir tamamlanınca sayılır.'],
           ['fener', 'Zincir koptuysa bir sonrakini dene.']
         ] },
@@ -602,10 +602,10 @@
     { no: 48, ad: 'Geçit ve Hız', kaynak: [15, 3], bolge: 2, akis: 11, takip: 22,
       ipucu: 'Geçit ve hız halkası: kestirmeler yukarı taşır, su geride kalır.',
       bolmeler: [{ tur: 'ustalik', n: 25, dy: [180, 230], gecit: 1, hiz: 1, ff: 2, yazilar: [] }] },
-    { no: 49, ad: 'Altın Zincir', kaynak: [16, 0], bolge: 2, akis: 6, takip: 22,
-      ipucu: 'Altın ateşböcekleri sıralıdır: 1, 2, 3. Hepsini akış kopmadan topla.',
+    { no: 49, ad: 'Parlak Zincir', kaynak: [16, 0], bolge: 2, akis: 6, takip: 22,
+      ipucu: 'Parlak ateşböcekleri sıralıdır: 1, 2, 3. Hepsini akış kopmadan topla.',
       bolmeler: [{ tur: 'ogret', n: 14, dy: [180, 215], duzen: 'zikzak', zincir: 2, ff: 1, yazilar: [
-        [0, 'Altın ateşböcekleri sıralı: 1, 2, 3.'],
+        [0, 'Parlak ateşböcekleri sıralı: 1, 2, 3.'],
         [4, 'Hepsini akış kopmadan topla; zincir tamamlanınca sayılır.']
       ] }] },
     { no: 50, ad: 'Döner Çark', kaynak: [16, 1], bolge: 2, akis: 7, takip: 22,
@@ -616,10 +616,10 @@
         [10, 'Çark acele etmez; doğru anı bekle.']
       ] }] },
     { no: 51, ad: 'Çark ve Zincir', kaynak: [16, 2], bolge: 2, akis: 11, takip: 22,
-      ipucu: 'İki çark ve bir altın zincir. Çarkta doğru anı bekle, zinciri akışla topla.',
+      ipucu: 'İki çark ve bir parlak zincir. Çarkta doğru anı bekle, zinciri akışla topla.',
       bolmeler: [{ tur: 'sina', n: 24, dy: [180, 225], zincir: 1, kapi: 1, ff: 2, cark: 2, yazilar: [] }] },
     { no: 52, ad: 'Zincir Yolu', kaynak: [16, 3], bolge: 2, akis: 11, takip: 22, not: 8,
-      ipucu: 'Altın zincir ve fırlatma yolu: ikisi de akış ister.',
+      ipucu: 'Parlak zincir ve fırlatma yolu: ikisi de akış ister.',
       bolmeler: [{ tur: 'ustalik', n: 25, dy: [185, 230], zincir: 1, dal: 1, ff: 1, yazilar: [] }] },
     { no: 53, ad: 'Kalkan', kaynak: [17, 0], bolge: 2, akis: 6, takip: 22,
       ipucu: 'Mavi küre kalkandır: bir düşüşünü affeder. Küreler satılmaz, yolda bulunur.',
@@ -649,7 +649,7 @@
       ipucu: 'Fırlatma yolu, yay, rüzgâr ve döner çark bir arada.',
       bolmeler: [{ tur: 'sina', n: 23, dy: [180, 220], dal: 1, yay: 1, kapi: 1, ff: 1, cark: 1, yazilar: [] }] },
     { no: 59, ad: 'Kor ve Zincir', kaynak: [18, 2], bolge: 2, akis: 11, takip: 22,
-      ipucu: 'Altın zincir ve sarkaç. Madenden bir kor halka da burada.',
+      ipucu: 'Parlak zincir ve sarkaç. Madenden bir kor halka da burada.',
       bolmeler: [{ tur: 'sina', n: 24, dy: [180, 225], zincir: 1, sarkac: 1, ff: 2, kor: 1, yazilar: [] }] },
     { no: 60, ad: 'Kristal Kalbi', kaynak: [18, 3], bolge: 2, akis: 12, takip: 22, not: 9,
       ipucu: 'Mağaranın kalbi: geçit, fırlatma yolu, rüzgâr ve izleyen su. Öğrendiklerinin hepsi burada.',
@@ -693,10 +693,10 @@
         [8, 'Akış yokken akıntı söner.']
       ] }] },
     { no: 70, ad: 'Rüzgâr ve Kor', kaynak: [21, 1], bolge: 3, akis: 12, takip: 18,
-      ipucu: 'Rüzgâr şeritleri, altın zincir ve kor halkalar. Asılı kalma.',
+      ipucu: 'Rüzgâr şeritleri, parlak zincir ve kor halkalar. Asılı kalma.',
       bolmeler: [{ tur: 'sina', n: 24, dy: [185, 225], kapi: 2, zincir: 1, ff: 2, kor: 2, yazilar: [] }] },
     { no: 71, ad: 'Akıntı Zinciri', kaynak: [21, 2], bolge: 3, akis: 12, takip: 18,
-      ipucu: 'İki akıntı, rüzgâr ve altın zincir: akışı hiç koparma.',
+      ipucu: 'İki akıntı, rüzgâr ve parlak zincir: akışı hiç koparma.',
       bolmeler: [{ tur: 'sina', n: 24, dy: [185, 228], kapi: 3, zincir: 1, ff: 1, akinti: 2, yazilar: [] }] },
     { no: 72, ad: 'Uzun Akış', kaynak: [21, 3], bolge: 3, akis: 13, takip: 18,
       ipucu: 'Rüzgâr, fırlatma yolu, zincir ve akıntı. TAM bırakarak tırman; alevi koru.',
@@ -735,7 +735,7 @@
       ipucu: 'Geçit, fırlatma yolu ve döner çark. Bekçi pencerede bekliyor.',
       bolmeler: [{ tur: 'sina', n: 24, dy: [180, 222], gecit: 1, dal: 1, ff: 1, cark: 1, yazilar: [] }] },
     { no: 82, ad: 'Kalkan ve Kor', kaynak: [24, 2], bolge: 3, akis: 12, takip: 18,
-      ipucu: 'Altın zincir, rüzgâr, kalkan ve kor halka.',
+      ipucu: 'Parlak zincir, rüzgâr, kalkan ve kor halka.',
       bolmeler: [{ tur: 'sina', n: 24, dy: [180, 226], zincir: 1, kapi: 2, guc: ['kalkan'], ff: 2, kor: 1, yazilar: [] }] },
     { no: 83, ad: 'Fener', kaynak: [24, 3], bolge: 3, akis: 13, takip: 18, not: 12,
       ipucu: 'Son kuyu. Fener yukarıda, bekçi pencerede bekliyor.',

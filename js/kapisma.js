@@ -1,5 +1,5 @@
 /* Hoook · Kapışma (İstişare 11, Törehan 05/12/2026): 1v1 saf paralel maç. İki oyuncu aynı kuyuda, AYRI sim'lerde tırmanır;
-   birbirine dokunamaz. Rakip bir "rakip kaynağı"nın arkasındadır (şimdi bot, Görev 4'te ağ): oyun rakibi yalnız konum
+   birbirine dokunamaz. Rakip bir "rakip kaynağı"nın arkasındadır (şimdi bot, Görev 5'te ağ): oyun rakibi yalnız konum
    akışından çizer, sonuç sim zamanına göre belirlenir, oyuncunun dokunuş günlüğü tutulur (ileride sunucu doğrulaması).
    Üç mod: Yarış (ilk tepeye varan), 30 Saniye (en yüksek anlık yukarı hız), Sudan Kaç (son hayatta kalan).
    DOM bilmez; Node'da da çalışır (tools/kapisma-olcum.js). Tarayıcıda window.KuyuKapisma. */
@@ -14,11 +14,13 @@
   var AYAR = {
     yaris: { bitisM: 500, dusus: 520, donus: 1.0, enCok: 150 },              // Günlük gibi 500 m; Orta bot ~35 sn (hedef 30–40)
     otuz: { sure: 30, maxV: 2600, dusus: 520, donus: 1.0, esik: 0 },         // hız tavanı bu modda yüksek; esik: bu kadar yakın hız berabere (yüksekte olan kazanır)
-    su: { suBas: 260, suHiz0: 45, suIki: 8, suTavan: 3000, enCok: 180 }       // su hızı her suIki saniyede ikiye katlanır; Orta ~35 sn, İyi ~48 sn
+    su: { suBas: 100, suHiz0: 130, suIki: 10, suTavan: 3000, enCok: 180 }       // v0.99.33 (Törehan 05/12): daha yakın ve hızlı başlar, her suIki sn'de iki kat; Orta ~20 sn, İyi ~39, Efsane ~47
   };
   // Parkurda yalnız oyuncunun Hikâye'de öğrendiği türler (gen ayarıyla açılanlar): kor 20., çark 50., akıntı 69. bölümde
-  var OGRENME = { kor: 20, cark: 50, akinti: 69 };
-  function acikTurler(enYuksek) { var n = enYuksek == null ? 999 : enYuksek; return { kor: n >= OGRENME.kor, cark: n >= OGRENME.cark, akinti: n >= OGRENME.akinti }; }
+  // Halka türünün Hikâye'de öğretildiği bölüm (v0.99.33: hız, yay, rüzgâr kapısı, sarkaç, geçit, fırlatma yolu da; Törehan
+  // 05/12: sıradan 5. bölümde açıldığı için oyuncu öğrenmediği halkayla karşılaşmamalı)
+  var OGRENME = { hiz: 10, kor: 20, yay: 22, kapi: 25, sarkac: 28, gecit: 37, dal: 41, cark: 50, akinti: 69 };
+  function acikTurler(enYuksek) { var n = enYuksek == null ? 999 : enYuksek, o = {}; for (var k in OGRENME) o[k] = n >= OGRENME[k]; return o; }
 
   // Botla önceden elenmiş tohum havuzu (tools/kapisma-olcum.js HAVUZ=1 ile üretilir). Boşsa tohum serbest.
   // v0.99.31 AYAR'ıyla üretildi (tüm halka türleri açık); AYAR değişirse yeniden üretilir.
@@ -35,7 +37,8 @@
   function parkur(mod, tohum, acik) {
     var A = AYAR[mod];
     acik = acik || acikTurler();
-    var d = G.createEndless(tohum >>> 0, null, { kor: acik.kor, cark: acik.cark, akinti: acik.akinti, kapisma: true });
+    var kapali = {}; ['hiz', 'yay', 'kapi', 'sarkac', 'gecit', 'dal'].forEach(function (k) { kapali[k] = acik[k] === false; });
+    var d = G.createEndless(tohum >>> 0, null, { kor: acik.kor, cark: acik.cark, akinti: acik.akinti, kapisma: true, kapali: kapali });
     d.kapisma = mod; d.id = 'kapisma';
     d.suTakip = null; d.water = 0; d.waterSpeed = null; d.gucler = null;
     if (mod === 'yaris') { d.bitisM = A.bitisM; d.dusus = A.dusus; }
@@ -168,7 +171,7 @@
     this.oy = new Taraf(o.mod, parkur(o.mod, this.tohum, o.acik));
     this.rakip = o.rakip; this.rakip.baslat(o.mod, this.tohum, o.acik);
     this.oyuncuBot = o.oyuncuBot || null;
-    this.gunluk = []; // oyuncunun dokunuşları: [sim zamanı, 'b' | 'k', x, y] (Görev 4: sunucu doğrulaması)
+    this.gunluk = []; // oyuncunun dokunuşları: [sim zamanı, 'b' | 'k', x, y] (Görev 5: sunucu doğrulaması)
   }
   Mac.prototype.sim = function () { return this.oy.s; };
   // Oyuncunun kancası ve bırakışı günlüğe yazılarak motora gider (oyun girişleri bunları çağırır)
@@ -210,7 +213,10 @@
 
   // ---------- akış iskeleti ----------
   // Ranked: mod tohumdan rastgele (ileride sunucu belirler); sıradan: oyuncu seçer. Bu görevde ücret, altın, rank puanı yok.
-  function cark(tohum) { return MODLAR[karistir('cark:' + (tohum >>> 0)) % MODLAR.length]; }
+  // Ranked çarkı (Törehan 05/12): Bronze ve Silver'da iki dilim (Yarış, Sudan Kaç); 30 Saniye Gold kademesinden itibaren.
+  // Rank Görev 3'te gelene dek iki dilim; uc true ise üç dilim (deneme: ?kapisma=cark&cark=3).
+  var CARK_IKI = ['yaris', 'su'];
+  function cark(tohum, uc) { var L = uc ? MODLAR : CARK_IKI; return L[karistir('cark:' + (tohum >>> 0)) % L.length]; }
   function havuzTohum(mod, r) { var h = HAVUZ[mod]; if (!h || !h.length) return (r() * 4294967296) >>> 0; return h[Math.floor(r() * h.length) % h.length]; }
 
   var api = { MODLAR: MODLAR, AYAR: AYAR, OGRENME: OGRENME, HAVUZ: HAVUZ, GUCLER: GUCLER, TEST_TARZ: TEST_TARZ,

@@ -1,4 +1,4 @@
-// Altın zincir (sıralı 1-2-3 ateşböceği) ölçümü: zincirli Hikâye bölümlerinde oyuncu modelleri zinciri ne kadar
+// Parlak zincir (sıralı 1-2-3 ateşböceği) ölçümü: zincirli Hikâye bölümlerinde oyuncu modelleri zinciri ne kadar
 // tamamlıyor, kaç zincir ateşböceğine hiç değmiyor. Toplanamayan zincir, Ateşböceği madalyasını (3 yıldız) imkânsız kılar.
 //   node tools/zincir-olcum.js [deneme sayısı, varsayılan 4]
 const E = require('../js/engine.js');

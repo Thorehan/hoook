@@ -560,6 +560,9 @@
     // v0.99.31 (İstişare 11, Kapışma parkuru): ateşböceği, zincir ve güç yok; yan yol halkaları sade halka olarak kalır.
     // Rastgele sayı çağrıları aynı (yalnız sonuç nesneleri farklı), kapalıyken hiçbir şey değişmez.
     var kapismaAcik = !!(ayar && ayar.kapisma);
+    // v0.99.33 (Törehan 05/12): Kapışma'da oyuncunun Hikâye'de henüz öğrenmediği halka türleri çıkmaz (ayar.kapali:
+    // { hiz, yay, kapi, sarkac, gecit, dal }). Rastgele sayı çağrıları aynı; kapalı tür sade halka kalır ya da konmaz.
+    var kapali = (kapismaAcik && ayar.kapali) || {};
     var ko = (kural && kural.o) || {};
     var yayGap = ko.yayGap || YAY_GAP, sarkacGap = ko.sarkacGap || SARKAC_GAP, gateGap = ko.gateGap || 2, portalGap = ko.portalGap || 12, ffP = ko.ffP != null ? ko.ffP : 0.4;
     var startY = 0;
@@ -700,7 +703,7 @@
           var alt = ffAlternative(r, st.prevHp, st.prevT, t, near);
           if (alt) {
             var isFF = r() < ffP;
-            var fr = { x: alt.x, y: alt.y, ff: isFF && !kapismaAcik, hiz: !isFF };
+            var fr = { x: alt.x, y: alt.y, ff: isFF && !kapismaAcik, hiz: !isFF && !kapali.hiz };
             s.rings.push(fr);
             if (isFF && !kapismaAcik) s.fireflies.push({ x: alt.x, y: alt.y, got: false, ring: fr });
             st.lastAltFF = isFF;
@@ -716,7 +719,8 @@
           var nA = h[h.length - 3], nA1 = h[h.length - 2], nB = h[h.length - 1];
           var nearP = s.rings.filter(function (rg) { return Math.abs(rg.y - nA.t.y) < 700; });
           var pp = nA.from && nB.from ? portalPair(nA.from, nA.t, nA1.t, nB.from, nB.t, t, nearP) : null;
-          if (pp) {
+          if (pp && kapali.gecit) { st.lastPortal = k; } // öğrenilmemiş geçit konmaz (sıra aynı kalsın diye aralık sayılır)
+          else if (pp) {
             st.portalN++;
             s.rings.push({ x: pp.a.x, y: pp.a.y, gecitId: st.portalN });
             var ex = { x: pp.b.x, y: pp.b.y, cikisId: st.portalN, cikis: true };
@@ -727,15 +731,15 @@
         // rüzgâr şeridi: bir önceki adım (prevHp → prevT) karar noktası değilse
         if (st.prevT && st.prevHp && !altNow && !st.altPrev && st.nodes.length - st.lastGate >= gateGap) {
           var gg = gateOn(st.prevHp, st.prevT, s.rings.filter(function (rg) { return Math.abs(rg.y - st.prevT.y) < 300; }));
-          if (gg) { s.rings.push({ x: gg.x, y: gg.y, kapi: true }); st.lastGate = st.nodes.length; }
+          if (gg) { if (!kapali.kapi) s.rings.push({ x: gg.x, y: gg.y, kapi: true }); st.lastGate = st.nodes.length; }
         }
         // yay halkası: bir önceki ana halka (prevT), karar noktası değilse; oku bu düğüme (t) bakar
         var kPrev = st.nodes.length - 1;
         if (st.prevRing && !altNow && !portalHere && kPrev >= 2 && kPrev - st.lastYay >= yayGap) {
-          st.prevRing.yay = yayAngle(st.prevRing, t); st.lastYay = kPrev;
+          if (!kapali.yay) st.prevRing.yay = yayAngle(st.prevRing, t); st.lastYay = kPrev; // öğrenilmemiş yay: sade halka
         } else if (st.prevRing && !altNow && !portalHere && kPrev >= 2 && kPrev - st.lastSw >= sarkacGap && st.lastKor !== kPrev - 1 && st.lastCark !== kPrev - 1 && swingOk({ kind: 'ring', x: st.prevRing.x })) {
           // sarkaç halka (yay olmayan ana halka)
-          st.prevRing.sarkac = true;   // motor ilk adımda salınımı kurar
+          if (!kapali.sarkac) st.prevRing.sarkac = true;   // motor ilk adımda salınımı kurar (öğrenilmemişse sade halka)
           st.lastSw = kPrev;
         } else if (korAcik && st.prevRing && !altNow && !portalHere && kPrev >= 8 && kPrev - st.lastKor >= KOR_ARA && !st.prevRing.ff && !st.prevRing.hiz) {
           st.prevRing.kor = true; st.lastKor = kPrev; // kor halka: sonraki halka sarkaç olmaz (yukarıdaki koşul)
@@ -763,7 +767,7 @@
         st.nodes.push(n);
         st.hp = hangOf(n);
         st.frontier = t.y;
-        sonsuzDal(s);
+        if (!kapali.dal) sonsuzDal(s);
         sonsuzZincir(s);
         if (s.gucler && !kapismaAcik) sonsuzGuc(s);
       }
@@ -1064,7 +1068,7 @@
         dallar.push({ b1: { x: dl.b1.x, y: dl.b1.y }, b2: { x: dl.b2.x, y: dl.b2.y }, j: j }); altAt[j] = dl.b1; return true;
       });
     });
-    // ateşböceği zinciri (v0.61): üç ardışık kanca hattının ortasında altın ateşböcekleri; akış kopmadan toplanınca sayılır
+    // ateşböceği zinciri (v0.61): üç ardışık kanca hattının ortasında parlak ateşböcekleri; akış kopmadan toplanınca sayılır
     var zincirler = [], zN = 0, gucler = [];
     function bos(p, pay) { return !tumHalkalar().some(function (g) { return Math.hypot(g.x - p.x, g.y - p.y) < pay; }) && !zincirler.some(function (z) { return Math.hypot(z[0] - p.x, z[1] - p.y) < pay; }) && !gucler.some(function (z) { return Math.hypot(z[0] - p.x, z[1] - p.y) < pay; }); }
     bolmeler.forEach(function (bm) {
