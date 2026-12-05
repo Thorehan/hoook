@@ -256,7 +256,12 @@
     ctx.fillStyle = '#c8901c'; ctx.beginPath(); ctx.arc(sx, sy + 0.8, 4.2, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.arc(sx, sy, 4, 0, Math.PI * 2); ctx.fill();
   }
-  function altinOdeKos() { var d = altinDurum(); if (!d || !altinRun.length) return 0; var n = EKO.altinOde(save, d.gun, d.k, altinRun); altinRun = []; return n; }
+  function altinOdeKos() {
+    var d = altinDurum(); if (!d) return 0;
+    if (d.k === 'g' && sim.status === 'won') altinRun = altinRun.concat(EKO.altinBitisIdler()); // v0.99.34: Günlük'ü bitirene günde bir kez +2
+    if (!altinRun.length) return 0;
+    var n = EKO.altinOde(save, d.gun, d.k, altinRun); altinRun = []; return n;
+  }
   function anlarSifirla() { anlar = { kova: null, akanlar: [], dalga: [], unvan: null, sonme: null, yanma: null }; kenarIsi = 0; }
   anlarSifirla();
   function setMuteIcon() {

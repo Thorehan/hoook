@@ -14,8 +14,18 @@
   var AYAR = {
     yaris: { bitisM: 500, dusus: 520, donus: 1.0, enCok: 150 },              // Günlük gibi 500 m; Orta bot ~35 sn (hedef 30–40)
     otuz: { sure: 30, maxV: 2600, dusus: 520, donus: 1.0, esik: 0 },         // hız tavanı bu modda yüksek; esik: bu kadar yakın hız berabere (yüksekte olan kazanır)
-    su: { suBas: 100, suHiz0: 130, suIki: 10, suTavan: 3000, enCok: 180 }       // v0.99.33 (Törehan 05/12): daha yakın ve hızlı başlar, her suIki sn'de iki kat; Orta ~20 sn, İyi ~39, Efsane ~47
+    // Sudan Kaç: su başlangıç uzaklığı (suBas birim), ilk hızı (suHiz0 birim/sn), kaç sn'de iki kat (suIki). v0.99.34 (Törehan 05/12):
+    // takvim maçın kademesine göre (bot döneminde bot kademesi; canlıda iki oyuncunun gizli güç puanı ortalaması, Görev 3).
+    // İki oyuncuya yine aynı su, yine yalnız sim zamanına bağlı. Hedef: eşit güçte iki oyuncu ~30–45 sn, baskı ilk ~8 sn'de.
+    // Eşit kademe maç süresi (ölçüm): Acemi ~41, Orta ~35, İyi ~43, Usta ~42, Efsane ~43 sn. Kademesiz (varsayılan) Orta'nınki.
+    su: { suBas: 60, suHiz0: 120, suIki: 16, suTavan: 3000, enCok: 180,
+      takvim: [[60, 90, 16], [60, 120, 16], [100, 280, 20], [100, 600, 40], [100, 720, 60]] } // [suBas, suHiz0, suIki] Acemi … Efsane
   };
+  // Kademe (0–4, kesirli olabilir: en yakına yuvarlanır) için su takvimi; kademe yoksa varsayılan alanlar
+  function suTakvim(kademe) {
+    var A = AYAR.su, k = kademe == null || !A.takvim ? null : A.takvim[Math.max(0, Math.min(A.takvim.length - 1, Math.round(kademe)))];
+    return k ? { suBas: k[0], suHiz0: k[1], suIki: k[2], suTavan: A.suTavan } : { suBas: A.suBas, suHiz0: A.suHiz0, suIki: A.suIki, suTavan: A.suTavan };
+  }
   // Parkurda yalnız oyuncunun Hikâye'de öğrendiği türler (gen ayarıyla açılanlar): kor 20., çark 50., akıntı 69. bölümde
   // Halka türünün Hikâye'de öğretildiği bölüm (v0.99.33: hız, yay, rüzgâr kapısı, sarkaç, geçit, fırlatma yolu da; Törehan
   // 05/12: sıradan 5. bölümde açıldığı için oyuncu öğrenmediği halkayla karşılaşmamalı)
@@ -34,7 +44,7 @@
   function karistir(a) { var h = 2166136261 >>> 0; for (var i = 0; i < a.length; i++) { h ^= a.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
 
   // ---------- parkur ----------
-  function parkur(mod, tohum, acik) {
+  function parkur(mod, tohum, acik, suT) {
     var A = AYAR[mod];
     acik = acik || acikTurler();
     var kapali = {}; ['hiz', 'yay', 'kapi', 'sarkac', 'gecit', 'dal'].forEach(function (k) { kapali[k] = acik[k] === false; });
@@ -45,21 +55,21 @@
     else if (mod === 'otuz') { d.maxV = A.maxV; d.dusus = A.dusus; }
     else if (mod === 'su') {
       // iki tarafa AYNI su: yüksekliği yalnız sim zamanına bağlı (Taraf.suAdim yazar); motorun kendi su hızı 0, sonsuz mod yaklaştırması etkisiz
-      d.waterStart = A.suBas;
+      d.waterStart = (suT || suTakvim()).suBas;
       d.waterSpeed = function () { return 0; };
     }
     return d;
   }
 
   // ---------- bir tarafın (oyuncu ya da bot) sim'i: mod kuralları ve ölçüler ----------
-  function Taraf(mod, def) {
-    this.mod = mod; this.s = E.createSim(def); this.olumT = null; this.maxVy = 0; this.bitti = false; this.sondu = false;
+  function Taraf(mod, def, suT) {
+    this.mod = mod; this.suT = suT || suTakvim(); this.s = E.createSim(def); this.olumT = null; this.maxVy = 0; this.bitti = false; this.sondu = false;
     this.donus = 0; this.evi = 0; this.sonHizT = -9; this.maxHizdan = false; // 30 Saniye ölçümü: en yüksek hız hız halkasından mı
     if (mod === 'su') { this.su0 = this.s.water; this.suD = 0; this.s.waterFrom = 0; } // su ilk kancayı beklemez: maç başında başlar
   }
   // Sudan Kaç suyu: WATER_GRACE sonra suHiz0'dan başlar, her suIki saniyede ikiye katlanır (suTavan'a dek)
-  function suHizi(t) { var A = AYAR.su, sec = t - C.WATER_GRACE; return sec <= 0 ? 0 : Math.min(A.suTavan, A.suHiz0 * Math.pow(2, sec / A.suIki)); }
-  Taraf.prototype.suAdim = function () { this.suD += suHizi(this.s.t) * DT; this.s.water = this.su0 - this.suD; };
+  function suHizi(t, T) { var A = T || suTakvim(), sec = t - C.WATER_GRACE; return sec <= 0 ? 0 : Math.min(A.suTavan, A.suHiz0 * Math.pow(2, sec / A.suIki)); }
+  Taraf.prototype.suAdim = function () { this.suD += suHizi(this.s.t, this.suT) * DT; this.s.water = this.su0 - this.suD; };
   // Bir DT adımı: canlıysa motor adımı; Yarış ve 30 Saniye'de düşünce ~1 sn sonra son tutunduğu halkaya döner (sim zamanı akar)
   Taraf.prototype.adim = function () {
     var s = this.s, A = AYAR[this.mod];
@@ -157,8 +167,8 @@
   // Arayüz (ağ kaynağı da aynısını sağlayacak): baslat(mod, tohum, acik) · adim() bir DT · durum() → konum ve ölçüler ·
   // yapay (bot mu) · ad. Oyun rakibi yalnız durum()'dan çizer.
   function BotKaynagi(guc, tohum) { this.guc = guc; this.tohum = tohum >>> 0; this.yapay = true; this.ad = (typeof guc === 'object' ? guc : GUCLER[guc | 0]).ad; }
-  BotKaynagi.prototype.baslat = function (mod, tohum, acik) {
-    this.T = new Taraf(mod, parkur(mod, tohum, acik));
+  BotKaynagi.prototype.baslat = function (mod, tohum, acik, suT) {
+    this.T = new Taraf(mod, parkur(mod, tohum, acik, suT), suT);
     this.bot = new Bot(this.guc, karistir('bot:' + this.tohum + ':' + tohum));
   };
   BotKaynagi.prototype.adim = function () { if (!this.T.bitti && this.T.s.status === 'play') this.bot.adim(this.T.s); this.T.adim(); };
@@ -168,8 +178,11 @@
   // o: { mod, tohum, rakip (kaynak), acik (öğrenilen türler), oyuncuBot (ölçüm için; oyunda yok) }
   function Mac(o) {
     this.mod = o.mod; this.tohum = o.tohum >>> 0; this.A = AYAR[o.mod]; this.t = 0; this.bitti = false; this.sonuc = null;
-    this.oy = new Taraf(o.mod, parkur(o.mod, this.tohum, o.acik));
-    this.rakip = o.rakip; this.rakip.baslat(o.mod, this.tohum, o.acik);
+    // su takvimi: o.suKademe (canlıda iki oyuncunun ortalaması) ya da bot kademesi
+    var k = o.suKademe != null ? o.suKademe : o.rakip && typeof o.rakip.guc === 'number' ? o.rakip.guc : null;
+    this.suKademe = k; this.suT = suTakvim(k);
+    this.oy = new Taraf(o.mod, parkur(o.mod, this.tohum, o.acik, this.suT), this.suT);
+    this.rakip = o.rakip; this.rakip.baslat(o.mod, this.tohum, o.acik, this.suT);
     this.oyuncuBot = o.oyuncuBot || null;
     this.gunluk = []; // oyuncunun dokunuşları: [sim zamanı, 'b' | 'k', x, y] (Görev 5: sunucu doğrulaması)
   }
@@ -220,7 +233,7 @@
   function havuzTohum(mod, r) { var h = HAVUZ[mod]; if (!h || !h.length) return (r() * 4294967296) >>> 0; return h[Math.floor(r() * h.length) % h.length]; }
 
   var api = { MODLAR: MODLAR, AYAR: AYAR, OGRENME: OGRENME, HAVUZ: HAVUZ, GUCLER: GUCLER, TEST_TARZ: TEST_TARZ,
-    acikTurler: acikTurler, suHizi: suHizi, parkur: parkur, Taraf: Taraf, Bot: Bot, BotKaynagi: BotKaynagi, Mac: Mac, cark: cark, havuzTohum: havuzTohum, rng: rng };
+    acikTurler: acikTurler, suHizi: suHizi, suTakvim: suTakvim, parkur: parkur, Taraf: Taraf, Bot: Bot, BotKaynagi: BotKaynagi, Mac: Mac, cark: cark, havuzTohum: havuzTohum, rng: rng };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuKapisma = api;
 })(typeof window !== 'undefined' ? window : this);

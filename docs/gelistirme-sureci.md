@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-12-05 · v0.99.34 · Günlük bitiş altını (+2/gün), Hikâye altın olasılığı 0,25; Sudan Kaç su takvimi kademeye göre (`AYAR.su.takvim`).
 - 2026-12-05 · v0.99.33 · İstişare 11 Görev 2: altın mekaniği (gizli `?altin=1`), ölçüm aracı `tools/altin-olcum.js`, birim testleri; "parlak zincir" adı. Görev 1 ekleri: Sudan Kaç suyu, öğrenilmiş halka türleri, iki dilimli ranked çarkı; ana ekran girişi ve altın arayüzü yaklaşımı (onay bekliyor).
 - 2026-12-05 · v0.99.32 · Haftalık Kuyu hakkı günlük: günde 1 ücretsiz + 4 video (her biri 1 video); eski haftadan kalan hafta sonuna dek devreder; pass denetimi `EKO.passAktif` (kapalı). Ekonomi ölçümü önce/sonra ~145 → ~153.
 - 2026-12-05 · v0.99.31 · İstişare 11 Görev 1 Adım B: Kapışma çekirdeği (iki sim, rakip kaynağı, bot kademeleri, Yarış / 30 Saniye / Sudan Kaç), adresle açılır; ölçüm aracı `tools/kapisma-olcum.js`; arayüz yaklaşımı yazıldı (onay bekliyor).

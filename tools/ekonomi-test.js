@@ -215,6 +215,9 @@ ok(dv.cuzdan.harcanan === 75, 'harcanan sayılır');
   ok(K.altinGiris(sr) && sr.altin.bakiye === A.hediye - A.giris && sr.altin.mac === 1, 'giriş kesilir');
   ok(K.altinSonuc(sr, true) === A.kazanc && K.altinSonuc(sr, false) === 0 && sr.altin.bakiye === A.hediye - A.giris + A.kazanc, 'kazanan 17, kaybeden 0');
   ok(A.kazanc === 17 && A.giris === 10 && A.tavan === 10 && A.hediye === 30, 'onaylı rakamlar');
+  const sb = {}, gb = '2026-12-12';
+  ok(K.altinBitisIdler().length === A.gunlukBitis && K.altinOde(sb, gb, 'g', K.altinBitisIdler()) === A.gunlukBitis, 'Günlük bitiş altını');
+  ok(K.altinOde(sb, gb, 'g', K.altinBitisIdler()) === 0 && K.altinOde(sb, '2026-12-13', 'g', K.altinBitisIdler()) === A.gunlukBitis, 'bitiş altını günde bir kez');
 }
 console.log(bad ? bad + ' hata' : 'Tamam: cüzdan, günlük giriş, dolap, lig, haklar (Haftalık günlük, devir, pass), günün hedefi, kutu, video ateşböceği, ad değiştirme, yeni ürün rozeti, altın');
 process.exit(bad ? 1 : 0);

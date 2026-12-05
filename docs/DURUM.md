@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.33)
+## Son durum (v0.99.34)
 
+- **v0.99.34** (05/12/2026, Fable): Günlük bitiş altını (+2, günde bir kez), Hikâye altın olasılığı 0,25 (ortalama gün ~8,9; Günlük ~7,5). Sudan Kaç suyu kademeye göre (eşit güçte 35–43 sn). Ana ekran Kapışma girişi ve altın arayüzü onaylandı; Adım C ile birlikte menüye açılacak (sıradaki sürüm).
 - **v0.99.33** (05/12/2026, İstişare 11 Görev 2 + Görev 1 ekleri): Altın mekaniği ve ölçümü (gizli, `?altin=1`; ortalama gün ~8, tavan 10, Günlük ana kaynak, ranked kazanan 17); "altın zincir" → "parlak zincir". Sudan Kaç suyu daha yakın ve hızlı; Kapışma parkurunda yalnız öğrenilmiş halka türleri; ranked çarkı iki dilim. Onay bekleyen: ana ekran Kapışma girişi ve altın arayüzü (`docs/istisare-11-ana-ekran.md`, taslak `docs/istisare-11/ana-ekran-taslak.html`). Sırada: Adım C (onaylı Kapışma ekranları) ayrı sürüm, sonra Görev 3.
 - **v0.99.32** (05/12/2026, Törehan, Fable üzerinden): Haftalık Kuyu hakkı günlük: günde 1 ücretsiz + 4 video (her biri 1 video). Eski haftadan kalanlar hafta sonuna dek devreder. Ekonomi ölçümü ortalama gün ~145 → ~153 (yalnız ücretsiz), bütün videolarla ~203; ödüller değişmedi, Fable'a raporlandı. Pass için `EKO.passAktif` denetimi hazır (kapalı).
 - **v0.99.31** (05/12/2026, İstişare 11 Görev 1 Adım B): Kapışma çekirdeği (`js/kapisma.js`), üç mod bota karşı, menüde yok (`?kapisma=yaris|otuz|su|cark&bot=0–4`). Ölçüm `node tools/kapisma-olcum.js`. Açık: 30 Saniye'de tek taraf temkinli bota yarı yarıya kazanıyor (Fable'a soruldu); arayüz yaklaşımı `docs/istisare-11-arayuz.md` onay bekliyor. Sırada: Haftalık hak değişikliği, Görev 2 (altın), Görev 3 (rank).

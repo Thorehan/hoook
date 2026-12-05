@@ -50,6 +50,32 @@ Giriş noktası (varsayılan: Yarışma sekmesi, 10. bölümden sonra), sıradan
 
 ## Uygulama günlüğü
 
+### v0.99.34 (05/12/2026) · altın ayarı ve kademeli su
+
+- **Günlük bitiş altını:** Günlük Kuyu'yu 500 m bitirene günde bir kez +2 (`ALTIN.gunlukBitis`, `altinBitisIdler`; tavana dahil, aynı gün ikinci bitiş vermez). Hikâye olasılığı 0,35 → 0,25.
+- **Ölçüm** (`node tools/altin-olcum.js`; tipik gün artık önce 3 Günlük, sonra 10 dk Hikâye):
+
+| Model | Hikâye + Günlük | yalnız Günlük | yalnız Hikâye | çok geride |
+|---|---|---|---|---|
+| yeni | 8,4 (H 0,9 · G 7,6) · tavan 9/14 gün | 7,6 | 2,2 | 0 |
+| ortalama | 8,9 (H 1,4 · G 7,5) · tavan 7/14 | 7,5 | 2,9 | 0 |
+| akışla oynayan | 9,5 (H 0,5 · G 9,0) · tavan 12/14 | 9,0 | 3,0 | 0 |
+
+  - Günlük önce oynanınca tavanın çoğu Günlük'ten dolar, Hikâye'ye ~1–2 kalır; yalnız Hikâye oynayan ~3 alır (hedef ~3).
+  - Ranked (gelir 8,9): %50 kazanan günde ~6,0 maç (bakiye ~23'te dengede), %60 ~11 maç, %70 sınırda; yalnız Günlük gelirle %50 ~5,3 maç.
+- **Sudan Kaç su takvimi kademeye göre** (`AYAR.su.takvim`, [başlangıç uzaklığı, ilk hız birim/sn, kaç sn'de iki kat]; `Mac` `suKademe` alır, verilmezse bot kademesi; iki tarafa aynı su, yalnız sim zamanına bağlı):
+
+| Kademe | Takvim | Eşit güçte süre (20 maç) | su–oyuncu 4. / 8. sn |
+|---|---|---|---|
+| Acemi | 60 / 90 / 16 | 39,1 sn (bir maç 2,3 sn: ilk kanca kaçtı) · 9-11 | 36 / 53 m |
+| Orta | 60 / 120 / 16 | 35,5 sn (31–40) · 7-12, 1 ber. | 35 / 62 m |
+| İyi | 100 / 280 / 20 | 42,9 sn (38–47) · 9-11 | 89 / 149 m |
+| Usta | 100 / 600 / 40 | 41,4 sn (38–44) · 12-8 | 83 / 124 m |
+| Efsane | 100 / 720 / 60 | 42,4 sn (35–45) · 11-9 | 62 / 85 m |
+
+  - Akışla oynayan kademeler ~40 m/sn tırmanıyor; su 8. saniyede ekranın (~38 m) içine girerse maç 30 sn'den önce bitiyor. Bu yüzden üst kademelerde ilk 8 sn'deki uzaklık 85–150 m (önce 250–330 m); su baştan hızlı (Efsane'de 36 m/sn) ve yavaş katlanıyor, baskı "su hep arkanda yetişiyor" biçiminde.
+  - Ölçüm aracında karışık eşleşmede takvim iki tarafın ortalaması: güç farkı büyükse maç çok kısa (İyi > Orta 7 sn, Efsane > Orta 2 sn); canlıda eşleşme yakın güçte olacağı için beklenen durum. Tek taraf her kademeye 0-20, spam İyi'ye 0-20.
+
 ### v0.99.33 (05/12/2026) · Görev 2 mekaniği ve Görev 1 ekleri
 
 - **Altın** (`ekonomi.js` → `ALTIN`, `altinOlasilik`, `altinTasir`, `altinOde`, `altinGiris`, `altinSonuc`, `altinHediye`; oyunda `game.js` → `altinDurum`, yalnız `?altin=1`):

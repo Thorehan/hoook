@@ -1,8 +1,8 @@
 // Altın ölçümü (v0.99.33, İstişare 11 Görev 2): model oyuncular günde kaç altın toplar, tavan çalışıyor mu, kasma işe
 // yarıyor mu, ranked akışında bakiye nasıl gider?
 //   node tools/altin-olcum.js            · ALTIN_P Hikâye, ALTIN_GP Günlük tam olasılığı, GUN=14 gün
-// Model oyuncular tools/ekonomi-olcum.js ile aynı (hata yapan temkinli / akış botları). Tipik gün: 10 dk Hikâye (sıradaki
-// bölümler, yanınca yeniden) + 3 Günlük Kuyu denemesi. Altın ödemesi oyundaki gibi: bölüm geçilince ve Günlük koşusu bitince.
+// Model oyuncular tools/ekonomi-olcum.js ile aynı (hata yapan temkinli / akış botları). Tipik gün: 3 Günlük Kuyu denemesi
+// (bitirene +2) + 10 dk Hikâye (sıradaki bölümler). Altın ödemesi oyundaki gibi: bölüm geçilince ve Günlük koşusu bitince.
 const E = require('../js/engine.js');
 const G = require('../js/gen.js');
 const EKO = require('../js/ekonomi.js');
@@ -48,10 +48,15 @@ const gunKey = d => '2026-12-' + String(10 + d).padStart(2, '0');
 // (sonsuz kuyu geride kalan ateşböceklerini diziden atar: toplananlar 'firefly' olayından izlenir, oyundaki gibi)
 function altinlar(save, gun, kaynak, s, P) { return (s.alinanFF || []).filter(f => EKO.altinUygun(f) && EKO.altinTasir(save, gun, kaynak, EKO.altinId(f), P)).map(EKO.altinId); }
 
-// tipik gün: 10 dk Hikâye (sıradaki bölümden) + 3 Günlük
+// tipik gün: önce 3 Günlük (altının ana kaynağı), sonra 10 dk Hikâye (sıradaki bölümden)
 function gunOyna(save, prof, d, durum) {
   const gun = gunKey(d), [, tarz, p] = prof;
   let sn = 0, hik = 0, gnl = 0;
+  if (durum.gunluk) for (let t = 0; t < 3; t++) {
+    const def = G.createEndless(d * 13 + 7, G.gunKurali(gun)); def.bitisM = EKO.GUN_BITIS.metre;
+    const s = oyna(def, tarz, p, d * 7 + t, 200);
+    gnl += EKO.altinOde(save, gun, 'g', altinlar(save, gun, 'g', s, A.gunlukOlasilik).concat(s.status === 'won' ? EKO.altinBitisIdler() : []));
+  }
   if (durum.hikaye) while (sn < 600 && durum.sira <= 166) {
     const n = durum.oynanan ? durum.oynanan(durum) : durum.sira, P = EKO.altinOlasilik(durum.sira, n);
     let gecti = false;
@@ -62,22 +67,18 @@ function gunOyna(save, prof, d, durum) {
     if (gecti && !durum.oynanan) durum.sira++;
     if (!gecti && !durum.oynanan) durum.sira++; // model takılmasın: 3 denemede geçemezse yine sıradakine (gerçekte yeniden dener)
   }
-  if (durum.gunluk) for (let t = 0; t < 3; t++) {
-    const def = G.createEndless(d * 13 + 7, G.gunKurali(gun)); def.bitisM = EKO.GUN_BITIS.metre;
-    const s = oyna(def, tarz, p, d * 7 + t, 200);
-    gnl += EKO.altinOde(save, gun, 'g', altinlar(save, gun, 'g', s, A.gunlukOlasilik));
-  }
   return { hik, gnl, top: hik + gnl, tavan: EKO.altinTavanda(save, gun) };
 }
 
 const PROFIL = [['yeni', 'temkinli', 0.20], ['ortalama', 'temkinli', 0.10], ['akışla oynayan', 'akis', 0.10]];
-console.log('Altın ölçümü · tam olasılık Hikâye ' + A.olasilik + ', Günlük ' + A.gunlukOlasilik + ' · tavan ' + A.tavan + '/gün · ' + GUN + ' gün');
+console.log('Altın ölçümü · tam olasılık Hikâye ' + A.olasilik + ', Günlük ' + A.gunlukOlasilik + ' + bitiş ' + A.gunlukBitis + ' · tavan ' + A.tavan + '/gün · ' + GUN + ' gün');
 const ozet = {};
 for (const prof of PROFIL) {
   const satir = [];
   for (const [ad, durum0] of [
     ['Hikâye + Günlük (sıradaki bölümler, 19\'dan)', { hikaye: true, gunluk: true, sira: 19 }],
     ['yalnız Günlük (Hikâye bitti)', { hikaye: false, gunluk: true, sira: 167 }],
+    ['yalnız Hikâye (Günlük yok, sıradaki bölümler)', { hikaye: true, gunluk: false, sira: 19 }],
     ['yalnız çok geride (sıradaki 100, oynadığı 60–69)', { hikaye: true, gunluk: false, sira: 100, oynanan: st => 60 + ((st.k = (st.k || 0) + 1) % 10) }]
   ]) {
     const save = {}, durum = Object.assign({}, durum0), g = [];

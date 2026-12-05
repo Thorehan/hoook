@@ -190,7 +190,8 @@
   // bölüm geçilince, Günlük'te koşu bitince.
   // Ranked: giriş 10 (iki oyuncu öder, pot 20), kazanan 17 alır (Törehan 05/12; önce 14), 3 silinir; ranked ilk açılınca
   // bir kez 30 hediye.
-  var ALTIN = { tavan: 10, olasilik: 0.35, gunlukOlasilik: 1, uzaklik: 30, giris: 10, kazanc: 17, hediye: 30 };
+  // v0.99.34 (Fable 05/12): Günlük Kuyu'yu bitirene (500 m) günde bir kez +gunlukBitis altın (tavana dahil).
+  var ALTIN = { tavan: 10, olasilik: 0.25, gunlukOlasilik: 1, gunlukBitis: 2, uzaklik: 30, giris: 10, kazanc: 17, hediye: 30 };
   function ozet01(str) { var h = 2166136261 >>> 0; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } h ^= h >>> 15; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; }
   // Hikâye bölümü n için olasılık (siradaki: oyuncunun henüz geçmediği ilk bölüm)
   function altinOlasilik(siradaki, n) { var d = siradaki - n; return d <= 0 ? ALTIN.olasilik : d >= ALTIN.uzaklik ? 0 : ALTIN.olasilik * (1 - d / ALTIN.uzaklik); }
@@ -220,6 +221,8 @@
     });
     return n;
   }
+  // Günlük bitiş altınının kimlikleri (altinOde 'g' kaynağıyla; aynı gün bir kez)
+  function altinBitisIdler() { var L = []; for (var i = 1; i <= ALTIN.gunlukBitis; i++) L.push('bitis:' + i); return L; }
   function altinTavanda(save, gun) { return altinKayit(save, gun).bugun >= ALTIN.tavan; }
   // Tavansız altın (ileride pass ve video ödülü)
   function altinVer(save, n) { var a = altinKayit(save); n = Math.max(0, Math.floor(n || 0)); a.bakiye += n; a.kazanilan += n; return n; }
@@ -619,7 +622,7 @@
     return null;
   }
 
-  var api = { bolgeOdul: bolgeOdul, bolgeOdulAnahtar: bolgeOdulAnahtar, ALTIN: ALTIN, altinId: altinId, altinUygun: altinUygun, altinOlasilik: altinOlasilik, altinKayit: altinKayit, altinTasir: altinTasir, altinOde: altinOde, altinTavanda: altinTavanda, altinVer: altinVer, altinHediye: altinHediye, altinEksik: altinEksik, altinGiris: altinGiris, altinSonuc: altinSonuc,
+  var api = { bolgeOdul: bolgeOdul, bolgeOdulAnahtar: bolgeOdulAnahtar, ALTIN: ALTIN, altinId: altinId, altinUygun: altinUygun, altinBitisIdler: altinBitisIdler, altinOlasilik: altinOlasilik, altinKayit: altinKayit, altinTasir: altinTasir, altinOde: altinOde, altinTavanda: altinTavanda, altinVer: altinVer, altinHediye: altinHediye, altinEksik: altinEksik, altinGiris: altinGiris, altinSonuc: altinSonuc,
     HAK: HAK, YENILEME_EN: YENILEME_EN, YENILEME: YENILEME, HAFTA_UCRETSIZ: HAFTA_UCRETSIZ, passAktif: passAktif, hakDurum: hakDurum, hakKullan: hakKullan, hakVideo: hakVideo,
     YILDIZ_ODUL: YILDIZ_ODUL, gunHedef: gunHedef, yildizSay: yildizSay, GUN_BITIS: GUN_BITIS, gunBitisli: gunBitisli, gunBitisPuan: gunBitisPuan, gunSureYildiz: gunSureYildiz, gunYildizOdul: gunYildizOdul, gunYildizKaydet: gunYildizKaydet, gunYildizDurum: gunYildizDurum,
     SERI_ODUL: SERI_ODUL, gecmisYaz: gecmisYaz,

@@ -14,12 +14,15 @@ if (env.KAP_SU_HIZ0) A.su.suHiz0 = +env.KAP_SU_HIZ0;
 if (env.KAP_SU_IKI) A.su.suIki = +env.KAP_SU_IKI;
 if (env.KAP_SU_TAVAN) A.su.suTavan = +env.KAP_SU_TAVAN;
 if (env.KAP_SU_BAS) A.su.suBas = +env.KAP_SU_BAS;
+// v0.99.34: su takvimi kademeye göre; KAP_SU_* verilirse bütün kademelere aynı takvim (eski davranış)
+if (env.KAP_SU_BAS || env.KAP_SU_HIZ0 || env.KAP_SU_IKI) A.su.takvim = A.su.takvim.map(function () { return [A.su.suBas, A.su.suHiz0, A.su.suIki]; });
 if (env.KAP_OTUZ_MAXV) A.otuz.maxV = +env.KAP_OTUZ_MAXV;
 if (env.KAP_OTUZ_ESIK) A.otuz.esik = +env.KAP_OTUZ_ESIK;
 
 function ad(g) { return typeof g === 'object' ? g.ad : K.GUCLER[g].ad; }
 function mac(mod, tohum, gA, gB) {
-  var m = new K.Mac({ mod: mod, tohum: tohum, rakip: new K.BotKaynagi(gB, tohum ^ 0x5bd1), oyuncuBot: new K.Bot(gA, tohum ^ 0x9e37) });
+  var kad = typeof gA === 'number' && typeof gB === 'number' ? (gA + gB) / 2 : typeof gB === 'number' ? gB : typeof gA === 'number' ? gA : 2; // su takvimi: iki tarafın ortalaması
+  var m = new K.Mac({ mod: mod, tohum: tohum, rakip: new K.BotKaynagi(gB, tohum ^ 0x5bd1), oyuncuBot: new K.Bot(gA, tohum ^ 0x9e37), suKademe: kad });
   return m.kostur();
 }
 function ort(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; }
