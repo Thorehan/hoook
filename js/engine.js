@@ -75,7 +75,8 @@
     USTALIK_TAM: 0.05,  // çarpanın ustalık payı: her TAM bırakış...
     USTALIK_MAX: 0.5,   // ...en çok bu kadar (hız payıyla birlikte en çok x2,00)
     ZINCIR_N: 3,        // ateşböceği zinciri: sıralı bu kadar ateşböceği...
-    ZINCIR_BONUS: 3,    // ...hepsi akış sürerken alınırsa bu kadar ateşböceği (tek tek alınanlar sayılmaz)
+    ZINCIR_BONUS: 3,
+    ZINCIR_R: 12,       // zincir ateşböceğini alma yarıçapı (Çıra'nın yarıçapına eklenir)    // ...hepsi akış sürerken alınırsa bu kadar ateşböceği (tek tek alınanlar sayılmaz)
     GUC_FENER: 8,       // güçlendirme (Sonsuz/Günlük, İstişare 2): fener bu kadar saniye ateşböceklerini çeker...
     GUC_FENER_R: 150,   // ...bu yarıçaptan (zincir ve fırlatma yolu ateşböcekleri hariç: onlar beceri ister)
     GUC_KANAT: 3,       // kanat: bu kadar saniye otomatik yükseliş...
@@ -178,7 +179,12 @@
     });
     // Ateşböcekleri halkaların içinde: o halkaya tutunmak ya da içinden geçmek yeter.
     s.rings.forEach(function (rg) { if (rg.ff) s.fireflies.push({ x: rg.x, y: rg.y, got: false, ring: rg }); });
-    (def.fireflies || []).forEach(function (f) { s.fireflies.push({ x: f[0], y: f[1], got: false, zincir: f[2], sira: f[3] }); });
+    (def.fireflies || []).forEach(function (f) {
+      var o = { x: f[0], y: f[1], got: false, zincir: f[2], sira: f[3] };
+      // v0.99.29: Hikâye zinciri bir halkanın tam üstündeyse o halkaya bağlanır (tutununca ya da yakınından geçince alınır)
+      for (var k = 0; k < s.rings.length; k++) if (s.rings[k].x === f[0] && s.rings[k].y === f[1]) { o.ring = s.rings[k]; s.rings[k].zincir = f[2]; break; }
+      s.fireflies.push(o);
+    });
     if (def.extend) def.extend(s);
     return s;
   }
@@ -674,7 +680,7 @@
           onAttach(s, ax, ay, hit.kind);
           if (hit.ring && hit.ring.sw) s.swings++;
           if (hit.ring && hit.ring.cark) s.carkSay = (s.carkSay || 0) + 1;
-          if (hit.ring && hit.ring.ff) collectRing(s, hit.ring);
+          if (hit.ring && (hit.ring.ff || hit.ring.zincir != null)) collectRing(s, hit.ring);
           if (hit.ring && hit.ring.fener) fenerYak(s, hit.ring);
           if (hit.kind === 'goal') { s.status = 'won'; s.events.push({ type: 'won' }); return; }
         } else if (hit.kind === 'box') {
@@ -813,7 +819,7 @@
     for (i = 0; i < s.fireflies.length; i++) {
       var f = s.fireflies[i];
       var cekR = s.guc && s.guc.fener > 0 && f.zincir == null && !(f.ring && f.ring.dal) ? CFG.GUC_FENER_R : 0;
-      if (!f.got && Math.abs(f.y - p.y) < Math.max(40, cekR) && dist(p.x, p.y, f.x, f.y) < Math.max(CFG.R + (f.ring ? 20 : 12), cekR) && !(f.ring && f.ring.dal && !akista(s))) {
+      if (!f.got && Math.abs(f.y - p.y) < Math.max(40, cekR) && dist(p.x, p.y, f.x, f.y) < Math.max(CFG.R + (f.ring ? 20 : f.zincir != null ? CFG.ZINCIR_R : 12), cekR) && !(f.ring && f.ring.dal && !akista(s))) {
         if (cekR) s.events.push({ type: 'cekildi', x: f.x, y: f.y });
         f.got = true;
         // zincir ateşböceği tek başına sayılmaz (herkes ip sarılırken geçer): ödül yalnızca zincir akışla tamamlanınca
@@ -902,7 +908,7 @@
     s.rope = { kind: 'anchor', x: o.x, y: o.y, len: CFG.MIN_LEN, target: 'ring', ref: o };
     s.hang = 0;
     s.portals++;
-    if (o.ff) collectRing(s, o);
+    if (o.ff || o.zincir != null) collectRing(s, o);
     s.events.push({ type: 'gecit', x: g.x, y: g.y, x2: o.x, y2: o.y });
   }
 
@@ -930,7 +936,7 @@
   function zincirAl(s, f) {
     var z = (s.zincirler || (s.zincirler = {}))[f.zincir] || (s.zincirler[f.zincir] = { n: 0, tamam: false, bozuk: false });
     z.n++;
-    if (!akista(s)) z.bozuk = true;
+    if (!akista(s) && !(f.ring && z.n === 1)) z.bozuk = true; // v0.99.29: halkaya bağlı zincirde ilk halka zinciri başlatır
     s.events.push({ type: 'zincirAdim', x: f.x, y: f.y, n: z.n, bozuk: z.bozuk });
     if (z.n === CFG.ZINCIR_N && !z.bozuk && !z.tamam) {
       z.tamam = true; s.zincir = (s.zincir || 0) + 1;
@@ -944,6 +950,7 @@
     if (rg.dal && !akista(s)) return; // fırlatma yolunun ateşböceği akışsız alınmaz
     for (var i = 0; i < s.fireflies.length; i++) {
       var f = s.fireflies[i];
+      if (f.ring === rg && !f.got && f.zincir != null) { f.got = true; zincirAl(s, f); continue; }
       if (f.ring === rg && !f.got) { f.got = true; rg.got = true; s.fireflyPts += 25; s.ffGot++; if (rg.kralice) s.kralice = true; s.events.push({ type: 'firefly', x: f.x, y: f.y, kralice: !!rg.kralice }); }
     }
   }

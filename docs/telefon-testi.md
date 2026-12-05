@@ -403,6 +403,11 @@ Adres: https://thorehan.github.io/hoook/?kural=sarkit → Günlük Kuyu düğmes
 - [ ] "Alevlendin!" gibi açıklamalar koşu bitince çıkıyor mu, yerinde mi?
 - [ ] Aynı bölümü adrese `?yazi=1` ekleyerek oyna: hangisi daha iyi?
 
+## 59. Altın zincir (v0.99.29, 3 dk)
+- [ ] 49 (Altın Zincir), 51, 52 ya da 59. bölümde altın 1-2-3 ateşböcekleri halkaların içinde mi? Üç halkaya akışla art arda tutununca zincir tamamlanıyor mu?
+- [ ] Zinciri tamamlayınca Ateşböceği madalyası alınabiliyor mu (3 yıldız mümkün mü)?
+- [ ] İkinci yolculukta (132, 134, 135, 142) zincir ana yolun üstünde mi?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

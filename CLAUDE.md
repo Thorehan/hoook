@@ -69,6 +69,7 @@ Kod: `js/engine.js` (deterministik fizik ve kurallar, DT 1/120), `js/gen.js` (b�
   - `node tools/geri.js 16` (geriye kanca: v0.57'de %4,1; artmamalı) ve Hikâye bölümleri için `node tools/hikaye-olcum.js`
   - ekonomi ölçümü: `node tools/ekonomi-olcum.js` (v0.92: kısa bölümler 19–60 ile, ortalama oyuncu günde ~147 ateşböceği; v0.96 bitişli Günlük ile ~145, eski günler `ESKI_GUN=1`; `UZUN=1` eski uzun bölüm ölçümü ~157; v0.53'ten beri hata yapan oyuncularla ölçülür)
   - sarkıt denemesi: `node tools/sarkit-test.js` (v0.99.21; sarkıt rastgele sayıları değiştirmemeli, hatasız dikkatli oyuncu yanmamalı)
+  - altın zincir: `node tools/zincir-olcum.js` (v0.99.29; zincirli Hikâye bölümlerinde "hiçbir modelin tamamlayamadığı" 0 olmalı; zincir madalya sayısında)
   - zorluk eğrisi: `node tools/denge.js` (bölümlerde geçme oranı bölgeyle düşmeli, hatasız oyuncu geçmeli)
   - birim testleri: `node tools/ekonomi-test.js`, `node tools/gorev-test.js`, `node tools/hayalet-test.js`, `node tools/istatistik-test.js`, `node tools/online-test.js`, `node tools/gecis-test.js` (kısa bölümlere kayıt taşıma)
 - **Yerelde deneme:** Proje klasöründe `python3 -m http.server 8766` (Windows'ta `python`), sonra http://localhost:8766. Tarayıcıda servis çalışanı önbellekler; değişiklik görünmüyorsa kayıtlı servis çalışanını sil ve sayfayı yenile.

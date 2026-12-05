@@ -520,6 +520,8 @@
   // ---------- Günlük Kuyu: günün kuralı ----------
   // Her gün herkes için aynı tek değişiklik. Kurallar yalnızca halkaların türünü değiştirir (yerleri, su ve zorluk aynı):
   // üretici aynı rastgele sayıları aynı sırayla çeker, yalnızca hangi halkanın yay/sarkaç/şerit/geçit/ateşböceği olacağı değişir.
+  // Hikâye bölümlerinde zincir ateşböceğinin kanca hattındaki yeri (0 = önceki halka, 1 = hedef halka)
+  var ZINCIR_AYAR = { oran: 0.5 };
   var KURALLAR = [
     { id: 'yay', ad: 'Yay günü', metin: 'Yay halkaları bol: tut, fırla, tepede süzül.', o: { yayGap: 2, sarkacGap: 99 } },
     { id: 'ruzgar', ad: 'Rüzgâr günü', metin: 'Rüzgâr şeritleri daha sık: akışla içinden geç.', o: { gateGap: 1 } },
@@ -885,7 +887,8 @@
     d.start = [ax(d.start[0]), d.start[1]];
     if (d.goal) d.goal = [ax(d.goal[0]), d.goal[1]];
     ['akintilar'].forEach(function (k) { if (d[k]) d[k] = d[k].map(function (a) { var o = a.slice(); o[0] = Math.round((W - a[0] - a[2]) * 100) / 100; return o; }); });
-    ['gucler', 'boxes', 'fenerler'].forEach(function (k) { if (d[k]) d[k] = d[k].map(function (a) { var o = a.slice(); o[0] = ax(a[0]); return o; }); });
+    // v0.99.29: zincir ateşböcekleri (fireflies) de aynalanır; önceden aynalanmıyordu, ayna bölümlerinde zincir yolun dışında kalıyordu
+    ['gucler', 'boxes', 'fenerler', 'fireflies'].forEach(function (k) { if (d[k]) d[k] = d[k].map(function (a) { var o = a.slice(); o[0] = ax(a[0]); return o; }); });
     if (d.buttons) d.buttons = d.buttons.map(function (b) { var o = b.slice(); o[0] = Math.round((W - b[0] - (b[2] || 0)) * 100) / 100; return o; });
     if (d.yazilar) d.yazilar = d.yazilar.map(function (y) { if (Array.isArray(y)) { var o = y.slice(); o[0] = ax(y[0]); return o; } var c = Object.assign({}, y); if (c.x != null) c.x = ax(c.x); return c; });
     if (d.dalB2) d.dalB2 = Array.isArray(d.dalB2) ? [ax(d.dalB2[0]), d.dalB2[1]] : Object.assign({}, d.dalB2, d.dalB2.x != null ? { x: ax(d.dalB2.x) } : {});
@@ -1045,12 +1048,23 @@
     var zincirler = [], zN = 0, gucler = [];
     function bos(p, pay) { return !tumHalkalar().some(function (g) { return Math.hypot(g.x - p.x, g.y - p.y) < pay; }) && !zincirler.some(function (z) { return Math.hypot(z[0] - p.x, z[1] - p.y) < pay; }) && !gucler.some(function (z) { return Math.hypot(z[0] - p.x, z[1] - p.y) < pay; }); }
     bolmeler.forEach(function (bm) {
+      // v0.99.29 (Törehan 05/12: "sıralı ateşböceği dizilimleri aşırı zor toplanıyor ya da toplanamıyor"): zincir artık
+      // kanca hattının ortasında değil, ana yolun üç ardışık düz halkasının üstünde. Oyuncu o halkalara zaten tutunur;
+      // akış kopmadan art arda tutunursa zincir tamamlanır. Halka türü (yay, sarkaç, kor, çark) ve fener olanlar seçilmez.
+      // Rastgele sayı yok; dagit() aynı. Ölçüm: node tools/zincir-olcum.js
+      function zincirHalka(q) {
+        // yan yol (ateşböceği ya da hız halkası çatalı) bitişiğinde zincir yok: biri seçilince öbürü kaçar, madalya imkânsızlaşır
+        if (!nodes[q] || nodes[q].fener || nodes[q].kutu || q > bm.son || portalAt[q] || altAt[q] || altAt[q - 1] || altAt[q + 1]) return null;
+        var o = halkaNesne(nodes[q]);
+        if (!o || o.yay != null || o.sarkac || o.kor || o.carkKur || o.cark || fenerHalka[o.x + ',' + o.y]) return null;
+        return o;
+      }
       dagit(bm, bm.B.zincir || 0, 4, function (j) {
-        for (var q = j; q < j + 3; q++) if (!nodes[q] || nodes[q].fener || nodes[q].kutu || q > bm.son || portalAt[q]) return false;
+        for (var q = j; q < j + 3; q++) if (!zincirHalka(q)) return false;
         return true;
       }, function (j) {
         var pts = [];
-        for (var q = j; q < j + 3; q++) { var a = allPts[q], b = target(nodes[q]), p = { x: Math.round(lerp(a.x, b.x, 0.5)), y: Math.round(lerp(a.y, b.y, 0.5)) }; if (!bos(p, 45)) return false; pts.push(p); }
+        for (var q = j; q < j + 3; q++) { var o = zincirHalka(q); if (!o || zincirler.some(function (z) { return z[0] === o.x && z[1] === o.y; })) return false; pts.push({ x: o.x, y: o.y }); }
         zN++; pts.forEach(function (p, k) { zincirler.push([p.x, p.y, zN, k + 1]); }); return true;
       });
       (bm.B.guc || []).forEach(function (tur, gi) {
@@ -1169,7 +1183,7 @@
     }, ek);
   }
 
-  var api = { AYNA_BOLGE: AYNA_BOLGE, KARANLIK_BOLGE: KARANLIK_BOLGE, createBolum: createBolum, createKisa: createKisa, createKisaIkinci: createKisaIkinci, HAFTALIK_SU: HAFTALIK_SU, createHaftalik: createHaftalik, ENDLESS_WATER: { base: 38, perM: 0.3, perS: 0, cap: 300 }, createLevel: createLevel, bolumSuyu: bolumSuyu, createEndless: createEndless, KURALLAR: KURALLAR, KURAL_SARKIT: KURAL_SARKIT, gunKurali: gunKurali, target: target, hangOf: hangOf, ffAlternative: ffAlternative, rng: rng };
+  var api = { AYNA_BOLGE: AYNA_BOLGE, KARANLIK_BOLGE: KARANLIK_BOLGE, createBolum: createBolum, createKisa: createKisa, createKisaIkinci: createKisaIkinci, HAFTALIK_SU: HAFTALIK_SU, createHaftalik: createHaftalik, ENDLESS_WATER: { base: 38, perM: 0.3, perS: 0, cap: 300 }, createLevel: createLevel, bolumSuyu: bolumSuyu, createEndless: createEndless, KURALLAR: KURALLAR, KURAL_SARKIT: KURAL_SARKIT, ZINCIR_AYAR: ZINCIR_AYAR, gunKurali: gunKurali, target: target, hangOf: hangOf, ffAlternative: ffAlternative, rng: rng };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuGen = api;
 })(typeof window !== 'undefined' ? window : this);

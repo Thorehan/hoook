@@ -1449,8 +1449,9 @@
     ctx.fillStyle = 'rgba(205,170,255,0.9)'; ctx.beginPath(); ctx.arc(r.x + Math.cos(t / 360) * 2, r.y + Math.sin(t / 300) * 2, 2.2, 0, Math.PI * 2); ctx.fill();
   }
   function drawFirefly(f, t) {
-    if (f.got || f.ring) return;
-    if (f.zincir != null) { drawZincirAtes(f, t); return; }
+    if (f.got) return;
+    if (f.zincir != null) { drawZincirAtes(f, t); return; } // v0.99.29: halkaya bağlı zincir de (halkanın içinde)
+    if (f.ring) return;
     var y = f.y + Math.sin(t / 400 + f.x) * 3, x = f.x + Math.cos(t / 600 + f.y) * 2;
     var g = ctx.createRadialGradient(x, y, 0, x, y, 16);
     g.addColorStop(0, 'rgba(232,242,124,0.9)'); g.addColorStop(0.3, 'rgba(232,242,124,0.35)'); g.addColorStop(1, 'rgba(232,242,124,0)');
