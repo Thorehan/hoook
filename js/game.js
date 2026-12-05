@@ -236,26 +236,36 @@
   // v0.99.21: sarkıt denemesi. Adrese ?kural=sarkit eklenince Günlük Kuyu düğmesi "Sarkıt günü" kuralıyla bir deneme koşusu
   // açar: gerçek Günlük Kuyu, deneme hakkı, sıralama, ödül, görev ve ölçüm etkilenmez.
   var SARKIT_DENEME = I10 && /[?&]kural=sarkit(&|$)/.test(location.search), sarkitDeneme = false;
-  // v0.99.33 (İstişare 11 Görev 2): altın. Arayüz onayına dek gizli: yalnız ?altin=1 ile açılır (kapalıyken kayda
-  // dokunmaz). Hangi ateşböceğinin altın taşıdığı EKO.altinTasir ile (rastgele sayıya dokunmaz); toplanan altın koşu
-  // sonunda ateşböceği kuralıyla ödenir. Görünüş geçici (küçük altın nokta); asıl görünüş Fable/Törehan onayından sonra.
-  var ALTIN_ACIK = /[?&]altin=1(&|$)/.test(location.search), altinSim = null, altinK = null, altinP = 0, altinRun = [];
+  // v0.99.33 (İstişare 11 Görev 2): altın. v0.99.35: ranked açılınca (10. bölüm; ilerlemesi olan eski kayıtta hemen) görünür;
+  // öncesinde kayda dokunmaz (?altin=1 deneme için zorla açar). Hangi ateşböceğinin altın taşıdığı EKO.altinTasir ile (rastgele
+  // sayıya dokunmaz); toplanan altın koşu sonunda ödenir. Sikke ateşböceğinin sağ üstünde; günün tavanı dolunca çizilmez.
+  var ALTIN_ZORLA = /[?&]altin=1(&|$)/.test(location.search), RANKED_ACILIS = 10, altinSim = null, altinK = null, altinP = 0, altinRun = [];
+  function altinAcik() { return ALTIN_ZORLA || save.kademe === 'hepsi' || siradakiBolum() - 1 >= RANKED_ACILIS; }
   function altinDurum() {
-    if (!ALTIN_ACIK || !sim) return null;
+    if (!sim) return null;
     if (altinSim !== sim) {
       altinSim = sim; altinRun = []; altinK = null; altinP = 0;
-      if (sarkitDeneme || meydan) {} // deneme ve meydan okuma altın vermez
+      if (sarkitDeneme || meydan || !altinAcik()) {} // deneme ve meydan okuma altın vermez
       else if (mode === 'level') { altinK = 'b' + levelNo; altinP = EKO.altinOlasilik(siradakiBolum(), levelNo); }
       else if (mode === 'endless' && dailyKey) { altinK = 'g'; altinP = EKO.ALTIN.gunlukOlasilik; } // Haftalık ve Kapışma vermez
     }
     return altinK && altinP > 0 ? { gun: dailyKey || todayKey(), k: altinK, P: altinP } : null;
   }
-  function altinVar(f) { var d = altinDurum(); return !!d && EKO.altinUygun(f) && EKO.altinTasir(save, d.gun, d.k, EKO.altinId(f), d.P); }
-  function altinNokta(x, y, t) { // geçici işaret: ateşböceğinin yanında küçük altın sikke
-    var sx = x + 9, sy = y - 9 + Math.sin(t / 300 + x) * 1.2;
-    ctx.fillStyle = '#c8901c'; ctx.beginPath(); ctx.arc(sx, sy + 0.8, 4.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.arc(sx, sy, 4, 0, Math.PI * 2); ctx.fill();
+  function altinVar(f) {
+    var d = altinDurum(); if (!d || !EKO.altinUygun(f)) return false;
+    if (EKO.altinKayit(save, d.gun).bugun + altinRun.length >= EKO.ALTIN.tavan) return false; // günün tavanı doldu: sikke yok
+    return EKO.altinTasir(save, d.gun, d.k, EKO.altinId(f), d.P);
   }
+  function altinNokta(x, y, t) { // ateşböceğinin sağ üstünde iple asılı küçük sikke (sarı-turuncu, koyu kenarlı); kraliçe büyük, mor ve taçlı
+    var sx = x + 9, sy = y - 10 + Math.sin(t / 300 + x) * 1.2;
+    ctx.strokeStyle = 'rgba(239,226,196,.7)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(x + 3, y - 4); ctx.lineTo(sx, sy - 4); ctx.stroke();
+    ctx.fillStyle = '#15112a'; ctx.beginPath(); ctx.arc(sx, sy + 0.9, 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e8961c'; ctx.beginPath(); ctx.arc(sx, sy, 4.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffd24a'; ctx.beginPath(); ctx.arc(sx - 0.5, sy - 0.5, 3.1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff6c8'; ctx.fillRect(sx - 1.9, sy - 2.1, 1.3, 1.3);
+  }
+  // sonuç kartı satırı için: bu koşuda ödenen altın ve günün sayacı (altın kapalıysa null)
+  function altinBilgi(n) { var d = altinDurum(); if (!d) return null; return { n: n || 0, bugun: EKO.altinKayit(save, d.gun).bugun, tavan: EKO.ALTIN.tavan }; }
   function altinOdeKos() {
     var d = altinDurum(); if (!d) return 0;
     if (d.k === 'g' && sim.status === 'won') altinRun = altinRun.concat(EKO.altinBitisIdler()); // v0.99.34: Günlük'ü bitirene günde bir kez +2
@@ -574,6 +584,7 @@
   }
   function newEndlessDef0() { return meydan ? (meydan.tur === 'h' ? GEN.createHaftalik(meydan.seed, korAyar(haftaKey(), KOR_HAFTALIK, ZINCIR_HAFTALIK)) : GEN.createEndless(meydan.seed, null, korAyar(todayKey(), KOR_GUNLUK, ZINCIR_GUNLUK))) : dailyKey ? GEN.createEndless(dailySeed(dailyKey), GEN.gunKurali(dailyKey), korAyar(dailyKey, KOR_GUNLUK, ZINCIR_GUNLUK)) : weekKey ? GEN.createHaftalik(tohum('kuyu-haftalik-' + weekKey), korAyar(weekKey, KOR_HAFTALIK, ZINCIR_HAFTALIK)) : GEN.createEndless((Date.now() ^ (Math.random() * 1e9)) >>> 0, sarkitDeneme ? GEN.KURAL_SARKIT : null, { kor: true, cark: true, akinti: true, zincirHalka: true }); }
   function reset() {
+    kapTemizle(); // v0.99.35: önceki maçın perdesi, zamanlayıcıları ve rayı
     dalgalar = []; ucanlar = []; hizIz = 0; alevBoy = 0; alevBasCombo = 0;
     kpMin = Infinity; takla = null; dusSuY = null; sonmeDalga = null; flas = null; // v0.99.7: kıl payı · v0.99.9: su ve sönme
     // Günlük ve Haftalık Kuyu (v0.64): her koşu bir deneme hakkı harcar (Yeniden dene ve Baştan başla dahil). Hak yoksa
@@ -1405,7 +1416,7 @@
     var sonuk = r.dal && !E.akista(sim);
     if (sonuk) { ctx.save(); ctx.globalAlpha = 0.35; drawFireflyRingIc(r, t); ctx.restore(); return; }
     drawFireflyRingIc(r, t);
-    if (ALTIN_ACIK && !r.got) { for (var ai = 0; ai < sim.fireflies.length; ai++) if (sim.fireflies[ai].ring === r) { if (altinVar(sim.fireflies[ai])) altinNokta(r.x + 8, r.y - 8, t); break; } } // kimlik ateşböceğinin ilk yerinden
+    if (!r.got && altinDurum()) { for (var ai = 0; ai < sim.fireflies.length; ai++) if (sim.fireflies[ai].ring === r) { if (altinVar(sim.fireflies[ai])) altinNokta(r.x + 8, r.y - 8, t); break; } } // kimlik ateşböceğinin ilk yerinden
   }
   function drawFireflyRingIc(r, t) {
     if (r.kralice) { drawKralice(r, t); return; }
@@ -1490,7 +1501,7 @@
     g.addColorStop(0, 'rgba(232,242,124,0.9)'); g.addColorStop(0.3, 'rgba(232,242,124,0.35)'); g.addColorStop(1, 'rgba(232,242,124,0)');
     ctx.fillStyle = g; ctx.fillRect(x - 16, y - 16, 32, 32);
     ctx.fillStyle = '#fbffd8'; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
-    if (ALTIN_ACIK && altinVar(f)) altinNokta(x, y, t);
+    if (altinVar(f)) altinNokta(x, y, t);
   }
 
   // Zincir ateşböceği: altın renkli, sıra numaralı; sıradakine kesikli ince bir çizgiyle bağlı
@@ -2647,34 +2658,61 @@
     updateHud();
   }
 
-  // ---------- Kapışma (v0.99.31, İstişare 11 Görev 1): 1v1 saf paralel, şimdilik bota karşı ----------
-  // Menüde yok; adresle açılır: ?kapisma=yaris|otuz|su|cark (cark: ranked gibi mod tohumdan) · &bot=0–4 (Acemi…Efsane,
-  // varsayılan 1 Orta) · &tohum=N. Rakip yalnız konum akışından soluk çizilir (efekt, ses, titreşim yok); maç js/kapisma.js'de.
+  // ---------- Kapışma (v0.99.31, İstişare 11 Görev 1; v0.99.35 arayüz: docs/istisare-11-arayuz.md §3–§11) ----------
+  // Ana ekrandaki Kapışma etiketinden (js/screens.js) açılır; deneme adresi ?kapisma=yaris|otuz|su|cark&bot=0–4&tohum=N (ücret yok).
+  // Akış: rakip aranıyor (bot döneminde 1,5–3 sn) → (ranked) çark → maç kartı → 3·2·1 → maç → sonuç. Maç başlamadan girdi sayılmaz.
+  // Maçta duraklat yok (iki tarafın saati aynı): duraklat düğmesi "Maçtan çık?" sorar, çıkan yenilir (ranked'de giriş altını gider).
+  // Rakip yalnız konum akışından soluk çizilir (karakterin silik hattı; efekt, ses, titreşim yok); maç kuralları js/kapisma.js'de.
   var KAP = window.KuyuKapisma || null, kap = null, kapAyar = null;
   var KAP_AD = { yaris: 'Yarış', otuz: '30 Saniye', su: 'Sudan Kaç' };
-  function startKapisma(mod, guc, tohum) {
+  var KAP_KURAL = { yaris: 'İlk tepeye varan kazanır', otuz: 'En yüksek hıza ulaşan kazanır', su: 'Su hızlanarak yükselir, son kalan kazanır' };
+  var KAP_RENK = { yaris: '#5ec8ff', otuz: '#ffe066', su: '#5fd38d' };
+  // Kayıt: son oynanan sıradan mod, bot gücü (bot döneminde kazanınca bir kademe güçlenir, kaybedince zayıflar), maç sayıları
+  function kapKayit() { if (!save.kapisma) save.kapisma = { son: null, guc: 1, mac: 0, galip: 0 }; return save.kapisma; }
+  // o: { deneme (adres: ücret ve kayıt yok), ara: false (rövanş: arama atlanır) }
+  function startKapisma(mod, guc, tohum, o) {
     if (!KAP) return;
+    o = o || {};
+    var ranked = mod === 'cark';
+    if (ranked && !o.deneme && EKO.altinEksik(save) > 0) { kapEksikGoster(); return; }
     istatBitir('terk');
     dailyKey = null; weekKey = null; meydan = null; sarkitDeneme = false;
     mode = 'kapisma'; yeni = false; deaths = 0;
-    kapAyar = { mod: mod, ranked: mod === 'cark', guc: guc == null ? 1 : guc, tohum: tohum, uc: /[?&]cark=3(&|$)/.test(location.search) }; // v0.99.33: ranked çarkı iki dilim; ?cark=3 üç dilim
+    var K0 = kapKayit();
+    if (!ranked && !o.deneme) { K0.son = mod; persist(); }
+    kapAyar = { mod: mod, ranked: ranked, guc: guc == null ? K0.guc : guc, sabitGuc: guc != null, tohum: tohum, uc: /[?&]cark=3(&|$)/.test(location.search),
+      deneme: !!o.deneme, ara: o.ara !== false };
     $('puan').hidden = false;
     reset();
   }
+  function kapEksikGoster() { if (window.KuyuScreens && window.KuyuScreens.kapEksik) window.KuyuScreens.kapEksik(); }
   function kapKur() {
     var A = kapAyar, r = KAP.rng((Date.now() ^ (Math.random() * 1e9)) >>> 0);
     var tohum = A.tohum != null ? A.tohum >>> 0 : null, mod = A.mod;
+    A.tohum = null; // rövanş ve yeni maç: yeni parkur
     if (A.ranked) { if (tohum == null) tohum = (r() * 4294967296) >>> 0; mod = KAP.cark(tohum, A.uc); } // ranked: mod tohumdan (ileride sunucu)
     else if (tohum == null) tohum = KAP.havuzTohum(mod, r); // sıradan: botla elenmiş havuzdan
     var enYuksek = siradakiBolum() - 1; // parkurda yalnız Hikâye'de öğrenilen halka türleri
     var rakip = new KAP.BotKaynagi(A.guc, (r() * 4294967296) >>> 0);
-    kap = { mod: mod, tohum: tohum, mac: new KAP.Mac({ mod: mod, tohum: tohum, rakip: rakip, acik: KAP.acikTurler(enYuksek) }), donus: 0, sonT: 0 };
+    kap = { mod: mod, tohum: tohum, mac: new KAP.Mac({ mod: mod, tohum: tohum, rakip: rakip, acik: KAP.acikTurler(enYuksek) }), donus: 0, sonT: 0,
+      faz: 'hazir', zam: [], raf: 0, ucret: false, sonmeT: null, rekorVy: 0, ziplaT: 0, gizliT: null, r: r };
     sim = kap.mac.sim(); def = sim.def;
-    $('baslik').textContent = dl(KAP_AD[mod]) + (A.ranked ? ' · ' + dl('çark') : '');
+    $('baslik').textContent = dl(KAP_AD[mod]) + (A.ranked ? ' · ' + dl('Ranked') : '');
+    var ilk = A.ranked || A.ara ? 'ara' : 'kart';
+    A.ara = true;
+    kapPerde(ilk);
   }
-  // Bir kare: iki taraf aynı sim zamanında ilerler (yavaşlatma yok: rakiple aynı saat)
+  // Maç dışına çıkınca (ana menü, başka mod, yeni maç): zamanlayıcılar, perde, ray ve çık sorusu kapanır
+  function kapTemizle() {
+    if (kap) { kap.zam.forEach(clearTimeout); kap.zam = []; cancelAnimationFrame(kap.raf); }
+    $('kapPerde').hidden = true; $('kapPerde').className = 'kap-perde'; $('kapRay').hidden = true; $('kapCik').hidden = true;
+    $('puan').classList.remove('son5');
+  }
+  function kapZam(fn, ms) { var k = kap; k.zam.push(setTimeout(function () { if (kap === k) fn(); }, ms)); }
+  // Bir kare: iki taraf aynı sim zamanında ilerler (yavaşlatma yok: rakiple aynı saat). Maç öncesi saat durur.
   function kapKare(dt) {
     var M = kap.mac;
+    if (kap.faz !== 'mac') return;
     if (!M.bitti) {
       acc += dt; var n = 0;
       while (acc >= CFG.DT && n < 8 && !M.bitti) { M.adim(); acc -= CFG.DT; n++; }
@@ -2683,18 +2721,194 @@
       if (M.oy.donus !== kap.donus) { kap.donus = M.oy.donus; anlar.sonme = null; anlar.yanma = { t0: lastT }; perde = Math.max(perde, 0.6); trail = []; deadT = null; } // düşüşten son halkaya dönüş
     } else if (!resultShown) { kap.sonT += dt; if (kap.sonT > 1) kapSonuc(); }
   }
-  // Soluk rakip: silik siluet ve ince ip; ekran dışındaysa kenarda küçük ok ve metre farkı
+
+  // ---------- maç öncesi perde (§4–§6) ----------
+  function kapPerde(faz) {
+    var P = $('kapPerde'), ic = $('kpIc'), A = kapAyar, M = kap.mac;
+    kap.faz = faz; cancelAnimationFrame(kap.raf);
+    P.hidden = false; P.className = 'kap-perde faz-' + faz;
+    active = null; bekleyen = null;
+    if (faz === 'ara') {
+      ic.innerHTML = '<div class="kp-aski"><i class="kp-ip" aria-hidden="true"></i><canvas class="kp-cira" id="kpCira" width="120" height="120" aria-hidden="true"></canvas>' +
+        '<div class="kp-tabela"><h2 id="kpBaslik">' + dl('Rakip aranıyor') + '</h2><p class="kp-sure" id="kpSure">0:00</p></div></div>' +
+        '<button type="button" class="kp-vazgec" id="kpVazgec">' + dl('Vazgeç') + '</button>';
+      $('kpVazgec').onclick = kapVazgec;
+      $('kpVazgec').focus({ preventScroll: true });
+      var t0 = performance.now(), bul = 1500 + kap.r() * 1500; // bot döneminde 1,5–3 sn (Görev 5: gerçek arama)
+      var sure = function () { var s = Math.floor((performance.now() - t0) / 1000); if ($('kpSure')) $('kpSure').textContent = '0:' + (s < 10 ? '0' : '') + s; };
+      var iv = setInterval(sure, 250); kap.zam.push(iv);
+      kapCiraSal(t0);
+      kapZam(function () {
+        clearInterval(iv); $('kpBaslik').textContent = dl('Rakip bulundu'); $('kpSure').textContent = dl(M.rakip.ad) + ' · ' + dl('yapay');
+        tone(660, 0.1, 'triangle', 0.05); setTimeout(function () { tone(990, 0.14, 'triangle', 0.05); }, 90); buzz(12);
+        kapZam(function () { kapPerde(A.ranked ? 'cark' : 'kart'); }, 700);
+      }, bul);
+    } else if (faz === 'cark') {
+      ic.innerHTML = '<div class="kp-aski kp-cark-aski"><i class="kp-ip" aria-hidden="true"></i><canvas class="kp-cark" id="kpCark" width="240" height="240" aria-hidden="true"></canvas>' +
+        '<div class="kp-tabela"><h2 id="kpBaslik">' + dl('Çark dönüyor') + '</h2><p class="kp-sure" id="kpSure">&nbsp;</p></div></div>';
+      kapCarkCevir();
+    } else if (faz === 'kart') {
+      var ad = (save.profile && save.profile.name) || dl('Tırmanıcı');
+      ic.innerHTML = '<div class="kp-kartlar">' +
+        '<div class="kp-oy kp-sen"><i class="kp-civi" aria-hidden="true"></i><canvas id="kpSenC" width="96" height="96" aria-hidden="true"></canvas><b>' + dl('Sen') + '</b><small>' + kapAdTemiz(ad) + '</small></div>' +
+        '<span class="kp-vs" aria-label="' + dl('karşı') + '">VS</span>' +
+        '<div class="kp-oy kp-rakip"><i class="kp-civi" aria-hidden="true"></i><canvas id="kpRakipC" width="96" height="96" aria-hidden="true"></canvas><b>' + dl(M.rakip.ad) + '</b><small class="kp-yapay">' + dl('yapay') + '</small></div>' +
+        '</div>' +
+        '<div class="kp-mod" style="--kp-renk:' + KAP_RENK[kap.mod] + '"><b>' + dl(KAP_AD[kap.mod]) + (A.ranked ? ' · ' + dl('Ranked') : '') + '</b><span>' + dl(KAP_KURAL[kap.mod]) + '</span></div>' +
+        (A.ranked ? '<div class="kp-pot" id="kpPot">' + IKS('sikke') + '<span>' + dl('{a} + {a} → Kazanan {k}', { a: EKO.ALTIN.giris, k: EKO.ALTIN.kazanc }) + '</span></div>' : '') +
+        '<div class="kp-sayim-aski" id="kpSayim" hidden><i class="kp-ip" aria-hidden="true"></i><b id="kpSayi">3</b></div>';
+      kapKartCiz();
+      kapZam(function () { kapPerde('sayim'); }, 2000);
+    } else if (faz === 'sayim') {
+      var sy = $('kpSayim'), n = 3;
+      sy.hidden = false;
+      var adim = function () {
+        if (n === 0) { kapBasla(); return; }
+        $('kpSayi').textContent = n; sy.classList.remove('sal'); void sy.offsetWidth; sy.classList.add('sal');
+        tone(n === 1 ? 1180 : 880, 0.06, 'square', 0.035); buzz(6);
+        n--; kapZam(adim, 800);
+      };
+      adim();
+    }
+  }
+  function kapAdTemiz(s) { return String(s || '').replace(/[<>&"]/g, '').slice(0, 16); }
+  // geri sayım bitti: ranked ücreti kesilir (vazgeçilirse ya da rakip bulunmazsa kesilmez), perde yukarı kayar, maç başlar
+  function kapBasla() {
+    if (!kap || kap.faz === 'mac') return;
+    if (kapAyar.ranked && !kapAyar.deneme && !kap.ucret) {
+      if (!EKO.altinGiris(save)) { kapTemizle(); goHome(); kapEksikGoster(); return; }
+      kap.ucret = true; persist();
+      if ($('kpPot')) $('kpPot').innerHTML = IKS('sikke') + '<span>' + dl('Kazanan {k}', { k: EKO.ALTIN.kazanc }) + '</span>';
+    }
+    tone(1320, 0.16, 'triangle', 0.05); buzz(14);
+    kap.faz = 'mac'; acc = 0; lastT = 0; active = null; bekleyen = null;
+    var P = $('kapPerde');
+    if (reduceMotion) P.hidden = true;
+    else { P.classList.add('kalk'); kapZam(function () { P.hidden = true; P.classList.remove('kalk'); }, 320); }
+    kapRayKur();
+    canvas.focus && canvas.focus({ preventScroll: true });
+  }
+  function kapVazgec() { kapTemizle(); goHome(); }
+  // Rakip aranıyor: Çıra kancada salınır (hareket azaltma açıksa durur)
+  function kapCiraSal(t0) {
+    var c = $('kpCira'); if (!c) return;
+    var x = c.getContext('2d'), k = kap;
+    var ciz = function (now) {
+      if (kap !== k || k.faz !== 'ara' || !c.isConnected) return;
+      var t = (now - t0) / 1000, a = reduceMotion ? 0 : Math.sin(t * 2.4) * 0.32;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 120, 120);
+      var px = 60 + Math.sin(a) * 70, py = 4 + Math.cos(a) * 70;
+      x.strokeStyle = '#efe2c4'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(60, 0); x.lineTo(px, py); x.stroke();
+      if (KK) KK.ciz(x, px, py + 14, 15, t, look(), { x: Math.sin(a) * 0.6, y: -0.8 }); else { x.fillStyle = '#ff7a2f'; x.beginPath(); x.arc(px, py + 14, 15, 0, 7); x.fill(); }
+      if (!reduceMotion) k.raf = requestAnimationFrame(ciz);
+    };
+    k.raf = requestAnimationFrame(ciz); ciz(t0);
+  }
+  // Çark (yalnız ranked): sonuç tohumdan önceden bellidir, çark yalnız gösterir. ~2 sn yavaşlar, ok dilimde durur, dilim sallanır.
+  function kapCarkCevir() {
+    var c = $('kpCark'), x = c.getContext('2d'), k = kap;
+    var L = kapAyar.uc ? KAP.MODLAR : KAP.CARK_IKI, hedef = L.indexOf(k.mod), dilim = Math.PI * 2 / L.length;
+    var son = -Math.PI / 2 - (hedef + 0.5) * dilim + (k.r() - 0.5) * dilim * 0.5; // dilimin ortası (biraz kaymış) okun altında
+    var tur = 4 * Math.PI * 2, bas = son - tur, SURE = 2100, t0 = performance.now();
+    var ciz = function (aci, sal) {
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 240, 240);
+      x.save(); x.translate(120, 128); x.rotate(sal || 0);
+      for (var i = 0; i < L.length; i++) {
+        var a0 = aci + i * dilim;
+        x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 100, a0, a0 + dilim); x.closePath();
+        x.fillStyle = KAP_RENK[L[i]]; x.fill(); x.lineWidth = 4; x.strokeStyle = '#15112a'; x.stroke();
+        x.save(); x.rotate(a0 + dilim / 2); x.translate(60, 0); x.rotate(Math.PI / 2);
+        x.fillStyle = '#15112a'; x.font = '400 ' + (L.length > 2 ? 17 : 20) + 'px "Lilita One", system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillText(dl(KAP_AD[L[i]]), 0, 0); x.restore();
+      }
+      x.beginPath(); x.arc(0, 0, 100, 0, Math.PI * 2); x.lineWidth = 5; x.strokeStyle = '#15112a'; x.stroke();
+      x.beginPath(); x.arc(0, 0, 11, 0, Math.PI * 2); x.fillStyle = '#fff4dc'; x.fill(); x.lineWidth = 4; x.stroke();
+      x.restore();
+      x.beginPath(); x.moveTo(108, 14); x.lineTo(132, 14); x.lineTo(120, 38); x.closePath(); // ok (tepede)
+      x.fillStyle = '#ff6fa8'; x.fill(); x.lineWidth = 4; x.strokeStyle = '#15112a'; x.lineJoin = 'round'; x.stroke();
+    };
+    var bitti = function () {
+      $('kpBaslik').textContent = dl(KAP_AD[k.mod]); $('kpSure').textContent = dl(KAP_KURAL[k.mod]);
+      tone(784, 0.12, 'triangle', 0.05); setTimeout(function () { tone(1175, 0.18, 'triangle', 0.05); }, 100); buzz([10, 30, 10]);
+      kapZam(function () { kapPerde('kart'); }, 1100);
+    };
+    if (reduceMotion) { ciz(son); bitti(); return; }
+    var son2 = null, tik = -1;
+    var kare = function (now) {
+      if (kap !== k || k.faz !== 'cark' || !c.isConnected) return;
+      var u = Math.min(1, (now - t0) / SURE), e = 1 - Math.pow(1 - u, 3);
+      if (u < 1) {
+        var aci = bas + tur * e, d = Math.floor((aci + Math.PI / 2) / dilim);
+        if (d !== tik) { tik = d; tone(1400, 0.025, 'square', 0.018); }
+        ciz(aci); k.raf = requestAnimationFrame(kare); return;
+      }
+      if (son2 == null) { son2 = now; bitti(); }
+      var s = (now - son2) / 1000; // dilim hafif sallanır (büyüme yok)
+      ciz(son, s < 0.6 ? Math.sin(s * 22) * 0.05 * (1 - s / 0.6) : 0);
+      if (s < 0.6) k.raf = requestAnimationFrame(kare);
+    };
+    k.raf = requestAnimationFrame(kare); ciz(bas);
+  }
+  // Maç kartı: Sen (karakterin) ve Rakip (karakteri silik)
+  function kapKartCiz() {
+    var a = $('kpSenC'), b = $('kpRakipC'); if (!a || !b) return;
+    var xa = a.getContext('2d'), xb = b.getContext('2d');
+    if (KK) KK.ciz(xa, 48, 52, 28, 0, look(), { x: 0.3, y: -0.6 }); else { xa.fillStyle = '#ff7a2f'; xa.beginPath(); xa.arc(48, 52, 28, 0, 7); xa.fill(); }
+    var s = kapSiluet(2.2); if (s) { xb.globalAlpha = 0.85; xb.drawImage(s.c, 48 - s.c.width / 2, 52 - s.c.height / 2); }
+  }
+  // Silik siluet: karakterin dış hattı, renksiz (ölçek: dünya birimi başına piksel). Bot döneminde rakip varsayılan Çıra.
+  var silBellek = {};
+  function kapSiluet(olcek) {
+    var key = olcek.toFixed(2); if (silBellek[key]) return silBellek[key];
+    var R = CFG.R * olcek, S = Math.ceil(R * 3.4), c1 = document.createElement('canvas'); c1.width = c1.height = S;
+    var x1 = c1.getContext('2d');
+    if (KK) KK.ciz(x1, S / 2, S / 2, R, 0, {}, { x: 0, y: -1 }); else { x1.beginPath(); x1.arc(S / 2, S / 2, R, 0, 7); x1.fill(); }
+    // maske: yarı saydam parıltı ve gölge dışarıda kalsın (yalnız gövdenin kendisi), renksiz açık ton
+    var im = x1.getImageData(0, 0, S, S), px = im.data;
+    for (var i = 0; i < px.length; i += 4) { var op = px[i + 3] > 150; px[i] = 223; px[i + 1] = 243; px[i + 2] = 246; px[i + 3] = op ? 255 : 0; }
+    x1.putImageData(im, 0, 0);
+    var c2 = document.createElement('canvas'); c2.width = c2.height = S; var x2 = c2.getContext('2d'), w = Math.max(1.2, olcek * 1.1), d = w * 0.7;
+    [[-w, 0], [w, 0], [0, -w], [0, w], [-d, -d], [d, -d], [-d, d], [d, d]].forEach(function (o) { x2.drawImage(c1, o[0], o[1]); });
+    x2.globalCompositeOperation = 'destination-out'; x2.drawImage(c1, 0, 0);
+    return (silBellek[key] = { c: c2, olcek: olcek });
+  }
+
+  // ---------- maçtan çık (§10) ----------
+  function kapCikAc() {
+    if (!kap || kap.faz !== 'mac' || kap.mac.bitti || resultShown) return;
+    pauseOpen = true; active = null; // maç durmaz: rakiple aynı saat
+    $('kapCikMetin').textContent = dl(kapAyar.ranked && kap.ucret ? 'Çıkarsan yenilmiş sayılırsın; giriş altını gider.' : 'Çıkarsan yenilmiş sayılırsın.');
+    $('kapCik').hidden = false;
+    $('kapDonBtn').focus({ preventScroll: true });
+  }
+  function kapTerk() {
+    if (!kap || kap.mac.bitti) return;
+    closePause();
+    kap.mac.terk();
+    kapSonuc();
+  }
+  $('kapDonBtn').onclick = function () { resumeGame(); };
+  $('kapCikBtn').onclick = function () { kapTerk(); };
+
+  // ---------- maç içi (§7, §8) ----------
+  // Soluk rakip: karakterin silik hattı ve 1 px ip; Sudan Kaç'ta sönünce yarım saniyede kaybolur. Ekran dışındaysa kenarda ok ve metre farkı.
   function drawRakip(t) {
     if (!kap) return;
-    var d = kap.mac.rakip.durum(), vh = viewH / K, a = d.status === 'dead' ? 0.12 : 0.3;
-    ctx.save();
-    ctx.globalAlpha = a;
-    if (d.ip) { ctx.strokeStyle = '#dff3f6'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.ip.x, d.ip.y); ctx.stroke(); }
-    ctx.fillStyle = '#dff3f6'; ctx.beginPath(); ctx.arc(d.x, d.y, CFG.R, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+    var d = kap.mac.rakip.durum(), vh = viewH / K, a = 0.3;
+    if (d.sondu || (kap.mod === 'su' && d.status === 'dead')) { if (kap.sonmeT == null) kap.sonmeT = kap.mac.t; a = 0.3 * Math.max(0, 1 - (kap.mac.t - kap.sonmeT) / 0.5); }
+    else if (d.status === 'dead') a = 0.12; // Yarış ve 30 Saniye: düşüşte daha silik, son halkaya döner
+    if (a > 0.005) {
+      ctx.save();
+      ctx.globalAlpha = a;
+      if (d.ip) { ctx.strokeStyle = '#dff3f6'; ctx.lineWidth = 1 / K; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.ip.x, d.ip.y); ctx.stroke(); }
+      var s = kapSiluet(Math.max(1, K * DPR));
+      ctx.drawImage(s.c, d.x - s.c.width / 2 / s.olcek, d.y - s.c.height / 2 / s.olcek, s.c.width / s.olcek, s.c.height / s.olcek);
+      ctx.restore();
+    }
+    if (a <= 0.005) return;
     var ust = cam + vh * 0.17, alt = cam + vh - 18, fark = Math.round((sim.p.y - d.y) / 20);
     if (d.y > ust && d.y < alt) return;
-    var yukari = d.y <= ust, x = Math.max(16, Math.min(CFG.W - 16, d.x)), y = yukari ? ust : alt;
+    var yukari = d.y <= ust, x = Math.max(16, Math.min(CFG.W - 24, d.x)), y = yukari ? ust : alt;
     ctx.save();
     ctx.globalAlpha = 0.7; ctx.fillStyle = '#dff3f6';
     ctx.beginPath(); ctx.moveTo(x, y + (yukari ? -6 : 6)); ctx.lineTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.closePath(); ctx.fill();
@@ -2705,46 +2919,97 @@
     ctx.restore();
     void t;
   }
+  // Mini yükseklik rayı: sağ kenarda, duraklat düğmesinin altından. Yarış'ta 0–500 m; diğer modlarda ikinizin çevresinde kayan pencere.
+  function kapRayKur() {
+    var R = $('kapRay'), mb = $('menuBtn').getBoundingClientRect(), sb = $('sahne').getBoundingClientRect();
+    R.style.top = Math.round(mb.bottom - sb.top + 10) + 'px';
+    R.hidden = false;
+  }
+  function kapRay(a, b) {
+    var A = KAP.AYAR[kap.mod], pa, pb;
+    if (kap.mod === 'yaris') { pa = a.m / A.bitisM; pb = b.m / A.bitisM; }
+    else { var orta = (a.m + b.m) / 2, gen = Math.max(60, Math.abs(a.m - b.m) * 1.5 + 20); pa = 0.5 + (a.m - orta) / gen; pb = 0.5 + (b.m - orta) / gen; }
+    var R = $('kapRay'), sen = R.firstElementChild, rk = R.lastElementChild;
+    sen.style.bottom = (Math.max(0, Math.min(1, pa)) * 100).toFixed(1) + '%';
+    rk.style.bottom = (Math.max(0, Math.min(1, pb)) * 100).toFixed(1) + '%';
+    rk.classList.toggle('sondu', !!b.sondu);
+  }
   function kapHud(force) {
     var M = kap.mac, a = M.oy.durum(), b = M.rakip.durum(), A = KAP.AYAR[kap.mod], m = a.m;
-    var key = 'k' + Math.floor(M.t * 10) + '|' + m + '|' + b.m + '|' + Math.round(a.maxVy) + '|' + Math.round(b.maxVy);
+    if (kap.faz === 'mac' && !$('kapRay').hidden) kapRay(a, b);
+    var su = kap.mod === 'su' ? Math.max(0, Math.round((sim.water - sim.p.y) / 20)) : 0;
+    var key = 'k' + Math.floor(M.t * 10) + '|' + m + '|' + b.m + '|' + Math.round(a.maxVy) + '|' + Math.round(b.maxVy) + '|' + su + '|' + b.sondu;
     if (key === lastHud && !force) return; lastHud = key;
     var rk = function (deger, aria) { return rozet('r-rakip', 'metre', deger, dl('rakip'), aria); };
     if (kap.mod === 'otuz') {
-      $('puan').innerHTML = Math.max(0, Math.ceil(A.sure - M.t)) + '<small>' + dl('sn') + '</small>';
+      var kalan = Math.max(0, Math.ceil(A.sure - M.t));
+      $('puan').innerHTML = kalan + '<small>' + dl('sn') + '</small>';
+      $('puan').classList.toggle('son5', kalan <= 5 && kap.faz === 'mac'); // son 5 sn renk değiştirir, büyümez
+      var hz = Math.round(E.speedMs(a.maxVy));
       $('cipler').innerHTML = rozet('r-hiz', 'hiz', fmt(E.speedMs(a.maxVy), 0), dl('en yüksek'), dl('en yüksek hızın {n} m/sn', { n: fmt(E.speedMs(a.maxVy), 0) })) +
         rk(fmt(E.speedMs(b.maxVy), 0), dl('rakibin en yüksek hızı {n} m/sn', { n: fmt(E.speedMs(b.maxVy), 0) }));
+      if (hz > kap.rekorVy) { if (kap.rekorVy > 0 && M.t - kap.ziplaT > 0.6) { rozetZipla('#cipler .r-hiz'); kap.ziplaT = M.t; } kap.rekorVy = hz; } // yeni en yüksek hız: rozet zıplar
     } else {
       $('puan').innerHTML = sureYazi(M.t).replace(/,\d$/, '') + '<small>' + dl('süre') + '</small>';
-      $('cipler').innerHTML = rozet('r-metre', 'metre', kap.mod === 'yaris' ? Math.min(m, A.bitisM) + '/' + A.bitisM : m + ' m', dl('yükseklik'), dl('{n} metre', { n: m })) +
-        rk(b.m + ' m', dl('rakip {n} metrede', { n: b.m }));
+      if (kap.mod === 'su') {
+        $('cipler').innerHTML = rozet('r-su' + (su < 4 ? ' yakin' : ''), 'su', su + ' m', dl('suya'), dl('suya {n} metre', { n: su })) +
+          rozet('r-rakip' + (b.sondu ? ' sondu' : ''), 'alev', dl(b.sondu ? 'söndü' : 'yanıyor'), dl('rakip'), dl(b.sondu ? 'rakip söndü' : 'rakip yanıyor'));
+      } else {
+        $('cipler').innerHTML = rozet('r-metre', 'metre', Math.min(m, A.bitisM) + '/' + A.bitisM, dl('yükseklik'), dl('{n} metre', { n: m })) +
+          rk(b.m + ' m', dl('rakip {n} metrede', { n: b.m }));
+      }
     }
     hudHedef(dl('Rakip: {ad} · yapay', { ad: dl(M.rakip.ad) }));
   }
+
+  // ---------- sonuç (§9) ----------
+  var KAP_NEDEN = { tepe: 'Tepeye ilk varan kazanır', hiz: 'En yüksek hıza ulaşan kazanır', yukseklik: 'Hızlar eşit: yüksekte olan kazandı', su: 'İlk sönen kaybeder',
+    ikisi: 'İkiniz de söndünüz: yüksekte olan kazandı', sure: 'Süre doldu: yüksekte olan kazandı', terk: 'Maçtan çıktın: yenilmiş sayılırsın' };
   function kapSonuc() {
+    if (resultShown) return;
     resultShown = true;
     kartlariGoster(700);
-    var M = kap.mac, s = M.sonuc, a = s.oy, b = s.rakip, A = KAP.AYAR[kap.mod];
+    $('kapRay').hidden = true; $('kapCik').hidden = true; pauseOpen = false; $('puan').classList.remove('son5');
+    var M = kap.mac, s = M.sonuc, a = s.oy, b = s.rakip, A = KAP.AYAR[kap.mod], R = kapAyar.ranked;
     var ben = s.kazanan === 'oy', ber = s.kazanan === 'berabere';
+    var altin = 0;
+    if (!kapAyar.deneme) {
+      var K0 = kapKayit(); K0.mac++; if (ben) K0.galip++;
+      if (!kapAyar.sabitGuc) { K0.guc = Math.max(0, Math.min(4, K0.guc + (ben ? 1 : ber ? 0 : -1))); kapAyar.guc = K0.guc; }
+      if (R && kap.ucret) altin = ben ? EKO.altinSonuc(save, true) : ber ? EKO.altinVer(save, EKO.ALTIN.giris) : 0; // berabere: giriş geri
+      persist();
+    }
+    if (ben) SFX.won(); else tone(330, 0.25, 'triangle', 0.05, 220);
     var title = dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin');
-    var neden = { tepe: 'Tepeye ilk varan kazanır', hiz: 'En yüksek hıza ulaşan kazanır', yukseklik: 'Hızlar eşit: yüksekte olan kazandı', su: 'İlk sönen kaybeder', ikisi: 'İkiniz de söndünüz: yüksekte olan kazandı', sure: 'Süre doldu: yüksekte olan kazandı' }[s.neden] || '';
     function deger(d) {
       if (kap.mod === 'yaris') return d.status === 'won' ? sureYazi(d.bitisT) : dl('{n} m kaldı', { n: Math.max(0, A.bitisM - d.m) });
       if (kap.mod === 'otuz') return dl('{n} m/sn', { n: fmt(E.speedMs(d.maxVy), 0) }) + ' · ' + d.m + ' m';
       return (d.sondu ? sureYazi(d.t) : sureYazi(s.sure)) + ' · ' + d.m + ' m';
     }
-    $('kart').className = 'kart sonuc';
+    var satir = function (kim, ad, ek, d, kaz) {
+      return '<div class="kap-satir ' + kim + (kaz ? ' kazanan' : '') + '"><b>' + ad + ek + '</b><span>' + deger(d) + '</span></div>';
+    };
+    var altinHtml = '';
+    if (R && kap.ucret) altinHtml = ben ? '<div class="kap-altin arti">' + IKS('sikke') + '<b>' + dl('+{n} altın', { n: altin }) + '</b></div>'
+      : ber ? '<div class="kap-altin">' + IKS('sikke') + '<b>' + dl('Giriş altını geri verildi') + '</b></div>'
+      : '<div class="kap-altin eksi">' + IKS('sikke') + '<b>' + dl('−{n} altın', { n: EKO.ALTIN.giris }) + '</b></div>';
+    $('kart').className = 'kart sonuc kap-sonuc' + (ben ? ' kazandi' : '');
     $('kart').innerHTML =
-      '<div class="sonuc-bas"><h2>' + title + '</h2><span>' + dl(KAP_AD[kap.mod]) + ' · ' + dl(neden) + '</span></div>' +
-      '<div class="istatistik">' +
-      stat(IK.metre, dl('Sen') + ' · ' + deger(a), dl('Sen'), false) +
-      stat(IK.akis, dl(M.rakip.ad) + ' (' + dl('yapay') + ') · ' + deger(b), dl('Rakip: {ad} · yapay', { ad: dl(M.rakip.ad) }), false) +
-      '</div>' +
-      '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Rövanş') + '</button>' +
-      '<div class="dur-iki"><button type="button" id="menuDonBtn">Ana menü</button></div>';
+      '<div class="sonuc-bas"><h2>' + title + '</h2><span>' + dl(KAP_AD[kap.mod]) + (R ? ' · ' + dl('Ranked') : '') + ' · ' + dl(KAP_NEDEN[s.neden] || '') + '</span></div>' +
+      '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, ben) + satir('rakip', dl(M.rakip.ad), ' <small class="kp-yapay">' + dl('yapay') + '</small>', b, s.kazanan === 'rakip') + '</div>' +
+      altinHtml +
+      (R ? '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeni maç') + '</button>' +
+        '<div class="dur-iki"><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>'
+        : '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Rövanş') + '</button>' +
+        '<div class="dur-iki"><button type="button" id="kapModBtn">' + dl('Mod değiştir') + '</button><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>');
     showSheet();
     $('menuDonBtn').onclick = function () { goHome(); };
-    $('yenidenBtn').onclick = function () { reset(); };
+    if ($('kapModBtn')) $('kapModBtn').onclick = function () { goHome(); if (window.KuyuScreens && window.KuyuScreens.kapAc) window.KuyuScreens.kapAc('mod'); };
+    $('yenidenBtn').onclick = function () {
+      if (R) { if (!kapAyar.deneme && EKO.altinEksik(save) > 0) { goHome(); kapEksikGoster(); return; } kapAyar.ara = true; } // yeni maç: yeniden arama, ücret yeniden
+      else kapAyar.ara = false; // rövanş: aynı mod, yeni parkur; bot döneminde arama yok
+      reset();
+    };
     $('yenidenBtn').focus({ preventScroll: true });
   }
 
@@ -2816,8 +3081,11 @@
     gorev: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     basarim: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.6 9.4L4.5 15 8 13.2 11.5 15l-1.1-5.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>'
   };
-  function kazanimHtml(r, ates) {
+  function kazanimHtml(r, ates, al) {
     var items = [];
+    // v0.99.35: altın satırı (Görev 2): +n ve bugünkü sayaç; tavan dolunca "yarın yine"
+    if (al && al.n > 0) items.push('<li class="kz-altin">' + IKS('sikke') + '<span><small>' + (al.bugun >= al.tavan ? dl('Bugünkü altın tamam ({a}/{b}) · yarın yine', { a: al.bugun, b: al.tavan }) : dl('Bugün altın {a}/{b}', { a: al.bugun, b: al.tavan })) + '</small>' + dl('Altın') + '</span><em>+' + al.n + '</em></li>');
+    else if (al && al.bugun >= al.tavan) items.push('<li class="kz-altin tamam">' + IKS('sikke') + '<span><small>' + dl('yarın yine') + '</small>' + dl('Bugünkü altın tamam ({a}/{b})', { a: al.bugun, b: al.tavan }) + '</span></li>');
     if (r.kralice) items.push('<li class="kz-ates kz-kralice"><i class="ikon-ates" aria-hidden="true"></i><span><small>' + dl('Kraliçe ateşböceği') + '</small>' + dl('cüzdana eklendi') + '</span><em>+' + r.kralice + '</em></li>');
     if (ates > 0) items.push('<li class="kz-ates"><i class="ikon-ates" aria-hidden="true"></i><span><small>' + dl('Ateşböceği') + '</small>' + dl('cüzdana eklendi') + '</span><em>+' + ates + '</em></li>');
     r.missions.forEach(function (m) { items.push('<li class="kz-gorev">' + KAZ_IK.gorev + '<span><small>' + dl('Görev · Görevler\'den al') + '</small>' + m.text + '</span><em>+' + m.reward + '</em></li>'); });
@@ -2886,7 +3154,7 @@
     persist();
     // yalnızca ilk kez alınan ateşböcekleri (v0.92: kısa bölüme taşınan uzun bölümde toplananlar odenen'de, ikinci kez ödenmez)
     var onceOd = Math.max(b.ff || 0, b.odenen || 0), odenen = EKO.bolumOde(save, onceOd, Math.max(onceOd, ff));
-    var altinOd = altinOdeKos(); if (altinOd) persist(); // v0.99.33: altın (gizli, ?altin=1)
+    var altinOd = altinOdeKos(); if (altinOd) persist(); // v0.99.33: altın (v0.99.35: ranked açıkken)
     if (b.odenen) yeniKayit.odenen = b.odenen;
     var kaz = recordRun({ mode: 'level', won: true, ff: ff, boosts: sim.boosts, gates: sim.gates, maxCombo: sim.maxCombo, speed: speed, perfect: perfect });
     kaz.kralice = kraliceOd;
@@ -2917,7 +3185,7 @@
       stat(IK.hiz, dl('{n} m/sn', { n: fmt(speed, 0) }), dl('en yüksek hız {n} metre/saniye', { n: fmt(speed, 1) }), recSpeed) +
       (sim.tam ? stat(IK.tam, dl('{n} tam', { n: sim.tam }), dl('{n} kez tam zamanında bıraktın', { n: sim.tam }), false) : '') +
       (sim.tamKova ? stat(IK.tam, dl('TAM kova +50'), dl('kovaya akışla ve TAM bırakışla girdin, ödüle 50 eklendi'), false) : '') +
-      '</div>' + kazanimHtml(kaz, odenen) +
+      '</div>' + kazanimHtml(kaz, odenen, altinBilgi(altinOd)) +
       dolapKisaYol(cuzdanOnce) +
       '<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (sonBolumMu() ? dl('Hikâye') + ' ›' : dl('Bölüm {n}', { n: noYazi(levelNo) + 1 }) + ' ›') + '</button>' +
       '<div class="dur-iki"><button type="button" id="tekrarBtn">Tekrar</button><button type="button" id="bolumlerDonBtn">Bölümler</button></div>';
@@ -3056,7 +3324,7 @@
     if (!sarkitDeneme) noteStats(speed, 0);
     if (HY && isRecord) HY.sakla(hayaletYeri(), hayaletKayit, sc); // rekor koşu (Günlük'te günün en iyisi) hayalet olur
     var odenen = sarkitDeneme ? 0 : EKO.kazan(save, E.fireflyCount(sim));
-    var altinOd = altinOdeKos(); if (altinOd) persist(); // v0.99.33: altın (gizli, ?altin=1; yalnız Günlük)
+    var altinOd = altinOdeKos(); if (altinOd) persist(); // v0.99.33: altın (yalnız Günlük; Haftalık vermez)
     var kaz = sarkitDeneme ? { missions: [], ach: [] } : recordRun({ mode: dailyKey ? 'daily' : weekKey ? 'weekly' : 'endless', ff: E.fireflyCount(sim), boosts: sim.boosts, gates: sim.gates, maxCombo: sim.maxCombo, meters: m, speed: speed,
       yildiz: dailyKey && yz ? yz.yildiz : 0 }); // v0.99.12: Günlük görevi yıldızla ölçülür
     // Online skor tablosu (v0.55): yalnız arka uç ayarlıysa ve ortak tohumlu modlarda (Haftalık, Günlük)
@@ -3077,7 +3345,7 @@
       (sim.devam ? stat(IK.akis, dl('{n} devam', { n: sim.devam }), dl('{n} kez devam ettin', { n: sim.devam }), false) : '') +
       '</div>' +
       (dailyKey ? yildizHtml : weekKey && !meydan ? haftaYildizHtml : '') +
-      '<p class="rekor-satir">' + recLine + '</p>' + kazanimHtml(kaz, odenen) +
+      '<p class="rekor-satir">' + recLine + '</p>' + kazanimHtml(kaz, odenen, altinBilgi(altinOd)) +
       dolapKisaYol(cuzdanOnce) +
       (tahta ? '<div class="skor-tablo" id="skorTablo" aria-live="polite"><small>' + dl('Skor tablosu yükleniyor…') + '</small></div>' : '') +
       '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + yenidenYazi() + '</button>' +
@@ -3134,6 +3402,7 @@
   }
   function goHome() {
     istatBitir('terk');
+    kapTemizle();
     closePause();
     paused = true;
     if (sim) E.release(sim);
@@ -3247,16 +3516,14 @@
     return muzikAcik();
   }
   function pauseGame() {
+    if (mode === 'kapisma' && kap) { kapCikAc(); return; } // v0.99.35: maçta duraklat yok, "Maçtan çık?" sorulur
     if (introOpen) closeIntro(true);
     if (!sim || sim.status !== 'play' || pauseOpen) return;
     pauseOpen = true; paused = true;
     MZ.kis(true);
     active = null; // parmak panelde kalkarsa ip bırakılmasın
     var m = E.meters(sim);
-    if (mode === 'kapisma' && kap) {
-      $('duraklatBilgi').textContent = dl(KAP_AD[kap.mod]) + ' · ' + m + ' m · ' + dl('Rakip: {ad} · yapay', { ad: dl(kap.mac.rakip.ad) });
-      $('bastanYazi').textContent = dl('Yeni maç');
-    } else if (mode === 'endless') {
+    if (mode === 'endless') {
       $('duraklatBilgi').textContent = dl(dailyKey ? 'Günlük Kuyu' : weekKey ? 'Haftalık Kuyu' : 'Sonsuz Kuyu') + ' · ' + m + ' m · ' + dl('{p} puan · akış x{n}', { p: E.score(sim), n: sim.combo });
       $('bastanYazi').textContent = dl('Yeni koşu');
     } else {
@@ -3275,6 +3542,7 @@
   var durKapaT = 0;
   function closePause() {
     pauseOpen = false; MZ.kis(false);
+    $('kapCik').hidden = true; // v0.99.35: Kapışma'da duraklatma yerine çık sorusu
     var k = $('duraklat'); clearTimeout(durKapaT);
     if (k.hidden || reduceMotion) { k.hidden = true; return; }
     k.classList.add('kapaniyor');
@@ -3302,6 +3570,7 @@
   // Bölüm sonu yürüyüşü ya da bölge finali sürerken menü düğmesi sonuç kartını açar (bölüm kaydedilmeden çıkılmasın).
   $('menuBtn').onclick = function () {
     if (devamDurum) { devamBitir(false); return; } // teklif açıkken: geç (koşu kaydedilir)
+    if (mode === 'kapisma' && kap) { if (resultShown) goHome(); else if (kap.mac.bitti) kapSonuc(); else if (kap.faz === 'mac') kapCikAc(); else kapVazgec(); return; }
     if (sim && sim.status === 'won' && !resultShown) { if (mode === 'kapisma') kapSonuc(); else if (mode === 'endless') showEndlessResult(); else if (finalT !== null) finalBitir(); else showLevelResult(); return; }
     if (sim && sim.status === 'play' && !paused) pauseGame(); else goHome();
   };
@@ -3316,6 +3585,11 @@
   // Telefon arka plana alınınca (bildirim, arama, uygulama değişimi) oyun kendiliğinden durur.
   document.addEventListener('visibilitychange', function () {
     if (audio) { if (document.hidden) audio.suspend(); else if (!save.mute || muzikAcik()) audio.resume(); }
+    if (mode === 'kapisma' && kap && !$('oyunEkrani').hidden) { // v0.99.35: maç durmaz; 10 sn'den uzun arka planda kalan yenilir (§10)
+      if (document.hidden) kap.gizliT = Date.now();
+      else if (kap.gizliT) { var gz = Date.now() - kap.gizliT; kap.gizliT = null; if (gz > 10000 && kap.faz === 'mac' && !kap.mac.bitti) kapTerk(); }
+      return;
+    }
     if (document.hidden && !$('oyunEkrani').hidden) pauseGame();
   });
   setMuteIcon();
@@ -3330,7 +3604,7 @@
     ev.preventDefault();
     ac();
     if (finalT !== null) { if (finalT > 1) finalBitir(); return; }
-    if (!sim || paused || sim.status !== 'play' || (mode === 'kapisma' && kap && kap.mac.bitti)) return;
+    if (!sim || paused || sim.status !== 'play' || (mode === 'kapisma' && kap && (kap.mac.bitti || kap.faz !== 'mac' || pauseOpen))) return; // maç öncesi dokunuş sayılmaz
     active = ev.pointerId;
     try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
     // Tek el: dokunuşun ekrandaki yatay yeri yönü seçer (sol / orta / sağ), nişan yardımı hedefi bulur.
@@ -3374,10 +3648,15 @@
     if (pauseOpen) {
       if (!$('durAyar').hidden) { if (e.key === 'Escape') { e.preventDefault(); durAyarGoster(false); } return; }
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); resumeGame(); }
-      else if (e.key === 'r' || e.key === 'R') { closePause(); reset(); }
+      else if ((e.key === 'r' || e.key === 'R') && mode !== 'kapisma') { closePause(); reset(); }
       return;
     }
     if (paused) return;
+    if (mode === 'kapisma' && kap) { // v0.99.35: R yok (maç yeniden başlatılamaz); Esc çık sorusu ya da vazgeç; Enter sonuç kartının ana düğmesi
+      if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { e.preventDefault(); $('menuBtn').onclick(); }
+      else if (e.key === 'Enter' && resultShown && $('yenidenBtn')) { e.preventDefault(); $('yenidenBtn').click(); }
+      return;
+    }
     if (e.key === 'r' || e.key === 'R') reset();
     else if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { if (sim && sim.status === 'play') pauseGame(); else goHome(); }
     else if (e.key === 'Enter' && !$('katman').hidden) { if (mode === 'level') sonrakiBolum(); else reset(); }
@@ -3391,14 +3670,20 @@
     sonuc: function () { if (sim) { sim.status = mode === 'level' ? 'won' : 'dead'; if (mode === 'level') showLevelResult(); else showEndlessResult(); } },
     // test: döngü durmuşken (gizli panel) motoru n adım ilerletip bir kare çizer. t gerçek saatle (performance.now() ve sonrası) verilmeli: ileri bir t, gerçek döngüde eksi dt verir ve kamerayı bozar
     kare: function (n, t) {
-      if (mode === 'kapisma' && kap) { for (var j = 0; j < (n || 0) && !kap.mac.bitti; j++) kap.mac.adim(); kap.sonT = kap.mac.bitti ? 9 : 0; if (kap.mac.bitti && !resultShown) kapSonuc(); }
+      if (mode === 'kapisma' && kap && kap.faz === 'mac') { for (var j = 0; j < (n || 0) && !kap.mac.bitti; j++) kap.mac.adim(); kap.sonT = kap.mac.bitti ? 9 : 0; if (kap.mac.bitti && !resultShown) kapSonuc(); }
       else for (var i = 0; i < (n || 0) && sim.status === 'play'; i++) E.step(sim);
       lastT = t || lastT; handleEvents(); kameraIlerlet(1 / 60); render(t || lastT, 1 / 60); updateHud(); },
-    kapisma: function () { return kap; } };
+    kapisma: function () { return kap; },
+    // v0.99.35 test: perde zamanlayıcılarını bekleme; 'mac' doğrudan maçı başlatır (ranked ücreti dahil)
+    kapFaz: function (f) { if (!kap) return; kap.zam.forEach(clearTimeout); kap.zam = []; if (f === 'mac') kapBasla(); else kapPerde(f); } };
 
   // Ekran yöneticisinin kullandığı arayüz
   window.KuyuGame = {
-    startKapisma: function (mod, guc, tohum) { ac(); startKapisma(mod, guc, tohum); }, // v0.99.31: menüde yok (Görev 1)
+    startKapisma: function (mod, guc, tohum, o) { ac(); startKapisma(mod, guc, tohum, o); }, // v0.99.35: ana ekrandaki Kapışma etiketinden (guc null: bot gücü kayıttan)
+    kapSon: function () { return kapKayit().son; },
+    // v0.99.35: altın (ranked açıkken; öncesinde çağrılmaz, kayda dokunmaz)
+    altin: function () { var A = EKO.altinKayit(save, todayKey()); return { bakiye: A.bakiye, bugun: A.bugun, tavan: EKO.ALTIN.tavan, giris: EKO.ALTIN.giris, kazanc: EKO.ALTIN.kazanc, hediyeVerildi: !!A.hediye, hediye: EKO.ALTIN.hediye, eksik: EKO.altinEksik(save) }; },
+    altinHediye: function () { var n = EKO.altinHediye(save); if (n) persist(); return n; },
     // skor tablosu (v0.73): bugünün ve bu haftanın tahta adı, bitişe kalan süre
     tahtalar: function () { return { gunluk: 'g-' + todayKey(), haftalik: 'h-' + haftaKey(), haftaKalan: kalanYazi(msHaftaSonu()), gunKalan: kalanYazi(864e5 - (Date.now() + GUN_KAYMA) % 864e5) }; },
     onlineAcik: function () { return !!(ONLINE && ONLINE.acik()); },
@@ -3523,6 +3808,7 @@
       if ($('oyunEkrani').hidden) return false;
       if (introOpen) { closeIntro(false); return true; }
       if (pauseOpen) { if (!$('durAyar').hidden) durAyarGoster(false); else resumeGame(); return true; }
+      if (mode === 'kapisma' && kap && !resultShown) { $('menuBtn').onclick(); return true; } // v0.99.35: maç öncesi vazgeç, maçta çık sorusu
       if (sim && sim.status === 'play' && !paused && $('katman').hidden) { pauseGame(); return true; }
       goHome(); return true;
     },

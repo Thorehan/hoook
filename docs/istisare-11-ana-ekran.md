@@ -1,6 +1,6 @@
 # İstişare 11 · Kapışma ana ekran girişi ve altın arayüzü (yaklaşım)
 
-> Durum: **yaklaşım, onay bekliyor** (05/12/2026). Taslak: `docs/istisare-11/ana-ekran-taslak.html` (tarayıcıda aç; üç durum, dört ekran boyutu, altın örnekleri). Onay gelene kadar Kapışma menüye bağlanmaz, altın görünmez (`?altin=1` ile deneme).
+> Durum: **onaylandı ve v0.99.35'te uygulandı** (05/12/2026); etiket rozetleri sığmadığı için yedek seçenek (VS + ad + 1v1). Önceki durum: Taslak: `docs/istisare-11/ana-ekran-taslak.html` (tarayıcıda aç; üç durum, dört ekran boyutu, altın örnekleri). Onay gelene kadar Kapışma menüye bağlanmaz, altın görünmez (`?altin=1` ile deneme).
 > Kararlar (Törehan 05/12): giriş ana ekranda; ana ekran aşırı kalabalık olmasın; sıradan 5., ranked 10. bölümden sonra; 5–10 arasında ranked kilitli görünür.
 
 ## 1 · Kapışma ana ekranda nerede

@@ -34,6 +34,11 @@
   P.hiz = '<path d="M5 12.5L12 6l7 6.5M5 19l7-6.5 7 6.5" fill="none" stroke="' + C + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path class="d" d="M5 12.5L12 6l7 6.5M5 19l7-6.5 7 6.5" fill="none" stroke="#5ec8ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
   // v0.97: yeni ürün rozetinin içindeki kıvılcım (dört köşeli parıltı)
   P.yeni = '<path d="M12 2.5c.7 4.6 2.6 6.6 7.4 7.4-4.8.8-6.7 2.8-7.4 7.4-.7-4.6-2.6-6.6-7.4-7.4 4.8-.8 6.7-2.8 7.4-7.4z" fill="#fff" stroke="' + C + '" stroke-width="1.6" stroke-linejoin="round"/><circle cx="18.6" cy="18.4" r="2.2" fill="#fff" stroke="' + C + '" stroke-width="1.4"/>';
+  // v0.99.35 (İstişare 11): altın sikkesi; Kapışma rozetleri: su (Sudan Kaç'ta suya mesafe), alev (rakip yanıyor / söndü)
+  P.sikke = '<circle cx="12" cy="12.6" r="8.6" fill="' + C + '"/><circle class="d" cx="12" cy="11.6" r="8.2" fill="#e8961c" stroke="' + C + '" stroke-width="2.2"/><circle cx="12" cy="11.6" r="5.2" fill="#ffd24a"/><path d="M10.4 8.6v6M13.6 8.6v6" stroke="#e8961c" stroke-width="1.6" stroke-linecap="round"/><rect x="8.2" y="7.4" width="2" height="2" fill="#fff6c8"/>';
+  P.su = '<path d="M12 3.5v8M8.5 8.5L12 12l3.5-3.5" fill="none" stroke="' + C + '" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path class="d" d="M12 3.5v8M8.5 8.5L12 12l3.5-3.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M2.5 17c2.4-2.2 4.4-2.2 6.3 0s4.4 2.2 6.3 0 4.4-2.2 6.4 0V21.5h-19z" fill="#5fc3c9" stroke="' + C + '" stroke-width="2.2" stroke-linejoin="round"/>';
+  P.alev = '<path class="d" d="M12 2.8c1 3.4 5.6 5.6 5.6 10.6a5.6 5.6 0 0 1-11.2 0c0-2.6 1.4-4 2.4-5.2.3 1.6 1 2.6 2 3 0-3.2.2-5.6 1.2-8.4z" fill="#ff7a2f" stroke="' + C + '" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 13.6c1 .9 2.2 1.8 2.2 3.4a2.2 2.2 0 0 1-4.4 0c0-1.4 1.2-2.4 2.2-3.4z" fill="#ffe066"/>';
   function svg(ad, cls) {
     return '<svg class="ik ik-' + ad + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[ad] || '') + '</svg>';
   }

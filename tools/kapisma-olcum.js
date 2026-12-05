@@ -21,7 +21,7 @@ if (env.KAP_OTUZ_ESIK) A.otuz.esik = +env.KAP_OTUZ_ESIK;
 
 function ad(g) { return typeof g === 'object' ? g.ad : K.GUCLER[g].ad; }
 function mac(mod, tohum, gA, gB) {
-  var kad = typeof gA === 'number' && typeof gB === 'number' ? (gA + gB) / 2 : typeof gB === 'number' ? gB : typeof gA === 'number' ? gA : 2; // su takvimi: iki tarafın ortalaması
+  var kad = typeof gA === 'number' && typeof gB === 'number' ? Math.min(gA, gB) : typeof gB === 'number' ? gB : typeof gA === 'number' ? gA : 2; // su takvimi: zayıf olanın kademesi (Fable 05/12)
   var m = new K.Mac({ mod: mod, tohum: tohum, rakip: new K.BotKaynagi(gB, tohum ^ 0x5bd1), oyuncuBot: new K.Bot(gA, tohum ^ 0x9e37), suKademe: kad });
   return m.kostur();
 }

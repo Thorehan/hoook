@@ -25,12 +25,13 @@
 
 | Görev | Kapsam | Durum |
 |---|---|---|
-| **1** | Üç modu bota karşı oynanır hâle getirmek (mekanik çekirdek, menüde görünmez, adres parametresiyle) ve arayüz yaklaşımı | Adım B v0.99.31; Adım C yaklaşımı onay bekliyor (`docs/istisare-11-arayuz.md`) |
-| 2 | Altın (İngilizce coin) parası ve ranked giriş ekonomisi; "altın zincir" mekaniğinin adı "parlak zincir" oldu | v0.99.33: mekanik ve ölçüm (gizli, `?altin=1`); arayüz yaklaşımı onay bekliyor |
+| **1** | Üç modu bota karşı oynanır hâle getirmek (mekanik çekirdek, menüde görünmez, adres parametresiyle) ve arayüz yaklaşımı | Adım B v0.99.31; Adım C v0.99.35'te menüde (`docs/istisare-11-arayuz.md`, `docs/istisare-11-ana-ekran.md`) |
+| 2 | Altın (İngilizce coin) parası ve ranked giriş ekonomisi; "altın zincir" mekaniğinin adı "parlak zincir" oldu | v0.99.33 mekanik; v0.99.35 arayüz ve ranked ücreti menüde |
 | 3 | Rank kademeleri, puan dengesi, maç içi özel görevler | bekliyor |
 | Paket 1 | İlk kuyu paketi (yüzen halka); kapsamı ayrı görev | Görev 3'ten sonra |
 | 4 | Aylık pass | bekliyor |
-| 5 | Canlı eşleşme (Durable Objects, sunucu doğrulaması) | bekliyor |
+| 5a | Canlı maç çekirdeği + arkadaş odası (Durable Object, sıradan sayılır) | Görev 3'ten sonra; önce arayüz yaklaşımı ve kurulum adımları Fable'a |
+| 5b | Genel eşleşme, sunucuda cüzdan ve rank, tam doğrulama. **Canlı ranked bağlı hesap ister (Google/Apple); misafir sıradan ve arkadaş odası oynar** (Fable 05/12). 5a'da misafir kimliği sonradan bağlı hesaba taşınabilir tasarlanır | bekliyor |
 
 ## Görev 1 · Mekanik çekirdek (Adım B)
 
@@ -49,6 +50,12 @@
 Giriş noktası (varsayılan: Yarışma sekmesi, 10. bölümden sonra), sıradan/ranked seçimi, mod seçimi, "rakip aranıyor", çark, geri sayım, maç içi üst panel, soluk rakip ve mini yükseklik göstergesi, sonuç kartı, rövanş; durumlar; dört ekran boyutu; "tırmanırken büyük yazı yok"; Askıda Menü dili. Yaklaşım Fable'a gönderilir; onay gelene kadar menüye bağlanmaz.
 
 ## Uygulama günlüğü
+
+### v0.99.35 (05/12/2026) · Kapışma ve altın menüde
+
+- Ana ekran §1–§6: sağ sütunda Kapışma etiketi (VS + ad + 1v1; rozetler 68 px'e sığmadı, ücret ve kilit alt sayfada), 5. bölümden sonra sıradan, 10'dan sonra ranked ve altın hapı; eski kayıtlara bir kez 30 altın hediye.
+- Adım C §3–§11: mod seçimi, rakip aranıyor, çark, maç kartı, 3·2·1, üst panel, ray, silik siluet, maçtan çık = yenilgi, sonuç kartı, rövanş; ranked giriş 10, kazanan 17, beraberlikte iade.
+- Sıra: Görev 3 → 5a → Paket 1 → Görev 4 → 5b. Ekran görüntüleri `docs/istisare-11/ekran/`.
 
 ### v0.99.34 (05/12/2026) · altın ayarı ve kademeli su
 

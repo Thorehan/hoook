@@ -34,7 +34,10 @@
     { id: 'market', n: 3, ad: 'Market', alt: 'Ateşböceklerinle görünüş al' },
     { id: 'gorev', n: 5, ad: 'Görevler', alt: 'Her gün üç görev, ödül ateşböceği' },
     { id: 'yarisma', n: 10, ad: 'Günlük ve Haftalık Kuyu', alt: 'Herkes aynı kuyuda yarışır' },
-    { id: 'kutu', n: 12, ad: 'Kutu', alt: 'Market\'te, video ile açılır' }
+    { id: 'kutu', n: 12, ad: 'Kutu', alt: 'Market\'te, video ile açılır' },
+    // v0.99.35 (İstişare 11, Törehan 05/12): Kapışma sıradan 5., ranked (ve altın) 10. bölümden sonra; kendi duyuruları var (baloncuk, hediye kartı)
+    { id: 'kapisma', n: 5, ad: 'Kapışma', alt: 'Bir rakiple aynı kuyuda', sessiz: true },
+    { id: 'ranked', n: 10, ad: 'Ranked', alt: 'Altınla gir, kazanan alır', sessiz: true }
   ];
   function kademe() {
     var s = save();
@@ -51,7 +54,8 @@
   function ozAcik(id) { var a = acilisBul(id); return !a || kademe() === 'hepsi' || nextLevel() - 1 >= a.n; }
   function ozElemanlar() {
     return [['market', ['paraBtn', document.querySelector('#altMenu [data-sekme="ekDolap"]')]], ['gorev', ['anaGorevBtn']],
-      ['yarisma', ['yanGunluk', 'yanHaftalik', 'tabloAcBtn', document.querySelector('#altMenu [data-sekme="ekYarisma"]')]], ['kutu', ['mKutu']]];
+      ['yarisma', ['yanGunluk', 'yanHaftalik', document.querySelector('#altMenu [data-sekme="ekYarisma"]')]], ['kutu', ['mKutu']],
+      ['ranked', ['kapRankedBtn', 'kapSeritRanked']]]; // v0.99.35: Kapışma etiketi 5'ten önce hiç görünmez (home), ranked 5–10 arası kilitli görünür
   }
   function kilitleriUygula() {
     ozElemanlar().forEach(function (o) {
@@ -81,6 +85,7 @@
     var s = save(), gor = s.kademeGor || (s.kademeGor = []), yeni = ACILIS.filter(function (a) { return ozAcik(a.id) && gor.indexOf(a.id) < 0; });
     if (!yeni.length) return;
     yeni.forEach(function (a) { gor.push(a.id); }); G.persist();
+    yeni = yeni.filter(function (a) { return !a.sessiz; }); if (!yeni.length) return;
     var a = yeni[yeni.length - 1];
     setTimeout(function () { toast(tx('Yeni açıldı: {ad} · {alt}', { ad: tx(a.ad), alt: tx(a.alt) }), 3400); if (G.sfx && G.sfx.firefly) G.sfx.firefly(); }, 500);
   }
@@ -241,7 +246,6 @@
   // yalnizDoldur === true: yalnız kartları ve sayıları tazele, ekran değişmez (Yarışma sekmesi kullanır)
   function home(yalnizDoldur) {
     var s = save();
-    $('tabloAcBtn').hidden = !G.onlineAcik(); // skor tablosu (v0.73): yalnız sunucu açıkken
     $('selamAd').textContent = (s.profile && s.profile.name) || 'Tırmanıcı';
     // dokun ve başla (v0.64): Hikâye'de sıradaki bölüm (geçilmemiş ilk bölüm); bölge ve bölgedeki ilerleme yazar
     var cur = G.siradaki(), bitti = G.hikayeBitti(), curDef = G.levelDef(cur), cb = (s.best || {})[cur] || {};
@@ -277,6 +281,7 @@
       (di.streak ? ', ' + tx('{n} gün seri', { n: di.streak }) : ''));
     $('yanHaftalikAlt').textContent = (hf.ligAd ? hf.ligAd + ' · ' : '') + (hf.hak.kalan > 0 ? hf.hak.kalan + '/' + hf.hak.toplam : 'bitti');
     $('yanHaftalik').setAttribute('aria-label', tx('Haftalık Kuyu: hedef {p} puan, {y} yıldız, {lig}, {hak}', { p: hf.hedef.puan, y: hf.yildiz, lig: hf.ligAd ? tx('{lig} ligi', { lig: tx(hf.ligAd) }) : tx('lig yok'), hak: hakYazi(hf.hak, 'yarın') }));
+    kapEtiket();
     isikGuncelle();
     var ik = G.isik ? G.isik() : null;
     if (ik && ik.seviye > ik.gorulen) { G.isikGordu(ik.seviye); setTimeout(function () { toast(tx('Kuyu biraz daha aydınlandı · Işık {a}/{b}', { a: ik.seviye, b: ik.en }) + (ik.odul ? ' · ' + tx('Dolap\'ta yeni: {ad} {tur}', { ad: tx(ik.odul.ad), tur: tx(window.KuyuEkonomi.TURLER[ik.odul.tur]).toLocaleLowerCase(yerKod()) }) : ''), ik.odul ? 3600 : 2400); }, 700); }
@@ -285,7 +290,121 @@
     // günlük giriş: bugün alınmadıysa ana menüye ilk gelişte bir kez göster
     var gd = G.giris();
     if (gd.hazir && girisSorulan !== G.dailyInfo().key) { girisSorulan = G.dailyInfo().key; openGiris(); }
+    else hediyeBak();
   }
+  // ---------- Kapışma girişi ve altın (v0.99.35, İstişare 11: docs/istisare-11-ana-ekran.md §1–§6) ----------
+  // Ana ekranda sağ sütunun alt etiketi (eski Sıralama kısayolunun yeri; Sıralama Yarışma sekmesinde). 5. bölümden önce yok;
+  // 5–10 arası Sıradan açık, Ranked kilitli; 10'dan sonra Ranked açık, altın hapı üst şeritte, bir kez 30 altın hediye.
+  function kapEtiket() {
+    var s = save(), acik = ozAcik('kapisma'), rOk = ozAcik('ranked'), bugun = G.dailyInfo().key;
+    $('kapismaBtn').hidden = !acik; $('kapSerit').hidden = !acik;
+    // "Sıradan" sözlükte nadirlik adı (Common); kapışmada "Casual": ayrı anahtar, öğeler data-dil-yok
+    var sAd = tx('kap.siradan'); if (sAd === 'kap.siradan') sAd = 'Sıradan';
+    $('kapSeritSiradan').textContent = sAd; $('kapSiradanAd').textContent = sAd;
+    var yeni = acik && !s.kapGordu && (s.kapIlk == null || s.kapIlk === bugun); // "Yeni: Kapışma!" ilk göründüğü gün, dokunulana dek
+    if (yeni && s.kapIlk == null) { s.kapIlk = bugun; G.persist(); }
+    $('kapYeni').hidden = !yeni; $('kapNokta').hidden = !yeni;
+    $('kapismaBtn').setAttribute('aria-label', tx('Kapışma: bir rakiple aynı kuyuda') + ' · ' + (rOk ? tx('Sıradan ücretsiz, Ranked 10 altın') : tx('Sıradan ücretsiz, Ranked 10. bölümden sonra')));
+    $('altinBtn').hidden = !rOk;
+    $('ekAna').classList.toggle('altinli', rOk); // 360 px: ad hapında yalnız yüz, ateşböceği hapında "+" yok
+    var ga = $('yanGunlukAltin');
+    if (rOk) { var A = G.altin(); $('toplamAltin').textContent = A.bakiye; ga.innerHTML = IK.svg('sikke') + tx('bugün {a}/{b}', { a: A.bugun, b: A.tavan }); ga.hidden = false; $('altinBtn').setAttribute('aria-label', tx('Altın: {n} · ne işe yarar', { n: A.bakiye })); }
+    else ga.hidden = true;
+  }
+  // Ranked ilk açıldığında (eski ilerlemeli kayıtta da) bir kez: hediye kartı, sikke üst şeritteki hapa
+  function hediyeBak() {
+    if (!ozAcik('ranked') || current !== 'ekAna' || G.altin().hediyeVerildi) return;
+    if (pencereAcik('girisKatman') || pencereAcik('altinKatman')) return;
+    G.altinHediye(); kapEtiket();
+    setTimeout(function () { altinKartAc(true); }, 700);
+  }
+  function altinKartAc(hediye) {
+    var A = G.altin();
+    $('altinBaslik').textContent = hediye ? tx('Ranked açıldı') : tx('Altın');
+    $('altinKartSayi').textContent = hediye ? '+' + A.hediye : A.bakiye;
+    $('altinMetin').textContent = hediye ? tx('Hediye {n} altın! Ranked kapışmaya giriş {g} altın; kazanan {k} alır.', { n: A.hediye, g: A.giris, k: A.kazanc })
+      : tx('Ranked kapışmaya giriş {g} altın; kazanan {k} alır. Altın, sikkeli ateşböceklerinden gelir: en çok Günlük Kuyu\'da, biraz da Hikâye\'de.', { g: A.giris, k: A.kazanc });
+    $('altinBugun').innerHTML = IK.svg('sikke') + tx('Bugün {a}/{b} altın toplandı', { a: A.bugun, b: A.tavan });
+    $('altinTamam').textContent = tx(hediye ? 'Harika' : 'Tamam');
+    $('altinKatman').dataset.hediye = hediye ? '1' : '';
+    pencereAc('altinKatman');
+    if (hediye && G.sfx && G.sfx.firefly) G.sfx.firefly();
+    $('altinTamam').focus({ preventScroll: true });
+  }
+  function altinKartKapat() {
+    var h = $('altinKatman').dataset.hediye === '1';
+    pencereKapat('altinKatman');
+    if (h && !reduceMotion) { var b = $('altinBtn'); b.classList.remove('salla'); void b.offsetWidth; b.classList.add('salla'); } // sikke hapa vardı
+  }
+  $('altinBtn').addEventListener('click', function () { altinKartAc(false); });
+  $('altinTamam').addEventListener('click', altinKartKapat);
+  $('altinKatman').addEventListener('click', function (e) { if (e.target === this) altinKartKapat(); });
+  // Alt sayfa: Sıradan (→ mod seçimi aynı sayfada kayarak) / Ranked (→ rakip aranıyor ya da yetersiz altın)
+  var KAP_MODLAR = [
+    { id: 'yaris', ad: 'Yarış', kural: 'İlk tepeye varan kazanır · ~35 sn', ik: 'metre', renk: '#5ec8ff' },
+    { id: 'otuz', ad: '30 Saniye', kural: 'En yüksek hıza ulaşan kazanır · 30 sn', ik: 'saat', renk: '#ffe066' },
+    { id: 'su', ad: 'Sudan Kaç', kural: 'Su hızlanarak yükselir, son kalan kazanır · ~40 sn', ik: 'su', renk: '#5fd38d' }];
+  function kapGorunum(id) {
+    ['kapSec', 'kapMod', 'kapEksikG'].forEach(function (g) {
+      var el = $(g), ac = g === id; if (el.hidden === !ac) return;
+      el.hidden = !ac;
+      if (ac && !reduceMotion && !$('kapKatman').hidden) { el.classList.remove('kay'); void el.offsetWidth; el.classList.add('kay'); }
+    });
+    var ilk = $(id).querySelector('button:not([hidden])'); if (ilk) ilk.focus({ preventScroll: true });
+  }
+  function kapDoldur() {
+    var rOk = ozAcik('ranked');
+    $('kapRankedAlt').innerHTML = rOk ? IK.svg('sikke') + tx('{n} altın', { n: 10 }) : IK.svg('kilit') + tx('10. bölümü geçince açılır');
+    if (rOk) { var A = G.altin(); $('kapAltinBilgi').innerHTML = IK.svg('sikke') + tx('Altının: {n} · kazanan {k} alır', { n: A.bakiye, k: A.kazanc }); }
+    else $('kapAltinBilgi').textContent = tx('Ranked\'te giriş altınla; kazanan potu alır.');
+    var son = G.kapSon ? G.kapSon() : null, h = '';
+    KAP_MODLAR.forEach(function (m) {
+      h += '<div class="aski kap-mod-aski"><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i>' +
+        '<button type="button" class="kap-mod-kart' + (m.id === son ? ' son' : '') + '" data-mod="' + m.id + '" style="--kp-renk:' + m.renk + '">' +
+        '<span class="km-ik">' + IK.svg(m.ik) + '</span><span class="km-yazi"><b>' + tx(m.ad) + '</b><small>' + tx(m.kural) + '</small></span>' +
+        (m.id === son ? '<em class="km-son">' + tx('Son oynanan') + '</em>' : '') + '</button></div>';
+    });
+    $('kapModlar').innerHTML = h;
+  }
+  function kapAc(gorunum) {
+    if (!ozAcik('kapisma')) return;
+    var s = save(); if (!s.kapGordu) { s.kapGordu = true; G.persist(); $('kapYeni').hidden = true; $('kapNokta').hidden = true; }
+    kapDoldur();
+    ['kapSec', 'kapMod', 'kapEksikG'].forEach(function (g) { $(g).hidden = true; });
+    if (gorunum === 'eksik') kapEksikDoldur();
+    pencereAc('kapKatman');
+    kapGorunum(gorunum === 'mod' ? 'kapMod' : gorunum === 'eksik' ? 'kapEksikG' : 'kapSec');
+    kilitleriUygula();
+  }
+  function kapKapat() { pencereKapat('kapKatman'); }
+  function kapEksikDoldur() {
+    var A = G.altin();
+    $('kapEksikMetin').textContent = tx('Ranked için {n} altın daha gerek.', { n: A.eksik });
+    $('kapYonGunlukAlt').textContent = tx('altının ana kaynağı · bugün {a}/{b}', { a: A.bugun, b: A.tavan });
+    $('kapYonHikayeAlt').textContent = G.hikayeBitti() ? tx('Bölümler') : tx('{n}. bölüm', { n: G.siradaki() });
+  }
+  function kapRanked() {
+    if (!ozAcik('ranked')) return;
+    if (G.altin().eksik > 0) { if ($('kapKatman').hidden) kapAc('eksik'); else { kapEksikDoldur(); kapGorunum('kapEksikG'); } return; }
+    kapKapat(); G.startKapisma('cark', null, null);
+  }
+  function kapBasla(mod) { kapKapat(); G.startKapisma(mod, null, null); }
+  $('kapismaBtn').addEventListener('click', function () { kapAc(); });
+  $('kapSeritSiradan').addEventListener('click', function () { kapAc('mod'); });
+  $('kapSeritRanked').addEventListener('click', kapRanked);
+  $('kapSiradanBtn').addEventListener('click', function () { kapGorunum('kapMod'); });
+  $('kapRankedBtn').addEventListener('click', kapRanked);
+  $('kapModlar').addEventListener('click', function (e) {
+    var b = e.target.closest('.kap-mod-kart'); if (!b) return;
+    setTimeout(function () { kapBasla(b.dataset.mod); }, reduceMotion ? 0 : 160); // kart kısa salınır, sonra rakip aranıyor
+  });
+  $('kapGeri').addEventListener('click', function () { kapGorunum('kapSec'); });
+  $('kapKapat').addEventListener('click', kapKapat);
+  $('kapEksikKapat').addEventListener('click', kapKapat);
+  $('kapYonGunluk').addEventListener('click', function () { kapKapat(); G.startDaily(); });
+  $('kapYonHikaye').addEventListener('click', function () { kapKapat(); if (G.hikayeBitti()) openLevels(); else G.startLevel(G.siradaki()); });
+  $('kapYonSiradan').addEventListener('click', function () { kapGorunum('kapMod'); });
+  $('kapKatman').addEventListener('click', function (e) { if (e.target === this) kapKapat(); }); // boşluğa dokununca iner
   var girisSorulan = null;
   // Ana menüdeki görev şeridi: kaç görev bitti, tamamlanmaya en yakın görev, alınmamış ödül, yenilenmeye kalan süre.
   // ---------- Bugün (v0.99.7, İstişare 8 P2·9, Törehan 30/11) ----------
@@ -562,7 +681,6 @@
   $('tabloHaftalik').addEventListener('click', function () { if (tabloTur !== 'haftalik') { tabloTur = 'haftalik'; tabloCiz(); } });
   $('tabloGunluk').addEventListener('click', function () { if (tabloTur !== 'gunluk') { tabloTur = 'gunluk'; tabloCiz(); } });
   $('tabloYenile').addEventListener('click', function () { tabloCiz(true); });
-  $('tabloAcBtn').addEventListener('click', function () { openYarisma('haftalik'); });
   $('profilBtn').addEventListener('click', function () { openProfile(); });
 
   // ---------- profil kartı ----------
@@ -815,7 +933,7 @@
     $('girisKapat').textContent = gd.hazir ? 'Sonra' : 'Kapat';
     pencereAc('girisKatman');
   }
-  function closeGiris() { pencereKapat('girisKatman'); if (current === 'ekAna') home2(); else if (current === 'ekGorevler') renderTasks(); }
+  function closeGiris() { pencereKapat('girisKatman'); if (current === 'ekAna') { home2(); setTimeout(hediyeBak, 450); } else if (current === 'ekGorevler') renderTasks(); }
   function home2() { $('toplamAtes').textContent = G.cuzdan().ates; }
   function girisAl(kat) {
     var r = G.girisAl(kat);
@@ -1944,6 +2062,8 @@
   window.KuyuScreens = {
     home: home,
     hak: openHak,
+    kapAc: function (g) { home(true); show('ekAna'); kapAc(g); }, // v0.99.35: sonuç kartından "Mod değiştir"
+    kapEksik: function () { if (current === 'oyun') { home(true); show('ekAna'); } kapAc('eksik'); },
     tablo: openYarisma, // skor tablosu (v0.73); v0.89: Sıralama sekmesi
     // sonuç kartındaki kısa yol: Dolap o ürünün önizlemesiyle açılır
     koleksiyon: function (tur, id) { openKol(tur, id); },
@@ -1980,6 +2100,8 @@
     if (!$('urunKatman').hidden) { urunKapat(); return true; }
     if (!$('hrKatman').hidden) { hrKapat(); return true; }
     if (pencereAcik('hakKatman')) { $('hakKapat').click(); return true; }
+    if (pencereAcik('altinKatman')) { altinKartKapat(); return true; }
+    if (pencereAcik('kapKatman')) { if (!$('kapMod').hidden || !$('kapEksikG').hidden) kapGorunum('kapSec'); else kapKapat(); return true; } // v0.99.35: mod seçiminden geri: ilk görünüm
     if (pencereAcik('girisKatman')) { $('girisKapat').click(); return true; }
     if (G.geri && G.geri()) return true;
     if (['ekAcilis', 'ekGiris', 'ekTanitim', 'ekAna', 'oyun'].indexOf(current) < 0) { home(); return true; }

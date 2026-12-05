@@ -15,7 +15,8 @@
     yaris: { bitisM: 500, dusus: 520, donus: 1.0, enCok: 150 },              // Günlük gibi 500 m; Orta bot ~35 sn (hedef 30–40)
     otuz: { sure: 30, maxV: 2600, dusus: 520, donus: 1.0, esik: 0 },         // hız tavanı bu modda yüksek; esik: bu kadar yakın hız berabere (yüksekte olan kazanır)
     // Sudan Kaç: su başlangıç uzaklığı (suBas birim), ilk hızı (suHiz0 birim/sn), kaç sn'de iki kat (suIki). v0.99.34 (Törehan 05/12):
-    // takvim maçın kademesine göre (bot döneminde bot kademesi; canlıda iki oyuncunun gizli güç puanı ortalaması, Görev 3).
+    // takvim maçın kademesine göre (bot döneminde bot kademesi; canlıda iki oyuncudan ZAYIF olanın gizli güç kademesi, Görev 3;
+    // Fable 05/12: güç farkında zayıf olan ilk saniyelerde sönmesin, güçlü olan daha uzun dayanarak kazansın).
     // İki oyuncuya yine aynı su, yine yalnız sim zamanına bağlı. Hedef: eşit güçte iki oyuncu ~30–45 sn, baskı ilk ~8 sn'de.
     // Eşit kademe maç süresi (ölçüm): Acemi ~41, Orta ~35, İyi ~43, Usta ~42, Efsane ~43 sn. Kademesiz (varsayılan) Orta'nınki.
     su: { suBas: 60, suHiz0: 120, suIki: 16, suTavan: 3000, enCok: 180,
@@ -178,7 +179,7 @@
   // o: { mod, tohum, rakip (kaynak), acik (öğrenilen türler), oyuncuBot (ölçüm için; oyunda yok) }
   function Mac(o) {
     this.mod = o.mod; this.tohum = o.tohum >>> 0; this.A = AYAR[o.mod]; this.t = 0; this.bitti = false; this.sonuc = null;
-    // su takvimi: o.suKademe (canlıda iki oyuncunun ortalaması) ya da bot kademesi
+    // su takvimi: o.suKademe (canlıda zayıf olanın kademesi) ya da bot kademesi
     var k = o.suKademe != null ? o.suKademe : o.rakip && typeof o.rakip.guc === 'number' ? o.rakip.guc : null;
     this.suKademe = k; this.suT = suTakvim(k);
     this.oy = new Taraf(o.mod, parkur(o.mod, this.tohum, o.acik, this.suT), this.suT);
@@ -221,6 +222,12 @@
     }
     if (kazanan) { this.bitti = true; this.sonuc = { kazanan: kazanan, neden: neden, sure: this.t, oy: a, rakip: b, gunluk: this.gunluk.length }; }
   };
+  // Oyuncu maçtan çıktı (duraklat → Maçtan çık, ya da canlı maçta uygulama 10 sn arka planda): yenilgi (v0.99.35)
+  Mac.prototype.terk = function () {
+    if (this.bitti) return this.sonuc;
+    this.bitti = true; this.sonuc = { kazanan: 'rakip', neden: 'terk', sure: this.t, oy: this.oy.durum(), rakip: this.rakip.durum(), gunluk: this.gunluk.length };
+    return this.sonuc;
+  };
   // Tümünü koştur (ölçüm araçları)
   Mac.prototype.kostur = function () { var n = 0; while (!this.bitti && n++ < 120 * 400) this.adim(); return this.sonuc; };
 
@@ -232,7 +239,7 @@
   function cark(tohum, uc) { var L = uc ? MODLAR : CARK_IKI; return L[karistir('cark:' + (tohum >>> 0)) % L.length]; }
   function havuzTohum(mod, r) { var h = HAVUZ[mod]; if (!h || !h.length) return (r() * 4294967296) >>> 0; return h[Math.floor(r() * h.length) % h.length]; }
 
-  var api = { MODLAR: MODLAR, AYAR: AYAR, OGRENME: OGRENME, HAVUZ: HAVUZ, GUCLER: GUCLER, TEST_TARZ: TEST_TARZ,
+  var api = { MODLAR: MODLAR, CARK_IKI: CARK_IKI, AYAR: AYAR, OGRENME: OGRENME, HAVUZ: HAVUZ, GUCLER: GUCLER, TEST_TARZ: TEST_TARZ,
     acikTurler: acikTurler, suHizi: suHizi, suTakvim: suTakvim, parkur: parkur, Taraf: Taraf, Bot: Bot, BotKaynagi: BotKaynagi, Mac: Mac, cark: cark, havuzTohum: havuzTohum, rng: rng };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuKapisma = api;
