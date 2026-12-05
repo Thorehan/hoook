@@ -407,6 +407,7 @@ Adres: https://thorehan.github.io/hoook/?kural=sarkit → Günlük Kuyu düğmes
 - [ ] 49 (Altın Zincir), 51, 52 ya da 59. bölümde altın 1-2-3 ateşböcekleri halkaların içinde mi? Üç halkaya akışla art arda tutununca zincir tamamlanıyor mu?
 - [ ] Zinciri tamamlayınca Ateşböceği madalyası alınabiliyor mu (3 yıldız mümkün mü)?
 - [ ] İkinci yolculukta (132, 134, 135, 142) zincir ana yolun üstünde mi?
+- [ ] (v0.99.30, 06/12'den) Günlük Kuyu'da altın zincir halkaların içinde mi, akışla tamamlanabiliyor mu?
 
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:

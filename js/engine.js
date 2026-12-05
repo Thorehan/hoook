@@ -76,7 +76,8 @@
     USTALIK_MAX: 0.5,   // ...en çok bu kadar (hız payıyla birlikte en çok x2,00)
     ZINCIR_N: 3,        // ateşböceği zinciri: sıralı bu kadar ateşböceği...
     ZINCIR_BONUS: 3,
-    ZINCIR_R: 12,       // zincir ateşböceğini alma yarıçapı (Çıra'nın yarıçapına eklenir)    // ...hepsi akış sürerken alınırsa bu kadar ateşböceği (tek tek alınanlar sayılmaz)
+    ZINCIR_R: 12,       // zincir ateşböceğini alma yarıçapı (Çıra'nın yarıçapına eklenir)
+    ZINCIR_HALKA_R: 40, // halkadaki zincir ateşböceğini yakından geçerek alma yarıçapı (tutununca her zaman alınır)    // ...hepsi akış sürerken alınırsa bu kadar ateşböceği (tek tek alınanlar sayılmaz)
     GUC_FENER: 8,       // güçlendirme (Sonsuz/Günlük, İstişare 2): fener bu kadar saniye ateşböceklerini çeker...
     GUC_FENER_R: 150,   // ...bu yarıçaptan (zincir ve fırlatma yolu ateşböcekleri hariç: onlar beceri ister)
     GUC_KANAT: 3,       // kanat: bu kadar saniye otomatik yükseliş...
@@ -819,7 +820,8 @@
     for (i = 0; i < s.fireflies.length; i++) {
       var f = s.fireflies[i];
       var cekR = s.guc && s.guc.fener > 0 && f.zincir == null && !(f.ring && f.ring.dal) ? CFG.GUC_FENER_R : 0;
-      if (!f.got && Math.abs(f.y - p.y) < Math.max(40, cekR) && dist(p.x, p.y, f.x, f.y) < Math.max(CFG.R + (f.ring ? 20 : f.zincir != null ? CFG.ZINCIR_R : 12), cekR) && !(f.ring && f.ring.dal && !akista(s))) {
+      var alR = CFG.R + (f.ring ? (f.zincir != null ? CFG.ZINCIR_HALKA_R : 20) : f.zincir != null ? CFG.ZINCIR_R : 12); // v0.99.30: halkadaki zincir biraz geniş
+      if (!f.got && Math.abs(f.y - p.y) < Math.max(40, cekR, alR) && dist(p.x, p.y, f.x, f.y) < Math.max(alR, cekR) && !(f.ring && f.ring.dal && !akista(s))) {
         if (cekR) s.events.push({ type: 'cekildi', x: f.x, y: f.y });
         f.got = true;
         // zincir ateşböceği tek başına sayılmaz (herkes ip sarılırken geçer): ödül yalnızca zincir akışla tamamlanınca

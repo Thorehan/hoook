@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-12-05 · v0.99.30 · Altın zincir Günlük (06/12) ve Haftalık (07/12 haftası) için de halkalarda; halkadaki zincir alma yarıçapı 40.
 - 2026-12-05 · v0.99.29 · Altın zincir düzeltmesi: zincir üç ardışık ana halkada, ayna bölümlerinde aynalanıyor; tamamlanamayan zincirli bölüm 16 → 0.
 - 2026-12-01 · v0.99.28 · Saran alev: gövdeyi her yandan saran, altı yuvarlak, titreyen üç katmanlı zarf ve kıvılcımlar.
 - 2026-12-01 · v0.99.27 · Sarkıt Günlük sırasından çıktı (ileriye karar, deneme modu kalır); alev gövdenin ortasından.

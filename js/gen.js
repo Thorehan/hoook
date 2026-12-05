@@ -556,6 +556,7 @@
   function createEndless(seed, kural, ayar) {
     var r = rng(seed >>> 0), korAcik = !!(ayar && ayar.kor), carkAcik = !!(ayar && ayar.cark), akintiAcik = !!(ayar && ayar.akinti);
     var sarkitAcik = !!(kural && kural.id === 'sarkit'); // v0.99.21: rastgele sayı çekmez
+    var zincirHalkaAcik = !!(ayar && ayar.zincirHalka); // v0.99.30: zincir halkalarda (Günlük 06/12, Haftalık 07/12 haftasından)
     var ko = (kural && kural.o) || {};
     var yayGap = ko.yayGap || YAY_GAP, sarkacGap = ko.sarkacGap || SARKAC_GAP, gateGap = ko.gateGap || 2, portalGap = ko.portalGap || 12, ffP = ko.ffP != null ? ko.ffP : 0.4;
     var startY = 0;
@@ -610,6 +611,21 @@
       var nd = st.nodes, c = nd.length - 4;
       if (c < 6 || c - (st.lastZincir == null ? -99 : st.lastZincir) < ZINCIR_ARALIK || Math.abs(c - st.lastDal) < 4) return;
       var noktalar = [];
+      if (zincirHalkaAcik) {
+        // v0.99.30 (Hikâye'deki v0.99.29 düzeltmesinin aynısı): zincir ana yolun üç ardışık düz halkasının içinde; ilk halka
+        // zinciri başlatır, sonraki ikisine akış kopmadan tutunmak tamamlar. Özel halka ve yan yol çatalı yakını seçilmez.
+        for (var j = c; j < c + 3; j++) {
+          var tj = target(nd[j]);
+          var rg = nd[j].kind === 'ring' ? s.rings.filter(function (g) { return g.x === tj.x && g.y === tj.y; })[0] : null;
+          if (!rg || rg.yay != null || rg.sarkac || rg.sw || rg.kor || rg.carkKur || rg.cark || rg.kapi || rg.ff || rg.hiz || rg.gecit || rg.cikis || rg.firlat || rg.sarkit || rg.zincir != null) return;
+          if (s.rings.some(function (g) { return (g.ff || g.hiz || g.firlat || g.gecit) && Math.hypot(g.x - rg.x, g.y - rg.y) < 140; })) return;
+          noktalar.push(rg);
+        }
+        st.zincirN = (st.zincirN || 0) + 1;
+        noktalar.forEach(function (rg, k) { rg.zincir = st.zincirN; s.fireflies.push({ x: rg.x, y: rg.y, got: false, zincir: st.zincirN, sira: k + 1, ring: rg }); });
+        st.lastZincir = c;
+        return;
+      }
       for (var j = c; j < c + 3; j++) {
         var a = hangOf(nd[j - 1]), b = target(nd[j]);
         var p = { x: Math.round(lerp(a.x, b.x, 0.5)), y: Math.round(lerp(a.y, b.y, 0.5)) };

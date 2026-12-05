@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.29)
+## Son durum (v0.99.30)
 
+- **v0.99.30** (05/12/2026, Törehan): Altın zincir Günlük'te 06/12'den, Haftalık'ta 07/12 haftasından itibaren halkalarda; halkadaki zincirin alma yarıçapı 40 (Hikâye'de de). Bugünkü kuyular değişmedi.
 - **v0.99.29** (05/12/2026, Törehan): Altın zincir düzeltmesi: zincir ana yolun üç ardışık halkasında (akışla art arda tutun), ayna bölümlerinde aynalanıyor. Tamamlanamayan zincirli bölüm 16 → 0 (`node tools/zincir-olcum.js`). Telefonda denenecek: `docs/telefon-testi.md` §59.
 - **v0.99.28** (01/12/2026, Törehan): Alev Çıra'yı her yandan saran, altı yuvarlak, sürekli titreyen üç katmanlı bir zarf; yukarı kıvılcımlar.
 - **v0.99.27** (01/12/2026, Törehan): Sarkıt Günlük sırasından çıktı (ileriye karar; 02/12 gelmeden geri alındı, deneme modu duruyor). Alev Çıra'nın gövdesinin ortasından yanıyor. Törehan: "onun dışında gelen özellikler güzel."
