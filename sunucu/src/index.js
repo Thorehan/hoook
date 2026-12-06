@@ -11,6 +11,8 @@
 // yalnız şu anki gün/hafta tahtasına yazılır (bitişten sonra 30 dk pay); oyuncu başına 5 sn'de bir gönderim.
 // Puan henüz doğrulanmıyor (Aşama 2: dokunuş günlüğü + engine.js ile yeniden oynatma).
 
+import { temizAd } from './ad.js';
+
 const TAHTA = /^[hg]-\d{4}-\d{2}-\d{2}$/;
 const GUN_KAYMA = 3 * 3600e3; // oyunla aynı: gün ve hafta Türkiye saatine göre döner (js/game.js GUN_KAYMA)
 const PAY = 30 * 60e3;        // gün/hafta bittikten sonra biten koşular için
@@ -35,20 +37,7 @@ function acikTahtalar(simdi) {
   return new Set(['g-' + gunKey(simdi), 'h-' + haftaKey(simdi), 'g-' + gunKey(simdi - PAY), 'h-' + haftaKey(simdi - PAY)]);
 }
 
-// Ad: oyundaki temizAd ile aynı, ayrıca kaba sözcük süzgeci (sözcük başında eşleşir; "Işık", "Sıkı" gibi adlar takılmaz:
-// noktasız ı ayrı harf sayılır).
-const KABA = ['amk', 'amina', 'aminak', 'amcik', 'amına', 'amın', 'amcık', 'orospu', 'oruspu', 'pic', 'sik', 'sikis', 'yarak', 'yarrak', 'got', 'gotveren', 'pezevenk', 'kahpe', 'ibne', 'yavsak', 'serefsiz', 'fuck', 'shit', 'bitch', 'cunt', 'nigger', 'nigga', 'dick', 'pussy'];
-function sade(s) {
-  return s.toLocaleLowerCase('tr').replace(/i̇/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c')
-    .replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's').replace(/\$/g, 's').replace(/@/g, 'a');
-}
-function temizAd(s) {
-  const ad = String(s || '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
-  if (!ad) return 'Tırmanıcı';
-  const sozcukler = sade(ad).split(/[^a-zı]+/).filter(Boolean), bitisik = sozcukler.join('');
-  if (sozcukler.some(w => KABA.some(k => w.startsWith(k) && (k.length >= 4 || w.length <= k.length + 2))) || KABA.some(k => k.length >= 4 && bitisik.includes(k))) return 'Tırmanıcı';
-  return ad;
-}
+// Ad süzgeci ayrı dosyada (oda sunucusu da kullanır)
 
 // ---------- Firebase kimlik belgesi (RS256 JWT) ----------
 const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
@@ -160,6 +149,82 @@ async function temizle(env, simdi) {
   await env.DB.prepare("DELETE FROM gonderim WHERE uid != 'temizlik' AND zaman < ?").bind(simdi - SAKLA_GUN * 864e5).run();
 }
 
+
+// ---------- arkadaş odası (Görev 5a) ----------
+//   POST /oda {mod}            → { kod, token }   (kimlik gerekir; oda kuran)
+//   GET  /oda/<kod>            → { var: true } ya da 404 { hata: 'yok' } / 429 { hata: 'cok' }   (koda katılmadan önce)
+//   GET  /oda/<kod>/ws         → WebSocket (oda nesnesine geçer; protokol sunucu/src/oda-cekirdek.js)
+//   GET  /oda/saglik           → { ok, protokol }
+// Kodlar D1 "oda" tablosunda (çakışma ve var mı denetimi; nesne uyandırmadan). Yanlış kod hız sınırı: IP başına 10 dk'da 10
+// (IP yalnız o 10 dk'lık pencereye bağlı bir özetle tutulur, pencere bitince silinir). Oda kurma: oyuncu başına 10 dk'da 15.
+const ODA_KOD = /^[BCDFGHJKLMNPQRSTVWXYZ2-9]{4}$/, ODA_OMUR = 2 * 3600e3, PENCERE = 10 * 60e3, YANLIS_UST = 10, KURMA_UST = 15;
+let odaTablo = false;
+async function odaTabloKur(env) {
+  if (odaTablo) return;
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS oda (kod TEXT PRIMARY KEY, bitis INTEGER NOT NULL)').run();
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS oda_sinir (anahtar TEXT PRIMARY KEY, pencere INTEGER NOT NULL, n INTEGER NOT NULL)').run();
+  odaTablo = true;
+}
+async function sinirBak(env, anahtar, pencere, ust) {
+  const r = await env.DB.prepare('SELECT pencere, n FROM oda_sinir WHERE anahtar = ?').bind(anahtar).first();
+  return !!(r && r.pencere === pencere && r.n >= ust);
+}
+async function sinirSay(env, anahtar, pencere) {
+  await env.DB.prepare('INSERT INTO oda_sinir (anahtar, pencere, n) VALUES (?, ?, 1) ON CONFLICT(anahtar) DO UPDATE SET n = CASE WHEN pencere = excluded.pencere THEN n + 1 ELSE 1 END, pencere = excluded.pencere')
+    .bind(anahtar, pencere).run();
+}
+async function ipOzet(istek, pencere) {
+  const ip = istek.headers.get('CF-Connecting-IP') || 'yerel'; // X-Forwarded-For'a güvenilmez (istemci yazabilir)
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hoook-oda:' + pencere + ':' + ip));
+  return 'ip:' + Array.from(new Uint8Array(h).slice(0, 10), b => b.toString(16).padStart(2, '0')).join('');
+}
+function odaKodUret() {
+  const A = 'BCDFGHJKLMNPQRSTVWXYZ23456789', u = crypto.getRandomValues(new Uint8Array(4));
+  return Array.from(u, b => A[b % A.length]).join(''); // 256 % 29 küçük sapma: önemsiz
+}
+async function odaKur(istek, env, dogrula, simdi) {
+  if (!env.ODA) return json({ hata: 'kapali' }, 503);
+  const belge = (istek.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  const uid = belge ? await dogrula(belge) : null;
+  if (!uid) return json({ hata: 'kimlik' }, 401);
+  let b = {}; try { const ham = await istek.text(); if (ham.length > 512) return json({ hata: 'büyük' }, 413); b = ham ? JSON.parse(ham) : {}; } catch (e) { return json({ hata: 'gövde' }, 400); }
+  await odaTabloKur(env);
+  const pencere = Math.floor(simdi / PENCERE), anahtar = 'kur:' + uid;
+  if (await sinirBak(env, anahtar, pencere, KURMA_UST)) return json({ hata: 'cok' }, 429);
+  await sinirSay(env, anahtar, pencere);
+  let kod = null;
+  for (let i = 0; i < 8 && !kod; i++) {
+    const aday = odaKodUret(), r = await env.DB.prepare('SELECT bitis FROM oda WHERE kod = ?').bind(aday).first();
+    if (!r || r.bitis < simdi) kod = aday;
+  }
+  if (!kod) return json({ hata: 'dolu' }, 503);
+  await env.DB.prepare('INSERT INTO oda (kod, bitis) VALUES (?, ?) ON CONFLICT(kod) DO UPDATE SET bitis = excluded.bitis').bind(kod, simdi + ODA_OMUR).run();
+  const y = await env.ODA.get(env.ODA.idFromName(kod)).fetch('https://oda/kur', { method: 'POST', body: JSON.stringify({ kod, mod: b.mod }) });
+  if (!y.ok) return json({ hata: 'sunucu' }, 500);
+  const { token } = await y.json();
+  // eski kayıtlar: süresi dolmuş kodlar ve geçmiş pencerelerin sınır satırları
+  await env.DB.prepare('DELETE FROM oda WHERE bitis < ?').bind(simdi).run();
+  await env.DB.prepare('DELETE FROM oda_sinir WHERE pencere < ?').bind(pencere - 1).run();
+  return json({ kod, token });
+}
+// Koda katılma kapısı (hem GET /oda/<kod> hem WebSocket): null → geçebilir, değilse hata yanıtı
+export async function odaKapi(istek, env, kod, simdi) {
+  await odaTabloKur(env);
+  const pencere = Math.floor(simdi / PENCERE), ip = await ipOzet(istek, pencere);
+  if (await sinirBak(env, ip, pencere, YANLIS_UST)) return json({ hata: 'cok' }, 429);
+  const r = ODA_KOD.test(kod) ? await env.DB.prepare('SELECT bitis FROM oda WHERE kod = ?').bind(kod).first() : null;
+  if (!r || r.bitis < simdi) {
+    await sinirSay(env, ip, pencere);
+    await env.DB.prepare('DELETE FROM oda_sinir WHERE pencere < ?').bind(pencere - 1).run(); // gizlilik: eski IP özetleri en çok ~20 dk kalır
+    return json({ hata: 'yok' }, 404);
+  }
+  return null;
+}
+function kokenIzinli(istek, env) {
+  const koken = istek.headers.get('Origin');
+  return !koken || String(env.KOKENLER || '').split(',').map(s => s.trim()).includes(koken);
+}
+
 // ek: testler için { dogrula(belge) → uid|null, simdi: ms }
 export async function isle(istek, env, ek) {
   ek = ek || {};
@@ -167,9 +232,22 @@ export async function isle(istek, env, ek) {
   if (istek.method === 'OPTIONS') return new Response(null, { status: 204, headers: c });
   const url = new URL(istek.url);
   const dogrula = ek.dogrula || (belge => belgeDogrula(belge, env.FIREBASE_PROJE));
+  const simdi = ek.simdi || Date.now();
   let yanit;
+  const odaYol = /^\/oda\/([^/]{1,8})(\/ws)?$/.exec(url.pathname);
   try {
-    if (istek.method === 'GET' && url.pathname === '/tablo') yanit = await tablo(url, env);
+    if (odaYol && odaYol[2] && odaYol[1] !== 'saglik') { // WebSocket: başarılı yanıt (101) oda nesnesinden olduğu gibi döner
+      if (!env.ODA) return json({ hata: 'kapali' }, 503);
+      if (!kokenIzinli(istek, env)) return json({ hata: 'koken' }, 403);
+      if ((istek.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return json({ hata: 'websocket' }, 426);
+      const engel = await odaKapi(istek, env, odaYol[1], simdi);
+      if (engel) return engel;
+      return env.ODA.get(env.ODA.idFromName(odaYol[1])).fetch(istek);
+    }
+    if (istek.method === 'GET' && url.pathname === '/oda/saglik') yanit = json({ ok: true, protokol: 1, oda: !!env.ODA });
+    else if (istek.method === 'POST' && url.pathname === '/oda') yanit = await odaKur(istek, env, dogrula, simdi);
+    else if (istek.method === 'GET' && odaYol) yanit = (await odaKapi(istek, env, odaYol[1], simdi)) || json({ var: true });
+    else if (istek.method === 'GET' && url.pathname === '/tablo') yanit = await tablo(url, env);
     else if (istek.method === 'POST' && url.pathname === '/skor') yanit = await skor(istek, env, dogrula, ek.simdi || Date.now());
     else if (istek.method === 'POST' && url.pathname === '/olay') yanit = await olay(istek, env, dogrula, ek.simdi || Date.now());
     else yanit = json({ hata: 'yok' }, 404);
@@ -179,4 +257,5 @@ export async function isle(istek, env, ek) {
 }
 
 export { temizAd, acikTahtalar };
+export { Oda } from './oda.js';
 export default { fetch: (istek, env) => isle(istek, env) };

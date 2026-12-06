@@ -14,7 +14,7 @@ const MEDIA = 'hoook-media-v1';
 const CORE = [
   './', 'index.html', 'privacy.html', 'manifest.webmanifest',
   'css/kuyu.css', 'css/ekranlar.css', 'css/arayuz.css',
-  'js/dil/en.js', 'js/dil.js', 'js/engine.js', 'js/levels.js', 'js/bolumler.js', 'js/gen.js', 'js/kapisma.js', 'js/rank.js', 'js/gorevler.js', 'js/ekonomi.js', 'js/istatistik.js', 'js/muzik.js', 'js/notlar.js', 'js/hayalet.js', 'js/online.js', 'js/karakter.js', 'js/gecis.js', 'js/ikon.js', 'js/game.js', 'js/screens.js', 'js/olcum.js',
+  'js/dil/en.js', 'js/dil.js', 'js/engine.js', 'js/levels.js', 'js/bolumler.js', 'js/gen.js', 'js/kapisma-ag.js', 'js/kapisma.js', 'js/rank.js', 'js/gorevler.js', 'js/ekonomi.js', 'js/istatistik.js', 'js/muzik.js', 'js/notlar.js', 'js/hayalet.js', 'js/online.js', 'js/oda.js', 'js/karakter.js', 'js/gecis.js', 'js/ikon.js', 'js/game.js', 'js/screens.js', 'js/arkadas.js', 'js/olcum.js',
 ];
 const CORE_MEDIA = [
   'assets/funday-morning-logo.webp',

@@ -51,6 +51,11 @@ Giriş noktası (varsayılan: Yarışma sekmesi, 10. bölümden sonra), sıradan
 
 ## Uygulama günlüğü
 
+### v0.99.42 (06/12/2026) · Görev 5a: arkadaş odası
+
+- Uygulama, ölçümler, riskler ve yayın adımları `docs/istisare-11-arkadas-odasi.md` (§12 Törehan'ın adımları, §13 ölçümler). Sunucu: `sunucu/src/oda.js` (Durable Object, Hibernation), `sunucu/src/oda-cekirdek.js` (protokol 1, saf mantık, testli), `index.js` → `POST /oda`, `GET /oda/<kod>`, `/oda/<kod>/ws`, `GET /oda/saglik`; D1 `oda`, `oda_sinir` (kendiliğinden kurulur). İstemci: `js/kapisma-ag.js` (özet, karar, makullük, ağ kaynağı), `js/oda.js` (bağlantı), `js/arkadas.js` (arayüz), `game.js` ağ maçı.
+- Bu sürümde yalnız `?online=yerel`; Worker yüklenince etiketi canlıda açan küçük sürüm gelir.
+
 ### v0.99.41 (06/12/2026) · açılış yolu
 
 - Fable onayıyla `docs/istisare-11-acilis-yolu.md` a–f uygulandı (ayrıntı ve görüntüler o belgede, "Uygulama v0.99.41"). Sonuç kartı satırı en yakın açılışı gösterir (1–35); kilitli Ranked çubuğu sarı.

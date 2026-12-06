@@ -1,6 +1,6 @@
 # İstişare 11 · Görev 5a: arkadaş odası (arayüz yaklaşımı ve kurulum adımları)
 
-> Durum (06/12/2026): **onay bekliyor** (Fable üzerinden Törehan). Onaya dek kod yazılmaz. Kaynak: Fable'ın Görev 5a brifi (05/12), onaylı Kapışma arayüzü `docs/istisare-11-arayuz.md` (§4 rakip aranıyor, §6 maç kartı, §9 sonuç, §10 durumlar).
+> Durum (06/12/2026): **uygulandı, v0.99.42** (yalnız `?online=yerel` ile görünür; Worker yüklenmeye hazır, §12). Ölçümler §13. Onay: Törehan 06/12 (Fable üzerinden). Kaynak: Fable'ın Görev 5a brifi (05/12), onaylı Kapışma arayüzü `docs/istisare-11-arayuz.md` (§4 rakip aranıyor, §6 maç kartı, §9 sonuç, §10 durumlar).
 > Dil: Askıda Menü (kancalara asılı çıkartma etiketler, kalın çizgi, sert gölge, Lilita One; büyüme ve yakınlaşma yok, salınım ve kayma var). Dokunma alanı ≥44 px, güvenli alanlar, Android geri tuşu. 360×640, 375×667, 390×844, 430×932.
 > Kural: arkadaş odası **sıradan sayılır**: ücretsiz, rank yok, altın yok, özel görev yok. Paylaşılan veri yalnız oyuncu adı ve karakter görünümü.
 
@@ -23,7 +23,7 @@ Paylaşılan bağlantı (…/hoook/?oda=K7QF) ─► uygulama açılır ─► d
 
 ## 3 · Oda kurma ve paylaşma (mevcut meydan okuma deseni)
 
-- Oda kodu **4 harf**, karışan harfler yok (I, O, 0, 1 yok; 31 karakterli alfabe, ~920 bin kod). Sunucu üretir, çakışmayı kendisi çözer.
+- Oda kodu **4 harf**, karışan harfler yok (Fable 06/12: ünlü de yok, kod kelime oluşturmasın: `BCDFGHJKLMNPQRSTVWXYZ23456789`, 29 karakter, ~707 bin kod). Sunucu üretir, çakışmayı kendisi çözer.
 - Bağlantı: `https://thorehan.github.io/hoook/?oda=K7QF` (meydan okumadaki `?meydan=` deseni). Bağlantıyı açan uygulamaya doğrudan "Odaya katılıyor…" perdesiyle girer; ana ekrandan geçmez.
 - **Davet et** düğmesi telefonun paylaşım menüsünü açar (`navigator.share`): "Hoook!'ta benimle kapış! Oda kodu: K7QF" + bağlantı. Paylaşım yoksa bağlantı panoya kopyalanır, kısa bildirim "Davet bağlantısı kopyalandı".
 - Kod tabelasına dokunmak yalnız kodu kopyalar ("Kod kopyalandı"). Yan yana oturanlar kodu sesle söyler.
@@ -107,7 +107,7 @@ Tam ekran koyu perde (bugünkü "Rakip aranıyor" perdesi ile aynı çerçeve), 
 
 ## 12 · Sunucuyu yayına alma adımları (Törehan için)
 
-**Ne zaman:** Görev 5a'nın sunucu kodu yayına girdiğinde (sürüm notunda "Worker yüklenmeye hazır" yazacak). Hesap ve giriş Törehan'da; anahtar ya da parola hiçbir yere yazılmaz, bu adımlar da hiçbir gizli değer istemez. Yeni hesap ya da ücretli plan gerekmez: Durable Object ücretsiz katmanda SQLite tabanlı olarak çalışır (`wrangler.toml`'daki göç bunu seçer).
+**Ne zaman:** v0.99.42 yayında; sunucu kodu hazır ("Worker yüklenmeye hazır"). D1'de ayrı komut gerekmez: oda tabloları (`oda`, `oda_sinir`) ilk istekte kendiliğinden kurulur (`sunucu/schema.sql`'de de var). Hesap ve giriş Törehan'da; anahtar ya da parola hiçbir yere yazılmaz, bu adımlar da hiçbir gizli değer istemez. Yeni hesap ya da ücretli plan gerekmez: Durable Object ücretsiz katmanda SQLite tabanlı olarak çalışır (`wrangler.toml`'daki göç bunu seçer).
 
 Windows PowerShell'de, proje klasöründe:
 
@@ -148,4 +148,39 @@ npx wrangler@4 rollback
 ```
 Worker bir önceki sürüme döner (skor tablosu eski hâliyle sürer). Oda sınıfı hesapta kalır, zararsızdır.
 
-**Kullanımı izleme:** dash.cloudflare.com → Workers & Pages → `hoook-skor` → Metrics (istek sayısı); Durable Objects sekmesinde günlük istek ve süre. Ücretsiz sınıra yaklaşılırsa (günde 100.000 istek ya da 13.000 GB-sn) yeni oda açılmaz, oyuncu "Arkadaş odası şu an açılamıyor" görür; maçlar bozulmaz.
+**Kullanımı izleme:** dash.cloudflare.com → Workers & Pages → `hoook-skor` → Metrics (istek sayısı); Durable Objects sekmesinde günlük istek ve süre. Ücretsiz sınır aşılırsa (günde 100.000 istek ya da 13.000 GB-sn) Cloudflare o gün yeni istekleri reddeder: yeni oda açılmaz, oyuncu "Arkadaş odası şu an açılamıyor" görür; o an süren maçlar da kopabilir (kopma kuralı işler). Skor tablosu aynı Worker'da olduğu için o gün o da etkilenir; sınıra yaklaşılırsa önce Fable'a yaz.
+
+## 13 · Ölçümler (v0.99.42, 06/12)
+
+Araç: `node tools/oda-uctan.js` (iki istemci: gerçek `js/oda.js` bağlantı kodu + `kapisma.js` ağ modu + botlar; sunucu: gerçek Worker ve oda nesnesi kodu, `tools/sahte-sunucu.js` üzerinden; ağ koşulu sunucu başına). `hizli` ile yalnız gecikmesiz (~1 dk). Kural eşitliği ve çekirdek senaryoları `node tools/oda-test.js`.
+
+| Koşul | Mod | Sonuç = ağsız maç | Kendi maçın bitince karar | Rakip ne kadar geriden çizilir | Rakip donuk | Sunucuya gelen ileti (iki oyuncu) |
+|---|---|---|---|---|---|---|
+| gecikmesiz | Yarış | ✓ (kuran/tepe) | 0,1 sn | 0,8 sn | %0 | 47 |
+| gecikmesiz | 30 Saniye | ✓ (kuran/hız) | 0,05 sn | 0,8 sn | %0 | 121 |
+| gecikmesiz | Sudan Kaç | ✓ (kuran/su) | 0,4 sn | 0,8 sn | %0 | 145 |
+| 200 ms ±60, %5 kayıp | Yarış | ✓ | 0,8 sn | 1,3 sn | %0 | 49 |
+| 200 ms ±60, %5 kayıp | 30 Saniye | ✓ | 0,65 sn | 1,3 sn | %0 | 121 |
+| 200 ms ±60, %5 kayıp | Sudan Kaç | ✓ | 0,6 sn | 1,3 sn | %0 | 135 |
+| 1 sn ±200, %10 kayıp | Yarış | ✓ | 2,6 sn | 2,1 sn | %13 | 53 |
+| 1 sn ±200, %10 kayıp | 30 Saniye | ✓ | 2,3 sn | 2,7 sn | %6 | 121 |
+| 1 sn ±200, %10 kayıp | Sudan Kaç | ✓ | 2,4 sn | 2,8 sn | %3 | 151 |
+
+- Gecikme tek yöndür (istemci → sunucu ve sunucu → istemci ayrı ayrı); kayıp yalnız konum paketlerinde. Karar sim zamanına göre verildiği için 9 maçın 9'u ağsız maçla aynı sonucu verdi.
+- **Rakip çizim gecikmesi ağa uyar** (v0.99.42 ölçüm sırasında eklendi): en az 0,8 sn, ağ yavaşsa 3 sn'ye dek; uzarken saniyede 0,6 sn, kısalırken 0,25 sn değişir (rakip sıçramaz, kısa süre biraz yavaş oynar). Sabit 0,8 sn ile 1 sn gecikmede rakip sürekli "bağlantı bekleniyor" görünüyordu.
+- **Kopma:** maçta 8. sn'de bağlantısı tümden giden taraf ~5 sn sonra yenilir (ölçülen 4,8–5,3 sn); 6. sn'de kopup yeniden bağlanan taraf maçı sürdürür ve sonuç değişmez; bekleme odasında kopup dönen aynı koltuğa oturur. Tarayıcıda: kopan tarafın HUD'unda "bağlantı bekleniyor" ve kendi kopuk simgesi, dönünce sonuç kartı ("Bağlantı koptu"); öbür taraf "{ad} bağlantıyı kaybetti" ile kazanır.
+- **Sayfa yenilenirse** (v0.99.42): aynı sekmede jetonla aynı koltuğa dönülür (bekleme odası); maç sırasındaysa o maç terk sayılır. Kuran 30 sn'den uzun dönmezse oda kapanmış olur ("Oda kapandı").
+- **İstek birimi (maç başına):** Durable Object'e gelen WebSocket iletileri 20'si 1 istek sayılır: Yarış ~50 ileti ≈ 3, 30 Saniye ~121 ≈ 6, Sudan Kaç ~150 ≈ 8 birim; üstüne oda kurma (Worker 1 + nesne 1), kod denetimi 1, iki WebSocket bağlantısı 2 → **maç başına ~9–13 birim** (rövanşta yalnız ileti kısmı, ~3–8). Ön hesap 12 idi; hedef <30.
+- **Depo yazımı:** oda başına ~11 (durum değişimleri ve alarm; konum akışı depoya yazılmaz). Bekleme odası boşken nesne uykuya geçer (Hibernation); yalnız maç sırasında saniyede bir saat tıkı çalışır.
+- **Gizlilik:** kapanan odada ad, görünüm ve jeton silinir; yanlış kod sayacı IP'nin kendisini değil, zaman penceresiyle karıştırılmış SHA-256 özetini tutar ve eski pencereler silinir. `privacy.html` §4 "Friend room / Arkadaş odası" eklendi (yürürlük 6 Aralık 2026).
+
+**Ekran görüntüleri** (`docs/istisare-11/ekran/oda-*.jpg`): Kapışma sayfası ve Arkadaşla (390), odanın modu (390), bekleme odası boş (390) / dolu (375, 390) / yenileme sonrası (430), misafir görünüşü (360, İngilizce 360), kod hatası (360), maç HUD'u (390), sonuç kazandı (390) / kaybetti (360), rövanş bekleniyor (390) / "rövanş istiyor" (360), kopuk HUD (360), kopma yenilgisi (360), oda kapandı (430).
+
+**Riskler:**
+1. Sonuç istemcinin bildirdiği özetlere dayanır (sunucu yalnız olanaksızı reddeder: süre, hız, tırmanış hızı sınırları). Arkadaş odası ödülsüz olduğu için kabul edilebilir; ranked'e taşınmadan önce dokunuş günlüğüyle doğrulama (Görev 5) gerekir.
+2. Mağaza uygulamasında (Capacitor) sayfa kökeni `https://localhost` ya da `capacitor://localhost` olur; `wrangler.toml` → `KOKENLER`'e eklenmezse oda kurma ve bağlanma reddedilir (Faz C'de).
+3. Ücretsiz katman: günde ~2.500 maç süre sınırı (ön hesap); skor tablosuyla aynı Worker.
+4. Yanlış kod sınırı IP başına (10 / 10 dk); aynı ağdaki (okul, kafe, mobil operatör NAT) oyuncular sınırı paylaşır.
+5. Arka planda 10 sn kalan taraf maçı terk etmiş sayılır (Kapışma kuralı); bildirim ya da arama gelirse maç kaybedilebilir.
+6. Ortak başlangıç saat farkı ölçümüyle (üç ping) yapılır; çok değişken ağda sayım iki cihazda birkaç yüz ms kayabilir (sonucu etkilemez, karar sim zamanıyla).
+7. 1 sn tek yön gibi çok yavaş ağda rakip ~2,5 sn geriden çizilir ve zaman zaman donar (%3–13); sonuç yine doğru.

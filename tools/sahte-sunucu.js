@@ -3,9 +3,13 @@
 // Veriler bellekte durur, kapatınca silinir.
 //   node tools/sahte-sunucu.js [port varsayılan 8767] [--dolu: tabloya örnek oyuncular ekler]
 // Sonra oyunu http://localhost:8766/?online=yerel ile aç; Haftalık ya da Günlük Kuyu'yu oyna.
+// Arkadaş odası (Görev 5a): gerçek oda nesnesi (sunucu/src/oda.js) sahte bir Durable Object ortamında, WebSocket'ler
+// bağımlılıksız küçük bir sunucuyla. Ağ koşulu denemesi (iki yönde, sıra korunur):
+//   --gecikme <ms> tek yön gecikme · --titreme <ms> rastgele ek · --kayip <oran> rakibe giden konum paketlerinden düşen
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { DatabaseSync } = require('node:sqlite');
 const W = require('../sunucu/src/index.js');
 
@@ -25,6 +29,76 @@ function d1(db) {
   };
 }
 
+const arg = (ad, v) => { const i = process.argv.indexOf(ad); return i > 0 ? process.argv[i + 1] : v; };
+
+// ---------- sahte Durable Object ortamı (yalnız oda.js'in kullandığı kısım) ----------
+function sahteNesneler(ag) {
+  const odalar = new Map();
+  function ctxKur() {
+    const depo = new Map(), soketler = new Set(); let alarmZ = null, oda = null;
+    const ctx = {
+      storage: {
+        async get(k) { return depo.has(k) ? JSON.parse(depo.get(k)) : undefined; },
+        async put(k, v) { depo.set(k, JSON.stringify(v)); ctx.yazim++; },
+        async deleteAll() { depo.clear(); },
+        async setAlarm(ms) { clearTimeout(alarmZ); ctx.yazim++; alarmZ = setTimeout(() => oda.alarm(), Math.max(0, ms - Date.now())); },
+        async deleteAlarm() { clearTimeout(alarmZ); }
+      },
+      yazim: 0,
+      acceptWebSocket(ws) { soketler.add(ws); ws._ctx = ctx; },
+      getWebSockets() { return Array.from(soketler); },
+      blockConcurrencyWhile(f) { return f(); },
+      _cik(ws) { soketler.delete(ws); },
+      _oda(o) { oda = o; }
+    };
+    return ctx;
+  }
+  const ODA = {
+    idFromName: n => n,
+    get(id) {
+      if (!odalar.has(id)) { const ctx = ctxKur(), o = new ag.Oda(ctx, {}); ctx._oda(o); odalar.set(id, o); }
+      const o = odalar.get(id);
+      return { fetch: (u, init) => o.fetch(u instanceof Request ? u : new Request(u, init)) };
+    }
+  };
+  return { ODA, odalar };
+}
+
+// ---------- bağımlılıksız küçük WebSocket sunucusu (RFC 6455: metin, kapatma, ping) ----------
+function wsYukselt(req, soket, kafa) {
+  const anahtar = req.headers['sec-websocket-key'];
+  if (!anahtar) { soket.destroy(); return null; }
+  const kabul = crypto.createHash('sha1').update(anahtar + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+  soket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + kabul + '\r\n\r\n');
+  soket.setNoDelay(true);
+  const o = { acik: true, onmesaj: null, onkapat: null };
+  let tampon = kafa && kafa.length ? Buffer.from(kafa) : Buffer.alloc(0);
+  const cerceve = (op, veri) => {
+    const n = veri.length, bas = n < 126 ? Buffer.from([0x80 | op, n]) : n < 65536 ? Buffer.from([0x80 | op, 126, n >> 8, n & 255]) : null;
+    if (!bas) return; try { soket.write(Buffer.concat([bas, veri])); } catch (e) { /* */ }
+  };
+  o.gonder = m => { if (o.acik) cerceve(1, Buffer.from(m, 'utf8')); };
+  o.kapat = (kod, neden) => { if (!o.acik) return; o.acik = false; const b = Buffer.alloc(2); b.writeUInt16BE(kod || 1000); cerceve(8, Buffer.concat([b, Buffer.from(neden || '', 'utf8')])); setTimeout(() => soket.end(), 50); if (o.onkapat) o.onkapat(kod || 1000); };
+  soket.on('data', d => {
+    tampon = Buffer.concat([tampon, d]);
+    for (;;) {
+      if (tampon.length < 2) return;
+      const op = tampon[0] & 15, maskeli = tampon[1] & 128; let n = tampon[1] & 127, i = 2;
+      if (n === 126) { if (tampon.length < 4) return; n = tampon.readUInt16BE(2); i = 4; } else if (n === 127) { soket.destroy(); return; }
+      if (tampon.length < i + (maskeli ? 4 : 0) + n) return;
+      const maske = maskeli ? tampon.slice(i, i + 4) : null; i += maskeli ? 4 : 0;
+      const veri = Buffer.from(tampon.slice(i, i + n)); tampon = tampon.slice(i + n);
+      if (maske) for (let j = 0; j < veri.length; j++) veri[j] ^= maske[j & 3];
+      if (op === 1 && o.onmesaj) o.onmesaj(veri.toString('utf8'));
+      else if (op === 8) { o.kapat(veri.length >= 2 ? veri.readUInt16BE(0) : 1000); }
+      else if (op === 9) cerceve(10, veri);
+    }
+  });
+  const bitti = () => { if (o.acik) { o.acik = false; if (o.onkapat) o.onkapat(1006); } };
+  soket.on('close', bitti); soket.on('error', bitti);
+  return o;
+}
+
 // saat: () => ms (testler için sahte saat); verilmezse gerçek saat
 function kur(secenek) {
   secenek = secenek || {};
@@ -32,7 +106,9 @@ function kur(secenek) {
   db.exec(fs.readFileSync(path.join(__dirname, '../sunucu/schema.sql'), 'utf8'));
   // --koken <adres>: başka bir yerel sayfaya da izin (ör. ayrı çalışma ağacı http://localhost:8768)
   const ek = process.argv.indexOf('--koken') > 0 ? ',' + process.argv[process.argv.indexOf('--koken') + 1] : '';
-  const env = { DB: d1(db), FIREBASE_PROJE: 'yerel', KOKENLER: 'http://localhost:8766,http://127.0.0.1:8766' + ek };
+  const ag = secenek.ag || { gecikme: +arg('--gecikme', 0), titreme: +arg('--titreme', 0), kayip: +arg('--kayip', 0) };
+  const N = sahteNesneler(secenek.odaModul || require('../sunucu/src/oda.js'));
+  const env = { DB: d1(db), FIREBASE_PROJE: 'yerel', KOKENLER: 'http://localhost:8766,http://127.0.0.1:8766' + ek, ODA: N.ODA };
   const saat = secenek.saat || Date.now;
   let sayac = 0;
   // Sahte Firebase: belge "sahte.<uid>", yenileme belgesi "yenile.<uid>"
@@ -62,19 +138,57 @@ function kur(secenek) {
     });
   });
 
+  // Oda WebSocket'i: kapı (kod ve hız sınırı) Worker kodundan, sonra soket sahte oda nesnesine bağlanır
+  const sayim = { gelen: 0, giden: 0, kayip: 0 };
+  const gecik = () => ag.gecikme + Math.random() * ag.titreme;
+  sunucu.on('upgrade', async (req, soket, kafa) => {
+    const m = /^\/oda\/([^/?]{1,8})\/ws/.exec(req.url || '');
+    const reddet = kod => { soket.write('HTTP/1.1 ' + kod + ' Hata\r\nConnection: close\r\n\r\n'); soket.destroy(); };
+    if (!m) return reddet(404);
+    const koken = req.headers.origin;
+    if (koken && !env.KOKENLER.split(',').includes(koken)) return reddet(403);
+    const engel = await W.odaKapi(new Request('http://localhost' + req.url, { headers: { 'CF-Connecting-IP': req.socket.remoteAddress || 'yerel' } }), env, m[1], saat());
+    if (engel) return reddet(engel.status);
+    const tel = wsYukselt(req, soket, kafa); if (!tel) return;
+    const oda = N.odalar.get(m[1]);
+    if (!oda) { tel.kapat(1011, 'yok'); return; }
+    // oda.js'in gördüğü soket: gönderilen iletiler ağ koşuluna göre geciktirilir (sıra korunur), konum paketleri düşebilir
+    // sıralı kuyruk: her yön tek zamanlayıcıyla, gönderildiği sırayla teslim (gerçek WebSocket gibi; ayrı setTimeout'lar aynı
+    // milisaniyede sırayı kaydırabiliyordu)
+    const sirali = () => { const q = []; let z = null, son = 0;
+      const pompa = () => { z = null; while (q.length && q[0][0] <= Date.now()) q.shift()[1](); if (q.length) z = setTimeout(pompa, Math.max(0, q[0][0] - Date.now())); };
+      return (fn) => { const t = Math.max(son, Date.now() + gecik()); son = t; q.push([t, fn]); if (!z) z = setTimeout(pompa, Math.max(0, q[0][0] - Date.now())); return t; }; };
+    const giden = sirali(), gelen = sirali();
+    let sonGiden = 0, ek = null;
+    const ws = {
+      send(veri) {
+        sayim.giden++;
+        if (ag.kayip && veri.startsWith('{"t":"k"') && Math.random() < ag.kayip) { sayim.kayip++; return; }
+        sonGiden = giden(() => tel.gonder(veri));
+      },
+      close(kod, neden) { setTimeout(() => { tel.kapat(kod, neden); ws._ctx && ws._ctx._cik(ws); }, Math.max(0, sonGiden - Date.now())); },
+      serializeAttachment(o) { ek = JSON.parse(JSON.stringify(o)); },
+      deserializeAttachment() { return ek; }
+    };
+    oda.kabul(ws);
+    tel.onmesaj = veri => { sayim.gelen++; gelen(() => oda.webSocketMessage(ws, veri)); };
+    tel.onkapat = kod => { gelen(() => { ws._ctx && ws._ctx._cik(ws); oda.webSocketClose(ws, kod); }); };
+  });
+
   function ornekDoldur(tahta) {
     const adlar = ['Kıvılcım', 'Fitil', 'Bekçi', 'Yosun', 'Kova', 'Sarkaç', 'Halka', 'Rüzgâr'];
     const ekle = db.prepare('INSERT OR REPLACE INTO skorlar (tahta, uid, ad, puan, metre, zaman) VALUES (?, ?, ?, ?, ?, ?)');
     adlar.forEach((ad, i) => ekle.run(tahta, 'ornek-' + i, ad + ' (örnek)', 800 + i * i * 900, 400 + i * 350, saat() - 6e4));
   }
-  return { sunucu, db, env, ornekDoldur };
+  return { sunucu, db, env, ornekDoldur, odalar: N.odalar, sayim, ag };
 }
 
 if (require.main === module) {
-  const PORT = +process.argv[2] || 8767;
+  const PORT = +process.argv[2] || 8767; // ilk argüman sayıysa port
   const k = kur();
   k.sunucu.listen(PORT, () => {
-    console.log('Yerel skor sunucusu (Worker + SQLite + sahte Firebase): http://localhost:' + PORT + '  (oyunu ?online=yerel ile aç)');
+    console.log('Yerel skor sunucusu (Worker + SQLite + sahte Firebase + arkadaş odası): http://localhost:' + PORT + '  (oyunu ?online=yerel ile aç)');
+    if (k.ag.gecikme || k.ag.titreme || k.ag.kayip) console.log('Ağ koşulu: gecikme ' + k.ag.gecikme + ' ms, titreme ' + k.ag.titreme + ' ms, konum paketi kaybı %' + Math.round(k.ag.kayip * 100));
     if (process.argv.includes('--dolu')) {
       for (const t of W.acikTahtalar(Date.now())) k.ornekDoldur(t);
       console.log('Örnek oyuncular eklendi (adlarında "örnek" yazar).');

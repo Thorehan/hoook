@@ -14,3 +14,12 @@ binding = "DB"
 database_name = "hoook-skor"
 # "npx wrangler@4 d1 create hoook-skor" komutunun verdiği kimlik buraya yazılır
 database_id = "3bb9ce0c-e7af-4550-8c9d-fff2718d655f"
+
+# Arkadaş odası (Görev 5a): oda başına bir Durable Object. SQLite tabanlı sınıf ücretsiz katmanda çalışır.
+[[durable_objects.bindings]]
+name = "ODA"
+class_name = "Oda"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Oda"]

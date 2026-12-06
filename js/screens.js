@@ -11,7 +11,8 @@
   var ONL = window.KuyuOnline;
   if (q.get('online') && ONL) ONL.ayarBaglanti(q.get('online')); // ?online=yerel: yerel sahte skor sunucusu; ?online=kapat
   var meydanLink = ONL && q.get('meydan') ? ONL.meydanCoz(q.get('meydan')) : null;
-  var deepLink = meydanLink ? { mode: 'meydan', m: meydanLink } : /^(yaris|otuz|su|cark)$/.test(q.get('kapisma') || '') ? { mode: 'kapisma', m: q.get('kapisma'), bot: /^[0-4]$/.test(q.get('bot') || '') ? +q.get('bot') : 1, tohum: /^\d+$/.test(q.get('tohum') || '') ? +q.get('tohum') : null } : q.get('mod') === 'gunluk' ? { mode: 'daily' } : q.get('mod') === 'haftalik' ? { mode: 'weekly' } : q.get('mod') === 'sonsuz' ? { mode: 'endless' } : q.get('bolum') ? { mode: 'level', n: parseInt(q.get('bolum'), 10) || 1 } : q.get('hikaye') ? { mode: 'hikaye', n: parseInt(q.get('hikaye'), 10) || 1 } : null;
+  // v0.99.42 arkadaş odası daveti: ?oda=K7QF (dil seçiminden sonra doğrudan odaya; js/arkadas.js)
+  var deepLink = /^[A-Za-z0-9]{4}$/.test(q.get('oda') || '') ? { mode: 'oda', kod: q.get('oda') } : meydanLink ? { mode: 'meydan', m: meydanLink } : /^(yaris|otuz|su|cark)$/.test(q.get('kapisma') || '') ? { mode: 'kapisma', m: q.get('kapisma'), bot: /^[0-4]$/.test(q.get('bot') || '') ? +q.get('bot') : 1, tohum: /^\d+$/.test(q.get('tohum') || '') ? +q.get('tohum') : null } : q.get('mod') === 'gunluk' ? { mode: 'daily' } : q.get('mod') === 'haftalik' ? { mode: 'weekly' } : q.get('mod') === 'sonsuz' ? { mode: 'endless' } : q.get('bolum') ? { mode: 'level', n: parseInt(q.get('bolum'), 10) || 1 } : q.get('hikaye') ? { mode: 'hikaye', n: parseInt(q.get('hikaye'), 10) || 1 } : null;
   var save = function () { return G.save(); };
   var IK = window.KuyuIkon; // v0.90: çizilmiş SVG ikonlar (js/ikon.js), yazı simgeleri yerine
   function yildizTekrar(n) { var h = ''; for (var i = 0; i < n; i++) h += IK.svg('yildiz'); return h; }
@@ -268,6 +269,8 @@
   }
   function afterSplash() {
     if (window.KuyuDil && !window.KuyuDil.secildi()) { dilSor(afterSplash); return; } // v0.99.14: ilk girişte dil
+    if (deepLink && deepLink.mode === 'oda') return openDeepLink(); // arkadaş daveti ad sormaz (Fable 06/12); ad ve tanıtım maçtan sonra
+    if (!deepLink && window.KuyuArkadas && window.KuyuArkadas.donus && window.KuyuArkadas.donus()) { show('ekAna'); return; } // v0.99.42: sayfa yenilendi, odaya dön
     if (!save().profile) { show('ekGiris'); $('oyuncuAd').focus({ preventScroll: true }); return; }
     if (deepLink) return openDeepLink();
     runIntro();
@@ -277,6 +280,11 @@
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     // v0.99.31: Kapışma deneme adresi (menüde yok): ?kapisma=yaris|otuz|su|cark&bot=0-4&tohum=N (v0.99.33: &cark=3 üç dilimli çark)
     if (d.mode === 'kapisma') { if (G.startKapisma) G.startKapisma(d.m, d.bot, d.tohum); return; }
+    if (d.mode === 'oda') {
+      if (window.KuyuArkadas && window.KuyuArkadas.link(d.kod)) { show('ekAna'); return; }
+      if (!save().profile) { show('ekGiris'); $('oyuncuAd').focus({ preventScroll: true }); } else runIntro(); // oda kapalıysa olağan açılış
+      return;
+    }
     if (d.mode === 'meydan') G.startMeydan(d.m); else if (d.mode === 'daily') G.startDaily(); else if (d.mode === 'weekly') G.startWeekly(); else if (d.mode === 'endless') G.startEndless(); else if (d.mode === 'hikaye') G.startHikaye(d.n); else G.startLevel(d.n);
   }
 
@@ -508,8 +516,11 @@
     { id: 'yaris', ad: 'Yarış', kural: 'İlk tepeye varan kazanır · ~35 sn', ik: 'metre', renk: '#5ec8ff' },
     { id: 'otuz', ad: '30 Saniye', kural: 'En yüksek hıza ulaşan kazanır · 30 sn', ik: 'saat', renk: '#ffe066' },
     { id: 'su', ad: 'Sudan Kaç', kural: 'Su hızlanarak yükselir, son kalan kazanır · ~40 sn', ik: 'su', renk: '#5fd38d' }];
+  var KAP_G = ['kapSec', 'kapMod', 'kapEksikG', 'kapArk', 'kapKod'], kapModAmac = 'siradan'; // v0.99.42: Arkadaşla ve kod girişi; mod seçimi oda için de
   function kapGorunum(id) {
-    ['kapSec', 'kapMod', 'kapEksikG'].forEach(function (g) {
+    if (id === 'kapSec' || id === 'kapEksikG') kapModAmac = 'siradan';
+    if (id === 'kapMod') $('kapModBaslik').textContent = tx(kapModAmac === 'oda' ? 'Odanın modu' : 'Mod seç');
+    KAP_G.forEach(function (g) {
       var el = $(g), ac = g === id; if (el.hidden === !ac) return;
       el.hidden = !ac;
       if (ac && !reduceMotion && !$('kapKatman').hidden) { el.classList.remove('kay'); void el.offsetWidth; el.classList.add('kay'); }
@@ -534,12 +545,14 @@
         (m.id === son ? '<em class="km-son">' + tx('Son oynanan') + '</em>' : '') + '</button></div>';
     });
     $('kapModlar').innerHTML = h;
+    $('kapArkAski').hidden = !(window.KuyuArkadas && window.KuyuArkadas.acik()); // v0.99.42: yalnız sunucu hazırken (bu sürümde ?online=yerel)
   }
   function kapAc(gorunum) {
     if (!ozAcik('kapisma')) return;
     var s = save(); if (!s.kapGordu) { s.kapGordu = true; G.persist(); $('kapYeni').hidden = true; $('kapNokta').hidden = true; }
     kapDoldur();
-    ['kapSec', 'kapMod', 'kapEksikG'].forEach(function (g) { $(g).hidden = true; });
+    KAP_G.forEach(function (g) { $(g).hidden = true; });
+    kapModAmac = 'siradan';
     if (gorunum === 'eksik') kapEksikDoldur();
     pencereAc('kapKatman');
     kapGorunum(gorunum === 'mod' ? 'kapMod' : gorunum === 'eksik' ? 'kapEksikG' : 'kapSec');
@@ -565,9 +578,20 @@
   $('kapRankedBtn').addEventListener('click', kapRanked);
   $('kapModlar').addEventListener('click', function (e) {
     var b = e.target.closest('.kap-mod-kart'); if (!b) return;
+    if (kapModAmac === 'oda') { setTimeout(function () { window.KuyuArkadas.kur(b.dataset.mod); }, reduceMotion ? 0 : 160); return; } // arkadaş odası: modu kuran seçer
     setTimeout(function () { kapBasla(b.dataset.mod); }, reduceMotion ? 0 : 160); // kart kısa salınır, sonra rakip aranıyor
   });
-  $('kapGeri').addEventListener('click', function () { kapGorunum('kapSec'); });
+  $('kapGeri').addEventListener('click', function () { kapGorunum(kapModAmac === 'oda' ? 'kapArk' : 'kapSec'); });
+  $('kapArkadasBtn').addEventListener('click', function () { kapModAmac = 'siradan'; kapGorunum('kapArk'); });
+  $('kapArkGeri').addEventListener('click', function () { kapGorunum('kapSec'); });
+  $('kapKodGeri').addEventListener('click', function () { kapGorunum('kapArk'); });
+  // js/arkadas.js: alt sayfayı istenen görünümde açar (amac 'oda': mod seçimi oda kurar)
+  function arkadasSayfa(g, amac) {
+    if ($('kapKatman').hidden) { if (current === 'oyun' || current === 'ekAcilis' || current === 'ekDil') { home(true); show('ekAna'); } kapAc(); }
+    kapModAmac = amac || (g === 'kapMod' ? kapModAmac : 'siradan');
+    kapGorunum(g);
+    if (g === 'kapKod' && window.KuyuArkadas) window.KuyuArkadas.kodGirisAc();
+  }
   $('kapKapat').addEventListener('click', kapKapat);
   $('kapEksikKapat').addEventListener('click', kapKapat);
   $('kapYonGunluk').addEventListener('click', function () { kapKapat(); G.startDaily(); });
@@ -2252,6 +2276,10 @@
     showGame: function () { show('oyun'); },
     toast: toast,
     hikaye: hikaye,
+    kapKapat: kapKapat, arkadasSayfa: arkadasSayfa, // v0.99.42 arkadaş odası
+    // arkadaş maçı başlarken: ana ekranda açık kalan pencereler (günlük giriş kartı gibi) maçın üstünde kalmasın
+    ustleriKapat: function () { document.querySelectorAll('.katman-ust').forEach(function (k) { if (!k.hidden && k.id) pencereKapat(k.id); }); },
+    girisAc: function () { show('ekGiris'); $('oyuncuAd').focus({ preventScroll: true }); },
     video: video, // video(bitti, adet, iptal)
   };
 
@@ -2276,7 +2304,12 @@
     if (pencereAcik('hakKatman')) { $('hakKapat').click(); return true; }
     if (pencereAcik('altinKatman')) { altinKartKapat(); return true; }
     if (pencereAcik('sezonKatman')) { sezonAl(); return true; }
-    if (pencereAcik('kapKatman')) { if (!$('kapMod').hidden || !$('kapEksikG').hidden) kapGorunum('kapSec'); else kapKapat(); return true; } // v0.99.35: mod seçiminden geri: ilk görünüm
+    if (window.KuyuArkadas && window.KuyuArkadas.geri()) return true; // v0.99.42: bekleme odası ve oda durumları
+    if (pencereAcik('kapKatman')) { // v0.99.35: mod seçiminden geri: ilk görünüm (v0.99.42: Arkadaşla görünümleri)
+      if (!$('kapKod').hidden || (!$('kapMod').hidden && kapModAmac === 'oda')) kapGorunum('kapArk');
+      else if (!$('kapMod').hidden || !$('kapEksikG').hidden || !$('kapArk').hidden) kapGorunum('kapSec'); else kapKapat();
+      return true;
+    }
     if (pencereAcik('girisKatman')) { $('girisKapat').click(); return true; }
     if (G.geri && G.geri()) return true;
     if (['ekAcilis', 'ekGiris', 'ekTanitim', 'ekAna', 'oyun'].indexOf(current) < 0) { home(); return true; }

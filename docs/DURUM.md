@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.41)
+## Son durum (v0.99.42)
+
+- **v0.99.42** (06/12/2026, Görev 5a, Fable): arkadaş odası. Kapışma sayfasında üçüncü seçenek "Arkadaşla" (oda kur / koda katıl, `?oda=` bağlantısı), bekleme odası, ağ maçı (karar sunucuda sim zamanına göre), iki taraflı rövanş, kopma ve yeniden bağlanma, sayfa yenilenince aynı koltuk; İngilizce metinler; gizlilik sayfasına §4. **Yalnız `?online=yerel` ile görünür: Worker yüklenmeye hazır, Törehan'ın adımları `docs/istisare-11-arkadas-odasi.md` §12.** Ölçümler §13 (üç mod × gecikmesiz / 200 ms / 1 sn: 9/9 sonuç ağsızla aynı; maç başına ~9–13 istek birimi). Telefonda: `docs/telefon-testi.md` §66. Sırada: öğretici bölüm işareti (onaylı, ayrı küçük sürüm).
 
 - **v0.99.41** (06/12/2026, Fable onayı): açılış yolu. Oyuncu açılış bölümüne varmadan ne açılacağını bilir: haritada her açılışın halkasının yanında asılı tabela (kilitliyken gri, geçilince renkli ve bir kez salınır), kirişin altında "Ranked'e N bölüm" hapı, açılış bölümünün sayfasında sarı hap, Hikâye sonuç kartında en yakın açılışa kalan bölüm satırı (son 3 bölümde sarı; açılınca yeşil "{ad} açıldı!"), kilitli Ranked kartında sarı ilerleme çubuğu, kilit rozetlerinde bölüm numarası; Ranked açılınca hediye sikkeleri altın hapına uçar ve Kapışma etiketi parlar. Tırmanırken hiçbiri yok. Öğretici bölüm işaretinin taslağı onay bekliyor (`docs/istisare-11-acilis-yolu.md` sonu).
 

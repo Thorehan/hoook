@@ -473,6 +473,18 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] 36'yı geçince sonuç kartında yeşil "Ranked açıldı!", ana ekranda hediye kartı; "Harika"ya basınca sikkeler altın hapına uçuyor, sayaç 30'a sayıyor, Kapışma etiketi sarı çerçeveyle parlayıp salınıyor, kısa titreşim geliyor mu? Haritada Ranked tabelası renkli mi?
 - [ ] Tırmanırken bunların hiçbiri görünmüyor mu?
 
+## 66. Arkadaş odası (v0.99.42, 10 dk; iki telefon ya da telefon + bilgisayar, Worker yüklendikten sonra; önce yerelde `?online=yerel`)
+- [ ] Kapışma sayfasında üçüncü seçenek "Arkadaşla" var mı? Oda kur → "Odanın modu" → bekleme odası: kod tabelası, iki kart, "Oda 10 dk açık kalır" sayacı?
+- [ ] "Davet et" telefonun paylaşma menüsünü açıyor mu (bilgisayarda bağlantı kopyalanıyor mu)? Bağlantıyı öbür cihazda açınca dil seçiminden sonra doğrudan "Odaya katılıyor" ve bekleme odası mı?
+- [ ] Koda katıl: dört kutu, klavye açılıyor mu, kutular ve "Katıl" klavyenin üstünde kalıyor mu? Yanlış kodda kutular sallanıp "Bu kodla oda yok" yazıyor mu? Panodan bağlantı yapıştırınca kod alınıyor mu?
+- [ ] Kuran modu değiştirince misafirde de değişiyor mu? "Başlat"tan sonra iki cihazda sayım aynı anda mı bitiyor (yarım saniyeden az fark)?
+- [ ] Maçta rakip akıcı mı (titreme, sıçrama)? Üstte "Rakip: {ad} · arkadaş"? Sonuç iki cihazda aynı mı?
+- [ ] Rövanş: biri basınca öbüründe "{ad} rövanş istiyor", 15 sn çubuğu; ikisi basınca yeni maç mı? "Odaya dön" iki tarafı bekleme odasına götürüyor mu?
+- [ ] Maç sırasında bir cihazda uçak kipini aç: öbüründe "bağlantı bekleniyor", ~5 sn sonra "{ad} bağlantıyı kaybetti" ile kazanç mı? Uçak kipini kapatınca kopan tarafta sonuç kartı geliyor mu?
+- [ ] Bekleme odasında sayfayı yenile (ya da uygulamadan çıkıp gir): aynı odaya, aynı koltuğa dönülüyor mu?
+- [ ] "Odadan çık" soru soruyor mu? Kuran çıkınca misafirde "{ad} odayı kapattı" mı? Android geri tuşu bekleme odasında önce soru mu açıyor?
+- [ ] İngilizce seçiliyken bütün oda metinleri İngilizce mi?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

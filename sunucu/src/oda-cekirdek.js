@@ -1,0 +1,218 @@
+// Hoook · arkadaş odası çekirdeği (Görev 5a). Saf durum makinesi: ağ, saat ya da depo bilmez.
+// Cloudflare'de Durable Object sarmalar (oda.js), yerelde sahte sunucu (tools/sahte-sunucu.js); testler doğrudan çağırır.
+// Her çağrı bir "giden" listesi döner: [hedef, ileti] (hedef 'kuran' | 'misafir' | 'hepsi'), ayrıca kapatılacak koltuklar.
+// Durum (this.D) düz JSON'dur; sarmalayıcı yalnız this.kalici true olunca depoya yazar (her konum iletisinde yazmaz: yazım sınırı).
+//
+// Protokol 1 (istemci → sunucu): merhaba {p, token?, ad, gor, enY} · mod {mod} · basla · k {tur, o, d} · terk {tur} ·
+//   rovans · odaya · ayril · ping {c}
+// Sunucu → istemci: hos {koltuk, token} · oda {…anlık görünüm} · basla {tur, mod, tohum, enY, baslaAn} · k {o} ·
+//   sonuc {tur, kazanan, neden, d} · rovans {kuran, misafir} · kopuk {kim} · geri {kim} · ayrildi {kim} · pong {c, s} ·
+//   hata {kod: yok | dolu | surum | kapandi | kuran-cikti | gecersiz}
+import AG from '../../js/kapisma-ag.js';
+import { temizAd } from './ad.js';
+
+export const ODA_SURE = 10 * 60e3;   // bekleme odası: maç başlamazsa 10 dk sonra kapanır (yalnız beklerken işler; Fable 06/12)
+export const ODA_OMUR = 2 * 3600e3;  // bir oda en çok 2 saat (kod sonra yeniden kullanılabilir)
+export const BEKLE_KOPMA = 30e3;     // bekleme odasında bağlantı 30 sn içinde dönmezse koltuk boşalır (kuransa oda kapanır)
+export const ROVANS_MS = 15e3;       // rövanş isteği 15 sn geçerli
+export const BASLA_MS = 5000;        // "basla"dan maçın ilk anına: maç kartı + 3·2·1 (iki tarafta aynı sunucu anı)
+export const ILETI_UST = 4096;       // bir iletinin en çok uzunluğu (bayt)
+
+const KOLTUK = ['kuran', 'misafir'];
+const obur = k => (k === 'kuran' ? 'misafir' : 'kuran');
+const rastgele32 = () => crypto.getRandomValues(new Uint32Array(1))[0] >>> 0;
+const jeton = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+// Karakter görünümü: yalnız kuşanılan eşya kimlikleri ({ govde: 'govde-mavi', … }); istemci kendi kataloğundan çizer
+function gorTemiz(g) {
+  const o = {};
+  if (!g || typeof g !== 'object') return o;
+  let n = 0;
+  for (const k of Object.keys(g)) {
+    if (n >= 12) break;
+    if (/^[a-z]{1,12}$/.test(k) && typeof g[k] === 'string' && /^[a-z0-9-]{1,32}$/.test(g[k])) { o[k] = g[k]; n++; }
+  }
+  return o;
+}
+const enYTemiz = v => Math.max(0, Math.min(5000, Math.floor(+v) || 0));
+
+export class OdaCekirdek {
+  constructor(D) { this.D = D || null; this.kalici = false; }
+  // Yeni oda (POST /oda): kuranın jetonu döner; eski durum (aynı kodun önceki odası) silinir
+  kur(kod, mod, simdi) {
+    const token = jeton();
+    this.D = { v: 1, kod, kurT: simdi, durum: 'bekle', mod: AG.MODLAR.includes(mod) ? mod : 'yaris', tur: 0,
+      k: { kuran: { token, ad: 'Tırmanıcı', gor: {}, enY: 0, bagli: false, kopT: simdi, ilk: true }, misafir: null },
+      kapanis: simdi + ODA_SURE, mac: null, sonuc: null, rovans: null };
+    this.kalici = true;
+    return token;
+  }
+  var() { return !!this.D && this.D.durum !== 'kapali'; }
+
+  // ---- yardımcılar ----
+  _bos() { return { giden: [], kapat: [] }; }
+  _gorunum() {
+    const D = this.D, kis = k => (D.k[k] ? { ad: D.k[k].ad, gor: D.k[k].gor, bagli: D.k[k].bagli } : null);
+    return { t: 'oda', kod: D.kod, durum: D.durum, mod: D.mod, tur: D.tur, kuran: kis('kuran'), misafir: kis('misafir'), kapanis: D.kapanis };
+  }
+  _odaYay(c) { c.giden.push(['hepsi', this._gorunum()]); }
+  _kapat(c, kod, kime) {
+    const D = this.D; D.durum = 'kapali'; D.kapanis = null; D.mac = null; this.kalici = true;
+    for (const k of KOLTUK) if (D.k[k]) { c.giden.push([k, { t: 'hata', kod: kime === k ? 'kapandi' : kod }]); c.kapat.push(k); }
+    D.k = { kuran: null, misafir: null }; D.sonuc = null; D.rovans = null; // gizlilik: kapanan odada ad, görünüm, jeton kalmaz
+  }
+  _basla(c, simdi) {
+    const D = this.D;
+    D.tur++; D.durum = 'mac'; D.kapanis = null; D.sonuc = null; D.rovans = null;
+    D.mac = { tur: D.tur, mod: D.mod, tohum: rastgele32(), enY: Math.min(D.k.kuran.enY, D.k.misafir.enY), baslaAn: simdi + BASLA_MS,
+      sinir: simdi + BASLA_MS + ((AG.SINIR[D.mod].enCok || AG.SINIR[D.mod].sure) + 20) * 1000,
+      d: { kuran: null, misafir: null }, haber: { kuran: simdi + BASLA_MS, misafir: simdi + BASLA_MS }, terk: {}, gecersiz: {}, son: {} };
+    this.kalici = true;
+    const M = D.mac;
+    c.giden.push(['hepsi', { t: 'basla', tur: M.tur, mod: M.mod, tohum: M.tohum, enY: M.enY, baslaAn: M.baslaAn, s: simdi }]);
+  }
+  _karar(c, simdi, zorla) {
+    const D = this.D, M = D.mac; if (!M || D.durum !== 'mac') return;
+    const ek = k => {
+      const d = M.d[k];
+      if (M.gecersiz[k]) return { terk: true, gecersiz: true };
+      if (M.terk[k]) return { terk: true };
+      const kopuk = (D.k[k] && D.k[k].kopT != null && simdi - D.k[k].kopT >= AG.KOPMA_MS) || (simdi - M.haber[k] >= AG.KOPMA_MS && !(d && AG.sonMu(M.mod, d)));
+      return kopuk ? Object.assign({}, d || {}, { kopuk: true }) : d;
+    };
+    const a = ek('kuran'), b = ek('misafir');
+    let s = AG.agKarar(M.mod, a, b);
+    if (!s && zorla) s = AG.zorlaKarar(M.mod, a, b);
+    if (!s) return;
+    if ((a && a.gecersiz) || (b && b.gecersiz)) s = { kazanan: a && a.gecersiz ? (b && b.gecersiz ? 'berabere' : 'b') : 'a', neden: 'gecersiz' };
+    const kazanan = s.kazanan === 'a' ? 'kuran' : s.kazanan === 'b' ? 'misafir' : 'berabere';
+    D.sonuc = { tur: M.tur, kazanan, neden: s.neden, d: { kuran: M.d.kuran, misafir: M.d.misafir } };
+    D.durum = 'sonuc'; D.kapanis = simdi + ODA_SURE; D.mac = null; this.kalici = true;
+    c.giden.push(['hepsi', Object.assign({ t: 'sonuc' }, D.sonuc)]);
+  }
+
+  // ---- bağlantı ----
+  // Yeni soket "merhaba" dedi: koltuk bulunur ya da hata. Dönüş: { koltuk | null, giden, kapat }
+  baglan(m, simdi) {
+    const c = this._bos(), D = this.D;
+    c.koltuk = null;
+    if (!m || m.t !== 'merhaba') { c.hata = 'gecersiz'; return c; }
+    if (m.p !== AG.PROTOKOL) {
+      c.hata = 'surum';
+      if (D && D.durum !== 'kapali') for (const k of KOLTUK) if (D.k[k] && D.k[k].bagli) c.giden.push([k, { t: 'uyari', kod: 'surum' }]);
+      return c;
+    }
+    if (!D) { c.hata = 'yok'; return c; }
+    if (D.durum === 'kapali' || simdi - D.kurT > ODA_OMUR) { c.hata = 'kapandi'; return c; }
+    let k = KOLTUK.find(x => D.k[x] && m.token && D.k[x].token === m.token) || null, yeni = false;
+    if (!k) {
+      if (D.k.misafir || D.durum !== 'bekle') { c.hata = 'dolu'; return c; }
+      D.k.misafir = { token: jeton(), ad: 'Tırmanıcı', gor: {}, enY: 0, bagli: false, kopT: null };
+      D.kapanis = simdi + ODA_SURE; // ikisi de odada: 10 dk içinde maç başlamazsa kapanır
+      k = 'misafir'; yeni = true;
+    }
+    const K = D.k[k], geri = !yeni && !K.ilk && !K.bagli;
+    K.ilk = false;
+    K.ad = temizAd(m.ad); K.gor = gorTemiz(m.gor); K.enY = enYTemiz(m.enY); K.bagli = true; K.kopT = null;
+    if (D.mac) D.mac.haber[k] = Math.max(D.mac.haber[k], simdi);
+    this.kalici = true;
+    c.koltuk = k;
+    c.giden.push([k, { t: 'hos', koltuk: k, token: K.token, s: simdi }]);
+    if (geri && D.k[obur(k)]) c.giden.push([obur(k), { t: 'geri', kim: k }]);
+    this._odaYay(c);
+    // maç ya da sonuç sürerken dönen tarafa durum yeniden gönderilir
+    if (D.mac) { const M = D.mac; c.giden.push([k, { t: 'basla', tur: M.tur, mod: M.mod, tohum: M.tohum, enY: M.enY, baslaAn: M.baslaAn, s: simdi, geri: true }]); }
+    else if (D.sonuc && D.durum === 'sonuc') c.giden.push([k, Object.assign({ t: 'sonuc' }, D.sonuc)]);
+    return c;
+  }
+  // Soket kapandı (ağ koptu ya da uygulama kapandı)
+  kop(k, simdi) {
+    const c = this._bos(), D = this.D;
+    if (!D || !D.k[k] || D.durum === 'kapali') return c;
+    D.k[k].bagli = false; D.k[k].kopT = simdi; this.kalici = true;
+    if (D.k[obur(k)]) c.giden.push([obur(k), { t: 'kopuk', kim: k }]);
+    return c;
+  }
+  // Gelen ileti (koltuğu bilinen soketten)
+  mesaj(k, m, simdi) {
+    const c = this._bos(), D = this.D;
+    if (!D || D.durum === 'kapali' || !D.k[k] || !m || typeof m.t !== 'string') return c;
+    const M = D.mac;
+    if (M) M.haber[k] = Math.max(M.haber[k], simdi);
+    switch (m.t) {
+      case 'ping': c.giden.push([k, { t: 'pong', c: m.c, s: simdi }]); break;
+      case 'mod':
+        if (k === 'kuran' && D.durum === 'bekle' && AG.MODLAR.includes(m.mod) && m.mod !== D.mod) { D.mod = m.mod; this.kalici = true; this._odaYay(c); }
+        break;
+      case 'basla':
+        if (k === 'kuran' && D.durum === 'bekle' && D.k.misafir && D.k.kuran.bagli && D.k.misafir.bagli) this._basla(c, simdi);
+        break;
+      case 'k': {
+        if (!M || m.tur !== M.tur || simdi < M.baslaAn - 1000) break;
+        let yeniD = false;
+        if (m.d && !M.gecersiz[k]) {
+          const neden = AG.makul(M.mod, m.d, M.d[k], (simdi - M.baslaAn) / 1000);
+          if (neden) { M.gecersiz[k] = neden; this.kalici = true; }
+          else { M.d[k] = { T: m.d.T, m: m.d.m, maxVy: m.d.maxVy, won: !!m.d.won, bitisT: m.d.won ? m.d.bitisT : null, sondu: !!m.d.sondu, sonduT: m.d.sondu ? m.d.sonduT : null }; yeniD = true; }
+        }
+        // konum örnekleri ve (doğrulanmış) özet yalnız rakibe
+        const o = Array.isArray(m.o) ? m.o.slice(0, 20).filter(x => Array.isArray(x) && x.length === 6 && x.every(v => v === null || (typeof v === 'number' && isFinite(v)))) : [];
+        if (D.k[obur(k)] && (o.length || yeniD)) c.giden.push([obur(k), yeniD ? { t: 'k', o, d: M.d[k] } : { t: 'k', o }]);
+        this._karar(c, simdi);
+        break;
+      }
+      case 'terk':
+        if (M && m.tur === M.tur) { M.terk[k] = true; this._karar(c, simdi); }
+        break;
+      case 'rovans':
+        if (D.durum === 'sonuc' && D.k.misafir && D.k.kuran.bagli && D.k.misafir.bagli) {
+          D.rovans = Object.assign({ kuran: false, misafir: false }, D.rovans || {}, { [k]: true, t: simdi });
+          if (D.rovans.kuran && D.rovans.misafir) this._basla(c, simdi);
+          else c.giden.push(['hepsi', { t: 'rovans', kuran: D.rovans.kuran, misafir: D.rovans.misafir }]);
+        }
+        break;
+      case 'odaya':
+        if (D.durum === 'sonuc') { D.durum = 'bekle'; D.rovans = null; D.kapanis = simdi + ODA_SURE; this.kalici = true; c.giden.push(['hepsi', { t: 'odaya', kim: k }]); this._odaYay(c); }
+        break;
+      case 'ayril': this._ayril(c, k, simdi); break;
+    }
+    return c;
+  }
+  _ayril(c, k, simdi) {
+    const D = this.D;
+    if (k === 'kuran') { this._kapat(c, 'kuran-cikti', 'kuran'); return; }
+    if (D.mac) { D.mac.terk.misafir = true; this._karar(c, simdi); }
+    D.k.misafir = null; c.kapat.push('misafir');
+    if (D.durum !== 'mac') { D.durum = 'bekle'; D.rovans = null; }
+    D.kapanis = simdi + ODA_SURE; this.kalici = true;
+    c.giden.push(['kuran', { t: 'ayrildi', kim: 'misafir' }]);
+    this._odaYay(c);
+  }
+  // Saat işledi (sarmalayıcı: maçta saniyede bir, değilse alarm anında)
+  zaman(simdi) {
+    const c = this._bos(), D = this.D;
+    if (!D || D.durum === 'kapali') return c;
+    if (simdi - D.kurT > ODA_OMUR || (D.kapanis != null && simdi >= D.kapanis)) { this._kapat(c, 'kapandi'); return c; }
+    if (D.durum === 'mac') this._karar(c, simdi, simdi >= D.mac.sinir);
+    else {
+      for (const k of KOLTUK) {
+        const K = D.k[k];
+        if (!K || K.bagli || K.kopT == null || simdi - K.kopT < BEKLE_KOPMA) continue;
+        if (k === 'kuran') { this._kapat(c, 'kuran-cikti', 'kuran'); return c; }
+        this._ayril(c, 'misafir', simdi);
+      }
+      if (D.rovans && simdi - D.rovans.t >= ROVANS_MS) { D.rovans = null; this.kalici = true; c.giden.push(['hepsi', { t: 'rovans', kuran: false, misafir: false }]); }
+    }
+    return c;
+  }
+  // Sıradaki zaman olayı (ms) ya da null; maç sürerken sarmalayıcı ayrıca saniyede bir zaman() çağırır
+  alarm() {
+    const D = this.D; if (!D || D.durum === 'kapali') return null;
+    const L = [D.kurT + ODA_OMUR];
+    if (D.kapanis != null) L.push(D.kapanis);
+    if (D.mac) L.push(D.mac.sinir);
+    else for (const k of KOLTUK) if (D.k[k] && !D.k[k].bagli && D.k[k].kopT != null) L.push(D.k[k].kopT + BEKLE_KOPMA);
+    if (D.rovans) L.push(D.rovans.t + ROVANS_MS);
+    return Math.min(...L);
+  }
+  macta() { return !!this.D && this.D.durum === 'mac'; }
+}

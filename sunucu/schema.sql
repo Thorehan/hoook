@@ -35,3 +35,16 @@ CREATE TABLE IF NOT EXISTS olay_oyuncu (
   uid TEXT NOT NULL,
   PRIMARY KEY (gun, uid)
 );
+
+-- Arkadaş odası (Görev 5a). Worker bu tabloları ilk istekte kendisi de kurar (CREATE IF NOT EXISTS).
+-- Etkin oda kodları (çakışma ve "var mı" denetimi; oda 2 saat sonra biter, satır sonra silinir)
+CREATE TABLE IF NOT EXISTS oda (
+  kod   TEXT    PRIMARY KEY,
+  bitis INTEGER NOT NULL
+);
+-- Hız sınırı: yanlış kod (IP'nin 10 dk'lık pencereye bağlı özeti) ve oda kurma (oyuncu); geçmiş pencereler silinir
+CREATE TABLE IF NOT EXISTS oda_sinir (
+  anahtar TEXT    PRIMARY KEY,
+  pencere INTEGER NOT NULL,
+  n       INTEGER NOT NULL
+);

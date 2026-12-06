@@ -7,6 +7,7 @@
   'use strict';
   var E = (root && root.KuyuEngine) || (typeof require === 'function' ? require('./engine.js') : null);
   var G = (root && root.KuyuGen) || (typeof require === 'function' ? require('./gen.js') : null);
+  var AG = (root && root.KuyuKapismaAg) || (typeof require === 'function' ? require('./kapisma-ag.js') : null);
   var C = E.CFG, DT = C.DT;
 
   var MODLAR = ['yaris', 'otuz', 'su'];
@@ -177,7 +178,8 @@
   BotKaynagi.prototype.durum = function () { return this.T.durum(); };
 
   // ---------- maç ----------
-  // o: { mod, tohum, rakip (kaynak), acik (öğrenilen türler), oyuncuBot (ölçüm için; oyunda yok) }
+  // o: { mod, tohum, rakip (kaynak), acik (öğrenilen türler), oyuncuBot (ölçüm için; oyunda yok),
+  //      ag (Görev 5a, arkadaş odası: karar yerelde verilmez, sunucudan gelir: agSonuc) }
   function Mac(o) {
     this.mod = o.mod; this.tohum = o.tohum >>> 0; this.A = AYAR[o.mod]; this.t = 0; this.bitti = false; this.sonuc = null;
     // su takvimi: o.suKademe (canlıda zayıf olanın kademesi) ya da bot kademesi
@@ -185,7 +187,9 @@
     this.suKademe = k; this.suT = suTakvim(k);
     this.oy = new Taraf(o.mod, parkur(o.mod, this.tohum, o.acik, this.suT), this.suT);
     this.rakip = o.rakip; this.rakip.baslat(o.mod, this.tohum, o.acik, this.suT);
+    if (this.rakip.ilkKonum) this.rakip.ilkKonum(this.oy.durum()); // ağ rakibi ilk örnek gelene dek başlangıçta durur
     this.oyuncuBot = o.oyuncuBot || null;
+    this.ag = !!o.ag; this.oySon = false; // ağ: oyuncu kendi maçını bitirdi (sim durur), karar sunucudan beklenir
     this.gunluk = []; // oyuncunun dokunuşları: [sim zamanı, 'b' | 'k', x, y] (Görev 5: sunucu doğrulaması)
   }
   Mac.prototype.sim = function () { return this.oy.s; };
@@ -195,9 +199,21 @@
   // Bir DT: iki taraf aynı sim zamanında ilerler, sonra mod kuralı bakılır
   Mac.prototype.adim = function () {
     if (this.bitti) return;
-    if (this.oyuncuBot && this.oy.s.status === 'play') this.oyuncuBot.adim(this.oy.s);
-    this.oy.adim(); this.rakip.adim(); this.t += DT;
+    if (!this.oySon) {
+      if (this.oyuncuBot && this.oy.s.status === 'play') this.oyuncuBot.adim(this.oy.s);
+      this.oy.adim();
+    }
+    this.rakip.adim(); this.t += DT;
+    if (this.ag) { if (!this.oySon && AG.sonMu(this.mod, this.ozet())) this.oySon = true; return; }
     this.karar();
+  };
+  // Ağ özeti (kapisma-ag.js ozet): sunucuya giden
+  Mac.prototype.ozet = function () { return AG.ozet(this.oy.durum()); };
+  // Sunucunun kararı (ağ): kazanan 'oy' | 'rakip' | 'berabere'
+  Mac.prototype.agSonuc = function (kazanan, neden) {
+    if (this.bitti) return this.sonuc;
+    this.bitti = true; this.sonuc = { kazanan: kazanan, neden: neden, sure: this.t, oy: this.oy.durum(), rakip: this.rakip.durum(), gunluk: this.gunluk.length };
+    return this.sonuc;
   };
   Mac.prototype.karar = function () {
     var a = this.oy.durum(), b = this.rakip.durum(), A = this.A, m = this.mod, kazanan = null, neden = '';
@@ -272,7 +288,7 @@
   }
 
   var api = { MODLAR: MODLAR, CARK_IKI: CARK_IKI, AYAR: AYAR, OGRENME: OGRENME, HAVUZ: HAVUZ, GUCLER: GUCLER, TEST_TARZ: TEST_TARZ,
-    acikTurler: acikTurler, suHizi: suHizi, suTakvim: suTakvim, parkur: parkur, Taraf: Taraf, Bot: Bot, BotKaynagi: BotKaynagi, Mac: Mac, cark: cark, havuzTohum: havuzTohum, rng: rng,
+    acikTurler: acikTurler, AgKaynagi: AG && AG.AgKaynagi, suHizi: suHizi, suTakvim: suTakvim, parkur: parkur, Taraf: Taraf, Bot: Bot, BotKaynagi: BotKaynagi, Mac: Mac, cark: cark, havuzTohum: havuzTohum, rng: rng,
     GOREVLER: GOREVLER, gorevSec: gorevSec, gorevBak: gorevBak, gorevIlerleme: gorevIlerleme };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuKapisma = api;

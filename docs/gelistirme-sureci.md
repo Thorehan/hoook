@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-12-06 · v0.99.42 · Arkadaş odası (Görev 5a): oda kur / koda katıl / davet bağlantısı, bekleme odası, ağ maçı (Durable Object, karar sim zamanına göre), rövanş, kopma ve yeniden bağlanma; yalnız `?online=yerel`, Worker yüklenmeye hazır; uçtan uca ölçüm aracı `tools/oda-uctan.js`.
 - 2026-12-06 · v0.99.41 · Açılış yolu (Fable onayı): harita tabelaları ve hapı, bölüm sayfası hapı, sonuç kartı satırı, kilitli Ranked çubuğu, numaralı kilit rozeti, Ranked açılış anı; öğretici işaret taslağı.
 - 2026-12-06 · v0.99.40 · Bildirim alt sayfaların üstünde (kilitli Ranked bildirimi görünmüyordu); açılış yolu yaklaşım belgesi ve dört boyutta taslaklar.
 - 2026-12-06 · v0.99.39 · Ana ekran üst şeridi kirişin dikey ortasında (Törehan); paralar ad ile ayar arasında ortada.
