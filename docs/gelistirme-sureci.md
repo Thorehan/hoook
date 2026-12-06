@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-12-06 · v0.99.49 · Sarnıç 15 imza bölümü (`js/sarnic.js` → `IMZA`, `kur`), deneme `?deneme=sarnic&b=…`, denge aracı `tools/sarnic-denge.js` (18 model, tek taraf iki tampon modunda); EN metinler; iki yol arayüzü onaylandı (`docs/sarnic/iki-yol.md` §7).
 - 2026-12-06 · v0.99.48 · Sarnıç görünüşü (Aşama 2 adım 1, renk A turkuaz): bölge `sarnic` (duvar, kemer, su ışığı, turkuaz su, müzik, damla sesi), yayında gizli (`SARNIC_YAYIN`), makara denemeleri Sarnıç'ta; iki yol arayüz yaklaşımı `docs/sarnic/iki-yol.md` (onay bekliyor).
 - 2026-12-06 · v0.99.47 · Makara ayarı (Törehan onayı, Fable kararı): pencere 70 birim (M1 110), itiş 520, doğru bırakıştan sonra yükselişte yerçekimi %75 (hız tavanı aynı, fırlayış ~27,6 m), ön işaret (ray ısınır), `makara-olcum.js`'e doğru anı yakalama oranı (insan zamanlaması modeli).
 - 2026-12-06 · v0.99.46 · Sarnıç Paket 1 Aşama 1 ikinci deneme: yüzen halka beğenilmedi; makara halkası denemesi (`?deneme=tasiyici`, M1–M4, `js/sarnic.js` → `MAKARA`), motor `makaraAdim` (yalnız makara varken), ölçüm aracı `tools/makara-olcum.js`, `MAKARA=1 nisan.js`, belge `docs/sarnic-makara.md`; en.js sözdizimi hatası düzeltildi, kontrol.js `js/dil/`'i de denetliyor.

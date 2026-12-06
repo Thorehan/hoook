@@ -132,7 +132,7 @@
   // kalktı (save.uzunBest). v0.93 (A5.3): ikinci yolculuk da kısa bölümler, 84–166 (gen.createKisaIkinci(n − 83)); eski uzun ikinci yolculuk save.uzunIkinci.
   var KISA_SAYI = (window.KuyuBolumler && window.KuyuBolumler.kisaSayi) || 0, BOLUM_SAYI = KISA_SAYI * 2;
   function kisaMi(n) { return n >= 1 && n <= KISA_SAYI; }
-  function noYazi(n) { return n > 2000 ? 'M' + (n - 2000) : n > 1000 ? 'D' + (n - 1000) : n; } // ekranda görünen numara (v0.92'den beri bölüm numarasıyla aynı; v0.99.45: yüzen halka denemesi D1–D4)
+  function noYazi(n) { return n > 3000 ? (window.KuyuSarnic ? window.KuyuSarnic.imzaNo()[n - 3001] : n - 3000) : n > 2000 ? 'M' + (n - 2000) : n > 1000 ? 'D' + (n - 1000) : n; } // ekranda görünen numara (v0.92'den beri bölüm numarasıyla aynı; v0.99.45: yüzen halka denemesi D1–D4)
   function levelDef(n) {
     n = Math.max(1, Math.min(BOLUM_SAYI, Math.floor(n) || 1));
     if (!genCache[n]) { genCache[n] = kisaMi(n) ? GEN.createKisa(n) : GEN.createKisaIkinci(n - KISA_SAYI); kraliceKur(genCache[n], n); }
@@ -554,13 +554,16 @@
   }
   // Yüzen halka denemesi (v0.99.45): bölüm gibi oynanır, numarası 1000 + i (kayda yazılmaz; noYazi "D1" gösterir)
   // Makara denemesi (v0.99.46): tur 'makara', numarası 2000 + i (noYazi "M1")
+  // Sarnıç imza bölümleri (v0.99.49): tur 'imza', i sıradaki imza (1–15), numarası 3000 + i (noYazi gerçek numara: 167 …); yayından önce yalnız ?deneme=sarnic
   function startYuzDeneme(i, tur) {
     if (!window.KuyuSarnic) return;
     istatBitir('terk');
     dailyKey = null; weekKey = null; meydan = null; sarkitDeneme = false;
-    denemeTur = tur === 'makara' ? 'makara' : 'yuzen';
-    var KS = window.KuyuSarnic, d = denemeTur === 'makara' ? KS.makara(i) || KS.makara(1) : KS.deneme(i) || KS.deneme(1);
-    yuzDeneme = d.deneme; mode = 'level'; yeni = true; levelNo = (denemeTur === 'makara' ? 2000 : 1000) + yuzDeneme; def = d; deaths = 0;
+    denemeTur = tur === 'makara' || tur === 'imza' ? tur : 'yuzen';
+    var KS = window.KuyuSarnic, NO = KS.imzaNo(), d;
+    if (denemeTur === 'imza') { i = NO[(i | 0) - 1] ? i | 0 : 1; d = KS.imza(NO[i - 1]); d.deneme = i; }
+    else d = denemeTur === 'makara' ? KS.makara(i) || KS.makara(1) : KS.deneme(i) || KS.deneme(1);
+    yuzDeneme = d.deneme; mode = 'level'; yeni = true; levelNo = (denemeTur === 'imza' ? 3000 : denemeTur === 'makara' ? 2000 : 1000) + yuzDeneme; def = d; deaths = 0;
     $('puan').hidden = true;
     $('baslik').textContent = noYazi(levelNo) + '. ' + dl(def.name);
     levelBolge = def.bolge || 0;
@@ -3616,11 +3619,11 @@
   function yuzSonuc() {
     var ff = E.fireflyCount(sim), ffT = sim.fireflies.length, shots = sim.shots - sim.misses;
     var perfect = shots <= def.par && !sim.donus, flow = sim.maxCombo >= def.flow;
-    var mak = denemeTur === 'makara', sayi = mak ? window.KuyuSarnic.makaraSayi : window.KuyuSarnic.denemeSayi, harf = mak ? 'M' : 'D';
+    var imz = denemeTur === 'imza', mak = denemeTur === 'makara' || imz, NO = window.KuyuSarnic.imzaNo(), sayi = imz ? NO.length : mak ? window.KuyuSarnic.makaraSayi : window.KuyuSarnic.denemeSayi, harf = mak ? 'M' : 'D';
     var son = yuzDeneme >= sayi, binme = mak ? sim.makaraSure || 0 : sim.yuzenSure || 0, dogru = sim.makaraItis || 0, binis = sim.makaraSay || 0;
     $('kart').className = 'kart sonuc';
     $('kart').innerHTML =
-      '<div class="sonuc-bas"><div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2></div><span>' + noYazi(levelNo) + '. ' + dl(def.name) + ' · ' + dl(mak ? 'makara denemesi' : 'yüzen halka denemesi') + (deaths ? ' · ' + dl('{n}. deneme', { n: deaths + 1 }) : '') + '</span></div>' +
+      '<div class="sonuc-bas"><div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2></div><span>' + noYazi(levelNo) + '. ' + dl(def.name) + ' · ' + dl(imz ? 'Sarnıç denemesi' : mak ? 'makara denemesi' : 'yüzen halka denemesi') + (deaths ? ' · ' + dl('{n}. deneme', { n: deaths + 1 }) : '') + '</span></div>' +
       '<div class="madalyalar">' +
       medal(ffT > 0 && ff >= ffT, ICON.ff, 'Ateşböceği', ff + '/' + ffT, false, 0) +
       medal(perfect, ICON.perfect, dl('Kusursuz'), sim.donus ? dl('{n} kez fenere döndün', { n: sim.donus }) : dl('{a}/{b} atış', { a: shots, b: def.par }), false, 1) +
@@ -3633,7 +3636,7 @@
         : stat(IK.metre, dl('şamandırada {n} sn', { n: fmt(binme, 1) }), dl('şamandırayla {n} saniye taşındın', { n: fmt(binme, 1) }), false)) +
       '</div>' +
       '<p class="odul-hesap">' + dl('Deneme: kayıt, ödül ve görev sayılmaz.') + '</p>' +
-      '<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (son ? dl('Baştan · {h}1', { h: harf }) : dl('Deneme {h}{n}', { h: harf, n: yuzDeneme + 1 })) + ' ›</button>' +
+      '<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (imz ? dl('{n}. bölüm', { n: NO[son ? 0 : yuzDeneme] }) : son ? dl('Baştan · {h}1', { h: harf }) : dl('Deneme {h}{n}', { h: harf, n: yuzDeneme + 1 })) + ' ›</button>' +
       '<div class="dur-iki"><button type="button" id="tekrarBtn">Tekrar</button><button type="button" id="menuDonBtn">Ana menü</button></div>';
     showSheet();
     [ffT > 0 && ff >= ffT, perfect, flow].forEach(function (ok, i) { if (ok) setTimeout(function () { tone([784, 988, 1175][i], 0.22, 'triangle', 0.05); }, 380 + i * 280); });

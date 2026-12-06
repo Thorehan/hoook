@@ -1,4 +1,4 @@
-# İki yol: Kuyu ve Sarnıç (arayüz yaklaşımı, Fable onayı bekliyor)
+# İki yol: Kuyu ve Sarnıç (arayüz yaklaşımı, onaylandı 06/12)
 
 Aşama 2 kararı (Fable, 06/12): 83'ü bitiren Sarnıç'a girer. İkinci yolculuk (84–166) ve Sarnıç (167–206) yan yana iki yoldur, her biri kendi içinde sıralı. Bu belge iki yolun ana ekranda ("dokun ve başla") ve haritada nasıl göründüğünü anlatır. Kod yazılmadı; taslak yalnız ekran görüntüsü içindir (`docs/sarnic/iki-yol-taslak.js`, oyunun konsolunda çalışır, oyuna yüklenmez).
 
@@ -58,7 +58,18 @@ Ekranlar `docs/sarnic/ekran/` içinde, her durum 360, 375, 390 ve 430 genişlikt
 | İkinci yolculuk bitti, Sarnıç sürüyor | Etkin yol Sarnıç; yol çipi kalkar |
 | İkisi de bitti | Bugünkü "hepsi bitti" davranışı |
 
-## 7 · Sorular (Fable)
+## 7 · Kararlar (Törehan ve Fable, 06/12)
+
+Yaklaşım taslaklardaki hâliyle onaylandı.
+1. 83 geçilince etkin yol **Sarnıç** olur (Törehan): OYNA 167'yi açar, İkinci yolculuk yol çipinde bekler. 83'ü zaten geçmiş eski kayıtta etkin yol değişmez; Sarnıç çipi "Yeni" rozetiyle ve bir kez açılış kartıyla duyurulur.
+2. Sarnıç etkinken OYNA turkuaz (Törehan).
+3. Yıldız çipi sekmelerin alt satırına taşınır.
+4. Yayından önce sekme, çip ve hap gizli.
+5. Sarnıç açılış yolu kademe "hepsi" kayıtlarda da görünür.
+
+Sıra: imza bölümleri (v0.99.49) → iki yol arayüzü → kalan bölümler. Teslimde dört boyutta gerçek görüntü ve telefon listesi.
+
+## 8 · Sorular (yanıtlandı, §7)
 
 1. 83 geçilince etkin yol ne olsun? **Öneri:** Kuyu kalsın (84 "İkinci yolculuk" akışı bozulmaz), Sarnıç yol çipinde "Yeni" ile beklesin. Seçenek: otomatik Sarnıç'a geçsin.
 2. Etkin yol Sarnıç'ken OYNA turkuaz olsun mu? **Öneri:** evet. Seçenek: her zaman turuncu, yalnız alt satır değişsin.

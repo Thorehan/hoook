@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.48)
+## Son durum (v0.99.49)
+
+- **v0.99.49** (06/12/2026, Sarnıç Aşama 2 adım 2, Fable onayı): 15 imza bölümü (167, 168, 169, 173, 176, 177, 180, 186, 187, 190, 196, 197, 200, 205, 206; `js/sarnic.js` → `IMZA`) ve denge aracı `tools/sarnic-denge.js`. Yayında görünmez; deneme `?deneme=sarnic&b=167`. Bütün kurallar geçiyor (hatasız yanmaz ve bitirir, tek taraf 0, spam temkinliden yavaş, doğru an geç bırakıştan hızlı, ateşböceği madalyası alınabilir). Uzunluk planın 50–110 m'si yerine Kuyu kısa bölümleri gibi 174–446 m (Fable'a bildirildi). Regresyon 21 çıktı birebir aynı (166 bölüm, Günlük/Haftalık, Kapışma). İki yol arayüzü onaylandı (`docs/sarnic/iki-yol.md` §7). **Sıradaki:** iki yol arayüzü, sonra 25 tarifli bölüm (v0.99.50).
 
 - **v0.99.48** (06/12/2026, Sarnıç Aşama 2 adım 1, Fable onayı): Sarnıç görünüşü (bölge `sarnic`: turkuaz duvar, kemerler, su ışığı, turkuaz su, müzik, bitiş sesi). Yayında görünmez (`SARNIC_YAYIN` false); yalnız `?deneme=tasiyici` makara denemeleri Sarnıç'ta. Regresyon 21 çıktı birebir aynı. İki yol arayüzü (harita sekmeleri, ana ekranda yol çipi) yaklaşımı `docs/sarnic/iki-yol.md`, Fable onayı bekliyor. Sıradaki: 15 imza bölümü + `tools/sarnic-denge.js` (v0.99.49).
 

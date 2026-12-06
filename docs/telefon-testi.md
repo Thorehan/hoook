@@ -495,6 +495,20 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 72. Sarnıç imza bölümleri (v0.99.49, 10 dk)
+Adres: https://thorehan.github.io/hoook/?deneme=sarnic&b=167 (sonuç kartındaki düğme sıradaki imza bölümünü açar: 167 → 168 → 169 → 173 → … → 206). Başka bir bölümden başlamak için `b=` yerine numarayı yaz (ör. `b=187`). Asıl soru: **makara bölümleri birbirinden farklı ve zevkli mi, iki yol kararı gerçek mi?**
+- [ ] 167–169: makarada altın parçada bırakınca fırlayıp sıradaki makaraya havada tutunabiliyor musun? Geç bırakınca da ilerleyebiliyor musun (takılmadan)?
+- [ ] 168: erken bırakınca alçakta kalıp yan halkalardan devam edebiliyor musun?
+- [ ] 177 hız halkası ve 180 sarkaç makarayla birlikte anlaşılır mı?
+- [ ] 187 ve 190: iki yol gerçekten seçim gibi mi (makara hızlı, öbür yol ateşböceği ya da kor)? Hangisini seçtin?
+- [ ] 196–206 izleyen su: makarada geç kalınca su yetişiyor ama hatasız oynayınca hiç yanmıyor musun?
+- [ ] 200: altın zincir makaralarda; üç makarayı akış koparmadan bağlayınca zincir tamamlanıyor mu?
+- [ ] 205 ve 206: fener yanıyor mu, yanınca fenere dönüyor musun? 206 çok uzun (~45 sn) geliyor mu?
+- [ ] Duvardaki yazılar sağdaki duraklat düğmesinin altında kalmıyor mu?
+- [ ] İngilizce seçiliyken bölüm adları ve yazılar İngilizce mi?
+- [ ] Normal Hikâye, Günlük ve Kapışma'da hiçbir şey değişmedi mi?
+- **Karar:** bölümler iyi mi? Evet / Şu bölüm sıkıcı: … / Şu bölüm zor: …
+
 ## 71. Sarnıç görünüşü (v0.99.48, 3 dk)
 Adres: https://thorehan.github.io/hoook/?deneme=tasiyici (M1–M4 artık Sarnıç görünüşünde). Asıl soru: **Sarnıç parlak çizgi film gibi mi, Taş Kuyu'dan ayrı bir yer gibi duruyor mu?**
 - [ ] Duvar turkuaz-yeşil ve yeterince aydınlık mı (karanlık, kasvetli değil)?

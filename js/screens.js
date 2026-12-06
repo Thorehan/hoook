@@ -12,7 +12,7 @@
   if (q.get('online') && ONL) ONL.ayarBaglanti(q.get('online')); // ?online=yerel: yerel sahte skor sunucusu; ?online=kapat
   var meydanLink = ONL && q.get('meydan') ? ONL.meydanCoz(q.get('meydan')) : null;
   // v0.99.42 arkadaş odası daveti: ?oda=K7QF (dil seçiminden sonra doğrudan odaya; js/arkadas.js)
-  var deepLink = /^[A-Za-z0-9]{4}$/.test(q.get('oda') || '') ? { mode: 'oda', kod: q.get('oda') } : q.get('deneme') === 'yuzen' ? { mode: 'yuzen', n: /^[1-9]$/.test(q.get('d') || '') ? +q.get('d') : 1 } : q.get('deneme') === 'tasiyici' ? { mode: 'makara', n: /^[1-9]$/.test(q.get('d') || '') ? +q.get('d') : 1 } : meydanLink ? { mode: 'meydan', m: meydanLink } : /^(yaris|otuz|su|cark)$/.test(q.get('kapisma') || '') ? { mode: 'kapisma', m: q.get('kapisma'), bot: /^[0-4]$/.test(q.get('bot') || '') ? +q.get('bot') : 1, tohum: /^\d+$/.test(q.get('tohum') || '') ? +q.get('tohum') : null } : q.get('mod') === 'gunluk' ? { mode: 'daily' } : q.get('mod') === 'haftalik' ? { mode: 'weekly' } : q.get('mod') === 'sonsuz' ? { mode: 'endless' } : q.get('bolum') ? { mode: 'level', n: parseInt(q.get('bolum'), 10) || 1 } : q.get('hikaye') ? { mode: 'hikaye', n: parseInt(q.get('hikaye'), 10) || 1 } : null;
+  var deepLink = /^[A-Za-z0-9]{4}$/.test(q.get('oda') || '') ? { mode: 'oda', kod: q.get('oda') } : q.get('deneme') === 'yuzen' ? { mode: 'yuzen', n: /^[1-9]$/.test(q.get('d') || '') ? +q.get('d') : 1 } : q.get('deneme') === 'tasiyici' ? { mode: 'makara', n: /^[1-9]$/.test(q.get('d') || '') ? +q.get('d') : 1 } : q.get('deneme') === 'sarnic' ? { mode: 'imza', no: /^\d{3}$/.test(q.get('b') || '') ? +q.get('b') : 0 } : meydanLink ? { mode: 'meydan', m: meydanLink } : /^(yaris|otuz|su|cark)$/.test(q.get('kapisma') || '') ? { mode: 'kapisma', m: q.get('kapisma'), bot: /^[0-4]$/.test(q.get('bot') || '') ? +q.get('bot') : 1, tohum: /^\d+$/.test(q.get('tohum') || '') ? +q.get('tohum') : null } : q.get('mod') === 'gunluk' ? { mode: 'daily' } : q.get('mod') === 'haftalik' ? { mode: 'weekly' } : q.get('mod') === 'sonsuz' ? { mode: 'endless' } : q.get('bolum') ? { mode: 'level', n: parseInt(q.get('bolum'), 10) || 1 } : q.get('hikaye') ? { mode: 'hikaye', n: parseInt(q.get('hikaye'), 10) || 1 } : null;
   var save = function () { return G.save(); };
   var IK = window.KuyuIkon; // v0.90: çizilmiş SVG ikonlar (js/ikon.js), yazı simgeleri yerine
   function yildizTekrar(n) { var h = ''; for (var i = 0; i < n; i++) h += IK.svg('yildiz'); return h; }
@@ -302,6 +302,7 @@
   }
   function openDeepLink() {
     var d = deepLink; deepLink = null;
+    if (d.mode === 'imza') { if (G.startYuzDeneme && window.KuyuSarnic) G.startYuzDeneme(window.KuyuSarnic.imzaNo().indexOf(d.no) + 1 || 1, 'imza'); return; } // v0.99.49: Sarnıç imza bölümleri (?deneme=sarnic&b=187)
     if (d.mode === 'makara') { if (G.startYuzDeneme) G.startYuzDeneme(d.n, 'makara'); return; } // v0.99.46: Sarnıç makara (taşıyıcı halka) denemesi
     if (d.mode === 'yuzen') { if (G.startYuzDeneme) G.startYuzDeneme(d.n); return; } // v0.99.45: Sarnıç yüzen halka denemesi; adres kalır (yenileyince yine açılır)
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
