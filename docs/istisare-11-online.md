@@ -51,6 +51,13 @@ Giriş noktası (varsayılan: Yarışma sekmesi, 10. bölümden sonra), sıradan
 
 ## Uygulama günlüğü
 
+### v0.99.39 (06/12/2026) · üst şerit hizası (Törehan 06/12)
+
+- Ad, ateşböceği, altın hapları ve ayar düğmesi kiriş tahtasının dikey ortasında: tahta 66 px (kısa ekranda 62), hap 44 + 3 px gölge; önceden üstte 16, altta 3 px boşluk vardı (kısa ekranda gölge tahtadan 1 px taşıyordu). Şimdi üstte 10 ve altta 9 px (kısa ekranda 8 ve 7). Etiket ipleri kirişin altından başladığı için akış kaydırılmadı, yalnız şerit yukarı alındı (`#ekAna .ana-ust { top }`).
+- Gruplama: ad solda, paralar ad ile ayar arasında ortada, ayar sağda; sıra aynı. Altın hapı gizliyken ve kilitli (gri) hâlde hiza aynı.
+- Market, Koleksiyon, Yarışma, Profil başlıklarında bu sorun yok (bakiye hapı 81 px'lik kirişin üst yarısında, başlık tabelası ipten sarkıyor); dokunulmadı.
+- Önce/sonra: `docs/istisare-11/ekran/ust-serit-{once,sonra}-{altinli,altinsiz}-{360,375,390,430}.png`, `…-kilitli-360.png`.
+
 ### v0.99.38 (06/12/2026) · açılış kuralı: sıradan Kapışma herkese açık (Törehan 06/12)
 
 - Sıradan Kapışma ve arkadaş odası ilk açılıştan herkese açık (5. bölüm eşiği kalktı); ana ekranda Kapışma etiketi ilk günden. Bölüm eşiği yalnız Ranked'de: **36. bölüm** (Maden'in sonu; Törehan 06/12); açılış kartı ve 30 altın hediye 36'da. Ranked'i önceden açmış kayıt (hediye alınmış ya da ranked maç oynanmış) açık kalır; ilerlemesi olan eski kayıtta hepsi açık (değişmedi).

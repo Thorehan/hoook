@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.38)
+## Son durum (v0.99.39)
+
+- **v0.99.39** (06/12/2026, Fable, Törehan'ın tarifi): ana ekranın üst şeridi kirişin dikey ortasında (önceden hap tahtanın alt kenarına oturuyordu, kısa ekranda 1 px taşıyordu); paralar ad ile ayar arasında ortada. Diğer sayfaların kirişinde sorun yok, dokunulmadı. Görüntüler `docs/istisare-11/ekran/ust-serit-{once,sonra}-*.png`.
 
 - **v0.99.38** (06/12/2026, Fable): açılış kuralı (Törehan 06/12): sıradan Kapışma ilk günden herkese açık, bölüm eşiği yalnız Ranked'de (36, Maden'in sonu; hediye 30 altın orada); altın 10'dan (Günlük) birikir, hap ilk altında görünür; açılmamış girişler gri ve soluk durur, dokununca ne zaman açılacağı yazar; yeni oyuncuya maç kartında kontrol ipucu, bot Acemi'den. Telefonda: `docs/telefon-testi.md` §63. Sırada: Görev 5a (arkadaş odası; yaklaşım onaylı, `docs/istisare-11-arkadas-odasi.md`).
 

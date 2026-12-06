@@ -270,6 +270,12 @@ button, [role="tab"] { -webkit-tap-highlight-color: transparent; touch-action: m
 #ekAna .para-hap { background: var(--s-cizgi); }
 #ekAna .para-hap .arti { background: var(--s-yesil); }
 #ekAna .cark-btn { background: var(--s-gece2); }
+/* v0.99.39 (Törehan 06/12): üst şerit kirişin dikey ortasında. Tahta 66 px (kısa ekranda 62), hap 44 + 3 px gölge; önceden hap
+   tahtanın alt kenarına oturuyordu. Etiket ipleri kirişin altından başladığı için akış kaymaz, yalnız şerit yukarı alınır.
+   Gruplama: ad solda, paralar ad ile ayar arasında ortada, ayar sağda (sıra aynı). */
+#ekAna .ana-ust { top: -6px; }
+#ekAna #paraBtn, #ekAna .ana-ust .cark-btn { margin-left: auto; }
+@media (max-height: 700px) { #ekAna .ana-ust { top: -8px; } }
 
 /* ---------- askılar: üç sütun, her biri kirişten iple sarkar ---------- */
 #ekAna .askilar { display: flex; justify-content: space-between; align-items: flex-start; width: 100%; max-width: 448px; margin: 12px auto 0; pointer-events: none; }
