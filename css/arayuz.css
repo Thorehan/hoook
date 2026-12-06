@@ -1916,6 +1916,18 @@ li.yapay { opacity: .72; }
 .acl-tabela.kilitli .acl-tk { filter: grayscale(1) brightness(.78); }
 .acl-tabela.salla { animation: aclTabelaSal .7s cubic-bezier(.3, .6, .4, 1) .35s; }
 @keyframes aclTabelaSal { 0% { transform: rotate(var(--e)); } 25% { transform: rotate(-8deg); } 55% { transform: rotate(5deg); } 80% { transform: rotate(-2deg); } 100% { transform: rotate(var(--e)); } }
+/* v0.99.44 öğretici bölüm işareti: sıradaki öğretici halkanın yanında küçük asılı sarı kart (simge + "Yeni"); dokunulmaz.
+   Açılış tabelasından küçük (62 px) ve sarı zeminli, ayrı okunsun. Perdenin altında kalır. */
+.ogr-isaret { position: absolute; z-index: 3; width: 62px; margin-left: -31px; transform-origin: 50% -18px; transform: rotate(var(--e, -3deg)); pointer-events: none; }
+.ogr-isaret::before { content: ''; position: absolute; left: 50%; top: -18px; width: 3px; height: 16px; margin-left: -1.5px; background: var(--s-ip); }
+.ogr-isaret::after { content: ''; position: absolute; left: 50%; top: -23px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #8a7f6a; border: 2px solid var(--s-cizgi); }
+.ogr-k { display: flex; flex-direction: column; align-items: center; gap: 1px; border: 3px solid var(--s-cizgi); box-shadow: 0 3px 0 var(--s-cizgi); border-radius: 11px; background: var(--s-bocek); color: var(--s-cizgi);
+  padding: 4px 3px 3px; font: 400 13px/1 var(--font-afis); }
+.ogr-k > .ik { width: 26px; height: 26px; }
+.ogr-k b { display: flex; align-items: center; gap: 2px; font-weight: 400; white-space: nowrap; }
+.ogr-k b .ik { width: 12px; height: 12px; }
+.ogr-k b .ik path { fill: var(--s-bocek); }
+.ogr-k b .ik circle { display: none; }
 /* b) haritada kirişin altında hap (bilgi, dokunulmaz); "Karanlık" tabelası inince çekilir */
 .acl-hap { position: absolute; z-index: 5; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 82px); transform: translateX(-50%) rotate(-1.5deg); display: flex; align-items: center; gap: 6px; white-space: nowrap;
   background: var(--s-gece2); color: var(--s-krem); border: 3px solid var(--s-cizgi); box-shadow: 0 3px 0 var(--s-cizgi); border-radius: 16px; padding: 3px 10px 3px 4px;

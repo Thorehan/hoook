@@ -343,6 +343,7 @@
     'Video yarıda kaldı, ödül yok': 'Video stopped early, no reward',
     '{ad} sende vardı: +{n} ateşböceği': 'You already had {ad}: +{n} fireflies',
     'Yeni: {ad}': 'New: {ad}',
+    'Yeni': 'New', // v0.99.44 öğretici bölüm işareti
     '+{n} ateşböceği cüzdana eklendi': '+{n} fireflies added to your wallet',
     'Giyildi: {ad}': 'Equipped: {ad}',
     '{n}. gün': 'Day {n}',

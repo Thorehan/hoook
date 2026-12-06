@@ -485,6 +485,16 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] "Odadan çık" soru soruyor mu? Kuran çıkınca misafirde "{ad} odayı kapattı" mı? Android geri tuşu bekleme odasında önce soru mu açıyor?
 - [ ] İngilizce seçiliyken bütün oda metinleri İngilizce mi?
 
+## 67. Öğretici bölüm işareti ve Kapışma notları (v0.99.44, 5 dk)
+- [ ] Haritada sıradaki öğretici bölümün (ör. 17 geçildiyse 19, Yükselen Su) halkasının yanında küçük sarı kart var mı: simge + "Yeni", ad yok? Yalnız bir tane mi?
+- [ ] Simge o bölümün yeni şeyini anlatıyor mu (19: yükselen su, 20: kor halka, 22: yay …)? Küçük ekranda seçilebiliyor mu?
+- [ ] Öğretici bölümü geç: kart o halkadan kalkıp bir sonraki öğretici bölüme mi geçti? Sonuç kartında yeni bir satır çıkmadı mı?
+- [ ] 10. bölüm sıradayken: sarı kart halkanın bir yanında, gri "Yarışma · 10. bölüm" tabelası öbür yanında mı, üst üste binmiyor mu?
+- [ ] Kart halkaya, "Sıradaki" yazısına ya da Çıra'ya biniyor mu? Halkaya dokunmak hâlâ bölüm sayfasını açıyor mu?
+- [ ] Yeni bir oyuncuyla (ya da alevlenmeyi hiç görmemiş kayıtla) Kapışma'da botla oyna, maçta alevlen: sonuç kartının üstüne "Alevlendin!" notu çıkmadı mı? Sonra Hikâye'de alevlenince not çıkıyor mu?
+- [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
+- [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

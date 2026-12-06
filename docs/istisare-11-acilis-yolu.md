@@ -1,6 +1,6 @@
 # Açılış yolu · yaklaşım (İstişare 11, 06/12/2026)
 
-Törehan'ın isteği: oyuncu açılış bölümüne varmadan orada ne açılacağını bilsin, yaklaştıkça hissetsin ("o bölüme gelmeden orada ranked açılacağını bilsinler"). Yön (a–f) Fable'ın onayından geçti. **Onay (Törehan, 06/12): taslaklardaki hâliyle onaylandı; v0.99.41'de uygulandı** (aşağıda "Uygulama v0.99.41"). Öğretici bölüm işareti ayrı onay bekliyor (en sonda).
+Törehan'ın isteği: oyuncu açılış bölümüne varmadan orada ne açılacağını bilsin, yaklaştıkça hissetsin ("o bölüme gelmeden orada ranked açılacağını bilsinler"). Yön (a–f) Fable'ın onayından geçti. **Onay (Törehan, 06/12): taslaklardaki hâliyle onaylandı; v0.99.41'de uygulandı** (aşağıda "Uygulama v0.99.41"). Öğretici bölüm işareti: **Törehan 06/12 onayladı (taslaktaki hâliyle), v0.99.44'te uygulandı** (en sonda).
 
 Taslak görüntüler gerçek oyun ekranının üstüne çizildi (`docs/istisare-11/acilis-yolu-taslak.js`, yalnız önizlemede yüklenir, oyuna bağlı değil). Dört boyutta: `docs/istisare-11/ekran/acilis-yolu-{harita,sayfa,sonuc,kilitli-kart,an}-{360,375,390,430}.jpg`. Görüntülerdeki pembe "taslak" damgası çizimin parçası değildir.
 
@@ -160,7 +160,7 @@ Görüntüler gerçek oyundan (taslak değil): `docs/istisare-11/ekran/acilis-v4
 - Yeni metinler `en.js`'te: "{n} levels to Ranked", "Ranked unlocked!", "Beat this level to unlock Ranked", "Unlocks at level {n}" ve diğer açılışlar için aynı kalıp.
 - Denetim: `node tools/kontrol.js`; mekanik ve üretici değişmedi. Tarayıcıda dört boyutta: harita (33 geçilmiş), sayfa (35), sonuç (34 ve 36), kilitli kart (27), açılış anı (36), rozet (4).
 
-## Öğretici bölüm işareti · taslak (onay bekliyor)
+## Öğretici bölüm işareti · taslak (onaylandı 06/12, uygulama v0.99.44 aşağıda)
 
 Görüntüler (taslak, pembe damga): `docs/istisare-11/ekran/ogretici-taslak-{tek,yanyana}-{360,375,390,430}.jpg`. Çizim `acilis-yolu-taslak.js` → `AcilisTaslak.ogretici(n, tür)`.
 
@@ -170,3 +170,14 @@ Görüntüler (taslak, pembe damga): `docs/istisare-11/ekran/ogretici-taslak-{te
 - **tek** görüntüleri: 17 geçilmiş, işaret 19'da (Yükselen Su), yanında açılış tabelası yok.
 - Boyut: 62 px genişlik (açılış tabelası 92 px); sarı zemin açılış tabelasının krem/gri zemininden ayrılsın diye.
 - Simgeler: her öğretici bölümün halkası için ayrı küçük simge gerekir (21 bölüm; bazıları aynı simgeyi paylaşabilir: TAM, Kutu ve Kapak gibi halka olmayanlar için mekaniğin simgesi). Uygulamada `ikon.js`'e eklenir.
+
+## Uygulama v0.99.44 · öğretici bölüm işareti
+
+Onay (Törehan 06/12, Fable üzerinden): taslak olduğu gibi; yalnız en yakını, geçilince kalkar, sonuç kartında satır yok, tabelayla aynı halkadaysa öbür yana, 21 simge `ikon.js`'te, "hepsi açık" eski kayıtlar da görür.
+
+Görüntüler gerçek oyundan: `docs/istisare-11/ekran/ogretici-v44-tek-{360,375,390,430}.jpg` (17 geçilmiş, işaret 19'da) ve `ogretici-v44-yanyana-{360,375,390,430}.jpg` (9 geçilmiş, işaret 10'un solunda, Yarışma tabelası sağında).
+
+- **Kod:** `screens.js` → `OGR` (bölüm → simge), `ogrSiradaki` (sıradaki bölümden başlayıp geçilmemiş ilk öğretici bölüm), `ogrIsaret` (`hrCiz` içinde, açılış tabelalarından sonra, perdeden önce: perde üstünü örter). Yer kuralı açılış tabelasıyla ortak (`hrYan`: komşu halkaların olmadığı yan, yer yoksa öbür yan); aynı halkada tabela varsa (`aclYanlar`) öbür yan. Stil `css/arayuz.css` → `.ogr-isaret`, `.ogr-k` (62 px, sarı zemin, asılı ip ve çivi).
+- **Simgeler** (`ikon.js` → `og-*`, halka renkleri oyundakiyle aynı): 1 halka · 4 savrulma · 7 ahşap ve taş panel · 10 hız halkası · 13 TAM bırakış · 16 kutu ve kapak · 19 yükselen su · 20 kor halka · 22 yay · 25 rüzgâr şeridi · 28 sarkaç · 31 alev · 37 geçit · 41 fırlatma · 45 izleyen su · 49 parlak zincir · 50 döner çark · 53 kalkan · 54 fener küresi · 55 kanat · 69 akıntı.
+- **Denetim** (tarayıcıda): 0 geçilmiş → 1; 9 → 10 (tabelanın öbür yanı); 12 → 13 (12'deki Kutu tabelasıyla çakışmıyor); 17 → 19; "hepsi açık" 30 → 31 (tabela yok); 68 → 69; 69 → işaret yok. 360 px'te 19'un işareti sol kenara yakın (x 36) ama ekranda.
+- Taslaktan fark yok; "Yeni" yazısı İngilizcede "New".

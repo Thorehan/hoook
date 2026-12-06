@@ -130,22 +130,47 @@
   }
   if (G.acilisSatir) G.acilisSatir(aclSatir);
   // a) haritada her açılışın halkasının yanında asılı tabela: kilitliyken gri, geçilince renkli (ilk görüşte bir kez salınır)
+  // komşu halkaların (ve aradaki ipin) olmadığı yan: komşuların ortalamasından uzak taraf; yer yoksa öbür yan
+  function hrYan(n, W, pay, sinir) {
+    var k = hrKonum[n], kom = [hrKonum[n - 1], hrKonum[n + 1]].filter(Boolean), ort = kom.length ? kom.reduce(function (t, q) { return t + q.x; }, 0) / kom.length : W / 2;
+    var sag = Math.abs(k.x - ort) < 8 ? k.x < W / 2 : k.x > ort, x = k.x + (sag ? 1 : -1) * (hrYaricap(n) + pay);
+    if (x < sinir || x > W - sinir) { sag = !sag; x = k.x + (sag ? 1 : -1) * (hrYaricap(n) + pay); }
+    return { sag: sag, x: Math.max(sinir, Math.min(W - sinir, x)) };
+  }
+  var aclYanlar = {}; // halka no → tabelanın yanı (sağ mı); öğretici işaret aynı halkadaysa öbür yana geçer
   function aclTabelalar(W) {
+    aclYanlar = {};
     if (kademe() === 'hepsi') return '';
     var g = nextLevel() - 1, h = '';
     ACILIS.forEach(function (a) {
       var gecti = g >= a.n, k = hrKonum[a.n];
       if (!k || (!gecti && ozAcik(a.id))) return; // önceden açılmış (ranked)
-      // komşu halkaların (ve aradaki ipin) olmadığı yana: komşuların ortalamasından uzak taraf
-      var kom = [hrKonum[a.n - 1], hrKonum[a.n + 1]].filter(Boolean), ort = kom.length ? kom.reduce(function (t, q) { return t + q.x; }, 0) / kom.length : W / 2;
-      var sag = Math.abs(k.x - ort) < 8 ? k.x < W / 2 : k.x > ort, x = k.x + (sag ? 1 : -1) * (hrYaricap(a.n) + 58);
-      if (x < 50 || x > W - 50) { sag = !sag; x = k.x + (sag ? 1 : -1) * (hrYaricap(a.n) + 58); }
-      x = Math.max(50, Math.min(W - 50, x));
+      var yan = hrYan(a.n, W, 58, 50), sag = yan.sag, x = yan.x;
+      aclYanlar[a.n] = sag;
       var salla = gecti && aclIlk('tabela-' + a.id);
       h += '<div class="acl-tabela' + (gecti ? '' : ' kilitli') + (salla ? ' salla' : '') + (a.id === 'ranked' ? ' ranked' : '') + '" style="left:' + Math.round(x) + 'px;top:' + (hrUstten(k.y) - 30) + 'px;--e:' + (sag ? 3 : -3) + 'deg" aria-hidden="true">' +
         '<div class="acl-tk">' + aclRozet(a) + '<b>' + tx(ACL_KISA[a.id]) + '</b><small>' + (gecti ? '' : IK.svg('kilit')) + tx('{n}. bölüm', { n: a.n }) + '</small></div></div>';
     });
     return h;
+  }
+  // ---------- Öğretici bölüm işareti (v0.99.44, İstişare 11, Törehan 06/12; docs/istisare-11-acilis-yolu.md) ----------
+  // Sıradaki öğretici bölümün halkasının yanında küçük asılı sarı kart: bölümün öğrettiği yeni şeyin simgesi + kıvılcımlı "Yeni".
+  // Ad yok (merak kalsın, adı bölüm sayfası söyler). Yalnız en yakın bir tanesi; bölüm geçilince kalkar; perdenin altında kalır;
+  // dokunulmaz. Sonuç kartında satır yok. Kademeden bağımsız: "hepsi açık" eski kayıt da geçmediği öğretici bölümü görür.
+  // Aynı halkada açılış tabelası varsa (10: Hız Halkası + Günlük/Haftalık) öbür yana geçer.
+  var OGR = { 1: 'og-halka', 4: 'og-savrul', 7: 'og-panel', 10: 'og-hiz', 13: 'og-tam', 16: 'og-kutu', 19: 'og-su', 20: 'og-kor', 22: 'og-yay', 25: 'og-ruzgar', 28: 'og-sarkac',
+    31: 'og-alev', 37: 'og-gecit', 41: 'og-firlat', 45: 'og-izleyen', 49: 'og-zincir', 50: 'og-cark', 53: 'og-kalkan', 54: 'og-fener', 55: 'og-kanat', 69: 'og-akinti' };
+  function ogrSiradaki() {
+    for (var n = Math.max(1, nextLevel()); n <= G.kisaSayi; n++) if (OGR[n] && !goalsOf(n).b.done) return n;
+    return 0;
+  }
+  function ogrIsaret(W) {
+    var n = ogrSiradaki(), k = n && hrKonum[n];
+    if (!k) return '';
+    var yan = aclYanlar[n] != null ? { sag: !aclYanlar[n] } : hrYan(n, W, 44, 36);
+    if (yan.x == null) yan.x = Math.max(34, Math.min(W - 34, k.x + (yan.sag ? 1 : -1) * (hrYaricap(n) + 40)));
+    return '<div class="ogr-isaret" data-n="' + n + '" style="left:' + Math.round(yan.x) + 'px;top:' + (hrUstten(k.y) - 20) + 'px;--e:' + (yan.sag ? 3 : -3) + 'deg" aria-hidden="true">' +
+      '<div class="ogr-k">' + IK.svg(OGR[n]) + '<b>' + IK.svg('yeni') + tx('Yeni') + '</b></div></div>';
   }
   // b) haritada kirişin altında küçük hap: "Ranked'e 3 bölüm" (son 3 bölümde sarı, sarıya döndüğü ilk görüşte bir kez salınır)
   function aclHap() {
@@ -1601,6 +1626,7 @@
     // v0.96: kilit perdesi. Sıradakinin HR_PERDE bölüm üstünden yukarısı tamamen karanlık; bölüm geçtikçe perde yukarı kayar.
     // v0.97: perde 12 bölüm üstte; "Karanlık" tabelası duvarda değil, en üste gelince kirişten iple iner (#hrUstTabela)
     h += aclTabelalar(W); // v0.99.41 açılış yolu (a); perdenin altında kalır
+    h += ogrIsaret(W); // v0.99.44 öğretici bölüm işareti; tabeladan sonra (aynı halkadaysa öbür yan)
     var perdeN = sira + HR_PERDE; hrPerdeY = 0;
     if (sira <= G.bolumSayi && hrKonum[perdeN]) {
       hrPerdeY = Math.max(0, hrUstten(hrKonum[perdeN].y) - 70);
@@ -2259,6 +2285,7 @@
   // oyunun kullandığı arayüz
   window.KuyuScreens = {
     home: home,
+    hikayeKapat: function () { if (!$('hikayeKart').hidden) { clearTimeout(hikayeT); hikayeKapat(); } }, // v0.99.44: Kapışma başlarken açık kalan Hikâye kartı kapanır
     hak: openHak,
     kapAc: function (g) { home(true); show('ekAna'); kapAc(g); }, // v0.99.35: sonuç kartından "Mod değiştir"
     kapEksik: function () { if (current === 'oyun') { home(true); show('ekAna'); } kapAc('eksik'); },

@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.43)
+## Son durum (v0.99.44)
+
+- **v0.99.44** (06/12/2026, Fable, Törehan onayı 06/12): öğretici bölüm işareti: haritada sıradaki öğretici bölümün halkasının yanında küçük asılı sarı kart (bölümün öğrettiği yeni şeyin simgesi + "Yeni", ad yok); yalnız en yakın bir tanesi, bölüm geçilince kalkar, perdenin altında kalır, dokunulmaz, sonuç kartında satır yok; aynı halkada açılış tabelası varsa öbür yana geçer (10. bölüm); "hepsi açık" eski kayıt da geçmediği öğretici bölümü görür. 21 öğretici bölüm (1, 4, 7, 10, 13, 16, 19, 20, 22, 25, 28, 31, 37, 41, 45, 49, 50, 53, 54, 55, 69), 21 simge `ikon.js` → `og-*`. Görüntüler `docs/istisare-11/ekran/ogretici-v44-{tek,yanyana}-{360,375,390,430}.jpg`. Ayrıca hata düzeltmesi: Kapışma'da Hikâye ipucu notları ("Alevlendin!", "Halka ustalığı!") sonuç kartının başlığını örtmez (Kapışma'da hiç gösterilmez, sonra Hikâye'de çıkar); maç kartı, sayım ve bekleme odası açılırken önceden kalan Hikâye kartı kapanır. Telefonda: `docs/telefon-testi.md` §67. Sırada: Paket 1 (kapsam Fable'dan).
 
 - **v0.99.43** (06/12/2026, Fable): arkadaş odası canlıda açık (Worker 06/12'de yüklendi, `/oda/saglik` tamam). Sorun çıkarsa `js/arkadas.js` → `CANLI = false` ile yalnız yerele döner; Worker'a dokunulmaz.
 

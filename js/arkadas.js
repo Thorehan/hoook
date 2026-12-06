@@ -31,7 +31,7 @@
   }
 
   // ---------- perde (bekleme odası ve yükleniyor / hata durumları) ----------
-  function perdeAc() { var P = $('odaPerde'); if (P.hidden) { P.hidden = false; P.classList.remove('kapaniyor'); } }
+  function perdeAc() { var P = $('odaPerde'); if (P.hidden) { P.hidden = false; P.classList.remove('kapaniyor'); if (window.KuyuScreens && window.KuyuScreens.hikayeKapat) window.KuyuScreens.hikayeKapat(); } } // v0.99.44: bekleme odasının üstünde Hikâye kartı kalmasın
   function perdeKapat() { $('odaPerde').hidden = true; cancelAnimationFrame(A.raf); clearInterval(A.sayacT); }
   function perdeAcik() { return !$('odaPerde').hidden; }
   // Kancada salınan Çıra (yükleniyor ve boş yuva)

@@ -993,7 +993,7 @@
           tone(150, 0.4, 'sawtooth', 0.025, 480); tone(75, 0.35, 'sine', 0.06, 110);
           buzz(TIT.alev(e.seviye));
           // ilk alevlenmede bir kez, oyunu durdurmayan kısa açıklama
-          if (!save.seen.alev && window.KuyuScreens && window.KuyuScreens.hikaye) {
+          if (!save.seen.alev && mode !== 'kapisma' && window.KuyuScreens && window.KuyuScreens.hikaye) { // v0.99.44: Kapışma'da Hikâye öğretim notu yok (sonra Hikâye'de çıkar)
             save.seen.alev = 1; persist();
             kartErtele('Alevlendin!', 'Akış sürerken TAM bırakışlar Çıra\'yı alevlendirir (2, 4 ve 7 TAM). Alevliyken her akış bırakışı seni daha yükseğe fırlatır; akış bitince alev söner.', 6000);
           }
@@ -1012,7 +1012,7 @@
         floatText(e.x, e.y + 24, '+ustalık', hRenk, 12, 'mini');
         burst(e.x, e.y, 6, hRenk, 110, 0.35, -20);
         dalga(e.x, e.y, hRenk, 8, 30, 0.35, 2.5); if (mode === 'endless') rozetZipla('#cipler .r-hiz');
-        if (!save.seen.halkaUsta && window.KuyuScreens && window.KuyuScreens.hikaye) {
+        if (!save.seen.halkaUsta && mode !== 'kapisma' && window.KuyuScreens && window.KuyuScreens.hikaye) {
           save.seen.halkaUsta = 1; persist();
           kartErtele('Halka ustalığı!', 'Özel halkayı işine yarayacak biçimde kullandın. Hız halkasından bırakmak, çark, yay, kordan akışla ayrılmak ve akıntı TAM bırakış gibi ödül çarpanını artırır.', 6000);
         }
@@ -2320,6 +2320,7 @@
   }
   // Tırmanış ortasında açıklama kartı yok: koşu bitince (sonuç ya da sönme) gösterilir
   function kartErtele(b, m, ms) {
+    if (mode === 'kapisma') return; // v0.99.44: Kapışma'da (bot, arkadaş, ranked) kart yok; maç kartı, sayım ve sonuç kartının üstüne çıkmasın
     if (YAZI) { if (window.KuyuScreens && window.KuyuScreens.hikaye) window.KuyuScreens.hikaye(b, m, ms); return; }
     ertelenen.push([b, m, ms]);
   }
@@ -2700,6 +2701,7 @@
   }
   function kapEksikGoster() { if (window.KuyuScreens && window.KuyuScreens.kapEksik) window.KuyuScreens.kapEksik(); }
   function kapKur() {
+    if (window.KuyuScreens && window.KuyuScreens.hikayeKapat) window.KuyuScreens.hikayeKapat(); // v0.99.44: Hikâye'den kalan kart maç kartının, sayımın üstünde kalmasın
     var A = kapAyar, r = KAP.rng((Date.now() ^ (Math.random() * 1e9)) >>> 0);
     var tohum = A.tohum != null ? A.tohum >>> 0 : null, mod = A.mod;
     A.tohum = null; // rövanş ve yeni maç: yeni parkur
