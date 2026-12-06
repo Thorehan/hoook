@@ -10,9 +10,9 @@ function calistir(ok) {
   const mer = (ek) => Object.assign({ t: 'merhaba', p: AG.PROTOKOL, ad: 'Ali', enY: 40 }, ek || {});
   const d = (T, ek) => Object.assign({ T, m: Math.round(T * 8), maxVy: 800, won: false, bitisT: null, sondu: false, sonduT: null }, ek || {});
   const nab = (o, tm) => { o.mesaj('kuran', { t: 'ping' }, tm); o.mesaj('misafir', { t: 'ping' }, tm); }; // iki taraf da canlı (gerçekte 0,5 sn'de bir ileti)
-  const ikiKisi = mod => {
+  const ikiKisi = (mod, pA, pB) => { // pA / pB: koltukların protokolü (verilmezse AG.PROTOKOL)
     const r = yeni(mod);
-    const a = r.o.baglan(mer({ token: r.token }), t), b = r.o.baglan(mer({ ad: 'Veli', enY: 12 }), t);
+    const a = r.o.baglan(mer({ token: r.token, p: pA || AG.PROTOKOL }), t), b = r.o.baglan(mer({ ad: 'Veli', enY: 12, p: pB || AG.PROTOKOL }), t);
     return Object.assign(r, { a, b, mtoken: ilet(b, 'misafir', 'hos')[0].token });
   };
 
@@ -22,6 +22,8 @@ function calistir(ok) {
   ok(ilet(r.b, 'kuran', 'oda')[0].misafir.ad === 'Veli', 'kuran misafiri görür');
   ok(r.o.baglan(mer({ ad: 'Can' }), t).hata === 'dolu', 'üçüncü kişi: dolu');
   ok(r.o.baglan(mer({ p: 99 }), t).hata === 'surum', 'protokol farkı: surum');
+  ok(AG.PROTOKOL_DESTEK.includes(1) && AG.PROTOKOL_DESTEK.includes(AG.PROTOKOL), 'sunucu protokol 1 ve güncel protokolü kabul eder');
+  { const r1 = ikiKisi('otuz', 1, 1); ok(r1.a.koltuk === 'kuran' && r1.b.koltuk === 'misafir', 'protokol 1 istemcileri odaya girer (eski istemci)'); }
   ok(new OdaCekirdek(null).baglan(mer(), t).hata === 'yok', 'odasız nesne: yok');
   ok(r.o.baglan(mer({ ad: 'sik', enY: 12, token: r.mtoken }), t).koltuk === 'misafir' && r.o.D.k.misafir.ad === 'Tırmanıcı', 'ad süzgeci ve jetonla yeniden bağlanma');
   // mod: yalnız kuran
@@ -75,11 +77,29 @@ function calistir(ok) {
   r = ikiKisi('otuz'); r.o.mesaj('kuran', { t: 'basla' }, t);
   c = r.o.mesaj('kuran', { t: 'terk', tur: 1 }, t + BASLA_MS + 4000); so = ilet(c, 'misafir', 'sonuc')[0];
   ok(so && so.kazanan === 'misafir' && so.neden === 'terk', 'maçtan çıkan yenilir');
-  // otuz: iki taraf 30 sn'yi geçince hız
-  r = ikiKisi('otuz'); r.o.mesaj('kuran', { t: 'basla' }, t); tm = t + BASLA_MS;
-  nab(r.o, tm + 30100); r.o.mesaj('kuran', { t: 'k', tur: 1, d: d(30, { maxVy: 1900 }) }, tm + 30100);
-  c = r.o.mesaj('misafir', { t: 'k', tur: 1, d: d(30, { maxVy: 2100 }) }, tm + 30300);
-  so = ilet(c, 'kuran', 'sonuc')[0]; ok(so && so.kazanan === 'misafir' && so.neden === 'hiz', '30 Saniye hız kararı');
+  // otuz (v0.99.55, protokol 2): kural maç başında koltukların protokolünden; aynı özetler iki kuralda farklı kazanan verir
+  // kuran: 95 m/sn, 300 m → puan 195; misafir: 105 m/sn, 150 m → puan 155. Hız kuralında misafir, puan kuralında kuran kazanır.
+  const otuzMac = (pA, pB, eskiDurum) => {
+    const q = ikiKisi('otuz', pA, pB), cb = q.o.mesaj('kuran', { t: 'basla' }, t), bs = ilet(cb, 'misafir', 'basla')[0], tq = t + BASLA_MS;
+    if (eskiDurum) delete q.o.D.mac.kural; // protokol 2 öncesi kaydedilmiş maç durumu (Worker güncellenirken süren maç)
+    nab(q.o, tq + 30100); q.o.mesaj('kuran', { t: 'k', tur: 1, d: d(30, { maxVy: 1900, m: 300 }) }, tq + 30100);
+    const cs = q.o.mesaj('misafir', { t: 'k', tur: 1, d: d(30, { maxVy: 2100, m: 150 }) }, tq + 30300);
+    return { r: q, kural: bs && bs.kural, so: ilet(cs, 'kuran', 'sonuc')[0] };
+  };
+  let om = otuzMac(1, AG.PROTOKOL);
+  ok(om.kural === 'hiz' && om.so && om.so.kazanan === 'misafir' && om.so.neden === 'hiz', '30 Saniye: bir oyuncu protokol 1 → hız kuralı');
+  om = otuzMac(AG.PROTOKOL, 1);
+  ok(om.kural === 'hiz' && om.so && om.so.kazanan === 'misafir' && om.so.neden === 'hiz', '30 Saniye: kuran protokol 1 → hız kuralı');
+  om = otuzMac(1, 1);
+  ok(om.kural === 'hiz' && om.so && om.so.kazanan === 'misafir' && om.so.neden === 'hiz', '30 Saniye: iki eski istemci → hız kuralı');
+  om = otuzMac(AG.PROTOKOL, AG.PROTOKOL, true);
+  ok(om.so && om.so.kazanan === 'misafir' && om.so.neden === 'hiz', '30 Saniye: kuralı yazılmamış eski maç durumu → hız kuralı');
+  om = otuzMac(AG.PROTOKOL, AG.PROTOKOL);
+  ok(om.kural === 'puan' && om.so && om.so.kazanan === 'kuran' && om.so.neden === 'puan', '30 Saniye: iki oyuncu protokol 2 → puan kuralı');
+  r = om.r; tm = t + BASLA_MS;
+  r.o.mesaj('misafir', { t: 'rovans' }, tm + 30500); r.o.mesaj('kuran', { t: 'rovans' }, tm + 30600);
+  ok(r.o.D.mac && r.o.D.mac.kural === 'puan', 'rövanşta kural yeniden yazılır');
+  r = otuzMac(AG.PROTOKOL, AG.PROTOKOL).r;
   // odaya dön
   c = r.o.mesaj('kuran', { t: 'odaya' }, tm + 31000); ok(r.o.D.durum === 'bekle' && ilet(c, 'misafir', 'odaya')[0].kim === 'kuran', 'odaya dön');
   // maç sınırı: ikisi de sessiz kalsa bile oda takılmaz

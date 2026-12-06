@@ -495,6 +495,13 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 78. 30 Saniye puan kuralı açık (v0.99.55, 5 dk)
+Adres: https://thorehan.github.io/hoook/ (Kapışma → Sıradan → 30 Saniye). Karşılaştırma: https://thorehan.github.io/hoook/?otuz=eski
+- [ ] Mod listesinde 30 Saniye "Hız + yükseklik puanı · 30 sn" diyor mu; maç kartında "Puan: en yüksek hız + yükseklik ÷ 3" var mı?
+- [ ] Maçta puan çipi ve rakip puanı okunuyor mu; sonuç kartında kazananın puanı büyük yazıyor mu?
+- [ ] Ranked'te 30 Saniye çıkınca (Gold ve üstü) aynı kural mı?
+- [ ] Arkadaş odasında 30 Saniye bugün eski kuralla mı ("En yüksek hıza ulaşan kazanır")? (Worker dağıtılınca puana geçer.)
+
 ## 77. Sarnıç hikâyesi, eşyalar ve 30 Saniye puanı (v0.99.54, 10 dk)
 Adresler: https://thorehan.github.io/hoook/?sarnic=1 ve https://thorehan.github.io/hoook/?kapisma=otuz&bot=1&otuz=yeni
 - [ ] 177, 187, 197'ye ilk girişte kısa bölme kartı çıkıyor mu, oyunu durdurmadan kayboluyor mu?

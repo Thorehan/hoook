@@ -36,9 +36,10 @@
   // Bayrak arkasında (MAKARA.acik, oyunda SARNIC_YAYIN): kapalıyken türler ve parkurlar bugünkü gibi.
   var MAKARA = { acik: false, bolum: 176 };
   // v0.99.54 (Törehan 07/12, Fable C): 30 Saniye'de yeni kazanma kuralı, puan = en yüksek hız (m/sn) + yükseklik (m) ÷ bol.
-  // Bayrak arkasında (OTUZ.acik, oyunda ?otuz=yeni). Ağ (arkadaş odası) maçları eski kuralda: kazananı sunucu kapisma-ag.js ile
-  // verir, iki uç aynı kuralı kullanmalı (sürüm uyumu docs/otuz-puan.md). Puan eşitse yüksek hız, o da eşitse berabere.
-  var OTUZ = { acik: false, bol: 3 };
+  // v0.99.55 (Törehan onayı 07/12): bot maçlarında (sıradan, ranked) varsayılan; ?otuz=eski (Node OTUZ_ESKI=1) eski hız kuralı.
+  // Ağ (arkadaş odası) maçlarında kazananı sunucu odanın kuralıyla verir (kapisma-ag.js agKarar, protokol 2; docs/otuz-puan.md).
+  // Puan eşitse yüksek hız, o da eşitse berabere.
+  var OTUZ = { acik: true, bol: 3 };
   function otuzPuan(d) { return Math.round((d.maxVy || 0) / 20 + (d.m || 0) / OTUZ.bol); }
   function acikTurler(enYuksek) { var n = enYuksek == null ? 999 : enYuksek, o = {}; for (var k in OGRENME) o[k] = n >= OGRENME[k]; if (MAKARA.acik) o.makara = n >= MAKARA.bolum; return o; }
 

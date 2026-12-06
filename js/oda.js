@@ -54,7 +54,7 @@
     this.ws = ws; this.acildi = false;
     ws.onopen = function () {
       b.acildi = true;
-      b._yolla({ t: 'merhaba', p: AG.PROTOKOL, token: b.token, ad: b.bilgi.ad, gor: b.bilgi.gor, enY: b.bilgi.enY });
+      b._yolla({ t: 'merhaba', p: AG.ISTEMCI_P || 1, token: b.token, ad: b.bilgi.ad, gor: b.bilgi.gor, enY: b.bilgi.enY });
       b._pingler();
     };
     ws.onmessage = function (e) {

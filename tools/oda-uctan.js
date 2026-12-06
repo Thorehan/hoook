@@ -11,6 +11,8 @@ const S = require('./sahte-sunucu.js');
 const K = require('../js/kapisma.js');
 const AG = require('../js/kapisma-ag.js');
 const HIZLI = process.argv.includes('hizli');
+// v0.99.55: istemcinin gönderdiği protokol (oda.js AG.ISTEMCI_P). Varsayılan güncel protokol (puan kuralı yolu); ODA_P=1 eski istemci
+AG.ISTEMCI_P = +process.env.ODA_P || AG.PROTOKOL;
 
 // js/oda.js'i Node'da yükle (tarayıcı ortamının kullandığı kısmı)
 function odaIstemci(port) {
@@ -35,7 +37,7 @@ Oyuncu.prototype.dinle = function (m) {
 Oyuncu.prototype.baglan = function (kod, token) { this.b = new this.O.Baglanti(kod, token, { ad: this.ad, gor: {}, enY: 999 }, m => this.dinle(m)); };
 Oyuncu.prototype.basla = function (m) {
   const tohum = K.havuzTohum(m.mod, K.rng(m.tohum));
-  this.tohum = tohum; this.mod = m.mod; this.tur = m.tur; this.sonuc = null; this.sonAn = null;
+  this.tohum = tohum; this.mod = m.mod; this.tur = m.tur; this.kural = m.kural || 'hiz'; this.sonuc = null; this.sonAn = null;
   const rakip = new K.AgKaynagi('o');
   this.mac = new K.Mac({ mod: m.mod, tohum, rakip, acik: K.acikTurler(999), ag: true, oyuncuBot: new K.Bot(this.guc, tohum ^ (this.guc + 1) * 7919) });
   const M = this.mac, b = this.b, bas = b.yerelAn(m.baslaAn);
@@ -58,7 +60,7 @@ Oyuncu.prototype.basla = function (m) {
 };
 
 // Aynı maçın ağsız sonucu (iki bot, aynı tohum, aynı bot tohumları)
-function agsiz(mod, tohum, gA, gB) {
+function agsiz(mod, tohum, gA, gB, kural) {
   const a = new K.Taraf(mod, K.parkur(mod, tohum, K.acikTurler(999), K.suTakvim(null)), K.suTakvim(null));
   const b = new K.Taraf(mod, K.parkur(mod, tohum, K.acikTurler(999), K.suTakvim(null)), K.suTakvim(null));
   const ba = new K.Bot(gA, tohum ^ (gA + 1) * 7919), bb = new K.Bot(gB, tohum ^ (gB + 1) * 7919);
@@ -67,7 +69,7 @@ function agsiz(mod, tohum, gA, gB) {
     if (!b.bitti && b.s.status === 'play' && !AG.sonMu(mod, AG.ozet(b.durum()))) bb.adim(b.s);
     if (!AG.sonMu(mod, AG.ozet(a.durum()))) a.adim();
     if (!AG.sonMu(mod, AG.ozet(b.durum()))) b.adim();
-    const k = AG.agKarar(mod, AG.ozet(a.durum()), AG.ozet(b.durum()));
+    const k = AG.agKarar(mod, AG.ozet(a.durum()), AG.ozet(b.durum()), kural);
     if (k) return k;
   }
   return null;
@@ -90,7 +92,7 @@ async function macOyna(sunucu, ad, mod, sonra) {
   await bekle(300);
   const s = A.sonuc;
   if (!s) console.log('  [başlamadı] ' + ad + ' ' + mod + ' kuran: ' + A.gelen.map(m => m.t + (m.kod ? ':' + m.kod : '')).join(',') + ' · misafir: ' + B.gelen.map(m => m.t + (m.kod ? ':' + m.kod : '')).join(','));
-  const ref = s && agsiz(A.mod, A.tohum, 3, 1);
+  const ref = s && agsiz(A.mod, A.tohum, 3, 1, A.kural);
   const refKaz = ref && (ref.kazanan === 'a' ? 'kuran' : ref.kazanan === 'b' ? 'misafir' : 'berabere');
   const gelen = A.b.olcum.giden + B.b.olcum.giden - once;
   const r = { ad, mod, kazanan: s && s.kazanan, neden: s && s.neden, beklenen: refKaz + '/' + (ref && ref.neden), ayni: !!s && s.kazanan === refKaz && s.neden === ref.neden,

@@ -11,13 +11,17 @@ let hata = 0;
 const ok = (k, m) => { if (!k) { hata++; console.log('  HATA: ' + m); } };
 
 // ---------- 1 · kurallar ----------
-for (const mod of AG.MODLAR) for (const k of Object.keys(AG.SINIR[mod])) ok(AG.SINIR[mod][k] === K.AYAR[mod][k], 'SINIR.' + mod + '.' + k + ' kapisma.js AYAR ile aynı değil');
+for (const mod of AG.MODLAR) for (const k of Object.keys(AG.SINIR[mod])) if (k !== 'kural' && k !== 'bol') ok(AG.SINIR[mod][k] === K.AYAR[mod][k], 'SINIR.' + mod + '.' + k + ' kapisma.js AYAR ile aynı değil');
+ok(AG.SINIR.otuz.bol === K.OTUZ.bol, 'SINIR.otuz.bol kapisma.js OTUZ.bol ile aynı değil');
+ok(AG.SINIR.otuz.kural === 'puan' && K.OTUZ.acik === true, '30 Saniye puan kuralı varsayılan olmalı (v0.99.55)');
+for (const d of [{ maxVy: 1900, m: 300 }, { maxVy: 0, m: 0 }, { maxVy: 2133, m: 391 }]) ok(AG.otuzPuan(d) === K.otuzPuan(d), 'otuzPuan iki dosyada aynı değil');
+ok(AG.odaKural(2, 2) === 'puan' && AG.odaKural(1, 2) === 'hiz' && AG.odaKural(2, 1) === 'hiz' && AG.odaKural(1, 1) === 'hiz', 'odaKural');
 ok(!/[AEIOU01]/.test(AG.ALFABE) && AG.ALFABE.length === 29, 'alfabe ünlüsüz ve 29 karakter olmalı');
 ok(AG.kodTemiz('k7qf') === 'K7QF' && AG.kodTemiz('https://x/hoook/?oda=b2cd&x=1') === 'B2CD' && AG.kodTemiz('a-b c1d0f') === 'BCDF', 'kodTemiz');
 ok(AG.kodGecerli('K7QF') && !AG.kodGecerli('KAQF') && !AG.kodGecerli('K7Q'), 'kodGecerli');
 
 // Bir maçı adım adım koştur; her taraftan 0,5 sn'de bir özet, rastgele gecikmeyle "sunucuya" varır. Sunucu yalnız elindekiyle karar verir.
-function agMac(mod, tohum, gA, gB, gecikme) {
+function agMac(mod, tohum, gA, gB, gecikme, kural) {
   const kad = Math.min(gA, gB);
   const m = new K.Mac({ mod, tohum, rakip: new K.BotKaynagi(gB, tohum ^ 0x5bd1), oyuncuBot: new K.Bot(gA, tohum ^ 0x9e37), suKademe: kad });
   const r = K.rng(tohum ^ 0x77);
@@ -38,8 +42,8 @@ function agMac(mod, tohum, gA, gB, gecikme) {
     if (sa) bitti.a = true; if (sb) bitti.b = true;
     yol.sort((x, y) => x[0] - y[0]);
     while (yol.length && yol[0][0] <= m.t) { const [, t, d] = yol.shift(); if (!son[t] || d.T >= son[t].T) son[t] = d; }
-    agSonuc = AG.agKarar(mod, son.a, son.b);
-    if (bitti.a && bitti.b && !yol.length && !agSonuc) agSonuc = AG.zorlaKarar(mod, son.a, son.b);
+    agSonuc = AG.agKarar(mod, son.a, son.b, kural);
+    if (bitti.a && bitti.b && !yol.length && !agSonuc) agSonuc = AG.zorlaKarar(mod, son.a, son.b, kural);
   }
   return { ag: agSonuc && agSonuc.kazanan, agNeden: agSonuc && agSonuc.neden };
 }
@@ -49,18 +53,21 @@ function yerelMac(mod, tohum, gA, gB) {
   return { yerel: { oy: 'a', rakip: 'b', berabere: 'berabere' }[s.kazanan], yerelNeden: s.neden };
 }
 let say = 0, ayni = 0;
-for (const mod of AG.MODLAR) {
+// 30 Saniye iki kuralla (v0.99.55): puan (yerel OTUZ.acik) ve hız (eski istemcili oda; yerel OTUZ.acik false)
+for (const [mod, kural] of [['yaris'], ['otuz', 'puan'], ['otuz', 'hiz'], ['su']]) {
+  if (kural) K.OTUZ.acik = kural === 'puan';
   for (let i = 0; i < N; i++) {
     const tohum = K.HAVUZ[mod][i % K.HAVUZ[mod].length] ^ (i * 7919);
     const gA = i % 5, gB = (i * 3 + 1) % 5;
     const y = yerelMac(mod, tohum >>> 0, gA, gB);
     for (const gec of [0, 0.2, 1.5]) {
-      const s = Object.assign(agMac(mod, tohum >>> 0, gA, gB, gec), y); say++;
+      const s = Object.assign(agMac(mod, tohum >>> 0, gA, gB, gec, kural), y); say++;
       if (s.yerel === s.ag && s.yerelNeden === s.agNeden) ayni++;
-      else ok(false, mod + ' tohum ' + tohum + ' güç ' + gA + '-' + gB + ' gecikme ' + gec + ': yerel ' + s.yerel + '/' + s.yerelNeden + ' ağ ' + s.ag + '/' + s.agNeden);
+      else ok(false, mod + (kural ? '/' + kural : '') + ' tohum ' + tohum + ' güç ' + gA + '-' + gB + ' gecikme ' + gec + ': yerel ' + s.yerel + '/' + s.yerelNeden + ' ağ ' + s.ag + '/' + s.agNeden);
     }
   }
 }
+K.OTUZ.acik = true;
 console.log('Kural: ' + ayni + '/' + say + ' maçta ağ kararı yerel kararla aynı (gecikme 0 / 0,2 / 1,5 sn)');
 
 // olanaksız özetler

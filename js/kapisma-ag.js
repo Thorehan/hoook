@@ -6,10 +6,15 @@
    Motor (engine.js) gerektirmez; Kapışma mod sınırları kapisma.js AYAR ile aynı olmalı (test denetler). */
 (function (root) {
   'use strict';
-  var PROTOKOL = 1;
+  // Protokol 2 (v0.99.55): 30 Saniye puan kuralı odada. Sunucu 1 ve 2'yi kabul eder; maç başlarken iki oyuncu da 2 ise oda
+  // puan kuralıyla, biri 1 ise eski hız kuralıyla oynar (kural "basla" iletisinde gelir; eski istemci yok sayar, zaten hız kuralı).
+  // İstemci, Worker dağıtılana dek 1 gönderir (ODA_PUAN false): eski sunucu 2'yi "surum" diye reddederdi. Bkz. docs/otuz-puan.md.
+  var PROTOKOL = 2, PROTOKOL_DESTEK = [1, 2];
+  var ODA_PUAN = false;                         // Worker dağıtılınca (Fable "dağıtıldı" deyince) true: istemci protokol 2 ile bağlanır
+  var ISTEMCI_P = ODA_PUAN ? PROTOKOL : 1;
   // Oda kodu: 4 harf; ünlü yok (kod sözcük oluşturmasın), karışan 0/O, 1/I yok → 21 ünsüz + 8 rakam = 29 karakter, 707.281 kod
   var ALFABE = 'BCDFGHJKLMNPQRSTVWXYZ23456789', KOD_UZ = 4;
-  var SINIR = { yaris: { enCok: 150 }, otuz: { sure: 30, esik: 0, maxV: 2600 }, su: { enCok: 180 } };
+  var SINIR = { yaris: { enCok: 150 }, otuz: { sure: 30, esik: 0, maxV: 2600, kural: 'puan', bol: 3 }, su: { enCok: 180 } };
   // Olanaksız sınırları: en güçlü botların ölçülen en yüksek değerinin ~2 katı (v0.99.42 ölçümü: 30 Saniye'de anlık yukarı hız
   // 4.490, yarım saniyede tırmanış 158 m/sn; diğer modlarda 1.433 ve 84 m/sn; Yarış'ta en kısa tepe 10,7 sn). Halka itişleri
   // motorun hız tavanını aşabildiği için tavan (MAXV) sınır olarak kullanılamaz.
@@ -46,10 +51,15 @@
     return false;
   }
   function yuksek(a, b) { return a.m > b.m ? 'a' : b.m > a.m ? 'b' : 'berabere'; }
+  // 30 Saniye puanı (kapisma.js otuzPuan ile aynı): en yüksek hız (m/sn = maxVy / 20) + yükseklik ÷ bol, yuvarlanır
+  function otuzPuan(d) { return Math.round((d.maxVy || 0) / 20 + (d.m || 0) / SINIR.otuz.bol); }
+  // Odanın 30 Saniye kuralı: protokolü 2 olmayan oyuncu varsa eski hız kuralı
+  function odaKural(pA, pB) { return pA >= 2 && pB >= 2 ? SINIR.otuz.kural : 'hiz'; }
   // İki özetten karar: null (henüz belli değil) ya da { kazanan: 'a' | 'b' | 'berabere', neden }.
   // a / b ayrıca { terk: true } (maçtan çıktı) ya da { kopuk: true } (bağlantısı koptu) taşıyabilir.
   // Yerel Mac.karar ile aynı sonuçlar (iki taraf aynı sim zamanındayken); fark: öbür tarafın zamanı yetişene dek beklenir.
-  function agKarar(mod, a, b) {
+  // kural (yalnız 30 Saniye): 'puan' | 'hiz'; verilmezse SINIR.otuz.kural (sunucu her zaman odanın kuralını verir).
+  function agKarar(mod, a, b, kural) {
     if (a && b && (a.terk || a.kopuk) && (b.terk || b.kopuk)) return { kazanan: 'berabere', neden: 'kopma' };
     if (a && (a.terk || a.kopuk)) return { kazanan: 'b', neden: a.terk ? 'terk' : 'kopma' };
     if (b && (b.terk || b.kopuk)) return { kazanan: 'a', neden: b.terk ? 'terk' : 'kopma' };
@@ -65,6 +75,10 @@
     if (mod === 'otuz') {
       var S = SINIR.otuz;
       if (a.T < S.sure || b.T < S.sure) return null;
+      if ((kural || S.kural) === 'puan') {
+        var pa = otuzPuan(a), pb = otuzPuan(b);
+        return { kazanan: pa > pb ? 'a' : pb > pa ? 'b' : a.maxVy > b.maxVy ? 'a' : b.maxVy > a.maxVy ? 'b' : 'berabere', neden: 'puan' };
+      }
       var fark = a.maxVy - b.maxVy, ayri = Math.abs(fark) >= Math.max(1, S.esik || 0);
       return ayri ? { kazanan: fark > 0 ? 'a' : 'b', neden: 'hiz' } : { kazanan: yuksek(a, b), neden: 'yukseklik' };
     }
@@ -83,8 +97,8 @@
   }
   // Süre aşımı (bir taraf bitti, öbürü yetişmiyor ya da sunucu sınırı doldu): eldeki bilgiyle zorla karar.
   // Haberi kesilen taraf kopuk sayılır; ikisi de sessizse yüksekte olan.
-  function zorlaKarar(mod, a, b) {
-    var k = agKarar(mod, a, b); if (k) return k;
+  function zorlaKarar(mod, a, b, kural) {
+    var k = agKarar(mod, a, b, kural); if (k) return k;
     if (!a && !b) return { kazanan: 'berabere', neden: 'kopma' };
     if (!a) return { kazanan: 'b', neden: 'kopma' };
     if (!b) return { kazanan: 'a', neden: 'kopma' };
@@ -165,7 +179,7 @@
       bitisT: d.bitisT, sondu: st === 3, donus: 0, akis: 0, tam: 0, kanca: 0, bos: 0, donuk: donuk && this.t > this.gec + 1.5, kopuk: this.kopuk };
   };
 
-  var api = { AgKaynagi: AgKaynagi, UST: UST, PROTOKOL: PROTOKOL, ALFABE: ALFABE, KOD_UZ: KOD_UZ, SINIR: SINIR, MODLAR: MODLAR, ORNEK_HZ: ORNEK_HZ, PAKET_MS: PAKET_MS,
+  var api = { AgKaynagi: AgKaynagi, UST: UST, PROTOKOL: PROTOKOL, PROTOKOL_DESTEK: PROTOKOL_DESTEK, ODA_PUAN: ODA_PUAN, ISTEMCI_P: ISTEMCI_P, otuzPuan: otuzPuan, odaKural: odaKural, ALFABE: ALFABE, KOD_UZ: KOD_UZ, SINIR: SINIR, MODLAR: MODLAR, ORNEK_HZ: ORNEK_HZ, PAKET_MS: PAKET_MS,
     KOPMA_MS: KOPMA_MS, GECIKME: GECIKME, GECIKME_UST: GECIKME_UST, kodTemiz: kodTemiz, kodGecerli: kodGecerli, kodUret: kodUret, ozet: ozet, sonMu: sonMu,
     agKarar: agKarar, zorlaKarar: zorlaKarar, makul: makul, ornek: ornek, araDeger: araDeger };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

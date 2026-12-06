@@ -89,10 +89,12 @@ Oyuncu tarafı İyi bot ile oynatıldı (`KuyuDebug`), rakip Orta.
 ## 3 · Kayıtlar, Elo ve arkadaş odası (sürüm uyumu)
 
 - **Kayıtlı maçlar ve Elo geriye dönük değişmez:** kayıtta yalnız sonuç (galip/yenik/berabere) ve rank puanı var. Yeni kural yalnız açıldıktan sonraki maçları etkiler. Bot dönemi rankı da aynı yoldan işler (`RNK.isle`).
-- **Arkadaş odası bugün eski kuralda kalır.** Odada kazananı sunucu ilan eder (`sunucu/src/oda-cekirdek.js`, ortak dosya `js/kapisma-ag.js` → `agKarar`). İstemci bayrağı odayı etkilemez (`otuzYeni(ag)`): bayraklı bir oyuncu bayraksız biriyle eşleşse de iki uç aynı kuralı görür.
-- **Yayına açarken (öneri, sıra önemli):**
-  1. `kapisma-ag.js`: `SINIR.otuz.kural` ('hiz' | 'puan') ve `agKarar`'da puan dalı (aynı `otuzPuan` hesabı, `bol` 3). Özet zaten `maxVy` ve `m` taşıyor, ileti değişmez.
-  2. `PROTOKOL` 1 → 2. Oda kurulurken kural odaya yazılır. Sunucu protokolü 1 olan istemciyi puan kurallı odaya almaz ("Oyunu güncelle"). Eski odalar ve eski istemciler hız kuralıyla oynamayı sürdürür.
-  3. Önce sunucu (Worker) yayınlanır, sonra istemci. İstemci önce giderse sunucu eski kuralla karar verir ve iki uç farklı sonuç gösterir.
-  4. `tools/oda-test.js`'e puan kuralı için karar testleri eklenir: iki taraf aynı kazananı hesaplıyor mu?
-- Ranked (bot) maçlar istemcide karar verir. Bayrak açılınca hemen yeni kurala geçer; ağ ranked'i gelince 2. ve 3. adımla aynı yoldan.
+- **v0.99.55 (Törehan onayı 07/12):** bot maçlarında (sıradan, ranked) puan kuralı varsayılan; `?otuz=eski` (Node `OTUZ_ESKI=1`) eski hız kuralı. Kalan tek taraf galibiyeti (havuz tohumu 10) Fable kararıyla olduğu gibi: üçüncü ölçüt yok, Acemi botu aynı; canlı eşleşmede yeniden bakılır.
+- **Arkadaş odası: protokol 2 (v0.99.55, yazıldı; Worker dağıtımı Fable'da).**
+  1. `kapisma-ag.js`: `PROTOKOL` 2, `PROTOKOL_DESTEK` [1, 2]; `SINIR.otuz.kural` 'puan', `SINIR.otuz.bol` 3; `otuzPuan` (kapisma.js ile aynı, test denetler); `odaKural(pA, pB)`: iki oyuncu da 2 ise 'puan', değilse 'hiz'; `agKarar(mod, a, b, kural)` ve `zorlaKarar` kural alır. Özet iletisi değişmedi (`maxVy`, `m` zaten var).
+  2. Sunucu (`oda-cekirdek.js`): `merhaba.p` 1 ya da 2 kabul edilir (başkası `surum`); koltuğun protokolü her bağlanışta `K.p`'ye yazılır. Maç başlarken (rövanş dahil) `M.kural = odaKural(kuran.p, misafir.p)` ve `basla` iletisine `kural` eklenir. Karar `M.kural` ile; kuralı yazılmamış eski maç durumu (dağıtım sırasında süren maç) 'hiz'.
+  3. Eski istemci (protokol 1): değişmeden girer, `basla.kural`'ı yok sayar; odada o varken kural zaten hız, iki uç aynı sonucu görür. "Oyunu güncelle" uyarısı gerekmedi.
+  4. Yeni istemci: `basla.kural`'ı ag nesnesine yazar (`arkadas.js`), `otuzYeni(ag)` → `ag.kural === 'puan'`; maç kartı, puan çipi, sonuç kartı ona göre.
+  5. Sıra: önce Worker. İstemci, `ODA_PUAN` false iken protokol 1 gönderir (`ISTEMCI_P`): eski Worker 2'yi `surum` diye reddederdi. Fable "dağıtıldı" deyince `ODA_PUAN = true` (tek satır), oda mod listesindeki alt yazı da puana döner.
+  6. Testler: `oda-test.js` (kural eşleşmesi 30 Saniye iki kuralla, `otuzPuan` iki dosyada aynı, `odaKural`), `oda-cekirdek-test.js` (protokol 1/1, 1/2, 2/1 → hız; 2/2 → puan; eski maç durumu → hız; rövanşta kural), `oda-uctan.js hizli` gerçek Worker koduyla (`ODA_P=1` eski istemci): ikisi de ✓.
+- Ranked (bot) maçlar istemcide karar verir; ağ ranked'i gelince aynı protokol yolu.

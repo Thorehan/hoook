@@ -585,7 +585,7 @@
     KAP_MODLAR.forEach(function (m) {
       h += '<div class="aski kap-mod-aski"><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i>' +
         '<button type="button" class="kap-mod-kart' + (m.id === son ? ' son' : '') + '" data-mod="' + m.id + '" style="--kp-renk:' + m.renk + '">' +
-        '<span class="km-ik">' + IK.svg(m.ik) + '</span><span class="km-yazi"><b>' + tx(m.ad) + '</b><small>' + tx(m.id === 'otuz' && kapModAmac !== 'oda' && window.KuyuKapisma && window.KuyuKapisma.OTUZ && window.KuyuKapisma.OTUZ.acik ? 'Hız + yükseklik puanı · 30 sn' : m.kural) + '</small></span>' + // v0.99.54: ?otuz=yeni
+        '<span class="km-ik">' + IK.svg(m.ik) + '</span><span class="km-yazi"><b>' + tx(m.ad) + '</b><small>' + tx(m.id === 'otuz' && (kapModAmac === 'oda' ? window.KuyuKapismaAg && window.KuyuKapismaAg.ODA_PUAN : window.KuyuKapisma && window.KuyuKapisma.OTUZ && window.KuyuKapisma.OTUZ.acik) ? 'Hız + yükseklik puanı · 30 sn' : m.kural) + '</small></span>' + // v0.99.55: bot maçında varsayılan; odada Worker dağıtılınca (ODA_PUAN)
         (m.id === son ? '<em class="km-son">' + tx('Son oynanan') + '</em>' : '') + '</button></div>';
     });
     $('kapModlar').innerHTML = h;

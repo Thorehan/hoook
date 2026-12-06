@@ -2953,8 +2953,8 @@
   // Rakip yalnız konum akışından soluk çizilir (karakterin silik hattı; efekt, ses, titreşim yok); maç kuralları js/kapisma.js'de.
   var KAP = window.KuyuKapisma || null, kap = null, kapAyar = null;
   if (KAP && KAP.MAKARA) KAP.MAKARA.acik = SARNIC_YAYIN;
-  if (KAP && KAP.OTUZ) KAP.OTUZ.acik = /[?&]otuz=yeni(&|$)/.test(location.search); // v0.99.54: 30 Saniye puan kuralı, onaydan önce yalnız deneme adresinde
-  function otuzYeni(ag) { return !!(KAP && KAP.OTUZ && KAP.OTUZ.acik) && !ag; } // ağ maçı eski kuralda (sunucu kararı) // v0.99.53: makara Yarış ve 30 Saniye'de (176'yı geçene), bayrak arkasında
+  if (KAP && KAP.OTUZ) KAP.OTUZ.acik = !/[?&]otuz=eski(&|$)/.test(location.search); // v0.99.55: 30 Saniye puan kuralı varsayılan (Törehan 07/12); ?otuz=eski karşılaştırma
+  function otuzYeni(ag) { return ag ? ag.kural === 'puan' : !!(KAP && KAP.OTUZ && KAP.OTUZ.acik); } // ağ maçı: sunucunun bildirdiği oda kuralı (protokol 2) // v0.99.53: makara Yarış ve 30 Saniye'de (176'yı geçene), bayrak arkasında
   // Rank ve özel görev (v0.99.36 mekanik, v0.99.37 arayüz; docs/istisare-11-rank.md): ranked açılınca (10. bölüm) rank da açık.
   // Bot döneminde "deneme sezonu" (aylık geçiş işler; genel eşleşmede sıfırlanır); kayıt cihazda (save.rank), 5b'de sunucuya.
   var RNK = window.KuyuRank || null, RANK_ZORLA = /[?&]rank=1(&|$)/.test(location.search);

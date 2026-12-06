@@ -19,7 +19,7 @@ if (env.KAP_SU_BAS) A.su.suBas = +env.KAP_SU_BAS;
 if (env.KAP_SU_BAS || env.KAP_SU_HIZ0 || env.KAP_SU_IKI) A.su.takvim = A.su.takvim.map(function () { return [A.su.suBas, A.su.suHiz0, A.su.suIki]; });
 if (env.KAP_OTUZ_MAXV) A.otuz.maxV = +env.KAP_OTUZ_MAXV;
 if (env.KAP_OTUZ_ESIK) A.otuz.esik = +env.KAP_OTUZ_ESIK;
-if (env.OTUZ_YENI) K.OTUZ.acik = true; // v0.99.54: 30 Saniye puan kuralı (hız + yükseklik ÷ OTUZ_BOL, varsayılan 3)
+if (env.OTUZ_ESKI) K.OTUZ.acik = false; // v0.99.55: puan kuralı varsayılan; OTUZ_ESKI=1 eski hız kuralı (hız + yükseklik ÷ OTUZ_BOL, varsayılan 3)
 if (env.OTUZ_BOL) K.OTUZ.bol = +env.OTUZ_BOL;
 
 function ad(g) { return typeof g === 'object' ? g.ad : K.GUCLER[g].ad; }
