@@ -495,6 +495,15 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 70. Makara ayarı (v0.99.47, 5 dk)
+Adres yine: https://thorehan.github.io/hoook/?deneme=tasiyici. Asıl soru: **doğru an artık zor ama yapılabilir mi, ödül yeterince büyük mü?**
+- [ ] Halka altın parçaya yaklaşırken ray ısınıyor mu (turuncu iz, kızaran şerit, halkada sönük hale)? Bu, ne zaman bırakacağını önceden sezdiriyor mu?
+- [ ] M2–M4'te altın parça daha kısa (~0,11 sn). On denemede kaçını yakaladın? (Model: dikkatli oyuncu ~yarısı.) Çok mu zor, tam mı, hâlâ kolay mı?
+- [ ] M1'de parça biraz daha uzun (öğretici). İlk denemede yakalanabiliyor mu?
+- [ ] Doğru bırakınca belirgin biçimde daha yükseğe (~27 m, eskiden ~18 m) fırlıyor musun? Yükseliş doğal mı, yoksa "süzülüyor" gibi mi?
+- [ ] Taşınma hızı aynı (değişmedi): hâlâ iyi mi?
+- **Karar:** ayar tamam mı? Evet / Daha zor / Daha kolay / Fırlama daha az ya da daha çok: …
+
 ## 69. Makara halkası denemesi (v0.99.46, Sarnıç Aşama 1 ikinci deneme, 10 dk)
 Adres: https://thorehan.github.io/hoook/?deneme=tasiyici (M1 kendiliğinden açılır; sonuç kartında "Deneme M2 ›" ile sıradaki). Asıl soru: **yukarı hızlı taşıma ve doğru anda bırakma hoşuna gidiyor mu, 40 bölüm taşır mı?**
 - [ ] M1: "Makara halkası" kartı ilk makarada açılıyor mu, metni anlaşılır mı? Ray, tepedeki makara, rayın altın parçası seçilebiliyor mu?

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sarnıç görünüş taslağı (Aşama 2, onay bekliyor)</title>
+<style>
+  body { margin: 0; background: #0b0f12; color: #e8e2d6; font: 14px/1.4 system-ui, sans-serif; }
+  .satir { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; padding: 12px; }
+  figure { margin: 0; text-align: center; }
+  canvas { width: 360px; height: 640px; border-radius: 12px; display: block; }
+  figcaption { margin-top: 6px; opacity: .8; }
+  body.tek .satir { padding: 0; gap: 0; } body.tek figure:not(.sec) { display: none; } body.tek figcaption { display: none; }
+  body.tek canvas { width: 100vw; height: 100vh; border-radius: 0; }
+</style>
+</head>
+<body>
+<div class="satir">
+  <figure id="fa"><canvas id="a" width="720" height="1280"></canvas><figcaption>A · Turkuaz (öneri)</figcaption></figure>
+  <figure id="fb"><canvas id="b" width="720" height="1280"></canvas><figcaption>B · Gece yeşili</figcaption></figure>
+</div>
+<script>
+// Taslak: oyun motoru kullanılmaz, yalnız renk ve öğe dili. ?tek=a ya da ?tek=b tek seçeneği tam ekran gösterir.
+var SEC = {
+  a: { zemin: '#0d1d1c', tas: '#132826', tas2: '#17302d', derz: '#0a1514', kemer: '#081211', yosun: '96,170,120', isik: '120,220,200', su: ['#2fb3a6', '#1d7f78'], suUst: '160,240,225' },
+  b: { zemin: '#0a1410', tas: '#0f1d17', tas2: '#13241c', derz: '#070e0b', kemer: '#050a08', yosun: '110,150,70', isik: '150,200,140', su: ['#1f7a5e', '#11493a'], suUst: '130,210,170' }
+};
+function ciz(id, P) {
+  var c = document.getElementById(id), x = c.getContext('2d'), W = 360, H = 640;
+  x.setTransform(2, 0, 0, 2, 0, 0);
+  x.fillStyle = P.zemin; x.fillRect(0, 0, W, H);
+  // taş sıraları
+  for (var r = 0; r < 30; r++) for (var k = -1; k < 8; k++) {
+    var bx = k * 56 + (r % 2 ? 28 : 0), by = r * 24;
+    x.fillStyle = (r * 7 + k * 3) % 5 ? P.tas : P.tas2; x.fillRect(bx + 2, by + 2, 52, 20);
+  }
+  // kemerler (arka plan siluet)
+  x.fillStyle = P.kemer;
+  [[-40, 120], [200, 330]].forEach(function (k) {
+    var kx = k[0], ky = k[1];
+    x.fillRect(kx, ky, 30, 400); x.fillRect(kx + 170, ky, 30, 400);
+    x.beginPath(); x.moveTo(kx, ky + 10); x.quadraticCurveTo(kx + 100, ky - 110, kx + 200, ky + 10); x.lineTo(kx + 200, ky - 30); x.lineTo(kx, ky - 30); x.closePath(); x.fill();
+    x.strokeStyle = 'rgba(' + P.isik + ',0.10)'; x.lineWidth = 3; x.beginPath(); x.moveTo(kx + 30, ky + 10); x.quadraticCurveTo(kx + 100, ky - 70, kx + 170, ky + 10); x.stroke();
+  });
+  // yosun
+  for (var i = 0; i < 70; i++) { var yx = (i * 97) % W, yy = (i * 173) % H; x.fillStyle = 'rgba(' + P.yosun + ',' + (0.10 + (i % 4) * 0.04) + ')'; x.beginPath(); x.arc(yx, yy, 2 + (i % 3), 0, 7); x.fill(); }
+  // suyun duvara vuran ışığı
+  for (var j = 0; j < 9; j++) {
+    var lx = 30 + j * 38, ly = 420 + (j % 3) * 30, g = x.createRadialGradient(lx, ly, 2, lx, ly, 40);
+    g.addColorStop(0, 'rgba(' + P.isik + ',0.18)'); g.addColorStop(1, 'rgba(' + P.isik + ',0)'); x.fillStyle = g; x.fillRect(lx - 40, ly - 40, 80, 80);
+  }
+  // makara rayı
+  var mx = 110, ust = 150, alt = 470;
+  x.strokeStyle = 'rgba(150,140,120,0.6)'; x.lineWidth = 2; x.beginPath(); x.moveTo(mx - 5, ust - 30); x.lineTo(mx - 5, alt); x.moveTo(mx + 5, ust - 30); x.lineTo(mx + 5, alt); x.stroke();
+  x.fillStyle = 'rgba(255,211,106,0.9)'; x.fillRect(mx - 6.5, ust + 17, 3, 35); x.fillRect(mx + 3.5, ust + 17, 3, 35); x.fillRect(mx - 11, ust + 16, 22, 2); x.fillRect(mx - 11, ust + 52, 22, 2);
+  x.fillStyle = '#4b3a28'; x.fillRect(mx - 24, ust - 48, 48, 8); x.fillStyle = '#26302c'; x.beginPath(); x.arc(mx, ust - 30, 12, 0, 7); x.fill();
+  x.strokeStyle = '#5a3a12'; x.lineWidth = 4; x.beginPath(); x.arc(mx, 330, 13, 0, 7); x.stroke(); x.strokeStyle = '#ffd36a'; x.lineWidth = 2.5; x.beginPath(); x.arc(mx, 330, 13, 0, 7); x.stroke();
+  // halkalar ve ateşböceği
+  [[270, 230], [230, 120], [60, 60]].forEach(function (h) { x.strokeStyle = '#f08a3c'; x.lineWidth = 4; x.beginPath(); x.arc(h[0], h[1], 13, 0, 7); x.stroke(); });
+  var ff = x.createRadialGradient(270, 175, 1, 270, 175, 14); ff.addColorStop(0, 'rgba(255,240,150,1)'); ff.addColorStop(1, 'rgba(255,220,90,0)'); x.fillStyle = ff; x.fillRect(250, 155, 40, 40);
+  // Çıra
+  x.strokeStyle = '#efe3c8'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(mx, 330); x.lineTo(mx + 6, 356); x.stroke();
+  x.fillStyle = '#f26b2a'; x.beginPath(); x.arc(mx + 8, 368, 14, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(mx + 10, 365, 5, 0, 7); x.fill(); x.fillStyle = '#15112a'; x.beginPath(); x.arc(mx + 11, 365, 2.4, 0, 7); x.fill();
+  // su
+  var sy = 560, sg = x.createLinearGradient(0, sy, 0, H); sg.addColorStop(0, P.su[0]); sg.addColorStop(1, P.su[1]);
+  x.fillStyle = sg; x.beginPath(); x.moveTo(0, sy); for (var wx = 0; wx <= W; wx += 10) x.lineTo(wx, sy + Math.sin(wx / 26) * 4); x.lineTo(W, H); x.lineTo(0, H); x.closePath(); x.fill();
+  x.strokeStyle = 'rgba(' + P.suUst + ',0.7)'; x.lineWidth = 2; x.beginPath(); for (wx = 0; wx <= W; wx += 10) x.lineTo(wx, sy + Math.sin(wx / 26) * 4); x.stroke();
+  for (var s = 0; s < 6; s++) { x.strokeStyle = 'rgba(' + P.suUst + ',0.25)'; x.beginPath(); x.moveTo(20 + s * 60, sy + 22 + (s % 2) * 18); x.lineTo(50 + s * 60, sy + 22 + (s % 2) * 18); x.stroke(); }
+}
+ciz('a', SEC.a); ciz('b', SEC.b);
+var tek = (location.search.match(/tek=([ab])/) || [])[1];
+if (tek) { document.body.classList.add('tek'); document.getElementById('f' + tek).classList.add('sec'); }
+</script>
+</body>
+</html>

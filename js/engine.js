@@ -50,8 +50,9 @@
     MAKARA_V: 640,      // taşıma hızı (birim/sn); REEL 760'tan az: taşınmak tek başına en yüksek hızı büyütmez
     MAKARA_A: 5000,     // kalkışta hızlanma (birim/sn²)
     MAKARA_FREN: 6000,  // rayın tepesinde fren (birim/sn²); fren payı V²/2F ≈ 34 birim
-    MAKARA_PENCERE: 120, // doğru an: frenden hemen önceki bu kadar ray (≈0,19 sn); burada bırakan itiş alır
-    MAKARA_ITIS: 420,   // doğru anda bırakınca ek yukarı itiş (halkanın o anki hızıyla orantılı)
+    MAKARA_PENCERE: 70,  // doğru an: frenden hemen önceki bu kadar ray (≈0,11 sn; v0.99.47'de 120'den daraldı); burada bırakan itiş alır. Halka kendi payını verebilir: [x, alt, 'makara', üst, pencere]
+    MAKARA_ITIS: 520,   // doğru anda bırakınca ek yukarı itiş (halkanın o anki hızıyla orantılı; v0.99.47'de 420'den büyüdü; hız tavanı MAXV yine geçerli)
+    MAKARA_KALDIR: 0.75, // v0.99.47: doğru anda bırakıştan sonra, yükseliş sürdükçe yerçekimi bu kadarı (hız tavanını aşmadan daha yükseğe fırlatır)
     MAKARA_DON: 260,    // bırakılan halka rayın dibine bu hızla döner; dönerken yeniden tutulabilir
     CARK_ITIS: 300,     // halka yükselirken bırakınca ek yukarı itiş (en çok; halkanın yükselme payıyla orantılı)     // sönen kor halka bu kadar süre tutulamaz (kanca geçer, nişan saymaz), sonra yeniden kızarır
     UP_RISE: 60,        // nişan: bundan az yükselen hedef "yanda" sayılır (3 m)
@@ -145,7 +146,7 @@
     } else if (tut) m.v = 0; // ip sarılırken ya da tepede tutulurken durur
     else if (o.y < m.alt) { m.v = -CFG.MAKARA_DON; o.y = Math.min(m.alt, o.y + CFG.MAKARA_DON * dt); if (o.y >= m.alt) m.v = 0; }
     else m.v = 0;
-    m.pencere = tut && m.v > 0 && o.y > m.ust + fren && o.y <= m.ust + fren + CFG.MAKARA_PENCERE;
+    m.pencere = tut && m.v > 0 && o.y > m.ust + fren && o.y <= m.ust + fren + (m.pay || CFG.MAKARA_PENCERE);
     if (m.pencere && !once) s.events.push({ type: 'makaraPencere', x: o.x, y: o.y });
     if (tut && m.v > 0) s.makaraSure = (s.makaraSure || 0) + dt; // taşınma süresi (ölçüm)
   }
@@ -176,7 +177,7 @@
         if (r[2] === 'fener') o.fener = true; // Hikâye kontrol noktası (v0.57)
         if (r[2] === 'yuzen') o.yuzen = { y0: r[1], tavan: r[3] != null ? r[3] : -1e9 }; // yüzen halka (Sarnıç): [x, dinlenme y, 'yuzen', tavan y]
         if (r[2] === 'kor') o.kor = true; // kor halka (v0.69): 1,5 sn sonra söner ve bırakır
-        if (r[2] === 'makara') o.makara = { alt: r[1], ust: r[3] != null ? r[3] : r[1] - 300, v: 0, pencere: false }; // makara (Sarnıç): [x, ray dibi y, 'makara', ray tepesi y]
+        if (r[2] === 'makara') o.makara = { alt: r[1], ust: r[3] != null ? r[3] : r[1] - 300, v: 0, pencere: false, pay: r[4] || 0 }; // makara (Sarnıç): [x, ray dibi y, 'makara', ray tepesi y, doğru an payı (yoksa MAKARA_PENCERE)]
         if (r[2] === 'cark') { // döner çark halkası (v0.70): [merkez x, merkez y, 'cark', sıra, yön]
           makeCark(o, r[0], r[1], r[3] || 0, r[4] || 1);
           if (def.ayna) { o.cark.a0 = Math.PI - ((r[3] || 0) * 2 * Math.PI / CFG.CARK_N + (((CFG.W - r[0]) * 3 + r[1] * 5) % 628) / 100); o.cark.w = -o.cark.w; carkAt(o, 0); }
@@ -320,12 +321,12 @@
     return dx * dx + dy * dy < R * R;
   }
 
-  function integrate(b, dt, maxV) {
+  function integrate(b, dt, maxV, gk) {
     var vx = (b.x - b.px) * 0.9995, vy = (b.y - b.py) * 0.9995;
     var max = (maxV || CFG.MAXV) * dt, sp = Math.sqrt(vx * vx + vy * vy); // v0.99.31: Kapışma 30 Saniye'de def.maxV
     if (sp > max) { vx *= max / sp; vy *= max / sp; }
     b.px = b.x; b.py = b.y;
-    b.x += vx; b.y += vy + CFG.G * dt * dt;
+    b.x += vx; b.y += vy + (gk ? CFG.G * gk : CFG.G) * dt * dt; // gk: makara fırlayışında yerçekimi payı (yoksa aynı hesap)
   }
 
   // ---------- akış ----------
@@ -407,7 +408,7 @@
       // Makara (Sarnıç): halka doğru an parçasında taşırken bırakmak ek itiş verir; erken bırakan yalnız taşınır, geç kalan tepede asılı kalır
       if (rp.ref && rp.ref.makara && rp.ref.makara.pencere && (why === 'release' || why === 'repress')) {
         var mi = Math.round(CFG.MAKARA_ITIS * Math.min(1, rp.ref.makara.v / CFG.MAKARA_V)); itis += mi;
-        s.makaraItis = (s.makaraItis || 0) + 1; s.events.push({ type: 'makaraItis', x: s.p.x, y: s.p.y, guc: mi }); halkaUstalik(s, 'makara', s.p.x, s.p.y);
+        s.makaraItis = (s.makaraItis || 0) + 1; s.makaraKalk = true; s.events.push({ type: 'makaraItis', x: s.p.x, y: s.p.y, guc: mi }); halkaUstalik(s, 'makara', s.p.x, s.p.y);
       }
       if (itis > 0) {
         s.p.py += itis * CFG.DT; s.itisler++;
@@ -748,7 +749,8 @@
     }
 
     // oyuncu
-    integrate(p, dt, s.def.maxV);
+    if (s.makaraKalk) { integrate(p, dt, s.def.maxV, CFG.MAKARA_KALDIR); if (s.rope || p.y - p.py >= 0) s.makaraKalk = false; } // yükseliş bitince ya da yeni ipte biter
+    else integrate(p, dt, s.def.maxV);
     // kanat: kancasız, sabit hızla yukarı; yatayda kuyunun ortasına doğru süzül
     if (s.guc && s.guc.kanat > 0) {
       s.guc.kanat -= dt;

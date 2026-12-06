@@ -70,7 +70,7 @@
       hint: 'Makara halkası tutunanı rayında hızla yukarı taşır. Altın parçada bırak: fırlarsın.',
       start: [180, 1820], goal: [200, 640],
       rects: [zemin(1900)],
-      rings: [[180, 1640, 'makara', 1240], [100, 1060], [260, 900], [150, 790]],
+      rings: [[180, 1640, 'makara', 1240, 110], [100, 1060], [260, 900], [150, 790]],
       fireflies: [[180, 1150], [180, 1040]],
       yazilar: [{ x: 280, y: 1700, m: 'Makara seni yukarı taşır.' }, { x: 80, y: 1420, m: 'Altın parçada bırak.' }],
       par: 5, flow: 3

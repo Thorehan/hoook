@@ -1301,11 +1301,14 @@
 
   // Makara halkası (v0.99.46, Sarnıç denemesi): duvardaki demir rayın tepesinde ahşap kirişe bağlı makara, rayda pirinç halka.
   // Rayın tepeye yakın altın parçası doğru anı gösterir: halka oradayken bırakan fırlar. Halka altın parçadayken altın parlar.
+  var MAKARA_YAKLAS = 110; // ön işaret mesafesi (birim, ≈0,17 sn)
   function makaraFren() { return CFG.MAKARA_V * CFG.MAKARA_V / (2 * CFG.MAKARA_FREN); }
   function drawMakaraRay(r, vh) {
     var m = r.makara, ust = m.ust - 30, alt = m.alt + 16;
     if (alt < cam - 40 || ust > cam + vh + 40) return;
-    var x = r.x, p1 = m.ust + makaraFren(), p2 = p1 + CFG.MAKARA_PENCERE;
+    var x = r.x, p1 = m.ust + makaraFren(), p2 = p1 + (m.pay || CFG.MAKARA_PENCERE);
+    // v0.99.47 ön işaret: taşınan halka altın parçaya yaklaşırken (son MAKARA_YAKLAS birim) ray ısınır, şerit kızarır; yazı yok
+    var yak = m.v > 0 && r.y > p2 ? Math.max(0, 1 - (r.y - p2) / MAKARA_YAKLAS) : 0;
     ctx.save();
     // ray: iki ince demir çizgi ve aralıklı perçinler
     ctx.strokeStyle = 'rgba(150,132,118,0.55)'; ctx.lineWidth = 2;
@@ -1317,7 +1320,13 @@
     var oy = (p2 + m.alt) / 2;
     ctx.beginPath(); ctx.moveTo(x - 4, oy + 4); ctx.lineTo(x, oy); ctx.lineTo(x + 4, oy + 4); ctx.moveTo(x - 4, oy + 12); ctx.lineTo(x, oy + 8); ctx.lineTo(x + 4, oy + 12); ctx.stroke();
     // doğru an parçası: altın şerit
-    var parla = m.pencere ? 1 : 0.75;
+    if (yak > 0) { // halkayla altın parça arasındaki ray ısınır
+      var gr = ctx.createLinearGradient(0, r.y, 0, p2);
+      gr.addColorStop(0, 'rgba(255,150,70,0)'); gr.addColorStop(1, 'rgba(255,170,80,' + (0.75 * yak).toFixed(2) + ')');
+      ctx.fillStyle = gr; ctx.fillRect(x - 6.5, p2, 3, r.y - p2); ctx.fillRect(x + 3.5, p2, 3, r.y - p2);
+      ctx.globalAlpha = 0.35; ctx.fillRect(x - 10, p2, 20, r.y - p2); ctx.globalAlpha = 1;
+    }
+    var parla = m.pencere ? 1 : 0.75 + 0.2 * yak;
     ctx.fillStyle = 'rgba(255,211,106,' + (0.22 * parla).toFixed(2) + ')'; ctx.fillRect(x - 10, p1, 20, p2 - p1);
     ctx.fillStyle = 'rgba(255,211,106,' + (0.9 * parla).toFixed(2) + ')'; ctx.fillRect(x - 6.5, p1, 3, p2 - p1); ctx.fillRect(x + 3.5, p1, 3, p2 - p1);
     ctx.fillRect(x - 11, p1 - 1, 22, 2); ctx.fillRect(x - 11, p2 - 1, 22, 2);
@@ -1340,9 +1349,10 @@
     ctx.strokeStyle = '#2a2426'; ctx.lineWidth = 2.4; ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.moveTo(x + 12, wy); ctx.lineTo(x + 12, y - 2); ctx.lineTo(x + CFG.RING_R - 2, y - 4); ctx.stroke();
     ctx.setLineDash([]);
-    if (m.pencere) {
+    var p2 = m.ust + makaraFren() + (m.pay || CFG.MAKARA_PENCERE), yak = m.v > 0 && y > p2 ? Math.max(0, 1 - (y - p2) / MAKARA_YAKLAS) : 0;
+    if (m.pencere || yak > 0) { // altın parçada tam parıltı; yaklaşırken ısınan, sönük turuncu hale (ön işaret)
       var g = ctx.createRadialGradient(x, y, 2, x, y, 30);
-      g.addColorStop(0, 'rgba(255,224,130,0.75)'); g.addColorStop(1, 'rgba(255,211,106,0)');
+      g.addColorStop(0, m.pencere ? 'rgba(255,224,130,0.75)' : 'rgba(255,170,80,' + (0.4 * yak).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,211,106,0)');
       ctx.fillStyle = g; ctx.fillRect(x - 32, y - 32, 64, 64);
     }
     // pirinç halka

@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.46)
+## Son durum (v0.99.47)
+
+- **v0.99.47** (06/12/2026, Törehan makarayı onayladı, Fable kararı): makara ayarı. Doğru an penceresi daraldı (120 → 70 birim, ~0,11 sn; M1 öğretici 110), ödül büyüdü (itiş 520 + yükselişte yerçekimi %75: fırlayış ~18 m → ~27,6 m, en yüksek hız 56,5 m/sn, hız tavanı aynı), taşıma hızı aynı. Ön işaret: halka altın parçaya yaklaşırken ray ısınır (yazı yok). Doğru anı yakalama (model): usta %93, temkinli %45, spam 0. 166 bölüm, Günlük/Haftalık ve Kapışma çıktıları birebir aynı. Ayrıntı `docs/sarnic-makara.md` §0. **Sıradaki:** Törehan aynı adreste dener (`docs/telefon-testi.md` §70). Aşama 2 planı yazıldı, onay bekliyor: `docs/sarnic-plan.md` (40 bölüm tablosu, görünüş taslağı `docs/sarnic/taslak.html`, hikâye, açılış, ekonomi, modlar); onaysız bölüm üretimi yok.
 
 - **v0.99.46** (06/12/2026, Fable görevi Paket 1 Aşama 1, ikinci deneme): yüzen halka beğenilmedi (Törehan 06/12); yerine **makara halkası** denemesi, `?deneme=tasiyici` (menüye bağlı değil): 4 deneme bölümü (öğret, hız, karar, sına). Tutunup ip sarılınca halka rayında hızla yukarı taşır; rayın altın parçasında bırakan fırlar. Motor yalnız makara varken değişir; 166 bölüm, Günlük/Haftalık ve Kapışma çıktıları birebir aynı. Kurallar, ölçümler, açık sorular `docs/sarnic-makara.md`, görüntüler `docs/sarnic/ekran/makara-*`. İngilizce sözlükteki v0.99.45 hatası düzeltildi. **Sıradaki:** Törehan telefonda dener (`docs/telefon-testi.md` §69); onaylanırsa Aşama 2 planı Fable'a. Yüzen halka (`?deneme=yuzen`) rafta.
 

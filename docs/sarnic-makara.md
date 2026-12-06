@@ -1,4 +1,4 @@
-# Sarnıç · Paket 1 Aşama 1 (ikinci deneme): makara halkası (v0.99.46)
+# Sarnıç · Paket 1 Aşama 1 (ikinci deneme): makara halkası (v0.99.46, ayar v0.99.47)
 
 Fable görevi 06/12/2026. Törehan yüzen halkayı beğenmedi (bkz. `docs/sarnic-yuzen-halka.md`). Onun sözleri: "neden suyun gelmesini bekleyelim? … basılı tutmak anlık olarak hızlı bir şekilde yukarı götürür ve doğru zamanda bırakmak seni hızlandırır".
 
@@ -7,6 +7,88 @@ Bu aşamada yalnız 4 deneme bölümü var. Menüye bağlı değiller, adresle a
 **https://thorehan.github.io/hoook/?deneme=tasiyici** (belli bir deneme için `&d=2` … `&d=4`)
 
 Yüzen halka denemesi (`?deneme=yuzen`) kodda kalıyor ama paket dışı; sarkıt gibi rafta duruyor. Paket büyüklüğü (40 bölüm, 167–206), Aşama 2 süreci ve sıra değişmedi: bu deneme, sonra Törehan onayı, sonra Aşama 2, sonra Görev 4, sonra Görev 5b.
+
+## 0 · v0.99.47 ayarı (Törehan onayı 06/12: "doğru zamanda bırakmak ödüllendirilsin … doğru zamanda basmak daha zorlaşsın")
+
+Fable kararı: taşıma hızı aynı (640 < REEL 760), pencere daralır, ödül büyür. Aşağıdaki §1–§7 v0.99.46 içindir; değişen sayılar burada.
+
+| | v0.99.46 | v0.99.47 |
+|---|---|---|
+| Doğru an penceresi `MAKARA_PENCERE` | 120 birim (~0,19 sn) | **70 birim (~0,11 sn)** |
+| M1 (öğret) penceresi | 120 | **110 birim (~0,17 sn)**, halkanın kendi payı: `[x, alt, 'makara', üst, 110]` |
+| İtiş `MAKARA_ITIS` | 420 | **520** |
+| Fırlayışta yerçekimi `MAKARA_KALDIR` | 1 | **0,75** (yalnız doğru bırakıştan sonra, yükseliş sürdükçe; yeni ipte ya da tepe noktasında biter) |
+| Doğru bırakışta yükselme | ~17–18 m | **~27,6 m** |
+| Doğru bırakışta en yüksek hız | 51–52 m/sn | **56,5 m/sn** (TAM + alev 57; hız tavanı 57,5) |
+
+### Neden itiş tek başına yetmedi
+
+- Motorun hız tavanı `CFG.MAXV` 1150 birim/sn (57,5 m/sn) bütün oyuna ortak (Kapışma 30 Saniye hariç: `def.maxV` 2600).
+- İtiş 560 olunca çıkış hızı 1181'e varıp tavana takılıyor; yükselme ~21 m'de kalıyor, en yüksek hız 57'ye çıkıyor (TAM + alev ile eşit).
+- 26–30 m için ya tavanı aşmak (her şeyi etkiler, TAM + alev'i ezer) ya da yükselişi uzatmak gerekiyordu. İkincisi seçildi: itiş 520 (tavanın altında), doğru bırakıştan sonraki yükselişte yerçekimi %75.
+- Sonuç: daha yükseğe fırlar, en yüksek hız TAM + alev'i geçmez. Hız tavanı ve TAM, alev, hız halkası değişmedi.
+
+| İtiş / yerçekimi | Çıkış hızı | Yükselme | En yüksek hız |
+|---|---|---|---|
+| 420 / 1 (v0.99.46) | 1041 | 17,3 m | 51,4 m/sn |
+| 520 / 1 | 1141 | 20,8 m | 56,4 m/sn |
+| 560 / 1 | 1181 → tavan | ~21 m | 57,0 m/sn |
+| 520 / 0,8 | 1141 | 25,9 m | 56,5 m/sn |
+| **520 / 0,75** | **1141** | **27,6 m** | **56,5 m/sn** |
+| 560 / 0,75 | 1181 → tavan | 28,0 m | 57,0 m/sn |
+
+### Ortak ustalık tavanı ve 30 Saniye
+
+- Ustalık payı (`USTALIK_MAX` 0,5) değişmedi: doğru bırakış yine bir halka ustalığı sayılır, itişin büyüklüğü paya girmez.
+- Normal hız tavanında makara + alev birleşince de 57 m/sn (tavan); TAM + alev'i geçmez.
+- **30 Saniye'de (tavan 2600) birleşim TAM + alev'i geçer.** Doğru bırakışta alev itişi de eklenir (taşınırken asılı kalma sayılmadığı için akış sürer):
+
+| 30 Saniye | alev yok | alev 1 | alev 2 | alev 3 |
+|---|---|---|---|---|
+| makara 420 (v0.99.46) | 51,5 | 59 | 64 | 69 m/sn |
+| makara 520 (v0.99.47) | 56,5 | 64 | 69 | **74 m/sn** |
+
+  Bu v0.99.46'da da vardı (69 m/sn), itiş büyüyünce 5 m/sn arttı. Kapışma'da bugün makara yok. Makara 30 Saniye'ye girerse öneri: makara itişi ile alev itişi toplanmasın, büyük olan alınsın (Aşama 2 mod önerisinde).
+
+### Ön işaret (yazı yok)
+
+- Taşınan halka altın parçaya son 110 birimde (~0,17 sn) yaklaşırken ray ısınır: halkayla altın parça arası turuncuya döner, altın şerit kızarır, halkanın çevresinde sönük turuncu hale belirir.
+- Altın parçaya girince eskisi gibi tam altın parıltı, "tık" sesi ve titreşim. Bırakınca ıslık, kıvılcım, dalga ve titreşim.
+- Görüntüler: `docs/sarnic/ekran/makara-yaklas-{360,375,390,430}.jpg`.
+
+### Ölçüm (`node tools/makara-olcum.js 6`)
+
+| Bölüm | geç | doğru an (v0.99.46 → v0.99.47) | erken | akış %5 | spam | tek taraf |
+|---|---|---|---|---|---|---|
+| M1 | 4,5 sn | 2,2 → **2,0 sn** | 3,8 sn | 1,7 sn | 1/4, 291 sn | geçemez |
+| M2 | 6,5 sn | 4,4 → **5,0 sn** | 5,1 sn | 5,0 sn | 4/4, 124 sn | geçemez |
+| M3 | 5,0 sn | 3,1 → **2,5 sn** | 5,8 sn | 2,1 sn | 4/4, 8,0 sn | geçemez |
+| M4 | 6,8 sn | 6,0 → **4,3 sn** | 7,5 sn | 3,5 sn | 4/4, 7,9 sn | geçemez |
+
+- Hatasız oyuncu hiç yanmaz, hepsini bitirir. Tek taraf hiçbir bölümü geçmez. Spam hiçbir bölümde doğru anı yakalamaz (0).
+- Doğru bırakış her bölümde geç kalandan hızlı. M2'de v0.99.46'dan biraz yavaş: model fırlayışın tepesine yakın hedef seçiyor, yükseliş uzayınca bekleme uzuyor. M2'deki üçüncü makarayı yukarı almak spam'i 124 sn'den 38 sn'ye hızlandırdığı için M2 olduğu gibi kaldı.
+- Nişan (`MAKARA=1 node tools/nisan.js`): kurala aykırı 0.
+
+### Doğru anı yakalama oranı (insan zamanlaması modeli)
+
+Oyuncu altın parçayı görür ve ortasına denk bırakmaya çalışır; bırakış anı normal dağılımla sapar. **σ ve kayma varsayımdır, ölçülmüş insan verisi değil.** "Tepki" oyuncusu öngörmez, parlamayı görünce bırakır (0,22 ± 0,05 sn). 400 deneme.
+
+| Profil (σ, kayma) | 120 birim (v0.99.46) | **70 birim (M2–M4)** | **110 birim (M1)** |
+|---|---|---|---|
+| usta (0,03 sn, 0) | %100 | **%93** | %100 |
+| dikkatli (0,06 sn, +0,02 geç) | %81 | **%59** | %77 |
+| temkinli (0,08 sn, +0,03 geç) | %67 | **%45** | %63 |
+| acemi (0,12 sn, +0,05 geç) | %50 | %32 | %45 |
+| tepki (öngörmeyen) | %21 | %1 | %12 |
+| spam (ölçüm modeli) | 0 | 0 | 0 |
+
+- Hedef: usta yüksek, temkinli %40–60, spam 0. Üçü de tuttu. M1 öğretici daha bağışlayıcı.
+- Pencere artık tepkiyle değil öngörüyle yakalanıyor: ön işaret bunun için.
+
+### Regresyon
+
+Yerçekimi payı yalnız doğru makara bırakışından sonra devrede (`s.makaraKalk`); öbür durumda hesap aynı ifade.
+v0.99.45 tabanıyla (`taban2`) karşılaştırma: bot, nisan, oyuncu, spam, hata 6, geri 16, hikaye-olcum, sarkit, zincir, Kısa ve İkinci hikaye-denge, kapisma-olcum 6, ekonomi-olcum ve 7 birim testi: **21 çıktının hepsi bayt bayt aynı.**
 
 ## 1 · Kurallar
 

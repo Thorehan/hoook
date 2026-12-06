@@ -98,3 +98,28 @@ for (let i = 1; i <= S.makaraSayi; i++) {
 }
 console.log(`\nÖzet: tek taraf geçen bölüm ${ozet.tekGecen}, spam geçen bölüm ${ozet.spamGecen}, hatasız oyuncunun yandığı bölüm ${ozet.hatasizYanan}, bitiremediği ${ozet.hatasizKalan}`);
 if (ozet.tekGecen || ozet.hatasizYanan || ozet.hatasizKalan) process.exitCode = 1;
+
+// Doğru an isabeti (v0.99.47): insan zamanlaması modeli. Oyuncu rayın altın parçasını görür ve ortasına denk bırakmaya çalışır;
+// bırakış anı pencerenin ortasına göre normal dağılımlı sapar (σ, kayma: varsayımdır, ölçülmüş insan verisi değildir).
+// "tepki" oyuncusu öngörmez, parlamayı görünce bırakır (tepki süresi 0,22 ± 0,05 sn): pencereyi tepkiyle yakalamak zor olmalı.
+function zamanla(pay, profil, n, seed) {
+  const d = () => ({ H: 1600, start: [180, 1520], goal: [180, 100], rects: [[16, 1540, 328, 40, 's']], rings: [[180, 1400, 'makara', 1000, pay]], asiliBasla: 50, dusus: 2000, comboHang: 0.55 });
+  let s = E.createSim(d()), m = s.rings[0], t0 = null, t1 = null;
+  E.press(s, m.x, m.y, {});
+  for (let i = 0; i < 900 && t1 == null; i++) { E.step(s); if (m.makara.pencere && t0 == null) t0 = s.t; if (!m.makara.pencere && t0 != null) t1 = s.t; }
+  const r = rng(seed); let isabet = 0;
+  const normal = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+  for (let k = 0; k < n; k++) {
+    const tr = profil.tepki ? t0 + profil.tepki + profil.s * normal() : (t0 + t1) / 2 + profil.kay + profil.s * normal();
+    const q = E.createSim(d()), qm = q.rings[0]; E.press(q, qm.x, qm.y, {});
+    while (q.t < tr && q.t < 6) E.step(q);
+    E.release(q); if (q.makaraItis) isabet++;
+  }
+  return { sure: t1 - t0, oran: isabet / n };
+}
+const PROFIL = [['usta', { s: 0.03, kay: 0 }], ['dikkatli', { s: 0.06, kay: 0.02 }], ['temkinli', { s: 0.08, kay: 0.03 }], ['acemi', { s: 0.12, kay: 0.05 }], ['tepki', { s: 0.05, tepki: 0.22 }]];
+console.log('\nDoğru an isabeti (insan zamanlaması modeli; σ ve kayma varsayım, 400 deneme)');
+for (const [ad, pay] of [['M2–M4 (' + C.MAKARA_PENCERE + ' birim)', 0], ['M1 öğret (110 birim)', 110]]) {
+  const sat = PROFIL.map(([pa, pr], i) => { const z = zamanla(pay, pr, 400, 7 + i); return { pa, z }; });
+  console.log(`  ${ad.padEnd(22)} pencere ${sat[0].z.sure.toFixed(3)} sn · ` + sat.map(x => `${x.pa} %${Math.round(100 * x.z.oran)}`).join(' · '));
+}
