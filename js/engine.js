@@ -45,6 +45,7 @@
     AKINTI_A: 3200,     // akıntı sütunu (v0.71): akış sürerken (x2+) içindeyken yukarı ivme (yerçekimini yener; birim/s²)
     AKINTI_V: 600,      // ...en çok bu hızla yükseltir (birim/sn)
     AKINTI_W: 80,       // sütun genişliği (birim)
+    YUZEN_PAY: 64,      // yüzen halka (Sarnıç, v0.99.45 denemesi): halka suyun bu kadar üstünde yüzer; asılı Çıra suyun ~40 birim üstünde kalır
     CARK_ITIS: 300,     // halka yükselirken bırakınca ek yukarı itiş (en çok; halkanın yükselme payıyla orantılı)     // sönen kor halka bu kadar süre tutulamaz (kanca geçer, nişan saymaz), sonra yeniden kızarır
     UP_RISE: 60,        // nişan: bundan az yükselen hedef "yanda" sayılır (3 m)
     UP_ANGLE: 45,       // nişan: bundan düz açıdaki hedef "yanda" sayılır (derece)
@@ -114,6 +115,15 @@
     o.x = o.cark.cx + CFG.CARK_R * Math.cos(a);
     o.y = o.cark.cy + CFG.CARK_R * Math.sin(a);
   }
+  // Yüzen halka (Sarnıç, Paket 1): yeri yalnız suyun yüksekliğinden (zaman ve rastgele sayı yok). Su dinlenme yerinin altındaysa
+  // taş çıkıntıda durur; su gelince suyun YUZEN_PAY üstünde yükselir; tavanda durur. Asılı yeri suya girecekse batıktır: tutulmaz.
+  function yuzenAt(s, o) {
+    var y = o.yuzen.y0;
+    if (s.water != null) y = Math.max(o.yuzen.tavan, Math.min(y, s.water - CFG.YUZEN_PAY));
+    o.y = y;
+    o.yuzuyor = y < o.yuzen.y0 - 0.01 && y > o.yuzen.tavan + 0.01; // suyla birlikte yükseliyor
+    o.batik = s.water != null && s.water < y + CFG.MIN_LEN + CFG.R;
+  }
   // halkanın o anki dikey hızı (birim/sn; eksi = yükseliyor)
   function carkVy(o, t) { return CFG.CARK_R * o.cark.w * Math.cos(o.cark.a0 + o.cark.w * t); }
 
@@ -140,6 +150,7 @@
         if (r[2] === 'cikis') o.cikisId = r[3];
         if (r[2] === 'sarkac') { o.sarkac = true; makeSwing(o); if (def.ayna) { o.sw.ph = (((CFG.W - r[0]) * 7 + r[1] * 13) % 628) / 100 + Math.PI; swingAt(o, 0); } } // v0.99.6: ayna = asıl bölümün yansıması
         if (r[2] === 'fener') o.fener = true; // Hikâye kontrol noktası (v0.57)
+        if (r[2] === 'yuzen') o.yuzen = { y0: r[1], tavan: r[3] != null ? r[3] : -1e9 }; // yüzen halka (Sarnıç): [x, dinlenme y, 'yuzen', tavan y]
         if (r[2] === 'kor') o.kor = true; // kor halka (v0.69): 1,5 sn sonra söner ve bırakır
         if (r[2] === 'cark') { // döner çark halkası (v0.70): [merkez x, merkez y, 'cark', sıra, yön]
           makeCark(o, r[0], r[1], r[3] || 0, r[4] || 1);
@@ -152,7 +163,7 @@
       buttons: (def.buttons || []).map(function (b) { return { x: b[0], y: b[1], w: b[2], h: 8, pressed: false }; }),
       fireflies: [],
       gatesOpen: false,
-      water: def.water || def.waterSpeed || def.suTakip ? (def.endless ? sy + (def.waterStart || 300) : H + 80) : null,
+      water: def.water || def.waterSpeed || def.suTakip ? (def.endless ? sy + (def.waterStart || 300) : def.suBas != null ? sy + def.suBas : H + 80) : null,
       // El kayması yalnızca Sonsuz Kuyu'da: bölümlerde asılı kalınabilir (akış yine bozulur).
       grip: def.endless ? (def.grip || CFG.GRIP) : Infinity,
       events: [],
@@ -173,6 +184,7 @@
       s.rope = { kind: 'anchor', x: bh.x, y: bh.y, len: CFG.MIN_LEN, target: 'ring', ref: bh };
       p0(s, bh.x, bh.y + CFG.MIN_LEN);
     }
+    s.rings.forEach(function (rg) { if (rg.yuzen) yuzenAt(s, rg); }); // yüzen halka ilk karede suya göre yerinde
     // geçit çiftlerini bağla
     s.rings.forEach(function (g) {
       if (g.gecitId == null) return;
@@ -239,7 +251,7 @@
     function consider(tt, hit) { if (tt != null && (!best || tt < best.t)) { hit.t = tt; best = hit; } }
     for (i = 0; i < s.rings.length; i++) {
       var rg = s.rings[i];
-      if (rg === ignore || kardes(rg, ignore) || rg.kapi || soguk(s, rg) || rg.y < minY || rg.y > maxY || (yakin && yakin.indexOf(rg) >= 0)) continue;
+      if (rg === ignore || kardes(rg, ignore) || rg.kapi || rg.batik || soguk(s, rg) || rg.y < minY || rg.y > maxY || (yakin && yakin.indexOf(rg) >= 0)) continue;
       consider(segCircle(x0, y0, x1, y1, rg.x, rg.y, CFG.RING_R + (rg.sw ? 12 : 2)), { kind: 'ring', ring: rg });
     }
     if (s.goal) consider(segCircle(x0, y0, x1, y1, s.goal.x, s.goal.y, 16), { kind: 'goal' });
@@ -423,7 +435,7 @@
     var p = s.p, R = (range || CFG.HOOK_MAX) - 4, out = [], i;
     function add(x, y, kind, ref) { var d = dist(p.x, p.y, x, y); if (d <= R && d > 18) out.push({ x: x, y: y, kind: kind, ref: ref, d: d }); }
     var tutulan = s.rope && s.rope.kind === 'anchor' ? s.rope.ref : null;
-    for (i = 0; i < s.rings.length; i++) { var rg = s.rings[i]; if (!rg.kapi && !soguk(s, rg) && !kardes(rg, tutulan) && Math.abs(rg.y - p.y) <= R) add(rg.x, rg.y, 'ring', rg); }
+    for (i = 0; i < s.rings.length; i++) { var rg = s.rings[i]; if (!rg.kapi && !rg.batik && !soguk(s, rg) && !kardes(rg, tutulan) && Math.abs(rg.y - p.y) <= R) add(rg.x, rg.y, 'ring', rg); }
     if (s.goal) add(s.goal.x, s.goal.y, 'goal', 'goal');
     for (i = 0; i < s.boxes.length; i++) add(s.boxes[i].x, s.boxes[i].y, 'box', s.boxes[i]);
     for (i = 0; i < s.rects.length; i++) {
@@ -647,10 +659,11 @@
         for (var ck = 1; ck < CFG.CARK_N; ck++) s.rings.push(makeCark({ x: ccx, y: ccy, ff: false, hiz: false, kapi: false, firlat: false }, ccx, ccy, ck, sg.carkKur));
       }
       if (sg.sarkac && !sg.sw) makeSwing(sg);
-      if (sg.sw) swingAt(sg, s.t);
+      if (sg.yuzen) yuzenAt(s, sg);
+      else if (sg.sw) swingAt(sg, s.t);
       else if (sg.cark) carkAt(sg, s.t);
     }
-    if (s.rope && s.rope.kind === 'anchor' && s.rope.ref && (s.rope.ref.sw || s.rope.ref.cark)) { s.rope.x = s.rope.ref.x; s.rope.y = s.rope.ref.y; }
+    if (s.rope && s.rope.kind === 'anchor' && s.rope.ref && (s.rope.ref.sw || s.rope.ref.cark || s.rope.ref.yuzen)) { s.rope.x = s.rope.ref.x; s.rope.y = s.rope.ref.y; }
 
     if (s.tampon) tamponAt(s);
     // kanca uçuşu
@@ -662,7 +675,7 @@
       var hit = null;
       for (i = 0; i < s.rings.length && !hit; i++) {
         var sgr = s.rings[i];
-        if ((sgr.sw || sgr.cark) && sgr !== hk.ignore && !kardes(sgr, hk.ignore) && dist(hk.x, hk.y, sgr.x, sgr.y) < CFG.RING_R + (sgr.sw ? 12 : 8)) hit = { kind: 'ring', ring: sgr, x: hk.x, y: hk.y };
+        if ((sgr.sw || sgr.cark || (sgr.yuzen && !sgr.batik)) && sgr !== hk.ignore && !kardes(sgr, hk.ignore) && dist(hk.x, hk.y, sgr.x, sgr.y) < CFG.RING_R + (sgr.sw ? 12 : 8)) hit = { kind: 'ring', ring: sgr, x: hk.x, y: hk.y };
       }
       if (!hit) hit = hookRay(s, hk.x, hk.y, nx, ny, hk.ignore, hk.yakin);
       if (hit) {
@@ -681,6 +694,7 @@
           onAttach(s, ax, ay, hit.kind);
           if (hit.ring && hit.ring.sw) s.swings++;
           if (hit.ring && hit.ring.cark) s.carkSay = (s.carkSay || 0) + 1;
+          if (hit.ring && hit.ring.yuzen) s.yuzenSay = (s.yuzenSay || 0) + 1;
           if (hit.ring && (hit.ring.ff || hit.ring.zincir != null)) collectRing(s, hit.ring);
           if (hit.ring && hit.ring.fener) fenerYak(s, hit.ring);
           if (hit.kind === 'goal') { s.status = 'won'; s.events.push({ type: 'won' }); return; }
@@ -761,6 +775,7 @@
       // tutunma gücü ve akış
       else if (rp && atMin) {
         s.hang += dt;
+        if (rp.ref && rp.ref.yuzuyor) s.yuzenSure = (s.yuzenSure || 0) + dt; // şamandırayla taşınma süresi (ölçüm)
         if (s.hang > (s.def.comboHang || CFG.COMBO_HANG) && s.combo > 0) breakCombo(s, 'asılı'); // v0.99.8: Hikâye'de 0,55 sn
         if (s.hang > s.grip) { s.slips++; detach(s, 'slip'); }
       }
@@ -887,11 +902,11 @@
     // tutunma yüksekliği: oyuncunun yeri ama halkanın asılma noktasından (ip en kısa) yukarısı değil;
     // sarkacın tepesi sayılırsa sallanırken dipte su yaklaşır
     var tutY = asili ? Math.max(p.y, s.rope.y + CFG.MIN_LEN) : null;
-    if (asili && (s.tutTop == null || tutY < s.tutTop - 1)) {
+    if (asili && !(s.rope.ref && s.rope.ref.yuzuyor) && (s.tutTop == null || tutY < s.tutTop - 1)) {
       s.tutTop = tutY; s.ilerlemeT = s.t;
       // devam hakkında buradan sürer (yay ve geçit halkası değil: tutununca fırlatır/taşır)
       var gr = s.rope.ref;
-      if (!(gr && (gr.yay != null || gr.gecit || gr.cikis || gr.cark))) s.sonGuvenli = { x: s.rope.x, y: s.rope.y, ref: s.rope.ref, hedef: s.rope.target };
+      if (!(gr && (gr.yay != null || gr.gecit || gr.cikis || gr.cark || gr.yuzen))) s.sonGuvenli = { x: s.rope.x, y: s.rope.y, ref: s.rope.ref, hedef: s.rope.target };
     }
     if (s.ilerlemeT == null) s.ilerlemeT = s.t;
     var mesafe = (T.bas + (T.son - T.bas) * k) * 20;

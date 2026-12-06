@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-12-06 · v0.99.45 · Sarnıç Paket 1 Aşama 1: yüzen halka denemesi (`?deneme=yuzen`, 4 bölüm, `js/sarnic.js`), ölçüm aracı `tools/yuzen-olcum.js`, `YUZEN=1 nisan.js`; eski çıktılar birebir aynı.
 - 2026-12-06 · v0.99.44 · Öğretici bölüm işareti (haritada sıradaki öğretici halkanın yanında sarı "Yeni" kartı, 21 simge); Kapışma'da Hikâye ipucu notu sonuç kartını örtmüyor.
 - 2026-12-06 · v0.99.43 · Arkadaş odası canlıda açık (Worker yüklendi); kapatma anahtarı `arkadas.js` → `CANLI`.
 - 2026-12-06 · v0.99.42 · Arkadaş odası (Görev 5a): oda kur / koda katıl / davet bağlantısı, bekleme odası, ağ maçı (Durable Object, karar sim zamanına göre), rövanş, kopma ve yeniden bağlanma; yalnız `?online=yerel`, Worker yüklenmeye hazır; uçtan uca ölçüm aracı `tools/oda-uctan.js`.

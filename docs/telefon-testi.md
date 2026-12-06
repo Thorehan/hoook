@@ -495,6 +495,20 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 68. Yüzen halka denemesi (v0.99.45, Sarnıç Aşama 1, 10 dk)
+Adres: https://thorehan.github.io/hoook/?deneme=yuzen (D1 kendiliğinden açılır; sonuç kartında "Deneme D2 ›" ile sıradaki). Asıl soru: **bu mekanik hoşuna gidiyor mu, 40 bölüm taşır mı?**
+- [ ] D1: "Yüzen halka" kartı ilk şamandırada açılıyor mu, metni anlaşılır mı? Kırmızı-beyaz şamandıra, ray, tepedeki kelepçe ve alttaki taş çıkıntı seçilebiliyor mu?
+- [ ] Şamandıraya tutunup beklerken su gelince seni taşıdı mı? Bekleme (~3 sn) ve taşınma (~7 sn) sıkıcı mı, gerilimli mi, keyifli mi?
+- [ ] Binerken iki yanda ✕ görünmesi "bekle" diye okunuyor mu? Yoldaki ateşböceklerini aldın mı?
+- [ ] Tepeye yaklaşırken sıradaki halka zamanında belirdi mi? Tavanda kalırsan su yetişiyor: bu adil mi, anlaşılır mı?
+- [ ] D2: solda şamandıra, sağda kor halkalar. Seçim gerçekten düşündürdü mü? İkisini de dene: şamandırayla ateşböceği ve Kusursuz, tırmanışla akış. İki ayrı koşu istemesi iyi mi kötü mü?
+- [ ] D3: birinci şamandıradan ikinciye geçiş anlaşılır mı? Bekleme fazla mı?
+- [ ] D4: fenerden döndüğünde şamandıra suyla birlikte aşağıda mı? Seçim ve sonraki tırmanış akıcı mı?
+- [ ] Su altında kalan (soluk) halkaya tutunamadığını fark ettin mi?
+- [ ] Sonuç kartında "Deneme: kayıt, ödül ve görev sayılmaz", "şamandırada N sn" ve "Deneme D2 ›" düğmesi var mı? Ana menüye dönünce Hikâye ilerlemen ve ateşböceğin değişmedi mi?
+- [ ] İngilizce seçiliyken kart, bölüm adları ve duvar yazıları İngilizce mi?
+- **Karar:** Sarnıç (40 bölüm, yüzen halka) yapılsın mı? Evet / Hayır / Değişiklikle: …
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:
