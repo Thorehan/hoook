@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.52)
+## Son durum (v0.99.53)
+
+- **v0.99.53** (06/12/2026, Sarnıç yayın öncesi paketi): makara Günlük (07/12'den), Kapışma Yarış ve 30 Saniye'de, bayrak arkasında ve kapalı (`?sarnic=1`); ölçüm `tools/makara-mod-olcum.js` ve `MAKARA=1 tools/kapisma-olcum.js`. Taslak `docs/sarnic-yayin-taslak.md`: hikâye metinleri TR/EN, 4 Market eşyası + bölge ödülü (önizlemeler `docs/sarnic/ekran/esya-*.jpg`), mod ölçümü. Eksik ekran görüntüleri `docs/sarnic/ekran/set-*.jpg` (4 boyut). Regresyon taban3 ile birebir. Sıradaki: Törehan onayı (metinler, eşyalar, yayına açma); 30 Saniye'de makaradan bağımsız "tek taraf" sorunu ayrı karar.
 
 - **v0.99.52** (06/12/2026, Sarnıç adım 3): tarifli 25 bölüm (`js/sarnic.js` → `TARIF`, `tarifYap`; ayrı tohumlu rastgele sayı akışı), Sarnıç 40/40. Ölçüm `tools/sarnic-denge.js` 40 bölüm: tek taraf 0, hatasız yanan 0, spam yavaş, doğru an hızlı, ateşböceği her bölümde alınabilir. Regresyon taban3 ile birebir. Yayında gizli (`?sarnic=1`). Sıradaki: hikâye kartları/notlar, Market eşyaları ve mod dengesi Fable'a; sonra yayına açma.
 

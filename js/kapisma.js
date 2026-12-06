@@ -32,7 +32,10 @@
   // Halka türünün Hikâye'de öğretildiği bölüm (v0.99.33: hız, yay, rüzgâr kapısı, sarkaç, geçit, fırlatma yolu da; Törehan
   // 05/12: sıradan 5. bölümde açıldığı için oyuncu öğrenmediği halkayla karşılaşmamalı)
   var OGRENME = { hiz: 10, kor: 20, yay: 22, kapi: 25, sarkac: 28, gecit: 37, dal: 41, cark: 50, akinti: 69 };
-  function acikTurler(enYuksek) { var n = enYuksek == null ? 999 : enYuksek, o = {}; for (var k in OGRENME) o[k] = n >= OGRENME[k]; return o; }
+  // v0.99.53 (Sarnıç, plan §6, Fable 06/12): makara I. bölme bitince (176) Yarış ve 30 Saniye'de; Sudan Kaç'a girmez.
+  // Bayrak arkasında (MAKARA.acik, oyunda SARNIC_YAYIN): kapalıyken türler ve parkurlar bugünkü gibi.
+  var MAKARA = { acik: false, bolum: 176 };
+  function acikTurler(enYuksek) { var n = enYuksek == null ? 999 : enYuksek, o = {}; for (var k in OGRENME) o[k] = n >= OGRENME[k]; if (MAKARA.acik) o.makara = n >= MAKARA.bolum; return o; }
 
   // Botla önceden elenmiş tohum havuzu (tools/kapisma-olcum.js HAVUZ=1 ile üretilir). Boşsa tohum serbest.
   // v0.99.31 AYAR'ıyla üretildi (tüm halka türleri açık); AYAR değişirse yeniden üretilir.
@@ -50,8 +53,9 @@
     var A = AYAR[mod];
     acik = acik || acikTurler();
     var kapali = {}; ['hiz', 'yay', 'kapi', 'sarkac', 'gecit', 'dal'].forEach(function (k) { kapali[k] = acik[k] === false; });
-    var d = G.createEndless(tohum >>> 0, null, { kor: acik.kor, cark: acik.cark, akinti: acik.akinti, kapisma: true, kapali: kapali });
+    var d = G.createEndless(tohum >>> 0, null, { kor: acik.kor, cark: acik.cark, akinti: acik.akinti, kapisma: true, kapali: kapali, makara: !!acik.makara && mod !== 'su' });
     d.kapisma = mod; d.id = 'kapisma';
+    if (mod === 'otuz' && acik.makara) d.itisTek = true; // makara itişi ile alev itişi toplanmaz
     d.suTakip = null; d.water = 0; d.waterSpeed = null; d.gucler = null;
     if (mod === 'yaris') { d.bitisM = A.bitisM; d.dusus = A.dusus; }
     else if (mod === 'otuz') { d.maxV = A.maxV; d.dusus = A.dusus; }
@@ -107,11 +111,11 @@
   // ---------- bot ----------
   // Güç kademeleri (temkinli → akış); hata: yanlış taraf ya da geç kalma olasılığı (tools/hata.js modeli), tepki: insan gecikmesi.
   var GUCLER = [
-    { ad: 'Acemi', tarz: 'temkinli', hata: 0.10, tepki: 0.26 },
-    { ad: 'Orta', tarz: 'temkinli', hata: 0.04, tepki: 0.18 },
-    { ad: 'İyi', tarz: 'akis', birak: 35, hata: 0.06, tepki: 0.14 },
-    { ad: 'Usta', tarz: 'akis', birak: 60, hata: 0.03, tepki: 0.10 },
-    { ad: 'Efsane', tarz: 'akis', birak: 90, hata: 0.015, tepki: 0.07 }
+    { ad: 'Acemi', tarz: 'temkinli', hata: 0.10, tepki: 0.26, makara: 0.25 },
+    { ad: 'Orta', tarz: 'temkinli', hata: 0.04, tepki: 0.18, makara: 0.5 },
+    { ad: 'İyi', tarz: 'akis', birak: 35, hata: 0.06, tepki: 0.14, makara: 0.7 },
+    { ad: 'Usta', tarz: 'akis', birak: 60, hata: 0.03, tepki: 0.10, makara: 0.85 },
+    { ad: 'Efsane', tarz: 'akis', birak: 90, hata: 0.015, tepki: 0.07, makara: 0.95 }
   ];
   // Ölçüm için ek tarzlar (oyunda yok): sırayla sol-sağ basan (spam) ve hep aynı tarafa basan (tek)
   var TEST_TARZ = { spam: { ad: 'Spam', tarz: 'spam' }, tek: { ad: 'Tek taraf', tarz: 'tek' } };
@@ -157,6 +161,14 @@
     }
     if (this.durum === 'asili') {
       if (!s.rope) { this.durum = 'karar'; this.bekleT = t + g.tepki * (0.5 + this.r()); return; }
+      // makara (v0.99.53; yalnız makaralı parkurda): binince doğru anı bekler; g.makara olasılıkla altın parçada bırakır, yoksa tepede kalır
+      var M = s.rope.ref && s.rope.ref.makara;
+      if (M && this.mk !== s.rope.ref) { this.mk = s.rope.ref; this.mkDogru = this.r() < (g.makara || 0); }
+      if (M && (M.v > 0 || s.rope.len > C.MIN_LEN + 0.01) && !(M.v === 0 && s.rope.ref.y <= M.ust)) {
+        if (M.pencere && this.mkDogru) { E.release(s); this.mk = null; this.durum = 'karar'; this.bekleT = t + 0.08 + g.tepki * 0.3 * this.r(); }
+        else this.t0 = t;
+        if (g.tarz === 'akis' || M.v > 0) return;
+      }
       if (g.tarz === 'temkinli') {
         var hiz = Math.hypot(s.p.x - s.p.px, s.p.y - s.p.py) / DT;
         if (t - this.t0 > 1.6 || (s.rope.len <= C.MIN_LEN + 0.01 && hiz < 120)) { this.durum = 'karar'; this.bekleT = t + g.tepki * (0.5 + this.r()); }
@@ -288,7 +300,7 @@
   }
 
   var api = { MODLAR: MODLAR, CARK_IKI: CARK_IKI, AYAR: AYAR, OGRENME: OGRENME, HAVUZ: HAVUZ, GUCLER: GUCLER, TEST_TARZ: TEST_TARZ,
-    acikTurler: acikTurler, AgKaynagi: AG && AG.AgKaynagi, suHizi: suHizi, suTakvim: suTakvim, parkur: parkur, Taraf: Taraf, Bot: Bot, BotKaynagi: BotKaynagi, Mac: Mac, cark: cark, havuzTohum: havuzTohum, rng: rng,
+    acikTurler: acikTurler, MAKARA: MAKARA, AgKaynagi: AG && AG.AgKaynagi, suHizi: suHizi, suTakvim: suTakvim, parkur: parkur, Taraf: Taraf, Bot: Bot, BotKaynagi: BotKaynagi, Mac: Mac, cark: cark, havuzTohum: havuzTohum, rng: rng,
     GOREVLER: GOREVLER, gorevSec: gorevSec, gorevBak: gorevBak, gorevIlerleme: gorevIlerleme };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuKapisma = api;

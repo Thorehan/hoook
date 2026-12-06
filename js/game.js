@@ -677,7 +677,10 @@
   var KOR_GUNLUK = '2026-11-24', KOR_HAFTALIK = '2026-11-30';
   // v0.99.30: parlak zincir halkalarda (Hikâye v0.99.29 düzeltmesi) Günlük'te 06/12'den, Haftalık'ta 07/12 haftasından
   var ZINCIR_GUNLUK = '2026-12-06', ZINCIR_HAFTALIK = '2026-12-07';
-  function korAyar(key, bas, zbas) { var k = key || todayKey(), y = k >= bas; return { kor: y, cark: y, akinti: y, zincirHalka: !!zbas && k >= zbas }; } // kor halka (v0.69), döner çark (v0.70) ve akıntı sütunu (v0.71) aynı tarihten
+  // v0.99.53 (Sarnıç, plan §6): makara Günlük'e yeni günden girer (Haftalık'a girmez); bayrak arkasında (SARNIC_YAYIN). Yayına açılırken
+  // MAKARA_GUNLUK açılış gününün ertesine çekilir: o günden önceki Günlük tohumları makarasız, birebir aynı kalır.
+  var MAKARA_GUNLUK = '2026-12-07';
+  function korAyar(key, bas, zbas, mbas) { var k = key || todayKey(), y = k >= bas; return { kor: y, cark: y, akinti: y, zincirHalka: !!zbas && k >= zbas, makara: SARNIC_YAYIN && !!mbas && k >= mbas }; } // kor halka (v0.69), döner çark (v0.70) ve akıntı sütunu (v0.71) aynı tarihten
   // Halka ustalığı (v0.90) ustalık payına yeni günden (Günlük) ve yeni haftadan (Haftalık) itibaren katılır: o gün/hafta oynanmış puanlar aynı ölçüyle kalır
   var HALKA_GUNLUK = '2026-11-26', HALKA_HAFTALIK = '2026-11-30';
   // Giriş tamponu basılan tarafı saklar (v0.99.50, Fable 06/12): Günlük 07/12'den, Haftalık 07/12 haftasından; eski gün ve hafta eski davranışta
@@ -691,7 +694,7 @@
     if (gk && EKO.gunBitisli(gk)) d.bitisM = EKO.GUN_BITIS.metre;
     return d;
   }
-  function newEndlessDef0() { return meydan ? (meydan.tur === 'h' ? GEN.createHaftalik(meydan.seed, korAyar(haftaKey(), KOR_HAFTALIK, ZINCIR_HAFTALIK)) : GEN.createEndless(meydan.seed, null, korAyar(todayKey(), KOR_GUNLUK, ZINCIR_GUNLUK))) : dailyKey ? GEN.createEndless(dailySeed(dailyKey), GEN.gunKurali(dailyKey), korAyar(dailyKey, KOR_GUNLUK, ZINCIR_GUNLUK)) : weekKey ? GEN.createHaftalik(tohum('kuyu-haftalik-' + weekKey), korAyar(weekKey, KOR_HAFTALIK, ZINCIR_HAFTALIK)) : GEN.createEndless((Date.now() ^ (Math.random() * 1e9)) >>> 0, sarkitDeneme ? GEN.KURAL_SARKIT : null, { kor: true, cark: true, akinti: true, zincirHalka: true }); }
+  function newEndlessDef0() { return meydan ? (meydan.tur === 'h' ? GEN.createHaftalik(meydan.seed, korAyar(haftaKey(), KOR_HAFTALIK, ZINCIR_HAFTALIK)) : GEN.createEndless(meydan.seed, null, korAyar(todayKey(), KOR_GUNLUK, ZINCIR_GUNLUK, MAKARA_GUNLUK))) : dailyKey ? GEN.createEndless(dailySeed(dailyKey), GEN.gunKurali(dailyKey), korAyar(dailyKey, KOR_GUNLUK, ZINCIR_GUNLUK, MAKARA_GUNLUK)) : weekKey ? GEN.createHaftalik(tohum('kuyu-haftalik-' + weekKey), korAyar(weekKey, KOR_HAFTALIK, ZINCIR_HAFTALIK)) : GEN.createEndless((Date.now() ^ (Math.random() * 1e9)) >>> 0, sarkitDeneme ? GEN.KURAL_SARKIT : null, { kor: true, cark: true, akinti: true, zincirHalka: true }); }
   function reset() {
     kapTemizle(); // v0.99.35: önceki maçın perdesi, zamanlayıcıları ve rayı
     dalgalar = []; ucanlar = []; hizIz = 0; alevBoy = 0; alevBasCombo = 0;
@@ -2905,6 +2908,7 @@
   // Maçta duraklat yok (iki tarafın saati aynı): duraklat düğmesi "Maçtan çık?" sorar, çıkan yenilir (ranked'de giriş altını gider).
   // Rakip yalnız konum akışından soluk çizilir (karakterin silik hattı; efekt, ses, titreşim yok); maç kuralları js/kapisma.js'de.
   var KAP = window.KuyuKapisma || null, kap = null, kapAyar = null;
+  if (KAP && KAP.MAKARA) KAP.MAKARA.acik = SARNIC_YAYIN; // v0.99.53: makara Yarış ve 30 Saniye'de (176'yı geçene), bayrak arkasında
   // Rank ve özel görev (v0.99.36 mekanik, v0.99.37 arayüz; docs/istisare-11-rank.md): ranked açılınca (10. bölüm) rank da açık.
   // Bot döneminde "deneme sezonu" (aylık geçiş işler; genel eşleşmede sıfırlanır); kayıt cihazda (save.rank), 5b'de sunucuya.
   var RNK = window.KuyuRank || null, RANK_ZORLA = /[?&]rank=1(&|$)/.test(location.search);
@@ -3984,6 +3988,7 @@
     if (!save.seen.gecit && sim.rings.some(function (r) { return r.gecit && inView(r.y); })) wantIntro('gecit');
     if (!save.seen.sarkac && sim.rings.some(function (r) { return r.sw && inView(r.y); })) wantIntro('sarkac');
     if (!save.seen.firlat && sim.rings.some(function (r) { return r.firlat && inView(r.y); })) wantIntro('firlat');
+    if (!yuzDeneme && !save.seen.makara && sim.rings.some(function (r) { return r.makara && inView(r.y); })) wantIntro('makara'); // v0.99.53: Sarnıç ve Günlük'te ilk makarada bir kez
     if (!save.seen.kor && sim.rings.some(function (r) { return r.kor && inView(r.y); })) wantIntro('kor');
     if (!save.seen.sarkit && sim.rings.some(function (r) { return r.sarkit && inView(r.y - 130); })) wantIntro('sarkit');
     if (!save.seen.cark && sim.rings.some(function (r) { return r.cark && inView(r.y); })) wantIntro('cark');
@@ -4002,7 +4007,7 @@
   }
   function openIntro(key) {
     var c = INTRO[key]; if (!c) return;
-    if (key !== 'yuzen' && key !== 'makara') { save.seen[key] = true; persist(); }
+    if (!(yuzDeneme && (key === 'yuzen' || key === 'makara'))) { save.seen[key] = true; persist(); } // deneme kartları kayda yazılmaz
     introOpen = true; paused = true; active = null; // parmak kartta kalkarsa ip bırakılmasın
     $('yeniIkon').innerHTML = c.i; $('yeniBaslik').textContent = dl(c.t); $('yeniMetin').textContent = dl(c.m, { n: CFG.ZINCIR_BONUS });
     $('yeniKatman').hidden = false;

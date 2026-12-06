@@ -397,7 +397,7 @@
         s.events.push({ type: 'erken', x: s.p.x, y: s.p.y });
       }
       // Alevliyken erken bırakış (fırlama) ek yukarı itiş verir; asılı kalıp bırakan almaz
-      if (s.chain && s.alev > 0) itis += CFG.ALEV_ITIS[s.alev - 1];
+      var alevI = s.chain && s.alev > 0 ? CFG.ALEV_ITIS[s.alev - 1] : 0; itis += alevI;
       // kor halka: sönmeden, akışla ayrılmak ustalıktır
       if (rp.korBas != null && s.chain && (why === 'release' || why === 'repress')) halkaUstalik(s, 'kor', rp.x, rp.y);
       // Döner çark (v0.70): halka yükselirken bırakırsan çarkın hızı seni fırlatır (doğru an: halka en hızlı yükselirken)
@@ -407,7 +407,8 @@
       }
       // Makara (Sarnıç): halka doğru an parçasında taşırken bırakmak ek itiş verir; erken bırakan yalnız taşınır, geç kalan tepede asılı kalır
       if (rp.ref && rp.ref.makara && rp.ref.makara.pencere && (why === 'release' || why === 'repress')) {
-        var mi = Math.round(CFG.MAKARA_ITIS * Math.min(1, rp.ref.makara.v / CFG.MAKARA_V)); itis += mi;
+        var mi = Math.round(CFG.MAKARA_ITIS * Math.min(1, rp.ref.makara.v / CFG.MAKARA_V));
+        itis += s.def.itisTek ? Math.max(0, mi - alevI) : mi; // v0.99.53: 30 Saniye'de (def.itisTek) makara ve alev itişi toplanmaz, büyüğü alınır
         s.makaraItis = (s.makaraItis || 0) + 1; s.makaraKalk = true; s.events.push({ type: 'makaraItis', x: s.p.x, y: s.p.y, guc: mi }); halkaUstalik(s, 'makara', s.p.x, s.p.y);
       }
       if (itis > 0) {

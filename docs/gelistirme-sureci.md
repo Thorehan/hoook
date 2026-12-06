@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-12-06 · v0.99.53 · Makara modlarda (bayrak arkasında): `gen.js` → `sonsuzMakara` (rastgele sayı çekmez, yeni halka eklemez), `engine.js` → `def.itisTek` (30 Saniye'de makara ve alev itişi toplanmaz), `kapisma.js` → `MAKARA` + bot makara davranışı, `game.js` → `MAKARA_GUNLUK`, `korAyar` makara, makara tanıtımı modlarda; `tools/makara-mod-olcum.js`; `docs/sarnic-yayin-taslak.md` (hikâye, eşyalar, ölçüm).
 - 2026-12-06 · v0.99.52 · Tarifli 25 Sarnıç bölümü: `sarnic.js` → `TARIF` (parça sırası) + `tarifYap` (imza kalıplarıyla kurar; `rngNo` ayrı tohum) + `akz` (akıntı sütunu); `KuyuSarnic.bolum/tarif/tarifNo`; `game.js` → `sarnicDef` `bolum`'dan; `sarnic-denge.js` 40 bölüm; EN adlar ve ipuçları.
 - 2026-12-06 · v0.99.51 · İki yol arayüzü (yayında gizli, `?sarnic=1`): Sarnıç ilerlemesi ve etkin yol (`game.js` → `sarnicAcik`, `etkinYol`, `yolSec`, `siradakiOyna`, `sarnicDef` yer tutucu), ana ekran yol çipi ve bir kez açılış kartı, harita sekmeleri ve Sarnıç haritası (`screens.js` → `hrYol`, `hrSekmeler`), yola göre liste, açılış yolunda Sarnıç; CSS `arayuz.css` sonu; EN metinler.
 - 2026-12-06 · v0.99.50 · Giriş tamponu basılan tarafı saklar (`aim` → `f`, `press` `opts.f`; Günlük/Haftalık 07/12'den, `def.tamponEski`); Kapışma günlüğüne taraf; M3 üst kısmı; sarnic-denge ve makara-olcum tek tarafı iki kipte denetler.

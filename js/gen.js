@@ -557,6 +557,7 @@
     var r = rng(seed >>> 0), korAcik = !!(ayar && ayar.kor), carkAcik = !!(ayar && ayar.cark), akintiAcik = !!(ayar && ayar.akinti);
     var sarkitAcik = !!(kural && kural.id === 'sarkit'); // v0.99.21: rastgele sayı çekmez
     var zincirHalkaAcik = !!(ayar && ayar.zincirHalka); // v0.99.30: zincir halkalarda (Günlük 06/12, Haftalık 07/12 haftasından)
+    var makaraAcik = !!(ayar && ayar.makara); // v0.99.53 (Sarnıç, plan §6): Günlük, Kapışma Yarış ve 30 Saniye; rastgele sayı çekmez
     // v0.99.31 (İstişare 11, Kapışma parkuru): ateşböceği, zincir ve güç yok; yan yol halkaları sade halka olarak kalır.
     // Rastgele sayı çağrıları aynı (yalnız sonuç nesneleri farklı), kapalıyken hiçbir şey değişmez.
     var kapismaAcik = !!(ayar && ayar.kapisma);
@@ -642,6 +643,43 @@
       st.zincirN = (st.zincirN || 0) + 1;
       noktalar.forEach(function (p, k) { s.fireflies.push({ x: p.x, y: p.y, got: false, zincir: st.zincirN, sira: k + 1 }); });
       st.lastZincir = c;
+    }
+    // Makara (v0.99.53, docs/sarnic-plan.md §6): her MAKARA_ARA düğümde bir denenir; 6 düğüm geride (üstü üretilmiş olsun) sade
+    // bir ana halka (ya da yanındaki hız halkası), üstünde 360–520 birim boş dik ray alanı (yanda 30 birim) varsa makaraya döner. Yeni halka eklemez, rastgele sayı çekmez:
+    // ana yol, tohumlar ve öbür halkalar aynı kalır. Rayın tepesinden menzilde yukarıda bir halka olmalı (geç kalan da sürer).
+    var MAKARA_ARA = 10, MAKARA_RAY = [520, 500, 480, 460, 440, 420, 400, 380, 360];
+    function sonsuzMakara(s) {
+      var nd = st.nodes, c = nd.length - 6;
+      if (c < 12 || c - (st.lastMakara == null ? -99 : st.lastMakara) < MAKARA_ARA || nd[c].kind !== 'ring') return;
+      if (Math.abs(c - st.lastDal) < 4 || (st.lastZincir != null && c >= st.lastZincir - 1 && c <= st.lastZincir + 3)) return;
+      if ((st.gucIdx || []).some(function (g) { return c >= g.c - 2 && c <= g.c + (g.tur === 'kanat' ? 9 : 2); })) return;
+      var once = halkaOf(s, nd[c - 1]);
+      if (once && (once.yay != null || once.carkKur || once.cark)) return; // makaraya fırlatılarak gelinmesin
+      // aday: bu düğümün sade ana halkası ya da yanındaki hız halkası seçeneği (karar noktasının hızlı yolu makara olur)
+      var tc = target(nd[c]), aday = [];
+      for (var q = 0; q < s.rings.length; q++) {
+        var o = s.rings[q];
+        if (o.sw || o.yay != null || o.sarkac || o.kor || o.carkKur || o.cark || o.kapi || o.ff || o.gecitId || o.gecit || o.cikis || o.firlat || o.sarkit || o.zincir != null || o.dal || o.makara || o.x < 40 || o.x > 320) continue;
+        if (o.x === tc.x && o.y === tc.y && !o.hiz) aday.unshift(o); else if (o.hiz && Math.abs(o.y - tc.y) < 60) aday.push(o);
+      }
+      for (var ai = 0; ai < aday.length; ai++) if (makaraYap(s, aday[ai], c)) return;
+    }
+    function makaraYap(s, g, c) {
+      for (var k = 0; k < MAKARA_RAY.length; k++) {
+        var ust = g.y - MAKARA_RAY[k];
+        var dolu = s.rings.some(function (o) { var ox = o.sw ? o.sw.px : o.cark ? o.cark.cx : o.x, oy = o.sw ? o.sw.py + 100 : o.cark ? o.cark.cy : o.y; return o !== g && Math.abs(ox - g.x) < (o.sw || o.carkKur || o.cark ? 120 : 30) && oy > ust - 50 && oy < g.y + 20; })
+          || s.rects.some(function (o) { return !o.wall && o.type !== 'wall' && o.x < g.x + 40 && o.x + o.w > g.x - 40 && o.y < g.y && o.y + o.h > ust - 50; })
+          || (s.akintilar || []).some(function (a) { return akintiUzak(a, g.x, (g.y + ust) / 2) < 40 + MAKARA_RAY[k] / 2; })
+          || (s.gucler || []).some(function (o) { return Math.abs(o.x - g.x) < 50 && o.y > ust - 50 && o.y < g.y; })
+          || s.fireflies.some(function (o) { return !o.ring && Math.abs(o.x - g.x) < 50 && o.y > ust - 50 && o.y < g.y; });
+        if (dolu) continue;
+        var sonra = s.rings.some(function (o) { return !o.sw && o.y < ust - 40 && Math.hypot(o.x - g.x, o.y - ust) <= REACH - 40; });
+        if (!sonra) continue;
+        g.makara = { alt: g.y, ust: ust, v: 0, pencere: false, pay: 0 }; g.hiz = false;
+        st.lastMakara = c; st.makaraN = (st.makaraN || 0) + 1;
+        return true;
+      }
+      return false;
     }
     function sonsuzDal(s) {
       var nd = st.nodes, dk = nd.length - 5;
@@ -770,6 +808,7 @@
         if (!kapali.dal) sonsuzDal(s);
         sonsuzZincir(s);
         if (s.gucler && !kapismaAcik) sonsuzGuc(s);
+        if (makaraAcik) sonsuzMakara(s);
       }
       // çok aşağıda kalanları temizle
       if (s.water != null && s.t % 1 < 0.01) {

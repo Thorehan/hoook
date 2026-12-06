@@ -169,6 +169,7 @@ Kural (v0.70'den beri yeni mekanikler için): önce Hikâye'de öğretilir, sonr
 - **Kapışma havuzu** (`HAVUZ`) makara açıkken yeniden üretilir (`HAVUZ=1 node tools/kapisma-olcum.js`); eski havuz makarasız maçlar için kalır.
 - **Ölçüm:** `kapisma-olcum.js` önce/sonra (bot kazanma dağılımı, 30 Saniye en yüksek hız dağılımı), `hata.js 6` (hatasız Günlük'te yanmaz), `nisan.js` (kurala aykırı 0).
 - Ranked çarkı: makara yalnız yukarıdaki iki modda, çark ağırlıkları değişmez.
+- **Uygulandı (v0.99.53, bayrak arkasında):** yerleşim `gen.js` → `sonsuzMakara` (konum karması yerine 10 düğümde bir deneme, ray 360–520). Ölçülen sıklık 500 m'de ~1,3 (≈ 38 düğümde bir), "her 10 halkada bir"in altında; yeni halka eklenmediği için. Kapışma havuzu yeniden üretilmedi (aynı tohumlar makaralı da dengeli). Sonuçlar `docs/sarnic-yayin-taslak.md` §3.
 
 ## 7 · Üretim sırası (onaydan sonra)
 
@@ -179,7 +180,7 @@ Kural (v0.70'den beri yeni mekanikler için): önce Hikâye'de öğretilir, sonr
 | 3 | 25 tarifli bölüm ✅ v0.99.52: `gen.js` yerine `sarnic.js` → `TARIF` + `tarifYap` (imza kalıpları, ayrı tohum), 167–315 m, temkinli 17–33 sn | v0.99.52 |
 | 4 | Hikâye: kartlar, notlar, geçiş ve final sahnesi; İngilizce | v0.99.51 |
 | 5 | Ekonomi: bölge ödülü, 4 Market eşyası | v0.99.52 |
-| 6 | Modlar: Kapışma Yarış/30 Saniye, Günlük (yeni günden) | Görev 4 ile birlikte ya da ayrı |
+| 6 | Modlar ✅ v0.99.53, bayrak arkasında: Kapışma Yarış/30 Saniye (176), Günlük (07/12); ölçüm `docs/sarnic-yayin-taslak.md` §3 | v0.99.53 |
 
 Her adımda: `kontrol.js`, regresyon (166 bölüm, Günlük/Haftalık, Kapışma birebir aynı), telefon testi maddesi. Görev 4 ve Görev 5b sırası Fable'da.
 

@@ -495,6 +495,14 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 76. Makara modlarda (v0.99.53, 8 dk)
+Adres: https://thorehan.github.io/hoook/?sarnic=1. Asıl soru: **makara Günlük ve Kapışma'da akışı bozmadan küçük bir ödül anı mı?** (Günlük'te makara 07/12 gününden itibaren.)
+- [ ] Günlük Kuyu (07/12 ve sonrası): koşuda bir iki makara çıkıyor mu, ilkinde tanıtım kartı geliyor mu?
+- [ ] Makaradan altın parçada bırakınca sıradaki halkaya yetişiyor musun; geç kalınca tepede asılı kalıp yine devam edebiliyor musun?
+- [ ] Kapışma Yarış ve 30 Saniye (176 geçilmiş kayıt): bot da makaraya biniyor mu, maç adil geliyor mu?
+- [ ] Bayraksız adreste (https://thorehan.github.io/hoook/) Günlük ve Kapışma'da makara hiç yok mu?
+- **Karar:** modlarda makara kalsın mı? Evet / Daha sık / Çıksın.
+
 ## 75. Tarifli Sarnıç bölümleri (v0.99.52, 10 dk)
 Adres: https://thorehan.github.io/hoook/?sarnic=1. Asıl soru: **tarifli bölümler imza bölümleri kadar akıcı mı, biri sıkıcı ya da haksız mı?**
 - [ ] Liste (Sarnıç sekmesi): 167–206'nın hepsinin adı var mı ("Yapım aşamasında" kalmamalı)?
