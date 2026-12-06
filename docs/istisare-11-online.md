@@ -30,7 +30,7 @@
 | 3 | Rank kademeleri, puan dengesi, maç içi özel görevler | ✅ v0.99.36 mekanik, v0.99.37 arayüz + aylık sezon + sezon ödülü (açık; `docs/istisare-11-rank.md`) |
 | Paket 1 | İlk kuyu paketi (yüzen halka); kapsamı ayrı görev | Görev 3'ten sonra |
 | 4 | Aylık pass | bekliyor |
-| 5a | Canlı maç çekirdeği + arkadaş odası (Durable Object, sıradan sayılır) | Görev 3'ten sonra; önce arayüz yaklaşımı ve kurulum adımları Fable'a |
+| 5a | Canlı maç çekirdeği + arkadaş odası (Durable Object, sıradan sayılır) | arayüz yaklaşımı ve kurulum adımları `docs/istisare-11-arkadas-odasi.md` (06/12, onay bekliyor) |
 | 5b | Genel eşleşme, sunucuda cüzdan ve rank, tam doğrulama. **Canlı ranked bağlı hesap ister (Google/Apple); misafir sıradan ve arkadaş odası oynar** (Fable 05/12). 5a'da misafir kimliği sonradan bağlı hesaba taşınabilir tasarlanır | bekliyor |
 
 ## Görev 1 · Mekanik çekirdek (Adım B)
