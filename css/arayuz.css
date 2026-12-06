@@ -2068,3 +2068,46 @@ li.yapay { opacity: .72; }
 @media (prefers-reduced-motion: reduce) {
   .oda-perde, .oda-kartlar.geldi .oda-o, .oda-kutular.salla, .ag-sal, #kapKatman .oda-kod-tabela, #oyunEkrani .ag-kanca { animation: none; }
 }
+
+/* ---------- v0.99.51 iki yol (Kuyu + Sarnıç; docs/sarnic/iki-yol.md). Yalnız SARNIC_YAYIN açıkken görünür. ---------- */
+:root { --s-su: #2fb3a6; --s-su2: #1d7f78; }
+/* harita: kirişteki iki yol sekmesi ("Hikâye" tabelasının yerine) */
+.yol-sec { display: flex; gap: 6px; margin: 0 0 0 2px; align-items: flex-start; }
+.yol-tk { position: relative; display: flex; align-items: center; gap: 5px; min-height: 44px; margin-top: 18px; padding: 4px 10px 3px 6px; border-radius: 12px; border: 3px solid var(--s-cizgi);
+  box-shadow: 0 4px 0 var(--s-cizgi); background: #cfc3a6; color: var(--s-cizgi); font: 400 18px/1 var(--font-afis); letter-spacing: .3px; --e: 1.5deg; transform-origin: 50% -18px; transform: rotate(var(--e)); }
+.yol-tk::before { content: ""; position: absolute; left: 50%; top: -21px; width: 3px; height: 18px; margin-left: -1.5px; background: var(--s-ip); box-shadow: 1px 0 0 rgba(21,17,42,.45); }
+.yol-tk .ik { width: 22px; height: 22px; flex: none; }
+.yol-tk span { display: flex; flex-direction: column; align-items: flex-start; }
+.yol-tk small { display: flex; align-items: center; gap: 2px; font: 800 11px/1.15 var(--font-metin); opacity: .85; white-space: nowrap; }
+.yol-tk small .yk-y { width: 12px; height: 12px; }
+.yol-tk.etkin { margin-top: 24px; background: var(--s-krem); --e: -2deg; }
+.yol-tk.etkin::before { top: -27px; height: 24px; }
+.yol-tk.su.etkin { background: var(--s-su); color: #fff; text-shadow: 0 2px 0 rgba(21,17,42,.55); }
+.yol-tk.su.etkin small { opacity: 1; }
+.yol-tk.kilitli { background: #9c9584; color: #3b3650; }
+.yol-tk.kilitli .ik:first-child { filter: grayscale(1) brightness(.85); }
+.yol-tk .yk-kilit { position: absolute; right: -9px; top: -10px; width: 22px; height: 22px; }
+.yol-tk .yk-kilit .ik { width: 22px; height: 22px; }
+.yol-tk.salla { animation: aclTabelaSal .7s cubic-bezier(.3, .6, .4, 1); }
+@media (max-width: 370px) { .yol-tk { padding-right: 8px; font-size: 17px; } .yol-tk .ik { width: 20px; height: 20px; } }
+/* açılış yolu: Sarnıç rozeti ve tabelası turkuaz */
+.acl-ik.su { background: var(--s-su); }
+.acl-tabela.sarnic .acl-tk { background: var(--s-su); color: #fff; }
+.acl-tabela.sarnic.kilitli .acl-tk { filter: grayscale(.6) brightness(.85); }
+/* ana ekran: bölüm çipinin yanında küçük asılı "yol değiştir" çipi */
+#ekAna .a-bolum.yol-iki { display: flex; flex-direction: row; align-items: flex-start; gap: 6px; position: relative; left: -29px; }
+#ekAna .yol-kol { display: flex; flex-direction: column; align-items: center; }
+#ekAna .yol-kol > button { pointer-events: auto; } /* .aski dokunuşu kapatır, yalnız doğrudan alt düğmeyi açar; iki yolda düğmeler .yol-kol içinde */
+#ekAna .yol-degis { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; flex: none; width: 64px; height: auto; min-height: 50px; padding: 13px 4px 5px; border-radius: 12px;
+  border: 3px solid var(--s-cizgi); box-shadow: 0 3px 0 var(--s-cizgi); background: var(--s-su); color: #fff; font: 400 14px/1 var(--font-afis); text-shadow: 0 2px 0 rgba(21,17,42,.5); }
+#ekAna .yol-degis.kuyu { background: #c8925b; }
+#ekAna .yol-degis::before { content: ""; position: absolute; left: 50%; top: 4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--s-cizgi); }
+#ekAna .yol-degis .ik { width: 18px; height: 18px; }
+#ekAna .yol-degis small { font: 800 10.5px/1.1 var(--font-metin); }
+#ekAna .yol-degis .yk-yeni { position: absolute; right: -9px; top: -9px; padding: 1px 5px; border-radius: 8px; border: 2px solid var(--s-cizgi); background: var(--s-pembe); color: #fff; font: 400 11px/14px var(--font-afis); text-shadow: none; }
+#ekAna .oyna-dugme.su { background: var(--s-su); }
+/* Sarnıç haritası: turkuaz-yeşil duvar, yosunlu taş kirişler, ilk kısım tabelası turkuaz */
+#hrDuvar.sarnic .hr-bkiris { background: linear-gradient(180deg, #3f6f69, #28504b); }
+#hrDuvar.sarnic .hr-btabela[data-bolge="s-0"] { background: var(--s-su); color: #fff; }
+#hrDuvar.sarnic .hr-btabela[data-bolge="s-0"] small { opacity: .95; }
+@media (prefers-reduced-motion: reduce) { .yol-tk.salla { animation: none; } }

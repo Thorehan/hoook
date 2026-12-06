@@ -134,7 +134,9 @@
   function kisaMi(n) { return n >= 1 && n <= KISA_SAYI; }
   function noYazi(n) { return n > 3000 ? (window.KuyuSarnic ? window.KuyuSarnic.imzaNo()[n - 3001] : n - 3000) : n > 2000 ? 'M' + (n - 2000) : n > 1000 ? 'D' + (n - 1000) : n; } // ekranda görünen numara (v0.92'den beri bölüm numarasıyla aynı; v0.99.45: yüzen halka denemesi D1–D4)
   function levelDef(n) {
-    n = Math.max(1, Math.min(BOLUM_SAYI, Math.floor(n) || 1));
+    n = Math.floor(n) || 1;
+    if (sarnicMi(n)) return sarnicDef(n);
+    n = Math.max(1, Math.min(BOLUM_SAYI, n));
     if (!genCache[n]) { genCache[n] = kisaMi(n) ? GEN.createKisa(n) : GEN.createKisaIkinci(n - KISA_SAYI); kraliceKur(genCache[n], n); }
     return genCache[n];
   }
@@ -161,7 +163,8 @@
     out.slice().forEach(function (r) { out.push({ bi: r.bi, a: r.a + KISA_SAYI, b: r.b + KISA_SAYI, ikinci: true }); });
     return out;
   })();
-  function bolgeAraligi(n) { for (var i = 0; i < BOLGE_ARALIK.length; i++) if (n >= BOLGE_ARALIK[i].a && n <= BOLGE_ARALIK[i].b) return BOLGE_ARALIK[i]; return BOLGE_ARALIK[0]; }
+  var SARNIC_ARALIK = { bi: 4, a: 167, b: 206, ikinci: false, sarnic: true }; // v0.99.51: Sarnıç tek bölge (bölge sonu 206; ödülü Aşama 2 adım 5)
+  function bolgeAraligi(n) { if (n >= SARNIC_ARALIK.a && n <= SARNIC_ARALIK.b) return SARNIC_ARALIK; for (var i = 0; i < BOLGE_ARALIK.length; i++) if (n >= BOLGE_ARALIK[i].a && n <= BOLGE_ARALIK[i].b) return BOLGE_ARALIK[i]; return BOLGE_ARALIK[0]; }
   (function () {
     var bst = save.best || {};
     BOLGE_ARALIK.forEach(function (r) { if (bst[r.b] && bst[r.b].done && EKO.bolgeOdul(save, EKO.bolgeOdulAnahtar(r.bi, r.ikinci))) bolgeOdulGeri++; });
@@ -361,7 +364,9 @@
       final: { baslik: 'Sarnıç berraklaştı', metin: 'Havuzdaki ışık Çıra\'nınmış. Kova bu gece dolu döndü.' } }
   ];
   var KUYU1_BOLGE = 4, SARNIC = 4; // Kuyu 1'in bölge sayısı (döngüler bununla); Sarnıç bölgesinin sırası
-  var SARNIC_YAYIN = false; // Sarnıç bölümleri tamamlanana dek menüde (Çıra'nın yolu, harita) görünmez (Fable 06/12)
+  // Sarnıç bölümleri tamamlanana dek menüde (Çıra'nın yolu, harita, iki yol) görünmez (Fable 06/12).
+  // v0.99.51: ?sarnic=1 yalnız deneme için açar (iki yol arayüzü; eksik bölümler yer tutucu). Açıkken oynanan Sarnıç bölümleri kayda yazılır.
+  var SARNIC_YAYIN = /[?&]sarnic=1(&|$)/.test(location.search);
   // v0.99.18 (A4): bölge hikâyesi dile göre (ad sözlükten, gösterirken çevrilir)
   BOLGELER.forEach(function (B) { B.hikaye = dl(B.hikaye); B.ikinci = B.ikinci && dl(B.ikinci); B.final = { baslik: dl(B.final.baslik), metin: dl(B.final.metin) }; });
   var BOLGE_ILK = [1, 19, 37, 61, 167]; // her bölgenin açıldığı bölüm (v0.92: kısa bölümler)
@@ -493,10 +498,46 @@
   function haftalikInfo() { var d = EKO.haftalikDurum(save, haftaKey()); d.kalan = kalanYazi(msHaftaSonu()); d.hak = EKO.hakDurum(save, 'haftalik', todayKey(), haftaKey()); /* v0.99.32: Haftalık hakkı günlük */ d.hedef = EKO.haftaHedef(haftaKey()); d.yildiz = EKO.haftaYildizDurum(save, haftaKey()); return d; }
   // Hikâye'de sıradaki bölüm: geçilmemiş ilk bölüm (dokun ve başla buradan sürer, v0.64)
   function siradakiBolum() { var n = 1; while (save.best[n] && save.best[n].done && n < BOLUM_SAYI) n++; return n; }
-  function hikayeBitti() { for (var n = 1; n <= BOLUM_SAYI; n++) if (!(save.best[n] && save.best[n].done)) return false; return true; }
+  function hikayeBitti() { for (var n = 1; n <= BOLUM_SAYI; n++) if (!(save.best[n] && save.best[n].done)) return false; return !sarnicAcik() || yolBitti('sarnic'); } // v0.99.51: Sarnıç açıksa o da
   // Sıralı ilerleme (v0.94, İstişare 7 Faz 1): bölüm açıksa geçilmiştir ya da önceki bölüm geçilmiştir (1. bölüm hep açık).
   // Bölüm atlama yok; kilitli bölüme her girişte (harita, liste, bağlantı) sıradaki bölüm açılır.
-  function acikMi(n) { n = Math.floor(n) || 1; if (n <= 1) return true; var b = save.best || {}; return !!(b[n] && b[n].done) || !!(b[n - 1] && b[n - 1].done); }
+  function acikMi(n) {
+    n = Math.floor(n) || 1; if (n <= 1) return true; var b = save.best || {};
+    if (sarnicMi(n)) return sarnicAcik() && (n === SARNIC_ILK || !!(b[n] && b[n].done) || !!(b[n - 1] && b[n - 1].done)); // v0.99.51: Sarnıç kendi içinde sıralı, 83'ten sonra
+    return !!(b[n] && b[n].done) || !!(b[n - 1] && b[n - 1].done);
+  }
+  // ---------- İki yol: Kuyu ve Sarnıç (v0.99.51, Aşama 2, Fable onayı 06/12; docs/sarnic/iki-yol.md) ----------
+  // 83'ü bitiren Sarnıç'a girer: ikinci yolculuk (84–166) ve Sarnıç (167–206) yan yana iki yol, her biri kendi içinde sıralı.
+  // save.yol ('kuyu' | 'sarnic') etkin yol: OYNA onun sıradaki bölümünü açar. Ana ekrandaki yol çipi ya da haritada bir yolun bölümünü
+  // oynamak etkin yolu değiştirir; bir yol bitince öbürüne geçilir. 83 ilk kez geçilince etkin yol Sarnıç olur; 83'ü önceden geçmiş
+  // eski kayıtta etkin yol değişmez, yol çipinde "Yeni" rozeti ve bir kez açılış kartı (screens.js). siradakiBolum() Kuyu'nun sıradakidir (değişmedi).
+  var SARNIC_ILK = 167, SARNIC_SON = 206, SARNIC_KAPI = 83;
+  var SARNIC_KISIM = [{ a: 167, b: 176, ad: 'Sarnıç Ağzı' }, { a: 177, b: 186, ad: 'Taş Kemerler' }, { a: 187, b: 196, ad: 'Su Kanalları' }, { a: 197, b: 206, ad: 'Büyük Havuz' }];
+  function sarnicMi(n) { return n >= SARNIC_ILK && n <= SARNIC_SON; }
+  function sarnicKisim(n) { for (var i = 0; i < SARNIC_KISIM.length; i++) if (n <= SARNIC_KISIM[i].b) return SARNIC_KISIM[i]; return SARNIC_KISIM[SARNIC_KISIM.length - 1]; }
+  function gecti(n) { var b = save.best && save.best[n]; return !!(b && b.done); }
+  function sarnicAcik() { return SARNIC_YAYIN && gecti(SARNIC_KAPI); }
+  function yolAralik(y) { return y === 'sarnic' ? { a: SARNIC_ILK, b: SARNIC_SON } : { a: 1, b: BOLUM_SAYI }; }
+  function yolBitti(y) { var r = yolAralik(y); for (var n = r.a; n <= r.b; n++) if (!gecti(n)) return false; return true; }
+  function yolSiradaki(y) { var r = yolAralik(y), n = r.a; while (gecti(n) && n < r.b) n++; return n; }
+  function yolOf(n) { return sarnicMi(n) ? 'sarnic' : 'kuyu'; }
+  function etkinYol() {
+    if (!sarnicAcik()) return 'kuyu';
+    var y = save.yol === 'sarnic' ? 'sarnic' : 'kuyu', o = y === 'sarnic' ? 'kuyu' : 'sarnic';
+    return yolBitti(y) && !yolBitti(o) ? o : y;
+  }
+  function ikiYolAcik() { return sarnicAcik() && !yolBitti('kuyu') && !yolBitti('sarnic'); } // yol çipi yalnız iki yol da sürerken
+  function yolSec(y) { if (save.yol !== y) { save.yol = y; persist(); } }
+  function siradakiOyna() { return yolSiradaki(etkinYol()); } // OYNA ve "dokun ve başla"
+  // Sarnıç bölümü: imza bölümleri js/sarnic.js'te; tarifli 25 bölüm v0.99.52'de. O zamana dek (yalnız ?sarnic=1) yer tutucu: önceki imza bölümü
+  var sarnicCache = {};
+  function sarnicDef(n) {
+    if (sarnicCache[n]) return sarnicCache[n];
+    var KS = window.KuyuSarnic, d = KS && KS.imza(n);
+    if (!d && KS) { var NO = KS.imzaNo(), m = NO[0]; NO.forEach(function (k) { if (k <= n) m = k; }); d = KS.imza(m); d.id = n; d.hikaye = n; d.sarnic = n; d.name = 'Yapım aşamasında'; d.yerTutucu = true; }
+    d.kisa = true;
+    return (sarnicCache[n] = d);
+  }
   function msToNextDay() { var n = new Date(Date.now() + GUN_KAYMA), t = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1); return t - n.getTime(); }
   function dailyInfo() {
     var key = todayKey(), d = save.daily || {}, st = save.streak || {};
@@ -540,13 +581,15 @@
     istatBitir('terk');
     dailyKey = null; weekKey = null; meydan = null; yuzDeneme = 0;
     mode = 'level'; yeni = true;
-    levelNo = Math.max(1, Math.min(BOLUM_SAYI, Math.floor(n) || 1));
+    n = Math.floor(n) || 1;
+    levelNo = sarnicMi(n) && sarnicAcik() ? n : Math.max(1, Math.min(BOLUM_SAYI, n));
     def = levelDef(levelNo);
-    save.last = levelNo; if (levelNo > save.maxLevel) save.maxLevel = levelNo;
+    save.last = levelNo; if (levelNo <= BOLUM_SAYI && levelNo > save.maxLevel) save.maxLevel = levelNo;
+    if (sarnicAcik()) { save.yol = yolOf(levelNo); if (sarnicMi(levelNo)) save.sarnicOynadi = true; } // v0.99.51: oynanan bölümün yolu etkin olur; Sarnıç oynanınca "Yeni" rozeti kalkar
     persist();
     deaths = 0;
     $('puan').hidden = true;
-    $('baslik').textContent = noYazi(levelNo) + '. ' + def.name + (def.ikinci ? ' · ikinci yolculuk' : '');
+    $('baslik').textContent = noYazi(levelNo) + '. ' + (sarnicMi(levelNo) ? dl(def.name) : def.name) + (def.ikinci ? ' · ikinci yolculuk' : '');
     levelBolge = def.bolge || 0;
     reset();
     if (def.ikinci) ikinciDuyur(levelBolge); else bolgeDuyur(levelBolge);
@@ -576,13 +619,20 @@
   var yeni = false, BOL = window.KuyuBolumler;
   function bestKayit() { return save.best; }
   function startHikaye(n) { startLevel(n); }
-  function sonBolumMu() { return levelNo >= BOLUM_SAYI; }
+  // v0.99.51: sonraki bölüm etkin yolda. 83 ilk kez geçilince etkin yol Sarnıç (167); bir yolun sonunda öbür yolun sıradakine; ikisi de bitince yok
+  function sonrakiNo() {
+    var y = etkinYol();
+    if (yolOf(levelNo) === y) { var r = yolAralik(y); if (levelNo < r.b) return levelNo + 1; }
+    return hikayeBitti() || yolBitti(y) ? 0 : yolSiradaki(y);
+  }
+  function sonBolumMu() { return !sonrakiNo(); }
   // v0.94: sıradaki bölüme haritadan geçilir: Çıra bir üst halkaya atlar, bölüm kendiliğinden başlar (screens.js → ileri)
   function sonrakiBolum() {
-    if (sonBolumMu()) { goLevels(); return; }
-    if (!(window.KuyuScreens && window.KuyuScreens.ileri)) { startLevel(levelNo + 1); return; }
+    var b = sonrakiNo();
+    if (!b) { goLevels(); return; }
+    if (!(window.KuyuScreens && window.KuyuScreens.ileri)) { startLevel(b); return; }
     istatBitir('terk'); closePause(); paused = true; if (sim) E.release(sim);
-    window.KuyuScreens.ileri(levelNo, levelNo + 1);
+    window.KuyuScreens.ileri(levelNo, b);
   }
   // Yeni bir bölgeye ilk girişte oyunu durdurmayan kısa duyuru (bölge başına bir kez)
   function bolgeDuyur(bi, ek) {
@@ -3568,7 +3618,8 @@
     var kraliceOd = sim.kralice && !b.kralice ? EKO.kazan(save, EKO.KRALICE_ATES) : 0; // v0.99.19: bir kez
     var yYeni = yildiz(yeniKayit, ffT), yIpucu = yildizIpucu(yeniKayit, ffT);
     noteStats(speed, reward);
-    if (levelNo + 1 > save.maxLevel) save.maxLevel = Math.min(BOLUM_SAYI, levelNo + 1);
+    if (levelNo < BOLUM_SAYI && levelNo + 1 > save.maxLevel) save.maxLevel = levelNo + 1;
+    if (levelNo === SARNIC_KAPI && first && SARNIC_YAYIN) { save.yol = 'sarnic'; save.sarnicDuyuru = true; } // v0.99.51 (Fable S1): 83 ilk kez geçilince etkin yol Sarnıç; açılış kartı gerekmez (sonuç kartı duyurur)
     persist();
     // yalnızca ilk kez alınan ateşböcekleri (v0.92: kısa bölüme taşınan uzun bölümde toplananlar odenen'de, ikinci kez ödenmez)
     var onceOd = Math.max(b.ff || 0, b.odenen || 0), odenen = EKO.bolumOde(save, onceOd, Math.max(onceOd, ff));
@@ -3578,7 +3629,7 @@
     kaz.kralice = kraliceOd;
     // v0.99.5 (İstişare 8 P1·6): bölgenin son bölümü ilk kez geçildi → kutlama ve bölgeye özel, satılmayan görünüm
     var bAr = bolgeAraligi(levelNo), bOd = null, bSonu = levelNo === bAr.b;
-    if (bSonu) { bOd = EKO.bolgeOdul(save, EKO.bolgeOdulAnahtar(bAr.bi, bAr.ikinci)); if (bOd) persist(); }
+    if (bSonu && !bAr.sarnic) { bOd = EKO.bolgeOdul(save, EKO.bolgeOdulAnahtar(bAr.bi, bAr.ikinci)); if (bOd) persist(); }
     var bYildiz = 0, bTop = 0;
     if (bSonu) for (var bm = bAr.a; bm <= bAr.b; bm++) { var bdef = levelDef(bm), bk = bestKayit()[bm] || {}; bYildiz += yildiz(bk, (bdef.rings || []).filter(function (r) { return r[2] === 'ff'; }).length); bTop += 3; }
     var bolgeHtml = bSonu ? '<div class="bolge-sonu' + (bOd ? ' odullu' : '') + '"><b>' + dl('{b} tamam!', { b: dl(BOLGELER[bAr.bi] ? BOLGELER[bAr.bi].ad : 'Bölge') + (bAr.ikinci ? ' · ' + dl('ikinci yolculuk') : '') }) + '</b>' +
@@ -3588,7 +3639,7 @@
     $('kart').className = 'kart sonuc' + (bSonu ? ' bolge-sonu-kart' : '');
     $('kart').innerHTML =
       '<div class="sonuc-bas"><div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2>' + yildizHtml(yYeni, 'sonuc-yildiz') +
-      (yYeni > yEski ? '<em class="yildiz-yeni">' + dl('YENİ') + '</em>' : '') + '</div><span>' + noYazi(levelNo) + '. ' + def.name + (def.ikinci ? ' · ' + dl('ikinci yolculuk') : '') + (first ? ' · ' + dl('ilk kez geçildi') : deaths ? ' · ' + dl('{n}. deneme', { n: deaths + 1 }) : '') + '</span></div>' +
+      (yYeni > yEski ? '<em class="yildiz-yeni">' + dl('YENİ') + '</em>' : '') + '</div><span>' + noYazi(levelNo) + '. ' + (sarnicMi(levelNo) ? dl(def.name) : def.name) + (def.ikinci ? ' · ' + dl('ikinci yolculuk') : '') + (first ? ' · ' + dl('ilk kez geçildi') : deaths ? ' · ' + dl('{n}. deneme', { n: deaths + 1 }) : '') + '</span></div>' +
       '<div class="odul-satir"><i class="ikon-odul" aria-hidden="true"></i><b id="odulSayi">0</b>' + (recReward ? '<em class="rekor-etiket">REKOR</em>' : '') + '</div>' +
       '<p class="odul-hesap">' + (mult > 1 ? dl('{b} × x{m} çarpan', { b: base, m: fmt(mult, 2) }) + (E.ustalikPay(sim) > 0 ? ' (' + dl('hız x{h} + ustalık {u}', { h: fmt(E.hizPay(sim), 2), u: fmt(E.ustalikPay(sim), 2) }) + (sim.halkaUsta ? ', ' + dl('{n} halka ustalığı', { n: sim.halkaUsta }) : '') + ')' : '') : dl('Bölüm ödülü · hızlanırsan, TAM bırakırsan ve özel halkaları kullanırsan çarpan artar')) + '</p>' +
       bolgeHtml +
@@ -3606,7 +3657,7 @@
       '</div>' + kazanimHtml(kaz, odenen, altinBilgi(altinOd)) +
       dolapKisaYol(cuzdanOnce) +
       (acilisSatirF ? acilisSatirF(levelNo) : '') + // v0.99.41 açılış yolu (b): sıradaki açılışa kalan bölüm
-      '<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (sonBolumMu() ? dl('Hikâye') + ' ›' : dl('Bölüm {n}', { n: noYazi(levelNo) + 1 }) + ' ›') + '</button>' +
+      '<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (sonBolumMu() ? dl('Hikâye') + ' ›' : dl('Bölüm {n}', { n: sonrakiNo() }) + ' ›') + '</button>' +
       '<div class="dur-iki"><button type="button" id="tekrarBtn">Tekrar</button><button type="button" id="bolumlerDonBtn">Bölümler</button></div>';
     showSheet();
     countUp($('odulSayi'), reward);
@@ -4166,12 +4217,16 @@
     // skor tablosu (v0.73): bugünün ve bu haftanın tahta adı, bitişe kalan süre
     tahtalar: function () { return { gunluk: 'g-' + todayKey(), haftalik: 'h-' + haftaKey(), haftaKalan: kalanYazi(msHaftaSonu()), gunKalan: kalanYazi(864e5 - (Date.now() + GUN_KAYMA) % 864e5) }; },
     onlineAcik: function () { return !!(ONLINE && ONLINE.acik()); },
-    startLevel: function (n) { ac(); startLevel(acikMi(n) ? n : siradakiBolum()); },
+    startLevel: function (n) { ac(); startLevel(acikMi(n) ? n : (sarnicMi(n) && sarnicAcik() ? yolSiradaki('sarnic') : siradakiBolum())); },
     startYuzDeneme: function (i, tur) { ac(); startYuzDeneme(i, tur); }, // v0.99.45: ?deneme=yuzen (Sarnıç Aşama 1); v0.99.46: tur 'makara' → ?deneme=tasiyici
     startHikaye: function (n) { ac(); startHikaye(acikMi(n) ? n : siradakiBolum()); },
     acikMi: acikMi,
     startEndless: function () { ac(); startEndless(true); }, // v0.64: serbest Sonsuz kalktı; eski bağlantılar Günlük Kuyu'ya
     siradaki: siradakiBolum, hikayeBitti: hikayeBitti,
+    // v0.99.51 iki yol (Kuyu ve Sarnıç)
+    sarnicYayin: function () { return SARNIC_YAYIN; }, sarnicAcik: sarnicAcik, sarnicMi: sarnicMi, sarnicKisim: sarnicKisim, sarnicKisimlar: SARNIC_KISIM,
+    sarnicIlk: SARNIC_ILK, sarnicSon: SARNIC_SON, sarnicKapi: SARNIC_KAPI, etkinYol: etkinYol, yolSec: yolSec, yolSiradaki: yolSiradaki, yolBitti: yolBitti,
+    yolAralik: yolAralik, yolOf: yolOf, ikiYolAcik: ikiYolAcik, siradakiOyna: siradakiOyna,
     hakDurum: function (tur) { return EKO.hakDurum(save, tur, todayKey(), haftaKey()); }, // v0.99.32: iki tür de günün anahtarıyla
     hakVideo: function (tur) { var r = EKO.hakVideo(save, tur, todayKey(), haftaKey()); persist(); return r; },
     gecmis: function () { return save.gecmis || { gunluk: {}, haftalik: {} }; },

@@ -495,6 +495,17 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 74. İki yol: Kuyu ve Sarnıç (v0.99.51, 8 dk)
+Adres: https://thorehan.github.io/hoook/?sarnic=1 (bayraksız adreste hiçbir şey değişmemeli). Asıl soru: **iki yol anlaşılır mı, yol değiştirmek kolay mı?** Kayıt 83'ü geçmemişse önce 83'e dek oyna ya da 83'ü geçmiş bir telefonda dene.
+- [ ] 83'ten önce: harita kirişinde iki sekme var mı (Kuyu, gri kilitli Sarnıç "83. bölümde")? Kilitli sekmeye dokununca harita 83'e kayıp Sarnıç tabelası sallanıyor mu? Üstte "Sarnıç'a N bölüm" hapı doğru sayıyor mu?
+- [ ] 83'ü ilk kez geçince: sonuç kartında yeşil "Sarnıç açıldı!" ve "Bölüm 167" düğmesi var mı? Basınca 167 açılıyor mu?
+- [ ] 83'ü önceden geçmiş kayıtta: ana ekranda bir kez "Yeni yol · Sarnıç" kartı (günlük giriş kartının arkasında kalmadan) ve yol çipinde pembe "Yeni" var mı?
+- [ ] Ana ekranda yol çipine dokun: oyun başlamadan OYNA turkuaza dönüp "167. bölüm" mü diyor? Tekrar dokununca Kuyu'ya dönüyor mu? Çip ve bölüm çipi rahat dokunuluyor mu (küçük gelmiyor mu)?
+- [ ] Harita (bölüm çipinden): etkin yolun sekmesi açık mı? Sarnıç sekmesinde turkuaz duvar ve dört kısım tabelası, 167'de Çıra var mı? Sekmeler arasında geçiş takılmıyor mu?
+- [ ] Liste: Sarnıç sekmesindeyken Liste yalnız 167–206'yı mı gösteriyor? (Henüz yapılmayan bölümler "Yapım aşamasında".)
+- [ ] 360 px telefonda ana ekran ve kiriş taşmıyor mu?
+- **Karar:** iki yol anlaşılır mı? Evet / Şurası karışık: …
+
 ## 73. Giriş tamponu (v0.99.50, 3 dk)
 Adres: https://thorehan.github.io/hoook/ (Hikâye, herhangi bir bölüm). Asıl soru: **kilit sırasında basınca kanca doğru tarafa atıyor mu?**
 - [ ] Bilerek yanlış tarafa bas (o tarafta hedef yokken): kanca boşa gidip döner, kısa kilit olur. Kilit sürerken öbür yarıya basılı tut: kilit bitince kanca **bastığın yarıya** mı atılıyor?

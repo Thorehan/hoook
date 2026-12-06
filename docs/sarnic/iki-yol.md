@@ -1,4 +1,4 @@
-# İki yol: Kuyu ve Sarnıç (arayüz yaklaşımı, onaylandı 06/12)
+# İki yol: Kuyu ve Sarnıç (arayüz yaklaşımı, onaylandı 06/12; v0.99.51'de uygulandı)
 
 Aşama 2 kararı (Fable, 06/12): 83'ü bitiren Sarnıç'a girer. İkinci yolculuk (84–166) ve Sarnıç (167–206) yan yana iki yoldur, her biri kendi içinde sıralı. Bu belge iki yolun ana ekranda ("dokun ve başla") ve haritada nasıl göründüğünü anlatır. Kod yazılmadı; taslak yalnız ekran görüntüsü içindir (`docs/sarnic/iki-yol-taslak.js`, oyunun konsolunda çalışır, oyuna yüklenmez).
 
@@ -75,3 +75,16 @@ Sıra: imza bölümleri (v0.99.49) → iki yol arayüzü → kalan bölümler. T
 2. Etkin yol Sarnıç'ken OYNA turkuaz olsun mu? **Öneri:** evet. Seçenek: her zaman turuncu, yalnız alt satır değişsin.
 3. Yıldız çipi sekmelere taşınsın mı? **Öneri:** evet (360 px'te başka yolu yok; Liste'yi simgeye çevirmek öbür seçenek).
 4. Yayından önce Sarnıç sekmesi gizli mi, "Yakında" mı? **Öneri:** gizli.
+
+## 9 · Uygulama (v0.99.51)
+
+§7 kararlarıyla uygulandı; yayında gizli (`game.js` → `SARNIC_YAYIN`, deneme `?sarnic=1`). Gerçek ekranlar `docs/sarnic/ekran/`:
+
+| Durum | Dosya |
+|---|---|
+| Harita, 83'ten önce (Sarnıç kilitli, "Sarnıç'a 3 bölüm"), 360 | `uyg-harita-kilit-360.jpg` |
+| Ana ekran, iki yol, etkin Kuyu, "Yeni", 360 ve 375 | `uyg-ana-iki-360.jpg`, `uyg-ana-iki-375.jpg` |
+| Ana ekran, etkin Sarnıç (OYNA turkuaz), 390 | `uyg-ana-sarnic-390.jpg` |
+| Harita, Sarnıç sekmesi, 430 | `uyg-harita-sarnic-430.jpg` |
+
+Taslaktan farklar: kilitli sekmeye dokunmak kısa bir bildirim de gösterir ("Sarnıç 83. bölümü geçince açılır"); tek seferlik açılış kartı üstte pencere (günlük giriş, Ranked hediyesi) varken bekler. Liste, haritanın sekmesindeki yolu gösterir. Tarifli 25 bölüm gelene dek (v0.99.52) imza olmayan Sarnıç numaraları önceki imza bölümünün kopyası, adı "Yapım aşamasında".

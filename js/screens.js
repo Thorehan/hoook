@@ -101,17 +101,28 @@
   // Oyuncu açılış bölümüne varmadan orada ne açılacağını bilir: haritada asılı tabela, kirişin altında "N bölüm" hapı,
   // bölüm sayfasında hap, Hikâye sonuç kartında tek satır, kilitli Ranked kartında ilerleme çubuğu. Tırmanırken hiçbiri yok.
   // "Hepsi açık" eski kayıtlar hiçbir işaret görmez; Ranked'i önceden açmış kayıt Ranked işaretlerini görmez.
-  var ACL_YON = { market: 'Market\'e', gorev: 'Görevler\'e', yarisma: 'Günlük ve Haftalık\'a', kutu: 'Kutu\'ya', ranked: 'Ranked\'e' };
-  var ACL_KISA = { market: 'Market', gorev: 'Görevler', yarisma: 'Yarışma', kutu: 'Kutu', ranked: 'Ranked' };
+  var ACL_YON = { market: 'Market\'e', gorev: 'Görevler\'e', yarisma: 'Günlük ve Haftalık\'a', kutu: 'Kutu\'ya', ranked: 'Ranked\'e', sarnic: 'Sarnıç\'a' };
+  var ACL_KISA = { market: 'Market', gorev: 'Görevler', yarisma: 'Yarışma', kutu: 'Kutu', ranked: 'Ranked', sarnic: 'Sarnıç' };
+  // v0.99.51 (iki yol, Fable 06/12): Sarnıç'ın açılışı 83. Kademeden bağımsız (eski "hepsi açık" kayıt da görür), yalnız Sarnıç yayındayken.
+  // ACILIS listesinde değil (ozAcik/kademe kuralları ona uymaz); hap, tabela, bölüm sayfası ve sonuç satırı ayrıca bakar.
+  var SARNIC_ACL = { id: 'sarnic', n: 83, ad: 'Sarnıç' };
+  var SU_IK = '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8C9 7.4 6.2 10.6 6.2 14.4a5.8 5.8 0 0 0 11.6 0C17.8 10.6 15 7.4 12 2.8z" fill="#6fe3d3" stroke="#15112a" stroke-width="2.3" stroke-linejoin="round"/><path d="M9.4 14.6a2.7 2.7 0 0 0 2.4 2.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  var KUYU_IK = '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14v11.5H5z" fill="#b98a5a" stroke="#15112a" stroke-width="2.3" stroke-linejoin="round"/><path d="M5 13.2h14M9.6 9v4.2M14.4 13.2v4.6M9.6 17.8v2.7" stroke="#15112a" stroke-width="1.8"/><path d="M3.5 9h17M12 3.4v5.6" stroke="#15112a" stroke-width="2.3" stroke-linecap="round"/></svg>';
+  var DEGIS_IK = '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h12.5M14 5l3.5 3.5L14 12M19 15.5H6.5M10 12l-3.5 3.5L10 19" fill="none" stroke="#15112a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 8.5h12.5M14 5l3.5 3.5L14 12M19 15.5H6.5M10 12l-3.5 3.5L10 19" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function sarnicYayin() { return !!(G.sarnicYayin && G.sarnicYayin()); }
+  function sarnicBekliyor() { var b = (save().best || {})[SARNIC_ACL.n]; return sarnicYayin() && !(b && b.done); } // yayında ve 83 geçilmedi
   var ACL_IK = { market: 'atesbocegi', gorev: 'tik', yarisma: 'metre', kutu: 'hediye' };
-  function aclRozet(a) { return a.id === 'ranked' ? '<span class="acl-vs" aria-hidden="true">VS</span>' : '<span class="acl-ik" aria-hidden="true">' + IK.svg(ACL_IK[a.id]) + '</span>'; }
-  function aclSiradaki() { // en yakın açılmamış (ACILIS bölüme göre sıralı)
-    if (kademe() === 'hepsi') return null;
+  function aclRozet(a) { return a.id === 'sarnic' ? '<span class="acl-ik su" aria-hidden="true">' + SU_IK + '</span>' : a.id === 'ranked' ? '<span class="acl-vs" aria-hidden="true">VS</span>' : '<span class="acl-ik" aria-hidden="true">' + IK.svg(ACL_IK[a.id]) + '</span>'; }
+  function aclSiradaki() { // en yakın açılmamış (ACILIS bölüme göre sıralı; Sarnıç en sonda, kademeden bağımsız)
     var g = nextLevel() - 1;
-    for (var i = 0; i < ACILIS.length; i++) if (!ozAcik(ACILIS[i].id)) return { a: ACILIS[i], kalan: ACILIS[i].n - g };
+    if (kademe() !== 'hepsi') for (var i = 0; i < ACILIS.length; i++) if (!ozAcik(ACILIS[i].id)) return { a: ACILIS[i], kalan: ACILIS[i].n - g };
+    if (sarnicBekliyor()) return { a: SARNIC_ACL, kalan: Math.max(1, SARNIC_ACL.n - g) };
     return null;
   }
-  function aclBurada(n) { if (kademe() === 'hepsi') return null; for (var i = 0; i < ACILIS.length; i++) if (ACILIS[i].n === n && !ozAcik(ACILIS[i].id)) return ACILIS[i]; return null; }
+  function aclBurada(n) {
+    if (kademe() !== 'hepsi') for (var i = 0; i < ACILIS.length; i++) if (ACILIS[i].n === n && !ozAcik(ACILIS[i].id)) return ACILIS[i];
+    return n === SARNIC_ACL.n && sarnicBekliyor() ? SARNIC_ACL : null;
+  }
   function aclIlk(k) { var s = save(), iz = s.acilisIz || (s.acilisIz = []); if (iz.indexOf(k) >= 0) return false; iz.push(k); G.persist(); return true; }
   function aclSalla(el) {
     if (!el || reduceMotion) return;
@@ -121,8 +132,8 @@
   }
   // b) Hikâye sonuç kartında "sıradaki açılış" satırı; açılış bölümü ilk kez geçildiyse yeşil "{ad} açıldı!"
   function aclSatir(n) {
-    if (kademe() === 'hepsi') return '';
-    var gor = save().kademeGor || [], yeni = ACILIS.filter(function (a) { return a.n === n && ozAcik(a.id) && gor.indexOf(a.id) < 0; });
+    if (n === SARNIC_ACL.n && sarnicYayin() && G.sarnicAcik() && aclIlk('sarnic-acildi')) return '<div class="acl-satir acik">' + aclRozet(SARNIC_ACL) + '<b>' + tx('{ad} açıldı!', { ad: tx('Sarnıç') }) + '</b></div>'; // v0.99.51
+    var gor = save().kademeGor || [], yeni = kademe() === 'hepsi' ? [] : ACILIS.filter(function (a) { return a.n === n && ozAcik(a.id) && gor.indexOf(a.id) < 0; });
     if (yeni.length) { var y = yeni[yeni.length - 1]; return '<div class="acl-satir acik">' + aclRozet(y) + '<b>' + tx('{ad} açıldı!', { ad: tx(ACL_KISA[y.id]) }) + '</b></div>'; }
     var o = aclSiradaki(); if (!o) return '';
     var sari = o.kalan <= 3, salla = sari && aclIlk('sari-sonuc-' + o.a.id);
@@ -140,15 +151,15 @@
   var aclYanlar = {}; // halka no → tabelanın yanı (sağ mı); öğretici işaret aynı halkadaysa öbür yana geçer
   function aclTabelalar(W) {
     aclYanlar = {};
-    if (kademe() === 'hepsi') return '';
-    var g = nextLevel() - 1, h = '';
-    ACILIS.forEach(function (a) {
+    if (hrSarnic()) return '';
+    var g = nextLevel() - 1, h = '', liste = (kademe() === 'hepsi' ? [] : ACILIS.slice()).concat(sarnicYayin() ? [SARNIC_ACL] : []); // v0.99.51: Sarnıç tabelası kademeden bağımsız
+    liste.forEach(function (a) {
       var gecti = g >= a.n, k = hrKonum[a.n];
-      if (!k || (!gecti && ozAcik(a.id))) return; // önceden açılmış (ranked)
+      if (!k || (!gecti && a.id !== 'sarnic' && ozAcik(a.id))) return; // önceden açılmış (ranked)
       var yan = hrYan(a.n, W, 58, 50), sag = yan.sag, x = yan.x;
       aclYanlar[a.n] = sag;
       var salla = gecti && aclIlk('tabela-' + a.id);
-      h += '<div class="acl-tabela' + (gecti ? '' : ' kilitli') + (salla ? ' salla' : '') + (a.id === 'ranked' ? ' ranked' : '') + '" style="left:' + Math.round(x) + 'px;top:' + (hrUstten(k.y) - 30) + 'px;--e:' + (sag ? 3 : -3) + 'deg" aria-hidden="true">' +
+      h += '<div class="acl-tabela' + (gecti ? '' : ' kilitli') + (salla ? ' salla' : '') + (a.id === 'ranked' ? ' ranked' : '') + (a.id === 'sarnic' ? ' sarnic' : '') + '" style="left:' + Math.round(x) + 'px;top:' + (hrUstten(k.y) - 30) + 'px;--e:' + (sag ? 3 : -3) + 'deg" aria-hidden="true">' +
         '<div class="acl-tk">' + aclRozet(a) + '<b>' + tx(ACL_KISA[a.id]) + '</b><small>' + (gecti ? '' : IK.svg('kilit')) + tx('{n}. bölüm', { n: a.n }) + '</small></div></div>';
     });
     return h;
@@ -174,7 +185,7 @@
   }
   // b) haritada kirişin altında küçük hap: "Ranked'e 3 bölüm" (son 3 bölümde sarı, sarıya döndüğü ilk görüşte bir kez salınır)
   function aclHap() {
-    var el = $('hrAcl'), o = aclSiradaki();
+    var el = $('hrAcl'), o = hrSarnic() ? null : aclSiradaki(); // Sarnıç sekmesinde hap yok (açılışlar Kuyu'da)
     if (!o) { el.hidden = true; return; }
     var sari = o.kalan <= 3;
     el.className = 'acl-hap' + (sari ? ' sari' : '') + (sari && aclIlk('sari-harita-' + o.a.id) && !reduceMotion ? ' salla' : '');
@@ -377,17 +388,22 @@
     var s = save();
     $('selamAd').textContent = (s.profile && s.profile.name) || 'Tırmanıcı';
     // dokun ve başla (v0.64): Hikâye'de sıradaki bölüm (geçilmemiş ilk bölüm); bölge ve bölgedeki ilerleme yazar
-    var cur = G.siradaki(), bitti = G.hikayeBitti(), curDef = G.levelDef(cur), cb = (s.best || {})[cur] || {};
-    var bA = G.bolgeAraligi(cur), gGec = 0; // v0.92: bölge kısa bölüm aralığı (Taş 1–18, Maden 19–36 …)
+    // v0.99.51 iki yol: etkin yolun sıradaki bölümü (Sarnıç'ta OYNA turkuaz, bölüm çipinde kısım adı)
+    var cur = G.siradakiOyna ? G.siradakiOyna() : G.siradaki(), bitti = G.hikayeBitti(), curDef = G.levelDef(cur), cb = (s.best || {})[cur] || {};
+    var sar = !!(G.sarnicMi && G.sarnicMi(cur)), curAd = sar ? tx(curDef.name) : curDef.name;
+    var bA = sar ? G.sarnicKisim(cur) : G.bolgeAraligi(cur), gGec = 0, bAd = sar ? tx(bA.ad) : bolgeAd(cur); // v0.92: bölge kısa bölüm aralığı (Taş 1–18, Maden 19–36 …)
     for (var gn = bA.a; gn <= bA.b; gn++) if (s.best[gn] && s.best[gn].done) gGec++;
     $('dokunBaslik').textContent = bitti ? 'BÖLÜMLER' : 'OYNA';
-    $('dokunAlt').textContent = bitti ? 'Bir bölümü yeniden oyna, hedefleri tamamla' : tx('{n}. bölüm · {ad}', { n: cur, ad: curDef.name });
-    $('dokunBolge').textContent = bitti ? tx('{n} bölüm geçildi', { n: G.bolumSayi }) : bolgeAd(cur) + ' · ' + gGec + '/' + (bA.b - bA.a + 1);
+    $('dokunAlt').textContent = bitti ? 'Bir bölümü yeniden oyna, hedefleri tamamla' : tx('{n}. bölüm · {ad}', { n: cur, ad: curAd });
+    $('dokunBolge').textContent = bitti ? tx('{n} bölüm geçildi', { n: G.bolumSayi + (G.sarnicAcik && G.sarnicAcik() ? G.sarnicSon - G.sarnicIlk + 1 : 0) }) : bAd + ' · ' + gGec + '/' + (bA.b - bA.a + 1);
     $('dokunIpucu').textContent = bitti ? 'Bölümler için dokun' : 'Başlamak için dokun';
-    $('dokunBtn').setAttribute('aria-label', bitti ? 'Hikâye tamam: bölümleri aç' : tx('Başla: {n}. bölüm, {ad}, {b}', { n: cur, ad: curDef.name, b: bolgeAd(cur) }));
+    $('dokunBtn').setAttribute('aria-label', bitti ? 'Hikâye tamam: bölümleri aç' : tx('Başla: {n}. bölüm, {ad}, {b}', { n: cur, ad: curAd, b: bAd }));
+    $('dokunBtn').classList.toggle('su', sar && !bitti);
     $('oynaHedef').hidden = bitti;
-    // bu bölümün hedefleri: ateşböceği noktaları + kusursuz + akış
-    var ffN = (curDef.rings || []).filter(function (r) { return r[2] === 'ff'; }).length;
+    yolCipi();
+    sarnicDuyur();
+    // bu bölümün hedefleri: ateşböceği noktaları + kusursuz + akış (Sarnıç'ta serbest ateşböcekleri de sayılır: sonuç kartıyla aynı)
+    var ffN = (curDef.rings || []).filter(function (r) { return r[2] === 'ff'; }).length + (sar ? (curDef.fireflies || []).length : 0);
     var hd = '';
     for (var k = 0; k < ffN; k++) hd += '<i class="' + (k < (cb.ff || 0) ? 'var' : '') + '"></i>';
     hd += '<i class="m' + (cb.perfect ? ' var' : '') + '"></i><i class="m' + (cb.flow ? ' var' : '') + '"></i>';
@@ -591,7 +607,7 @@
     var A = G.altin();
     $('kapEksikMetin').textContent = tx('Ranked için {n} altın daha gerek.', { n: A.eksik });
     $('kapYonGunlukAlt').textContent = tx('altının ana kaynağı · bugün {a}/{b}', { a: A.bugun, b: A.tavan });
-    $('kapYonHikayeAlt').textContent = G.hikayeBitti() ? tx('Bölümler') : tx('{n}. bölüm', { n: G.siradaki() });
+    $('kapYonHikayeAlt').textContent = G.hikayeBitti() ? tx('Bölümler') : tx('{n}. bölüm', { n: G.siradakiOyna ? G.siradakiOyna() : G.siradaki() });
   }
   function kapRanked() {
     if (!ozAcik('ranked')) return;
@@ -623,7 +639,7 @@
   $('kapKapat').addEventListener('click', kapKapat);
   $('kapEksikKapat').addEventListener('click', kapKapat);
   $('kapYonGunluk').addEventListener('click', function () { kapKapat(); G.startDaily(); });
-  $('kapYonHikaye').addEventListener('click', function () { kapKapat(); if (G.hikayeBitti()) openLevels(); else G.startLevel(G.siradaki()); });
+  $('kapYonHikaye').addEventListener('click', function () { kapKapat(); if (G.hikayeBitti()) openLevels(); else G.startLevel(G.siradakiOyna ? G.siradakiOyna() : G.siradaki()); });
   $('kapYonSiradan').addEventListener('click', function () { kapGorunum('kapMod'); });
   $('kapKatman').addEventListener('click', function (e) { if (e.target === this) kapKapat(); }); // boşluğa dokununca iner
   var girisSorulan = null;
@@ -709,7 +725,54 @@
   }
   // dokun ve başla: ilk bölüm geçilene dek öğretici (İlk Halka), sonra Sonsuz Kuyu
   function hakYazi(h, zaman) { return h.kalan > 0 ? tx('{a}/{b} deneme', { a: h.kalan, b: h.toplam }) : h.son ? tx(zaman + ' yeni denemeler') : tx('Deneme bitti, videoyla 1 deneme'); }
-  $('dokunBtn').addEventListener('click', function () { if (G.hikayeBitti()) openLevels(); else G.startLevel(G.siradaki()); });
+  $('dokunBtn').addEventListener('click', function () { if (G.hikayeBitti()) openLevels(); else G.startLevel(G.siradakiOyna ? G.siradakiOyna() : G.siradaki()); });
+  // ---------- Yol çipi (v0.99.51, iki yol; docs/sarnic/iki-yol.md §2) ----------
+  // OYNA'nın altında bölüm çipinin sağında, OYNA'ya iple asılı küçük etiket: öbür yolun adı ve sıradaki bölümü. Dokununca yalnız
+  // etkin yol değişir (oyun başlamaz), OYNA ve çipler bir kez salınır. Yalnız iki yol da sürerken görünür.
+  function yolCipi() {
+    var aski = document.querySelector('#ekAna .a-bolum'); if (!aski) return;
+    var goster = !!(G.ikiYolAcik && G.ikiYolAcik()), iki = aski.classList.contains('yol-iki');
+    if (goster && !iki) {
+      var kol = document.createElement('div'); kol.className = 'yol-kol';
+      [].slice.call(aski.children).forEach(function (c) { kol.appendChild(c); });
+      var kol2 = document.createElement('div'); kol2.className = 'yol-kol';
+      kol2.innerHTML = '<i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i><button type="button" class="yol-degis" id="yolDegis"></button>';
+      aski.appendChild(kol); aski.appendChild(kol2); aski.classList.add('yol-iki');
+    } else if (!goster && iki) {
+      var k1 = aski.querySelector('.yol-kol');
+      [].slice.call(k1.children).forEach(function (c) { aski.appendChild(c); });
+      aski.querySelectorAll('.yol-kol').forEach(function (k) { k.remove(); });
+      aski.classList.remove('yol-iki');
+    }
+    if (!goster) return;
+    var obur = G.etkinYol() === 'sarnic' ? 'kuyu' : 'sarnic', n = G.yolSiradaki(obur), d = $('yolDegis'), ad = obur === 'sarnic' ? tx('Sarnıç') : tx('Kuyu');
+    d.className = 'yol-degis' + (obur === 'kuyu' ? ' kuyu' : '');
+    d.dataset.yol = obur;
+    d.innerHTML = DEGIS_IK + ad + '<small>' + n + '</small>' + (obur === 'sarnic' && !save().sarnicOynadi ? '<span class="yk-yeni">' + tx('Yeni') + '</span>' : '');
+    d.setAttribute('aria-label', tx('Yol değiştir: {y}, {n}. bölüm', { y: ad, n: n }));
+  }
+  document.addEventListener('click', function (e) {
+    var d = e.target.closest && e.target.closest('#yolDegis'); if (!d) return;
+    e.stopPropagation();
+    G.yolSec(d.dataset.yol); if (G.sfx && G.sfx.clink) G.sfx.clink();
+    home(true);
+    [$('dokunBtn'), $('bolumHap'), $('yolDegis')].forEach(aclSalla);
+  });
+  // 83'ü önceden geçmiş eski kayıt Sarnıç yayınlanınca: bir kez açılış kartı (etkin yol değişmez; yol çipinde "Yeni")
+  // Kart, ana ekranda üstte pencere (günlük giriş, Ranked hediyesi …) yokken çıkar; gösterilince kayda yazılır (pencerenin arkasında kalmasın).
+  var sarnicDuyurT = 0;
+  function sarnicDuyur() {
+    if (!(G.sarnicAcik && G.sarnicAcik()) || save().sarnicDuyuru || sarnicDuyurT) return;
+    sarnicDuyurT = setTimeout(function dene() {
+      sarnicDuyurT = 0;
+      if (current !== 'ekAna' || save().sarnicDuyuru || !$('yolDegis')) return;
+      if (document.querySelector('.katman-ust:not([hidden])')) { sarnicDuyurT = setTimeout(dene, 900); return; }
+      save().sarnicDuyuru = true; G.persist();
+      hikaye('Yeni yol · Sarnıç', 'Kuyunun suyu eski sarnıçtan gelir. Yol çipine dokun: makara halkası seni bekliyor.', 6500);
+      aclSalla($('yolDegis'));
+      if (G.sfx && G.sfx.acilis) G.sfx.acilis(true);
+    }, 900);
+  }
   // v0.83: "Başlamak için dokun": ana ekranda düğme olmayan her yere dokunmak OYNA ile aynı
   $('ekAna').addEventListener('click', function (e) { if (!e.target.closest('button, .ana-ust, .kiris')) { if (G.dokunus) G.dokunus(true); $('dokunBtn').click(); } });
   // ---------- pencereler (v0.90, İstişare 5 Aşama 3): yukarıdan iki iple inen pano; kapanınca yukarı çekilir ----------
@@ -735,7 +798,7 @@
       $('hakVideoSay').innerHTML = tur === 'haftalik' ? '' : (d.yenileme + 1) + '. yenileme: ' + Array.apply(null, Array(d.bedel)).map(function (x, i) { return '<i class="' + (i < d.izlenen ? 'var' : '') + '"></i>'; }).join('');
       $('hakVideoBtn').hidden = false; $('hakVideoBtn').innerHTML = IK.svg('video') + tx('Video izle ({a}/{b})', { a: d.izlenen + 1, b: d.bedel });
     }
-    $('hakHikayeBtn').textContent = G.hikayeBitti() ? 'Hikâye' : tx('Hikâye\'ye devam · {n}. bölüm', { n: G.siradaki() });
+    $('hakHikayeBtn').textContent = G.hikayeBitti() ? 'Hikâye' : tx('Hikâye\'ye devam · {n}. bölüm', { n: G.siradakiOyna ? G.siradakiOyna() : G.siradaki() });
     pencereAc('hakKatman');
     ($('hakVideoBtn').hidden ? $('hakHikayeBtn') : $('hakVideoBtn')).focus({ preventScroll: true });
   }
@@ -747,7 +810,7 @@
       else openHak(hakTur);
     });
   });
-  $('hakHikayeBtn').addEventListener('click', function () { pencereKapat('hakKatman'); if (G.hikayeBitti()) openLevels(); else G.startLevel(G.siradaki()); });
+  $('hakHikayeBtn').addEventListener('click', function () { pencereKapat('hakKatman'); if (G.hikayeBitti()) openLevels(); else G.startLevel(G.siradakiOyna ? G.siradakiOyna() : G.siradaki()); });
   $('hakKapat').addEventListener('click', function () { pencereKapat('hakKatman'); if (current === 'ekAna') home(); });
   // ---------- skor tablosu (v0.73; v0.89 Sıralama sekmesi) ----------
   // Haftalık | Günlük. Üstte lig (ya da günün) kartı; ilk 3 kancalara asılı etiketler, 4–50 şeritler.
@@ -1480,9 +1543,10 @@
   // Gruplar: 1–6 Öğrenme (el yapımı), sonra 10'arlı. Sıradaki bölüm = geçilmemiş ilk bölüm.
   var listUpto = 0, filtre = 'tumu';
   // v0.92–v0.93: Hikâye 83 kısa bölüm (dört bölge) + ikinci yolculuk (84–166, aynı dört bölge); her bölge bir grup
-  function groupOf(n) { var r = G.bolgeAraligi(n); return { a: r.a, b: r.b, ad: G.bolgeAdi(r.a) }; }
+  function groupOf(n) { if (G.sarnicMi && G.sarnicMi(n)) { var q = G.sarnicKisim(n); return { a: q.a, b: q.b, ad: q.ad }; } var r = G.bolgeAraligi(n); return { a: r.a, b: r.b, ad: G.bolgeAdi(r.a) }; }
+  function adOf(d) { return d.sarnic ? tx(d.name) : d.name; } // Sarnıç bölüm adları sözlükten (v0.99.51)
   function goalsOf(n) {
-    var d = G.levelDef(n), ff = (d.rings || []).filter(function (r) { return r[2] === 'ff'; }).length;
+    var d = G.levelDef(n), ff = (d.rings || []).filter(function (r) { return r[2] === 'ff'; }).length + (d.sarnic ? (d.fireflies || []).length : 0); // Sarnıç: serbest ateşböcekleri de (sonuç kartıyla aynı)
     var b = (save().best || {})[n] || {};
     var got = Math.min(ff, b.ff || 0) + (b.perfect ? 1 : 0) + (b.flow ? 1 : 0);
     return { d: d, b: b, ff: ff, total: ff + 2, got: got, y: G.yildiz ? G.yildiz(b, ff) : 0 };
@@ -1494,7 +1558,12 @@
     return G.yildizHtml ? G.yildizHtml(g.y, 'bk-yildiz') : '<span class="tik" aria-hidden="true">' + IK.svg('tik') + '</span>';
   }
   function nextLevel() { var best = save().best || {}, n = 1; while (best[n] && best[n].done && n <= G.bolumSayi) n++; return n; }
-  function openLevels() {
+  // v0.99.51 iki yol: liste haritanın sekmesindeki yolu (haritadan) ya da etkin yolu listeler
+  var listeYol = 'kuyu';
+  function yolNext(y) { if (y !== 'sarnic') return nextLevel(); return G.yolSiradaki('sarnic') + (G.yolBitti('sarnic') ? 1 : 0); }
+  function openLevels(yol) {
+    listeYol = yol || (current === 'ekHarita' ? hrYol : (G.etkinYol ? G.etkinYol() : 'kuyu'));
+    if (listeYol === 'sarnic' && !(G.sarnicAcik && G.sarnicAcik())) listeYol = 'kuyu';
     var s = save(), nx = nextLevel();
     listUpto = G.bolumSayi;
     renderLevels();
@@ -1505,17 +1574,18 @@
     if (el) ek.scrollTop = Math.max(0, el.offsetTop - ek.clientHeight / 2 + el.offsetHeight / 2); else ek.scrollTop = 0;
   }
   function renderLevels() {
-    var s = save(), best = s.best || {}, nx = nextLevel(), h = '', shown = 0;
+    var sy = listeYol === 'sarnic', ilk = sy ? G.sarnicIlk : 1, son = sy ? G.sarnicSon : listUpto;
+    var s = save(), best = s.best || {}, nx = yolNext(listeYol), h = '', shown = 0;
     var doneAll = 0, gotAll = 0, totAll = 0, yAll = 0;
     Object.keys(best).forEach(function (k) {
-      if (!best[k].done) return;
+      if (!best[k].done || +k < ilk || +k > (sy ? son : G.bolumSayi)) return; // v0.99.51: yalnız bu yolun bölümleri
       var g = goalsOf(+k); doneAll++; gotAll += g.got; totAll += g.total; yAll += g.y;
     });
     $('ozetGecilen').textContent = doneAll;
     $('ozetHedef').textContent = gotAll + '/' + totAll;
-    if ($('ozetYildiz')) $('ozetYildiz').textContent = yAll + '/' + G.bolumSayi * 3;
+    if ($('ozetYildiz')) $('ozetYildiz').textContent = yAll + '/' + (sy ? son - ilk + 1 : G.bolumSayi) * 3;
     $('ozetCubuk').style.width = (totAll ? Math.round(gotAll / totAll * 100) : 0) + '%';
-    for (var ga = 1; ga <= listUpto;) {
+    for (var ga = ilk; ga <= son;) {
       var gr = groupOf(ga), cards = '', gDone = 0, gGot = 0, gTot = 0, gY = 0;
       for (var n = gr.a; n <= gr.b; n++) {
         var g = goalsOf(n), b = g.b, done = !!b.done, full = done && g.got >= g.total, isNext = n === nx, kilitli = !G.acikMi(n);
@@ -1525,9 +1595,9 @@
         for (var k = 0; k < g.ff; k++) dots += '<i class="' + (k < (b.ff || 0) ? 'var' : '') + '"></i>';
         dots += '<i class="m' + (b.perfect ? ' var' : '') + '"></i><i class="m' + (b.flow ? ' var' : '') + '"></i>';
         cards += '<button type="button" class="bkart' + (done ? ' gecildi' : '') + (full ? ' tam' : '') + (isNext ? ' siradaki' : '') + (kilitli ? ' kilitli' : '') + '" data-n="' + n + '"' +
-          (isNext ? ' data-siradaki aria-current="true"' : '') + ' aria-label="' + tx('Bölüm {n}, {ad}', { n: n, ad: g.d.name }) + (done ? ', ' + tx('geçildi, {y} yıldız', { y: g.y }) : kilitli ? ', ' + tx('kilitli') : '') + ', ' + tx('{a}/{b} hedef', { a: g.got, b: g.total }) + '">' +
+          (isNext ? ' data-siradaki aria-current="true"' : '') + ' aria-label="' + tx('Bölüm {n}, {ad}', { n: n, ad: adOf(g.d) }) + (done ? ', ' + tx('geçildi, {y} yıldız', { y: g.y }) : kilitli ? ', ' + tx('kilitli') : '') + ', ' + tx('{a}/{b} hedef', { a: g.got, b: g.total }) + '">' +
           '<span class="bk-ust"><span class="no">' + n + '</span>' + (kilitli ? '<span class="bk-kilit" aria-hidden="true">' + IK.svg('kilit') + '</span>' : kartIsaret(g, isNext)) + '</span>' +
-          '<b>' + g.d.name + '</b><span class="rozet">' + dots + '</span></button>';
+          '<b>' + adOf(g.d) + '</b><span class="rozet">' + dots + '</span></button>';
         shown++;
       }
       if (cards) {
@@ -1565,12 +1635,19 @@
     gunes: '<svg class="hr-isaret" viewBox="0 0 26 26" aria-hidden="true"><g stroke-linecap="round"><path d="M13 2v3M13 21v3M2 13h3M21 13h3M5.2 5.2l2.1 2.1M18.7 18.7l2.1 2.1M5.2 20.8l2.1-2.1M18.7 7.3l2.1-2.1" stroke="#15112a" stroke-width="5"/><path d="M13 2v3M13 21v3M2 13h3M21 13h3M5.2 5.2l2.1 2.1M18.7 18.7l2.1 2.1M5.2 20.8l2.1-2.1M18.7 7.3l2.1-2.1" stroke="#ffe066" stroke-width="2.2"/></g><circle cx="13" cy="13" r="5.6" fill="#ffe066" stroke="#15112a" stroke-width="2.4"/></svg>',
     kagit: '<svg class="hr-isaret" viewBox="0 0 26 26" aria-hidden="true"><path d="M5 4h12l4 4v14H5z" fill="#fff4dc" stroke="#15112a" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 11h8M9 15h8M9 19h5" stroke="#15112a" stroke-width="2" stroke-linecap="round"/></svg>'
   };
-  function hrBuyuk(n) { return n === G.bolgeAraligi(n).b; } // bölge sonu: büyük halka (ilk yolculukta bölge finali)
+  // v0.99.51 iki yol: harita bir yolu çizer (hrYol). Kuyu 1–166 (bugünkü), Sarnıç 167–206 (dört kısım). Sekmeler kirişte, "Hikâye" tabelasının yerinde.
+  var hrYol = 'kuyu', HR_RENK_S = ['#11302c', '#14403a', '#17463f', '#1b4d46'];
+  function hrSarnic() { return hrYol === 'sarnic'; }
+  function hrIlk() { return hrSarnic() ? G.sarnicIlk : 1; }
+  function hrSon() { return hrSarnic() ? G.sarnicSon : G.bolumSayi; }
+  function hrNext() { return yolNext(hrYol); }
+  function hrSonAnahtar() { return hrSarnic() ? 'haritaSonS' : 'haritaSon'; }
+  function hrBuyuk(n) { return n === (G.sarnicMi && G.sarnicMi(n) ? G.sarnicKisim(n).b : G.bolgeAraligi(n).b); } // bölge (Sarnıç'ta kısım) sonu: büyük halka
   function hrYaricap(n) { return hrBuyuk(n) ? 34 : 28; }
   function hrUstten(y) { return hrH - y; }
   // aşağıdan yukarı yerleşim: her bölge bir bant (v0.92: kısa bölümlerde 18–24 halka); bandın dibinde kiriş ve tabela, ikinci yolculuk öncesi ek tabela
   function hrYerlesim(W) {
-    var bantlar = [], y = HR.DIP, ARL = G.bolgeAraliklari;
+    var bantlar = [], y = HR.DIP, ARL = hrSarnic() ? G.sarnicKisimlar.map(function (q, i) { return { bi: i, a: q.a, b: q.b, ikinci: false, ad: q.ad, kisim: true }; }) : G.bolgeAraliklari;
     hrKonum = {};
     ARL.forEach(function (r, g) {
       var alt = y, ikinciBas = r.ikinci && (g === 0 || !ARL[g - 1].ikinci);
@@ -1585,41 +1662,42 @@
     return bantlar;
   }
   function hrCiz(ciraN) {
-    var duvar = $('hrDuvar'), W = duvar.clientWidth || 360, bantlar = hrYerlesim(W), sira = nextLevel(), h = '', toplam = 0, gs = [];
-    for (var n = 1; n <= G.bolumSayi; n++) { gs[n] = goalsOf(n); toplam += gs[n].y; }
+    var duvar = $('hrDuvar'), W = duvar.clientWidth || 360, bantlar = hrYerlesim(W), sira = hrNext(), h = '', toplam = 0, gs = [], I = hrIlk(), S = hrSon(), sy = hrSarnic();
+    for (var n = I; n <= S; n++) { gs[n] = goalsOf(n); toplam += gs[n].y; }
+    duvar.classList.toggle('sarnic', sy);
     hrSonW = W;
     duvar.style.height = hrH + 'px';
     bantlar.forEach(function (b) {
       var ikinci = b.r.ikinci, a = b.r.a, son = b.r.b, top = 0;
       for (var m = a; m <= son; m++) top += gs[m].y;
-      var ad = tx(String(G.bolgeAdi(a)).replace(' · ikinci yolculuk', '')) + (ikinci ? ' · II' : '');
+      var ad = b.r.kisim ? tx(b.r.ad) : tx(String(G.bolgeAdi(a)).replace(' · ikinci yolculuk', '')) + (ikinci ? ' · II' : '');
       var ky = hrUstten(b.tabelaY + 30);
       h += '<div class="hr-bkiris" style="top:' + ky + 'px" aria-hidden="true"></div>';
       var yandi = G.i10 && gs[son].b.done; // v0.99.20 (İstişare 10): bölge bitince tabelada fener yanar
-      h += '<div class="hr-btabela' + (yandi ? ' yandi' : '') + '" data-bolge="' + (ikinci ? '2-' : '1-') + b.r.bi + '" style="top:' + (ky + 32) + 'px;--egim:' + (b.g % 2 ? 2 : -2) + 'deg"><b>' + (yandi ? HR_IK.fener : '') + ad + '</b><small>' + a + '–' + son + ' · ' + top + '/' + (son - a + 1) * 3 + IK.svg('yildiz') + '</small></div>';
+      h += '<div class="hr-btabela' + (yandi ? ' yandi' : '') + '" data-bolge="' + (b.r.kisim ? 's-' : ikinci ? '2-' : '1-') + b.r.bi + '" style="top:' + (ky + 32) + 'px;--egim:' + (b.g % 2 ? 2 : -2) + 'deg"><b>' + (yandi ? HR_IK.fener : '') + ad + '</b><small>' + a + '–' + son + ' · ' + top + '/' + (son - a + 1) * 3 + IK.svg('yildiz') + '</small></div>';
       if (b.ikinciBas) h += '<div class="hr-btabela buyuk" style="top:' + hrUstten(b.alt + 78) + 'px;--egim:-1.5deg"><b>İkinci yolculuk</b><small>Su baştan izler</small></div>';
     });
-    var renk = bantlar.slice().reverse().map(function (b) { return (b.r.ikinci ? HR_RENK2 : HR_RENK)[b.r.bi] + ' ' + (hrUstten((b.alt + b.ust) / 2) / hrH * 100).toFixed(2) + '%'; });
+    var renk = bantlar.slice().reverse().map(function (b) { return (b.r.kisim ? HR_RENK_S : b.r.ikinci ? HR_RENK2 : HR_RENK)[b.r.bi] + ' ' + (hrUstten((b.alt + b.ust) / 2) / hrH * 100).toFixed(2) + '%'; });
     duvar.style.setProperty('--hr-renk', 'linear-gradient(180deg, ' + renk.join(', ') + ')');
-    var ilkSon = hrKonum[G.kisaSayi]; // ilk yolculuğun sonu: gün ışığı
+    var ilkSon = sy ? null : hrKonum[G.kisaSayi]; // ilk yolculuğun sonu: gün ışığı
     if (ilkSon) h += '<div class="hr-gun" style="top:' + hrUstten(ilkSon.y + 190) + 'px;height:300px" aria-hidden="true"></div>';
     h += '<div class="hr-gun tepe" style="top:60px;height:' + (HR.UST + 80) + 'px" aria-hidden="true"></div>';
     // ip: geçilen kısım krem, sonrası noktalı; halkalar arasında hafif sarkar
     var yolG = '', yolS = '';
-    for (var i = 1; i < G.bolumSayi; i++) {
+    for (var i = I; i < S; i++) {
       var p = hrKonum[i], q = hrKonum[i + 1];
       var d = 'M' + p.x + ' ' + hrUstten(p.y) + ' Q' + (p.x + q.x) / 2 + ' ' + (hrUstten((p.y + q.y) / 2) + 16) + ' ' + q.x + ' ' + hrUstten(q.y) + ' ';
       if (i < sira) yolG += d; else yolS += d;
     }
     h += '<svg class="hr-ipler" width="' + W + '" height="' + hrH + '" aria-hidden="true"><path class="golge" d="' + yolG + '"/><path class="gecti" d="' + yolG + '"/><path class="sonra" d="' + yolS + '"/></svg>';
     var T = window.KuyuBolumler;
-    for (var r = 1; r <= G.bolumSayi; r++) {
+    for (var r = I; r <= S; r++) {
       var g = gs[r], done = !!g.b.done, durum = done ? 'gecildi' : r === sira ? 'siradaki' : G.acikMi(r) ? 'bekliyor' : 'bekliyor kilitli', final = hrBuyuk(r), tf = T && r <= G.kisaSayi ? T.kisaBul(r) : null;
-      h += '<button type="button" class="hr-halka ' + durum + (final ? ' final' : '') + (r > G.kisaSayi ? ' ikinci' : '') + (G.i10 && done && g.y >= 3 ? ' tam3' : '') + '" data-n="' + r + '" style="left:' + hrKonum[r].x + 'px;top:' + hrUstten(hrKonum[r].y) + 'px"' +
-        (durum === 'siradaki' ? ' aria-current="step"' : '') + ' aria-label="' + tx('Bölüm {n}, {ad}', { n: r, ad: g.d.name }) + (done ? ', ' + tx('{n} yıldız', { n: g.y }) : durum === 'siradaki' ? ', ' + tx('sıradaki') : !G.acikMi(r) ? ', ' + tx('kilitli') : '') + '">' +
+      h += '<button type="button" class="hr-halka ' + durum + (final ? ' final' : '') + (r > G.kisaSayi && !sy ? ' ikinci' : '') + (G.i10 && done && g.y >= 3 ? ' tam3' : '') + '" data-n="' + r + '" style="left:' + hrKonum[r].x + 'px;top:' + hrUstten(hrKonum[r].y) + 'px"' +
+        (durum === 'siradaki' ? ' aria-current="step"' : '') + ' aria-label="' + tx('Bölüm {n}, {ad}', { n: r, ad: adOf(g.d) }) + (done ? ', ' + tx('{n} yıldız', { n: g.y }) : durum === 'siradaki' ? ', ' + tx('sıradaki') : !G.acikMi(r) ? ', ' + tx('kilitli') : '') + '">' +
         '<i class="h" aria-hidden="true"></i><span class="no" aria-hidden="true">' + r + '</span>' +
         (durum === 'bekliyor kilitli' ? '<span class="hr-kilit" aria-hidden="true">' + IK.svg('kilit') + '</span>' : '') +
-        (final ? HR_IK.gunes : tf && tf.not && r <= G.kisaSayi ? HR_IK.kagit : G.kraliceBolum && G.kraliceBolum(r) ? (g.b.kralice ? HR_IK.tacDolu : HR_IK.tac) : '') +
+        (final ? HR_IK.gunes : tf && tf.not && r <= G.kisaSayi ? HR_IK.kagit : !sy && G.kraliceBolum && G.kraliceBolum(r) ? (g.b.kralice ? HR_IK.tacDolu : HR_IK.tac) : '') +
         (done ? G.yildizHtml(g.y, 'hr-yildiz') : '') +
         (durum === 'siradaki' ? '<span class="hr-sira" aria-hidden="true">Sıradaki</span>' : '') + '</button>';
     }
@@ -1629,19 +1707,20 @@
     // v0.96: kilit perdesi. Sıradakinin HR_PERDE bölüm üstünden yukarısı tamamen karanlık; bölüm geçtikçe perde yukarı kayar.
     // v0.97: perde 12 bölüm üstte; "Karanlık" tabelası duvarda değil, en üste gelince kirişten iple iner (#hrUstTabela)
     h += aclTabelalar(W); // v0.99.41 açılış yolu (a); perdenin altında kalır
-    h += ogrIsaret(W); // v0.99.44 öğretici bölüm işareti; tabeladan sonra (aynı halkadaysa öbür yan)
+    if (!sy) h += ogrIsaret(W); // v0.99.44 öğretici bölüm işareti; tabeladan sonra (aynı halkadaysa öbür yan)
     var perdeN = sira + HR_PERDE; hrPerdeY = 0;
-    if (sira <= G.bolumSayi && hrKonum[perdeN]) {
+    if (sira <= S && hrKonum[perdeN]) {
       hrPerdeY = Math.max(0, hrUstten(hrKonum[perdeN].y) - 70);
       h += '<div class="hr-perde" style="height:' + hrPerdeY + 'px" aria-hidden="true"></div>';
     }
     h += '<svg class="hr-atis" width="' + W + '" height="' + hrH + '" aria-hidden="true"><line id="hrAtisIp" x1="0" y1="0" x2="0" y2="0"/></svg>';
     h += '<canvas class="hr-cira" id="hrCira" width="128" height="168" aria-hidden="true"></canvas>';
     duvar.innerHTML = h;
-    $('hrToplamSayi').textContent = toplam + '/' + G.bolumSayi * 3;
+    $('hrToplamSayi').textContent = toplam + '/' + (S - I + 1) * 3;
     $('hrToplam').setAttribute('aria-label', tx('toplam {n} yıldız', { n: toplam }));
-    hrCiraKoy(ciraN || Math.min(sira, G.bolumSayi));
+    hrCiraKoy(ciraN || Math.min(sira, S));
     aclHap();
+    hrSekmeler();
   }
   // Çıra halkanın altında iple asılı: tuval 64×84, ipin bağlandığı nokta tuvalin tepesi (32, 0)
   function hrAsili(n) { var k = hrKonum[n]; return { x: k.x - 32, y: hrUstten(k.y) + hrYaricap(n) - 6 }; }
@@ -1749,7 +1828,7 @@
   // v0.99 (İstişare 8 P0·1, Törehan 29/11): vazgeçilince kamera yerinde durur (eski 5 atlamalı geri tırmanış ve sert takip göz yoruyordu);
   // Çıra tek atışla sıradakine döner (hrGeriDon). Sıradaki halka ekranın dışındaysa altta
   // "Sıradakine dön" çıkar; basınca kamera tek ve kesintisiz kayar (hızlı başlar, yumuşak durur; en çok ~0,8 sn).
-  function hrSira() { return Math.min(nextLevel(), G.bolumSayi); }
+  function hrSira() { return Math.min(hrNext(), hrSon()); }
   function hrKamHedef(n) { var k = $('hrKuyu'); return Math.max(hrEnUst(), hrUstten(hrKonum[n].y) - k.clientHeight * 0.55); }
   var hrKay = null; // süren kamera kayması
   function hrKamKay(top, bitti) {
@@ -1797,7 +1876,7 @@
   // alttan üste sırayla kısa bir ışıkla parlar, tabeladaki fener tutuşur. Bir kez (save.hrTutus); ilk açılışta eski
   // kayıtlardaki bitmiş bölgeler sessizce görülmüş sayılır. Hareket azaltmada yalnız fener görünür.
   function hrTutus() {
-    if (!G.i10) return;
+    if (!G.i10 || hrSarnic()) return; // Sarnıç kısımlarında tutuşma yok (Kuyu bölgeleri)
     var s = save(), ilk = !s.hrTutus, yeni = [];
     if (ilk) s.hrTutus = {};
     G.bolgeAraliklari.forEach(function (r) {
@@ -1814,15 +1893,17 @@
       setTimeout(function () { var t = duvar.querySelector('.hr-btabela[data-bolge="' + o.k + '"]'); if (t) t.classList.add('tutusuyor'); if (G.sfx && G.sfx.firefly) G.sfx.firefly(); }, 350 + n * adim);
     });
   }
-  function openHarita() {
-    var s = save(), sira = Math.min(nextLevel(), G.bolumSayi), son = s.haritaSon || 0;
-    var bas = son && son < sira ? sira - 1 : sira; // birden çok bölüm geçildiyse yalnız son atlama gösterilir
+  function openHarita(yol) {
+    hrYol = yol || (G.etkinYol ? G.etkinYol() : 'kuyu'); // v0.99.51: etkin yolun sekmesi
+    if (hrSarnic() && !(G.sarnicAcik && G.sarnicAcik())) hrYol = 'kuyu';
+    var s = save(), sira = hrSira(), son = s[hrSonAnahtar()] || 0;
+    var bas = son && son < sira && son >= hrIlk() ? sira - 1 : sira; // birden çok bölüm geçildiyse yalnız son atlama gösterilir
     show('ekHarita');
     hrCiz(bas);
     hrKaydir(bas, false);
     hrDongu();
     if (bas !== sira) setTimeout(function () { if (current === 'ekHarita') hrAtla(bas, sira); }, 380);
-    if (s.haritaSon !== sira) { s.haritaSon = sira; G.persist(); }
+    if (s[hrSonAnahtar()] !== sira) { s[hrSonAnahtar()] = sira; G.persist(); }
     hrDonGuncelle();
     hrTutus();
   }
@@ -1834,15 +1915,19 @@
   function ileriIptal() { ileriB = 0; clearTimeout(ileriT); clearTimeout(ileriYedekT); $('ekHarita').removeEventListener('pointerdown', ileriDokun, true); $('ekHarita').classList.remove('ileri'); }
   function ileri(a, b) {
     show('ekHarita');
+    var yolA = G.yolOf ? G.yolOf(a) : 'kuyu', yolB = G.yolOf ? G.yolOf(b) : 'kuyu';
+    hrYol = yolB;
+    if (yolA !== yolB) a = b; // v0.99.51: öbür yola geçiş (83 → 167, yol bitince): Çıra o yolun halkasında bekler, atlama yok
     hrCiz(a); hrKaydir(a, false); hrDongu();
-    var s = save(), sira = Math.min(nextLevel(), G.bolumSayi);
-    if (s.haritaSon !== sira) { s.haritaSon = sira; G.persist(); } // haritayı sonra açınca aynı atlama yinelenmesin
+    var s = save(), sira = hrSira();
+    if (s[hrSonAnahtar()] !== sira) { s[hrSonAnahtar()] = sira; G.persist(); } // haritayı sonra açınca aynı atlama yinelenmesin
     hrTutus();
     ileriB = b;
     $('ekHarita').classList.add('ileri');
     $('ekHarita').addEventListener('pointerdown', ileriDokun, true);
     ileriT = setTimeout(function () {
       if (current !== 'ekHarita' || ileriB !== b) return;
+      if (a === b) { if (!reduceMotion) hrSavrulT = performance.now(); ileriT = setTimeout(ileriBasla, reduceMotion ? 250 : 700); return; }
       hrAtla(a, b, function () { ileriT = setTimeout(ileriBasla, reduceMotion ? 250 : 420); });
     }, reduceMotion ? 120 : 300);
     ileriYedekT = setTimeout(ileriBasla, 2200); // yedek: animasyon kareleri durursa (arka plan, yavaş cihaz) bölüm yine başlar
@@ -1852,13 +1937,14 @@
     if (!G.acikMi(n)) { toast(tx('Önce {n}. bölümü geç', { n: n - 1 }), 1800); return; } // v0.94: sıralı ilerleme
     var g = goalsOf(n), b = g.b, d = g.d, ffT = g.ff, done = !!b.done, IK = G.madalyaIkon || {};
     var ffVar = done && ffT > 0 && (b.ff || 0) >= ffT, pVar = done && !!b.perfect, aVar = done && !!b.flow, ip = G.yildizIpucu ? G.yildizIpucu(b, ffT) : '';
-    var bilgi = !done ? (n === nextLevel() ? 'Sıradaki bölüm' : 'Henüz geçilmedi') :
+    var nxt = yolNext(G.yolOf ? G.yolOf(n) : 'kuyu');
+    var bilgi = !done ? (n === nxt ? 'Sıradaki bölüm' : 'Henüz geçilmedi') :
       (b.time ? tx('En iyi {t} sn', { t: b.time.toFixed(1).replace('.', yerKod() === 'tr-TR' ? ',' : '.') }) : tx('Geçildi')) + (ip ? ' · ' + ip : g.y >= 3 ? ' · ' + tx('bütün madalyalar') : '');
-    var aclA = n === nextLevel() ? aclBurada(n) : null;
+    var aclA = n === nextLevel() ? aclBurada(n) : null, sy = !!d.sarnic;
     function md(ok, ik, ad, alt, e) { return '<div class="hr-madalya' + (ok ? ' var' : '') + '" style="--e:' + e + 'deg">' + (ik || '') + '<b>' + ad + '</b><span>' + alt + '</span></div>'; }
     $('hrSayfa').innerHTML =
-      '<div class="hr-s-ust"><span class="hr-s-no ' + (done ? 'gecildi' : n === nextLevel() ? 'siradaki' : '') + '" aria-hidden="true">' + n + '</span>' +
-      '<div class="hr-s-ad"><small>' + bolgeAd(n) + '</small><h2 id="hrAd">' + d.name + '</h2></div>' + G.yildizHtml(g.y, 'hr-s-yildiz') + '</div>' +
+      '<div class="hr-s-ust"><span class="hr-s-no ' + (done ? 'gecildi' : n === nxt ? 'siradaki' : '') + '" aria-hidden="true">' + n + '</span>' +
+      '<div class="hr-s-ad"><small>' + (sy ? tx(G.sarnicKisim(n).ad) : bolgeAd(n)) + '</small><h2 id="hrAd">' + adOf(d) + '</h2></div>' + G.yildizHtml(g.y, 'hr-s-yildiz') + '</div>' +
       (aclA ? '<p class="acl-sayfa">' + aclRozet(aclA) + '<span>' + tx('Bu bölümü geçince {ad} açılır', { ad: tx(ACL_KISA[aclA.id]) }) + '</span></p>' : '') + // v0.99.41 açılış yolu (d)
       '<div class="hr-madalyalar">' +
       md(ffVar, IK.ff, 'Ateşböceği', Math.min(b.ff || 0, ffT) + '/' + ffT, -2) +
@@ -1866,7 +1952,7 @@
       md(aVar, IK.flow, 'Akış', aVar ? tx('alındı') : tx('hedef x{n}', { n: d.flow }), -1) + '</div>' +
       '<p class="hr-s-bilgi">' + bilgi + '</p>' +
       (d.kralice ? '<p class="hr-s-kralice' + (b.kralice ? ' alindi' : '') + '">' + HR_IK[b.kralice ? 'tacDolu' : 'tac'] + '<span>' + (b.kralice ? tx('Kraliçe ateşböceği alındı') : tx('Bu bölümde bir kraliçe ateşböceği var · +{n}', { n: window.KuyuEkonomi.KRALICE_ATES })) + '</span></p>' : '') +
-      (d.hint ? '<p class="hr-s-ipucu">' + d.hint + '</p>' : '') + // v0.94: oyundaki alt yazı kalktı, bölümün ipucu burada
+      (d.hint ? '<p class="hr-s-ipucu">' + (sy ? tx(d.hint) : d.hint) + '</p>' : '') + // v0.94: oyundaki alt yazı kalktı, bölümün ipucu burada
       '<button type="button" class="ana buyuk genis" id="hrOyna">' + (done ? 'Tekrar oyna' : 'OYNA') + '</button>' +
       '<button type="button" class="metin-btn" id="hrVazgec">Vazgeç</button>';
     hrAcikN = n;
@@ -1895,7 +1981,49 @@
     hrAc(n);
   });
   $('hrKatman').addEventListener('click', function (e) { if (e.target === this) hrKapat(); });
-  $('hrListe').addEventListener('click', function () { openLevels(); });
+  $('hrListe').addEventListener('click', function () { openLevels(hrYol); });
+  // ---------- Harita sekmeleri (v0.99.51, iki yol; docs/sarnic/iki-yol.md §3) ----------
+  // Kirişte "Hikâye" tabelası yerine iki asılı sekme: Kuyu ve Sarnıç. Etkin olan biraz aşağı sarkar ve renklenir. Yıldız çipi
+  // sekmelerin alt satırına taşındı (her yolun kendi yıldızı). 83'ten önce Sarnıç gri ve kilitli; dokununca Kuyu haritası 83'e kayar.
+  // Sekme yalnız haritayı değiştirir; etkin yol değişmez (bölüm oynanınca değişir). Sarnıç yayında değilse sekme yok, kiriş bugünkü gibi.
+  function yolYildiz(y) {
+    var r = G.yolAralik(y), t = 0;
+    for (var n = r.a; n <= r.b; n++) { var b = (save().best || {})[n]; if (b && b.done) t += goalsOf(n).y; }
+    return t + '/' + (r.b - r.a + 1) * 3;
+  }
+  function tabelaSalla(el) { if (!el || reduceMotion) return; el.classList.remove('salla'); void el.offsetWidth; el.classList.add('salla'); setTimeout(function () { el.classList.remove('salla'); }, 1100); }
+  function hrSekmeler() {
+    var k = document.querySelector('#ekHarita .hr-kiris'), h2 = k && k.querySelector('.hr-tabela'), sec = $('hrYolSec');
+    if (!h2) return;
+    if (!sarnicYayin()) { if (sec) sec.remove(); h2.hidden = false; $('hrToplam').hidden = false; k.classList.remove('iki'); return; }
+    if (!sec) { sec = document.createElement('div'); sec.id = 'hrYolSec'; sec.className = 'yol-sec'; sec.setAttribute('role', 'tablist'); sec.setAttribute('aria-label', tx('Yollar')); h2.parentNode.insertBefore(sec, h2.nextSibling); }
+    h2.hidden = true; $('hrToplam').hidden = true; k.classList.add('iki');
+    var kilit = !G.sarnicAcik(), YD = '<svg class="ik yk-y" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="#ffe066" stroke="#15112a" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+    function tk(y, ad, ik, alt, ek) {
+      var et = hrYol === y;
+      return '<button type="button" class="yol-tk' + (y === 'sarnic' ? ' su' : '') + (et ? ' etkin' : '') + ek + '" role="tab" aria-selected="' + et + '" data-yol="' + y + '">' + ik +
+        '<span>' + ad + '<small>' + alt + '</small></span>' + (y === 'sarnic' && kilit ? '<span class="yk-kilit">' + IK.svg('kilit') + '</span>' : '') + '</button>';
+    }
+    sec.innerHTML = tk('kuyu', tx('Kuyu'), KUYU_IK, YD + yolYildiz('kuyu'), '') +
+      tk('sarnic', tx('Sarnıç'), SU_IK, kilit ? tx('{n}. bölümde', { n: SARNIC_ACL.n }) : YD + yolYildiz('sarnic'), kilit ? ' kilitli' : '');
+    sec.querySelectorAll('.yol-tk').forEach(function (b) {
+      b.setAttribute('aria-label', b.dataset.yol === 'sarnic' ? (kilit ? tx('Sarnıç, {n}. bölümü geçince açılır', { n: SARNIC_ACL.n }) : tx('Sarnıç, {y} yıldız', { y: yolYildiz('sarnic') })) : tx('Kuyu, {y} yıldız', { y: yolYildiz('kuyu') }));
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#hrYolSec .yol-tk'); if (!b || hrUcus) return;
+    var y = b.dataset.yol;
+    if (y === 'sarnic' && !G.sarnicAcik()) { // kilitli: Kuyu haritası 83'e kayar, açılış tabelası bir kez salınır (yakınlaşma yok)
+      if (hrYol !== 'kuyu') { hrYol = 'kuyu'; hrCiz(hrSira()); hrDongu(); }
+      if (hrKonum[SARNIC_ACL.n]) hrKamKay(hrKamHedef(SARNIC_ACL.n), function () { tabelaSalla($('hrDuvar').querySelector('.acl-tabela.sarnic')); });
+      toast(tx('Sarnıç {n}. bölümü geçince açılır', { n: SARNIC_ACL.n }), 1800);
+      return;
+    }
+    if (y === hrYol) return;
+    hrKapat(true); hrYol = y;
+    var sira = hrSira(); hrCiz(sira); hrKaydir(sira, false); hrDongu(); hrDonGuncelle();
+    tabelaSalla($('hrYolSec') && $('hrYolSec').querySelector('.yol-tk.etkin'));
+  });
   // aşağı çekerek kapatma (ürün sayfasıyla aynı: 90 px'ten fazla çekilirse kapanır)
   (function () {
     var sr = null, s = $('hrSayfa');
