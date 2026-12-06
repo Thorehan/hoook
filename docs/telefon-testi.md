@@ -435,6 +435,19 @@ Adres `…/hoook/?rank=1` (arayüz geçici; asıl görünüş onaydan sonra). Ra
 - [ ] Görevler ulaşılabilir ama kendiliğinden olmuyor gibi mi hissettiriyor (x4 akış, hiç boş atma, her kancada 10,5 m)?
 - [ ] Sonuçta "Bronze · 25 · +25 (görev +5)" satırı doğru mu? Maçtan çıkınca görev puanı verilmiyor mu?
 
+## 62. Rank açık (v0.99.37, 10 dk)
+Ranked'in açık olduğu kayıtla (10. bölüm geçilmiş). `?rank=1` artık gerekmez.
+- [ ] Ana ekranda Kapışma etiketinin köşesinde küçük kademe rozeti görünüyor mu, "yeni" noktasıyla çakışıyor mu?
+- [ ] Kapışma alt sayfası: Ranked düğmesinde rozet, "Bronze · 0" ve çubuk; altında "Deneme sezonu · n gün kaldı" ve "Sezon ödülü: Bronze 5" okunuyor mu? Sıradan ve Ranked düğmeleri aynı boyda mı?
+- [ ] Yarışma sekmesindeki Kapışma şeridinde Ranked düğmesinde rozet, altında ince çubuk ve sezon yazısı var mı?
+- [ ] Ranked maç kartında asılı "Görev" etiketi (ikon + metin + "+5") anlaşılıyor mu? Maç içinde hedef satırındaki küçük sayaç (ör. 12/30) tırmanırken dikkat dağıtıyor mu? Görev tamamlanınca kısa sallanma, tını ve titreşim geliyor mu?
+- [ ] Sonuç kartında rank satırı: çubuk kayıyor mu, "+25" ve "görev +5" pulu doğru mu? Yenilgide "−n", beraberlikte "rank değişmedi"? Maçtan çıkınca görev puanı verilmiyor mu?
+- [ ] Kademe atlayınca rozet iple iniyor, tabela ve konfeti çıkıyor mu; dokununca ya da ~1,5 sn sonra kapanıyor mu? Gold'a ilk çıkışta "30 Saniye eklendi" kartı bir kez mi geliyor?
+- [ ] Kademe düşünce sessiz "… kademesine düştün" satırı yeterli mi?
+- [ ] Profil'de Kapışma kartı (rozet, puan, en iyi kademe, maç · galibiyet, görev) dört ekran boyutunda taşmadan sığıyor mu?
+- [ ] Sezon sonu kartı (ay dönünce ilk açılışta): en iyi kademe › yeni sezon, "+n altın", "Ödülü al" altını veriyor mu; günlük altın tavanı değişmiyor mu; Android geri tuşu da ödülü alıyor mu? (Denemek için telefonun tarihini sonraki aya alıp geri almak yeter.)
+- [ ] Rozetler (`docs/istisare-11/ekran/rank-rozetler-sira.jpg`): Gold rozeti altın parayla karışıyor mu? Yeniden çizilmesi gereken var mı?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

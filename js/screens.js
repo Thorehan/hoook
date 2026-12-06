@@ -310,10 +310,75 @@
     var ga = $('yanGunlukAltin');
     if (rOk) { var A = G.altin(); $('toplamAltin').textContent = A.bakiye; ga.innerHTML = IK.svg('sikke') + tx('bugün {a}/{b}', { a: A.bugun, b: A.tavan }); ga.hidden = false; $('altinBtn').setAttribute('aria-label', tx('Altın: {n} · ne işe yarar', { n: A.bakiye })); }
     else ga.hidden = true;
+    rankEtiket();
   }
+  // ---------- Rank (v0.99.37, İstişare 11 Görev 3 §4.2, §4.5: docs/istisare-11-rank.md) ----------
+  var SIKKE_RANKED = null;
+  function sezonYazi(R) { return tx(R.deneme ? 'Deneme sezonu' : 'Sezon') + ' · ' + (R.kalan === 1 ? tx('son gün') : tx('{n} gün kaldı', { n: R.kalan })); }
+  function rankAltYazi(R) { return !R.mac ? tx('İlk maçını oyna') : R.ust == null ? tx('en üst kademe') : tx('{n} puan sonra {k}', { n: R.ust - R.puan, k: R.sonrakiAd }); }
+  function rankEtiket() {
+    var R = G.rankDurum ? G.rankDurum() : null, rb = $('kapSeritRanked');
+    if (SIKKE_RANKED == null) SIKKE_RANKED = rb.innerHTML;
+    $('kapRozet').hidden = !R; if (R) $('kapRozet').innerHTML = IK.rozet(R.k);
+    rb.innerHTML = R ? IK.rozet(R.k, 'mini') + 'Ranked' : SIKKE_RANKED;
+    $('kapSeritAlt').hidden = !R || $('kapSerit').hidden;
+    if (R) {
+      $('kapSeritDolu').style.width = (R.oran * 100).toFixed(1) + '%';
+      $('kapSeritYazi').textContent = R.ad + ' ' + R.puan + ' · ' + sezonYazi(R);
+      $('kapSeritAlt').classList.toggle('son', R.kalan <= 3);
+    }
+  }
+  // Alt sayfadaki Ranked düğmesi ve sezon satırı
+  function rankSayfa() {
+    var R = G.rankDurum ? G.rankDurum() : null;
+    $('kapRankRozet').hidden = !R; $('kapRankBilgi').hidden = !R; $('kapSezon').hidden = !R;
+    if (!R) return;
+    $('kapRankRozet').innerHTML = IK.rozet(R.k);
+    $('kapRankAd').textContent = R.ad + ' · ' + R.puan;
+    $('kapRankDolu').style.width = (R.oran * 100).toFixed(1) + '%';
+    $('kapSezon').innerHTML = '<span>' + sezonYazi(R) + '</span><span class="ks-odul">' + IK.svg('sikke') + tx('Sezon ödülü: {k} {n}', { k: window.KuyuRank.KADEMELER[R.enIyi].ad, n: R.odul }) + '</span>';
+    $('kapSezon').classList.toggle('son', R.kalan <= 3);
+  }
+  // Profil'de Kapışma kartı (gizli güç gösterilmez)
+  function rankProfil() {
+    var R = G.rankDurum ? G.rankDurum() : null;
+    $('kapProfil').hidden = !R; if (!R) return;
+    $('kprSezon').textContent = sezonYazi(R);
+    $('kprRozet').innerHTML = IK.rozet(R.k);
+    $('kprAd').textContent = R.ad + ' · ' + R.puan;
+    $('kprDolu').style.width = (R.oran * 100).toFixed(1) + '%';
+    $('kprAlt').textContent = rankAltYazi(R);
+    $('kprEnIyi').innerHTML = IK.rozet(R.enIyi, 'mini') + window.KuyuRank.KADEMELER[R.enIyi].ad;
+    $('kprMac').textContent = R.mac + ' · ' + R.galip;
+    $('kprGorev').textContent = R.gorev;
+    var g = R.gecmis || [];
+    $('kprGecmis').hidden = !g.length;
+    $('kprGecmis').innerHTML = g.length ? '<small>' + tx('Geçmiş sezonlar') + '</small>' + g.map(function (z) { return '<span title="' + z.ay + '">' + IK.rozet(z.enIyi, 'mini') + '</span>'; }).join('') : '';
+  }
+  // Sezon sonu kartı: yeni ayda ilk açılışta bir kez (giriş ve hediye kartlarından sonra); ödül "Ödülü al" ile verilir
+  function sezonBak() {
+    var R = G.rankDurum ? G.rankDurum() : null, o = R && R.bekleyen;
+    if (!o || current !== 'ekAna' || pencereAcik('girisKatman') || pencereAcik('altinKatman') || pencereAcik('sezonKatman')) return;
+    var K = window.KuyuRank.KADEMELER;
+    $('sezonEnIyiRozet').innerHTML = IK.rozet(o.kademe); $('sezonEnIyi').textContent = K[o.kademe].ad;
+    $('sezonYeniRozet').innerHTML = IK.rozet(o.basla); $('sezonYeni').textContent = K[o.basla].ad;
+    $('sezonOdul').innerHTML = IK.svg('sikke') + '<b>+' + o.altin + '</b>' + tx('altın');
+    $('sezonMetin').textContent = tx('Yeni sezon: {k} kademesinden başlıyorsun.', { k: K[o.basla].ad });
+    pencereAc('sezonKatman');
+    if (G.sfx && G.sfx.firefly) G.sfx.firefly();
+    $('sezonAl').focus({ preventScroll: true });
+  }
+  function sezonAl() {
+    var n = G.sezonOdulAl ? G.sezonOdulAl() : 0;
+    pencereKapat('sezonKatman'); kapEtiket();
+    if (n && !reduceMotion) { var b = $('altinBtn'); b.classList.remove('salla'); void b.offsetWidth; b.classList.add('salla'); }
+    setTimeout(sezonBak, 450); // birden çok bekleyen sezon varsa sıradaki
+  }
+  $('sezonAl').addEventListener('click', sezonAl);
   // Ranked ilk açıldığında (eski ilerlemeli kayıtta da) bir kez: hediye kartı, sikke üst şeritteki hapa
   function hediyeBak() {
-    if (!ozAcik('ranked') || current !== 'ekAna' || G.altin().hediyeVerildi) return;
+    if (!ozAcik('ranked') || current !== 'ekAna') return;
+    if (G.altin().hediyeVerildi) { sezonBak(); return; }
     if (pencereAcik('girisKatman') || pencereAcik('altinKatman')) return;
     G.altinHediye(); kapEtiket();
     setTimeout(function () { altinKartAc(true); }, 700);
@@ -335,6 +400,7 @@
     var h = $('altinKatman').dataset.hediye === '1';
     pencereKapat('altinKatman');
     if (h && !reduceMotion) { var b = $('altinBtn'); b.classList.remove('salla'); void b.offsetWidth; b.classList.add('salla'); } // sikke hapa vardı
+    if (h) setTimeout(sezonBak, 450);
   }
   $('altinBtn').addEventListener('click', function () { altinKartAc(false); });
   $('altinTamam').addEventListener('click', altinKartKapat);
@@ -357,6 +423,7 @@
     $('kapRankedAlt').innerHTML = rOk ? IK.svg('sikke') + tx('{n} altın', { n: 10 }) : IK.svg('kilit') + tx('10. bölümü geçince açılır');
     if (rOk) { var A = G.altin(); $('kapAltinBilgi').innerHTML = IK.svg('sikke') + tx('Altının: {n} · kazanan {k} alır', { n: A.bakiye, k: A.kazanc }); }
     else $('kapAltinBilgi').textContent = tx('Ranked\'te giriş altınla; kazanan potu alır.');
+    rankSayfa();
     var son = G.kapSon ? G.kapSon() : null, h = '';
     KAP_MODLAR.forEach(function (m) {
       h += '<div class="aski kap-mod-aski"><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i>' +
@@ -728,6 +795,7 @@
     $('pGecilen').textContent = done.length;
     $('pAtes').textContent = ff;
     $('pMadalya').textContent = perfect + ' · ' + flow;
+    rankProfil();
     $('pOdul').textContent = total;
     $('pEnIyiOdul').textContent = st.bestReward || 0;
     $('pRekor').textContent = rec.score || 0;
@@ -2101,6 +2169,7 @@
     if (!$('hrKatman').hidden) { hrKapat(); return true; }
     if (pencereAcik('hakKatman')) { $('hakKapat').click(); return true; }
     if (pencereAcik('altinKatman')) { altinKartKapat(); return true; }
+    if (pencereAcik('sezonKatman')) { sezonAl(); return true; }
     if (pencereAcik('kapKatman')) { if (!$('kapMod').hidden || !$('kapEksikG').hidden) kapGorunum('kapSec'); else kapKapat(); return true; } // v0.99.35: mod seçiminden geri: ilk görünüm
     if (pencereAcik('girisKatman')) { $('girisKapat').click(); return true; }
     if (G.geri && G.geri()) return true;

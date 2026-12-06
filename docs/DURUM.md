@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.36)
+## Son durum (v0.99.37)
+
+- **v0.99.37** (06/12/2026, Fable, Görev 3 arayüzü): rank açık (bayraksız): 7 kademe rozeti, alt sayfa / Yarışma şeridi / Profil'de rank, maç kartında görev etiketi ve maç içi mini sayaç, sonuçta rank satırı, kademe atlama anı, "30 Saniye eklendi" kartı. Aylık sezon (Diamond+ Platinum'dan başlar), sezon ödülü 5–100 altın sezon sonu kartında. Telefonda: `docs/telefon-testi.md` §62. Sırada: Görev 5a (önce arkadaş odası arayüz yaklaşımı ve kurulum adımları Fable'a).
 
 - **v0.99.36** (06/12/2026, Fable, Görev 3): rank ve özel görev mekaniği gizli (`?rank=1`): kademeler Bronze … Challenger, +25 / −10…−25 / görev +5, gizli güç (Elo), Gold'dan itibaren üç dilimli çark, görev havuzu (botlarla ~%30–60). Ölçüm `node tools/rank-olcum.js`. Arayüz yaklaşımı `docs/istisare-11-rank.md` §4 onay bekliyor. Sırada: onaydan sonra rank arayüzü, sonra Görev 5a.
 

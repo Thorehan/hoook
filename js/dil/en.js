@@ -1216,6 +1216,28 @@
     'görev olmadı': 'task missed',
     '{k} kademesine çıktın!': 'You reached {k}!',
     '{k} kademesine düştün': 'You dropped to {k}',
-    'Deneme sezonu: canlı eşleşmede sıfırlanır': 'Trial season: resets when live matchmaking opens'
+    'Deneme sezonu: canlı eşleşmede sıfırlanır': 'Trial season: resets when live matchmaking opens',
+    // v0.99.37 · Rank arayüzü ve sezon
+    "Görev": "Task",
+    "rank değişmedi": "rank unchanged",
+    "en üst kademe": "top tier",
+    "{n} puan sonra {k}": "{k} in {n} points",
+    "Deneme sezonu": "Trial season",
+    "son gün": "last day",
+    "{n} gün kaldı": "{n} days left",
+    "Sezon": "Season",
+    "İlk maçını oyna": "Play your first match",
+    "Sezon ödülü: {k} {n}": "Season reward: {k} {n}",
+    "Geçmiş sezonlar": "Past seasons",
+    "altın": "gold",
+    "Yeni sezon: {k} kademesinden başlıyorsun.": "New season: you start in {k}.",
+    "Sezon bitti!": "Season over!",
+    "Sezonun en iyisi": "Season best",
+    "Yeni sezon": "New season",
+    "Ödülü al": "Claim reward",
+    "Maç · galibiyet": "Matches · wins",
+    "30 Saniye eklendi": "30 Seconds added",
+    "Gold ve üstünde ranked çarkı üç dilimli: Yarış, Sudan Kaç, 30 Saniye.": "From Gold up, the Ranked wheel has three slices: Race, Outrun the Water, 30 Seconds.",
+    "Ranked çarkına 30 Saniye eklendi": "30 Seconds added to the Ranked wheel"
   });
 })(typeof window !== 'undefined' ? window : this);

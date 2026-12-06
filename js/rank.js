@@ -20,14 +20,37 @@
   var UC_DILIM = 2;   // Gold'dan (2) itibaren çark üç dilim: 30 Saniye girer
   var SEZON = 'deneme'; // bot dönemi; canlı eşleşme açılınca (Görev 5b) yeni sezon, puanlar sıfırdan
 
-  function yeni() { return { sezon: SEZON, puan: 0, guc: ELO_BAS, mac: 0, galip: 0, yenik: 0, ber: 0, gorev: 0, enIyi: 0 }; }
-  // Eski ya da eksik kaydı tamamlar; başka sezondan kalan kayıt sıfırlanır (sezon geçişi)
-  function duzelt(r) {
-    if (!r || typeof r !== 'object' || r.sezon !== SEZON) return yeni();
-    var y = yeni(); for (var k in y) if (typeof r[k] !== typeof y[k]) r[k] = y[k];
+  // Aylık sezon (Törehan 06/12): takvim ayı, aylık pass ile aynı gün döner. Sezon sonunda Diamond, Master ve Challenger
+  // Platinum eşiğinden (1000), diğerleri bir alt kademenin eşiğinden başlar (Bronze 0'da kalır); gizli güç sıfırlanmaz.
+  // Ödül (onaylı 06/12): sezonda ulaşılan en yüksek kademeye göre altın (ODUL), günlük tavana sayılmaz; hiç ranked oynamayan
+  // almaz; sezon sonu kartında verilir (r.odul → durum 'bekliyor' → 'alindi'); sezon rozeti Görev 4'te eklenir.
+  // Ay anahtarı dışarıdan verilir ("2026-12"; saf hesap, saat okunmaz). Uzun ara verilirse geçiş bir kez uygulanır.
+  var ODUL = [5, 10, 20, 35, 50, 70, 100], SEZON_TABAN = 4; // Diamond ve üstü sezon sonunda Platinum eşiğine iner
+  function yeni(ay) { return { sezon: SEZON, ay: ay || '', puan: 0, guc: ELO_BAS, mac: 0, galip: 0, yenik: 0, ber: 0, gorev: 0, enIyi: 0, gecmis: [], odul: [] }; }
+  // Eski ya da eksik kaydı tamamlar; başka sezon türünden kalan kayıt sıfırlanır (deneme → gerçek); ay değiştiyse sezon geçişi
+  function duzelt(r, ay) {
+    if (!r || typeof r !== 'object' || r.sezon !== SEZON) return yeni(ay);
+    var y = yeni(); for (var k in y) if (typeof r[k] !== typeof y[k] || (Array.isArray(y[k]) && !Array.isArray(r[k]))) r[k] = y[k];
     if (r.puan < 0) r.puan = 0;
+    if (ay) { if (!r.ay) r.ay = ay; else if (r.ay !== ay) sezonGec(r, ay); }
     return r;
   }
+  function sezonGec(r, ay) {
+    var k = kademe(r.puan);
+    r.gecmis.push({ ay: r.ay, kademe: k, enIyi: r.enIyi, puan: r.puan, mac: r.mac, galip: r.galip, gorev: r.gorev });
+    if (r.gecmis.length > 24) r.gecmis.shift();
+    if (r.mac > 0) r.odul.push({ ay: r.ay, kademe: r.enIyi, altin: ODUL[r.enIyi], basla: yeniBaslangic(k), durum: 'bekliyor' });
+    r.puan = KADEMELER[yeniBaslangic(k)].esik;
+    r.enIyi = kademe(r.puan); r.mac = 0; r.galip = 0; r.yenik = 0; r.ber = 0; r.gorev = 0; r.ay = ay;
+    return r;
+  }
+  function yeniBaslangic(k) { return k >= SEZON_TABAN ? SEZON_TABAN - 1 : Math.max(0, k - 1); }
+  // Sezon sonu kartı: bekleyen ilk kayıt (yoksa null); al() onu 'alindi' yapar ve altını döndürür (veren oyun tarafı)
+  function bekleyenOdul(r) { for (var i = 0; r && r.odul && i < r.odul.length; i++) if (r.odul[i].durum === 'bekliyor') return r.odul[i]; return null; }
+  function odulAl(r) { var o = bekleyenOdul(r); if (!o) return 0; o.durum = 'alindi'; return o.altin || 0; }
+  // Ay anahtarı ve sezonun kalan günü (yerel takvim; t: Date)
+  function ayAnahtar(t) { var m = t.getMonth() + 1; return t.getFullYear() + '-' + (m < 10 ? '0' : '') + m; }
+  function kalanGun(t) { var son = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(); return son - t.getDate() + 1; }
   function kademe(puan) { var i = 0; while (i + 1 < KADEMELER.length && puan >= KADEMELER[i + 1].esik) i++; return i; }
   // Kademe içinde ilerleme: { k, alt, ust, oran } (Challenger'da ust null, oran 1)
   function ilerleme(puan) {
@@ -68,7 +91,7 @@
   function bant(puan) { var k = kademe(puan); return k <= 1 ? 0 : k <= 3 ? 1 : 2; }
 
   var api = { KADEMELER: KADEMELER, KAZANC: KAZANC, GOREV: GOREV, ELO_BAS: ELO_BAS, ELO_K: ELO_K, UC_DILIM: UC_DILIM, SEZON: SEZON, BOT_GUC: BOT_GUC,
-    yeni: yeni, duzelt: duzelt, kademe: kademe, ilerleme: ilerleme, ucDilim: ucDilim, beklenen: beklenen, isle: isle, botSec: botSec, bant: bant };
+    ODUL: ODUL, SEZON_TABAN: SEZON_TABAN, yeni: yeni, duzelt: duzelt, sezonGec: sezonGec, yeniBaslangic: yeniBaslangic, bekleyenOdul: bekleyenOdul, odulAl: odulAl, ayAnahtar: ayAnahtar, kalanGun: kalanGun, kademe: kademe, ilerleme: ilerleme, ucDilim: ucDilim, beklenen: beklenen, isle: isle, botSec: botSec, bant: bant };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuRank = api;
 })(typeof window !== 'undefined' ? window : this);

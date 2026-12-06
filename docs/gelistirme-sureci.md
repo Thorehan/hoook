@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-12-06 · v0.99.37 · Görev 3 arayüzü: rank açık; kademe rozetleri, alt sayfa / şerit / Profil kartı, görev etiketi ve maç içi sayaç, sonuçta rank satırı ve kademe atlama anı, aylık sezon (kural d) ve sezon ödülü kartı; `docs/istisare-11-rank.md`.
 - 2026-12-06 · v0.99.36 · Görev 3 mekaniği (gizli, `?rank=1`): `js/rank.js` rank ve gizli güç, `GOREVLER` özel görev havuzu, `tools/rank-olcum.js`; arayüz yaklaşımı `docs/istisare-11-rank.md`.
 - 2026-12-05 · v0.99.35 · Kapışma ve altın menüde (İstişare 11 ana ekran §1–§6 + Adım C §3–§11): ana ekran etiketi, alt sayfa, mod seçimi, rakip aranıyor, çark, maç kartı, geri sayım, üst panel, ray, silik siluet, maçtan çık, sonuç ve rövanş; ranked ücret; altın hapı, hediye ve bölüm sonu altın satırı; İngilizce metinler.
 - 2026-12-05 · v0.99.34 · Günlük bitiş altını (+2/gün), Hikâye altın olasılığı 0,25; Sudan Kaç su takvimi kademeye göre (`AYAR.su.takvim`).

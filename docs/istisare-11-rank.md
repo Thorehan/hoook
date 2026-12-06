@@ -1,6 +1,6 @@
 # İstişare 11 · Görev 3: rank ve özel görevler
 
-> Durum (06/12/2026): **mekanik v0.99.36'da, gizli** (`?rank=1`; deneme sezonu, cihaz kaydında `save.rank`). **Arayüz yaklaşımı onay bekliyor** (§4). Onaya dek rank menüde görünmez; bugünkü ranked (bot gücü maç sonucuna göre uyarlanır, çark iki dilim) aynen sürer.
+> Durum (06/12/2026): **v0.99.37'de açık** (bayraksız; ranked açılan herkeste: Ranked 10. bölüm + altın). Mekanik v0.99.36, arayüz ve aylık sezon v0.99.37 (Törehan 06/12 onayı, §4). Bot dönemi `deneme` sezonu; cihaz kaydında `save.rank`. Ekran görüntüleri `docs/istisare-11/ekran/rank-*.jpg`.
 > Kaynak: Fable'ın Görev 3 brifi (05/12) ve Törehan'ın onaylı rakamları (`docs/istisare-11-online.md`).
 
 ## 1 · Mekanik (uygulandı, `js/rank.js` + `js/kapisma.js` → `GOREVLER`)
@@ -16,8 +16,8 @@
 | Gizli güç | Elo, başlangıç 1000, K 32; yalnız galibiyet/yenilgi girer | onaylı / varsayılan |
 | Bot seçimi | gizli güce en yakın bot (Acemi 800 · Orta 950 · İyi 1100 · Usta 1250 · Efsane 1400); Sudan Kaç suyu bot kademesinden | varsayılan |
 | Çark | Bronze, Silver iki dilim (Yarış, Sudan Kaç); Gold'dan itibaren üç dilim (30 Saniye girer) | onaylı |
-| Sezon | `deneme` (bot dönemi); genel eşleşme açılınca (5b) yeni sezon, puanlar sıfırdan | onaylı / sıfırlama anı açık |
-| Kayıt | `save.rank = { sezon, puan, guc, mac, galip, yenik, ber, gorev, enIyi }`; `js/rank.js` saf hesap (DOM ve zaman yok), 5b'de Worker'da aynı dosya çalışır | varsayılan |
+| Sezon | aylık (takvim ayı, pass ile aynı gün); sonunda bir alt kademenin eşiğinden başlanır (Bronze 0'da kalır), Diamond, Master ve Challenger Platinum eşiğinden (1000); gizli güç sıfırlanmaz; ödül sezonun en iyi kademesine göre (§3.2, onaylı). Bot dönemi `deneme` türü, aylık geçiş onda da işler; genel eşleşme açılınca (5b) tamamen sıfırlanır | onaylı (06/12) / varsayılan |
+| Kayıt | `save.rank = { sezon, ay, puan, guc, mac, galip, yenik, ber, gorev, enIyi, gecmis, odul }`; `js/rank.js` saf hesap (DOM ve zaman yok), 5b'de Worker'da aynı dosya çalışır | varsayılan |
 
 Özel görev yalnız ranked'de; sıradan kapışmada rank ve görev yok. Haftalık Kuyu'nun "lig"i ayrı kalır; Kapışma'da "rank" denir. Kademe adları iki dilde İngilizce.
 
@@ -63,7 +63,36 @@ Maç başına beklenen puan (kazanma %45 / 50 / 55 / 60): Bronze 7,8 / 9,5 / 11,
 - %50 kazanan oyuncu (Elo eşleşmesinde beklenen) ~2 haftada Gold, ~5 haftada Diamond, ~4 ayda Challenger. %45 kazanan Diamond'da durur (beklenen puan −0,5/maç); %60 kazanan ~7 haftada Challenger.
 - Bot döneminde gizli güç rakibi seçtiği için kazanma oranı zamanla %50'ye yaklaşır; tablo sabit oranla hesaplandı (brifteki gibi).
 
-## 4 · Arayüz yaklaşımı (ONAY BEKLİYOR)
+### 3.1 Aylık sezonla (v0.99.37, Törehan 06/12: kural d)
+
+Sezon takvim ayı (30 gün). Sonunda ulaşılan kademenin bir altının eşiğinden başlanır; **Diamond, Master ve Challenger Platinum eşiğine (1000) iner** (kural d); Bronze 0'da kalır; gizli güç sıfırlanmaz. Medyan "sezon sonu kademe / sezonun en iyi kademesi" (ödül en iyiye göre), görev oranı %40, 400 koşu (`node tools/rank-olcum.js`):
+
+| Kazanma | 1. sezon | 2. sezon | 3. sezon | 6. sezon | Ort. ödül/sezon (3–6.) | Challenger'a çıkan sezon payı (3–6.) |
+|---|---|---|---|---|---|---|
+| günde 6 maç · %45 | Platinum | Platinum | Platinum | Platinum | 39,5 | %0 |
+| %50 | Platinum | Diamond | Diamond | Diamond | 51,7 | %0 |
+| %55 | Diamond | Diamond / Master | Master | Master | 64,6 | %5 |
+| %60 | Diamond | Master | Master | Master | 80,0 | %36 |
+| günde 3 maç · %45 | Gold | Gold | Gold | Gold | 20,8 | %0 |
+| %50 | Gold | Gold | Gold / Platinum | Platinum | 30,7 | %0 |
+| %55 | Gold | Platinum | Platinum | Platinum / Diamond | 41,5 | %0 |
+| %60 | Platinum | Platinum | Diamond | Diamond | 52,0 | %0 |
+
+- **Sonuç:** Challenger seyrek: yalnız günde 6 maç oynayan %60 kazanan oyuncu sezonların ~üçte birinde çıkıyor; günde 3 maçta hiç kimse. %60 oyuncu her sezonu Challenger'da bitirmiyor (medyan Master). Sıradan oyuncu (%50) Gold–Diamond.
+- Önceki ölçüm (bir kademe geri, kural d'siz): %60 oyuncu 3. sezondan itibaren Challenger'da yerleşiyordu (ort. ödül 97,4); kural d bunu kapattı.
+
+### 3.2 Sezon ödülü (onaylı, Törehan 06/12)
+
+| Kademe (sezonun en iyisi) | Bronze | Silver | Gold | Platinum | Diamond | Master | Challenger |
+|---|---|---|---|---|---|---|---|
+| Altın | 5 | 10 | 20 | 35 | 50 | 70 | 100 |
+
+- Sezonun **en iyi** kademesine göre; günlük altın tavanına sayılmaz; o sezon hiç ranked maç oynamayan ödül almaz.
+- Sezon sonu kartında verilir ("Ödülü al"; Android geri tuşu da alır). Kart en iyi kademeyi, ödülü ve yeni sezonun başlangıç kademesini gösterir. Birden çok bekleyen sezon varsa sırayla gelir.
+- Kayıt: `save.rank.odul = [{ ay, kademe, altin, basla, durum: 'bekliyor' | 'alindi' }]`, `save.rank.gecmis` (son 24 sezon). Sezon rozeti (Görev 4) aynı karta eklenecek; yeri hazır.
+- Karşılaştırma: ortalama oyuncunun altın geliri günde ~8,9 (tavan 10), ayda ~270. %50 kazanan ranked oyuncunun maç başına net altını −1,5; günde 6 maçta ayda ~−270. Ödül bunun karşılığı: günde 6 maç %50 oyuncu ~52/sezon, günde 3 maç ~31. Challenger 100 = ~11 günlük gelir.
+
+## 4 · Arayüz (onaylı Törehan 06/12, uygulandı v0.99.37)
 
 Askıda Menü dili; büyüme/yakınlaşma yok, salınım ve kayma var; dokunma ≥44 px; tırmanırken büyük yazı yok; 360×640, 375×667, 390×844, 430×932.
 
@@ -73,14 +102,13 @@ Askıda Menü dili; büyüme/yakınlaşma yok, salınım ve kayma var; dokunma �
 
 ### 4.2 Kapışma girişleri
 - **Ana ekran Kapışma etiketi:** değişmez (yer yok); ranked açıksa etiketin köşesinde küçük kademe rozeti (16 px, yalnız şekil).
-- **Alt sayfa (Ranked düğmesi):** düğmenin solunda rozet, altında "Gold · 640" ve ilerleme çubuğu; sayfanın altında küçük "Deneme sezonu · canlı eşleşmede sıfırlanır" notu.
+- **Alt sayfa (Ranked düğmesi):** düğmenin solunda rozet, altında "Gold · 640" ve ilerleme çubuğu; altında sezon satırı ("Deneme sezonu · 26 gün kaldı") ve "Sezon ödülü: Diamond 50" (sezonun en iyisine göre).
 - **Yarışma sekmesindeki Kapışma şeridi:** Sıradan | Ranked düğmeleri aynı; Ranked düğmesine rozet + kademe adı; şeridin altında ince ilerleme çubuğu ve "Deneme sezonu" etiketi.
 - **Profil:** rekor duvarının yanına "Kapışma" kartı: rozet, kademe, puan, en iyi kademe, maç / galibiyet, tamamlanan görev sayısı. Gizli güç hiç gösterilmez.
 
 ### 4.3 Maç kartı ve maç içi
 - Maç kartında modun altında asılı küçük **görev etiketi**: görev ikonu (akış / TAM / kanca / nişangâh) + metin ("x30 akış") + "+5". Sıradanda yok.
 - Maç içinde üst paneldeki hedef satırında **görev rozeti** (mini, ≤14 px): ikon + ilerleme ("12/30"; "hiç boş atma" ve "her kancada" için yalnız ikon, bozulunca soluklaşır). Tamamlanınca rozet kısa sallanır, tek tını, kısa titreşim; yazı çıkmaz.
-- Bugünkü geçici görünüş (yalnız `?rank=1`): maç kartında kesik çizgili sade kutu, hedef satırında düz metin; onaydan sonra yerini bu tasarım alır.
 
 ### 4.4 Sonuç kartı
 - Altın satırının altında **rank satırı**: rozet + "Gold 640" + ilerleme çubuğu; çubuk eski puandan yenisine kayar (0,6 sn), yanında "+25" ve görev yapıldıysa ayrı küçük "görev +5" pulu (kanca ikonuyla). Yenilgide çubuk geri kayar, "−16". Beraberlikte "rank değişmedi".
@@ -88,19 +116,26 @@ Askıda Menü dili; büyüme/yakınlaşma yok, salınım ve kayma var; dokunma �
 - **Kademe düşme anı:** sessiz; rozet bir alttakiyle yer değiştirir, "Silver'a düştün" küçük satır. Ceza hissi abartılmaz.
 - **Üç dilimli çarkın açılma anı:** Gold'a ilk çıkışta atlama anından sonra küçük kart: "Ranked çarkına 30 Saniye eklendi" + üç dilimli çark çizimi; bir kez gösterilir (`save.rank.cark3Gordu`).
 
-### 4.5 Durumlar
+### 4.5 Sezon bilgisi ve sezon sonu (v0.99.37)
+- **Sezon bilgisi:** alt sayfada Ranked düğmesinin altında, Yarışma şeridinin altında ve Profil'deki Kapışma kartında: "Deneme sezonu · 12 gün kaldı" (son gün "son gün"). Son 3 günde satır sarıya döner. Alt sayfada ayrıca sezon ödülü satırı.
+- **Sezon sonu kartı:** yeni ayda ana ekrana ilk gelişte bir kez (giriş ve hediye kartlarından sonra): asılı tabela "Sezon bitti!", sezonun en iyi rozeti › yeni sezonun rozeti, "+70 altın", "Yeni sezon: Platinum kademesinden başlıyorsun." ve "Ödülü al". Görev 4'te sezon rozeti bu karta eklenir.
+- **Profil:** geçmiş sezonlar küçük rozet şeridi (en iyi kademe).
+
+### 4.6 Durumlar
 - Ranked kilitli (10. bölümden önce): rozet yerine kilit; rank yok.
 - İlk ranked maçından önce: "Bronze · 0" ve boş çubuk, "İlk maçını oyna" alt yazısı.
-- Sezon sıfırlanınca (5b): bir kez "Deneme sezonu bitti: en iyi kademen Gold" kartı; Profil'de geçmiş sezon rozeti (küçük, soluk).
+- Genel eşleşme açılınca (5b) deneme sezonu tamamen sıfırlanır; sezon sonu kartı aynı biçimde çıkar.
+- Ödül alınmadan uygulama kapanırsa kart sonraki açılışta yine gelir; ödül bir kez verilir.
 - Görev tamamlanamadı: sonuçta görev pulu soluk, çizgili ("görev olmadı").
 
-### 4.6 Ekran boyutları
+### 4.7 Ekran boyutları
 - 360×640: alt sayfada rozet 28 px, ilerleme çubuğu düğme içinde; sonuç kartında rank satırı tek satır (rozet + puan + değişim), çubuk altta.
 - 430×932: rozetler 36 px; Profil kartı iki sütun.
 
 ## 5 · Riskler
 
 - Botlarla ayarlanan görev eşikleri insan oyuncuda farklı çıkabilir (botlar ya hiç akış yapmıyor ya çok yapıyor; insan ortada). Canlı veriyle (ölçüm olayı) yeniden ayarlanmalı.
-- Bot döneminde rank kolay yükselebilir (Elo bot seçiyor ama bot gücü 5 kademe; Efsane'yi yenen oyuncu için daha güçlü bot yok). Deneme sezonu sıfırlandığı için zararsız.
+- Bot döneminde rank kolay yükselebilir (Elo bot seçiyor ama bot gücü 5 kademe; Efsane'yi yenen oyuncu için daha güçlü bot yok). Aylık sezon sonu (kural d) ve 5b'deki tam sıfırlama bunu sınırlar.
 - `save.rank` cihazda: hile mümkün; 5b'de sunucuya taşınınca kapanır.
 - "Gold" kademesi ile altın para karışabilir: rozet şekli (kalkan) ve renk tonu ayrı tutulmalı.
+- Sezon geçişi cihaz saatine bağlı (`ayAnahtar`); saati ileri alan oyuncu sezon ödülünü erken alabilir. 5b'de sunucu saatine geçer.

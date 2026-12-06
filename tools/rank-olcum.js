@@ -2,7 +2,7 @@
    1) Özel görev tamamlama oranı: mod × görev × bant; bandın temsilci botları eşit güçte birbirine karşı (iki taraf sayılır).
       Bant 0 (Bronze–Silver): Acemi + Orta · bant 1 (Gold–Platinum): İyi · bant 2 (Diamond+): Usta + Efsane.
       Hedef: ~%30–50; hiçbir görev kendiliğinden (≥%90) ya da imkânsız (≤%5) olmamalı.
-   2) Rank gidişi: sabit kazanma oranlı oyuncu (%45/%50/%55/%60), günde 6 maç, görev oranı (1'den), Monte Carlo:
+   2) Rank gidişi (süresiz ve aylık sezonlu, v0.99.37): sabit kazanma oranlı oyuncu (%45/%50/%55/%60), günde 6 maç, görev oranı (1'den), Monte Carlo:
       kademeye kaç günde varılıyor (medyan) ve 7/14/30/60. günde kademe.
    Kullanım: node tools/rank-olcum.js [maç/bot=12] · GOREV=0 yalnız rank gidişi · GUN=6 günlük maç · ORAN=0.4 görev oranı */
 'use strict';
@@ -77,6 +77,30 @@ console.log('  kazanma | ' + ADLAR.slice(1).map(function (a) { return (a + '    
 });
 var bek = function (p, k) { return p * R.KAZANC - (1 - p) * R.KADEMELER[k].kayip + ORAN * R.GOREV; };
 console.log('  Maç başına beklenen puan (kazanma %45/50/55/60): ' + R.KADEMELER.map(function (k, i) { return k.ad + ' ' + [0.45, 0.5, 0.55, 0.6].map(function (p) { return bek(p, i).toFixed(1); }).join('/'); }).join(' · '));
+
+// ---------- sezonlu gidiş (v0.99.37, Törehan 06/12: aylık sezon; sonunda Diamond+ Platinum eşiğine, diğerleri bir alt kademeye) ----------
+var SEZON_GUN = 30, SEZONLAR = 6, ODUL = R.ODUL;
+console.log('\n=== Sezonlu gidiş (sezon ' + SEZON_GUN + ' gün, günde ' + GUN + ' maç, görev ' + yuzde(ORAN) + '; medyan "sezon sonu / sezonun en iyisi") ===');
+console.log('  kazanma | 1. sezon                2. sezon                3. sezon                6. sezon                | 3–6. sezon: ort. ödül, Challenger payı');
+[0.45, 0.5, 0.55, 0.6].forEach(function (p) {
+  var son = [], iyi = [], odul = [], chal = 0;
+  for (var z = 0; z < SEZONLAR; z++) { son.push([]); iyi.push([]); }
+  for (var k = 0; k < KOS; k++) {
+    var r = rng(k * 104729 + Math.round(p * 1000)), rk = R.yeni('S0');
+    for (var z = 0; z < SEZONLAR; z++) {
+      R.duzelt(rk, 'S' + z);
+      for (var d = 0; d < SEZON_GUN * GUN; d++) R.isle(rk, { sonuc: r() < p ? 'galip' : 'yenik', gorev: r() < ORAN, rakipGuc: rk.guc });
+      son[z].push(R.kademe(rk.puan)); iyi[z].push(rk.enIyi);
+      if (z >= 2) { odul.push(ODUL[rk.enIyi]); if (rk.enIyi === 6) chal++; }
+    }
+  }
+  function med(a) { var b = a.slice().sort(function (x, y) { return x - y; }); return b[Math.floor(b.length / 2)]; }
+  var satir = '  %' + Math.round(p * 100) + '     | ';
+  [0, 1, 2, 5].forEach(function (z) { satir += (ADLAR[med(son[z])] + ' / ' + ADLAR[med(iyi[z])] + '                        ').slice(0, 24); });
+  satir += '| ' + (odul.reduce(function (a, b) { return a + b; }, 0) / odul.length).toFixed(1) + ' altın · sezonların ' + yuzde(chal / odul.length) + "'i Challenger";
+  console.log(satir);
+});
+console.log('  Sezon ödülü (altın, onaylı 06/12): ' + R.KADEMELER.map(function (k, i) { return k.ad + ' ' + ODUL[i]; }).join(' · '));
 
 if (env.GOREV !== '0') console.log('\n' + (sorun.length ? 'SORUN:\n  ' + sorun.join('\n  ') : 'Görev oranları kabul aralığında (hiçbiri kendiliğinden ya da imkânsız değil).'));
 process.exitCode = sorun.length ? 1 : 0;

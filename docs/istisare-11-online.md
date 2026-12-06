@@ -27,7 +27,7 @@
 |---|---|---|
 | **1** | Üç modu bota karşı oynanır hâle getirmek (mekanik çekirdek, menüde görünmez, adres parametresiyle) ve arayüz yaklaşımı | Adım B v0.99.31; Adım C v0.99.35'te menüde (`docs/istisare-11-arayuz.md`, `docs/istisare-11-ana-ekran.md`) |
 | 2 | Altın (İngilizce coin) parası ve ranked giriş ekonomisi; "altın zincir" mekaniğinin adı "parlak zincir" oldu | v0.99.33 mekanik; v0.99.35 arayüz ve ranked ücreti menüde |
-| 3 | Rank kademeleri, puan dengesi, maç içi özel görevler | v0.99.36: mekanik ve ölçüm (gizli, `?rank=1`); arayüz yaklaşımı onay bekliyor (`docs/istisare-11-rank.md`) |
+| 3 | Rank kademeleri, puan dengesi, maç içi özel görevler | ✅ v0.99.36 mekanik, v0.99.37 arayüz + aylık sezon + sezon ödülü (açık; `docs/istisare-11-rank.md`) |
 | Paket 1 | İlk kuyu paketi (yüzen halka); kapsamı ayrı görev | Görev 3'ten sonra |
 | 4 | Aylık pass | bekliyor |
 | 5a | Canlı maç çekirdeği + arkadaş odası (Durable Object, sıradan sayılır) | Görev 3'ten sonra; önce arayüz yaklaşımı ve kurulum adımları Fable'a |
@@ -50,6 +50,15 @@
 Giriş noktası (varsayılan: Yarışma sekmesi, 10. bölümden sonra), sıradan/ranked seçimi, mod seçimi, "rakip aranıyor", çark, geri sayım, maç içi üst panel, soluk rakip ve mini yükseklik göstergesi, sonuç kartı, rövanş; durumlar; dört ekran boyutu; "tırmanırken büyük yazı yok"; Askıda Menü dili. Yaklaşım Fable'a gönderilir; onay gelene kadar menüye bağlanmaz.
 
 ## Uygulama günlüğü
+
+### v0.99.37 (06/12/2026) · Görev 3 arayüzü: rank açık, aylık sezon
+
+- Rank bayraksız açık (ranked açılan herkeste); ranked bot gücü artık gizli güçten, maç sonucuna göre uyarlama ranked'de kalktı (sıradanda sürer).
+- Kademe rozetleri (7 asılı kalkan, `KuyuIkon.rozet`): ana ekran Kapışma etiketinin köşesi, alt sayfa Ranked düğmesi (rozet, kademe · puan, çubuk), Yarışma şeridi, Profil'de Kapışma kartı (en iyi kademe, maç · galibiyet, görev, geçmiş sezonlar).
+- Maç kartında asılı görev etiketi (ikon + metin + "+5"); maç içinde hedef satırında mini görev sayacı (≤14 px), tamamlanınca salınım, tını, titreşim.
+- Sonuç kartında rank satırı (çubuk kayar, +25 / −16, "görev +5" pulu ya da "görev olmadı", sezon satırı); kademe atlama anı (rozet iple iner, tabela, konfeti, fanfar; 1,6 sn ya da dokununca); düşme sessiz; Gold'a ilk çıkışta "30 Saniye eklendi" çark kartı.
+- Aylık sezon (Törehan 06/12): takvim ayı; sonunda bir alt kademenin eşiği, Diamond ve üstü Platinum eşiği (kural d); gizli güç kalır. Sezon ödülü 5/10/20/35/50/70/100 altın (sezonun en iyisi; tavana sayılmaz; maçsız sezona yok), sezon sonu kartında "Ödülü al".
+- Ölçüm: Challenger seyrek (günde 6 maç %60 oyuncu sezonların %36'sında, günde 3 maçta hiç). Ekran görüntüleri `docs/istisare-11/ekran/rank-*.jpg`.
 
 ### v0.99.36 (06/12/2026) · Görev 3 mekaniği: rank ve özel görevler (gizli)
 

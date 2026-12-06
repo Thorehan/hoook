@@ -1753,9 +1753,130 @@ li.yapay { opacity: .72; }
   #oyunEkrani .kap-ray i { transition: none; }
 }
 
-/* v0.99.36 · Rank ve özel görev: GEÇİCİ sade görünüş (yalnız ?rank=1; asıl arayüz Fable/Törehan onayından sonra) */
-.kp-gorev { margin: 8px auto 0; max-width: 320px; padding: 6px 12px; border: 2px dashed rgba(255,255,255,.35); border-radius: 10px; font: 700 14px var(--font-govde, system-ui); color: #fff6c8; text-align: center; }
-#oyunEkrani .kap-rank { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 6px 0 2px; color: #fff; text-align: center; }
-#oyunEkrani .kap-rank b { font: 400 18px var(--font-afis); letter-spacing: .3px; }
-#oyunEkrani .kap-rank span { font-weight: 700; font-size: 14px; }
-#oyunEkrani .kap-rank small { font-size: 12px; opacity: .7; }
+/* v0.99.37 · Rank ve özel görev arayüzü (İstişare 11 Görev 3 §4, docs/istisare-11-rank.md; onay Törehan 06/12).
+   Rozet: asılı köşeli kalkan (js/ikon.js → rozet), altında kademe içi çubuk. Büyüme yok: kayma ve salınım. */
+.rk-rozet { display: inline-block; width: 32px; height: 41px; flex: none; overflow: visible; }
+.rk-rozet.mini { width: 18px; height: 23px; }
+.rk-rozet.buyuk { width: 92px; height: 118px; }
+.kr-cubuk { position: relative; display: block; height: 8px; border-radius: 6px; background: rgba(21,17,42,.45); border: 2px solid var(--s-cizgi); overflow: hidden; }
+.kr-cubuk i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(#fff3a6, #ffd23f); border-right: 2px solid var(--s-cizgi); transition: width .6s cubic-bezier(.3,.7,.3,1); }
+
+/* ana ekran etiketi: köşede küçük rozet (yalnız şekil) */
+#ekAna .k-kap .kap-rozet { position: absolute; left: -7px; top: 4px; z-index: 2; pointer-events: none; transform: rotate(-8deg); }
+#ekAna .k-kap .kap-rozet .rk-rozet { width: 17px; height: 22px; }
+
+/* alt sayfa: Ranked düğmesinde rozet, kademe · puan ve çubuk; altında sezon satırı */
+#kapKatman .ks-rank-bas { display: inline-flex; align-items: center; gap: 6px; }
+#kapKatman .ks-rozet .rk-rozet { width: 24px; height: 31px; margin-top: -4px; }
+#kapKatman .ks-rank { display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 100%; max-width: 132px; }
+#kapKatman .ks-rank em { font: 400 14px/1 var(--font-afis); font-style: normal; letter-spacing: .3px; text-align: center; color: #fff; text-shadow: 0 1px 0 rgba(21,17,42,.55); }
+#kapKatman .ks-rank .kr-cubuk { height: 7px; }
+.kap-sezon { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin: 10px 0 0; font: 800 12.5px/1.3 var(--font-metin); color: var(--s-soluk); }
+.kap-sezon .ks-odul { display: inline-flex; align-items: center; gap: 3px; color: #ffe066; }
+.kap-sezon .ik-sikke { width: 15px; height: 15px; }
+.kap-sezon.son > span:first-child { color: #ffd23f; }
+
+/* Yarışma şeridi: Ranked düğmesinde rozet, şeridin altında ince çubuk ve sezon */
+.kap-serit button .rk-rozet.mini { margin: -3px 4px -3px -2px; vertical-align: middle; }
+.kap-serit-kap .kap-serit:has(+ .kap-serit-alt:not([hidden])) { margin-bottom: 6px; }
+.kap-serit-alt { display: flex; align-items: center; gap: 8px; margin: 0 8px 14px; }
+.kap-serit-alt .kr-cubuk { flex: 1; height: 7px; }
+.kap-serit-alt small { flex: none; font: 800 12px/1.2 var(--font-metin); color: var(--s-soluk); }
+.kap-serit-alt.son small { color: #ffd23f; }
+
+/* Profil: Kapışma kartı */
+.kap-profil { margin: 14px 0 4px; padding: 12px 14px 12px; border-radius: 18px; background: var(--s-kap); border: 3px solid var(--s-cizgi); box-shadow: 0 4px 0 var(--s-cizgi); color: #fff; }
+.kpr-bas { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.kpr-bas b { font: 400 20px/1 var(--font-afis); letter-spacing: .3px; text-shadow: 0 2px 0 rgba(21,17,42,.55); }
+.kpr-bas small { font: 800 12px var(--font-metin); opacity: .85; }
+.kpr-ana { display: flex; align-items: center; gap: 12px; margin: 10px 0 8px; }
+.kpr-rozet .rk-rozet { width: 46px; height: 59px; }
+.kpr-yazi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.kpr-yazi b { font: 400 19px/1 var(--font-afis); letter-spacing: .3px; }
+.kpr-yazi small { font: 700 12px var(--font-metin); opacity: .85; }
+.kpr-sayilar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.kpr-sayilar span { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 12px; background: rgba(21,17,42,.3); text-align: center; }
+.kpr-sayilar small { font: 700 11px/1.2 var(--font-metin); opacity: .85; }
+.kpr-sayilar b { display: inline-flex; align-items: center; gap: 3px; font: 400 16px/1 var(--font-afis); letter-spacing: .3px; }
+.kpr-gecmis { display: flex; align-items: center; gap: 5px; margin-top: 8px; opacity: .7; }
+.kpr-gecmis small { font: 700 11px var(--font-metin); margin-right: 4px; }
+
+/* maç kartı: asılı görev etiketi */
+.kp-gorev-aski { display: flex; flex-direction: column; align-items: center; margin: -2px auto 0; animation: kpKartGir .45s .2s both cubic-bezier(.3,1.4,.5,1); }
+.kp-gorev-aski .kp-ip { height: 14px; }
+.kp-gorev { display: flex; align-items: center; gap: 8px; max-width: 300px; padding: 6px 8px 6px 10px; border-radius: 14px; background: var(--s-krem); color: var(--s-cizgi); border: 3px solid var(--s-cizgi); box-shadow: 0 3px 0 var(--s-cizgi); transform: rotate(-1.5deg); }
+.kp-gorev .ik { width: 24px; height: 24px; flex: none; }
+.kp-gorev span { display: flex; flex-direction: column; min-width: 0; }
+.kp-gorev small { font: 800 10.5px/1 var(--font-metin); text-transform: uppercase; letter-spacing: .6px; opacity: .65; }
+.kp-gorev b { font: 400 17px/1.1 var(--font-afis); letter-spacing: .2px; }
+.kp-gorev em { flex: none; padding: 3px 7px 2px; border-radius: 9px; background: #ffd23f; border: 2px solid var(--s-cizgi); font: 400 14px/1 var(--font-afis); font-style: normal; }
+
+/* maç içi görev mini sayacı (≤14 px; hedef satırında) */
+.kg-mini { display: inline-flex; align-items: center; gap: 2px; margin-left: 6px; padding: 0 5px 0 3px; border-radius: 8px; background: rgba(255,246,200,.16); font: 800 12px/18px var(--font-metin); color: #fff6c8; vertical-align: middle; }
+.kg-mini .ik { width: 14px; height: 14px; }
+.kg-mini.bozuk { opacity: .4; }
+.kg-mini.tamam { background: rgba(95,211,141,.3); animation: kgSal .7s ease-out 1; }
+@keyframes kgSal { 0% { transform: rotate(0); } 25% { transform: translateY(-2px) rotate(-6deg); } 55% { transform: rotate(4deg); } 80% { transform: rotate(-2deg); } 100% { transform: none; } }
+
+/* sonuç kartı: rank satırı */
+#oyunEkrani .kap-rank { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; padding: 8px 10px; border-radius: 14px; background: rgba(21,17,42,.32); color: #fff; }
+#oyunEkrani .kap-rank .kr-rozet .rk-rozet { width: 38px; height: 49px; }
+#oyunEkrani .kap-rank .kr-orta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+#oyunEkrani .kap-rank .kr-orta b { font: 400 17px/1 var(--font-afis); letter-spacing: .3px; }
+#oyunEkrani .kap-rank .kr-orta small { font: 700 11.5px var(--font-metin); opacity: .8; }
+#oyunEkrani .kap-rank .kr-deg { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+#oyunEkrani .kap-rank .kr-deg b { font: 400 22px/1 var(--font-afis); letter-spacing: .3px; }
+#oyunEkrani .kap-rank .kr-deg b.arti { color: #7ff0a4; } #oyunEkrani .kap-rank .kr-deg b.eksi { color: #ff9a8a; }
+#oyunEkrani .kap-rank .kr-deg b.kr-sifir { font: 800 12px var(--font-metin); opacity: .8; }
+#oyunEkrani .kap-rank .kr-gorev { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px 2px 4px; border-radius: 9px; background: #ffd23f; color: var(--s-cizgi); border: 2px solid var(--s-cizgi); font: 800 11.5px/1.2 var(--font-metin); font-style: normal; white-space: nowrap; }
+#oyunEkrani .kap-rank .kr-gorev .ik { width: 13px; height: 13px; }
+#oyunEkrani .kap-rank .kr-gorev.yok { background: transparent; color: var(--s-soluk); border: 2px dashed rgba(255,255,255,.3); }
+#oyunEkrani .kr-not { margin: 4px 0 2px; font: 700 11.5px var(--font-metin); text-align: center; color: var(--s-soluk); }
+
+/* kademe atlama anı ve "30 Saniye eklendi" kartı: sonuç kartının üstünde */
+#oyunEkrani .kart.kap-sonuc { position: relative; }
+.kr-atla, .katman > .kart > .kr-atla { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-start; justify-content: center; padding-top: 18px; border-radius: inherit; background: rgba(21,17,42,.8); overflow: hidden; cursor: pointer; }
+.kr-atla-aski { display: flex; flex-direction: column; align-items: center; gap: 4px; animation: krIn .7s cubic-bezier(.25,1.25,.5,1) both, krSal 2.4s .7s ease-in-out infinite alternate; transform-origin: 50% 0; }
+.kr-atla-aski .kp-ip { height: 60px; }
+.kr-atla .kr-tabela { margin-top: 6px; padding: 6px 16px 4px; border-radius: 12px; background: var(--s-krem); color: var(--s-cizgi); border: 3px solid var(--s-cizgi); box-shadow: 0 4px 0 var(--s-cizgi); font: 400 30px/1 var(--font-afis); letter-spacing: .5px; transform: rotate(-3deg); }
+.kr-atla small { max-width: 260px; margin-top: 6px; font: 700 13px/1.35 var(--font-metin); color: #fff6c8; text-align: center; }
+.kr-atla.git { opacity: 0; transition: opacity .25s; }
+.kr-atla .kr-pul { position: absolute; top: -12px; width: 9px; height: 13px; border-radius: 2px; border: 1.5px solid var(--s-cizgi); animation: krPul 1.5s ease-in both; }
+.kr-pul.p1 { left: 12%; background: #ffe066; animation-delay: .35s; } .kr-pul.p2 { left: 26%; background: #ff8fb1; animation-delay: .5s; }
+.kr-pul.p3 { left: 42%; background: #7fd6ff; animation-delay: .4s; } .kr-pul.p4 { left: 60%; background: #9be37a; animation-delay: .55s; }
+.kr-pul.p5 { left: 74%; background: #ffe066; animation-delay: .45s; } .kr-pul.p6 { left: 88%; background: #ff8fb1; animation-delay: .6s; }
+.kr-cark3 { cursor: default; }
+.kr-cark3 .kr-cark { width: 112px; height: 112px; }
+.kr-cark3 .kr-tabela { font-size: 24px; }
+#oyunEkrani .kr-cark3 button.ana { margin-top: 12px; min-width: 150px; min-height: 48px; }
+@keyframes krIn { from { transform: translateY(-110%); } }
+@keyframes krSal { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+@keyframes krPul { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(560px) rotate(540deg); opacity: .2; } }
+
+/* sezon sonu kartı */
+.sezon-kart .sezon-iki { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 4px; }
+.sezon-kart .sz-kutu { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 96px; }
+.sezon-kart .sz-rozet .rk-rozet { width: 58px; height: 74px; }
+.sezon-kart .sz-kutu small { font: 800 11.5px var(--font-metin); color: var(--s-soluk); }
+.sezon-kart .sz-kutu b { font: 400 19px/1 var(--font-afis); letter-spacing: .3px; color: #fff; }
+.sezon-kart .sz-kutu.yeni .rk-rozet { opacity: .92; }
+.sezon-kart .sz-ok { font: 400 30px/1 var(--font-afis); color: var(--s-soluk); }
+.sezon-kart .sezon-odul { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 8px 0 2px; font: 800 15px var(--font-metin); color: #fff6c8; }
+.sezon-kart .sezon-odul b { font: 400 30px/1 var(--font-afis); color: #ffe066; letter-spacing: .4px; }
+.sezon-kart .sezon-odul .ik-sikke { width: 30px; height: 30px; }
+
+@media (max-width: 370px) {
+  #oyunEkrani .kap-rank { gap: 8px; padding: 7px 8px; }
+  #oyunEkrani .kap-rank .kr-rozet .rk-rozet { width: 30px; height: 39px; }
+  #oyunEkrani .kap-rank .kr-deg b { font-size: 19px; }
+  .kp-gorev b { font-size: 15px; }
+  .sezon-kart .sz-kutu { min-width: 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kr-atla-aski, .kp-gorev-aski, .kg-mini.tamam, .kr-atla .kr-pul { animation: none !important; }
+  .kr-cubuk i { transition: none; }
+}
+/* iki düğme aynı boyda (Ranked'te rank satırı var) */
+#kapKatman .kap-iki { align-items: stretch; }
+#kapKatman .kap-iki .kap-aski { display: flex; flex-direction: column; }
+#kapKatman .kap-iki .kap-sec { flex: 1; }

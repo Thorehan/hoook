@@ -38,6 +38,7 @@
   P.sikke = '<circle cx="12" cy="12.6" r="8.6" fill="' + C + '"/><circle class="d" cx="12" cy="11.6" r="8.2" fill="#e8961c" stroke="' + C + '" stroke-width="2.2"/><circle cx="12" cy="11.6" r="5.2" fill="#ffd24a"/><path d="M10.4 8.6v6M13.6 8.6v6" stroke="#e8961c" stroke-width="1.6" stroke-linecap="round"/><rect x="8.2" y="7.4" width="2" height="2" fill="#fff6c8"/>';
   P.su = '<path d="M12 3.5v8M8.5 8.5L12 12l3.5-3.5" fill="none" stroke="' + C + '" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path class="d" d="M12 3.5v8M8.5 8.5L12 12l3.5-3.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<path d="M2.5 17c2.4-2.2 4.4-2.2 6.3 0s4.4 2.2 6.3 0 4.4-2.2 6.4 0V21.5h-19z" fill="#5fc3c9" stroke="' + C + '" stroke-width="2.2" stroke-linejoin="round"/>';
+  P.nisan = '<circle class="d" cx="12" cy="12" r="8" fill="#fff4dc" stroke="' + C + '" stroke-width="2.4"/><circle cx="12" cy="12" r="3.4" fill="#ff7a2f" stroke="' + C + '" stroke-width="2"/><path d="M12 1.8v4.4M12 17.8v4.4M1.8 12h4.4M17.8 12h4.4" stroke="' + C + '" stroke-width="2.4" stroke-linecap="round"/>'; // v0.99.37: "hiç boş atma" görevi
   P.alev = '<path class="d" d="M12 2.8c1 3.4 5.6 5.6 5.6 10.6a5.6 5.6 0 0 1-11.2 0c0-2.6 1.4-4 2.4-5.2.3 1.6 1 2.6 2 3 0-3.2.2-5.6 1.2-8.4z" fill="#ff7a2f" stroke="' + C + '" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 13.6c1 .9 2.2 1.8 2.2 3.4a2.2 2.2 0 0 1-4.4 0c0-1.4 1.2-2.4 2.2-3.4z" fill="#ffe066"/>';
   function svg(ad, cls) {
     return '<svg class="ik ik-' + ad + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[ad] || '') + '</svg>';
@@ -47,7 +48,38 @@
     for (var i = 0; i < 3; i++) h += svg('yildiz', i < n ? 'dolu' : 'bos');
     return '<span class="ik-yildizlar' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + h + '</span>';
   }
-  window.KuyuIkon = { svg: svg, yildizlar: yildizlar };
+  // Rank rozeti (v0.99.37, İstişare 11 Görev 3 §4.1): asılı köşeli kalkan, kademeye göre renk ve amblem; altın paradan
+  // (yuvarlak sikke) şekliyle ayrılır. k: 0 Bronze … 6 Challenger. Tek şablon: gölge, kalkan, üst parlaklık, amblem.
+  var RZ = [
+    { id: 'bronze', a: '#c8743a', b: '#efa772' }, { id: 'silver', a: '#9fb3c8', b: '#e2ebf4' }, { id: 'gold', a: '#f2b928', b: '#ffe58a' },
+    { id: 'platinum', a: '#35c2b3', b: '#a8f2e8' }, { id: 'diamond', a: '#4c86ff', b: '#b3d0ff' }, { id: 'master', a: '#9558ee', b: '#d6bcff' },
+    { id: 'challenger', a: '#e0473c', b: '#ffb3a8' }];
+  var KALKAN = 'M4 6L16 2.6L28 6V17.5C28 25.5 22.4 31.4 16 34.4C9.6 31.4 4 25.5 4 17.5Z';
+  function serit(y) { return '<path d="M10 ' + y + 'l6 4.2 6-4.2" fill="none" stroke="' + C + '" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 ' + y + 'l6 4.2 6-4.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function yildizY(cx, cy, r, renk) {
+    var d = '';
+    for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; d += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(2) + ' ' + (cy + rr * Math.sin(a)).toFixed(2); }
+    return '<path d="' + d + 'Z" fill="' + renk + '" stroke="' + C + '" stroke-width="1.8" stroke-linejoin="round"/>';
+  }
+  var MUCEVHER = '<path d="M16 10.4l6 6.2-6 9-6-9z" fill="#fff" stroke="' + C + '" stroke-width="1.9" stroke-linejoin="round"/><path d="M10 16.6h12M16 10.4l-2.4 6.2L16 25.6l2.4-9z" fill="none" stroke="' + C + '" stroke-width="1.1" stroke-linejoin="round" opacity=".55"/>';
+  var DEFNE = '<path d="M8.6 14.5c-1.6 3.4-.6 7.4 3 9.6M23.4 14.5c1.6 3.4.6 7.4-3 9.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M8.2 18.2l-1.8-.8M8.9 21.4l-1.6.4M23.8 18.2l1.8-.8M23.1 21.4l1.6.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>';
+  var TAC = '<path d="M9.4 3.4L8.4-3.2l4.2 3 3.4-4.6 3.4 4.6 4.2-3-1 6.6z" fill="#ffd24a" stroke="' + C + '" stroke-width="1.9" stroke-linejoin="round"/>';
+  function rozet(k, cls) {
+    var z = RZ[Math.max(0, Math.min(RZ.length - 1, k | 0))], amb;
+    if (k <= 0) amb = serit(15.5);
+    else if (k === 1) amb = serit(12.6) + serit(18.6);
+    else if (k === 2) amb = serit(10.4) + serit(15.6) + serit(20.8);
+    else if (k === 3) amb = yildizY(16, 18, 6.6, '#fff');
+    else if (k === 4) amb = MUCEVHER;
+    else if (k === 5) amb = DEFNE + MUCEVHER;
+    else amb = yildizY(16, 18, 6.6, '#ffd24a');
+    return '<svg class="rk-rozet rz-' + z.id + (cls ? ' ' + cls : '') + '" viewBox="0 -5 32 41" aria-hidden="true">' +
+      '<path d="' + KALKAN + '" transform="translate(0 2.2)" fill="' + C + '"/>' +
+      (k >= 6 ? TAC : '') +
+      '<path d="' + KALKAN + '" fill="' + z.a + '" stroke="' + C + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M7 7.6L16 5.1l9 2.5V12H7z" fill="' + z.b + '" opacity=".6"/>' + amb + '</svg>';
+  }
+  window.KuyuIkon = { svg: svg, yildizlar: yildizlar, rozet: rozet };
   // Sayfadaki data-ik="ad" öğelerine ikon başa eklenir (düğme yazısı korunur)
   if (typeof document !== 'undefined') document.querySelectorAll('[data-ik]').forEach(function (el) { el.insertAdjacentHTML('afterbegin', svg(el.getAttribute('data-ik'))); });
 })();
