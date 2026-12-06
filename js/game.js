@@ -199,6 +199,8 @@
     clink: function () { tone(1400, 0.07, 'square', 0.04, 1900); },
     slip: function () { tone(500, 0.2, 'sawtooth', 0.04, 200); },
     firefly: function () { tone(880, 0.12, 'sine', 0.09); setTimeout(function () { tone(1320, 0.16, 'sine', 0.08); }, 70); },
+    // v0.99.41 açılış yolu: bir giriş açıldı (iki nota + kısa titreşim)
+    acilis: function (titre) { tone(659, 0.14, 'triangle', 0.06); setTimeout(function () { tone(988, 0.22, 'triangle', 0.06); }, 130); if (titre) buzz([18, 60, 28]); },
     gate: function () { tone(110, 0.35, 'sawtooth', 0.06, 70); },
     dead: function () { tone(300, 0.3, 'sawtooth', 0.06, 60); },
     won: function () { [660, 880, 1100, 1320].forEach(function (f, i) { setTimeout(function () { tone(f, 0.18, 'triangle', 0.08); }, i * 90); }); },
@@ -288,6 +290,7 @@
   function IKS(ad, cls) { return window.KuyuIkon ? window.KuyuIkon.svg(ad, cls) : ''; }
 
   // ---------- titreşim (Android tarayıcıları; iOS Safari desteklemez, sessizce atlanır) ----------
+  var acilisSatirF = null;
   function buzz(pattern) {
     if (save.haptics === false || !navigator.vibrate) return;
     // Tarayıcı, kullanıcı sayfaya hiç dokunmadan titreşime izin vermez (konsola hata basar).
@@ -3285,6 +3288,7 @@
       (sim.tamKova ? stat(IK.tam, dl('TAM kova +50'), dl('kovaya akışla ve TAM bırakışla girdin, ödüle 50 eklendi'), false) : '') +
       '</div>' + kazanimHtml(kaz, odenen, altinBilgi(altinOd)) +
       dolapKisaYol(cuzdanOnce) +
+      (acilisSatirF ? acilisSatirF(levelNo) : '') + // v0.99.41 açılış yolu (b): sıradaki açılışa kalan bölüm
       '<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (sonBolumMu() ? dl('Hikâye') + ' ›' : dl('Bölüm {n}', { n: noYazi(levelNo) + 1 }) + ' ›') + '</button>' +
       '<div class="dur-iki"><button type="button" id="tekrarBtn">Tekrar</button><button type="button" id="bolumlerDonBtn">Bölümler</button></div>';
     showSheet();
@@ -3793,6 +3797,7 @@
     // v0.99.35: altın (ranked açıkken; öncesinde çağrılmaz, kayda dokunmaz)
     rankedAcik: rankedAcik, altinAcik: altinAcik, RANKED_ACILIS: RANKED_ACILIS,
     altin: function () { var A = EKO.altinKayit(save, todayKey()); return { bakiye: A.bakiye, kazanilan: A.kazanilan || 0, bugun: A.bugun, tavan: EKO.ALTIN.tavan, giris: EKO.ALTIN.giris, kazanc: EKO.ALTIN.kazanc, hediyeVerildi: !!A.hediye, hediye: EKO.ALTIN.hediye, eksik: EKO.altinEksik(save) }; },
+    acilisSatir: function (f) { acilisSatirF = f; }, // v0.99.41: menü, Hikâye sonuç kartına açılış yolu satırını verir
     altinHediye: function () { var n = EKO.altinHediye(save); if (n) persist(); return n; },
     // skor tablosu (v0.73): bugünün ve bu haftanın tahta adı, bitişe kalan süre
     tahtalar: function () { return { gunluk: 'g-' + todayKey(), haftalik: 'h-' + haftaKey(), haftaKalan: kalanYazi(msHaftaSonu()), gunKalan: kalanYazi(864e5 - (Date.now() + GUN_KAYMA) % 864e5) }; },

@@ -1896,3 +1896,62 @@ li.yapay { opacity: .72; }
    Ana ekran etiketlerinde "filter: none" kuralı daha özgül olduğu için ayrıca yazılır. */
 .oz-kilit, #ekAna .askilar .yan-kart.oz-kilit, #altMenu button.oz-kilit { filter: grayscale(1) brightness(.78); opacity: .72; }
 #ekAna .askilar .yan-kart.oz-kilit:active { transform: none; box-shadow: 0 4px 0 var(--s-cizgi); }
+
+/* v0.99.41 açılış yolu (Törehan 06/12, docs/istisare-11-acilis-yolu.md). Yalnız menülerde; tırmanırken hiçbiri yok.
+   Rozet: Ranked'te VS, diğerlerinde girişin simgesi. Büyüme yok; salınım (askiSavrul) ve kayma var. */
+.acl-vs { display: inline-block; flex: none; background: var(--s-kap); color: #fff; border: 2px solid var(--s-cizgi); border-radius: 7px; font: 400 11px/14px var(--font-afis); padding: 0 4px; letter-spacing: .3px; }
+.acl-ik { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 7px; background: var(--s-krem); border: 2px solid var(--s-cizgi); }
+.acl-ik .ik { width: 15px; height: 15px; }
+/* a) haritada asılı tabela */
+.acl-tabela { position: absolute; z-index: 3; width: 92px; margin-left: -46px; transform-origin: 50% -22px; transform: rotate(var(--e, -3deg)); pointer-events: none; }
+.acl-tabela::before { content: ''; position: absolute; left: 50%; top: -22px; width: 3px; height: 20px; margin-left: -1.5px; background: var(--s-ip); }
+.acl-tabela::after { content: ''; position: absolute; left: 50%; top: -27px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #8a7f6a; border: 2px solid var(--s-cizgi); }
+.acl-tk { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 3px solid var(--s-cizgi); box-shadow: 0 4px 0 var(--s-cizgi); border-radius: 12px; background: var(--s-krem); color: var(--s-cizgi);
+  text-align: center; padding: 5px 4px; font: 400 14px/1.1 var(--font-afis); }
+.acl-tabela.ranked .acl-tk { background: var(--s-kap); color: #fff; }
+.acl-tabela.ranked .acl-vs { background: #fff; color: var(--s-kap); }
+.acl-tk b { font-weight: 400; }
+.acl-tk small { display: flex; align-items: center; justify-content: center; gap: 3px; font: 800 11px/1.2 var(--font-metin); white-space: nowrap; }
+.acl-tk small .ik { width: 13px; height: 13px; }
+.acl-tabela.kilitli .acl-tk { filter: grayscale(1) brightness(.78); }
+.acl-tabela.salla { animation: aclTabelaSal .7s cubic-bezier(.3, .6, .4, 1) .35s; }
+@keyframes aclTabelaSal { 0% { transform: rotate(var(--e)); } 25% { transform: rotate(-8deg); } 55% { transform: rotate(5deg); } 80% { transform: rotate(-2deg); } 100% { transform: rotate(var(--e)); } }
+/* b) haritada kirişin altında hap (bilgi, dokunulmaz); "Karanlık" tabelası inince çekilir */
+.acl-hap { position: absolute; z-index: 5; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 82px); transform: translateX(-50%) rotate(-1.5deg); display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  background: var(--s-gece2); color: var(--s-krem); border: 3px solid var(--s-cizgi); box-shadow: 0 3px 0 var(--s-cizgi); border-radius: 16px; padding: 3px 10px 3px 4px;
+  font: 400 13px/1.2 var(--font-afis); pointer-events: none; transition: opacity .2s; }
+.acl-hap[hidden] { display: none; }
+.acl-hap.sari { background: var(--s-bocek); color: var(--s-cizgi); }
+.acl-hap.salla { animation: aclHapSal .6s cubic-bezier(.3, .6, .4, 1) .3s; }
+@keyframes aclHapSal { 0% { transform: translateX(-50%) rotate(-1.5deg); } 25% { transform: translateX(-50%) rotate(-6deg); } 55% { transform: translateX(-50%) rotate(3deg); } 100% { transform: translateX(-50%) rotate(-1.5deg); } }
+#hrUstTabela.iner ~ .acl-hap { opacity: 0; }
+/* b) Hikâye sonuç kartında tek satır */
+.acl-satir { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px auto 10px; padding: 6px 10px 6px 6px; width: fit-content; max-width: 100%;
+  border: 3px solid var(--s-cizgi); border-radius: 12px; background: var(--s-gece2); color: var(--s-krem); box-shadow: 0 3px 0 var(--s-cizgi); font: 400 15px/1.2 var(--font-afis); }
+.acl-satir b { font-weight: 400; }
+.acl-satir small { font: 800 12px var(--font-metin); color: var(--s-soluk); white-space: nowrap; }
+.acl-satir.sari { background: var(--s-bocek); color: var(--s-cizgi); } .acl-satir.sari small { color: #5a4a10; }
+.acl-satir.acik { background: var(--s-yesil); color: var(--s-cizgi); }
+.acl-satir.salla, .acl-satir.acik { transform-origin: 50% -10px; animation: askiSavrul .6s cubic-bezier(.3, .6, .4, 1) .5s both; }
+/* c) kilitli Ranked kartında ilerleme: kart gri, çubuk sarı kalır */
+#kapKatman #kapRankedBtn.oz-kilit { filter: none; opacity: 1; }
+#kapKatman #kapRankedBtn.oz-kilit > :not(.acl-ilerle) { filter: grayscale(1) brightness(.85); opacity: .78; }
+.acl-ilerle { display: flex; align-items: center; gap: 6px; width: 100%; max-width: 140px; }
+.acl-ilerle[hidden] { display: none; }
+.acl-ilerle .kr-cubuk { flex: 1; height: 9px; }
+#kapKatman .acl-ilerle b { font: 400 13px/1 var(--font-afis); letter-spacing: 0; color: #fff; text-shadow: 0 1px 0 rgba(21,17,42,.55); }
+/* c) kilit rozetinde bölüm numarası */
+.oz-kilit-ik.sayili { width: auto; min-width: 30px; padding: 0 5px 0 3px; border-radius: 12px; gap: 1px; display: flex; justify-content: center; }
+.oz-kilit-ik.sayili b { font: 400 12px/1 var(--font-afis); color: var(--s-cizgi); }
+.oz-kilit-ik.sayili .ik { width: 12px; height: 12px; }
+.alt-menu .oz-kilit-ik.sayili { right: calc(50% - 34px); }
+/* d) açılış bölümünün sayfasında hap */
+#hrSayfa .acl-sayfa { display: flex; align-items: center; gap: 8px; margin: 2px auto 0; width: fit-content; max-width: 100%; padding: 5px 12px 5px 6px; border: 3px solid var(--s-cizgi); border-radius: 14px;
+  background: var(--s-bocek); color: var(--s-cizgi); box-shadow: 0 3px 0 var(--s-cizgi); font: 400 14px/1.2 var(--font-afis); transform: rotate(-1deg); }
+/* e) açılış anı */
+.acl-salla { transform-origin: 50% 0; animation: askiSavrul .6s cubic-bezier(.3, .6, .4, 1); }
+.acl-sikke { position: fixed; z-index: 75; left: 0; top: 0; width: 24px; height: 24px; pointer-events: none; filter: drop-shadow(0 2px 0 var(--s-cizgi)); }
+.acl-sikke .ik { width: 24px; height: 24px; }
+.acl-parla { outline: 4px solid var(--s-bocek); outline-offset: 3px; animation: aclParla .8s ease-out forwards; }
+@keyframes aclParla { 0%, 60% { outline-color: var(--s-bocek); } 100% { outline-color: rgba(255, 224, 102, 0); } }
+@media (prefers-reduced-motion: reduce) { .acl-tabela.salla, .acl-hap.salla, .acl-satir.salla, .acl-satir.acik, .acl-salla { animation: none; } }

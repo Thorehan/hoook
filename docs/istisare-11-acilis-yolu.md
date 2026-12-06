@@ -1,6 +1,6 @@
 # Açılış yolu · yaklaşım (İstişare 11, 06/12/2026)
 
-Törehan'ın isteği: oyuncu açılış bölümüne varmadan orada ne açılacağını bilsin, yaklaştıkça hissetsin ("o bölüme gelmeden orada ranked açılacağını bilsinler"). Yön (a–f) Fable'ın onayından geçti; bu belge uygulamadan önceki yaklaşımdır. **Onaya kadar kod yok.**
+Törehan'ın isteği: oyuncu açılış bölümüne varmadan orada ne açılacağını bilsin, yaklaştıkça hissetsin ("o bölüme gelmeden orada ranked açılacağını bilsinler"). Yön (a–f) Fable'ın onayından geçti. **Onay (Törehan, 06/12): taslaklardaki hâliyle onaylandı; v0.99.41'de uygulandı** (aşağıda "Uygulama v0.99.41"). Öğretici bölüm işareti ayrı onay bekliyor (en sonda).
 
 Taslak görüntüler gerçek oyun ekranının üstüne çizildi (`docs/istisare-11/acilis-yolu-taslak.js`, yalnız önizlemede yüklenir, oyuna bağlı değil). Dört boyutta: `docs/istisare-11/ekran/acilis-yolu-{harita,sayfa,sonuc,kilitli-kart,an}-{360,375,390,430}.jpg`. Görüntülerdeki pembe "taslak" damgası çizimin parçası değildir.
 
@@ -140,3 +140,33 @@ Hepsi yalnız harita, bölüm sayfası, sonuç kartı, Kapışma sayfası ve ana
 1. Sonuç kartı satırı Ranked'ten önceki açılışlarda da (Market 3, Görevler 5 …) çıksın mı? İstek "en yakın açılış" diyor, öyle yaptım. Bu durumda ilk 35 bölümün her sonuç kartında satır olur.
 2. Öğretici bölüm işareti (yukarıdaki öneri) bu işe eklensin mi, sonraya mı kalsın?
 3. Kilitli Ranked kartındaki çubuk gri mi kalsın, sarı mı?
+
+## Fable'ın cevapları (06/12)
+
+1. Sonuç kartı satırı en yakın açılışı gösterir (1–2 Market, 3–4 Görevler, 5–9 Günlük/Haftalık, 10–11 Kutu, 12–35 Ranked).
+2. Öğretici bölüm işareti bu işe eklenir; uygulamadan önce taslak (dört boyut, açılış tabelasıyla yan yana düştüğü durum dahil) Törehan'a gösterilecek. Açılış işaretleri bunu beklemez.
+3. Kilitli Ranked kartındaki çubuk sarı.
+
+## Uygulama v0.99.41
+
+Görüntüler gerçek oyundan (taslak değil): `docs/istisare-11/ekran/acilis-v41-{harita,sayfa,sonuc,kilitli-kart,an-satir,an-sikke,rozet}-{360,375,390,430}.jpg`, ayrıca `acilis-v41-harita-acildi-360.jpg` (36 geçildikten sonra renkli Ranked tabelası).
+
+- **a) Harita tabelası** (`screens.js` → `aclTabelalar`, `hrCiz` içinde): her açılışa bir tabela; rozet Ranked'te VS, diğerlerinde girişin simgesi (Market ateşböceği, Görevler tik, Yarışma ok, Kutu hediye); ad tabelada kısa (Yarışma). Taslaktan bir fark: tabela "halka sağdaysa solda" değil, **komşu halkaların (ve aradaki ipin) olmadığı yanda** duruyor; taslaktaki kurala göre 10 ve 12'nin tabelası ipin ve 11/13 halkalarının üstüne biniyordu. Yer yoksa öbür yana geçer. Perdenin altında kalır (perde üstte). Geçilince renkli; ilk görüşte bir kez salınır (`save.acilisIz`).
+- **b) Hap ve satır:** hap kirişin altında, ortada (430 px'te de; kirişte "Hikâye" ile yıldız sayacı arasında yer yetmedi). En üste kaydırıp "Karanlık" tabelası inince hap çekilir. Sonuç kartı satırı yalnız Hikâye sonucunda, "Bölüm N ›" düğmesinin üstünde. Son 3 bölümde ikisi de sarı; sarıya döndüğü ilk görüşte bir kez salınır (her yerde ayrı, bir kez).
+- **c) Kilitli Ranked kartı:** "36. bölümde açılır" + sarı çubuk + "27/36"; kart gri, çubuk griden muaf. Dokununca bildirim (v0.99.40'tan beri sayfanın üstünde). Kilit rozetinde bölüm numarası (22 → ~30 px).
+- **d) Sayfa hapı:** yalnız sıradaki bölüm açılış bölümüyse.
+- **e) Açılış anı:** sonuç kartında yeşil "{ad} açıldı!" (bir kez salınır). Ranked: hediye kartında "Harika" → 5 sikke ~0,6 sn'de altın hapına uçar (sikke başına kısa tını), sayaç 0'dan 30'a; ardından Kapışma etiketi 0,8 sn sarı çerçeve, bir kez salınır, iki nota + kısa titreşim. Diğer açılışlarda bugünkü "Yeni açıldı" bildirimi + renklenen giriş bir kez salınır + iki nota + titreşim.
+- **f)** Tırmanırken hiçbiri yok. Eski "hepsi açık" kayıt hiçbir işaret görmez; Ranked'i önceden açmış kayıt Ranked işaretlerini görmez.
+- Yeni metinler `en.js`'te: "{n} levels to Ranked", "Ranked unlocked!", "Beat this level to unlock Ranked", "Unlocks at level {n}" ve diğer açılışlar için aynı kalıp.
+- Denetim: `node tools/kontrol.js`; mekanik ve üretici değişmedi. Tarayıcıda dört boyutta: harita (33 geçilmiş), sayfa (35), sonuç (34 ve 36), kilitli kart (27), açılış anı (36), rozet (4).
+
+## Öğretici bölüm işareti · taslak (onay bekliyor)
+
+Görüntüler (taslak, pembe damga): `docs/istisare-11/ekran/ogretici-taslak-{tek,yanyana}-{360,375,390,430}.jpg`. Çizim `acilis-yolu-taslak.js` → `AcilisTaslak.ogretici(n, tür)`.
+
+- **Ne:** sıradaki öğretici halkanın yanında küçük asılı sarı kart: yeni halkanın simgesi + kıvılcımlı "Yeni". Ad yok (merak kalsın, adı bölüm sayfası söyler).
+- **Kurallar:** yalnız en yakın bir tanesi; perdenin altındaysa görünür; bölüm geçilince kalkar; dokunulmaz, yalnız bilgi. Sonuç kartında satır yok (satır yalnız açılışlara ait).
+- **Yer:** açılış tabelasıyla aynı kural (komşu halkaların olmadığı yan). **Aynı halkada açılış tabelası varsa öbür yana geçer.** Gerçek çakışma 10. bölüm: Hız Halkası öğreticisi ve Günlük/Haftalık açılışı aynı halkada (`yanyana` görüntüleri: işaret solda, Yarışma tabelası sağda). 13 (TAM) ile 12 (Kutu) komşu halkalarda.
+- **tek** görüntüleri: 17 geçilmiş, işaret 19'da (Yükselen Su), yanında açılış tabelası yok.
+- Boyut: 62 px genişlik (açılış tabelası 92 px); sarı zemin açılış tabelasının krem/gri zemininden ayrılsın diye.
+- Simgeler: her öğretici bölümün halkası için ayrı küçük simge gerekir (21 bölüm; bazıları aynı simgeyi paylaşabilir: TAM, Kutu ve Kapak gibi halka olmayanlar için mekaniğin simgesi). Uygulamada `ikon.js`'e eklenir.

@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.40)
+## Son durum (v0.99.41)
+
+- **v0.99.41** (06/12/2026, Fable onayı): açılış yolu. Oyuncu açılış bölümüne varmadan ne açılacağını bilir: haritada her açılışın halkasının yanında asılı tabela (kilitliyken gri, geçilince renkli ve bir kez salınır), kirişin altında "Ranked'e N bölüm" hapı, açılış bölümünün sayfasında sarı hap, Hikâye sonuç kartında en yakın açılışa kalan bölüm satırı (son 3 bölümde sarı; açılınca yeşil "{ad} açıldı!"), kilitli Ranked kartında sarı ilerleme çubuğu, kilit rozetlerinde bölüm numarası; Ranked açılınca hediye sikkeleri altın hapına uçar ve Kapışma etiketi parlar. Tırmanırken hiçbiri yok. Öğretici bölüm işaretinin taslağı onay bekliyor (`docs/istisare-11-acilis-yolu.md` sonu).
 
 - **v0.99.40** (06/12/2026): bildirim alt sayfaların üstünde (Kapışma sayfasında kilitli Ranked'e dokununca bildirim sayfanın arkasında kalıyordu); sayfa açıkken bildirim üstte. Açılış yolu yaklaşım belgesi ve taslakları: `docs/istisare-11-acilis-yolu.md` (onay bekliyor, kod yok).
 

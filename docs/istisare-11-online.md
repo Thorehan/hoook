@@ -51,6 +51,11 @@ Giriş noktası (varsayılan: Yarışma sekmesi, 10. bölümden sonra), sıradan
 
 ## Uygulama günlüğü
 
+### v0.99.41 (06/12/2026) · açılış yolu
+
+- Fable onayıyla `docs/istisare-11-acilis-yolu.md` a–f uygulandı (ayrıntı ve görüntüler o belgede, "Uygulama v0.99.41"). Sonuç kartı satırı en yakın açılışı gösterir (1–35); kilitli Ranked çubuğu sarı.
+- Kapışma etkisi: kilitli Ranked kartında çubuk ve "27/36"; altın hediye kartı kapanınca sikkeler hapa uçar, Kapışma etiketi parlar ve salınır.
+
 ### v0.99.40 (06/12/2026) · bildirim hatası, açılış yolu yaklaşımı
 
 - Bildirim (`.bildirim`, katman 40) alt sayfaların (`.katman-ust`, 60) arkasında kalıyordu: Kapışma sayfasında kilitli Ranked'e dokununca "Ranked 36. bölümü geçince açılır · N bölüm kaldı" görünmüyordu. Bildirim 70'e alındı; bir sayfa açıkken ekranın üstünde çıkıyor, dokunulan kartı örtmüyor.

@@ -463,6 +463,16 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Ana ekranda ad, ateşböceği, altın hapları ve ayar düğmesi tahtanın ortasında mı, alt kenara oturmuyor mu? Paralar ortada mı?
 - [ ] 36'dan önceki bir kayıtla Kapışma sayfasında gri Ranked'e dokununca bildirim ekranın üstünde görünüyor mu?
 
+## 65. Açılış yolu (v0.99.41, 5 dk; yeni kayıtla ya da 30'lu bir kayıtla)
+- [ ] Haritada açılış halkalarının yanında asılı tabela var mı (Market 3, Görevler 5, Yarışma 10, Kutu 12, Ranked 36)? Geçilmemişler gri, geçilenler renkli mi? Tabela ipin ve komşu halkaların üstüne biniyor mu?
+- [ ] Kirişin altında "Ranked'e N bölüm" hapı görünüyor mu? Son 3 bölümde sarı mı? En üste kaydırınca "Karanlık" tabelası inerken hap çekiliyor mu?
+- [ ] Hikâye sonuç kartında "Bölüm N ›" düğmesinin üstünde tek satır: "Ranked'e N bölüm kaldı · 36. bölüm" (son 3 bölümde sarı, bir kez salınır)? Günlük, Haftalık ve Kapışma sonuçlarında satır yok mu?
+- [ ] 36'ya dokununca açılan sayfada "Bu bölümü geçince Ranked açılır" sarı hapı var mı?
+- [ ] Kapışma sayfasında kilitli Ranked kartında sarı çubuk ve "27/36" gibi sayı okunuyor mu (kart gri, çubuk sarı)?
+- [ ] Ana ekran etiketlerinde ve alt sekmelerde kilit rozetinde bölüm numarası (3, 5, 10, 12) okunuyor mu?
+- [ ] 36'yı geçince sonuç kartında yeşil "Ranked açıldı!", ana ekranda hediye kartı; "Harika"ya basınca sikkeler altın hapına uçuyor, sayaç 30'a sayıyor, Kapışma etiketi sarı çerçeveyle parlayıp salınıyor, kısa titreşim geliyor mu? Haritada Ranked tabelası renkli mi?
+- [ ] Tırmanırken bunların hiçbiri görünmüyor mu?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

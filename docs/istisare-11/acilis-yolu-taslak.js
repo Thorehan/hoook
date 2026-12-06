@@ -5,7 +5,7 @@
   var KILIT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="#fff4dc" stroke="#15112a" stroke-width="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="#15112a" stroke-width="2.4"/></svg>';
   var SIKKE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#ffcf3f" stroke="#15112a" stroke-width="2.4"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="#c48e16" stroke-width="1.8"/></svg>';
   var CSS = [
-    '.ty-taslak{position:fixed;left:2px;top:46%;z-index:99;background:#ff6fa8;color:#15112a;border:2px solid #15112a;border-radius:6px;font:400 11px/1.3 "Lilita One",sans-serif;padding:1px 6px;transform:rotate(3deg);pointer-events:none}',
+    '.ty-taslak{position:fixed;left:2px;bottom:100px;z-index:99;background:#ff6fa8;color:#15112a;border:2px solid #15112a;border-radius:6px;font:400 11px/1.3 "Lilita One",sans-serif;padding:1px 6px;transform:rotate(3deg);pointer-events:none}',
     /* a) haritada asılı kilitli tabela */
     '.ty-tabela{position:absolute;z-index:3;width:92px;margin-left:-46px;transform-origin:50% -22px;transform:rotate(var(--e,-3deg));pointer-events:none}',
     '.ty-tabela::before{content:"";position:absolute;left:50%;top:-22px;width:3px;height:20px;margin-left:-1.5px;background:#efe2c4}',
@@ -92,5 +92,37 @@
     el('<span class="ty-not" style="left:' + Math.max(6, kr.left - 128) + 'px;top:' + (kr.bottom + 10) + 'px">renklenir + salınır,<br>ses + titreşim</span>');
     el('<span class="ty-not" style="left:' + Math.max(6, hr.left - 10) + 'px;top:' + (hr.bottom + 8) + 'px">+30 hapa uçar</span>');
   }
-  window.AcilisTaslak = { harita: harita, sayfa: sayfa, sonuc: sonuc, kilitKart: kilitKart, an: an, temizle: temizle };
+  // Öğretici bölüm işareti (Fable 06/12: onaya ayrı taslak): sıradaki öğretici halkanın yanında küçük renkli askı,
+  // yeni halkanın simgesi + "Yeni"; ad yok; yalnız en yakın bir tanesi; perdenin altındaysa görünür. Yer kuralı açılış
+  // tabelasıyla aynı (komşu halkaların olmadığı yan).
+  var OG_IK = {
+    su: '<svg viewBox="0 0 24 24"><path d="M12 3.5v8M8.5 8.5L12 12l3.5-3.5" fill="none" stroke="#15112a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 16c2.4-2.2 4.4-2.2 6.3 0s4.4 2.2 6.3 0 4.4-2.2 6.4 0V21.5h-19z" fill="#5ec8ff" stroke="#15112a" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+    gecit: '<svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="5.2" fill="none" stroke="#15112a" stroke-width="4.6"/><circle cx="8" cy="15" r="5.2" fill="none" stroke="#9b6bff" stroke-width="2.4"/><circle cx="16" cy="8" r="5.2" fill="none" stroke="#15112a" stroke-width="4.6"/><circle cx="16" cy="8" r="5.2" fill="none" stroke="#9b6bff" stroke-width="2.4"/></svg>',
+    hiz: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#15112a" stroke-width="5"/><circle cx="12" cy="12" r="8" fill="none" stroke="#5ec8ff" stroke-width="2.6"/><path d="M8.5 12.5L12 9l3.5 3.5M8.5 16L12 12.5l3.5 3.5" fill="none" stroke="#15112a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    sarkac: '<svg viewBox="0 0 24 24"><path d="M12 2.5L16 15" stroke="#15112a" stroke-width="2.4" stroke-linecap="round"/><circle cx="16.5" cy="17" r="4.6" fill="none" stroke="#15112a" stroke-width="4.6"/><circle cx="16.5" cy="17" r="4.6" fill="none" stroke="#ff7a2f" stroke-width="2.4"/><circle cx="12" cy="2.8" r="1.8" fill="#15112a"/></svg>'
+  };
+  var YENI = '<svg viewBox="0 0 24 24"><path d="M12 2.5c.7 4.6 2.6 6.6 7.4 7.4-4.8.8-6.7 2.8-7.4 7.4-.7-4.6-2.6-6.6-7.4-7.4 4.8-.8 6.7-2.8 7.4-7.4z" fill="#ffe066" stroke="#15112a" stroke-width="2" stroke-linejoin="round"/></svg>';
+  var OG_CSS = [
+    '.ty-og{position:absolute;z-index:3;width:62px;margin-left:-31px;transform-origin:50% -18px;transform:rotate(var(--e,-3deg));pointer-events:none}',
+    '.ty-og::before{content:"";position:absolute;left:50%;top:-18px;width:3px;height:16px;margin-left:-1.5px;background:#efe2c4}',
+    '.ty-og::after{content:"";position:absolute;left:50%;top:-23px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#8a7f6a;border:2px solid #15112a}',
+    '.ty-og-k{display:flex;flex-direction:column;align-items:center;gap:1px;border:3px solid #15112a;box-shadow:0 3px 0 #15112a;border-radius:11px;background:#ffe066;color:#15112a;padding:4px 3px 3px;font:400 13px/1 "Lilita One",sans-serif}',
+    '.ty-og-k > svg{width:26px;height:26px}',
+    '.ty-og-k b{display:flex;align-items:center;gap:2px;font-weight:400}.ty-og-k b svg{width:12px;height:12px}'
+  ].join('\n');
+  function ogretici(n, tur) {
+    stil(); var s = $('tyStil'); if (s.textContent.indexOf('.ty-og{') < 0) s.textContent += '\n' + OG_CSS;
+    document.querySelectorAll('.ty-og,.ty-taslak').forEach(function (e) { e.remove(); }); damga();
+    var duvar = $('hrDuvar'), dr = duvar.getBoundingClientRect(), W = dr.width;
+    function mer(k) { var r = document.querySelector('.hr-halka[data-n="' + k + '"]'); if (!r) return null; var b = r.getBoundingClientRect(); return { x: b.left + b.width / 2 - dr.left, y: b.top + b.height / 2 - dr.top, r: b.width / 2 }; }
+    var k = mer(n); if (!k) return;
+    var kom = [mer(n - 1), mer(n + 1)].filter(Boolean), ort = kom.length ? kom.reduce(function (t, q) { return t + q.x; }, 0) / kom.length : W / 2;
+    var sag = Math.abs(k.x - ort) < 8 ? k.x < W / 2 : k.x > ort, x = k.x + (sag ? 1 : -1) * (k.r + 44);
+    if (x < 36 || x > W - 36) { sag = !sag; x = k.x + (sag ? 1 : -1) * (k.r + 44); }
+    // aynı halkada açılış tabelası varsa (ör. 10: Hız Halkası + Günlük/Haftalık) işaret öbür yana geçer
+    var tab = [].slice.call(duvar.querySelectorAll('.acl-tabela')).filter(function (t) { return Math.abs(parseFloat(t.style.top) + 30 - k.y) < 4; })[0];
+    if (tab) { var tSag = parseFloat(tab.style.left) > k.x; sag = !tSag; x = k.x + (sag ? 1 : -1) * (k.r + 40); x = Math.max(34, Math.min(W - 34, x)); }
+    el('<div class="ty-og" style="left:' + Math.round(x) + 'px;top:' + Math.round(k.y - 20) + 'px;--e:' + (sag ? 3 : -3) + 'deg"><div class="ty-og-k">' + (OG_IK[tur] || '') + '<b>' + YENI + 'Yeni</b></div></div>', duvar);
+  }
+  window.AcilisTaslak = { harita: harita, sayfa: sayfa, sonuc: sonuc, kilitKart: kilitKart, an: an, temizle: temizle, ogretici: ogretici };
 })();

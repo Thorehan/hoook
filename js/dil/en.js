@@ -225,6 +225,13 @@
     '{ad} {n}. bölümü geçince açılır': '{ad} unlocks after level {n}',
     '{n} bölüm kaldı': '{n} to go',
     'Yeni açıldı: {ad} · {alt}': 'Unlocked: {ad} · {alt}',
+    // v0.99.41 açılış yolu
+    '{ad} açıldı!': '{ad} unlocked!',
+    '{yon} {n} bölüm kaldı': '{n} levels to {yon}',
+    '{yon} {n} bölüm': '{n} levels to {yon}',
+    'Market\'e': 'Shop', 'Görevler\'e': 'Missions', 'Günlük ve Haftalık\'a': 'Daily & Weekly', 'Kutu\'ya': 'Box', 'Ranked\'e': 'Ranked',
+    'Bu bölümü geçince {ad} açılır': 'Beat this level to unlock {ad}',
+    '{n}. bölümde açılır': 'Unlocks at level {n}',
     '{s} ile giriş yakında. Şimdilik misafir olarak oynayabilirsin.': '{s} sign-in coming soon. For now you can play as a guest.',
     'BÖLÜMLER': 'LEVELS',
     'Bir bölümü yeniden oyna, hedefleri tamamla': 'Replay a level, complete its goals',

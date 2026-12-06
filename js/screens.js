@@ -66,7 +66,8 @@
         el.dataset.oz = o[0];
         el.classList.toggle('oz-kilit', !acik);
         var ik = el.querySelector(':scope > .oz-kilit-ik');
-        if (!acik && !ik) el.insertAdjacentHTML('beforeend', '<span class="oz-kilit-ik" aria-hidden="true">' + IK.svg('kilit') + '</span>');
+        // v0.99.41 açılış yolu (c): kilit rozetinde bölüm numarası
+        if (!acik && !ik) el.insertAdjacentHTML('beforeend', '<span class="oz-kilit-ik sayili" aria-hidden="true">' + IK.svg('kilit') + '<b>' + acilisBul(o[0]).n + '</b></span>');
         if (acik && ik) ik.remove();
         if (!acik) el.setAttribute('aria-description', tx('{n}. bölümü geçince açılır', { n: acilisBul(o[0]).n })); else el.removeAttribute('aria-description');
       });
@@ -88,7 +89,98 @@
     yeni.forEach(function (a) { gor.push(a.id); }); G.persist();
     yeni = yeni.filter(function (a) { return !a.sessiz; }); if (!yeni.length) return;
     var a = yeni[yeni.length - 1];
-    setTimeout(function () { toast(tx('Yeni açıldı: {ad} · {alt}', { ad: tx(a.ad), alt: tx(a.alt) }), 3400); if (G.sfx && G.sfx.firefly) G.sfx.firefly(); }, 500);
+    setTimeout(function () {
+      toast(tx('Yeni açıldı: {ad} · {alt}', { ad: tx(a.ad), alt: tx(a.alt) }), 3400); if (G.sfx && G.sfx.firefly) G.sfx.firefly();
+      // v0.99.41 açılış yolu (e): gri giriş renklendi; bir kez salınır, kısa titreşim
+      yeni.forEach(function (y) { ozElemanlar().forEach(function (o) { if (o[0] === y.id) o[1].forEach(function (x) { aclSalla(typeof x === 'string' ? $(x) : x); }); }); });
+      if (G.sfx && G.sfx.acilis) G.sfx.acilis(true);
+    }, 500);
+  }
+  // ---------- Açılış yolu (v0.99.41, İstişare 11, Törehan 06/12; docs/istisare-11-acilis-yolu.md) ----------
+  // Oyuncu açılış bölümüne varmadan orada ne açılacağını bilir: haritada asılı tabela, kirişin altında "N bölüm" hapı,
+  // bölüm sayfasında hap, Hikâye sonuç kartında tek satır, kilitli Ranked kartında ilerleme çubuğu. Tırmanırken hiçbiri yok.
+  // "Hepsi açık" eski kayıtlar hiçbir işaret görmez; Ranked'i önceden açmış kayıt Ranked işaretlerini görmez.
+  var ACL_YON = { market: 'Market\'e', gorev: 'Görevler\'e', yarisma: 'Günlük ve Haftalık\'a', kutu: 'Kutu\'ya', ranked: 'Ranked\'e' };
+  var ACL_KISA = { market: 'Market', gorev: 'Görevler', yarisma: 'Yarışma', kutu: 'Kutu', ranked: 'Ranked' };
+  var ACL_IK = { market: 'atesbocegi', gorev: 'tik', yarisma: 'metre', kutu: 'hediye' };
+  function aclRozet(a) { return a.id === 'ranked' ? '<span class="acl-vs" aria-hidden="true">VS</span>' : '<span class="acl-ik" aria-hidden="true">' + IK.svg(ACL_IK[a.id]) + '</span>'; }
+  function aclSiradaki() { // en yakın açılmamış (ACILIS bölüme göre sıralı)
+    if (kademe() === 'hepsi') return null;
+    var g = nextLevel() - 1;
+    for (var i = 0; i < ACILIS.length; i++) if (!ozAcik(ACILIS[i].id)) return { a: ACILIS[i], kalan: ACILIS[i].n - g };
+    return null;
+  }
+  function aclBurada(n) { if (kademe() === 'hepsi') return null; for (var i = 0; i < ACILIS.length; i++) if (ACILIS[i].n === n && !ozAcik(ACILIS[i].id)) return ACILIS[i]; return null; }
+  function aclIlk(k) { var s = save(), iz = s.acilisIz || (s.acilisIz = []); if (iz.indexOf(k) >= 0) return false; iz.push(k); G.persist(); return true; }
+  function aclSalla(el) {
+    if (!el || reduceMotion) return;
+    var a = el.parentElement && el.parentElement.classList.contains('aski') ? el.parentElement : el, c = a === el ? 'acl-salla' : 'savrul';
+    a.classList.remove(c); void a.offsetWidth; a.classList.add(c);
+    setTimeout(function () { a.classList.remove(c); }, 700);
+  }
+  // b) Hikâye sonuç kartında "sıradaki açılış" satırı; açılış bölümü ilk kez geçildiyse yeşil "{ad} açıldı!"
+  function aclSatir(n) {
+    if (kademe() === 'hepsi') return '';
+    var gor = save().kademeGor || [], yeni = ACILIS.filter(function (a) { return a.n === n && ozAcik(a.id) && gor.indexOf(a.id) < 0; });
+    if (yeni.length) { var y = yeni[yeni.length - 1]; return '<div class="acl-satir acik">' + aclRozet(y) + '<b>' + tx('{ad} açıldı!', { ad: tx(ACL_KISA[y.id]) }) + '</b></div>'; }
+    var o = aclSiradaki(); if (!o) return '';
+    var sari = o.kalan <= 3, salla = sari && aclIlk('sari-sonuc-' + o.a.id);
+    return '<div class="acl-satir' + (sari ? ' sari' : '') + (salla ? ' salla' : '') + '">' + aclRozet(o.a) + '<b>' + tx('{yon} {n} bölüm kaldı', { yon: tx(ACL_YON[o.a.id]), n: o.kalan }) + '</b><small>· ' + tx('{n}. bölüm', { n: o.a.n }) + '</small></div>';
+  }
+  if (G.acilisSatir) G.acilisSatir(aclSatir);
+  // a) haritada her açılışın halkasının yanında asılı tabela: kilitliyken gri, geçilince renkli (ilk görüşte bir kez salınır)
+  function aclTabelalar(W) {
+    if (kademe() === 'hepsi') return '';
+    var g = nextLevel() - 1, h = '';
+    ACILIS.forEach(function (a) {
+      var gecti = g >= a.n, k = hrKonum[a.n];
+      if (!k || (!gecti && ozAcik(a.id))) return; // önceden açılmış (ranked)
+      // komşu halkaların (ve aradaki ipin) olmadığı yana: komşuların ortalamasından uzak taraf
+      var kom = [hrKonum[a.n - 1], hrKonum[a.n + 1]].filter(Boolean), ort = kom.length ? kom.reduce(function (t, q) { return t + q.x; }, 0) / kom.length : W / 2;
+      var sag = Math.abs(k.x - ort) < 8 ? k.x < W / 2 : k.x > ort, x = k.x + (sag ? 1 : -1) * (hrYaricap(a.n) + 58);
+      if (x < 50 || x > W - 50) { sag = !sag; x = k.x + (sag ? 1 : -1) * (hrYaricap(a.n) + 58); }
+      x = Math.max(50, Math.min(W - 50, x));
+      var salla = gecti && aclIlk('tabela-' + a.id);
+      h += '<div class="acl-tabela' + (gecti ? '' : ' kilitli') + (salla ? ' salla' : '') + (a.id === 'ranked' ? ' ranked' : '') + '" style="left:' + Math.round(x) + 'px;top:' + (hrUstten(k.y) - 30) + 'px;--e:' + (sag ? 3 : -3) + 'deg" aria-hidden="true">' +
+        '<div class="acl-tk">' + aclRozet(a) + '<b>' + tx(ACL_KISA[a.id]) + '</b><small>' + (gecti ? '' : IK.svg('kilit')) + tx('{n}. bölüm', { n: a.n }) + '</small></div></div>';
+    });
+    return h;
+  }
+  // b) haritada kirişin altında küçük hap: "Ranked'e 3 bölüm" (son 3 bölümde sarı, sarıya döndüğü ilk görüşte bir kez salınır)
+  function aclHap() {
+    var el = $('hrAcl'), o = aclSiradaki();
+    if (!o) { el.hidden = true; return; }
+    var sari = o.kalan <= 3;
+    el.className = 'acl-hap' + (sari ? ' sari' : '') + (sari && aclIlk('sari-harita-' + o.a.id) && !reduceMotion ? ' salla' : '');
+    el.innerHTML = aclRozet(o.a) + tx('{yon} {n} bölüm', { yon: tx(ACL_YON[o.a.id]), n: o.kalan });
+    el.hidden = false;
+  }
+  // e) Ranked açılış anı: hediye kartı "Harika" → 5 sikke kartın ortasından altın hapına uçar, hap sayar; sonra Kapışma etiketi parlar
+  function aclSikke(sonra) {
+    var hap = $('altinBtn'), A = G.altin(), son = A.bakiye, bas = Math.max(0, son - (A.hediye || 0)), say = $('toplamAltin');
+    if (reduceMotion || !hap || hap.hidden || !hap.animate || son <= bas) { sonra(); return; }
+    var hr = hap.getBoundingClientRect(), x0 = innerWidth / 2, y0 = innerHeight * 0.5, x1 = hr.left + 18, y1 = hr.top + hr.height / 2,
+      cx = (x0 + x1) / 2 + 60, cy = Math.min(y0, y1) + 40;
+    say.textContent = bas;
+    for (var i = 0; i < 5; i++) (function (i) {
+      setTimeout(function () {
+        var e = document.createElement('span'); e.className = 'acl-sikke'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = IK.svg('sikke'); document.body.appendChild(e);
+        var kf = []; for (var k = 0; k <= 12; k++) { var t = k / 12, x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1, y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1; kf.push({ transform: 'translate(' + (x - 12) + 'px,' + (y - 12) + 'px)' }); }
+        e.animate(kf, { duration: 420, easing: 'ease-in' }).onfinish = function () {
+          e.remove(); say.textContent = bas + Math.round((son - bas) * (i + 1) / 5);
+          if (G.sfx && G.sfx.clink) G.sfx.clink();
+          if (i === 4) { hap.classList.remove('salla'); void hap.offsetWidth; hap.classList.add('salla'); sonra(); }
+        };
+      }, i * 45);
+    })(i);
+  }
+  function aclParla(el) {
+    if (!el) return;
+    if (G.sfx && G.sfx.acilis) G.sfx.acilis(true);
+    if (reduceMotion) return;
+    el.classList.remove('acl-parla'); void el.offsetWidth; el.classList.add('acl-parla');
+    setTimeout(function () { el.classList.remove('acl-parla'); }, 900);
+    aclSalla(el);
   }
   // Ekran geçişi (v0.78): alt sekmeler arasında yöne göre kayma, diğer ekranlarda hafif büyüyerek gelme
   var SEKME_SIRA = { ekDolap: 0, ekKoleksiyon: 1, ekAna: 2, ekYarisma: 3, ekProfil: 4 };
@@ -405,8 +497,8 @@
   function altinKartKapat() {
     var h = $('altinKatman').dataset.hediye === '1';
     pencereKapat('altinKatman');
-    if (h && !reduceMotion) { var b = $('altinBtn'); b.classList.remove('salla'); void b.offsetWidth; b.classList.add('salla'); } // sikke hapa vardı
-    if (h) setTimeout(sezonBak, 450);
+    // v0.99.41 açılış yolu (e): sikkeler hapa uçar, hap sayar; ardından Kapışma etiketi parlar ve salınır
+    if (h) aclSikke(function () { setTimeout(function () { aclParla($('kapismaBtn')); setTimeout(sezonBak, 900); }, 150); });
   }
   $('altinBtn').addEventListener('click', function () { altinKartAc(false); });
   $('altinTamam').addEventListener('click', altinKartKapat);
@@ -426,7 +518,11 @@
   }
   function kapDoldur() {
     var rOk = ozAcik('ranked');
-    $('kapRankedAlt').innerHTML = rOk ? IK.svg('sikke') + tx('{n} altın', { n: 10 }) : IK.svg('kilit') + tx('{n}. bölümü geçince açılır', { n: acilisBul('ranked').n });
+    var rA = acilisBul('ranked'), rG = Math.max(0, Math.min(nextLevel() - 1, rA.n));
+    $('kapRankedAlt').innerHTML = rOk ? IK.svg('sikke') + tx('{n} altın', { n: 10 }) : IK.svg('kilit') + tx('{n}. bölümde açılır', { n: rA.n });
+    // v0.99.41 açılış yolu (c): kilitli Ranked kartında ilerleme çubuğu (gri kartta sarı kalır)
+    $('kapRankedIlerle').hidden = rOk;
+    if (!rOk) { $('kapRankedDolu').style.width = Math.round(rG / rA.n * 100) + '%'; $('kapRankedOran').textContent = rG + '/' + rA.n; }
     if (rOk) { var A = G.altin(); $('kapAltinBilgi').innerHTML = IK.svg('sikke') + tx('Altının: {n} · kazanan {k} alır', { n: A.bakiye, k: A.kazanc }); }
     else $('kapAltinBilgi').textContent = tx('Ranked\'te giriş altınla; kazanan potu alır.');
     rankSayfa();
@@ -1480,6 +1576,7 @@
     if (hrKonum[sira]) h += '<div class="hr-karanlik" style="height:' + Math.max(0, hrUstten(hrKonum[sira].y) - 54) + 'px" aria-hidden="true"></div>';
     // v0.96: kilit perdesi. Sıradakinin HR_PERDE bölüm üstünden yukarısı tamamen karanlık; bölüm geçtikçe perde yukarı kayar.
     // v0.97: perde 12 bölüm üstte; "Karanlık" tabelası duvarda değil, en üste gelince kirişten iple iner (#hrUstTabela)
+    h += aclTabelalar(W); // v0.99.41 açılış yolu (a); perdenin altında kalır
     var perdeN = sira + HR_PERDE; hrPerdeY = 0;
     if (sira <= G.bolumSayi && hrKonum[perdeN]) {
       hrPerdeY = Math.max(0, hrUstten(hrKonum[perdeN].y) - 70);
@@ -1491,6 +1588,7 @@
     $('hrToplamSayi').textContent = toplam + '/' + G.bolumSayi * 3;
     $('hrToplam').setAttribute('aria-label', tx('toplam {n} yıldız', { n: toplam }));
     hrCiraKoy(ciraN || Math.min(sira, G.bolumSayi));
+    aclHap();
   }
   // Çıra halkanın altında iple asılı: tuval 64×84, ipin bağlandığı nokta tuvalin tepesi (32, 0)
   function hrAsili(n) { var k = hrKonum[n]; return { x: k.x - 32, y: hrUstten(k.y) + hrYaricap(n) - 6 }; }
@@ -1703,10 +1801,12 @@
     var ffVar = done && ffT > 0 && (b.ff || 0) >= ffT, pVar = done && !!b.perfect, aVar = done && !!b.flow, ip = G.yildizIpucu ? G.yildizIpucu(b, ffT) : '';
     var bilgi = !done ? (n === nextLevel() ? 'Sıradaki bölüm' : 'Henüz geçilmedi') :
       (b.time ? tx('En iyi {t} sn', { t: b.time.toFixed(1).replace('.', yerKod() === 'tr-TR' ? ',' : '.') }) : tx('Geçildi')) + (ip ? ' · ' + ip : g.y >= 3 ? ' · ' + tx('bütün madalyalar') : '');
+    var aclA = n === nextLevel() ? aclBurada(n) : null;
     function md(ok, ik, ad, alt, e) { return '<div class="hr-madalya' + (ok ? ' var' : '') + '" style="--e:' + e + 'deg">' + (ik || '') + '<b>' + ad + '</b><span>' + alt + '</span></div>'; }
     $('hrSayfa').innerHTML =
       '<div class="hr-s-ust"><span class="hr-s-no ' + (done ? 'gecildi' : n === nextLevel() ? 'siradaki' : '') + '" aria-hidden="true">' + n + '</span>' +
       '<div class="hr-s-ad"><small>' + bolgeAd(n) + '</small><h2 id="hrAd">' + d.name + '</h2></div>' + G.yildizHtml(g.y, 'hr-s-yildiz') + '</div>' +
+      (aclA ? '<p class="acl-sayfa">' + aclRozet(aclA) + '<span>' + tx('Bu bölümü geçince {ad} açılır', { ad: tx(ACL_KISA[aclA.id]) }) + '</span></p>' : '') + // v0.99.41 açılış yolu (d)
       '<div class="hr-madalyalar">' +
       md(ffVar, IK.ff, 'Ateşböceği', Math.min(b.ff || 0, ffT) + '/' + ffT, -2) +
       md(pVar, IK.perfect, 'Kusursuz', pVar ? tx('alındı') : tx('en çok {n} atış', { n: d.par }), 1.5) +
