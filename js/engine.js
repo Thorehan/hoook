@@ -46,6 +46,13 @@
     AKINTI_V: 600,      // ...en çok bu hızla yükseltir (birim/sn)
     AKINTI_W: 80,       // sütun genişliği (birim)
     YUZEN_PAY: 64,      // yüzen halka (Sarnıç, v0.99.45 denemesi): halka suyun bu kadar üstünde yüzer; asılı Çıra suyun ~40 birim üstünde kalır
+    // Makara halkası (Sarnıç, v0.99.46 denemesi): tutunup ip sarılınca halka rayında yukarı taşır; doğru anda bırakış hızlandırır.
+    MAKARA_V: 640,      // taşıma hızı (birim/sn); REEL 760'tan az: taşınmak tek başına en yüksek hızı büyütmez
+    MAKARA_A: 5000,     // kalkışta hızlanma (birim/sn²)
+    MAKARA_FREN: 6000,  // rayın tepesinde fren (birim/sn²); fren payı V²/2F ≈ 34 birim
+    MAKARA_PENCERE: 120, // doğru an: frenden hemen önceki bu kadar ray (≈0,19 sn); burada bırakan itiş alır
+    MAKARA_ITIS: 420,   // doğru anda bırakınca ek yukarı itiş (halkanın o anki hızıyla orantılı)
+    MAKARA_DON: 260,    // bırakılan halka rayın dibine bu hızla döner; dönerken yeniden tutulabilir
     CARK_ITIS: 300,     // halka yükselirken bırakınca ek yukarı itiş (en çok; halkanın yükselme payıyla orantılı)     // sönen kor halka bu kadar süre tutulamaz (kanca geçer, nişan saymaz), sonra yeniden kızarır
     UP_RISE: 60,        // nişan: bundan az yükselen hedef "yanda" sayılır (3 m)
     UP_ANGLE: 45,       // nişan: bundan düz açıdaki hedef "yanda" sayılır (derece)
@@ -125,6 +132,23 @@
     o.batik = s.water != null && s.water < y + CFG.MIN_LEN + CFG.R;
   }
   // halkanın o anki dikey hızı (birim/sn; eksi = yükseliyor)
+  // Makara halkası: tutunan Çıra'nın ipi sarılınca (en kısa ip) halka rayında yukarı hızlanır (MAKARA_A, en çok MAKARA_V),
+  // tepeye yaklaşınca frenler ve durur; tutulmadıkça MAKARA_DON hızıyla dibe döner. m.v > 0 yukarı taşıyor demektir.
+  // m.pencere: halka doğru an parçasında (frenden hemen önceki MAKARA_PENCERE kadar ray) ve tam hızda taşıyor.
+  function makaraAdim(s, o, dt) {
+    var m = o.makara, rp = s.rope, tut = !!(rp && rp.kind === 'anchor' && rp.ref === o), once = m.pencere;
+    var fren = CFG.MAKARA_V * CFG.MAKARA_V / (2 * CFG.MAKARA_FREN);
+    if (tut && rp.len <= CFG.MIN_LEN + 0.01 && o.y > m.ust) {
+      m.v = Math.min(Math.max(0, m.v) + CFG.MAKARA_A * dt, CFG.MAKARA_V, Math.sqrt(2 * CFG.MAKARA_FREN * Math.max(0, o.y - m.ust)) + CFG.MAKARA_FREN * dt);
+      o.y -= m.v * dt;
+      if (o.y <= m.ust + 0.01) { o.y = m.ust; m.v = 0; }
+    } else if (tut) m.v = 0; // ip sarılırken ya da tepede tutulurken durur
+    else if (o.y < m.alt) { m.v = -CFG.MAKARA_DON; o.y = Math.min(m.alt, o.y + CFG.MAKARA_DON * dt); if (o.y >= m.alt) m.v = 0; }
+    else m.v = 0;
+    m.pencere = tut && m.v > 0 && o.y > m.ust + fren && o.y <= m.ust + fren + CFG.MAKARA_PENCERE;
+    if (m.pencere && !once) s.events.push({ type: 'makaraPencere', x: o.x, y: o.y });
+    if (tut && m.v > 0) s.makaraSure = (s.makaraSure || 0) + dt; // taşınma süresi (ölçüm)
+  }
   function carkVy(o, t) { return CFG.CARK_R * o.cark.w * Math.cos(o.cark.a0 + o.cark.w * t); }
 
   function rect(a) { return { x: a[0], y: a[1], w: a[2], h: a[3], type: a[4], dir: a[5] || 'u' }; }
@@ -152,6 +176,7 @@
         if (r[2] === 'fener') o.fener = true; // Hikâye kontrol noktası (v0.57)
         if (r[2] === 'yuzen') o.yuzen = { y0: r[1], tavan: r[3] != null ? r[3] : -1e9 }; // yüzen halka (Sarnıç): [x, dinlenme y, 'yuzen', tavan y]
         if (r[2] === 'kor') o.kor = true; // kor halka (v0.69): 1,5 sn sonra söner ve bırakır
+        if (r[2] === 'makara') o.makara = { alt: r[1], ust: r[3] != null ? r[3] : r[1] - 300, v: 0, pencere: false }; // makara (Sarnıç): [x, ray dibi y, 'makara', ray tepesi y]
         if (r[2] === 'cark') { // döner çark halkası (v0.70): [merkez x, merkez y, 'cark', sıra, yön]
           makeCark(o, r[0], r[1], r[3] || 0, r[4] || 1);
           if (def.ayna) { o.cark.a0 = Math.PI - ((r[3] || 0) * 2 * Math.PI / CFG.CARK_N + (((CFG.W - r[0]) * 3 + r[1] * 5) % 628) / 100); o.cark.w = -o.cark.w; carkAt(o, 0); }
@@ -378,6 +403,11 @@
       if (rp.ref && rp.ref.cark && (why === 'release' || why === 'repress')) {
         var cpay = -carkVy(rp.ref, s.t) / (CFG.CARK_R * Math.abs(rp.ref.cark.w));
         if (cpay > 0.15) { var ci = Math.round(CFG.CARK_ITIS * cpay); itis += ci; s.carkItis = (s.carkItis || 0) + 1; s.events.push({ type: 'carkItis', x: s.p.x, y: s.p.y, guc: ci }); halkaUstalik(s, 'cark', s.p.x, s.p.y); }
+      }
+      // Makara (Sarnıç): halka doğru an parçasında taşırken bırakmak ek itiş verir; erken bırakan yalnız taşınır, geç kalan tepede asılı kalır
+      if (rp.ref && rp.ref.makara && rp.ref.makara.pencere && (why === 'release' || why === 'repress')) {
+        var mi = Math.round(CFG.MAKARA_ITIS * Math.min(1, rp.ref.makara.v / CFG.MAKARA_V)); itis += mi;
+        s.makaraItis = (s.makaraItis || 0) + 1; s.events.push({ type: 'makaraItis', x: s.p.x, y: s.p.y, guc: mi }); halkaUstalik(s, 'makara', s.p.x, s.p.y);
       }
       if (itis > 0) {
         s.p.py += itis * CFG.DT; s.itisler++;
@@ -660,10 +690,11 @@
       }
       if (sg.sarkac && !sg.sw) makeSwing(sg);
       if (sg.yuzen) yuzenAt(s, sg);
+      else if (sg.makara) makaraAdim(s, sg, dt);
       else if (sg.sw) swingAt(sg, s.t);
       else if (sg.cark) carkAt(sg, s.t);
     }
-    if (s.rope && s.rope.kind === 'anchor' && s.rope.ref && (s.rope.ref.sw || s.rope.ref.cark || s.rope.ref.yuzen)) { s.rope.x = s.rope.ref.x; s.rope.y = s.rope.ref.y; }
+    if (s.rope && s.rope.kind === 'anchor' && s.rope.ref && (s.rope.ref.sw || s.rope.ref.cark || s.rope.ref.yuzen || s.rope.ref.makara)) { s.rope.x = s.rope.ref.x; s.rope.y = s.rope.ref.y; }
 
     if (s.tampon) tamponAt(s);
     // kanca uçuşu
@@ -675,7 +706,7 @@
       var hit = null;
       for (i = 0; i < s.rings.length && !hit; i++) {
         var sgr = s.rings[i];
-        if ((sgr.sw || sgr.cark || (sgr.yuzen && !sgr.batik)) && sgr !== hk.ignore && !kardes(sgr, hk.ignore) && dist(hk.x, hk.y, sgr.x, sgr.y) < CFG.RING_R + (sgr.sw ? 12 : 8)) hit = { kind: 'ring', ring: sgr, x: hk.x, y: hk.y };
+        if ((sgr.sw || sgr.cark || (sgr.yuzen && !sgr.batik) || (sgr.makara && sgr.makara.v !== 0)) && sgr !== hk.ignore && !kardes(sgr, hk.ignore) && dist(hk.x, hk.y, sgr.x, sgr.y) < CFG.RING_R + (sgr.sw ? 12 : 8)) hit = { kind: 'ring', ring: sgr, x: hk.x, y: hk.y };
       }
       if (!hit) hit = hookRay(s, hk.x, hk.y, nx, ny, hk.ignore, hk.yakin);
       if (hit) {
@@ -695,6 +726,7 @@
           if (hit.ring && hit.ring.sw) s.swings++;
           if (hit.ring && hit.ring.cark) s.carkSay = (s.carkSay || 0) + 1;
           if (hit.ring && hit.ring.yuzen) s.yuzenSay = (s.yuzenSay || 0) + 1;
+          if (hit.ring && hit.ring.makara) s.makaraSay = (s.makaraSay || 0) + 1;
           if (hit.ring && (hit.ring.ff || hit.ring.zincir != null)) collectRing(s, hit.ring);
           if (hit.ring && hit.ring.fener) fenerYak(s, hit.ring);
           if (hit.kind === 'goal') { s.status = 'won'; s.events.push({ type: 'won' }); return; }
@@ -774,7 +806,7 @@
       if (rp && atMin && rp.ref && rp.ref.yay != null) { launchSpring(s, rp.ref); rp = null; }
       // tutunma gücü ve akış
       else if (rp && atMin) {
-        s.hang += dt;
+        if (!(rp.ref && rp.ref.makara && rp.ref.makara.v > 0)) s.hang += dt;
         if (rp.ref && rp.ref.yuzuyor) s.yuzenSure = (s.yuzenSure || 0) + dt; // şamandırayla taşınma süresi (ölçüm)
         if (s.hang > (s.def.comboHang || CFG.COMBO_HANG) && s.combo > 0) breakCombo(s, 'asılı'); // v0.99.8: Hikâye'de 0,55 sn
         if (s.hang > s.grip) { s.slips++; detach(s, 'slip'); }
@@ -906,7 +938,7 @@
       s.tutTop = tutY; s.ilerlemeT = s.t;
       // devam hakkında buradan sürer (yay ve geçit halkası değil: tutununca fırlatır/taşır)
       var gr = s.rope.ref;
-      if (!(gr && (gr.yay != null || gr.gecit || gr.cikis || gr.cark || gr.yuzen))) s.sonGuvenli = { x: s.rope.x, y: s.rope.y, ref: s.rope.ref, hedef: s.rope.target };
+      if (!(gr && (gr.yay != null || gr.gecit || gr.cikis || gr.cark || gr.yuzen || gr.makara))) s.sonGuvenli = { x: s.rope.x, y: s.rope.y, ref: s.rope.ref, hedef: s.rope.target };
     }
     if (s.ilerlemeT == null) s.ilerlemeT = s.t;
     var mesafe = (T.bas + (T.son - T.bas) * k) * 20;

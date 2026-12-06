@@ -132,7 +132,7 @@
   // kalktı (save.uzunBest). v0.93 (A5.3): ikinci yolculuk da kısa bölümler, 84–166 (gen.createKisaIkinci(n − 83)); eski uzun ikinci yolculuk save.uzunIkinci.
   var KISA_SAYI = (window.KuyuBolumler && window.KuyuBolumler.kisaSayi) || 0, BOLUM_SAYI = KISA_SAYI * 2;
   function kisaMi(n) { return n >= 1 && n <= KISA_SAYI; }
-  function noYazi(n) { return n > 1000 ? 'D' + (n - 1000) : n; } // ekranda görünen numara (v0.92'den beri bölüm numarasıyla aynı; v0.99.45: yüzen halka denemesi D1–D4)
+  function noYazi(n) { return n > 2000 ? 'M' + (n - 2000) : n > 1000 ? 'D' + (n - 1000) : n; } // ekranda görünen numara (v0.92'den beri bölüm numarasıyla aynı; v0.99.45: yüzen halka denemesi D1–D4)
   function levelDef(n) {
     n = Math.max(1, Math.min(BOLUM_SAYI, Math.floor(n) || 1));
     if (!genCache[n]) { genCache[n] = kisaMi(n) ? GEN.createKisa(n) : GEN.createKisaIkinci(n - KISA_SAYI); kraliceKur(genCache[n], n); }
@@ -240,7 +240,9 @@
   var SARKIT_DENEME = I10 && /[?&]kural=sarkit(&|$)/.test(location.search), sarkitDeneme = false;
   // v0.99.45 (Sarnıç, Paket 1 Aşama 1): yüzen halka denemesi. ?deneme=yuzen adresi açılıştan sonra js/sarnic.js'in deneme
   // bölümlerini (D1–D4) açar; menüye bağlı değil. Kayıt, ödül, altın, görev, istatistik ve hayalet etkilenmez (sarkıt denemesi gibi).
-  var yuzDeneme = 0, yuzKart = false;
+  // v0.99.46: yüzen halka beğenilmedi (Törehan 06/12); yerine makara halkası denemesi ?deneme=tasiyici (M1–M4, numara 2000 + i).
+  // İkisi aynı deneme akışını kullanır: denemeTur 'yuzen' ya da 'makara'.
+  var yuzDeneme = 0, yuzKart = false, denemeTur = 'yuzen', makKart = false;
   // v0.99.33 (İstişare 11 Görev 2): altın. v0.99.38 (Törehan 06/12): altın 10. bölümden (Günlük Kuyu ile) toplanır, Ranked
   // 36. bölümde (Maden'in sonu) açılır; oyuncu Ranked'e birikimle gelir. Ranked'i önceden açmış kayıt (hediye alınmış ya da
   // ranked maç oynanmış) açık kalır; ilerlemesi olan eski kayıtta ikisi de hemen açık. Öncesinde kayda dokunmaz (?altin=1 zorla açar). Hangi ateşböceğinin altın taşıdığı EKO.altinTasir ile (rastgele
@@ -523,12 +525,14 @@
     MZ.sahne(BOLGELER[levelBolge].id);
   }
   // Yüzen halka denemesi (v0.99.45): bölüm gibi oynanır, numarası 1000 + i (kayda yazılmaz; noYazi "D1" gösterir)
-  function startYuzDeneme(i) {
+  // Makara denemesi (v0.99.46): tur 'makara', numarası 2000 + i (noYazi "M1")
+  function startYuzDeneme(i, tur) {
     if (!window.KuyuSarnic) return;
     istatBitir('terk');
     dailyKey = null; weekKey = null; meydan = null; sarkitDeneme = false;
-    var d = window.KuyuSarnic.deneme(i) || window.KuyuSarnic.deneme(1);
-    yuzDeneme = d.deneme; mode = 'level'; yeni = true; levelNo = 1000 + yuzDeneme; def = d; deaths = 0;
+    denemeTur = tur === 'makara' ? 'makara' : 'yuzen';
+    var KS = window.KuyuSarnic, d = denemeTur === 'makara' ? KS.makara(i) || KS.makara(1) : KS.deneme(i) || KS.deneme(1);
+    yuzDeneme = d.deneme; mode = 'level'; yeni = true; levelNo = (denemeTur === 'makara' ? 2000 : 1000) + yuzDeneme; def = d; deaths = 0;
     $('puan').hidden = true;
     $('baslik').textContent = noYazi(levelNo) + '. ' + dl(def.name);
     levelBolge = def.bolge || 0;
@@ -1009,7 +1013,7 @@
           tone(150, 0.4, 'sawtooth', 0.025, 480); tone(75, 0.35, 'sine', 0.06, 110);
           buzz(TIT.alev(e.seviye));
           // ilk alevlenmede bir kez, oyunu durdurmayan kısa açıklama
-          if (!save.seen.alev && mode !== 'kapisma' && window.KuyuScreens && window.KuyuScreens.hikaye) { // v0.99.44: Kapışma'da Hikâye öğretim notu yok (sonra Hikâye'de çıkar)
+          if (!save.seen.alev && mode !== 'kapisma' && !yuzDeneme && window.KuyuScreens && window.KuyuScreens.hikaye) { // v0.99.44: Kapışma'da Hikâye öğretim notu yok (sonra Hikâye'de çıkar)
             save.seen.alev = 1; persist();
             kartErtele('Alevlendin!', 'Akış sürerken TAM bırakışlar Çıra\'yı alevlendirir (2, 4 ve 7 TAM). Alevliyken her akış bırakışı seni daha yükseğe fırlatır; akış bitince alev söner.', 6000);
           }
@@ -1028,10 +1032,17 @@
         floatText(e.x, e.y + 24, '+ustalık', hRenk, 12, 'mini');
         burst(e.x, e.y, 6, hRenk, 110, 0.35, -20);
         dalga(e.x, e.y, hRenk, 8, 30, 0.35, 2.5); if (mode === 'endless') rozetZipla('#cipler .r-hiz');
-        if (!save.seen.halkaUsta && mode !== 'kapisma' && window.KuyuScreens && window.KuyuScreens.hikaye) {
+        if (!save.seen.halkaUsta && mode !== 'kapisma' && !yuzDeneme && window.KuyuScreens && window.KuyuScreens.hikaye) {
           save.seen.halkaUsta = 1; persist();
           kartErtele('Halka ustalığı!', 'Özel halkayı işine yarayacak biçimde kullandın. Hız halkasından bırakmak, çark, yay, kordan akışla ayrılmak ve akıntı TAM bırakış gibi ödül çarpanını artırır.', 6000);
         }
+      }
+      else if (e.type === 'makaraPencere') { tone(1320, 0.05, 'square', 0.025); buzz(6); }
+      else if (e.type === 'makaraItis') {
+        // makaradan doğru anda bırakış: makara gıcırtısı yerine yükselen ıslık, altın kıvılcım ve iki dalga
+        tone(420, 0.2, 'triangle', 0.05, 1260); tone(840, 0.14, 'sine', 0.02, 1680); buzz(16);
+        burst(e.x, e.y + 8, 14, '#ffd36a', 190, 0.45, 260);
+        dalga(e.x, e.y, 'rgba(255,211,106,0.95)', 8, 40, 0.3, 3.5); dalga(e.x, e.y, 'rgba(255,240,190,0.7)', 6, 24, 0.4, 2);
       }
       else if (e.type === 'carkItis') {
         // çark fırlattı: yükselen ıslık, turkuaz kıvılcım
@@ -1284,6 +1295,67 @@
       var ph = (t / 900) % 1;
       ctx.strokeStyle = 'rgba(160,230,220,' + (0.5 * (1 - ph)).toFixed(3) + ')'; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.ellipse(x, y + CFG.YUZEN_PAY, 14 + 16 * ph, 3 + 2 * ph, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Makara halkası (v0.99.46, Sarnıç denemesi): duvardaki demir rayın tepesinde ahşap kirişe bağlı makara, rayda pirinç halka.
+  // Rayın tepeye yakın altın parçası doğru anı gösterir: halka oradayken bırakan fırlar. Halka altın parçadayken altın parlar.
+  function makaraFren() { return CFG.MAKARA_V * CFG.MAKARA_V / (2 * CFG.MAKARA_FREN); }
+  function drawMakaraRay(r, vh) {
+    var m = r.makara, ust = m.ust - 30, alt = m.alt + 16;
+    if (alt < cam - 40 || ust > cam + vh + 40) return;
+    var x = r.x, p1 = m.ust + makaraFren(), p2 = p1 + CFG.MAKARA_PENCERE;
+    ctx.save();
+    // ray: iki ince demir çizgi ve aralıklı perçinler
+    ctx.strokeStyle = 'rgba(150,132,118,0.55)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x - 5, ust); ctx.lineTo(x - 5, alt); ctx.moveTo(x + 5, ust); ctx.lineTo(x + 5, alt); ctx.stroke();
+    ctx.fillStyle = 'rgba(150,132,118,0.5)';
+    for (var py = ust + 30; py < alt; py += 46) { ctx.fillRect(x - 7, py, 14, 2); }
+    // yukarı okları (rayın yönü)
+    ctx.strokeStyle = 'rgba(200,184,160,0.35)'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var oy = (p2 + m.alt) / 2;
+    ctx.beginPath(); ctx.moveTo(x - 4, oy + 4); ctx.lineTo(x, oy); ctx.lineTo(x + 4, oy + 4); ctx.moveTo(x - 4, oy + 12); ctx.lineTo(x, oy + 8); ctx.lineTo(x + 4, oy + 12); ctx.stroke();
+    // doğru an parçası: altın şerit
+    var parla = m.pencere ? 1 : 0.75;
+    ctx.fillStyle = 'rgba(255,211,106,' + (0.22 * parla).toFixed(2) + ')'; ctx.fillRect(x - 10, p1, 20, p2 - p1);
+    ctx.fillStyle = 'rgba(255,211,106,' + (0.9 * parla).toFixed(2) + ')'; ctx.fillRect(x - 6.5, p1, 3, p2 - p1); ctx.fillRect(x + 3.5, p1, 3, p2 - p1);
+    ctx.fillRect(x - 11, p1 - 1, 22, 2); ctx.fillRect(x - 11, p2 - 1, 22, 2);
+    // dipte durak takozu
+    ctx.fillStyle = '#4a3f3a'; ctx.fillRect(x - 13, m.alt + 12, 26, 6);
+    // tepede kiriş ve makara (halka yükseldikçe döner)
+    var wy = m.ust - 30, a = (m.alt - r.y) / 12;
+    ctx.fillStyle = '#5b3f2a'; ctx.strokeStyle = '#15112a'; ctx.lineWidth = 2;
+    ctx.fillRect(x - 24, wy - 18, 48, 8); ctx.strokeRect(x - 24, wy - 18, 48, 8);
+    ctx.fillStyle = '#2a2426'; ctx.beginPath(); ctx.arc(x, wy, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#a89280'; ctx.lineWidth = 2;
+    for (var k = 0; k < 3; k++) { var aa = a + k * Math.PI / 3; ctx.beginPath(); ctx.moveTo(x - Math.cos(aa) * 9, wy - Math.sin(aa) * 9); ctx.lineTo(x + Math.cos(aa) * 9, wy + Math.sin(aa) * 9); ctx.stroke(); }
+    ctx.fillStyle = '#d9c3a0'; ctx.beginPath(); ctx.arc(x, wy, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  function drawMakaraHalka(r, t) {
+    var m = r.makara, x = r.x, y = r.y, wy = m.ust - 30;
+    ctx.save();
+    // makaradan halkaya inen zincir
+    ctx.strokeStyle = '#2a2426'; ctx.lineWidth = 2.4; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(x + 12, wy); ctx.lineTo(x + 12, y - 2); ctx.lineTo(x + CFG.RING_R - 2, y - 4); ctx.stroke();
+    ctx.setLineDash([]);
+    if (m.pencere) {
+      var g = ctx.createRadialGradient(x, y, 2, x, y, 30);
+      g.addColorStop(0, 'rgba(255,224,130,0.75)'); g.addColorStop(1, 'rgba(255,211,106,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - 32, y - 32, 64, 64);
+    }
+    // pirinç halka
+    ctx.lineWidth = 4; ctx.strokeStyle = '#5a3a12';
+    ctx.beginPath(); ctx.arc(x, y + 1, CFG.RING_R - 1, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 2.8; ctx.strokeStyle = m.pencere ? '#ffe27a' : '#d9a43a';
+    ctx.beginPath(); ctx.arc(x, y, CFG.RING_R - 1, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,246,210,0.7)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x, y, CFG.RING_R - 1, -2.4, -1.2); ctx.stroke();
+    // taşırken: rayda hız çizgileri
+    if (m.v > 0 && !reduceMotion) {
+      ctx.strokeStyle = 'rgba(255,224,160,0.45)'; ctx.lineWidth = 1.5;
+      for (var k = 0; k < 3; k++) { var hy = y + 16 + k * 10 + ((t / 30) % 10); ctx.beginPath(); ctx.moveTo(x - 9, hy); ctx.lineTo(x - 9, hy + 6); ctx.moveTo(x + 9, hy); ctx.lineTo(x + 9, hy + 6); ctx.stroke(); }
     }
     ctx.restore();
   }
@@ -2431,8 +2503,8 @@
     sim.buttons.forEach(drawButton);
     drawAkintilar(t, vh);
     drawCarklar(t, vh);
-    sim.rings.forEach(function (r) { if (r.yuzen) drawYuzenRay(r, vh); });
-    sim.rings.forEach(function (r) { if (r.y > cam - 30 - (r.sw ? CFG.SARKAC_L : 0) && r.y < cam + vh + 30 + (r.yuzen ? 50 : 0)) { if (r.kapi) { drawGate(r, t); return; } if (r.gecit || r.cikis) { drawPortal(r, t); return; } if (r.sw) drawSwingChain(r); drawCekim(r, t); if (r.yuzen) drawYuzen(r, t); else drawRing(r.x, r.y); if (r.kor) drawKorHalka(r, t); if (r.cark) drawCarkHalka(r); if (r.yay != null) drawSpringRing(r, t); if (r.ff && !r.got) { drawFireflyRing(r, t); if (r === notHalka && notAktif) drawNot(r, t); } if (r.hiz) drawSpeedRing(r, t); if (r.firlat) drawFirlatRing(r, t); if (r.fener) drawFener(r, t); } });
+    sim.rings.forEach(function (r) { if (r.yuzen) drawYuzenRay(r, vh); else if (r.makara) drawMakaraRay(r, vh); });
+    sim.rings.forEach(function (r) { if (r.y > cam - 30 - (r.sw ? CFG.SARKAC_L : 0) && r.y < cam + vh + 30 + (r.yuzen ? 50 : 0)) { if (r.kapi) { drawGate(r, t); return; } if (r.gecit || r.cikis) { drawPortal(r, t); return; } if (r.sw) drawSwingChain(r); drawCekim(r, t); if (r.yuzen) drawYuzen(r, t); else if (r.makara) drawMakaraHalka(r, t); else drawRing(r.x, r.y); if (r.kor) drawKorHalka(r, t); if (r.cark) drawCarkHalka(r); if (r.yay != null) drawSpringRing(r, t); if (r.ff && !r.got) { drawFireflyRing(r, t); if (r === notHalka && notAktif) drawNot(r, t); } if (r.hiz) drawSpeedRing(r, t); if (r.firlat) drawFirlatRing(r, t); if (r.fener) drawFener(r, t); } });
     if (sim.def.kural === 'sarkit') drawSarkitlar(vh);
     sim.fireflies.forEach(function (f) { if (f.y > cam - 20 && f.y < cam + vh + 20) drawFirefly(f, t); });
     sim.boxes.forEach(drawBox);
@@ -3503,10 +3575,11 @@
   function yuzSonuc() {
     var ff = E.fireflyCount(sim), ffT = sim.fireflies.length, shots = sim.shots - sim.misses;
     var perfect = shots <= def.par && !sim.donus, flow = sim.maxCombo >= def.flow;
-    var son = yuzDeneme >= window.KuyuSarnic.denemeSayi, binme = sim.yuzenSure || 0;
+    var mak = denemeTur === 'makara', sayi = mak ? window.KuyuSarnic.makaraSayi : window.KuyuSarnic.denemeSayi, harf = mak ? 'M' : 'D';
+    var son = yuzDeneme >= sayi, binme = mak ? sim.makaraSure || 0 : sim.yuzenSure || 0, dogru = sim.makaraItis || 0, binis = sim.makaraSay || 0;
     $('kart').className = 'kart sonuc';
     $('kart').innerHTML =
-      '<div class="sonuc-bas"><div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2></div><span>' + noYazi(levelNo) + '. ' + dl(def.name) + ' · ' + dl('yüzen halka denemesi') + (deaths ? ' · ' + dl('{n}. deneme', { n: deaths + 1 }) : '') + '</span></div>' +
+      '<div class="sonuc-bas"><div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2></div><span>' + noYazi(levelNo) + '. ' + dl(def.name) + ' · ' + dl(mak ? 'makara denemesi' : 'yüzen halka denemesi') + (deaths ? ' · ' + dl('{n}. deneme', { n: deaths + 1 }) : '') + '</span></div>' +
       '<div class="madalyalar">' +
       medal(ffT > 0 && ff >= ffT, ICON.ff, 'Ateşböceği', ff + '/' + ffT, false, 0) +
       medal(perfect, ICON.perfect, dl('Kusursuz'), sim.donus ? dl('{n} kez fenere döndün', { n: sim.donus }) : dl('{a}/{b} atış', { a: shots, b: def.par }), false, 1) +
@@ -3514,15 +3587,17 @@
       '</div>' +
       '<div class="istatistik">' +
       stat(SURE_IK, dl('{n} sn', { n: fmt(sim.t, 1) }), dl('süre {n} saniye', { n: fmt(sim.t, 1) }), false) +
-      stat(IK.metre, dl('şamandırada {n} sn', { n: fmt(binme, 1) }), dl('şamandırayla {n} saniye taşındın', { n: fmt(binme, 1) }), false) +
+      (mak ? stat(IK.tam, dl('doğru an {a}/{b}', { a: dogru, b: binis }), dl('makaradan {b} binişin {a} tanesinde doğru anda bıraktın', { a: dogru, b: binis }), false) +
+        stat(IK.hiz, dl('{n} m/sn', { n: fmt(E.speedMs(sim.maxSpeed), 0) }), dl('en yüksek hızın {n} m/sn', { n: fmt(E.speedMs(sim.maxSpeed), 0) }), false)
+        : stat(IK.metre, dl('şamandırada {n} sn', { n: fmt(binme, 1) }), dl('şamandırayla {n} saniye taşındın', { n: fmt(binme, 1) }), false)) +
       '</div>' +
       '<p class="odul-hesap">' + dl('Deneme: kayıt, ödül ve görev sayılmaz.') + '</p>' +
-      '<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (son ? dl('Baştan · D1') : dl('Deneme D{n}', { n: yuzDeneme + 1 })) + ' ›</button>' +
+      '<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (son ? dl('Baştan · {h}1', { h: harf }) : dl('Deneme {h}{n}', { h: harf, n: yuzDeneme + 1 })) + ' ›</button>' +
       '<div class="dur-iki"><button type="button" id="tekrarBtn">Tekrar</button><button type="button" id="menuDonBtn">Ana menü</button></div>';
     showSheet();
     [ffT > 0 && ff >= ffT, perfect, flow].forEach(function (ok, i) { if (ok) setTimeout(function () { tone([784, 988, 1175][i], 0.22, 'triangle', 0.05); }, 380 + i * 280); });
     $('tekrarBtn').onclick = function () { reset(); };
-    $('sonrakiBtn').onclick = function () { startYuzDeneme(son ? 1 : yuzDeneme + 1); };
+    $('sonrakiBtn').onclick = function () { startYuzDeneme(son ? 1 : yuzDeneme + 1, denemeTur); };
     $('menuDonBtn').onclick = function () { goHome(); };
     $('sonrakiBtn').focus({ preventScroll: true });
   }
@@ -3785,6 +3860,8 @@
       i: '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="9" rx="14" ry="5" fill="#3a3f4a" stroke="#15112a" stroke-width="2.5"/><path d="M24 12h16l-6 22h-4z" fill="#9aa3ad" stroke="#15112a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="48" r="10" fill="none" stroke="#ff6a3c" stroke-width="4"/><circle cx="48" cy="38" r="7" fill="#ff6a3c" stroke="#15112a" stroke-width="2"/><path d="M48 34v5M48 41.5v.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>' },
     yuzen: { t: 'Yüzen halka', m: 'Su gelince şamandıra yüzer ve tutunanı suyla birlikte taşır. Tavana varınca durur, su yükselmeye devam eder: tepeye varmadan sıradakine atıl. Su altında kalan halkaya tutunulmaz.',
       i: '<svg viewBox="0 0 64 64"><path d="M32 6v40" stroke="#7cc4aa" stroke-width="2" stroke-dasharray="2 4" opacity=".6"/><path d="M20 6h24l-4 4H24z" fill="#2d3a36" stroke="#7cc4aa" stroke-width="2"/><circle cx="32" cy="20" r="7" fill="none" stroke="#5fd0b4" stroke-width="3.5"/><path d="M32 27v6" stroke="#1b1310" stroke-width="3"/><ellipse cx="32" cy="38" rx="11" ry="7" fill="#e9e2cf" stroke="#15112a" stroke-width="2"/><path d="M23 33v10M41 33v10" stroke="#e2503a" stroke-width="5"/><path d="M4 46c6-5 10-5 14 0s10 5 14 0 10-5 14 0 10 5 14 0V60H4z" fill="#1c6a72"/><path d="M4 46c6-5 10-5 14 0s10 5 14 0 10-5 14 0 10 5 14 0" fill="none" stroke="#5fc3c9" stroke-width="3"/><path d="M52 30v-10M48 24l4-4 4 4" stroke="#5fc3c9" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    makara: { t: 'Makara halkası', m: 'Tutun: makara seni rayında hızla yukarı taşır. Halka rayın altın parçasındayken bırakırsan fırlarsın. Erken bırakırsan yalnız taşınırsın; tepede kalırsan akış kopar.',
+      i: '<svg viewBox="0 0 64 64"><path d="M18 6h28v6H18z" fill="#5b3f2a" stroke="#15112a" stroke-width="2"/><circle cx="32" cy="16" r="8" fill="#2a2426" stroke="#15112a" stroke-width="2"/><circle cx="32" cy="16" r="2.5" fill="#d9c3a0"/><path d="M27 16v42M37 16v42" stroke="#968476" stroke-width="2"/><path d="M27 24h10v16H27z" fill="#ffd36a" opacity=".35"/><path d="M26 24v16M38 24v16" stroke="#ffd36a" stroke-width="3"/><path d="M40 16v28" stroke="#2a2426" stroke-width="2.4" stroke-dasharray="4 3"/><circle cx="32" cy="46" r="7" fill="none" stroke="#d9a43a" stroke-width="3.5"/><path d="M50 40V26M45 31l5-5 5 5" stroke="#ffd36a" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
     kayma: { t: 'El yorulur', m: 'Sonsuz Kuyu\'da asılı kaldıkça çevrendeki yay azalır; bitince elin kayar. Akışta kal, beklemeden tırman.',
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="10" fill="#f26a3a"/><circle cx="32" cy="34" r="18" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="4"/><path d="M32 16a18 18 0 0 1 17 12" fill="none" stroke="#f26a3a" stroke-width="4" stroke-linecap="round"/></svg>' }
   };
@@ -3800,6 +3877,7 @@
     if (introOpen || pauseOpen || sim.t < 0.6) return;
     // yüzen halka denemesi: kart her sayfa açılışında bir kez (kayda yazılmaz)
     if (yuzDeneme && !yuzKart && sim.rings.some(function (r) { return r.yuzen && inView(r.y); })) { yuzKart = true; openIntro('yuzen'); return; }
+    if (yuzDeneme && !makKart && sim.rings.some(function (r) { return r.makara && inView(r.y); })) { makKart = true; openIntro('makara'); return; }
     // ekranda ilk kez görünenler
     if (!save.seen.ff && sim.rings.some(function (r) { return r.ff && !r.got && inView(r.y); })) wantIntro('ff');
     if (!save.seen.hiz && sim.rings.some(function (r) { return r.hiz && inView(r.y); })) wantIntro('hiz');
@@ -3820,13 +3898,13 @@
     if (!save.seen.kayma && mode === 'endless' && isFinite(sim.grip) && sim.hang > 0.3) wantIntro('kayma');
     if (!save.seen.bolgeSu && mode === 'level' && sim.def.suTakip) wantIntro('bolgeSu');
     if (ogeSiniri()) introWant = introWant.filter(function (k) { return OGE_KARTLARI.indexOf(k) < 0; });
-    if (yuzDeneme) introWant = introWant.filter(function (k) { return k !== 'su' && k !== 'bolgeSu'; }); // "asılı bekleme" der: şamandırada beklemek doğru
+    if (yuzDeneme && denemeTur === 'yuzen') introWant = introWant.filter(function (k) { return k !== 'su' && k !== 'bolgeSu'; }); // "asılı bekleme" der: şamandırada beklemek doğru
     var key = introWant.shift();
     if (key && !save.seen[key]) { if (OGE_KARTLARI.indexOf(key) >= 0) introOgeSayisi++; openIntro(key); }
   }
   function openIntro(key) {
     var c = INTRO[key]; if (!c) return;
-    if (key !== 'yuzen') { save.seen[key] = true; persist(); }
+    if (key !== 'yuzen' && key !== 'makara') { save.seen[key] = true; persist(); }
     introOpen = true; paused = true; active = null; // parmak kartta kalkarsa ip bırakılmasın
     $('yeniIkon').innerHTML = c.i; $('yeniBaslik').textContent = dl(c.t); $('yeniMetin').textContent = dl(c.m, { n: CFG.ZINCIR_BONUS });
     $('yeniKatman').hidden = false;
@@ -4042,7 +4120,7 @@
     tahtalar: function () { return { gunluk: 'g-' + todayKey(), haftalik: 'h-' + haftaKey(), haftaKalan: kalanYazi(msHaftaSonu()), gunKalan: kalanYazi(864e5 - (Date.now() + GUN_KAYMA) % 864e5) }; },
     onlineAcik: function () { return !!(ONLINE && ONLINE.acik()); },
     startLevel: function (n) { ac(); startLevel(acikMi(n) ? n : siradakiBolum()); },
-    startYuzDeneme: function (i) { ac(); startYuzDeneme(i); }, // v0.99.45: ?deneme=yuzen (Sarnıç Aşama 1)
+    startYuzDeneme: function (i, tur) { ac(); startYuzDeneme(i, tur); }, // v0.99.45: ?deneme=yuzen (Sarnıç Aşama 1); v0.99.46: tur 'makara' → ?deneme=tasiyici
     startHikaye: function (n) { ac(); startHikaye(acikMi(n) ? n : siradakiBolum()); },
     acikMi: acikMi,
     startEndless: function () { ac(); startEndless(true); }, // v0.64: serbest Sonsuz kalktı; eski bağlantılar Günlük Kuyu'ya

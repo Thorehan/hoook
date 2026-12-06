@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.45)
+## Son durum (v0.99.46)
+
+- **v0.99.46** (06/12/2026, Fable görevi Paket 1 Aşama 1, ikinci deneme): yüzen halka beğenilmedi (Törehan 06/12); yerine **makara halkası** denemesi, `?deneme=tasiyici` (menüye bağlı değil): 4 deneme bölümü (öğret, hız, karar, sına). Tutunup ip sarılınca halka rayında hızla yukarı taşır; rayın altın parçasında bırakan fırlar. Motor yalnız makara varken değişir; 166 bölüm, Günlük/Haftalık ve Kapışma çıktıları birebir aynı. Kurallar, ölçümler, açık sorular `docs/sarnic-makara.md`, görüntüler `docs/sarnic/ekran/makara-*`. İngilizce sözlükteki v0.99.45 hatası düzeltildi. **Sıradaki:** Törehan telefonda dener (`docs/telefon-testi.md` §69); onaylanırsa Aşama 2 planı Fable'a. Yüzen halka (`?deneme=yuzen`) rafta.
 
 - **v0.99.45** (06/12/2026, Fable görevi Paket 1 Aşama 1): yüzen halka denemesi, `?deneme=yuzen` (menüye bağlı değil): 4 deneme bölümü (öğret, karar, pekiştir, sına), motor yalnız yüzen halka varken değişir; 166 bölüm, Günlük/Haftalık ve Kapışma çıktıları birebir aynı. Kurallar, ölçümler, açık sorular `docs/sarnic-yuzen-halka.md`, görüntüler `docs/sarnic/ekran/`. **Sıradaki:** Törehan telefonda dener (`docs/telefon-testi.md` §68); onaylanırsa Aşama 2 planı Fable'a, beğenilmezse paket durur.
 

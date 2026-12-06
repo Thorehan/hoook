@@ -1,5 +1,7 @@
 # Sarnıç · Paket 1 Aşama 1: yüzen halka denemesi (v0.99.45)
 
+> **Beğenilmedi (Törehan, 06/12/2026):** "hızlı oyun akışına uymuyor, neden suyun gelmesini bekleyelim?" Yerine yukarı hızlı taşıyan **makara halkası** denendi: `docs/sarnic-makara.md` (v0.99.46, `?deneme=tasiyici`). Yüzen halka kodu ve `?deneme=yuzen` sarkıt gibi rafta duruyor, paket dışı.
+
 Fable görevi 06/12/2026 (Paket 1 "Sarnıç", bölümler 167–206, tek yeni mekanik yüzen halka). Bu aşamada yalnız 4 deneme bölümü var. Menüye bağlı değiller, adresle açılırlar:
 
 **https://thorehan.github.io/hoook/?deneme=yuzen** (belli bir deneme için `&d=2` … `&d=4`)

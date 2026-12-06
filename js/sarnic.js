@@ -1,4 +1,5 @@
-/* Hoook · Sarnıç (Paket 1, İstişare 7 §6; Fable görevi 06/12/2026). Aşama 1: yüzen halka denemesi.
+/* Hoook · Sarnıç (Paket 1, İstişare 7 §6; Fable görevi 06/12/2026). Aşama 1: yüzen halka denemesi (beğenilmedi 06/12, rafta)
+   ve makara halkası denemesi (v0.99.46, ?deneme=tasiyici, aşağıda MAKARA; docs/sarnic-makara.md).
    Bu dosyada yalnız deneme bölümleri var; oyunun bölüm listesine bağlı değil, yalnız ?deneme=yuzen adresiyle açılır.
    Kurallar ve ölçümler: docs/sarnic-yuzen-halka.md. Motor: js/engine.js → 'yuzen' halkası.
 
@@ -59,16 +60,68 @@
       par: 9, flow: 7
     }
   ];
+  // Makara halkası denemesi (v0.99.46; Törehan 06/12: yüzen halka beğenilmedi, yerine yukarı hızlı taşıyan halka).
+  // Makara: [x, ray dibi y, 'makara', ray tepesi y]. Tutunup ip sarılınca halka rayında hızla yukarı taşır (MAKARA_V);
+  // doğru an parçasında (rayın tepesine yakın altın parça) bırakan ek itişle fırlar, erken bırakan yalnız taşınır,
+  // geç kalan tepede asılı kalır (akış kopar). Bırakılan halka dibe döner. ?deneme=tasiyici
+  var MAKARA = [
+    { // 1 · öğret: tek makara, üstte doğru anda bırakanın uçuş yolunda iki ateşböceği
+      id: 'M1', name: 'Makara', H: 1900, water: SU, suBas: 60,
+      hint: 'Makara halkası tutunanı rayında hızla yukarı taşır. Altın parçada bırak: fırlarsın.',
+      start: [180, 1820], goal: [200, 640],
+      rects: [zemin(1900)],
+      rings: [[180, 1640, 'makara', 1240], [100, 1060], [260, 900], [150, 790]],
+      fireflies: [[180, 1150], [180, 1040]],
+      yazilar: [{ x: 280, y: 1700, m: 'Makara seni yukarı taşır.' }, { x: 80, y: 1420, m: 'Altın parçada bırak.' }],
+      par: 5, flow: 3
+    },
+    { // 2 · hız: üç makara iki yanda sırayla; doğru anda bırakan ara halkayı atlayıp sıradaki makaraya havada tutunur; tepeye süre
+      id: 'M2', name: 'Hızlı Yol', H: 2900, water: SU, suBas: 60,
+      hint: 'Üç makara art arda. Altın parçada bırakırsan ara halkayı atlar, sıradaki makaraya havada tutunursun.',
+      start: [180, 2820], goal: [190, 620],
+      rects: [zemin(2900)],
+      rings: [[80, 2640, 'makara', 2260], [200, 2110], [30, 2200], [290, 1880, 'makara', 1480], [190, 1340], [334, 1370], [70, 1200, 'makara', 800]],
+      fireflies: [],
+      yazilar: [{ x: 250, y: 2700, m: 'Tepeye ne kadar hızlı?' }],
+      par: 6, flow: 5
+    },
+    { // 3 · karar: solda uzun makara (hızlı, ateşböceği yok), sağda halkalarla tırmanış (ateşböceği halkaları, uzun akış)
+      id: 'M3', name: 'Makara mı Halka mı', H: 2600, water: SU, suBas: 60,
+      hint: 'Solda makara: tepeye en hızlı yol. Sağda halkalar: ateşböceklerini toplar, akış kurarsın.',
+      start: [180, 2520], goal: [170, 1060],
+      rects: [zemin(2600)],
+      rings: [[70, 2370, 'makara', 1820],
+        [270, 2380], [310, 2220, 'ff'], [250, 2070, 'kor'], [310, 1920, 'ff'], [230, 1770, 'ff'],
+        [160, 1600], [80, 1450], [190, 1320], [270, 1180]],
+      fireflies: [],
+      yazilar: [{ x: 180, y: 2430, m: 'Hız mı, ateşböceği mi?' }],
+      par: 7, flow: 6
+    },
+    { // 4 · birleştir ve sına: başta makara ya da halkalar, ortada fener, sonra ikinci makara (rayında ateşböcekleri), kor ve tırmanış
+      id: 'M4', name: 'Sarnıç Yolu', H: 3200, water: SU, suBas: 60, fenerli: true,
+      hint: 'Başta makara ya da halkalar. Fenerden sonra ikinci makaranın rayında ateşböcekleri var; altın parçada bırakırsan kor halkayı atlarsın.',
+      start: [180, 3120], goal: [160, 1050],
+      rects: [zemin(3200)],
+      rings: [[70, 2970, 'makara', 2420],
+        [270, 2980], [310, 2820, 'kor'], [250, 2670, 'kor'], [310, 2520], [230, 2370],
+        [160, 2200, 'fener'],
+        [290, 2060, 'makara', 1680], [30, 2120],
+        [180, 1540, 'kor'], [334, 1580], [80, 1400], [90, 1260, 'ff'], [240, 1260, 'hiz']],
+      fireflies: [[290, 1960], [290, 1840]],
+      yazilar: [],
+      par: 8, flow: 7
+    }
+  ];
   // Bölüm tanımını Hikâye bölümleriyle aynı alanlarla tamamlar (asılı başlangıç, düşüş sınırı, boş atış kuralı, akış payı)
-  function deneme(i) {
-    var t = DENEME[(i | 0) - 1];
+  function deneme(i, liste) {
+    var t = (liste || DENEME)[(i | 0) - 1];
     if (!t) return null;
     var d = JSON.parse(JSON.stringify(t));
     d.deneme = i; d.bolge = 1; d.asiliBasla = 50; d.dusus = 520; d.bosKilit = 0.4; d.bosBirak = true; d.comboHang = 0.55;
     d.fireflies = d.fireflies || []; d.yazilar = d.yazilar || [];
     return d;
   }
-  var api = { deneme: deneme, denemeSayi: DENEME.length };
+  var api = { deneme: deneme, denemeSayi: DENEME.length, makara: function (i) { return deneme(i, MAKARA); }, makaraSayi: MAKARA.length };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuSarnic = api;
 })(this);

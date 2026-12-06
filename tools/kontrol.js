@@ -5,8 +5,8 @@ const root = path.join(__dirname, '..');
 let bad = 0;
 const fail = m => { bad++; console.log('  HATA: ' + m); };
 
-// 1) her js dosyası sözdizimi
-for (const dir of ['js', 'tools']) for (const f of fs.readdirSync(path.join(root, dir))) {
+// 1) her js dosyası sözdizimi (v0.99.46: js/dil/ sözlükleri de; v0.99.45'te en.js'teki kesme işareti gözden kaçmıştı)
+for (const dir of ['js', 'js/dil', 'tools']) for (const f of fs.readdirSync(path.join(root, dir))) {
   if (!f.endsWith('.js')) continue;
   try { execFileSync(process.execPath, ['--check', path.join(root, dir, f)], { stdio: 'pipe' }); } catch (e) { fail(`${dir}/${f} sözdizimi: ${String(e.stderr).split('\n')[0]}`); }
 }

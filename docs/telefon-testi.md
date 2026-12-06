@@ -495,7 +495,20 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
-## 68. Yüzen halka denemesi (v0.99.45, Sarnıç Aşama 1, 10 dk)
+## 69. Makara halkası denemesi (v0.99.46, Sarnıç Aşama 1 ikinci deneme, 10 dk)
+Adres: https://thorehan.github.io/hoook/?deneme=tasiyici (M1 kendiliğinden açılır; sonuç kartında "Deneme M2 ›" ile sıradaki). Asıl soru: **yukarı hızlı taşıma ve doğru anda bırakma hoşuna gidiyor mu, 40 bölüm taşır mı?**
+- [ ] M1: "Makara halkası" kartı ilk makarada açılıyor mu, metni anlaşılır mı? Ray, tepedeki makara, rayın altın parçası seçilebiliyor mu?
+- [ ] Tutununca hemen ve hızlı taşıyor mu? Taşınma (~0,5–0,9 sn) hızlı ve keyifli mi?
+- [ ] Altın parçada bırakmak yapılabilir mi (~0,19 sn)? Halkanın altın parlaması, "tık" sesi ve titreşim yardım ediyor mu? Doğru bırakınca fırlama hissi (ses, kıvılcım, dalga) yeterli mi?
+- [ ] M1'deki iki ateşböceğini yalnız doğru anda bırakınca alabildin mi? Erken bıraktığında ve tepede kaldığında farkı hissettin mi?
+- [ ] M2: üç makara art arda. Doğru bırakınca ara halkayı atlayıp sıradaki makaraya havada tutunabildin mi? Tepeye süre ne kadar (ölçüm: dikkatli ~6,5 sn, doğru anla ~4,4 sn)?
+- [ ] M3: solda makara (hızlı), sağda halkalar (ateşböceği, akış). Seçim düşündürdü mü?
+- [ ] M4: doğru bırakış feneri atlatıyor. Bu risk hoş mu, yoksa can sıkıcı mı? Fenerden dönünce makara dipte mi?
+- [ ] Sonuç kartında "doğru an a/b", en yüksek hız ve "Deneme M2 ›" var mı? Ana menüye dönünce Hikâye ilerlemen ve ateşböceğin değişmedi mi?
+- [ ] İngilizce seçiliyken kart, bölüm adları ve duvar yazıları İngilizce mi? (v0.99.45'te İngilizce sözlük bozuktu, bu sürümde düzeldi.)
+- **Karar:** Sarnıç (40 bölüm, makara halkası) yapılsın mı? Evet / Hayır / Değişiklikle: …
+
+## 68. Yüzen halka denemesi (v0.99.45, Sarnıç Aşama 1, 10 dk) · beğenilmedi (06/12), rafta
 Adres: https://thorehan.github.io/hoook/?deneme=yuzen (D1 kendiliğinden açılır; sonuç kartında "Deneme D2 ›" ile sıradaki). Asıl soru: **bu mekanik hoşuna gidiyor mu, 40 bölüm taşır mı?**
 - [ ] D1: "Yüzen halka" kartı ilk şamandırada açılıyor mu, metni anlaşılır mı? Kırmızı-beyaz şamandıra, ray, tepedeki kelepçe ve alttaki taş çıkıntı seçilebiliyor mu?
 - [ ] Şamandıraya tutunup beklerken su gelince seni taşıdı mı? Bekleme (~3 sn) ve taşınma (~7 sn) sıkıcı mı, gerilimli mi, keyifli mi?
