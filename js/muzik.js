@@ -16,6 +16,7 @@
     tas:     { bpm: 72, akor: [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62]], tini: 'yumusak', arp: 1 },
     maden:   { bpm: 70, akor: [[50, 53, 57], [48, 52, 55], [55, 59, 62], [53, 57, 60]], tini: 'sicak', arp: 1 },
     kristal: { bpm: 76, akor: [[52, 56, 59], [54, 58, 61], [57, 61, 64], [52, 56, 59]], tini: 'can', arp: 1 },
+    sarnic:  { bpm: 74, akor: [[53, 57, 62], [50, 55, 59], [52, 55, 60], [48, 53, 57]], tini: 'can', arp: 1 }, // v0.99.48: Sarnıç (serin, damla gibi)
     kule:    { bpm: 66, akor: [[48, 51, 55], [44, 48, 51], [46, 50, 53], [43, 47, 50]], tini: 'org', arp: 1 }
   };
   var SES = 0.16; // genel müzik düzeyi (efektlerin altında)

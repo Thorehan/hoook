@@ -351,13 +351,22 @@
       duvar: '#1b1c21', kenar: '#5a5d68', isik: '200,215,255',
       hikaye: 'Kuyunun en üstünde fener kulesi. Fener sönük; bekçi her gece pencereden Çıra\'yı bekliyor.',
       ikinci: 'Kulenin penceresinde artık iki ışık var: biri fener, biri bekçinin lambası. Ateşböcekleri eve dönüyor.',
-      final: { baslik: 'Fener yeniden yandı', metin: 'Çıra fenerine kavuştu. Bekçinin penceresinde ışık var; kuyunun her köşesi aydınlandı.' } }
+      final: { baslik: 'Fener yeniden yandı', metin: 'Çıra fenerine kavuştu. Bekçinin penceresinde ışık var; kuyunun her köşesi aydınlandı.' } },
+    // v0.99.48 (Sarnıç, Paket 1): ikinci kuyu. Kuyu 1'den daha açık taş (Fable: "parlak çizgi film"), turkuaz su, kemerler, suyun duvara vuran ışığı.
+    // Yalnız Sarnıç bölümlerinde (def.bolge 4); Sonsuz/Kapışma bölge döngüsü Kuyu 1'in dört bölgesinde kalır (KUYU1_BOLGE).
+    { id: 'sarnic', ad: 'Sarnıç', zemin: '#11302c', taban: 40, d: [-16, 8, 3], yosun: '110,190,130', yosunP: 0.2, benek: '170,240,225', benekP: 0.07,
+      duvar: '#16403b', kenar: '#5aa096', isik: '120,225,205',
+      hikaye: 'Kuyunun suyu eski sarnıçtan gelir. Bekçinin makaraları hâlâ dönüyor.',
+      ikinci: '',
+      final: { baslik: 'Sarnıç berraklaştı', metin: 'Havuzdaki ışık Çıra\'nınmış. Kova bu gece dolu döndü.' } }
   ];
+  var KUYU1_BOLGE = 4, SARNIC = 4; // Kuyu 1'in bölge sayısı (döngüler bununla); Sarnıç bölgesinin sırası
+  var SARNIC_YAYIN = false; // Sarnıç bölümleri tamamlanana dek menüde (Çıra'nın yolu, harita) görünmez (Fable 06/12)
   // v0.99.18 (A4): bölge hikâyesi dile göre (ad sözlükten, gösterirken çevrilir)
-  BOLGELER.forEach(function (B) { B.hikaye = dl(B.hikaye); B.ikinci = dl(B.ikinci); B.final = { baslik: dl(B.final.baslik), metin: dl(B.final.metin) }; });
-  var BOLGE_ILK = [1, 19, 37, 61]; // her bölgenin açıldığı bölüm (v0.92: kısa bölümler)
+  BOLGELER.forEach(function (B) { B.hikaye = dl(B.hikaye); B.ikinci = B.ikinci && dl(B.ikinci); B.final = { baslik: dl(B.final.baslik), metin: dl(B.final.metin) }; });
+  var BOLGE_ILK = [1, 19, 37, 61, 167]; // her bölgenin açıldığı bölüm (v0.92: kısa bölümler)
   // Bölüm numarasından bölge: 1–16 Taş Kuyu, 17–36 Maden, 37–56 Kristal Mağara, 57–76 Eski Kule, sonra baştan (20'şer).
-  function bolgeBolum(n) { return n <= 16 ? 0 : (1 + Math.floor((n - 17) / 20)) % BOLGELER.length; }
+  function bolgeBolum(n) { return n <= 16 ? 0 : (1 + Math.floor((n - 17) / 20)) % KUYU1_BOLGE; }
   // Kaçıncı yolculuk: 1–76 ilk (0), 77–156 ikinci (1), sonra her 80 bölümde bir
   function dongu(n) { return n <= 76 ? 0 : 1 + Math.floor((n - 77) / 80); }
   function yolculukAdi(d) { return d === 1 ? 'ikinci yolculuk' : (d + 1) + '. yolculuk'; }
@@ -365,7 +374,7 @@
   function bolgeY(y) {
     if ((mode !== 'endless' && mode !== 'kapisma') || !sim) return levelBolge; // v0.99.31: Kapışma parkuru sonsuz kuyu gibi
     var m = Math.max(0, (sim.startY - y) / 20);
-    return Math.floor(m / SONSUZ_BOLGE_M) % BOLGELER.length;
+    return Math.floor(m / SONSUZ_BOLGE_M) % KUYU1_BOLGE;
   }
   var levelBolge = 0, bricks = [];
 
@@ -428,6 +437,25 @@
         ctx.beginPath(); ctx.moveTo(bx - bw, cy + 6); ctx.lineTo(bx + dir * bl * 0.5, cy - bl); ctx.lineTo(bx + bw, cy + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
       });
       });
+    } else if (B.id === 'sarnic') {
+      // taş kemer (bir sağda bir solda): koyu siluet, iç kenarında suyun ışığı
+      var kx = ti % 2 ? 228 : -38, ky = top + 150 + h * 40;
+      ctx.fillStyle = 'rgba(6,22,20,0.42)';
+      ctx.fillRect(kx, ky, 26, 240); ctx.fillRect(kx + 144, ky, 26, 240);
+      ctx.beginPath(); ctx.moveTo(kx, ky + 8); ctx.quadraticCurveTo(kx + 85, ky - 96, kx + 170, ky + 8); ctx.lineTo(kx + 170, ky - 40); ctx.lineTo(kx, ky - 40); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(' + B.isik + ',0.16)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(kx + 26, ky + 8); ctx.quadraticCurveTo(kx + 85, ky - 58, kx + 144, ky + 8); ctx.stroke();
+      // suyun duvara vuran ışığı: yavaş salınan soluk lekeler (büyüme yok, yalnız kayma)
+      for (var q = 0; q < 3; q++) {
+        var qx = 50 + ((ti * 97 + q * 113) % 260) + Math.sin(t / 1700 + ti + q * 2.1) * 9, qy = top + 40 + q * 70 + Math.cos(t / 2100 + q) * 6;
+        var qg = ctx.createRadialGradient(qx, qy, 2, qx, qy, 42);
+        qg.addColorStop(0, 'rgba(' + B.isik + ',' + (0.13 + 0.05 * Math.sin(t / 900 + q + ti)).toFixed(3) + ')'); qg.addColorStop(1, 'rgba(' + B.isik + ',0)');
+        ctx.fillStyle = qg; ctx.fillRect(qx - 42, qy - 42, 84, 84);
+      }
+      // damla: duvardan süzülen ince iz ve düşen damla
+      var dx = ti % 2 ? 40 : 320, dp = ((t / 1800 + h) % 1);
+      ctx.strokeStyle = 'rgba(170,240,225,0.18)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(dx, top); ctx.lineTo(dx, top + 60); ctx.stroke();
+      ctx.fillStyle = 'rgba(190,245,235,' + (0.6 * (1 - dp)).toFixed(3) + ')'; ctx.fillRect(dx - 1, top + 60 + dp * 150, 2, 4);
     } else if (B.id === 'kule') {
       var wx = ti % 2 ? 250 : 110, wy = top + 60 + h * 40;
       ctx.fillStyle = '#0d1630';
@@ -1123,7 +1151,7 @@
     drawKenarGolge(vh);
     // bölgenin ortam ışığı (taş kuyuda yok)
     var ob = BOLGELER[bolgeY(cam + vh / 2)];
-    if (ob.id !== 'tas') { ctx.fillStyle = 'rgba(' + ob.isik + ',0.07)'; ctx.fillRect(0, cam, CFG.W, vh); }
+    if (ob.id !== 'tas') { ctx.fillStyle = 'rgba(' + ob.isik + ',' + (ob.id === 'sarnic' ? 0.09 : 0.07) + ')'; ctx.fillRect(0, cam, CFG.W, vh); }
     if (mode === 'endless' || mode === 'kapisma') {
       // derinlik hissi: yükseldikçe kuyu biraz aydınlanır
       var m = E.meters(sim), a = Math.max(0.18, 0.55 - m / 3000);
@@ -1134,9 +1162,9 @@
       return;
     }
     var g = ctx.createLinearGradient(0, cam, 0, cam + vh);
-    var top = Math.max(0, Math.min(1, cam / sim.H)), bottom = Math.max(0, Math.min(1, (cam + vh) / sim.H));
-    g.addColorStop(0, 'rgba(6,10,11,' + (0.15 + top * 0.55) + ')');
-    g.addColorStop(1, 'rgba(6,10,11,' + (0.15 + bottom * 0.55) + ')');
+    var top = Math.max(0, Math.min(1, cam / sim.H)), bottom = Math.max(0, Math.min(1, (cam + vh) / sim.H)), kr = levelBolge === SARNIC ? 0.6 : 1;
+    g.addColorStop(0, 'rgba(6,10,11,' + (0.15 + top * 0.55) * kr + ')');
+    g.addColorStop(1, 'rgba(6,10,11,' + (0.15 + bottom * 0.55) * kr + ')');
     ctx.fillStyle = g; ctx.fillRect(0, cam, CFG.W, vh);
     var lg = ctx.createRadialGradient(180, -120, 20, 180, -120, 900);
     lg.addColorStop(0, 'rgba(191,230,238,0.30)'); lg.addColorStop(0.5, 'rgba(191,230,238,0.06)'); lg.addColorStop(1, 'rgba(191,230,238,0)');
@@ -1587,6 +1615,7 @@
     if (b === 0) { sonra(380, function () { tone(240, 0.28, 'sawtooth', 0.018, 330); }); sonra(700, function () { tone(1500, 0.09, 'sine', 0.05, 620); }); }
     else if (b === 1) { [0, 200].forEach(function (d) { sonra(380 + d, function () { tone(1568, 0.4, 'sine', 0.05); tone(2349, 0.3, 'sine', 0.02); }); }); }
     else if (b === 2) { [0, 130, 260, 460].forEach(function (d, i) { sonra(360 + d, function () { tone([2093, 2637, 3136, 2637][i], 0.5, 'sine', 0.04 / (1 + i * 0.6)); }); }); }
+    else if (b === SARNIC) { [0, 170, 300].forEach(function (d, i) { sonra(360 + d, function () { tone([1319, 1760, 2637][i], 0.35, 'sine', 0.045 / (1 + i * 0.5), [990, 1320, 1980][i]); }); }); }
     else { sonra(380, function () { tone(392, 1.1, 'sine', 0.07); tone(784, 0.8, 'sine', 0.03); tone(1175, 0.5, 'sine', 0.014); }); }
     if (!reduceMotion) setTimeout(function () { if (sim) burst(x, y - 10, 14, 'rgb(' + B.isik + ')', 150, 0.8, -50); }, 380);
   }
@@ -1707,18 +1736,20 @@
       if (!sim.surunuyor) surunmeDuyuruldu = false;
     }
     if (wy > alt + 20) return;
-    // arka dalga (koyu, başka evrede): suya derinlik
-    ctx.fillStyle = 'rgba(22,84,92,0.55)';
+    // arka dalga (koyu, başka evrede): suya derinlik. Sarnıç'ta (v0.99.48) su canlı turkuaz
+    var SR = mode === 'level' && levelBolge === SARNIC;
+    ctx.fillStyle = SR ? 'rgba(30,140,130,0.6)' : 'rgba(22,84,92,0.55)';
     ctx.beginPath(); ctx.moveTo(0, wy + 60);
     for (var xb = 0; xb <= CFG.W; xb += 12) ctx.lineTo(xb, wy - 4 + Math.sin(xb / 41 - t / 420) * 4);
     ctx.lineTo(CFG.W, wy + 60); ctx.closePath(); ctx.fill();
     var g = ctx.createLinearGradient(0, wy, 0, wy + 300);
-    g.addColorStop(0, 'rgba(28,106,114,0.88)'); g.addColorStop(1, 'rgba(8,30,34,0.97)');
+    if (SR) { g.addColorStop(0, 'rgba(47,179,166,0.86)'); g.addColorStop(0.35, 'rgba(22,110,104,0.92)'); g.addColorStop(1, 'rgba(8,40,40,0.97)'); }
+    else { g.addColorStop(0, 'rgba(28,106,114,0.88)'); g.addColorStop(1, 'rgba(8,30,34,0.97)'); }
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.moveTo(0, wy + 2000);
     for (var x = 0; x <= CFG.W; x += 12) ctx.lineTo(x, wy + Math.sin(x / 26 + t / 300) * 3);
     ctx.lineTo(CFG.W, wy + 2000); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(95,195,201,0.8)'; ctx.lineWidth = 2;
+    ctx.strokeStyle = SR ? 'rgba(160,245,230,0.95)' : 'rgba(95,195,201,0.8)'; ctx.lineWidth = SR ? 2.5 : 2;
     ctx.beginPath();
     for (var x2 = 0; x2 <= CFG.W; x2 += 12) { var yy = wy + Math.sin(x2 / 26 + t / 300) * 3; if (x2 === 0) ctx.moveTo(x2, yy); else ctx.lineTo(x2, yy); }
     ctx.stroke();
@@ -4217,7 +4248,7 @@
     // Çıra'nın yolu (Profil): açılan bölgelerin hikâyesi; Taş Kuyu baştan açık
     hikaye: function () {
       var gor = save.bolgeler || {};
-      return BOLGELER.map(function (B, i) {
+      return BOLGELER.slice(0, SARNIC_YAYIN ? BOLGELER.length : KUYU1_BOLGE).map(function (B, i) {
         var notlar = (NOT ? NOT.NOTLAR : []).filter(function (n) { return n.bolge === i; })
           .map(function (n) { return { no: n.no, bolum: n.bolum, metin: notBulundu(n.no) ? n.metin : null }; });
         return { ad: B.ad, metin: B.hikaye, acik: i === 0 || !!gor[B.id], ilkBolum: BOLGE_ILK[i], isik: B.isik, notlar: notlar,

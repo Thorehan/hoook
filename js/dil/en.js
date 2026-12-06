@@ -1344,6 +1344,10 @@
     "{ad} rövanş istiyor": "{ad} wants a rematch",
     "Rövanş istedin · {ad} bekleniyor": "Rematch asked · waiting for {ad}",
     "Odaya dön": "Back to room",
-    "Olanaksız sonuç reddedildi": "Impossible result rejected"
+    "Olanaksız sonuç reddedildi": "Impossible result rejected",
+    "Sarnıç": "Cistern",
+    "Kuyunun suyu eski sarnıçtan gelir. Bekçinin makaraları hâlâ dönüyor.": "The well water comes from the old cistern. The keeper pulleys still turn.",
+    "Sarnıç berraklaştı": "The cistern runs clear",
+    "Havuzdaki ışık Çıra'nınmış. Kova bu gece dolu döndü.": "The light in the pool was Ember all along. Tonight the bucket came back full."
   });
 })(typeof window !== 'undefined' ? window : this);

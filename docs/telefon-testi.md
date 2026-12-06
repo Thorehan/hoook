@@ -495,6 +495,16 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 71. Sarnıç görünüşü (v0.99.48, 3 dk)
+Adres: https://thorehan.github.io/hoook/?deneme=tasiyici (M1–M4 artık Sarnıç görünüşünde). Asıl soru: **Sarnıç parlak çizgi film gibi mi, Taş Kuyu'dan ayrı bir yer gibi duruyor mu?**
+- [ ] Duvar turkuaz-yeşil ve yeterince aydınlık mı (karanlık, kasvetli değil)?
+- [ ] Arkadaki kemer siluetleri seçiliyor ama halkaları ve ipi örtmüyor mu?
+- [ ] Duvardaki su ışığı lekeleri sallanıyor mu, canlı mı? Oyunu dağıtıyor mu?
+- [ ] Alttaki su turkuaz ve parlak mı (M3'te su yükselir)? Dalga çizgisi görünüyor mu?
+- [ ] Müzik ve bölüm sonu damla sesi Sarnıç'a uyuyor mu?
+- [ ] Normal Hikâye, Günlük ve Kapışma'da hiçbir şey değişmedi mi (Sarnıç görünmüyor)?
+- **Karar:** görünüş tamam mı? Evet / Daha aydınlık / Daha sade: …
+
 ## 70. Makara ayarı (v0.99.47, 5 dk)
 Adres yine: https://thorehan.github.io/hoook/?deneme=tasiyici. Asıl soru: **doğru an artık zor ama yapılabilir mi, ödül yeterince büyük mü?**
 - [ ] Halka altın parçaya yaklaşırken ray ısınıyor mu (turuncu iz, kızaran şerit, halkada sönük hale)? Bu, ne zaman bırakacağını önceden sezdiriyor mu?

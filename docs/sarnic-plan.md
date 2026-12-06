@@ -174,7 +174,7 @@ Kural (v0.70'den beri yeni mekanikler için): önce Hikâye'de öğretilir, sonr
 
 | Adım | İş | Sürüm |
 |---|---|---|
-| 1 | Görünüş (bölge 4 "sarnic": duvar, kemer, su, ışık) + harita sayfalama + açılış kuralı (§4 kararına göre) | v0.99.48 |
+| 1 | Görünüş (bölge 4 "sarnic": duvar, kemer, su, ışık) ✅ v0.99.48. İki yol arayüzü (harita sekmeleri, yol çipi, açılış kuralı) onaydan sonra: yaklaşım `docs/sarnic/iki-yol.md` | v0.99.48 |
 | 2 | 15 imza bölümü + `tools/sarnic-denge.js` | v0.99.49 |
 | 3 | 25 tarifli bölüm (üretici `makara` bölmesi) | v0.99.50 |
 | 4 | Hikâye: kartlar, notlar, geçiş ve final sahnesi; İngilizce | v0.99.51 |
@@ -184,6 +184,9 @@ Kural (v0.70'den beri yeni mekanikler için): önce Hikâye'de öğretilir, sonr
 Her adımda: `kontrol.js`, regresyon (166 bölüm, Günlük/Haftalık, Kapışma birebir aynı), telefon testi maddesi. Görev 4 ve Görev 5b sırası Fable'da.
 
 ## 8 · Açık sorular
+
+**Fable yanıtları (06/12):** 1 A (83'ü bitiren girer, iki yol yan yana), 2 A turkuaz (duvar bir ton aydınlık, su ışığı canlı), 3 makara Yarış, 30 Saniye ve Günlük'e girer (30 Saniye'de makara ve alev itişi toplanmaz, büyüğü alınır; Sudan Kaç ve Haftalık'a girmez; Kapışma'da öğrenilmiş halkalar kesişimi), 4 evet, 5 adsız.
+
 
 1. §4: 83'ten sonra iki yol mu (A), 166'dan sonra mı (B)?
 2. §2: A (turkuaz) mı, B (gece yeşili) mi?

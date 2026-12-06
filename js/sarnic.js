@@ -117,7 +117,7 @@
     var t = (liste || DENEME)[(i | 0) - 1];
     if (!t) return null;
     var d = JSON.parse(JSON.stringify(t));
-    d.deneme = i; d.bolge = 1; d.asiliBasla = 50; d.dusus = 520; d.bosKilit = 0.4; d.bosBirak = true; d.comboHang = 0.55;
+    d.deneme = i; d.bolge = liste === MAKARA ? 4 : 1; d.asiliBasla = 50; d.dusus = 520; d.bosKilit = 0.4; d.bosBirak = true; d.comboHang = 0.55; // v0.99.48: makara denemeleri Sarnıç görünüşünde (bolge 4)
     d.fireflies = d.fireflies || []; d.yazilar = d.yazilar || [];
     return d;
   }
