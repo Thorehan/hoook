@@ -15,7 +15,9 @@
   var modAd = function (id) { for (var i = 0; i < MODLAR.length; i++) if (MODLAR[i].id === id) return tx(MODLAR[i].ad); return id; };
 
   // Giriş yalnız yerel sunucu ayarıyla (Fable 06/12: Worker yüklenene dek yarım akış yayına çıkmasın)
-  function acik() { return !!(ODA && AG && ODA.hazir() && ONL.ayar().url === ONL.YEREL.url); }
+  // v0.99.43: Worker yüklendi (06/12), canlıda açık. Sorun çıkarsa CANLI = false ile yalnız yerelde (?online=yerel) kalır.
+  var CANLI = true;
+  function acik() { return !!(ODA && AG && ODA.hazir() && (CANLI || ONL.ayar().url === ONL.YEREL.url)); }
 
   // ---------- durum ----------
   // A.faz: 'yok' | 'kuruluyor' | 'katiliyor' | 'bekle' | 'mac' | 'sonuc' | 'hata'

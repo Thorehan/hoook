@@ -545,7 +545,7 @@
         (m.id === son ? '<em class="km-son">' + tx('Son oynanan') + '</em>' : '') + '</button></div>';
     });
     $('kapModlar').innerHTML = h;
-    $('kapArkAski').hidden = !(window.KuyuArkadas && window.KuyuArkadas.acik()); // v0.99.42: yalnız sunucu hazırken (bu sürümde ?online=yerel)
+    $('kapArkAski').hidden = !(window.KuyuArkadas && window.KuyuArkadas.acik()); // v0.99.42: yalnız sunucu hazırken (v0.99.43'ten beri canlıda; arkadas.js → CANLI)
   }
   function kapAc(gorunum) {
     if (!ozAcik('kapisma')) return;

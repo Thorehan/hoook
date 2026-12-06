@@ -1,6 +1,6 @@
 # İstişare 11 · Görev 5a: arkadaş odası (arayüz yaklaşımı ve kurulum adımları)
 
-> Durum (06/12/2026): **uygulandı, v0.99.42** (yalnız `?online=yerel` ile görünür; Worker yüklenmeye hazır, §12). Ölçümler §13. Onay: Törehan 06/12 (Fable üzerinden). Kaynak: Fable'ın Görev 5a brifi (05/12), onaylı Kapışma arayüzü `docs/istisare-11-arayuz.md` (§4 rakip aranıyor, §6 maç kartı, §9 sonuç, §10 durumlar).
+> Durum (06/12/2026): **uygulandı, v0.99.42; v0.99.43'ten beri canlıda** (Worker 06/12'de yüklendi, §12; kapatma `js/arkadas.js` → `CANLI = false`). Ölçümler §13. Onay: Törehan 06/12 (Fable üzerinden). Kaynak: Fable'ın Görev 5a brifi (05/12), onaylı Kapışma arayüzü `docs/istisare-11-arayuz.md` (§4 rakip aranıyor, §6 maç kartı, §9 sonuç, §10 durumlar).
 > Dil: Askıda Menü (kancalara asılı çıkartma etiketler, kalın çizgi, sert gölge, Lilita One; büyüme ve yakınlaşma yok, salınım ve kayma var). Dokunma alanı ≥44 px, güvenli alanlar, Android geri tuşu. 360×640, 375×667, 390×844, 430×932.
 > Kural: arkadaş odası **sıradan sayılır**: ücretsiz, rank yok, altın yok, özel görev yok. Paylaşılan veri yalnız oyuncu adı ve karakter görünümü.
 

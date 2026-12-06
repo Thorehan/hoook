@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.42)
+## Son durum (v0.99.43)
+
+- **v0.99.43** (06/12/2026, Fable): arkadaş odası canlıda açık (Worker 06/12'de yüklendi, `/oda/saglik` tamam). Sorun çıkarsa `js/arkadas.js` → `CANLI = false` ile yalnız yerele döner; Worker'a dokunulmaz.
 
 - **v0.99.42** (06/12/2026, Görev 5a, Fable): arkadaş odası. Kapışma sayfasında üçüncü seçenek "Arkadaşla" (oda kur / koda katıl, `?oda=` bağlantısı), bekleme odası, ağ maçı (karar sunucuda sim zamanına göre), iki taraflı rövanş, kopma ve yeniden bağlanma, sayfa yenilenince aynı koltuk; İngilizce metinler; gizlilik sayfasına §4. **Yalnız `?online=yerel` ile görünür: Worker yüklenmeye hazır, Törehan'ın adımları `docs/istisare-11-arkadas-odasi.md` §12.** Ölçümler §13 (üç mod × gecikmesiz / 200 ms / 1 sn: 9/9 sonuç ağsızla aynı; maç başına ~9–13 istek birimi). Telefonda: `docs/telefon-testi.md` §66. Sırada: öğretici bölüm işareti (onaylı, ayrı küçük sürüm).
 
