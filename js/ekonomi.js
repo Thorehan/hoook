@@ -114,6 +114,17 @@
     { id: 'atki-kule-bayragi', tur: 'atki', ad: 'Kule bayrağı', renk: '#d94a3a', sekil: 'pelerin', bolgeOdul: 'kule1', etkinlik: 'Eski Kule sonu ödülü' },
     { id: 'alev-yildiz', tur: 'alev', ad: 'Yıldız alevi', renk: '#bfe3ff', renk2: '#ffffff', bolgeOdul: 'kule2', etkinlik: 'Eski Kule · ikinci yolculuk sonu ödülü' }
   ];
+  // v0.99.54 (Sarnıç, Törehan onayı 07/12; docs/sarnic-yayin-taslak.md §2): 4 Market eşyası + bölge sonu ödülü. Sarnıç gizliyken
+  // katalogda hiç yok (Market, vitrin, kutu, haftanın ürünü bugünkü gibi); yalnız ?sarnic=1 ile (Node'da SARNIC=1) eklenir.
+  // Su damlası sezon şeridine aday (serit); şerit gelene dek Market'te satılır.
+  var SARNIC_ESYA = /[?&]sarnic=1(&|$)/.test((root && root.location && root.location.search) || '') ||
+    (typeof process !== 'undefined' && process.env && process.env.SARNIC === '1');
+  if (SARNIC_ESYA) KATALOG.push(
+    { id: 'ip-yosun', tur: 'ip', ad: 'Yosun ip', renk: '#4fae8c', fiyat: 80, sarnic: true },
+    { id: 'iz-damla', tur: 'iz', ad: 'Su damlası', renk: '#7fe0d4', fiyat: 180, sarnic: true, serit: true },
+    { id: 'govde-sarnic', tur: 'govde', ad: 'Sarnıç', renk: '#2fb3a6', renk2: '#17665f', fiyat: 260, sarnic: true },
+    { id: 'alev-turkuaz', tur: 'alev', ad: 'Turkuaz alev', renk: '#2fd3c0', renk2: '#d8fff8', fiyat: 520, sarnic: true },
+    { id: 'atki-sarnic', tur: 'atki', ad: 'Sarnıç pelerini', renk: '#2a8f86', sekil: 'pelerin', bolgeOdul: 'sarnic1', etkinlik: 'Sarnıç sonu ödülü', sarnic: true });
   // Yuvalar (v0.76): sıra Koleksiyon ve Market sekmelerinin sırasıdır. İç adlar (govde, atki) eski kayıtlar için aynı kaldı.
   var TURLER = { karakter: 'Karakter', govde: 'Renk', bas: 'Baş', yuz: 'Yüz', atki: 'Sırt', kanca: 'Kanca', ip: 'İp', iz: 'Uçuş izi', alev: 'Alev' };
   var VARSAYILAN = { karakter: 'kr-cira', govde: 'govde-turuncu', bas: 'bas-yok', yuz: 'yuz-yok', atki: 'atki-turkuaz', ip: 'ip-keten', kanca: 'kanca-ok', iz: 'iz-atki', alev: 'alev-kor' };
@@ -608,7 +619,7 @@
   }
 
   // Bölge sonu ödülü (v0.99.5): anahtar 'tas1' … 'kule2'. Yoksa sahip olunanlara ekler ve eşyayı döndürür; zaten varsa null.
-  var BOLGE_ANAHTAR = ['tas', 'maden', 'kristal', 'kule'];
+  var BOLGE_ANAHTAR = ['tas', 'maden', 'kristal', 'kule', 'sarnic']; // v0.99.54: Sarnıç 'sarnic1' (206)
   function bolgeOdulAnahtar(bi, ikinci) { return (BOLGE_ANAHTAR[bi] || 'tas') + (ikinci ? 2 : 1); }
   function bolgeOdul(save, anahtar) {
     ensure(save);
@@ -622,7 +633,7 @@
     return null;
   }
 
-  var api = { bolgeOdul: bolgeOdul, bolgeOdulAnahtar: bolgeOdulAnahtar, ALTIN: ALTIN, altinId: altinId, altinUygun: altinUygun, altinBitisIdler: altinBitisIdler, altinOlasilik: altinOlasilik, altinKayit: altinKayit, altinTasir: altinTasir, altinOde: altinOde, altinTavanda: altinTavanda, altinVer: altinVer, altinHediye: altinHediye, altinEksik: altinEksik, altinGiris: altinGiris, altinSonuc: altinSonuc,
+  var api = { SARNIC_ESYA: SARNIC_ESYA, bolgeOdul: bolgeOdul, bolgeOdulAnahtar: bolgeOdulAnahtar, ALTIN: ALTIN, altinId: altinId, altinUygun: altinUygun, altinBitisIdler: altinBitisIdler, altinOlasilik: altinOlasilik, altinKayit: altinKayit, altinTasir: altinTasir, altinOde: altinOde, altinTavanda: altinTavanda, altinVer: altinVer, altinHediye: altinHediye, altinEksik: altinEksik, altinGiris: altinGiris, altinSonuc: altinSonuc,
     HAK: HAK, YENILEME_EN: YENILEME_EN, YENILEME: YENILEME, HAFTA_UCRETSIZ: HAFTA_UCRETSIZ, passAktif: passAktif, hakDurum: hakDurum, hakKullan: hakKullan, hakVideo: hakVideo,
     YILDIZ_ODUL: YILDIZ_ODUL, gunHedef: gunHedef, yildizSay: yildizSay, GUN_BITIS: GUN_BITIS, gunBitisli: gunBitisli, gunBitisPuan: gunBitisPuan, gunSureYildiz: gunSureYildiz, gunYildizOdul: gunYildizOdul, gunYildizKaydet: gunYildizKaydet, gunYildizDurum: gunYildizDurum,
     SERI_ODUL: SERI_ODUL, gecmisYaz: gecmisYaz,

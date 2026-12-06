@@ -184,7 +184,7 @@ if (!args.includes('--gen') || only) {
 // 1b) Bekçinin notları: ateşböceği rotası notun iliştiği halkayı almalı
 if (!only) {
   let notOk = 0;
-  for (const n of NOT.NOTLAR) {
+  for (const n of NOT.NOTLAR.filter(x => !x.sarnic)) { // v0.99.54: Sarnıç notları tools/sarnic-denge.js'te
     const def = G.createKisa(n.bolum); // v0.92: notlar kısa bölümlerde (v0.62–v0.91: 24 uzun bölümde)
     const h = NOT.halka(def);
     const c = h ? play(def, 'rahat', def.ffRoute) : null;
@@ -193,7 +193,7 @@ if (!only) {
     else { allOk = false; console.log(`! Not ${n.no} (${n.bolum}. bölüm): ${h ? 'ateşböceği rotası halkayı almıyor' : 'ateşböceği halkası yok'}`); }
   }
   console.log(`
-== Bekçinin notları: ${notOk}/${NOT.NOTLAR.length} ateşböceği rotasıyla alınıyor ==
+== Bekçinin notları: ${notOk}/${NOT.NOTLAR.filter(x => !x.sarnic).length} ateşböceği rotasıyla alınıyor ==
 `);
 }
 

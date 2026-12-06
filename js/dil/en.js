@@ -1413,8 +1413,28 @@
     "Odaya dön": "Back to room",
     "Olanaksız sonuç reddedildi": "Impossible result rejected",
     "Sarnıç": "Cistern",
-    "Kuyunun suyu eski sarnıçtan gelir. Bekçinin makaraları hâlâ dönüyor.": "The well water comes from the old cistern. The keeper pulleys still turn.",
-    "Sarnıç berraklaştı": "The cistern runs clear",
-    "Havuzdaki ışık Çıra'nınmış. Kova bu gece dolu döndü.": "The light in the pool was Ember all along. Tonight the bucket came back full."
+    "Kuyunun suyu eski sarnıçtan gelir. Bekçinin makaraları hâlâ dönüyor.": "The well water comes from the old cistern. The old pulleys of the keeper still turn.",
+    "Sarnıç berraklaştı": "The cistern is clear",
+    "Havuzdaki ışık Çıra'nınmış. Kova bu gece dolu döndü.": "The light in the pool belonged to Ember. Tonight the bucket came back full.",
+    // v0.99.54 Sarnıç bölme kartları, bekçinin notları, eşyalar
+    "Sarnıç · {k}": "Cistern · {k}",
+    "Kemerlerin altında eski kovalar asılı.": "Old buckets hang under the arches.",
+    "Kanallar suyu kuyuya taşır. Su burada daha yakın.": "The channels carry water to the well. Here the water is closer.",
+    "Havuzun dibinde bir ışık var.": "There is a light at the bottom of the pool.",
+    "Bu makaraları babamla kurmuştuk. Kovalar sabaha dek inip çıkardı.": "My father and I built these pulleys. The buckets went up and down until morning.",
+    "Sarnıç hiç kurumadı. Kuraklıkta bile köy buradan su içti.": "The cistern never ran dry. Even in drought the village drank from here.",
+    "Kova bir gece boş döndü. O gece aşağıda bir ışık gördüm.": "One night the bucket came back empty. That night I saw a light down below.",
+    "Yosun ip": "Moss Rope",
+    "Su damlası": "Water Drop",
+    "Turkuaz alev": "Teal Flame",
+    "Sarnıç pelerini": "Cistern Cape",
+    "Sarnıç sonu ödülü": "Cistern finale reward",
+    "Bölge ödülü": "Region reward",
+    // v0.99.54 30 Saniye puan kuralı (?otuz=yeni)
+    "Puan: en yüksek hız + yükseklik ÷ 3": "Score: top speed + height ÷ 3",
+    "Hız + yükseklik puanı · 30 sn": "Speed + height score · 30 s",
+    "Puanı yüksek olan kazanır": "Higher score wins",
+    "puanın {p}: {h} m/sn, {m} m": "your score {p}: {h} m/s, {m} m",
+    "rakibin puanı {p}": "rival score {p}"
   });
 })(typeof window !== 'undefined' ? window : this);

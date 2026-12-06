@@ -168,6 +168,7 @@
   (function () {
     var bst = save.best || {};
     BOLGE_ARALIK.forEach(function (r) { if (bst[r.b] && bst[r.b].done && EKO.bolgeOdul(save, EKO.bolgeOdulAnahtar(r.bi, r.ikinci))) bolgeOdulGeri++; });
+    if (EKO.SARNIC_ESYA && bst[SARNIC_ARALIK.b] && bst[SARNIC_ARALIK.b].done && EKO.bolgeOdul(save, 'sarnic1')) bolgeOdulGeri++; // v0.99.54
     if (bolgeOdulGeri) { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
   })();
 
@@ -512,7 +513,15 @@
   // oynamak etkin yolu değiştirir; bir yol bitince öbürüne geçilir. 83 ilk kez geçilince etkin yol Sarnıç olur; 83'ü önceden geçmiş
   // eski kayıtta etkin yol değişmez, yol çipinde "Yeni" rozeti ve bir kez açılış kartı (screens.js). siradakiBolum() Kuyu'nun sıradakidir (değişmedi).
   var SARNIC_ILK = 167, SARNIC_SON = 206, SARNIC_KAPI = 83;
-  var SARNIC_KISIM = [{ a: 167, b: 176, ad: 'Sarnıç Ağzı' }, { a: 177, b: 186, ad: 'Taş Kemerler' }, { a: 187, b: 196, ad: 'Su Kanalları' }, { a: 197, b: 206, ad: 'Büyük Havuz' }];
+  // v0.99.54 (Törehan onayı 07/12): II–IV bölmeye ilk girişte oyunu durdurmayan kısa kart (I'de bölge kartı var)
+  var SARNIC_KISIM = [{ a: 167, b: 176, ad: 'Sarnıç Ağzı' }, { a: 177, b: 186, ad: 'Taş Kemerler', kart: 'Kemerlerin altında eski kovalar asılı.' },
+    { a: 187, b: 196, ad: 'Su Kanalları', kart: 'Kanallar suyu kuyuya taşır. Su burada daha yakın.' }, { a: 197, b: 206, ad: 'Büyük Havuz', kart: 'Havuzun dibinde bir ışık var.' }];
+  function sarnicKisimDuyur(n) {
+    var k = sarnicKisim(n), id = 'sarnic-' + k.a;
+    if (!k.kart || !save.bolgeler || !save.bolgeler.sarnic || save.bolgeler[id]) return;
+    save.bolgeler[id] = true; persist();
+    if (window.KuyuScreens && window.KuyuScreens.hikaye) window.KuyuScreens.hikaye(dl('Sarnıç · {k}', { k: dl(k.ad) }), dl(k.kart), 5000);
+  }
   function sarnicMi(n) { return n >= SARNIC_ILK && n <= SARNIC_SON; }
   function sarnicKisim(n) { for (var i = 0; i < SARNIC_KISIM.length; i++) if (n <= SARNIC_KISIM[i].b) return SARNIC_KISIM[i]; return SARNIC_KISIM[SARNIC_KISIM.length - 1]; }
   function gecti(n) { var b = save.best && save.best[n]; return !!(b && b.done); }
@@ -536,6 +545,7 @@
     var KS = window.KuyuSarnic, d = KS && (KS.bolum ? KS.bolum(n) : KS.imza(n));
     if (!d && KS) { var NO = KS.imzaNo(), m = NO[0]; NO.forEach(function (k) { if (k <= n) m = k; }); d = KS.imza(m); d.id = n; d.hikaye = n; d.sarnic = n; d.name = 'Yapım aşamasında'; d.yerTutucu = true; }
     d.kisa = true;
+    var sn = NOT && NOT.NOTLAR.filter(function (x) { return x.sarnic && x.bolum === n; })[0]; if (sn) d.not = sn.no; // v0.99.54: bekçinin notu
     return (sarnicCache[n] = d);
   }
   function msToNextDay() { var n = new Date(Date.now() + GUN_KAYMA), t = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1); return t - n.getTime(); }
@@ -593,6 +603,7 @@
     levelBolge = def.bolge || 0;
     reset();
     if (def.ikinci) ikinciDuyur(levelBolge); else bolgeDuyur(levelBolge);
+    if (sarnicMi(levelNo)) sarnicKisimDuyur(levelNo);
     MZ.sahne(BOLGELER[levelBolge].id);
   }
   // Yüzen halka denemesi (v0.99.45): bölüm gibi oynanır, numarası 1000 + i (kayda yazılmaz; noYazi "D1" gösterir)
@@ -829,7 +840,8 @@
     if (!notBekleyen || !window.KuyuScreens || !window.KuyuScreens.hikaye) return;
     var n = notBekleyen; notBekleyen = null;
     var top = NOT.NOTLAR.filter(function (x) { return notBulundu(x.no); }).length;
-    window.KuyuScreens.hikaye(dl('Bekçinin notu · {a}/{b}', { a: top, b: NOT.NOTLAR.length }), n.metin, 7000);
+    var hep = NOT.NOTLAR.filter(function (x) { return SARNIC_YAYIN || !x.sarnic; }).length; // v0.99.54: Sarnıç notları yalnız Sarnıç açıkken sayılır
+    window.KuyuScreens.hikaye(dl('Bekçinin notu · {a}/{b}', { a: top, b: hep }), n.metin, 7000);
   }
   function drawNot(r, t) {
     var a = Math.sin(t / 520 + r.x) * 0.18, x = r.x, y = r.y + CFG.RING_R;
@@ -2724,6 +2736,7 @@
   function finalGoruldu(bi) { return !!(save.finaller && save.finaller[BOLGELER[bi].id]); }
   var FINAL_YENI = {}; // v0.92: bölge finalleri ilk yolculukta her bölgenin son kısa bölümünde (18, 36, 60, 83)
   BOLGE_ARALIK.forEach(function (r) { if (!r.ikinci) FINAL_YENI[r.b] = r.bi; });
+  FINAL_YENI[SARNIC_ARALIK.b] = SARNIC_ARALIK.bi; // v0.99.54: Sarnıç finali (206)
   function finalNo() { return FINAL_YENI[levelNo]; }
   function finalBekliyor() { return mode === 'level' && finalNo() != null && !finalGoruldu(finalNo()); }
   function finalBasla() { finalBi = finalNo(); finalT = 0; finalCalan = {}; MZ.kis(true); }
@@ -2745,6 +2758,11 @@
       for (i = 0; i < 6; i++) (function (i) { sesBir('f' + i, 0.9 + i * 0.4, function () { tone([294, 330, 349, 392, 440, 494][i], 0.35, 'triangle', 0.07); }); })(i);
     } else if (finalBi === 2) {
       for (i = 0; i < KRISTAL.length; i++) (function (j) { sesBir('k' + j, kristalAn(j), function () { tone([659, 740, 831, 932, 988, 1109, 1245, 1319, 1480][j], 0.7, 'sine', 0.05); }); })(i);
+    } else if (finalBi === SARNIC) {
+      // havuzdan yükselen ışık: alçak bir su sesi, sonra ateşböcekleri yukarı aktıkça yükselen çınlamalar, kova çıkınca akor
+      sesBir('h', 0.6, function () { tone(196, 1.6, 'sine', 0.05, 294); });
+      for (i = 0; i < 5; i++) (function (j) { sesBir('d' + j, 1.6 + j * 0.32, function () { tone([587, 659, 784, 880, 988][j], 0.45, 'sine', 0.045); }); })(i);
+      sesBir('k', 3.6, function () { tone(523, 1.2, 'triangle', 0.06); tone(659, 1.2, 'triangle', 0.05); tone(784, 1.4, 'triangle', 0.05); buzz([20, 60, 40]); });
     } else {
       sesBir('y', 0.7, function () { tone(330, 1.4, 'sine', 0.05, 660); });
       sesBir('t', 2.3, function () { tone(523, 1.2, 'triangle', 0.06); tone(659, 1.2, 'triangle', 0.05); tone(784, 1.4, 'triangle', 0.05); buzz([20, 60, 40]); });
@@ -2820,6 +2838,32 @@
         ctx.fillStyle = parla ? 'rgba(' + Math.round(150 + 105 * parla) + ',' + Math.round(130 + 110 * parla) + ',255,1)' : '#2e2848';
         ctx.beginPath(); ctx.moveTo(x, y - s2 * 1.6); ctx.lineTo(x + s2 * 0.6, y); ctx.lineTo(x, y + s2 * 0.5); ctx.lineTo(x - s2 * 0.6, y); ctx.closePath(); ctx.fill();
       });
+    } else if (finalBi === SARNIC) {
+      // sarnıç (plan §3): havuzun dibindeki ışık yükselir, ateşböceklerine dönüşür, kanaldan yukarı akar; tepede kova dolu çıkar
+      var su = h * 0.72, yuks = kolay((p - 0.6) / 1.2), akis = kolay((p - 1.6) / 1.6), kova = kolay((p - 3.0) / 1.0);
+      ctx.fillStyle = 'rgba(22,64,59,0.9)'; ctx.fillRect(0, su, w, h - su); // havuz
+      ctx.strokeStyle = 'rgba(120,225,205,0.35)'; ctx.lineWidth = 1.5 * u;
+      for (i = 0; i < 3; i++) { ctx.beginPath(); for (var sx = 0; sx <= w; sx += 8 * u) ctx.lineTo(sx, su + i * 10 * u + Math.sin(sx / (30 * u) + t * 1.5 + i) * 2 * u); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(6,22,20,0.75)'; ctx.fillRect(cx - 26 * u, 0, 6 * u, su); ctx.fillRect(cx + 20 * u, 0, 6 * u, su); // kanal duvarları
+      var ix = cx, iy = h * 0.9 + (su - h * 0.9) * yuks; // havuzdaki ışık
+      if (akis < 1) parilti(ix, iy, (40 + 30 * yuks) * u, '120,225,205', 0.7 * (1 - akis));
+      for (i = 0; i < 24; i++) {
+        var gec = kolay((p - 1.6 - i * 0.05) / 1.4); if (gec <= 0) continue;
+        var ay = iy - gec * (iy - h * 0.12) + ((i * 37) % 11) * u, ax = cx + Math.sin(i * 1.9 + t * 2.4) * 9 * u;
+        parilti(ax, ay, 8 * u, '232,242,124', 0.8 * (1 - kova * 0.5));
+        ctx.fillStyle = '#fbffd8'; ctx.beginPath(); ctx.arc(ax, ay, 1.7 * u, 0, Math.PI * 2); ctx.fill();
+      }
+      var ky2 = h * 0.04 + (1 - kova) * -40 * u + kova * 30 * u; // kova yukarıda belirir, dolu sallanır
+      if (kova > 0) {
+        ctx.globalAlpha = kova;
+        ctx.strokeStyle = 'rgba(190,180,160,.8)'; ctx.lineWidth = 1.5 * u; ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, ky2); ctx.stroke();
+        ctx.save(); ctx.translate(cx, ky2); ctx.rotate(Math.sin(t * 1.6) * 0.06);
+        ctx.fillStyle = '#5a4430'; ctx.beginPath(); ctx.moveTo(-16 * u, 4 * u); ctx.lineTo(16 * u, 4 * u); ctx.lineTo(12 * u, 30 * u); ctx.lineTo(-12 * u, 30 * u); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(120,225,205,.95)'; ctx.fillRect(-14 * u, 4 * u, 28 * u, 5 * u);
+        parilti(0, 6 * u, 40 * u, '232,242,124', 0.5);
+        ctx.restore(); ctx.globalAlpha = 1;
+      }
+      cy = su - 30 * u;
     } else {
       // kule: Çıra fenere yükselir, fener yanar, ışık bütün kuyuya yayılır
       var fy2 = h * 0.2, yuk = kolay((p - 0.7) / 1.6), tut = kolay((p - 2.3) / 0.8);
@@ -2908,7 +2952,9 @@
   // Maçta duraklat yok (iki tarafın saati aynı): duraklat düğmesi "Maçtan çık?" sorar, çıkan yenilir (ranked'de giriş altını gider).
   // Rakip yalnız konum akışından soluk çizilir (karakterin silik hattı; efekt, ses, titreşim yok); maç kuralları js/kapisma.js'de.
   var KAP = window.KuyuKapisma || null, kap = null, kapAyar = null;
-  if (KAP && KAP.MAKARA) KAP.MAKARA.acik = SARNIC_YAYIN; // v0.99.53: makara Yarış ve 30 Saniye'de (176'yı geçene), bayrak arkasında
+  if (KAP && KAP.MAKARA) KAP.MAKARA.acik = SARNIC_YAYIN;
+  if (KAP && KAP.OTUZ) KAP.OTUZ.acik = /[?&]otuz=yeni(&|$)/.test(location.search); // v0.99.54: 30 Saniye puan kuralı, onaydan önce yalnız deneme adresinde
+  function otuzYeni(ag) { return !!(KAP && KAP.OTUZ && KAP.OTUZ.acik) && !ag; } // ağ maçı eski kuralda (sunucu kararı) // v0.99.53: makara Yarış ve 30 Saniye'de (176'yı geçene), bayrak arkasında
   // Rank ve özel görev (v0.99.36 mekanik, v0.99.37 arayüz; docs/istisare-11-rank.md): ranked açılınca (10. bölüm) rank da açık.
   // Bot döneminde "deneme sezonu" (aylık geçiş işler; genel eşleşmede sıfırlanır); kayıt cihazda (save.rank), 5b'de sunucuya.
   var RNK = window.KuyuRank || null, RANK_ZORLA = /[?&]rank=1(&|$)/.test(location.search);
@@ -2916,6 +2962,7 @@
   function rankKayit() { save.rank = RNK.duzelt(save.rank, RNK.ayAnahtar(new Date())); return save.rank; } // v0.99.37: aylık sezon
   var KAP_AD = { yaris: 'Yarış', otuz: '30 Saniye', su: 'Sudan Kaç' };
   var KAP_KURAL = { yaris: 'İlk tepeye varan kazanır', otuz: 'En yüksek hıza ulaşan kazanır', su: 'Su hızlanarak yükselir, son kalan kazanır' };
+  function kapKural(mod, ag) { return mod === 'otuz' && otuzYeni(ag) ? 'Puan: en yüksek hız + yükseklik ÷ 3' : KAP_KURAL[mod]; }
   var KAP_RENK = { yaris: '#5ec8ff', otuz: '#ffe066', su: '#5fd38d' };
   // Kayıt: son oynanan sıradan mod, bot gücü (bot döneminde kazanınca bir kademe güçlenir, kaybedince zayıflar), maç sayıları
   // v0.99.38: yeni kayıtta bot en zayıf kademeden (Acemi) başlar (Kapışma ilk günden açık; Törehan 06/12)
@@ -3024,7 +3071,7 @@
         '<span class="kp-vs" aria-label="' + dl('karşı') + '">VS</span>' +
         '<div class="kp-oy kp-rakip"><i class="kp-civi" aria-hidden="true"></i><canvas id="kpRakipC" width="96" height="96" aria-hidden="true"></canvas><b>' + (A.ag ? kapAdTemiz(M.rakip.ad) : dl(M.rakip.ad)) + '</b><small class="kp-yapay' + (A.ag ? ' kp-arkadas' : '') + '">' + dl(A.ag ? 'arkadaş' : 'yapay') + '</small></div>' +
         '</div>' +
-        '<div class="kp-mod" style="--kp-renk:' + KAP_RENK[kap.mod] + '"><b>' + dl(KAP_AD[kap.mod]) + (A.ranked ? ' · ' + dl('Ranked') : '') + '</b><span>' + dl(KAP_KURAL[kap.mod]) + '</span></div>' +
+        '<div class="kp-mod" style="--kp-renk:' + KAP_RENK[kap.mod] + '"><b>' + dl(KAP_AD[kap.mod]) + (A.ranked ? ' · ' + dl('Ranked') : '') + '</b><span>' + dl(kapKural(kap.mod, A.ag)) + '</span></div>' +
         (kap.yeniOyuncu ? '<p class="kp-ipucu">' + dl('Sol yarı sola, sağ yarı sağa kanca atar') + '</p>' : '') + // v0.99.38: ilk bölümleri geçmemiş oyuncuya
         (kap.gorev ? '<div class="kp-gorev-aski"><i class="kp-ip" aria-hidden="true"></i><div class="kp-gorev" role="note" aria-label="' + dl('Görev: {g}', { g: kapGorevYazi(kap.gorev) }) + ' · +' + RNK.GOREV + '">' +
           IKS(KAP_GOREV_IK[kap.gorev.id]) + '<span><small>' + dl('Görev') + '</small><b>' + kapGorevYazi(kap.gorev) + '</b></span><em>+' + RNK.GOREV + '</em></div></div>' : '') +
@@ -3141,7 +3188,7 @@
       x.fillStyle = '#ff6fa8'; x.fill(); x.lineWidth = 4; x.strokeStyle = '#15112a'; x.lineJoin = 'round'; x.stroke();
     };
     var bitti = function () {
-      $('kpBaslik').textContent = dl(KAP_AD[k.mod]); $('kpSure').textContent = dl(KAP_KURAL[k.mod]);
+      $('kpBaslik').textContent = dl(KAP_AD[k.mod]); $('kpSure').textContent = dl(kapKural(k.mod, false));
       tone(784, 0.12, 'triangle', 0.05); setTimeout(function () { tone(1175, 0.18, 'triangle', 0.05); }, 100); buzz([10, 30, 10]);
       kapZam(function () { kapPerde('kart'); }, 1100);
     };
@@ -3259,10 +3306,15 @@
     if (key === lastHud && !force) return; lastHud = key;
     var rk = function (deger, aria) { return rozet('r-rakip', 'metre', deger, dl('rakip'), aria); };
     if (kap.mod === 'otuz') {
-      var kalan = Math.max(0, Math.ceil(A.sure - M.t));
+      var kalan = Math.max(0, Math.ceil(A.sure - M.t)), yeni = otuzYeni(kap.ag);
       $('puan').innerHTML = kalan + '<small>' + dl('sn') + '</small>';
       $('puan').classList.toggle('son5', kalan <= 5 && kap.faz === 'mac'); // son 5 sn renk değiştirir, büyümez
       var hz = Math.round(E.speedMs(a.maxVy));
+      if (yeni) { // v0.99.54: puan çipi (hız + yükseklik ÷ 3); altında küçük hız · metre
+        var pa = KAP.otuzPuan(a), pb = KAP.otuzPuan(b);
+        $('cipler').innerHTML = rozet('r-hiz r-puan', 'hiz', pa, dl('puan'), dl('puanın {p}: {h} m/sn, {m} m', { p: pa, h: fmt(E.speedMs(a.maxVy), 0), m: m }), '<i class="r-alt">' + dl('{n} m/sn', { n: fmt(E.speedMs(a.maxVy), 0) }) + ' · ' + m + ' m</i>') +
+          rk(pb, dl('rakibin puanı {p}', { p: pb }));
+      } else
       $('cipler').innerHTML = rozet('r-hiz', 'hiz', fmt(E.speedMs(a.maxVy), 0), dl('en yüksek'), dl('en yüksek hızın {n} m/sn', { n: fmt(E.speedMs(a.maxVy), 0) })) +
         rk(fmt(E.speedMs(b.maxVy), 0), dl('rakibin en yüksek hızı {n} m/sn', { n: fmt(E.speedMs(b.maxVy), 0) }));
       if (hz > kap.rekorVy) { if (kap.rekorVy > 0 && M.t - kap.ziplaT > 0.6) { rozetZipla('#cipler .r-hiz'); kap.ziplaT = M.t; } kap.rekorVy = hz; } // yeni en yüksek hız: rozet zıplar
@@ -3290,7 +3342,7 @@
   }
 
   // ---------- sonuç (§9) ----------
-  var KAP_NEDEN = { tepe: 'Tepeye ilk varan kazanır', hiz: 'En yüksek hıza ulaşan kazanır', yukseklik: 'Hızlar eşit: yüksekte olan kazandı', su: 'İlk sönen kaybeder',
+  var KAP_NEDEN = { tepe: 'Tepeye ilk varan kazanır', hiz: 'En yüksek hıza ulaşan kazanır', yukseklik: 'Hızlar eşit: yüksekte olan kazandı', puan: 'Puanı yüksek olan kazanır', su: 'İlk sönen kaybeder',
     ikisi: 'İkiniz de söndünüz: yüksekte olan kazandı', sure: 'Süre doldu: yüksekte olan kazandı', terk: 'Maçtan çıktın: yenilmiş sayılırsın' };
   function kapSonuc() {
     if (resultShown) return;
@@ -3316,6 +3368,7 @@
     var title = dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin');
     function deger(d) {
       if (kap.mod === 'yaris') return d.status === 'won' ? sureYazi(d.bitisT) : dl('{n} m kaldı', { n: Math.max(0, A.bitisM - d.m) });
+      if (kap.mod === 'otuz' && otuzYeni(kap.ag)) return '<em class="kap-puan">' + dl('{p} puan', { p: KAP.otuzPuan(d) }) + '</em> ' + dl('{n} m/sn', { n: fmt(E.speedMs(d.maxVy), 0) }) + ' · ' + d.m + ' m'; // v0.99.54
       if (kap.mod === 'otuz') return dl('{n} m/sn', { n: fmt(E.speedMs(d.maxVy), 0) }) + ' · ' + d.m + ' m';
       return (d.sondu ? sureYazi(d.t) : sureYazi(s.sure)) + ' · ' + d.m + ' m';
     }
@@ -3633,7 +3686,7 @@
     kaz.kralice = kraliceOd;
     // v0.99.5 (İstişare 8 P1·6): bölgenin son bölümü ilk kez geçildi → kutlama ve bölgeye özel, satılmayan görünüm
     var bAr = bolgeAraligi(levelNo), bOd = null, bSonu = levelNo === bAr.b;
-    if (bSonu && !bAr.sarnic) { bOd = EKO.bolgeOdul(save, EKO.bolgeOdulAnahtar(bAr.bi, bAr.ikinci)); if (bOd) persist(); }
+    if (bSonu) { bOd = EKO.bolgeOdul(save, EKO.bolgeOdulAnahtar(bAr.bi, bAr.ikinci)); if (bOd) persist(); } // v0.99.54: Sarnıç sonu da (sarnic1)
     var bYildiz = 0, bTop = 0;
     if (bSonu) for (var bm = bAr.a; bm <= bAr.b; bm++) { var bdef = levelDef(bm), bk = bestKayit()[bm] || {}; bYildiz += yildiz(bk, (bdef.rings || []).filter(function (r) { return r[2] === 'ff'; }).length); bTop += 3; }
     var bolgeHtml = bSonu ? '<div class="bolge-sonu' + (bOd ? ' odullu' : '') + '"><b>' + dl('{b} tamam!', { b: dl(BOLGELER[bAr.bi] ? BOLGELER[bAr.bi].ad : 'Bölge') + (bAr.ikinci ? ' · ' + dl('ikinci yolculuk') : '') }) + '</b>' +

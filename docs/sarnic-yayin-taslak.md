@@ -1,4 +1,6 @@
-# Sarnıç · yayın öncesi taslak (onay bekliyor)
+# Sarnıç · yayın öncesi taslak
+
+**Onaylandı (Törehan 07/12) ve v0.99.54'te gizli sürümde (`?sarnic=1`):** §1 metinleri (EN'de kesme işaretsiz öneri sürümleri; Çıra'nın oyundaki İngilizce adı "Ember" olduğu için final "The light in the pool belonged to Ember."), §2 eşyaları ve fiyatları (pelerin "Bölge ödülü" etiketiyle). Su damlası sezon şeridine aday (`serit: true`); şerit gelene dek Market'te satılır. Ekonomi ölçümü (`SARNIC=1 node tools/ekonomi-olcum.js`): ortalama gün ~153 (değişmedi), Dolap 84 → 91 gün, satılık katalog 13.630 → 14.670. Modlarda makara sıklığı seçenek 1 (Fable 07/12). 30 Saniye kazanma kuralı ayrı: `docs/otuz-puan.md`.
 
 Fable görevi 06/12/2026. Bu belge **yalnız taslak**: metinler ve eşyalar Törehan onaylamadan oyuna eklenmez. Sarnıç yayında gizli kalır (`?sarnic=1`); herkese açmak Törehan'ın onayından sonra. Kaynak: `docs/sarnic-plan.md` §3 (hikâye), §5 (ekonomi), §6 (modlar).
 

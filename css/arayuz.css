@@ -1302,6 +1302,7 @@ body:has(.katman-ust:not([hidden])) .bildirim { bottom: auto; top: calc(18px + e
 #oyunEkrani .rozet.tam { background: var(--s-bocek); border-color: var(--s-cizgi); color: var(--s-cizgi); }
 #oyunEkrani .rozet.tam b { text-shadow: none; } #oyunEkrani .rozet.tam small { color: var(--s-cizgi); }
 #oyunEkrani .rozet.r-akis.aktif:not(.tam), #oyunEkrani .rozet.r-hiz.aktif { border-color: rgba(255,122,47,.8); }
+#oyunEkrani .rozet .r-alt { grid-column: 1 / -1; justify-self: center; margin-top: 2px; font: 800 9.5px/1 var(--font-metin); font-style: normal; letter-spacing: .3px; color: var(--s-krem); white-space: nowrap; font-variant-numeric: tabular-nums; } /* v0.99.54 puan çipi */
 #oyunEkrani .rozet.kacti { opacity: .5; } #oyunEkrani .rozet.kacti b { color: var(--s-soluk); }
 /* Günlük ve Haftalık: puan üstte ortada */
 #oyunEkrani .puan { position: absolute; left: 50%; top: calc(6px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); text-align: center; font-size: 30px; white-space: nowrap; }
@@ -1748,6 +1749,9 @@ li.yapay { opacity: .72; }
 #oyunEkrani .kap-satir { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 13px; background: var(--s-gece); border: 2.5px solid var(--s-cizgi); box-shadow: 0 2px 0 var(--s-cizgi); text-align: left; }
 #oyunEkrani .kap-satir b { font: 400 17px/1.1 var(--font-afis); letter-spacing: .3px; color: #fff; }
 #oyunEkrani .kap-satir span { font: 800 13.5px var(--font-metin); color: var(--s-soluk); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* v0.99.54: 30 Saniye puan kuralı (?otuz=yeni): satırda puan üstte, hız · metre altında küçük */
+#oyunEkrani .kap-satir span .kap-puan { display: block; text-align: right; font: 400 17px/1.1 var(--font-afis); font-style: normal; color: #fff; letter-spacing: .3px; }
+#oyunEkrani .kap-satir.kazanan span .kap-puan { color: var(--s-bocek); }
 #oyunEkrani .kap-satir.kazanan { border-color: var(--s-bocek); box-shadow: 0 2px 0 var(--s-cizgi), 0 0 14px 1px rgba(255,224,102,.35); }
 #oyunEkrani .kap-satir.kazanan span { color: var(--s-bocek); }
 #oyunEkrani .kap-altin { display: flex; align-items: center; justify-content: center; gap: 6px; font: 400 18px var(--font-afis); letter-spacing: .3px; color: #fff6c8; }

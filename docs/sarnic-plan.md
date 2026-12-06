@@ -178,8 +178,8 @@ Kural (v0.70'den beri yeni mekanikler için): önce Hikâye'de öğretilir, sonr
 | 1 | Görünüş (bölge 4 "sarnic": duvar, kemer, su, ışık) ✅ v0.99.48. İki yol arayüzü (harita sekmeleri, yol çipi, açılış kuralı) onaydan sonra: yaklaşım `docs/sarnic/iki-yol.md` | v0.99.48 |
 | 2 | 15 imza bölümü + `tools/sarnic-denge.js` ✅ v0.99.49 (uzunluk 174–446 m, temkinli 13–44 sn: §1'deki 50–110 m yerine Kuyu kısa bölümleri gibi) | v0.99.49 |
 | 3 | 25 tarifli bölüm ✅ v0.99.52: `gen.js` yerine `sarnic.js` → `TARIF` + `tarifYap` (imza kalıpları, ayrı tohum), 167–315 m, temkinli 17–33 sn | v0.99.52 |
-| 4 | Hikâye: kartlar, notlar, geçiş ve final sahnesi; İngilizce | v0.99.51 |
-| 5 | Ekonomi: bölge ödülü, 4 Market eşyası | v0.99.52 |
+| 4 | Hikâye ✅ v0.99.54 (Törehan onayı 07/12): açılış ve bölme kartları, 3 not (174, 189, 202), 206 final sahnesi; İngilizce | v0.99.54 |
+| 5 | Ekonomi ✅ v0.99.54: Sarnıç pelerini (206) + 4 Market eşyası, `SARNIC_ESYA` bayrağı; Dolap 84 → 91 gün | v0.99.54 |
 | 6 | Modlar ✅ v0.99.53, bayrak arkasında: Kapışma Yarış/30 Saniye (176), Günlük (07/12); ölçüm `docs/sarnic-yayin-taslak.md` §3 | v0.99.53 |
 
 Her adımda: `kontrol.js`, regresyon (166 bölüm, Günlük/Haftalık, Kapışma birebir aynı), telefon testi maddesi. Görev 4 ve Görev 5b sırası Fable'da.

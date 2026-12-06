@@ -585,7 +585,7 @@
     KAP_MODLAR.forEach(function (m) {
       h += '<div class="aski kap-mod-aski"><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i>' +
         '<button type="button" class="kap-mod-kart' + (m.id === son ? ' son' : '') + '" data-mod="' + m.id + '" style="--kp-renk:' + m.renk + '">' +
-        '<span class="km-ik">' + IK.svg(m.ik) + '</span><span class="km-yazi"><b>' + tx(m.ad) + '</b><small>' + tx(m.kural) + '</small></span>' +
+        '<span class="km-ik">' + IK.svg(m.ik) + '</span><span class="km-yazi"><b>' + tx(m.ad) + '</b><small>' + tx(m.id === 'otuz' && kapModAmac !== 'oda' && window.KuyuKapisma && window.KuyuKapisma.OTUZ && window.KuyuKapisma.OTUZ.acik ? 'Hız + yükseklik puanı · 30 sn' : m.kural) + '</small></span>' + // v0.99.54: ?otuz=yeni
         (m.id === son ? '<em class="km-son">' + tx('Son oynanan') + '</em>' : '') + '</button></div>';
     });
     $('kapModlar').innerHTML = h;
@@ -1338,8 +1338,9 @@
     urunId = id;
     if (G.urunYeni(id)) { G.urunGordu(id); if (current === 'ekDolap') renderMarket(); else marketNoktaYaz(); } // v0.97: ürünü görmek bütün rozetlerini siler
     var nad = EK.nadirlik(it), d = urunDurum(it), has = sahipMi(id), on = save().dolap.kusan[it.tur] === id, v = G.vitrin();
+    // v0.99.54: bölge sonu ödülünde nadirlik yerine "Bölge ödülü" (fiyatsız eşya "Sıradan" görünüyordu)
     $('urunAd').textContent = it.ad;
-    $('urunNadir').textContent = tx(EK.NADIRLIK[nad]) + ' · ' + tx(EK.TURLER[it.tur]); $('urunNadir').className = 'n-yazi n-' + nad;
+    $('urunNadir').textContent = (it.bolgeOdul ? tx('Bölge ödülü') : tx(EK.NADIRLIK[nad])) + ' · ' + tx(EK.TURLER[it.tur]); $('urunNadir').className = 'n-yazi n-' + nad;
     var not = it.tur === 'karakter' ? 'Aynı boyut ve hız, yalnız görünüş.' : '';
     if (it.etkinlik) not = tx('{e} olarak açılır; Market\'te satılmaz.', { e: tx(it.etkinlik) });
     else if (it.isik) not = tx('Kuyunun ışığı {n}. seviyeye gelince kendiliğinden açılır.', { n: it.isik });
@@ -1506,7 +1507,7 @@
     var EK = window.KuyuEkonomi, it = EK.item(kolSecili); if (!it) return;
     var has = sahipMi(it.id), on = save().dolap.kusan[it.tur] === it.id, nad = EK.nadirlik(it), b = $('kolGiy'), ac = '';
     $('kolAd').textContent = it.ad;
-    $('kolNadir').textContent = tx(EK.NADIRLIK[nad]) + ' · ' + tx(EK.TURLER[it.tur]); $('kolNadir').className = 'n-yazi n-' + nad;
+    $('kolNadir').textContent = (it.bolgeOdul ? tx('Bölge ödülü') : tx(EK.NADIRLIK[nad])) + ' · ' + tx(EK.TURLER[it.tur]); $('kolNadir').className = 'n-yazi n-' + nad;
     b.disabled = false;
     if (on) { b.textContent = 'KUŞANILDI'; b.disabled = true; }
     else if (has) b.textContent = 'GİY';

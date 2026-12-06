@@ -495,6 +495,15 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 77. Sarnıç hikâyesi, eşyalar ve 30 Saniye puanı (v0.99.54, 10 dk)
+Adresler: https://thorehan.github.io/hoook/?sarnic=1 ve https://thorehan.github.io/hoook/?kapisma=otuz&bot=1&otuz=yeni
+- [ ] 177, 187, 197'ye ilk girişte kısa bölme kartı çıkıyor mu, oyunu durdurmadan kayboluyor mu?
+- [ ] 174, 189, 202'de bekçinin notu bulunuyor mu; Profil → Çıra'nın yolu → Sarnıç'ta görünüyor mu?
+- [ ] 206 geçilince final sahnesi (havuzdan ışık, kova) ve "Sarnıç tamam! Ödül: Sarnıç pelerini" geliyor mu?
+- [ ] Market'te Yosun ip, Su damlası, Sarnıç rengi, Turkuaz alev; Koleksiyon'da pelerinde "Bölge ödülü" yazıyor mu?
+- [ ] 30 Saniye (`otuz=yeni`): puan çipi okunuyor mu, sonuç kartında puan anlaşılır mı, kural adil mi?
+- **Karar:** Sarnıç açılsın mı? 30 Saniye puan kuralı açılsın mı?
+
 ## 76. Makara modlarda (v0.99.53, 8 dk)
 Adres: https://thorehan.github.io/hoook/?sarnic=1. Asıl soru: **makara Günlük ve Kapışma'da akışı bozmadan küçük bir ödül anı mı?** (Günlük'te makara 07/12 gününden itibaren.)
 - [ ] Günlük Kuyu (07/12 ve sonrası): koşuda bir iki makara çıkıyor mu, ilkinde tanıtım kartı geliyor mu?

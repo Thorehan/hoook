@@ -23,7 +23,11 @@
     // Eski Kule
     { bolum: 68, metin: 'Kulenin merdiveni yüz on iki basamak. Her gece sayıyorum, her gece pencereye bakıyorum.' },
     { bolum: 76, metin: 'Fenerin camını sildim, yağını doldurdum. Bir tek sen eksiksin.' },
-    { bolum: 83, metin: 'Az kaldı Çıra. Pencerede seni bekliyorum.' }
+    { bolum: 83, metin: 'Az kaldı Çıra. Pencerede seni bekliyorum.' },
+    // Sarnıç (v0.99.54, Törehan onayı 07/12): yalnız Sarnıç açıkken bulunur ve sayılır (game.js → SARNIC_YAYIN); tools/bot.js bunları atlar
+    { bolum: 174, metin: 'Bu makaraları babamla kurmuştuk. Kovalar sabaha dek inip çıkardı.', sarnic: true },
+    { bolum: 189, metin: 'Sarnıç hiç kurumadı. Kuraklıkta bile köy buradan su içti.', sarnic: true },
+    { bolum: 202, metin: 'Kova bir gece boş döndü. O gece aşağıda bir ışık gördüm.', sarnic: true }
   ];
   NOTLAR.forEach(function (n, i) { n.no = i + 1; n.bolge = Math.floor(i / 3); });
   // v0.99.18 (A4): notlar dile göre (js/dil.js; Node'da Türkçe)

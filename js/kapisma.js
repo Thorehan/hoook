@@ -35,6 +35,11 @@
   // v0.99.53 (Sarnıç, plan §6, Fable 06/12): makara I. bölme bitince (176) Yarış ve 30 Saniye'de; Sudan Kaç'a girmez.
   // Bayrak arkasında (MAKARA.acik, oyunda SARNIC_YAYIN): kapalıyken türler ve parkurlar bugünkü gibi.
   var MAKARA = { acik: false, bolum: 176 };
+  // v0.99.54 (Törehan 07/12, Fable C): 30 Saniye'de yeni kazanma kuralı, puan = en yüksek hız (m/sn) + yükseklik (m) ÷ bol.
+  // Bayrak arkasında (OTUZ.acik, oyunda ?otuz=yeni). Ağ (arkadaş odası) maçları eski kuralda: kazananı sunucu kapisma-ag.js ile
+  // verir, iki uç aynı kuralı kullanmalı (sürüm uyumu docs/otuz-puan.md). Puan eşitse yüksek hız, o da eşitse berabere.
+  var OTUZ = { acik: false, bol: 3 };
+  function otuzPuan(d) { return Math.round((d.maxVy || 0) / 20 + (d.m || 0) / OTUZ.bol); }
   function acikTurler(enYuksek) { var n = enYuksek == null ? 999 : enYuksek, o = {}; for (var k in OGRENME) o[k] = n >= OGRENME[k]; if (MAKARA.acik) o.makara = n >= MAKARA.bolum; return o; }
 
   // Botla önceden elenmiş tohum havuzu (tools/kapisma-olcum.js HAVUZ=1 ile üretilir). Boşsa tohum serbest.
@@ -237,7 +242,11 @@
         neden = 'tepe';
       } else if (this.t >= A.enCok) { kazanan = a.m > b.m ? 'oy' : b.m > a.m ? 'rakip' : 'berabere'; neden = 'sure'; }
     } else if (m === 'otuz') {
-      if (this.t >= A.sure) {
+      if (this.t >= A.sure && OTUZ.acik && !this.ag) {
+        var pa = otuzPuan(a), pb = otuzPuan(b);
+        kazanan = pa > pb ? 'oy' : pb > pa ? 'rakip' : a.maxVy > b.maxVy ? 'oy' : b.maxVy > a.maxVy ? 'rakip' : 'berabere';
+        neden = 'puan';
+      } else if (this.t >= A.sure) {
         var fark = a.maxVy - b.maxVy;
         var ayri = Math.abs(fark) >= Math.max(1, A.esik || 0);
         kazanan = ayri ? (fark > 0 ? 'oy' : 'rakip') : a.m > b.m ? 'oy' : b.m > a.m ? 'rakip' : 'berabere';
@@ -300,7 +309,7 @@
   }
 
   var api = { MODLAR: MODLAR, CARK_IKI: CARK_IKI, AYAR: AYAR, OGRENME: OGRENME, HAVUZ: HAVUZ, GUCLER: GUCLER, TEST_TARZ: TEST_TARZ,
-    acikTurler: acikTurler, MAKARA: MAKARA, AgKaynagi: AG && AG.AgKaynagi, suHizi: suHizi, suTakvim: suTakvim, parkur: parkur, Taraf: Taraf, Bot: Bot, BotKaynagi: BotKaynagi, Mac: Mac, cark: cark, havuzTohum: havuzTohum, rng: rng,
+    acikTurler: acikTurler, MAKARA: MAKARA, OTUZ: OTUZ, otuzPuan: otuzPuan, AgKaynagi: AG && AG.AgKaynagi, suHizi: suHizi, suTakvim: suTakvim, parkur: parkur, Taraf: Taraf, Bot: Bot, BotKaynagi: BotKaynagi, Mac: Mac, cark: cark, havuzTohum: havuzTohum, rng: rng,
     GOREVLER: GOREVLER, gorevSec: gorevSec, gorevBak: gorevBak, gorevIlerleme: gorevIlerleme };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuKapisma = api;

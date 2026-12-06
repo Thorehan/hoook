@@ -1,0 +1,98 @@
+# 30 Saniye · hız + yükseklik puanı (v0.99.54, onay bekliyor)
+
+Törehan'ın kararı (07/12): 30 Saniye'de kazanan, hız ve yükseklikten kurulan bir puanla belirlenir. Fable'ın hedefleri:
+- tek taraf Acemi, Orta ve İyi'ye karşı 0/12,
+- üst kademe alttakini yener (Orta–Acemi de),
+- eşit güçteki maçlar dengeli kalır,
+- spam İyi'ye kaybeder.
+
+**Durum:** kod yazıldı, bayrak arkasında ve kapalı. Yalnız deneme adresinde açılır: `?otuz=yeni` (örnek: `?kapisma=otuz&bot=1&otuz=yeni`). Onaydan önce yayına açılmaz. Bayraksız her şey bugünkü gibi (regresyon taban3 ile birebir).
+
+## 1 · Formül
+
+**Puan = en yüksek hız (m/sn) + yükseklik (m) ÷ 3**, tam sayıya yuvarlanır (`kapisma.js` → `otuzPuan`, `OTUZ.bol = 3`).
+- Puan yüksek olan kazanır.
+- Puanlar eşitse en yüksek hızı büyük olan kazanır. O da eşitse berabere.
+
+Örnek: 127 m/sn, 943 m → 127 + 314 = **442**. Orta bot ~83 m/sn, ~400 m → ~216.
+
+### Denenen formüller
+
+Ham veri: her eşleşmede iki tarafın en yüksek hızı ve yüksekliği, makaralı parkur, `HAVUZ.otuz`'un ilk 12 tohumu. Botlar maçın skoruna bakmadığı için aynı maçlar her formülle yeniden puanlandı.
+
+| Eşleşme | Eski: yalnız hız | hız + m × 0,2 | hız + m ÷ 4 | **hız + m ÷ 3** | hız + m ÷ 2 |
+|---|---|---|---|---|---|
+| Acemi = Acemi | 4-8 | 4-8 | 4-8 | 4-8 | 4-8 |
+| Orta = Orta | 6-6 | 8-4 | 8-4 | 9-3 | 9-3 |
+| İyi = İyi | 7-5 | 7-5 | 6-6 | 5-7 | 5-7 |
+| Usta = Usta | 3-8 (1 ber.) | 8-4 | 8-4 | 8-4 | 8-4 |
+| Efsane = Efsane | 7-4 (1 ber.) | 9-3 | 9-3 | 9-3 | 9-3 |
+| Orta > Acemi | **5-7** | 10-2 | 10-2 | 10-2 | 11-1 |
+| Usta > İyi | 9-3 | 12-0 | 12-0 | 12-0 | 12-0 |
+| Efsane > Usta | 8-3 (1 ber.) | 12-0 | 12-0 | 12-0 | 12-0 |
+| İyi > Orta, Efsane > Orta | 12-0 | 12-0 | 12-0 | 12-0 | 12-0 |
+| Spam – İyi | 1-11 | 1-11 | 1-11 | 1-11 | 0-12 |
+| Spam – Acemi | 10-2 | 12-0 | 12-0 | 12-0 | 12-0 |
+| **Tek taraf – Acemi** | **7-5** | 2-10 | 2-10 | **1-11** | 1-11 |
+| **Tek taraf – Orta** | **7-5** | 0-12 | 0-12 | **0-12** | 0-12 |
+| Tek taraf – İyi | 1-11 | 0-12 | 0-12 | 0-12 | 0-12 |
+
+24 maçta da (aynı havuzun ilk 24 tohumu) en iyi ikisi aynı çıkıyor:
+
+| | ÷ 3 | ÷ 2 |
+|---|---|---|
+| Tek taraf: Acemi / Orta / İyi | 2 / 1 / 0 | 2 / 1 / 0 |
+| Orta > Acemi | 19-5 | 20-4 |
+| Spam – İyi | 1-23 | 0-24 |
+
+İki oranlı formül de denendi: "hız ve yüksekliğin rakibe oranlarının toplamı" ve "hız × yükseklik". Tek taraf sonucu 3 / 1 / 0, Orta > Acemi 19-5. ÷ 3'ten iyi değiller ve oyuncuya tek bir sayı olarak gösterilemiyorlar (puan rakibe bağlı).
+
+**Seçim: ÷ 3.** ÷ 2 neredeyse aynı sonucu veriyor, ama hızın payı küçülüyor ve mod "30 saniyede yükseklik"e döner (Yarış'a benzer). ÷ 3'te iki eşit oyuncu arasındaki ~5 m/sn hız farkı ile ~15 m yükseklik farkı aynı ağırlıkta.
+
+### Resmî ölçüm (`OTUZ_YENI=1 node tools/kapisma-olcum.js 12 otuz`, yuvarlanmış puanla)
+
+| | Makarasız | Makaralı |
+|---|---|---|
+| Eşit güç (Acemi…Efsane) | 5-7, 8-4, 3-9, 8-4, 7-5 | 4-8, 9-3, 5-7, 8-4, 9-3 |
+| Orta > Acemi | 10-2 | 10-2 |
+| İyi > Orta, Usta > İyi, Efsane > Usta, Efsane > Orta | 12-0, 12-0, 12-0, 12-0 | 12-0, 12-0, 12-0, 12-0 |
+| Spam – İyi / Acemi | 0-12 / 12-0 | 1-11 / 12-0 |
+| Tek taraf – Acemi / Orta / İyi | **2 / 0 / 0** | **1 / 0 / 0** |
+| Eski kural, tek taraf | 6 / 7 / 1 | 7 / 7 / 1 |
+
+### Neden 0/12 olmuyor
+
+Tek tarafın Acemi'yi yendiği kalan maçta (havuzun 11. tohumu) tek taraf Acemi'den **hem hızlı hem yüksek**: 87 m/sn ve 392 m, Acemi'de 78 m/sn ve 379 m. Hızı ve yüksekliği ödüllendiren hiçbir formül bu maçı Acemi'ye veremez. Acemi botu %10 hata yapıyor; bu tohumda tek taraf ondan iyi tırmanıyor.
+
+Sıfıra indirmenin yolları (karar Fable'da, bu sürümde yok):
+- Acemi botunu biraz güçlendirmek (hata %10 → %8).
+- Puana üçüncü bir ölçü eklemek (ör. akış ya da TAM bırakış). Formül uzar, oyuncuya anlatması zorlaşır.
+
+## 2 · Oyuncuya görünen kısım (yaklaşım)
+
+Arayüz ilkeleri: tırmanırken büyük yazı yok, mini yazı ≤14 px, büyüme animasyonu yok, 44 px dokunma alanı. Yeni öğe eklenmedi; var olan dört yer değişti.
+
+1. **Maç başı kartı (VS):** mod satırı "Puan: en yüksek hız + yükseklik ÷ 3". Kuralın tek açıklandığı yer burası.
+2. **Maç içi gösterge:** soldaki çip artık **puan** (büyük sayı). Altında 9,5 px mini satır "99 m/sn · 496 m": puanın nereden geldiği görünür. Sağdaki rakip çipi rakibin puanı. Yeni en yüksek hızda çip yine zıplar (bugünkü his). Puan yükseldikçe sayı sürekli artar; zıplama yalnız hız rekorunda.
+3. **Sonuç kartı:** başlık altında "Puanı yüksek olan kazanır". Her satırda sağda büyük "442 puan", altında küçük "127 m/sn · 943 m". Kazananın puanı sarı.
+4. **Mod seçimi (Sıradan):** 30 Saniye kartının alt yazısı "Hız + yükseklik puanı · 30 sn". Arkadaş odasında mod seçerken eski yazı kalır (oda eski kuralda, aşağıda).
+
+İngilizce: "Score: top speed + height ÷ 3", "Higher score wins", "Speed + height score · 30 s", "{p} points".
+
+Ekran görüntüleri (`docs/otuz/`, gerçek tarayıcı, 360×640, 375×667, 390×844, 430×932):
+- `otuz-mac-*.jpg`: maç içi, 14. saniye
+- `otuz-sonuc-*.jpg`: sonuç kartı
+- `otuz-giris-375.jpg`: VS kartı
+
+Oyuncu tarafı İyi bot ile oynatıldı (`KuyuDebug`), rakip Orta.
+
+## 3 · Kayıtlar, Elo ve arkadaş odası (sürüm uyumu)
+
+- **Kayıtlı maçlar ve Elo geriye dönük değişmez:** kayıtta yalnız sonuç (galip/yenik/berabere) ve rank puanı var. Yeni kural yalnız açıldıktan sonraki maçları etkiler. Bot dönemi rankı da aynı yoldan işler (`RNK.isle`).
+- **Arkadaş odası bugün eski kuralda kalır.** Odada kazananı sunucu ilan eder (`sunucu/src/oda-cekirdek.js`, ortak dosya `js/kapisma-ag.js` → `agKarar`). İstemci bayrağı odayı etkilemez (`otuzYeni(ag)`): bayraklı bir oyuncu bayraksız biriyle eşleşse de iki uç aynı kuralı görür.
+- **Yayına açarken (öneri, sıra önemli):**
+  1. `kapisma-ag.js`: `SINIR.otuz.kural` ('hiz' | 'puan') ve `agKarar`'da puan dalı (aynı `otuzPuan` hesabı, `bol` 3). Özet zaten `maxVy` ve `m` taşıyor, ileti değişmez.
+  2. `PROTOKOL` 1 → 2. Oda kurulurken kural odaya yazılır. Sunucu protokolü 1 olan istemciyi puan kurallı odaya almaz ("Oyunu güncelle"). Eski odalar ve eski istemciler hız kuralıyla oynamayı sürdürür.
+  3. Önce sunucu (Worker) yayınlanır, sonra istemci. İstemci önce giderse sunucu eski kuralla karar verir ve iki uç farklı sonuç gösterir.
+  4. `tools/oda-test.js`'e puan kuralı için karar testleri eklenir: iki taraf aynı kazananı hesaplıyor mu?
+- Ranked (bot) maçlar istemcide karar verir. Bayrak açılınca hemen yeni kurala geçer; ağ ranked'i gelince 2. ve 3. adımla aynı yoldan.
