@@ -15,7 +15,7 @@ Paylaşılan bağlantı (…/hoook/?oda=K7QF) ─► uygulama açılır ─► d
 ## 2 · Giriş: Kapışma alt sayfasında üçüncü seçenek
 
 - Sıradan ve Ranked kartlarının **altında**, tam genişlikte, daha alçak (56 px) üçüncü asılı etiket: **Arkadaşla** + iki küçük figür ikonu, alt yazı "oda kur ya da koda katıl". Sıradan ve Ranked'in görünüşü değişmez; sezon ve altın satırları etiketin altına kayar.
-- Açılış: sıradan Kapışma ile aynı (5. bölümden sonra). 5'ten önce etiket görünmez (alt sayfa da açılmıyor).
+- Açılış: v0.99.38'den beri (Törehan 06/12) sıradan Kapışma ve arkadaş odası ilk açılıştan herkese açık; bölüm eşiği yalnız Ranked'de (36).
 - Dokununca alt sayfa yana kayarak iki seçenekli görünüme geçer (mod seçimi gibi, "‹ Geri" ile döner):
   - **Oda kur** (geniş turuncu düğme) → mod seçimi (bugünkü üç asılı mod kartı, aynı bileşen) → oda kurulur → bekleme odası.
   - **Koda katıl** (ikincil düğme) → kod girişi (§4).
@@ -92,6 +92,7 @@ Tam ekran koyu perde (bugünkü "Rakip aranıyor" perdesi ile aynı çerçeve), 
 ## 10 · Karar gereken iki nokta (önerimle)
 
 1. **Yeni oyuncu bağlantıyı açarsa** (5. bölümden önce, hatta hiç oynamamış): önerim bağlantı herkese çalışsın (sosyal davet kapalı kapıya çarpmasın). Parkur iki oyuncunun öğrendiği halka türlerinin kesişimiyle zaten sade kurulur; maç kartında tek satır kontrol ipucu ("Sol yarı sola, sağ yarı sağa kanca atar") çıkar. Alternatif: 5. bölüme dek "Önce 5. bölümü geç" ve Hikâye'ye yönlendirme.
+   **Karar (Törehan 06/12):** herkese açık; Kapışma ve arkadaş odası ilk açılıştan açık (v0.99.38).
 2. **Mod seçimi:** önerim oda kurulurken seçilsin, bekleme odasında kuran değiştirebilsin (misafir öneremez; basit kalsın).
 
 ## 11 · Uygulama sırası (onaydan sonra)

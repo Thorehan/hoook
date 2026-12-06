@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.37)
+## Son durum (v0.99.38)
+
+- **v0.99.38** (06/12/2026, Fable): açılış kuralı (Törehan 06/12): sıradan Kapışma ilk günden herkese açık, bölüm eşiği yalnız Ranked'de (36, Maden'in sonu; hediye 30 altın orada); altın 10'dan (Günlük) birikir, hap ilk altında görünür; açılmamış girişler gri ve soluk durur, dokununca ne zaman açılacağı yazar; yeni oyuncuya maç kartında kontrol ipucu, bot Acemi'den. Telefonda: `docs/telefon-testi.md` §63. Sırada: Görev 5a (arkadaş odası; yaklaşım onaylı, `docs/istisare-11-arkadas-odasi.md`).
 
 - **v0.99.37** (06/12/2026, Fable, Görev 3 arayüzü): rank açık (bayraksız): 7 kademe rozeti, alt sayfa / Yarışma şeridi / Profil'de rank, maç kartında görev etiketi ve maç içi mini sayaç, sonuçta rank satırı, kademe atlama anı, "30 Saniye eklendi" kartı. Aylık sezon (Diamond+ Platinum'dan başlar), sezon ödülü 5–100 altın sezon sonu kartında. Telefonda: `docs/telefon-testi.md` §62. Sırada: Görev 5a (önce arkadaş odası arayüz yaklaşımı ve kurulum adımları Fable'a).
 

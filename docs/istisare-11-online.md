@@ -51,6 +51,16 @@ Giriş noktası (varsayılan: Yarışma sekmesi, 10. bölümden sonra), sıradan
 
 ## Uygulama günlüğü
 
+### v0.99.38 (06/12/2026) · açılış kuralı: sıradan Kapışma herkese açık (Törehan 06/12)
+
+- Sıradan Kapışma ve arkadaş odası ilk açılıştan herkese açık (5. bölüm eşiği kalktı); ana ekranda Kapışma etiketi ilk günden. Bölüm eşiği yalnız Ranked'de: **36. bölüm** (Maden'in sonu; Törehan 06/12); açılış kartı ve 30 altın hediye 36'da. Ranked'i önceden açmış kayıt (hediye alınmış ya da ranked maç oynanmış) açık kalır; ilerlemesi olan eski kayıtta hepsi açık (değişmedi).
+- **Altın Ranked'den ayrıldı.** Önceden tek eşik vardı: `altinAcik()` = `RANKED_ACILIS` (10), ve bu tek işlev altın toplamayı, altın hapını, Günlük etiketindeki "bugün x/10" sayacını, hediyeyi ve rankı birlikte açıyordu. Şimdi iki işlev: `altinAcik()` 10. bölümden (Günlük Kuyu ile) altın toplamayı ve Günlük sayacını açar; `rankedAcik()` 36'dan Ranked'i, hediyeyi ve rankı. Altın hapı ilk altın kazanılınca görünür; kartında "Ranked 36. bölümü geçince açılır." yazar.
+- Ölçüm (`tools/altin-olcum.js`, "Ranked açılışına birikim"): modelde 10 → 36 arası yeni oyuncu ~3 günde 30, ortalama ~2 günde 20, akışla 1 günde 10 altın biriktirir (hediye hariç). Model oyuncuları hızlı ilerler; gerçek oyuncu günde ~9 altınla 10 → 36 arasında kaç gün geçirirse o kadar biriktirir; 100'ü ancak ~11 günden uzun sürerse aşar.
+- Açılmamış girişler gizlenmez: gri, soluk, kilitli görünür (Market, Görevler, Günlük, Haftalık, Yarışma sekmesi, Kutu, Ranked); dokununca "N. bölümü geçince açılır". Eşikler aynı. Ana ekran etiketlerinde gri görünüş önceden uygulanmıyordu (daha özgül `filter: none` kuralı), düzeltildi.
+- "Yeni: Kapışma!" baloncuğu ilk bölüm geçildikten sonraki ilk gün (oyuncu kontrolü öğrenmişken).
+- Yeni oyuncu: ilk 3 bölümü geçmemişse maç kartında tek satır "Sol yarı sola, sağ yarı sağa kanca atar"; parkur öğrenilmiş halka türleriyle (zaten öyleydi); yeni kayıtta bot Acemi'den başlar (önceden Orta).
+- Ekran görüntüleri `docs/istisare-11/ekran/acilis-{0,3,5,10,36}-{360,375,390,430}.jpg`, `acilis-36-hediye-360.jpg`, `acilis-0-kapisma-sayfa-360.jpg`, `acilis-0-mac-karti-ipucu-360.jpg`.
+
 ### v0.99.37 (06/12/2026) · Görev 3 arayüzü: rank açık, aylık sezon
 
 - Rank bayraksız açık (ranked açılan herkeste); ranked bot gücü artık gizli güçten, maç sonucuna göre uyarlama ranked'de kalktı (sıradanda sürer).

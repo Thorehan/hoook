@@ -448,6 +448,17 @@ Ranked'in açık olduğu kayıtla (10. bölüm geçilmiş). `?rank=1` artık ger
 - [ ] Sezon sonu kartı (ay dönünce ilk açılışta): en iyi kademe › yeni sezon, "+n altın", "Ödülü al" altını veriyor mu; günlük altın tavanı değişmiyor mu; Android geri tuşu da ödülü alıyor mu? (Denemek için telefonun tarihini sonraki aya alıp geri almak yeter.)
 - [ ] Rozetler (`docs/istisare-11/ekran/rank-rozetler-sira.jpg`): Gold rozeti altın parayla karışıyor mu? Yeniden çizilmesi gereken var mı?
 
+## 63. Açılış kuralı (v0.99.38, 5 dk)
+Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
+- [ ] İlk açılışta ana ekranda Kapışma etiketi var mı, Sıradan maç açılıyor mu? Ranked gri, dokununca "36. bölümü geçince açılır" mı? Üst şeritte altın hapı yok mu?
+- [ ] Günlük, Haftalık, Bugün etiketleri ile Market ve Yarışma sekmeleri gri ve soluk mu, kilit rozeti okunuyor mu, dokununca ne zaman açılacağı yazıyor mu?
+- [ ] Hiç bölüm geçmeden Kapışma'ya girince maç kartında "Sol yarı sola, sağ yarı sağa kanca atar" satırı ve "Acemi" rakip görünüyor mu? Maç oynanabiliyor mu?
+- [ ] 1. bölümü geçince ana ekranda "Yeni: Kapışma!" baloncuğu çıkıyor mu?
+- [ ] 3., 5., 10. bölümden sonra Market, Görevler, Günlük/Haftalık renkleniyor, açılış duyurusu geliyor mu? 10'dan sonra Günlük etiketinde "bugün 0/10" sayacı çıkıyor, Ranked hâlâ gri mi?
+- [ ] 10'dan sonra ilk altın toplanınca üst şeritte altın hapı çıkıyor mu? Dokununca kartta "Ranked 36. bölümü geçince açılır." yazıyor mu?
+- [ ] 36. bölümü geçince "Ranked açıldı" kartı ve 30 altın hediye geliyor, Ranked renkleniyor mu?
+- [ ] Ana ekran 360 px'te kalabalık duruyor mu?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:

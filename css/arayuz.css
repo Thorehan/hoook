@@ -1880,3 +1880,10 @@ li.yapay { opacity: .72; }
 #kapKatman .kap-iki { align-items: stretch; }
 #kapKatman .kap-iki .kap-aski { display: flex; flex-direction: column; }
 #kapKatman .kap-iki .kap-sec { flex: 1; }
+
+/* v0.99.38: Kapışma ilk günden açık; ilk bölümleri geçmemiş oyuncuya maç kartında tek satır kontrol ipucu */
+.kp-ipucu { margin: 0; max-width: 300px; padding: 6px 12px; border-radius: 10px; background: rgba(255, 244, 220, 0.12); color: var(--s-krem, #fff4dc); font-size: 13px; font-weight: 700; text-align: center; }
+/* v0.99.38 (Törehan 06/12): açılmamış girişler gri ve soluk durur (etkin değil görünüşü); kilit rozeti okunur kalır.
+   Ana ekran etiketlerinde "filter: none" kuralı daha özgül olduğu için ayrıca yazılır. */
+.oz-kilit, #ekAna .askilar .yan-kart.oz-kilit, #altMenu button.oz-kilit { filter: grayscale(1) brightness(.78); opacity: .72; }
+#ekAna .askilar .yan-kart.oz-kilit:active { transform: none; box-shadow: 0 4px 0 var(--s-cizgi); }

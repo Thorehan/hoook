@@ -1147,6 +1147,7 @@
     'Kapışma: bir rakiple aynı kuyuda': 'Duel: one rival, same well',
     'Sıradan ücretsiz, Ranked 10 altın': 'Casual free, Ranked 10 gold',
     'Sıradan ücretsiz, Ranked 10. bölümden sonra': 'Casual free, Ranked after level 10',
+    'Sıradan ücretsiz, Ranked {n}. bölümden sonra': 'Casual free, Ranked after level {n}',
     'Bir rakiple aynı kuyuda': 'One rival, same well',
     'Altınla gir, kazanan alır': 'Pay gold to enter, winner takes it',
     'Bir rakiple aynı kuyuda, aynı anda tırman.': 'Climb the same well as a rival, at the same time.',
@@ -1238,6 +1239,8 @@
     "Maç · galibiyet": "Matches · wins",
     "30 Saniye eklendi": "30 Seconds added",
     "Gold ve üstünde ranked çarkı üç dilimli: Yarış, Sudan Kaç, 30 Saniye.": "From Gold up, the Ranked wheel has three slices: Race, Outrun the Water, 30 Seconds.",
-    "Ranked çarkına 30 Saniye eklendi": "30 Seconds added to the Ranked wheel"
+    "Ranked çarkına 30 Saniye eklendi": "30 Seconds added to the Ranked wheel",
+    "Sol yarı sola, sağ yarı sağa kanca atar": "Tap the left half to hook left, the right half to hook right",
+    "Ranked {n}. bölümü geçince açılır.": "Ranked unlocks after level {n}."
   });
 })(typeof window !== 'undefined' ? window : this);

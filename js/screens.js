@@ -35,9 +35,10 @@
     { id: 'gorev', n: 5, ad: 'Görevler', alt: 'Her gün üç görev, ödül ateşböceği' },
     { id: 'yarisma', n: 10, ad: 'Günlük ve Haftalık Kuyu', alt: 'Herkes aynı kuyuda yarışır' },
     { id: 'kutu', n: 12, ad: 'Kutu', alt: 'Market\'te, video ile açılır' },
-    // v0.99.35 (İstişare 11, Törehan 05/12): Kapışma sıradan 5., ranked (ve altın) 10. bölümden sonra; kendi duyuruları var (baloncuk, hediye kartı)
-    { id: 'kapisma', n: 5, ad: 'Kapışma', alt: 'Bir rakiple aynı kuyuda', sessiz: true },
-    { id: 'ranked', n: 10, ad: 'Ranked', alt: 'Altınla gir, kazanan alır', sessiz: true }
+    // v0.99.38 (İstişare 11, Törehan 06/12): sıradan Kapışma ve arkadaş odası ilk açılıştan herkese açık; eşik yalnız ranked'de
+    // (36, aşağıda). Kendi duyuruları var (hediye kartı). Açılmamış girişler gizlenmez: gri, soluk, kilitli görünür.
+    // Törehan 06/12: Ranked 36. bölümden sonra (Maden'in sonu); önceden açılmış kayıtta açık kalır (G.rankedAcik)
+    { id: 'ranked', n: 36, ad: 'Ranked', alt: 'Altınla gir, kazanan alır', sessiz: true }
   ];
   function kademe() {
     var s = save();
@@ -51,11 +52,11 @@
   function acilisBul(id) { for (var i = 0; i < ACILIS.length; i++) if (ACILIS[i].id === id) return ACILIS[i]; return null; }
   // v0.99.13: Günlük ve Haftalık kilitliyken onlara bağlı görevler (Günlük Kuyu'yu bitir, tek koşuda N m) Hikâye görevine döner
   if (window.KuyuGorev && window.KuyuGorev.kilit) window.KuyuGorev.kilit(function () { return !ozAcik('yarisma'); });
-  function ozAcik(id) { var a = acilisBul(id); return !a || kademe() === 'hepsi' || nextLevel() - 1 >= a.n; }
+  function ozAcik(id) { var a = acilisBul(id); return !a || kademe() === 'hepsi' || nextLevel() - 1 >= a.n || (id === 'ranked' && !!(G.rankedAcik && G.rankedAcik())); }
   function ozElemanlar() {
     return [['market', ['paraBtn', document.querySelector('#altMenu [data-sekme="ekDolap"]')]], ['gorev', ['anaGorevBtn']],
       ['yarisma', ['yanGunluk', 'yanHaftalik', document.querySelector('#altMenu [data-sekme="ekYarisma"]')]], ['kutu', ['mKutu']],
-      ['ranked', ['kapRankedBtn', 'kapSeritRanked']]]; // v0.99.35: Kapışma etiketi 5'ten önce hiç görünmez (home), ranked 5–10 arası kilitli görünür
+      ['ranked', ['kapRankedBtn', 'kapSeritRanked']]]; // v0.99.38: Kapışma etiketi ilk günden görünür; ranked 10'a dek kilitli görünür
   }
   function kilitleriUygula() {
     ozElemanlar().forEach(function (o) {
@@ -293,22 +294,26 @@
     else hediyeBak();
   }
   // ---------- Kapışma girişi ve altın (v0.99.35, İstişare 11: docs/istisare-11-ana-ekran.md §1–§6) ----------
-  // Ana ekranda sağ sütunun alt etiketi (eski Sıralama kısayolunun yeri; Sıralama Yarışma sekmesinde). 5. bölümden önce yok;
-  // 5–10 arası Sıradan açık, Ranked kilitli; 10'dan sonra Ranked açık, altın hapı üst şeritte, bir kez 30 altın hediye.
+  // Ana ekranda sağ sütunun alt etiketi (eski Sıralama kısayolunun yeri; Sıralama Yarışma sekmesinde). v0.99.38: ilk günden görünür,
+  // Sıradan açık, Ranked 10. bölüme dek kilitli; 10'dan sonra Ranked açık, altın hapı üst şeritte, bir kez 30 altın hediye.
+  // "Yeni: Kapışma!" baloncuğu ilk bölüm geçildikten sonraki ilk gün (oyuncu kontrolü öğrenmişken), dokunulana dek.
   function kapEtiket() {
     var s = save(), acik = ozAcik('kapisma'), rOk = ozAcik('ranked'), bugun = G.dailyInfo().key;
     $('kapismaBtn').hidden = !acik; $('kapSerit').hidden = !acik;
     // "Sıradan" sözlükte nadirlik adı (Common); kapışmada "Casual": ayrı anahtar, öğeler data-dil-yok
     var sAd = tx('kap.siradan'); if (sAd === 'kap.siradan') sAd = 'Sıradan';
     $('kapSeritSiradan').textContent = sAd; $('kapSiradanAd').textContent = sAd;
-    var yeni = acik && !s.kapGordu && (s.kapIlk == null || s.kapIlk === bugun); // "Yeni: Kapışma!" ilk göründüğü gün, dokunulana dek
+    var yeni = acik && !s.kapGordu && (kademe() === 'hepsi' || nextLevel() - 1 >= 1) && (s.kapIlk == null || s.kapIlk === bugun); // "Yeni: Kapışma!" 
     if (yeni && s.kapIlk == null) { s.kapIlk = bugun; G.persist(); }
     $('kapYeni').hidden = !yeni; $('kapNokta').hidden = !yeni;
-    $('kapismaBtn').setAttribute('aria-label', tx('Kapışma: bir rakiple aynı kuyuda') + ' · ' + (rOk ? tx('Sıradan ücretsiz, Ranked 10 altın') : tx('Sıradan ücretsiz, Ranked 10. bölümden sonra')));
-    $('altinBtn').hidden = !rOk;
-    $('ekAna').classList.toggle('altinli', rOk); // 360 px: ad hapında yalnız yüz, ateşböceği hapında "+" yok
+    $('kapismaBtn').setAttribute('aria-label', tx('Kapışma: bir rakiple aynı kuyuda') + ' · ' + (rOk ? tx('Sıradan ücretsiz, Ranked 10 altın') : tx('Sıradan ücretsiz, Ranked {n}. bölümden sonra', { n: acilisBul('ranked').n })));
+    // v0.99.38: altın 10. bölümden toplanır; hap Ranked'i beklemez, ilk altın kazanılınca görünür (Günlük etiketindeki sayaç altın açılınca)
+    var A = G.altin(), altinAc = !!(G.altinAcik && G.altinAcik()), hap = rOk || A.kazanilan > 0 || A.bakiye > 0;
+    $('altinBtn').hidden = !hap;
+    $('ekAna').classList.toggle('altinli', hap); // 360 px: ad hapında yalnız yüz, ateşböceği hapında "+" yok
     var ga = $('yanGunlukAltin');
-    if (rOk) { var A = G.altin(); $('toplamAltin').textContent = A.bakiye; ga.innerHTML = IK.svg('sikke') + tx('bugün {a}/{b}', { a: A.bugun, b: A.tavan }); ga.hidden = false; $('altinBtn').setAttribute('aria-label', tx('Altın: {n} · ne işe yarar', { n: A.bakiye })); }
+    if (hap) { $('toplamAltin').textContent = A.bakiye; $('altinBtn').setAttribute('aria-label', tx('Altın: {n} · ne işe yarar', { n: A.bakiye })); }
+    if (altinAc) { ga.innerHTML = IK.svg('sikke') + tx('bugün {a}/{b}', { a: A.bugun, b: A.tavan }); ga.hidden = false; }
     else ga.hidden = true;
     rankEtiket();
   }
@@ -388,7 +393,8 @@
     $('altinBaslik').textContent = hediye ? tx('Ranked açıldı') : tx('Altın');
     $('altinKartSayi').textContent = hediye ? '+' + A.hediye : A.bakiye;
     $('altinMetin').textContent = hediye ? tx('Hediye {n} altın! Ranked kapışmaya giriş {g} altın; kazanan {k} alır.', { n: A.hediye, g: A.giris, k: A.kazanc })
-      : tx('Ranked kapışmaya giriş {g} altın; kazanan {k} alır. Altın, sikkeli ateşböceklerinden gelir: en çok Günlük Kuyu\'da, biraz da Hikâye\'de.', { g: A.giris, k: A.kazanc });
+      : tx('Ranked kapışmaya giriş {g} altın; kazanan {k} alır. Altın, sikkeli ateşböceklerinden gelir: en çok Günlük Kuyu\'da, biraz da Hikâye\'de.', { g: A.giris, k: A.kazanc }) +
+        (ozAcik('ranked') ? '' : ' ' + tx('Ranked {n}. bölümü geçince açılır.', { n: acilisBul('ranked').n }));
     $('altinBugun').innerHTML = IK.svg('sikke') + tx('Bugün {a}/{b} altın toplandı', { a: A.bugun, b: A.tavan });
     $('altinTamam').textContent = tx(hediye ? 'Harika' : 'Tamam');
     $('altinKatman').dataset.hediye = hediye ? '1' : '';
@@ -420,7 +426,7 @@
   }
   function kapDoldur() {
     var rOk = ozAcik('ranked');
-    $('kapRankedAlt').innerHTML = rOk ? IK.svg('sikke') + tx('{n} altın', { n: 10 }) : IK.svg('kilit') + tx('10. bölümü geçince açılır');
+    $('kapRankedAlt').innerHTML = rOk ? IK.svg('sikke') + tx('{n} altın', { n: 10 }) : IK.svg('kilit') + tx('{n}. bölümü geçince açılır', { n: acilisBul('ranked').n });
     if (rOk) { var A = G.altin(); $('kapAltinBilgi').innerHTML = IK.svg('sikke') + tx('Altının: {n} · kazanan {k} alır', { n: A.bakiye, k: A.kazanc }); }
     else $('kapAltinBilgi').textContent = tx('Ranked\'te giriş altınla; kazanan potu alır.');
     rankSayfa();

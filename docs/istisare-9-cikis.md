@@ -46,6 +46,7 @@ Usta (akışlı) oyuncu her yerde çok daha hızlı (3–9 sn); beceri ödüllen
 - Gerçek ödüllü reklam (AdMob; şimdiki 5 sn'lik taklit videonun yerine), iOS'ta izleme izni (ATT).
 - Hesap bağlama (Google, Apple), gizlilik politikası sayfası, mağaza veri güvenliği formu, yaş derecelendirmesi.
 - Mağaza görselleri: ikon, ekran görüntüleri, kısa tanıtım metni (İngilizce ve Türkçe).
+- **Uygulama bağlantısı (Fable 06/12, İstişare 11 Görev 5a):** arkadaş odası daveti `…/hoook/?oda=KOD` bağlantısıyla gelir; mağaza paketinde bu bağlantının oyunu açması için Android App Links (`assetlinks.json`) ve iOS Universal Links (`apple-app-site-association`) gerekir. Meydan okuma bağlantısı (`?meydan=`) da aynı yoldan açılır.
 
 ### Faz D · Kapalı deneme ve çıkış
 - Play Store iç deneme ve TestFlight → geri bildirim → çıkış.

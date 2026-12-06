@@ -236,11 +236,13 @@
   // v0.99.21: sarkıt denemesi. Adrese ?kural=sarkit eklenince Günlük Kuyu düğmesi "Sarkıt günü" kuralıyla bir deneme koşusu
   // açar: gerçek Günlük Kuyu, deneme hakkı, sıralama, ödül, görev ve ölçüm etkilenmez.
   var SARKIT_DENEME = I10 && /[?&]kural=sarkit(&|$)/.test(location.search), sarkitDeneme = false;
-  // v0.99.33 (İstişare 11 Görev 2): altın. v0.99.35: ranked açılınca (10. bölüm; ilerlemesi olan eski kayıtta hemen) görünür;
-  // öncesinde kayda dokunmaz (?altin=1 deneme için zorla açar). Hangi ateşböceğinin altın taşıdığı EKO.altinTasir ile (rastgele
+  // v0.99.33 (İstişare 11 Görev 2): altın. v0.99.38 (Törehan 06/12): altın 10. bölümden (Günlük Kuyu ile) toplanır, Ranked
+  // 36. bölümde (Maden'in sonu) açılır; oyuncu Ranked'e birikimle gelir. Ranked'i önceden açmış kayıt (hediye alınmış ya da
+  // ranked maç oynanmış) açık kalır; ilerlemesi olan eski kayıtta ikisi de hemen açık. Öncesinde kayda dokunmaz (?altin=1 zorla açar). Hangi ateşböceğinin altın taşıdığı EKO.altinTasir ile (rastgele
   // sayıya dokunmaz); toplanan altın koşu sonunda ödenir. Sikke ateşböceğinin sağ üstünde; günün tavanı dolunca çizilmez.
-  var ALTIN_ZORLA = /[?&]altin=1(&|$)/.test(location.search), RANKED_ACILIS = 10, altinSim = null, altinK = null, altinP = 0, altinRun = [];
-  function altinAcik() { return ALTIN_ZORLA || save.kademe === 'hepsi' || siradakiBolum() - 1 >= RANKED_ACILIS; }
+  var ALTIN_ZORLA = /[?&]altin=1(&|$)/.test(location.search), ALTIN_ACILIS = 10, RANKED_ACILIS = 36, altinSim = null, altinK = null, altinP = 0, altinRun = [];
+  function rankedAcik() { return ALTIN_ZORLA || save.kademe === 'hepsi' || siradakiBolum() - 1 >= RANKED_ACILIS || !!(save.altin && save.altin.hediye) || !!(save.rank && save.rank.mac > 0); }
+  function altinAcik() { return rankedAcik() || siradakiBolum() - 1 >= ALTIN_ACILIS; }
   function altinDurum() {
     if (!sim) return null;
     if (altinSim !== sim) {
@@ -2667,13 +2669,14 @@
   // Rank ve özel görev (v0.99.36 mekanik, v0.99.37 arayüz; docs/istisare-11-rank.md): ranked açılınca (10. bölüm) rank da açık.
   // Bot döneminde "deneme sezonu" (aylık geçiş işler; genel eşleşmede sıfırlanır); kayıt cihazda (save.rank), 5b'de sunucuya.
   var RNK = window.KuyuRank || null, RANK_ZORLA = /[?&]rank=1(&|$)/.test(location.search);
-  function rankAcik() { return !!(RNK && (RANK_ZORLA || altinAcik())); }
+  function rankAcik() { return !!(RNK && (RANK_ZORLA || rankedAcik())); }
   function rankKayit() { save.rank = RNK.duzelt(save.rank, RNK.ayAnahtar(new Date())); return save.rank; } // v0.99.37: aylık sezon
   var KAP_AD = { yaris: 'Yarış', otuz: '30 Saniye', su: 'Sudan Kaç' };
   var KAP_KURAL = { yaris: 'İlk tepeye varan kazanır', otuz: 'En yüksek hıza ulaşan kazanır', su: 'Su hızlanarak yükselir, son kalan kazanır' };
   var KAP_RENK = { yaris: '#5ec8ff', otuz: '#ffe066', su: '#5fd38d' };
   // Kayıt: son oynanan sıradan mod, bot gücü (bot döneminde kazanınca bir kademe güçlenir, kaybedince zayıflar), maç sayıları
-  function kapKayit() { if (!save.kapisma) save.kapisma = { son: null, guc: 1, mac: 0, galip: 0 }; return save.kapisma; }
+  // v0.99.38: yeni kayıtta bot en zayıf kademeden (Acemi) başlar (Kapışma ilk günden açık; Törehan 06/12)
+  function kapKayit() { if (!save.kapisma) save.kapisma = { son: null, guc: 0, mac: 0, galip: 0 }; return save.kapisma; }
   // o: { deneme (adres: ücret ve kayıt yok), ara: false (rövanş: arama atlanır) }
   function startKapisma(mod, guc, tohum, o) {
     if (!KAP) return;
@@ -2707,7 +2710,7 @@
     }
     var rakip = new KAP.BotKaynagi(A.guc, (r() * 4294967296) >>> 0);
     kap = { mod: mod, tohum: tohum, mac: new KAP.Mac({ mod: mod, tohum: tohum, rakip: rakip, acik: KAP.acikTurler(enYuksek) }), donus: 0, sonT: 0,
-      faz: 'hazir', zam: [], raf: 0, ucret: false, sonmeT: null, rekorVy: 0, ziplaT: 0, gizliT: null, r: r, gorev: gorev };
+      faz: 'hazir', zam: [], raf: 0, ucret: false, sonmeT: null, rekorVy: 0, ziplaT: 0, gizliT: null, r: r, gorev: gorev, yeniOyuncu: enYuksek < 3 };
     sim = kap.mac.sim(); def = sim.def;
     $('baslik').textContent = dl(KAP_AD[mod]) + (A.ranked ? ' · ' + dl('Ranked') : '');
     var ilk = A.ranked || A.ara ? 'ara' : 'kart';
@@ -2767,6 +2770,7 @@
         '<div class="kp-oy kp-rakip"><i class="kp-civi" aria-hidden="true"></i><canvas id="kpRakipC" width="96" height="96" aria-hidden="true"></canvas><b>' + dl(M.rakip.ad) + '</b><small class="kp-yapay">' + dl('yapay') + '</small></div>' +
         '</div>' +
         '<div class="kp-mod" style="--kp-renk:' + KAP_RENK[kap.mod] + '"><b>' + dl(KAP_AD[kap.mod]) + (A.ranked ? ' · ' + dl('Ranked') : '') + '</b><span>' + dl(KAP_KURAL[kap.mod]) + '</span></div>' +
+        (kap.yeniOyuncu ? '<p class="kp-ipucu">' + dl('Sol yarı sola, sağ yarı sağa kanca atar') + '</p>' : '') + // v0.99.38: ilk bölümleri geçmemiş oyuncuya
         (kap.gorev ? '<div class="kp-gorev-aski"><i class="kp-ip" aria-hidden="true"></i><div class="kp-gorev" role="note" aria-label="' + dl('Görev: {g}', { g: kapGorevYazi(kap.gorev) }) + ' · +' + RNK.GOREV + '">' +
           IKS(KAP_GOREV_IK[kap.gorev.id]) + '<span><small>' + dl('Görev') + '</small><b>' + kapGorevYazi(kap.gorev) + '</b></span><em>+' + RNK.GOREV + '</em></div></div>' : '') +
         (A.ranked ? '<div class="kp-pot" id="kpPot">' + IKS('sikke') + '<span>' + dl('{a} + {a} → Kazanan {k}', { a: EKO.ALTIN.giris, k: EKO.ALTIN.kazanc }) + '</span></div>' : '') +
@@ -3787,7 +3791,8 @@
     // Sezon sonu kartı "Ödülü al": bekleyen ödül altın olarak verilir (günlük tavana sayılmaz)
     sezonOdulAl: function () { var r = rankKayit(), n = RNK.odulAl(r); if (n) EKO.altinVer(save, n); persist(); return n; },
     // v0.99.35: altın (ranked açıkken; öncesinde çağrılmaz, kayda dokunmaz)
-    altin: function () { var A = EKO.altinKayit(save, todayKey()); return { bakiye: A.bakiye, bugun: A.bugun, tavan: EKO.ALTIN.tavan, giris: EKO.ALTIN.giris, kazanc: EKO.ALTIN.kazanc, hediyeVerildi: !!A.hediye, hediye: EKO.ALTIN.hediye, eksik: EKO.altinEksik(save) }; },
+    rankedAcik: rankedAcik, altinAcik: altinAcik, RANKED_ACILIS: RANKED_ACILIS,
+    altin: function () { var A = EKO.altinKayit(save, todayKey()); return { bakiye: A.bakiye, kazanilan: A.kazanilan || 0, bugun: A.bugun, tavan: EKO.ALTIN.tavan, giris: EKO.ALTIN.giris, kazanc: EKO.ALTIN.kazanc, hediyeVerildi: !!A.hediye, hediye: EKO.ALTIN.hediye, eksik: EKO.altinEksik(save) }; },
     altinHediye: function () { var n = EKO.altinHediye(save); if (n) persist(); return n; },
     // skor tablosu (v0.73): bugünün ve bu haftanın tahta adı, bitişe kalan süre
     tahtalar: function () { return { gunluk: 'g-' + todayKey(), haftalik: 'h-' + haftaKey(), haftaKalan: kalanYazi(msHaftaSonu()), gunKalan: kalanYazi(864e5 - (Date.now() + GUN_KAYMA) % 864e5) }; },

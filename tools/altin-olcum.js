@@ -121,3 +121,15 @@ for (const prof of PROFIL) {
     console.log(`  ${gAd} (gelir ${gg.toFixed(1)}/gün) · %${w * 100} kazanan: günde ${gunlukMac.toFixed(1)} maç · 7. gün bakiye ort ${Math.round(bak.reduce((a, b) => a + b, 0) / bak.length)} · 30. gün ${Math.round(b30 / TEKRAR)}`);
   }
 }
+
+// v0.99.38 (Törehan 06/12: altın 10. bölümden toplanır, Ranked 36. bölümde açılır): 10. bölümü geçen yeni oyuncu
+// 36. bölümü geçene dek kaç gün oynar ve kaç altın biriktirir (hediye hariç; tipik gün: 3 Günlük + 10 dk Hikâye)
+{
+  console.log('Ranked açılışına birikim (10 → 36. bölüm; hediye hariç):');
+  for (const prof of PROFIL) {
+    const save = {}, durum = { hikaye: true, gunluk: true, sira: 11 };
+    let gun = 0, top = 0, hik = 0, gnl = 0;
+    while (durum.sira <= 36 && gun < 60) { const r = gunOyna(save, prof, 100 + gun, durum); top += r.top; hik += r.hik; gnl += r.gnl; gun++; }
+    console.log(`  [${prof[0]}] ${gun} gün · ${top} altın (Hikâye ${hik}, Günlük ${gnl}) · hediyeyle ${top + A.hediye} → ${Math.floor((top + A.hediye) / A.giris)} ranked giriş`);
+  }
+}
