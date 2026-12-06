@@ -44,7 +44,7 @@ function play(def, style, maxT) {
     }
     if (!pick) { runFor(s, 0.3); continue; } // iki tarafta da hedef yok: tutunmaya devam
     if (style !== 'akis' && !pick.miss) E.release(s);
-    E.press(s, pick.x, pick.y, { rescue: !!pick.rescue, keep: !!pick.miss });
+    E.press(s, pick.x, pick.y, { f: pick.f, rescue: !!pick.rescue, keep: !!pick.miss });
     taps++;
     runFor(s, 0.8, () => (s.rope && !s.hook) || !s.hook);
     if (s.status !== 'play') break;

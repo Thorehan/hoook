@@ -511,7 +511,14 @@
   // Nişan (tek el): önce bu taraftaki dik yukarı hedef, sonra yandaki sığ hedef, en son aşağıdaki.
   // Yükselirken yukarı hedef menzilin hemen ötesindeyse (bekleme koşulu): sonuç "bekle" taşır; oyun kancayı kısa süre
   // (BEKLE_SN) tutar, hedef menzile girince ona atar. Koşul bozulursa (süre biter, düşmeye başlarsın) aşağıdakine atar.
+  // v0.99.50 (Fable kararı 06/12): sonuç niyet edilen tarafı taşır (r.f: 0.25 sol, 0.75 sağ); press bunu giriş tamponuna saklar.
+  // Ekranın yarısına basılınca o yarı; hedefin üstüne basılınca (yardımlı dokunuş) dokunulan hedefin Çıra'ya göre tarafı.
   function aim(s, f, tapX, tapY) {
+    var r = aimIc(s, f, tapX, tapY);
+    if (r.f == null) r.f = f < 0.5 ? 0.25 : 0.75;
+    return r;
+  }
+  function aimIc(s, f, tapX, tapY) {
     var r = aimTemel(s, f, tapX, tapY);
     if (r.rescue || !(r.tier === 2 || r.miss)) return r; // yalnızca aşağıdaki hedef ya da boş atış yerine beklenir (yan halka geçerli)
     var p = s.p, vy = (p.y - p.py) / CFG.DT;
@@ -565,7 +572,7 @@
         var dt = dist(tapX, tapY, c.x, c.y);
         if (dt < 40 && (!near || dt < near.dt) && reachable(s, c, ignore)) near = { c: c, dt: dt };
       }
-      if (near) return { x: near.c.x, y: near.c.y, kind: near.c.kind, assisted: true };
+      if (near) return { x: near.c.x, y: near.c.y, kind: near.c.kind, assisted: true, f: near.c.x < p.x ? 0.25 : 0.75 };
     }
     // Ekran ikiye bölünür: sol yarı sol, sağ yarı sağ. Taraf seçimi oyuncunun kararıdır.
     var side = f < 0.5 ? -1 : 1;
@@ -637,8 +644,11 @@
     var rescue = !!(opts && opts.rescue);
     // Boş atışın bedeli: kanca geri dönene kadar yeni atış yok, akış biter (yanlış tarafa basmak bedava olmasın)
     if (kilitli(s)) {
-      // Giriş tamponu (v0.58): kilitliyken basılan dokunuşun tarafı saklanır; kilit bitince parmak hâlâ basılıysa kanca o yana atılır
-      s.tampon = { f: tx < s.p.x ? 0.25 : 0.75, t: s.t };
+      // Giriş tamponu (v0.58): kilitliyken basılan dokunuşun tarafı saklanır; kilit bitince parmak hâlâ basılıysa kanca o yana atılır.
+      // v0.99.50: saklanan taraf basılan taraf (opts.f, aim sonucundan). Eskiden hedefin Çıra'ya göre yeriydi: sol yarıya basılıp
+      // seçilen hedef Çıra'nın biraz sağındaysa kanca sağa atılabiliyordu. def.tamponEski (eski Günlük/Haftalık tohumları) eski davranış.
+      var yanF = opts && opts.f != null && !s.def.tamponEski ? (opts.f < 0.5 ? 0.25 : 0.75) : tx < s.p.x ? 0.25 : 0.75;
+      s.tampon = { f: yanF, t: s.t };
       s.events.push({ type: 'kilit' }); return;
     }
     s.tampon = null;
@@ -666,7 +676,7 @@
     if (a.bekle && vy < 0 && s.t - (tp.acik || s.t) < CFG.BEKLE_SN) return;
     s.tampon = null;
     s.tamponla = (s.tamponla || 0) + 1;
-    press(s, a.x, a.y, { keep: !!a.miss, rescue: !!a.rescue });
+    press(s, a.x, a.y, { keep: !!a.miss, rescue: !!a.rescue, f: tp.f });
     s.events.push({ type: 'tampon' });
   }
   function release(s) {

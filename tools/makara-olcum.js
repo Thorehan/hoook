@@ -5,7 +5,7 @@
 //   pencere : halka altın parçaya girince bırakır (doğru an; akış oyuncusunun olağanı), fırlayışın tepesine yaklaşınca sıradakine atar
 //   erken   : rayın yarısında bırakır (doğru andan önce; itiş yok)
 // Yol seçimi (karar bölümü): binen makarayı, tırmanan halkaları seçer (iki yanda da hedef varsa).
-// Kurallar: hatasız oyuncu hiç yanmaz; tek taraf hiçbir bölümü geçmez; spam düşünen oyuncudan belirgin yavaş;
+// Kurallar: hatasız oyuncu hiç yanmaz; tek taraf hiçbir bölümü geçmez (iki tampon kipinde, v0.99.50); spam düşünen oyuncudan belirgin yavaş;
 // doğru anda bırakış (pencere) geç ve erken bırakıştan hızlı.
 const E = require('../js/engine.js');
 const S = require('../js/sarnic.js');
@@ -24,24 +24,25 @@ function iyiTaraf(s, yol) {
   }
   return ok(L) && ok(R) ? (y(L) <= y(R) ? 0.25 : 0.75) : ok(L) ? 0.25 : ok(R) ? 0.75 : null;
 }
-function oyna(def, tarz, p, seed, birak, yol) {
-  let s = E.createSim(def), ek = 0, donus = 0, bastan = 0, k = 0, mSay = 0, mItis = 0, mSure = 0, maxV = 0;
+function oyna(def, tarz, p, seed, birak, yol, eski) {
+  const dk = eski ? Object.assign({}, def, { tamponEski: true }) : def; // v0.99.50: "eski" giriş tamponu kipi (def.tamponEski)
+  let s = E.createSim(dk), ek = 0, donus = 0, bastan = 0, k = 0, mSay = 0, mItis = 0, mSure = 0, maxV = 0;
   const r = rng(seed * 977 + Math.round(p * 1000) + 5);
   const topla = () => { mSay += s.makaraSay || 0; mItis += s.makaraItis || 0; mSure += s.makaraSure || 0; maxV = Math.max(maxV, s.maxSpeed); };
   while (s.t + ek < MAXT) {
     if (s.status === 'won') break;
     if (s.status === 'dead') {
       if (def.fenerli && E.fenerDon(s)) { donus++; ek += 1; continue; }
-      topla(); const t0 = s.t + ek; s = E.createSim(def); ek = t0 + 1; bastan++; continue;
+      topla(); const t0 = s.t + ek; s = E.createSim(dk); ek = t0 + 1; bastan++; continue;
     }
     if (tarz === 'spam') {
       const f = k++ % 2 ? 0.75 : 0.25, a = bekle(s, f, E.aim(s, f));
-      E.press(s, a.x, a.y, { keep: !!a.miss }); step(s, 0.15 + (r() * 2 - 1) * 0.05); E.release(s); step(s, Math.max(0.02, 0.1 + (r() * 2 - 1) * 0.05)); continue;
+      E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss }); step(s, 0.15 + (r() * 2 - 1) * 0.05); E.release(s); step(s, Math.max(0.02, 0.1 + (r() * 2 - 1) * 0.05)); continue;
     }
     if (tarz === 'sag' || tarz === 'sol') {
       const f = tarz === 'sag' ? 0.75 : 0.25, a = E.aim(s, f);
       if (!a.miss) E.release(s);
-      E.press(s, a.x, a.y, { keep: !!a.miss, rescue: !!a.rescue });
+      E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss, rescue: !!a.rescue });
       step(s, 0.8, () => (s.rope && !s.hook) || !s.hook);
       if (a.miss || !s.rope) { step(s, 0.3); continue; }
       step(s, 1.6, () => (s.rope && s.rope.len <= C.MIN_LEN + 0.01 && Math.hypot(s.p.x - s.p.px, s.p.y - s.p.py) / C.DT < 120));
@@ -53,7 +54,7 @@ function oyna(def, tarz, p, seed, birak, yol) {
     if (r() < p) { if (!havada || r() < 0.5) f = 1 - f; else step(s, 0.9); }
     const a = bekle(s, f, E.aim(s, f));
     if (!a.miss && tarz !== 'akis') E.release(s);
-    E.press(s, a.x, a.y, { keep: !!a.miss, rescue: !!a.rescue });
+    E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss, rescue: !!a.rescue });
     step(s, 0.8, () => (s.rope && !s.hook) || !s.hook);
     if (!s.rope || a.miss) { step(s, 0.3); continue; }
     const M = s.rope.ref && s.rope.ref.makara ? s.rope.ref : null;
@@ -78,14 +79,14 @@ const MOD = [['hatasız geç', 'temkinli', 0, N, 'gec'], ['hatasız pencere', 't
   ['temkinli %5', 'temkinli', 0.05, N, 'gec'], ['temkinli %20', 'temkinli', 0.2, N, 'gec'], ['akış %5', 'akis', 0.05, N, 'pencere'], ['yavaş %5', 'yavas', 0.05, N, 'gec'],
   ['binen akış', 'akis', 0.05, N, 'pencere', 'binen'], ['tırmanan akış', 'akis', 0.05, N, 'pencere', 'tirmanan'],
   ['binen %5', 'temkinli', 0.05, N, 'pencere', 'binen'], ['tırmanan %5', 'temkinli', 0.05, N, 'gec', 'tirmanan'],
-  ['spam', 'spam', 0, 4], ['sağ', 'sag', 0, 1], ['sol', 'sol', 0, 1]];
+  ['spam', 'spam', 0, 4], ['sağ', 'sag', 0, 1], ['sol', 'sol', 0, 1], ['sağ eski', 'sag', 0, 1, null, null, true], ['sol eski', 'sol', 0, 1, null, null, true]];
 const ozet = { tekGecen: 0, spamGecen: 0, hatasizYanan: 0, hatasizKalan: 0 };
 for (let i = 1; i <= S.makaraSayi; i++) {
   const def = S.makara(i);
   console.log(`\nM${i} · ${def.name} (${Math.round((def.start[1] - def.goal[1]) / 20)} m, su ${def.water} birim/sn, par ${def.par}, akış x${def.flow}, ateşböceği ${def.fireflies.length + def.rings.filter(r => r[2] === 'ff').length})`);
   console.log('  model             geçen  süre    dönüş  makara (koşu · doğru an · taşınma sn)  en yüksek hız  madalya: ateşböceği · Kusursuz · Akış');
-  for (const [ad, tarz, p, n, birak, yol] of MOD) {
-    const o = []; for (let k = 1; k <= n; k++) o.push(oyna(def, tarz, p, i * 31 + k, birak, yol));
+  for (const [ad, tarz, p, n, birak, yol, eski] of MOD) {
+    const o = []; for (let k = 1; k <= n; k++) o.push(oyna(def, tarz, p, i * 31 + k, birak, yol, eski));
     const kaz = o.filter(x => x.won), kn = kaz.length;
     if ((tarz === 'sag' || tarz === 'sol') && kn) ozet.tekGecen++;
     if (tarz === 'spam' && kn) ozet.spamGecen++;

@@ -267,6 +267,7 @@ Görünüş geçici: Maden duvarı, sıradan su rengi. Sarnıç görünüşü A�
    - Tek taraf modelinin ilk taslaklarda geçmesinin bir nedeni buydu.
    - Eskiden beri böyle, bütün modları etkiliyor; dokunulmadı.
    - Düzeltme (tampon dokunulan yarıyı saklasın) davranışı ve ölçüm çıktılarını değiştirir. Karar Fable'ın.
+   - **Karar (Fable 06/12):** düzeltildi, v0.99.50 (Hikâye ve Kapışma hemen, Günlük ve Haftalık 07/12'den). M3 yeni kipte yalnız sol ile geçiliyordu; üst kısmı değişti.
 
 ## 7 · Fable'a açık sorular
 

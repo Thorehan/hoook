@@ -630,9 +630,12 @@
   function korAyar(key, bas, zbas) { var k = key || todayKey(), y = k >= bas; return { kor: y, cark: y, akinti: y, zincirHalka: !!zbas && k >= zbas }; } // kor halka (v0.69), döner çark (v0.70) ve akıntı sütunu (v0.71) aynı tarihten
   // Halka ustalığı (v0.90) ustalık payına yeni günden (Günlük) ve yeni haftadan (Haftalık) itibaren katılır: o gün/hafta oynanmış puanlar aynı ölçüyle kalır
   var HALKA_GUNLUK = '2026-11-26', HALKA_HAFTALIK = '2026-11-30';
+  // Giriş tamponu basılan tarafı saklar (v0.99.50, Fable 06/12): Günlük 07/12'den, Haftalık 07/12 haftasından; eski gün ve hafta eski davranışta
+  var TAMPON_GUNLUK = '2026-12-07', TAMPON_HAFTALIK = '2026-12-07';
   function newEndlessDef() {
     var d = newEndlessDef0();
     d.halkaUstalik = dailyKey ? dailyKey >= HALKA_GUNLUK : weekKey ? weekKey >= HALKA_HAFTALIK : meydan ? (meydan.tur === 'h' ? haftaKey() >= HALKA_HAFTALIK : todayKey() >= HALKA_GUNLUK) : true;
+    if (!(dailyKey ? dailyKey >= TAMPON_GUNLUK : weekKey ? weekKey >= TAMPON_HAFTALIK : meydan ? (meydan.tur === 'h' ? haftaKey() >= TAMPON_HAFTALIK : todayKey() >= TAMPON_GUNLUK) : true)) d.tamponEski = true;
     // v0.96: Günlük Kuyu 28/11'den itibaren bitişli (500 m; js/ekonomi.js → GUN_BITIS); Günlük meydan okuması açıldığı güne göre
     var gk = dailyKey || (meydan && meydan.tur !== 'h' ? todayKey() : null);
     if (gk && EKO.gunBitisli(gk)) d.bitisM = EKO.GUN_BITIS.metre;
@@ -4073,7 +4076,7 @@
     // Yükselirken yukarıdaki hedef menzilin hemen ötesindeyse kanca kısa süre bekler (nişan kuralı: yukarısı öncelikli)
     if (tgt.bekle) { bekleyen = { f: f, son: sim.t + CFG.BEKLE_SN }; return; }
     bekleyen = null;
-    basK(tgt.x, tgt.y, { rescue: !!tgt.rescue, keep: !!tgt.miss });
+    basK(tgt.x, tgt.y, { rescue: !!tgt.rescue, keep: !!tgt.miss, f: tgt.f });
   });
   // Bekleyen atış: yukarı hedef menzile girince ona; süre biter ya da düşmeye başlarsan o taraftaki hedefe (aşağıdaki)
   var bekleyen = null;
@@ -4084,7 +4087,7 @@
     bekleyen = null;
     var dx = a.x - sim.p.x, dy = a.y - sim.p.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
     aim = { x: dx / d, y: dy / d };
-    basK(a.x, a.y, { rescue: !!a.rescue, keep: !!a.miss });
+    basK(a.x, a.y, { rescue: !!a.rescue, keep: !!a.miss, f: a.f });
   }
   // Kapışma'da kanca ve bırakış maçın dokunuş günlüğüne yazılarak gider (Görev 5: sunucu doğrulaması)
   function basK(x, y, op) { if (mode === 'kapisma' && kap) kap.mac.bas(x, y, op); else E.press(sim, x, y, op); }

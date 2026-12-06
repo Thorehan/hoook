@@ -16,7 +16,7 @@ function oyna(seed, tarz, p) {
   while (s.status === 'play' && s.t < MAXT) {
     if (tarz === 'spam') {
       const f = k++ % 2 ? 0.75 : 0.25, a = bekle(s, f, E.aim(s, f));
-      E.press(s, a.x, a.y, { keep: !!a.miss }); step(s, 0.15 + (r() * 2 - 1) * 0.05); E.release(s); step(s, Math.max(0.02, 0.1 + (r() * 2 - 1) * 0.05)); continue;
+      E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss }); step(s, 0.15 + (r() * 2 - 1) * 0.05); E.release(s); step(s, Math.max(0.02, 0.1 + (r() * 2 - 1) * 0.05)); continue;
     }
     let f = iyiTaraf(s);
     if (f == null) { step(s, 0.1); continue; }
@@ -25,7 +25,7 @@ function oyna(seed, tarz, p) {
     if (r() < p) { hata++; if (!havada || r() < 0.5) f = 1 - f; else step(s, 0.9); } // geç kalma: tepe geçip düşerken
     const a = bekle(s, f, E.aim(s, f));
     if (tarz === 'temkinli') E.release(s);
-    E.press(s, a.x, a.y, { keep: !!a.miss });
+    E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss });
     step(s, 0.8, () => (s.rope && !s.hook) || !s.hook);
     if (!s.rope) { step(s, 0.3); continue; } // tutunamadı (boş atış, düşüş): gerçek oyuncu ~0,3 sn içinde yeniden dener
     if (tarz === 'temkinli') step(s, 1.6, () => s.rope && s.rope.len <= C.MIN_LEN + 0.01 && Math.hypot(s.p.x - s.p.px, s.p.y - s.p.py) / C.DT < 120);

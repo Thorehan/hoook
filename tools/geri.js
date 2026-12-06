@@ -17,7 +17,7 @@ function iyiTaraf(s) {
 function bas(s, f) {
   let a = E.aim(s, f);
   if (a.bekle) { const son = s.t + C.BEKLE_SN; while (s.status === 'play') { E.step(s); a = E.aim(s, f); if (!a.bekle || s.t >= son || s.p.y - s.p.py >= 0) break; } }
-  E.press(s, a.x, a.y, { keep: !!a.miss });
+  E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss });
   return a;
 }
 const kova = [[0.05, 0.25], [0.25, 0.45], [0.45, 0.75]].map(k => ({ k, n: 0, geri: 0, bos: 0 }));

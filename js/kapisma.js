@@ -131,7 +131,7 @@
     if (g.tarz === 'spam' || g.tarz === 'tek') {
       if (this.durum === 'basili') { E.release(s); this.durum = 'karar'; this.bekleT = t + 0.1 + (this.r() * 2 - 1) * 0.05; return; }
       var f0 = g.tarz === 'tek' ? 0.75 : (this.k++ % 2 ? 0.75 : 0.25), a0 = E.aim(s, f0);
-      E.press(s, a0.x, a0.y, { keep: !!a0.miss }); this.durum = 'basili'; this.bekleT = t + 0.15 + (this.r() * 2 - 1) * 0.05; return;
+      E.press(s, a0.x, a0.y, { keep: !!a0.miss, f: a0.f }); this.durum = 'basili'; this.bekleT = t + 0.15 + (this.r() * 2 - 1) * 0.05; return;
     }
     if (this.durum === 'karar') {
       var f = iyiTaraf(s);
@@ -144,7 +144,7 @@
       }
       this.bekS = 0;
       if (g.tarz === 'temkinli') E.release(s);
-      E.press(s, a.x, a.y, { keep: !!a.miss });
+      E.press(s, a.x, a.y, { keep: !!a.miss, f: a.f });
       this.durum = 'atis'; this.t0 = t;
       return;
     }
@@ -190,11 +190,11 @@
     if (this.rakip.ilkKonum) this.rakip.ilkKonum(this.oy.durum()); // ağ rakibi ilk örnek gelene dek başlangıçta durur
     this.oyuncuBot = o.oyuncuBot || null;
     this.ag = !!o.ag; this.oySon = false; // ağ: oyuncu kendi maçını bitirdi (sim durur), karar sunucudan beklenir
-    this.gunluk = []; // oyuncunun dokunuşları: [sim zamanı, 'b' | 'k', x, y] (Görev 5: sunucu doğrulaması)
+    this.gunluk = []; // oyuncunun dokunuşları: [sim zamanı, 'b' | 'k', x, y, taraf] (Görev 5: sunucu doğrulaması; taraf v0.99.50: 0.25 sol, 0.75 sağ, giriş tamponu)
   }
   Mac.prototype.sim = function () { return this.oy.s; };
   // Oyuncunun kancası ve bırakışı günlüğe yazılarak motora gider (oyun girişleri bunları çağırır)
-  Mac.prototype.bas = function (x, y, op) { this.gunluk.push([Math.round(this.oy.s.t * 1000) / 1000, 'b', Math.round(x), Math.round(y)]); E.press(this.oy.s, x, y, op); };
+  Mac.prototype.bas = function (x, y, op) { var f = op && op.f != null ? (op.f < 0.5 ? 0.25 : 0.75) : null; this.gunluk.push([Math.round(this.oy.s.t * 1000) / 1000, 'b', Math.round(x), Math.round(y), f]); E.press(this.oy.s, x, y, op); };
   Mac.prototype.birak = function () { this.gunluk.push([Math.round(this.oy.s.t * 1000) / 1000, 'k']); E.release(this.oy.s); };
   // Bir DT: iki taraf aynı sim zamanında ilerler, sonra mod kuralı bakılır
   Mac.prototype.adim = function () {

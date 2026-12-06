@@ -12,7 +12,7 @@ function tap(s, f) {
   let a = E.aim(s, f);
   // oyundaki gibi: işaret "bekle" diyorsa kanca kısa süre bekler
   if (a.bekle) { const son = s.t + C.BEKLE_SN; while (s.status === 'play') { E.step(s); a = E.aim(s, f); if (!a.bekle || s.t >= son || s.p.y - s.p.py >= 0) break; } }
-  E.press(s, a.x, a.y, { rescue: !!a.rescue, keep: !!a.miss });
+  E.press(s, a.x, a.y, { f: a.f, rescue: !!a.rescue, keep: !!a.miss });
   return a;
 }
 // Tarzlar: her biri (s, r, k) → { f: dokunulan yer 0..1, tut: sn, ara: sn }

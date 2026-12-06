@@ -30,7 +30,7 @@ function run(seed, profile) {
     let pick = (L.rescue || R.rescue) ? (L.rescue ? L : R) : hiz(L) ? L : hiz(R) ? R : (ok(L) && ok(R) ? (L.y <= R.y ? L : R) : ok(L) ? L : ok(R) ? R : null);
     if (!pick) { runFor(s, 0.3); continue; }
     if (profile !== 'usta') E.release(s);
-    E.press(s, pick.x, pick.y, { rescue: !!pick.rescue });
+    E.press(s, pick.x, pick.y, { f: pick.f, rescue: !!pick.rescue });
     runFor(s, 0.8, () => s.rope || !s.hook);
     if (s.status !== 'play') break;
     if (profile === 'usta') runFor(s, 1.2, () => s.rope && s.rope.len <= 70);

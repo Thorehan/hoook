@@ -37,7 +37,7 @@ function oyna(def, tarz, p, seed, maxT) {
     if (r() < p) { if (!havada || r() < 0.5) f = 1 - f; else step(s, 0.9); }
     const a = bekle(s, f, E.aim(s, f));
     if (tarz === 'temkinli' && !a.miss) E.release(s);
-    E.press(s, a.x, a.y, { keep: !!a.miss, rescue: !!a.rescue });
+    E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss, rescue: !!a.rescue });
     step(s, 0.8, () => (s.rope && !s.hook) || !s.hook);
     if (!s.rope || a.miss) { step(s, 0.3); continue; }
     if (tarz === 'temkinli') step(s, 1.6, () => s.rope && s.rope.len <= C.MIN_LEN + 0.01 && Math.hypot(s.p.x - s.p.px, s.p.y - s.p.py) / C.DT < 120);

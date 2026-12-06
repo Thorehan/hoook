@@ -150,7 +150,7 @@ function akisNisanla(def) {
       const L = E.aim(s, 0.25), R = E.aim(s, 0.75), ok = a => a.kind !== 'none';
       const p = (L.rescue || R.rescue) ? (L.rescue ? L : R) : ok(L) && ok(R) ? (L.y <= R.y ? L : R) : ok(L) ? L : ok(R) ? R : null;
       if (!p) { runFor(s, 0.2); continue; }
-      E.release(s); E.press(s, p.x, p.y, { rescue: !!p.rescue, keep: !!p.miss });
+      E.release(s); E.press(s, p.x, p.y, { f: p.f, rescue: !!p.rescue, keep: !!p.miss });
       runFor(s, 0.8, () => (s.rope && !s.hook) || !s.hook); if (p.miss) { runFor(s, 0.3); continue; }
       runFor(s, 1.2, () => s.rope && s.rope.len <= bek);
     }

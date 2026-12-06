@@ -76,7 +76,7 @@ function play(def, where, maxT, style) {
     asagiDenetle(s, pf, pick, where);
     if (pick.kind === 'none' && !pick.miss) { runFor(s, 0.1); continue; }
     E.release(s);
-    E.press(s, pick.x, pick.y, { rescue: !!pick.rescue });
+    E.press(s, pick.x, pick.y, { f: pick.f, rescue: !!pick.rescue });
     runFor(s, 0.8, () => (s.rope && !s.hook) || !s.hook);
     if (s.status !== 'play') break;
     if (style === 'akis') runFor(s, 1.2, () => s.rope && s.rope.len <= 70);

@@ -495,6 +495,15 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 73. Giriş tamponu (v0.99.50, 3 dk)
+Adres: https://thorehan.github.io/hoook/ (Hikâye, herhangi bir bölüm). Asıl soru: **kilit sırasında basınca kanca doğru tarafa atıyor mu?**
+- [ ] Bilerek yanlış tarafa bas (o tarafta hedef yokken): kanca boşa gidip döner, kısa kilit olur. Kilit sürerken öbür yarıya basılı tut: kilit bitince kanca **bastığın yarıya** mı atılıyor?
+- [ ] Aynısını Çıra duvara yakınken dene (sol yarıya basılı tut, hedef Çıra'nın hemen üstünde ya da biraz sağında): kanca yine sola mı gidiyor, sağa kaçmıyor mu?
+- [ ] Parmağı kilit bitmeden kaldırınca atış yapılmıyor mu?
+- [ ] Kapışma'da (botla) aynısı: kilitteyken basılı tuttuğun taraf doğru mu?
+- [ ] M3 (https://thorehan.github.io/hoook/?deneme=tasiyici&d=3): üstteki halkalar değişti (geniş zikzak); hem makara hem halka yolu rahat mı?
+- **Karar:** tampon doğru mu? Evet / Şurada yanlış yöne gitti: …
+
 ## 72. Sarnıç imza bölümleri (v0.99.49, 10 dk)
 Adres: https://thorehan.github.io/hoook/?deneme=sarnic&b=167 (sonuç kartındaki düğme sıradaki imza bölümünü açar: 167 → 168 → 169 → 173 → … → 206). Başka bir bölümden başlamak için `b=` yerine numarayı yaz (ör. `b=187`). Asıl soru: **makara bölümleri birbirinden farklı ve zevkli mi, iki yol kararı gerçek mi?**
 - [ ] 167–169: makarada altın parçada bırakınca fırlayıp sıradaki makaraya havada tutunabiliyor musun? Geç bırakınca da ilerleyebiliyor musun (takılmadan)?

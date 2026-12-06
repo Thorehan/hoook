@@ -88,11 +88,11 @@
     { // 3 · karar: solda uzun makara (hızlı, ateşböceği yok), sağda halkalarla tırmanış (ateşböceği halkaları, uzun akış)
       id: 'M3', name: 'Makara mı Halka mı', H: 2600, water: SU, suBas: 60,
       hint: 'Solda makara: tepeye en hızlı yol. Sağda halkalar: ateşböceklerini toplar, akış kurarsın.',
-      start: [180, 2520], goal: [170, 1060],
+      start: [180, 2520], goal: [150, 1050],
       rects: [zemin(2600)],
       rings: [[70, 2370, 'makara', 1820],
         [270, 2380], [310, 2220, 'ff'], [250, 2070, 'kor'], [310, 1920, 'ff'], [230, 1770, 'ff'],
-        [160, 1600], [80, 1450], [190, 1320], [270, 1180]],
+        [120, 1620], [260, 1460], [100, 1310], [260, 1170]], // v0.99.50: üst kısım geniş zikzak, her adım öbür yana (tek taraf geçemez, iki tampon kipinde)
       fireflies: [],
       yazilar: [{ x: 180, y: 2430, m: 'Hız mı, ateşböceği mi?' }],
       par: 7, flow: 6

@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.49)
+## Son durum (v0.99.50)
+
+- **v0.99.50** (06/12/2026, Fable kararı): giriş tamponu basılan tarafı saklar (kilitteyken basılan dokunuş kilit bitince o yana). Hikâye ve Kapışma hemen, Günlük ve Haftalık 07/12'den. Kapışma maç günlüğüne taraf. M3 üst kısmı değişti (tek taraf geçemez). Regresyon: bölümler (bot, nisan, geri, zincir), tek taraf (0/74, Kısa ve İkinci 0 bölüm) ve bütün kazanma sonuçları aynı; hata yapan modellerde küçük farklar (Fable'a bildirildi). Telefon listesi §73.
 
 - **v0.99.49** (06/12/2026, Sarnıç Aşama 2 adım 2, Fable onayı): 15 imza bölümü (167, 168, 169, 173, 176, 177, 180, 186, 187, 190, 196, 197, 200, 205, 206; `js/sarnic.js` → `IMZA`) ve denge aracı `tools/sarnic-denge.js`. Yayında görünmez; deneme `?deneme=sarnic&b=167`. Bütün kurallar geçiyor (hatasız yanmaz ve bitirir, tek taraf 0, spam temkinliden yavaş, doğru an geç bırakıştan hızlı, ateşböceği madalyası alınabilir). Uzunluk planın 50–110 m'si yerine Kuyu kısa bölümleri gibi 174–446 m (Fable'a bildirildi). Regresyon 21 çıktı birebir aynı (166 bölüm, Günlük/Haftalık, Kapışma). İki yol arayüzü onaylandı (`docs/sarnic/iki-yol.md` §7). **Sıradaki:** iki yol arayüzü, sonra 25 tarifli bölüm (v0.99.50).
 

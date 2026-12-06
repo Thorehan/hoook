@@ -31,7 +31,7 @@ function oyna(seed, kural, tarz, dikkat, p) {
     if (r() < p) { if (!s.rope || r() < 0.5) f = 1 - f; else step(s, 0.9); }
     const a = bekle(s, f, E.aim(s, f));
     if (tarz === 'temkinli') E.release(s);
-    E.press(s, a.x, a.y, { keep: !!a.miss });
+    E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss });
     step(s, 0.8, () => (s.rope && !s.hook) || !s.hook);
     if (!s.rope) { step(s, 0.3); continue; }
     const kac = () => dikkat && titriyor(s); // ip koparsa (sarkıt) gerçek oyuncu gibi hemen yeniden basar

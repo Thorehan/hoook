@@ -35,12 +35,12 @@ function oyna(def, tarz, p, seed) {
     }
     if (tarz === 'spam') { // sıralı sol-sağ: düşünmeden sırayla iki yana, kısa basış
       const f = k++ % 2 ? 0.75 : 0.25, a = bekle(s, f, E.aim(s, f));
-      E.press(s, a.x, a.y, { keep: !!a.miss }); step(s, 0.15 + (r() * 2 - 1) * 0.05); E.release(s); step(s, Math.max(0.02, 0.1 + (r() * 2 - 1) * 0.05)); continue;
+      E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss }); step(s, 0.15 + (r() * 2 - 1) * 0.05); E.release(s); step(s, Math.max(0.02, 0.1 + (r() * 2 - 1) * 0.05)); continue;
     }
     if (tarz === 'sag' || tarz === 'sol') { // hep aynı yana: tutun, sarıl, bırak
       const f = tarz === 'sag' ? 0.75 : 0.25, a = E.aim(s, f);
       if (!a.miss) E.release(s);
-      E.press(s, a.x, a.y, { keep: !!a.miss, rescue: !!a.rescue });
+      E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss, rescue: !!a.rescue });
       step(s, 0.8, () => (s.rope && !s.hook) || !s.hook);
       if (a.miss || !s.rope) { step(s, 0.3); continue; }
       step(s, 1.6, () => (s.rope && s.rope.len <= C.MIN_LEN + 0.01 && Math.hypot(s.p.x - s.p.px, s.p.y - s.p.py) / C.DT < 120) || (!s.rope && !s.hook && s.springs > 0 && s.p.y - s.p.py > -0.4));
@@ -52,7 +52,7 @@ function oyna(def, tarz, p, seed) {
     if (r() < p) { if (!havada || r() < 0.5) f = 1 - f; else step(s, 0.9); }
     const a = bekle(s, f, E.aim(s, f));
     if (!a.miss && tarz !== 'akis') E.release(s);
-    E.press(s, a.x, a.y, { keep: !!a.miss, rescue: !!a.rescue });
+    E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss, rescue: !!a.rescue });
     step(s, 0.8, () => (s.rope && !s.hook) || !s.hook);
     if (!s.rope || a.miss) { step(s, 0.3); continue; }
     if (tarz === 'akis') { step(s, 1.2, () => s.rope && s.rope.len <= 60); E.release(s); step(s, 0.08); continue; } // düşünen ve hızlı: ipi erken bırakır

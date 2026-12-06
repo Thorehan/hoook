@@ -1,8 +1,8 @@
 // Sarnıç denge ölçümü (Paket 1 Aşama 2, v0.99.49): js/sarnic.js → imza bölümlerinde oyuncu modelleri.
 //   node tools/sarnic-denge.js [deneme sayısı, varsayılan 4] [bölüm no …]
 // Modeller tools/makara-olcum.js ile aynı. Makarada bırakış: geç (tepede asılı kalır), pencere (doğru an), erken (rayın yarısı).
-// Tek taraf ve spam iki kipte ölçülür: bugünkü giriş tamponu (kilitteyken basılan taraf tx < p.x ile seçilir) ve "düz"
-// (tampon basılan tarafı aynen tutar; Fable'ın tampon sorusu, 06/12). İki kipte de tek taraf hiçbir bölümü geçmemeli.
+// Tek taraf ve spam iki giriş tamponu kipinde ölçülür (kalıcı, Fable 06/12): yeni kip (v0.99.50: tampon basılan tarafı saklar,
+// press opts.f) ve "eski" kip (def.tamponEski: kilitteyken basılan taraf hedefin Çıra'ya göre yerinden, tx < p.x). İkisinde de tek taraf hiçbir bölümü geçmemeli.
 // Kurallar: hatasız oyuncu hiç yanmaz ve bitirir; tek taraf 0; spam temkinli %5'ten yavaş; doğru an geç bırakıştan hızlı.
 const E = require('../js/engine.js');
 const S = require('../js/sarnic.js');
@@ -13,7 +13,7 @@ function rng(seed) { let x = seed >>> 0 || 1; return () => ((x = (x * 1664525 + 
 const step = (s, sec, u) => { for (let i = 0; i < Math.round(sec / C.DT) && s.status === 'play'; i++) { E.step(s); if (u && u()) return; } };
 function bekle(s, f, a) { if (!a.bekle) return a; const son = s.t + C.BEKLE_SN; while (s.status === 'play') { E.step(s); a = E.aim(s, f); if (!a.bekle || s.t >= son || s.p.y - s.p.py >= 0) break; } return a; }
 const makaraMi = a => !!(a && a.ref && a.ref.makara);
-function bas(s, a, f, o, duz) { E.press(s, a.x, a.y, o); if (duz && s.tampon) s.tampon.f = f; }
+function bas(s, a, f, o) { o.f = f; E.press(s, a.x, a.y, o); }
 function iyiTaraf(s, yol) {
   const L = E.aim(s, 0.25), R = E.aim(s, 0.75), y = a => (a.bekle || a).y, ok = a => (a.kind !== 'none' && !a.miss) || a.bekle;
   if (L.rescue || R.rescue) return L.rescue ? 0.25 : 0.75;
@@ -24,24 +24,25 @@ function iyiTaraf(s, yol) {
   }
   return ok(L) && ok(R) ? (y(L) <= y(R) ? 0.25 : 0.75) : ok(L) ? 0.25 : ok(R) ? 0.75 : null;
 }
-function oyna(def, tarz, p, seed, birak, yol, duz) {
-  let s = E.createSim(def), ek = 0, donus = 0, bastan = 0, k = 0, mSay = 0, mItis = 0, maxV = 0;
+function oyna(def, tarz, p, seed, birak, yol, eski) {
+  const dk = eski ? Object.assign({}, def, { tamponEski: true }) : def;
+  let s = E.createSim(dk), ek = 0, donus = 0, bastan = 0, k = 0, mSay = 0, mItis = 0, maxV = 0;
   const r = rng(seed * 977 + Math.round(p * 1000) + 5);
   const topla = () => { mSay += s.makaraSay || 0; mItis += s.makaraItis || 0; maxV = Math.max(maxV, s.maxSpeed); };
   while (s.t + ek < MAXT) {
     if (s.status === 'won') break;
     if (s.status === 'dead') {
       if (def.fenerli && E.fenerDon(s)) { donus++; ek += 1; continue; }
-      topla(); const t0 = s.t + ek; s = E.createSim(def); ek = t0 + 1; bastan++; continue;
+      topla(); const t0 = s.t + ek; s = E.createSim(dk); ek = t0 + 1; bastan++; continue;
     }
     if (tarz === 'spam') {
       const f = k++ % 2 ? 0.75 : 0.25, a = bekle(s, f, E.aim(s, f));
-      bas(s, a, f, { keep: !!a.miss }, duz); step(s, 0.15 + (r() * 2 - 1) * 0.05); E.release(s); step(s, Math.max(0.02, 0.1 + (r() * 2 - 1) * 0.05)); continue;
+      bas(s, a, f, { keep: !!a.miss }); step(s, 0.15 + (r() * 2 - 1) * 0.05); E.release(s); step(s, Math.max(0.02, 0.1 + (r() * 2 - 1) * 0.05)); continue;
     }
     if (tarz === 'sag' || tarz === 'sol') {
       const f = tarz === 'sag' ? 0.75 : 0.25, a = E.aim(s, f);
       if (!a.miss) E.release(s);
-      bas(s, a, f, { keep: !!a.miss, rescue: !!a.rescue }, duz);
+      bas(s, a, f, { keep: !!a.miss, rescue: !!a.rescue });
       step(s, 0.8, () => (s.rope && !s.hook) || !s.hook);
       if (a.miss || !s.rope) { step(s, 0.3); continue; }
       step(s, 1.6, () => (s.rope && s.rope.len <= C.MIN_LEN + 0.01 && Math.hypot(s.p.x - s.p.px, s.p.y - s.p.py) / C.DT < 120));
@@ -53,7 +54,7 @@ function oyna(def, tarz, p, seed, birak, yol, duz) {
     if (r() < p) { if (!havada || r() < 0.5) f = 1 - f; else step(s, 0.9); }
     const a = bekle(s, f, E.aim(s, f));
     if (!a.miss && tarz !== 'akis') E.release(s);
-    bas(s, a, f, { keep: !!a.miss, rescue: !!a.rescue }, duz);
+    bas(s, a, f, { keep: !!a.miss, rescue: !!a.rescue });
     step(s, 0.8, () => (s.rope && !s.hook) || !s.hook);
     if (!s.rope || a.miss) { step(s, 0.3); continue; }
     const M = s.rope.ref && s.rope.ref.makara ? s.rope.ref : null;
@@ -79,8 +80,8 @@ const MOD = [['hatasız geç', 'temkinli', 0, N, 'gec'], ['hatasız pencere', 't
   ['temkinli %5', 'temkinli', 0.05, N, 'gec'], ['temkinli %20', 'temkinli', 0.2, N, 'gec'], ['akış %5', 'akis', 0.05, N, 'pencere'], ['yavaş %5', 'yavas', 0.05, N, 'gec'],
   ['binen akış', 'akis', 0.05, N, 'pencere', 'binen'], ['tırmanan %5', 'temkinli', 0.05, N, 'gec', 'tirmanan'],
   ['toplayan geç', 'temkinli', 0, N, 'gec', 'ff'], ['toplayan doğru', 'temkinli', 0, N, 'pencere', 'ff'], ['toplayan akış', 'akis', 0.05, N, 'pencere', 'ff'],
-  ['spam', 'spam', 0, 4], ['spam düz', 'spam', 0, 4, null, null, true],
-  ['sağ', 'sag', 0, 1], ['sol', 'sol', 0, 1], ['sağ düz', 'sag', 0, 1, null, null, true], ['sol düz', 'sol', 0, 1, null, null, true]];
+  ['spam', 'spam', 0, 4], ['spam eski', 'spam', 0, 4, null, null, true],
+  ['sağ', 'sag', 0, 1], ['sol', 'sol', 0, 1], ['sağ eski', 'sag', 0, 1, null, null, true], ['sol eski', 'sol', 0, 1, null, null, true]];
 const ozet = { tekGecen: [], hatasizYanan: [], hatasizKalan: [], spamHizli: [], pencereYavas: [], ffYok: [] };
 const liste = SEC.length ? SEC : S.imzaNo();
 for (const no of liste) {
@@ -90,8 +91,8 @@ for (const no of liste) {
   console.log(`\n${no} · ${def.name} (${Math.round((def.start[1] - def.goal[1]) / 20)} m, ${def.suTakip ? 'izleyen su ' + def.suTakip.bas + ' m' : def.water ? 'su ' + def.water + ' birim/sn' : 'susuz'}, makara ${mk}, par ${def.par}, akış x${def.flow}, ateşböceği ${ffT}${def.fireflies.some(f => f[2] != null) ? ', zincir' : ''})`);
   console.log('  model             geçen  süre    dönüş  atış  akış  binen · doğru an  en yüksek hız  madalya: ateşböceği · Kusursuz · Akış');
   const sure = {}; let ffAl = false;
-  for (const [ad, tarz, p, n, birak, yol, duz] of MOD) {
-    const o = []; for (let k = 1; k <= n; k++) o.push(oyna(def, tarz, p, no * 31 + k, birak, yol, duz));
+  for (const [ad, tarz, p, n, birak, yol, eski] of MOD) {
+    const o = []; for (let k = 1; k <= n; k++) o.push(oyna(def, tarz, p, no * 31 + k, birak, yol, eski));
     const kaz = o.filter(x => x.won), kn = kaz.length;
     if (tarz !== 'spam' && tarz !== 'sag' && tarz !== 'sol' && kaz.some(x => x.mFF)) ffAl = true;
     if ((tarz === 'sag' || tarz === 'sol') && kn) ozet.tekGecen.push(no + ' ' + ad);
@@ -101,7 +102,7 @@ for (const no of liste) {
     const md = k => kn ? Math.round(100 * kaz.filter(x => x[k]).length / kn) + '%' : '-';
     console.log(`  ${ad.padEnd(17)} ${(kn + '/' + n).padEnd(6)} ${st.padEnd(7)} ${String(orta(o.map(x => x.donus + x.bastan))).padEnd(6)} ${String(orta(o.map(x => x.atis))).padEnd(5)} ${('x' + orta(o.map(x => x.combo))).padEnd(5)} ${String(orta(o.map(x => x.mSay))).padEnd(5)} · ${String(orta(o.map(x => x.mItis))).padEnd(9)} ${(E.speedMs(orta(o.map(x => x.maxV))).toFixed(0) + ' m/sn').padEnd(14)} ${md('mFF')} · ${md('mKus')} · ${md('mAkis')}`);
   }
-  if (Math.min(sure['spam'], sure['spam düz']) < sure['temkinli %5']) ozet.spamHizli.push(no);
+  if (Math.min(sure['spam'], sure['spam eski']) < sure['temkinli %5']) ozet.spamHizli.push(no);
   if (ffT && !ffAl) ozet.ffYok.push(no);
   if (!(sure['hatasız pencere'] < sure['hatasız geç'])) ozet.pencereYavas.push(no);
 }
