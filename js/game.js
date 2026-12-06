@@ -529,11 +529,11 @@
   function ikiYolAcik() { return sarnicAcik() && !yolBitti('kuyu') && !yolBitti('sarnic'); } // yol çipi yalnız iki yol da sürerken
   function yolSec(y) { if (save.yol !== y) { save.yol = y; persist(); } }
   function siradakiOyna() { return yolSiradaki(etkinYol()); } // OYNA ve "dokun ve başla"
-  // Sarnıç bölümü: imza bölümleri js/sarnic.js'te; tarifli 25 bölüm v0.99.52'de. O zamana dek (yalnız ?sarnic=1) yer tutucu: önceki imza bölümü
+  // Sarnıç bölümü: js/sarnic.js → 15 imza + 25 tarifli bölüm (v0.99.52). Yer tutucu yalnız sarnic.js eksik bir numara verirse (olmamalı)
   var sarnicCache = {};
   function sarnicDef(n) {
     if (sarnicCache[n]) return sarnicCache[n];
-    var KS = window.KuyuSarnic, d = KS && KS.imza(n);
+    var KS = window.KuyuSarnic, d = KS && (KS.bolum ? KS.bolum(n) : KS.imza(n));
     if (!d && KS) { var NO = KS.imzaNo(), m = NO[0]; NO.forEach(function (k) { if (k <= n) m = k; }); d = KS.imza(m); d.id = n; d.hikaye = n; d.sarnic = n; d.name = 'Yapım aşamasında'; d.yerTutucu = true; }
     d.kisa = true;
     return (sarnicCache[n] = d);

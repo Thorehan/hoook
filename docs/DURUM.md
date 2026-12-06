@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.51)
+## Son durum (v0.99.52)
+
+- **v0.99.52** (06/12/2026, Sarnıç adım 3): tarifli 25 bölüm (`js/sarnic.js` → `TARIF`, `tarifYap`; ayrı tohumlu rastgele sayı akışı), Sarnıç 40/40. Ölçüm `tools/sarnic-denge.js` 40 bölüm: tek taraf 0, hatasız yanan 0, spam yavaş, doğru an hızlı, ateşböceği her bölümde alınabilir. Regresyon taban3 ile birebir. Yayında gizli (`?sarnic=1`). Sıradaki: hikâye kartları/notlar, Market eşyaları ve mod dengesi Fable'a; sonra yayına açma.
 
 - **v0.99.51** (06/12/2026, iki yol arayüzü, `docs/sarnic/iki-yol.md` §7 kararlarıyla): 83 geçilince Kuyu ve Sarnıç iki yol; etkin yol (83'ü ilk geçen Sarnıç'a, eski kayıt Kuyu'da + "Yeni" + bir kez kart), ana ekranda yol çipi, OYNA turkuaz, haritada Kuyu/Sarnıç sekmeleri (yıldızlar sekmede, 83'ten önce kilitli), Sarnıç haritası ve listesi, açılış yolunda Sarnıç. Yayında gizli (`?sarnic=1`); bayraksız aynı. Regresyon taban3 ile birebir. Görüntüler `docs/sarnic/ekran/uyg-*.jpg`. Sıradaki: tarifli 25 Sarnıç bölümü (v0.99.52); yayından önce hikâye metinleri, Market eşyaları ve mod dengesi Fable'a.
 

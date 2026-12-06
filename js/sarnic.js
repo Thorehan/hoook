@@ -123,7 +123,7 @@
   //   cark(x, dy, yön)     : döner çark (üç halka), imleç merkeze
   // Bitişte kova en üst noktanın 175 üstünde; numara, bölge (4), su ve madalya hedefleri tarifte.
   function kur(t) {
-    var y = 0, R = [], F = [], Y = [], ust = 0;
+    var y = 0, R = [], F = [], Y = [], A = [], ust = 0;
     function tut(yy) { if (yy < ust) ust = yy; }
     var b = {
       z: function (xs, dy) { xs.forEach(function (x) { y -= dy || 165; R.push([x, y]); tut(y); }); return b; },
@@ -134,7 +134,9 @@
       zin: function (x, dy, id, sira) { F.push([x, y - dy, id, sira]); return b; },
       yaz: function (x, dy, m) { Y.push({ x: x, y: y - dy, m: m }); return b; },
       cark: function (x, dy, yon) { y -= dy; for (var k = 0; k < 3; k++) R.push([x, y, 'cark', k, yon || 1]); tut(y - 60); return b; },
-      git: function (dy) { y -= dy; return b; }
+      git: function (dy) { y -= dy; return b; },
+      // akz(xs, dy): z gibi; ilk halkanın 60 altından son halkanın 40 üstüne akıntı sütunu (gen.js gibi, genişlik 80)
+      akz: function (xs, dy) { var y1 = y - (dy || 165); b.z(xs, dy); var cx = Math.max(76, Math.min(284, xs[0])), top = y - 40; A.push([cx - 40, top, 80, y1 + 60 - top]); return b; }
     };
     t.yap(b);
     var goalY = ust - 175, off = 50 - goalY, sy = Math.round(off), H = sy + 80;
@@ -143,7 +145,7 @@
       id: t.no, name: t.ad, hikaye: t.no, sarnic: t.no, bolge: 4, H: H, fenerli: !!t.fenerli, dusus: 520, hint: t.ipucu,
       start: [180, sy], asiliBasla: 50, goal: [t.kovaX || 180, 50], water: t.su || 0, suFener: null, not: t.not || 0,
       rects: [zemin(H)], rings: R.map(k), fireflies: F.map(k), yazilar: Y.map(function (q) { return { x: q.x, y: Math.round(q.y + off), m: q.m }; }),
-      gucler: [], akintilar: [], fenerler: R.filter(function (r) { return r[2] === 'fener'; }).map(function (r) { return [r[0], Math.round(r[1] + off)]; }),
+      gucler: [], akintilar: A.map(function (a) { return [a[0], Math.round(a[1] + off), a[2], a[3]]; }), fenerler: R.filter(function (r) { return r[2] === 'fener'; }).map(function (r) { return [r[0], Math.round(r[1] + off)]; }),
       par: t.par, flow: t.akis, bosKilit: 0.4, bosBirak: true, comboHang: 0.55
     };
     if (t.takip) d.suTakip = { bas: t.takip, son: t.takip, daralma: 1, bekle: 1e9, bekleSon: 1e9, surunme: 0, hiz: 220 };
@@ -329,6 +331,135 @@
       }
     }
   ];
+  // ---------- Tarifli bölümler (v0.99.52, Aşama 2 adım 3; docs/sarnic-plan.md §1 "T") ----------
+  // 25 bölüm bölme tarifinden üretilir: tarif yalnız parçaların sırasını verir, üretici parçaları imza bölümlerinde denenmiş
+  // kalıplarla kurar (kur). Yan seçimi, küçük x oynaması ve ray boyu bölüm numarasından tohumlanan AYRI bir rastgele sayı
+  // akışından gelir: gen.js'in, eski bölümlerin ve Günlük'ün sırası değişmez. Parçalar:
+  //   ['z', n, dy]      zikzak, her halka öbür yanda (tek taraf geçemez)
+  //   ['kor', n]        kor halkalarla zikzak
+  //   ['m', k, {…}]     k makara art arda: ilk makara son halkanın öbür yanında, aralarda geç kalan için iki yan halka;
+  //                     çıkışta geç kalana yan halka, doğru bırakana 330 üstte ana halka, 450'de ateşböceği halkası.
+  //                     Seçenek: ray (taban boy), cikis 'hiz' | 'kor' | 'sarkac', ff false, tuzak (rayın yanında söner halka), yaz
+  //   ['yol']           yan yol: makaranın yanında ateşböcekli halka tırmanışı, tepede birleşir (187 gibi)
+  //   ['sarkac']        ortada sarkaç; ['cark', yön] zikzak + çark + iki halka; ['yay'] yay halkası ve öbür yanda hedef
+  //   ['gecit']         geçit: üç halkayı atlatır; ['ak'] üç halkalık zikzak + akıntı sütunu (akışla süzülür)
+  // Par ana yoldaki tutunma sayısı + 4 (imza bölümleri gibi); su, akış ve ad tarifte.
+  function rngNo(no) { var x = (no * 2654435761) >>> 0 || 1; return function () { return ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }; }
+  function tarifYap(t, w) {
+    return function (b) {
+      var r = rngNo(t.no), sag = r() < 0.5, ana = 0, pay = t.no <= 176 ? 90 : 0;
+      function j(a, c) { return Math.round(a + (r() * 2 - 1) * c); }
+      function yanX(sg) { return sg ? j(272, 14) : j(88, 14); }
+      function zik(n, dy, tur) {
+        var xs = [];
+        for (var i = 0; i < n; i++) { sag = !sag; xs.push(yanX(sag)); }
+        if (tur) xs.forEach(function (x) { b.h(x, dy || 165, tur); }); else b.z(xs, dy || 165);
+        ana += n;
+      }
+      function mak(k, o) {
+        var M = !sag, ray = o.ray || 420;
+        for (var i = 0; i < k; i++) {
+          var mx = M ? j(276, 8) : j(84, 8), rr = ray + 20 * Math.floor(r() * 3);
+          b.m(mx, i ? 380 : 175, rr, pay); ana++;
+          if (i === 0 && o.yaz) b.yaz(M ? 90 : 270, -200, o.yaz);
+          if (i < k - 1) { b.yan(M ? 150 : 210, 150).yan(M ? 300 : 60, 240); M = !M; }
+        }
+        if (o.tuzak) b.yan(M ? 300 : 60, 205, 'kor');
+        b.yan(M ? 150 : 240, 150);
+        var hx = M ? 250 : 130;
+        if (o.cikis === 'hiz') b.h(hx, 360, 'hiz');
+        else if (o.cikis === 'sarkac') b.h(180, 330, 'sarkac');
+        else b.h(hx, 330, o.cikis);
+        ana++;
+        if (o.ff !== false) b.yan(M ? 170 : 300, 450, 'ff');
+        sag = M;
+        if (o.cikis === 'hiz') zik(2, 200);
+      }
+      function yol() {
+        var M = !sag, f = function (x) { return M ? x : 360 - x; };
+        b.yan(f(130), 160).yan(f(60), 320, 'ff').yan(f(140), 480).yan(f(210), 640).yan(f(100), 800, 'ff')
+          .m(f(280), 175, 560, pay).h(f(190), 150);
+        ana += 2; sag = M;
+      }
+      t.b.forEach(function (p) {
+        var o = p[2] || {};
+        if (p[0] === 'z') zik(p[1], p[2]);
+        else if (p[0] === 'kor') zik(p[1], 165, 'kor');
+        else if (p[0] === 'm') mak(p[1], o);
+        else if (p[0] === 'yol') yol();
+        else if (p[0] === 'sarkac') { b.h(j(178, 8), 170, 'sarkac'); ana++; }
+        else if (p[0] === 'cark') { b.cark(j(178, 18), 190, p[1] || 1); ana++; zik(2, 190); }
+        else if (p[0] === 'yay') {
+          sag = !sag; var yx = sag ? j(240, 10) : j(120, 10), nx = sag ? j(90, 10) : j(270, 10);
+          b.h(yx, 165, 'yay', Math.round(Math.atan2(nx - yx, 300) * 180 / Math.PI)).h(nx, 300); ana += 2; sag = !sag;
+        }
+        else if (p[0] === 'gecit') {
+          sag = !sag; b.h(yanX(sag), 165, 'gecit', 1); ana++;
+          var xs = []; for (var i = 0; i < 3; i++) { sag = !sag; xs.push(yanX(sag)); } b.z(xs, 165);
+          sag = !sag; b.h(yanX(sag), 165, 'cikis', 1); ana++;
+        }
+        else if (p[0] === 'ak') { var ax = []; for (var q = 0; q < 3; q++) { sag = !sag; ax.push(yanX(sag)); } b.akz(ax, 165); ana += 2; }
+      });
+      w.par = ana + 4;
+    };
+  }
+  var TARIF = [
+    // ---- I · Sarnıç Ağzı: pay 90; 170 susuz, 171'den yavaş yükselen su ----
+    { no: 170, ad: 'Dönen Halka', akis: 6, b: [['z', 3], ['m', 1, { yaz: 'Bırakılan halka dibe döner.' }], ['z', 3], ['m', 1], ['z', 2]],
+      ipucu: 'Bıraktığın makara rayın dibine döner. Kaçırırsan yeniden binebilirsin.' },
+    { no: 171, ad: 'İlk Su', akis: 7, su: 40, b: [['z', 3], ['m', 1], ['z', 3], ['m', 1], ['z', 3]],
+      ipucu: 'Su yükseliyor. Tepede asılı kalan akışı kaybeder, ama su yavaş: acele etme.' },
+    { no: 172, ad: 'Kısa Ray', akis: 7, su: 40, b: [['z', 2], ['m', 1, { ray: 380 }], ['z', 2], ['m', 2, { ray: 380 }], ['z', 3]],
+      ipucu: 'Kısa raylar: altın parça çabuk gelir.' },
+    { no: 174, ad: 'Yan Yol', akis: 7, su: 40, b: [['z', 3], ['yol'], ['z', 3], ['m', 1, { ff: false }], ['z', 2]],
+      ipucu: 'Makara hızlı. Yanındaki halkalarda ateşböcekleri var.' },
+    { no: 175, ad: 'Sığ Kemer', akis: 8, su: 45, b: [['z', 3], ['m', 1], ['z', 2], ['m', 2], ['z', 3]],
+      ipucu: 'Altın parçada bırakan kemerin üstündeki halkaya uçar.' },
+    // ---- II · Taş Kemerler: pay 70, yükselen su ----
+    { no: 178, ad: 'Kor ve Makara', akis: 8, su: 50, b: [['z', 2], ['kor', 2], ['m', 1], ['kor', 2], ['m', 1, { cikis: 'kor' }], ['z', 3]],
+      ipucu: 'Kor sönmeden makaraya geç.' },
+    { no: 179, ad: 'Taş Kemerler', akis: 8, su: 50, b: [['z', 3], ['m', 1, { cikis: 'hiz' }], ['kor', 2], ['m', 2], ['z', 3]],
+      ipucu: 'Makaradan hız halkasına, sonra kor halkalardan makaralara.' },
+    { no: 181, ad: 'Kemer Altı', akis: 8, su: 50, b: [['z', 3], ['sarkac'], ['m', 1, { cikis: 'sarkac' }], ['z', 2], ['m', 2], ['z', 2]],
+      ipucu: 'Sarkaç ve makara: ikisinde de zamanı bekle.' },
+    { no: 182, ad: 'Çark ve Makara', akis: 8, su: 50, b: [['z', 3], ['m', 1], ['z', 1], ['cark', 1], ['m', 1], ['z', 2]],
+      ipucu: 'Çarkın itişi ile makaranın itişi ayrı anlarda: önce biri, sonra öbürü.' },
+    { no: 183, ad: 'Kemer Yolu', akis: 9, su: 50, b: [['z', 3], ['m', 1, { cikis: 'hiz' }], ['z', 1], ['cark', -1], ['m', 2], ['z', 2]],
+      ipucu: 'Hız halkası, çark ve iki makara: akışı koparma.' },
+    { no: 184, ad: 'Yay ve Ray', akis: 8, su: 50, b: [['z', 3], ['m', 1], ['z', 1], ['yay'], ['z', 1], ['m', 1], ['z', 2]],
+      ipucu: 'Yay halkası seni öbür yana fırlatır; tepede süzülürken sıradakine tutun.' },
+    { no: 185, ad: 'Dar Geçit', akis: 8, su: 50, b: [['z', 3], ['m', 1], ['z', 3], ['gecit'], ['m', 2], ['z', 2]],
+      ipucu: 'Geçide tutun: yukarıda çıkarsın.' },
+    // ---- III · Su Kanalları: izleyen su 22 m (195: 18 m) ----
+    { no: 188, ad: 'Kanal', akis: 8, takip: 22, b: [['z', 3], ['m', 1], ['z', 3], ['m', 2], ['z', 3]],
+      ipucu: 'Su artık seni izliyor. Durmadan çık.' },
+    { no: 189, ad: 'Akıntı ve Makara', akis: 9, takip: 22, b: [['z', 3], ['ak'], ['m', 1], ['z', 2], ['ak'], ['m', 1], ['z', 2]],
+      ipucu: 'Akış sürerken akıntı seni yukarı taşır; oradan makaraya geç.' },
+    { no: 191, ad: 'Su Kapağı', akis: 8, takip: 22, b: [['z', 3], ['m', 2], ['z', 3], ['m', 1], ['z', 3]],
+      ipucu: 'İki makara art arda, sonra bir tane daha.' },
+    { no: 192, ad: 'Dönen Kanal', akis: 9, takip: 22, b: [['z', 3], ['m', 1], ['z', 1], ['cark', 1], ['m', 2], ['z', 2]],
+      ipucu: 'Çarktan makaraya: çark seni öbür yana atar.' },
+    { no: 193, ad: 'Tuzak Halka', akis: 7, takip: 22, b: [['z', 3], ['m', 1, { tuzak: true }], ['z', 3], ['m', 1, { tuzak: true }], ['z', 2]],
+      ipucu: 'Rayın yanındaki kor halka söner. Öbür yandakine tutun.' },
+    { no: 194, ad: 'Kanal Yolu', akis: 9, takip: 22, b: [['z', 3], ['m', 1, { cikis: 'hiz' }], ['kor', 2], ['m', 2], ['z', 3]],
+      ipucu: 'Hız ve kor halkaları arasında makaralar.' },
+    { no: 195, ad: 'Taşkın', akis: 9, takip: 18, b: [['z', 3], ['m', 2], ['z', 2], ['m', 1], ['z', 3]],
+      ipucu: 'Su çok yakın. Makarada altın parçayı kaçırma.' },
+    // ---- IV · Büyük Havuz: izleyen su 18 m ----
+    { no: 198, ad: 'Havuz Kenarı', akis: 9, takip: 18, b: [['z', 3], ['sarkac'], ['m', 1], ['z', 2], ['m', 2, { cikis: 'sarkac' }], ['z', 3]],
+      ipucu: 'Makaradan sarkaca, sarkaçtan makaraya.' },
+    { no: 199, ad: 'Yosun', akis: 9, takip: 18, b: [['z', 3], ['kor', 2], ['m', 2], ['kor', 2], ['m', 1], ['z', 3]],
+      ipucu: 'Yosunlu halkalar kor gibi söner: oyalanma.' },
+    { no: 201, ad: 'Derin Su', akis: 8, takip: 18, b: [['z', 3], ['m', 2], ['z', 1], ['cark', -1], ['m', 2], ['z', 2]],
+      ipucu: 'Dört makara ve bir çark. Su derin, yol uzun.' },
+    { no: 202, ad: 'Kemer Kulesi', akis: 10, takip: 18, b: [['z', 3], ['m', 2, { cikis: 'hiz' }], ['z', 1], ['yay'], ['z', 1], ['m', 2], ['z', 2]],
+      ipucu: 'Makara, hız, yay: üç itiş, her biri kendi anında.' },
+    { no: 203, ad: 'Uzun Ray', akis: 8, takip: 18, b: [['z', 3], ['m', 1, { ray: 560 }], ['ak'], ['m', 2, { ray: 480 }], ['z', 3]],
+      ipucu: 'Uzun rayda sabret. Akıntı akış sürerken taşır.' },
+    { no: 204, ad: 'Son Kanal', akis: 10, takip: 18, b: [['z', 3], ['m', 1, { cikis: 'hiz' }], ['kor', 2], ['m', 1], ['z', 1], ['cark', 1], ['m', 2, { cikis: 'sarkac' }], ['z', 2]],
+      ipucu: 'Son kanal: hız, kor, çark, sarkaç ve dört makara.' }
+  ];
+  function tarif(no) { for (var i = 0; i < TARIF.length; i++) if (TARIF[i].no === no) { var t = TARIF[i], w = { no: t.no, ad: t.ad, akis: t.akis, su: t.su, takip: t.takip, ipucu: t.ipucu }; w.yap = tarifYap(t, w); return kur(w); } return null; }
   // Bölüm tanımını Hikâye bölümleriyle aynı alanlarla tamamlar (asılı başlangıç, düşüş sınırı, boş atış kuralı, akış payı)
   function deneme(i, liste) {
     var t = (liste || DENEME)[(i | 0) - 1];
@@ -340,7 +471,9 @@
   }
   function imza(no) { for (var i = 0; i < IMZA.length; i++) if (IMZA[i].no === no) return kur(IMZA[i]); return null; }
   var api = { deneme: deneme, denemeSayi: DENEME.length, makara: function (i) { return deneme(i, MAKARA); }, makaraSayi: MAKARA.length,
-    imza: imza, imzaNo: function () { return IMZA.map(function (t) { return t.no; }); } };
+    imza: imza, imzaNo: function () { return IMZA.map(function (t) { return t.no; }); },
+    tarif: tarif, tarifNo: function () { return TARIF.map(function (t) { return t.no; }); },
+    bolum: function (no) { return imza(no) || tarif(no); } }; // v0.99.52: 167–206 hepsi (15 imza + 25 tarif)
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuSarnic = api;
 })(this);

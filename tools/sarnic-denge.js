@@ -1,4 +1,4 @@
-// Sarnıç denge ölçümü (Paket 1 Aşama 2, v0.99.49): js/sarnic.js → imza bölümlerinde oyuncu modelleri.
+// Sarnıç denge ölçümü (Paket 1 Aşama 2, v0.99.49): js/sarnic.js → 40 bölümde (15 imza + v0.99.52: 25 tarif) oyuncu modelleri.
 //   node tools/sarnic-denge.js [deneme sayısı, varsayılan 4] [bölüm no …]
 // Modeller tools/makara-olcum.js ile aynı. Makarada bırakış: geç (tepede asılı kalır), pencere (doğru an), erken (rayın yarısı).
 // Tek taraf ve spam iki giriş tamponu kipinde ölçülür (kalıcı, Fable 06/12): yeni kip (v0.99.50: tampon basılan tarafı saklar,
@@ -83,9 +83,9 @@ const MOD = [['hatasız geç', 'temkinli', 0, N, 'gec'], ['hatasız pencere', 't
   ['spam', 'spam', 0, 4], ['spam eski', 'spam', 0, 4, null, null, true],
   ['sağ', 'sag', 0, 1], ['sol', 'sol', 0, 1], ['sağ eski', 'sag', 0, 1, null, null, true], ['sol eski', 'sol', 0, 1, null, null, true]];
 const ozet = { tekGecen: [], hatasizYanan: [], hatasizKalan: [], spamHizli: [], pencereYavas: [], ffYok: [] };
-const liste = SEC.length ? SEC : S.imzaNo();
+const liste = SEC.length ? SEC : S.imzaNo().concat(S.tarifNo()).sort((a, b) => a - b);
 for (const no of liste) {
-  const def = S.imza(no);
+  const def = S.bolum(no);
   if (!def) { console.log(`\n${no}: bölüm yok`); continue; }
   const ffT = def.fireflies.filter(f => f[2] == null).length + def.rings.filter(r => r[2] === 'ff').length, mk = def.rings.filter(r => r[2] === 'makara').length;
   console.log(`\n${no} · ${def.name} (${Math.round((def.start[1] - def.goal[1]) / 20)} m, ${def.suTakip ? 'izleyen su ' + def.suTakip.bas + ' m' : def.water ? 'su ' + def.water + ' birim/sn' : 'susuz'}, makara ${mk}, par ${def.par}, akış x${def.flow}, ateşböceği ${ffT}${def.fireflies.some(f => f[2] != null) ? ', zincir' : ''})`);

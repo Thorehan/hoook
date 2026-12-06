@@ -495,6 +495,16 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 75. Tarifli Sarnıç bölümleri (v0.99.52, 10 dk)
+Adres: https://thorehan.github.io/hoook/?sarnic=1. Asıl soru: **tarifli bölümler imza bölümleri kadar akıcı mı, biri sıkıcı ya da haksız mı?**
+- [ ] Liste (Sarnıç sekmesi): 167–206'nın hepsinin adı var mı ("Yapım aşamasında" kalmamalı)?
+- [ ] 170 Dönen Halka ve 172 Kısa Ray: makaradan altın parçada bırakınca sıradaki halkaya rahat yetişiyor musun?
+- [ ] 174 Yan Yol: makaranın yanındaki halkalardan ateşböceklerini toplayıp tepede birleşebiliyor musun?
+- [ ] 184 Yay ve Ray, 185 Dar Geçit, 189 Akıntı ve Makara: yay, geçit ve akıntı makarayla birlikte anlaşılır mı?
+- [ ] 193 Tuzak Halka: rayın yanındaki kor halka "tuzak" gibi mi, yoksa haksız mı geliyor?
+- [ ] 195 Taşkın ve 201–204: izleyen su 18 m'de zorluk adil mi (yanınca bölüm baştan)?
+- **Karar:** tarifli bölümler tamam mı? Evet / Şu bölüm elden geçmeli: …
+
 ## 74. İki yol: Kuyu ve Sarnıç (v0.99.51, 8 dk)
 Adres: https://thorehan.github.io/hoook/?sarnic=1 (bayraksız adreste hiçbir şey değişmemeli). Asıl soru: **iki yol anlaşılır mı, yol değiştirmek kolay mı?** Kayıt 83'ü geçmemişse önce 83'e dek oyna ya da 83'ü geçmiş bir telefonda dene.
 - [ ] 83'ten önce: harita kirişinde iki sekme var mı (Kuyu, gri kilitli Sarnıç "83. bölümde")? Kilitli sekmeye dokununca harita 83'e kayıp Sarnıç tabelası sallanıyor mu? Üstte "Sarnıç'a N bölüm" hapı doğru sayıyor mu?

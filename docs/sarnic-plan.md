@@ -176,7 +176,7 @@ Kural (v0.70'den beri yeni mekanikler için): önce Hikâye'de öğretilir, sonr
 |---|---|---|
 | 1 | Görünüş (bölge 4 "sarnic": duvar, kemer, su, ışık) ✅ v0.99.48. İki yol arayüzü (harita sekmeleri, yol çipi, açılış kuralı) onaydan sonra: yaklaşım `docs/sarnic/iki-yol.md` | v0.99.48 |
 | 2 | 15 imza bölümü + `tools/sarnic-denge.js` ✅ v0.99.49 (uzunluk 174–446 m, temkinli 13–44 sn: §1'deki 50–110 m yerine Kuyu kısa bölümleri gibi) | v0.99.49 |
-| 3 | 25 tarifli bölüm (üretici `makara` bölmesi) | v0.99.50 |
+| 3 | 25 tarifli bölüm ✅ v0.99.52: `gen.js` yerine `sarnic.js` → `TARIF` + `tarifYap` (imza kalıpları, ayrı tohum), 167–315 m, temkinli 17–33 sn | v0.99.52 |
 | 4 | Hikâye: kartlar, notlar, geçiş ve final sahnesi; İngilizce | v0.99.51 |
 | 5 | Ekonomi: bölge ödülü, 4 Market eşyası | v0.99.52 |
 | 6 | Modlar: Kapışma Yarış/30 Saniye, Günlük (yeni günden) | Görev 4 ile birlikte ya da ayrı |
