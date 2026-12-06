@@ -51,6 +51,11 @@ Giriş noktası (varsayılan: Yarışma sekmesi, 10. bölümden sonra), sıradan
 
 ## Uygulama günlüğü
 
+### v0.99.40 (06/12/2026) · bildirim hatası, açılış yolu yaklaşımı
+
+- Bildirim (`.bildirim`, katman 40) alt sayfaların (`.katman-ust`, 60) arkasında kalıyordu: Kapışma sayfasında kilitli Ranked'e dokununca "Ranked 36. bölümü geçince açılır · N bölüm kaldı" görünmüyordu. Bildirim 70'e alındı; bir sayfa açıkken ekranın üstünde çıkıyor, dokunulan kartı örtmüyor.
+- Açılış yolu yaklaşımı: `docs/istisare-11-acilis-yolu.md`, taslaklar `docs/istisare-11/ekran/acilis-yolu-*.jpg` (onay bekliyor).
+
 ### v0.99.39 (06/12/2026) · üst şerit hizası (Törehan 06/12)
 
 - Ad, ateşböceği, altın hapları ve ayar düğmesi kiriş tahtasının dikey ortasında: tahta 66 px (kısa ekranda 62), hap 44 + 3 px gölge; önceden üstte 16, altta 3 px boşluk vardı (kısa ekranda gölge tahtadan 1 px taşıyordu). Şimdi üstte 10 ve altta 9 px (kısa ekranda 8 ve 7). Etiket ipleri kirişin altından başladığı için akış kaydırılmadı, yalnız şerit yukarı alındı (`#ekAna .ana-ust { top }`).

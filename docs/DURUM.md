@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.39)
+## Son durum (v0.99.40)
+
+- **v0.99.40** (06/12/2026): bildirim alt sayfaların üstünde (Kapışma sayfasında kilitli Ranked'e dokununca bildirim sayfanın arkasında kalıyordu); sayfa açıkken bildirim üstte. Açılış yolu yaklaşım belgesi ve taslakları: `docs/istisare-11-acilis-yolu.md` (onay bekliyor, kod yok).
 
 - **v0.99.39** (06/12/2026, Fable, Törehan'ın tarifi): ana ekranın üst şeridi kirişin dikey ortasında (önceden hap tahtanın alt kenarına oturuyordu, kısa ekranda 1 px taşıyordu); paralar ad ile ayar arasında ortada. Diğer sayfaların kirişinde sorun yok, dokunulmadı. Görüntüler `docs/istisare-11/ekran/ust-serit-{once,sonra}-*.png`.
 

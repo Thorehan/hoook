@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-12-06 · v0.99.40 · Bildirim alt sayfaların üstünde (kilitli Ranked bildirimi görünmüyordu); açılış yolu yaklaşım belgesi ve dört boyutta taslaklar.
 - 2026-12-06 · v0.99.39 · Ana ekran üst şeridi kirişin dikey ortasında (Törehan); paralar ad ile ayar arasında ortada.
 - 2026-12-06 · v0.99.38 · Açılış kuralı: sıradan Kapışma ilk günden açık, eşik yalnız Ranked'de (36); altın 10'dan, Ranked'den ayrı; kilitli girişler gri ve soluk; yeni oyuncuya maç kartında kontrol ipucu, bot Acemi'den.
 - 2026-12-06 · v0.99.37 · Görev 3 arayüzü: rank açık; kademe rozetleri, alt sayfa / şerit / Profil kartı, görev etiketi ve maç içi sayaç, sonuçta rank satırı ve kademe atlama anı, aylık sezon (kural d) ve sezon ödülü kartı; `docs/istisare-11-rank.md`.

@@ -459,6 +459,10 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] 36. bölümü geçince "Ranked açıldı" kartı ve 30 altın hediye geliyor, Ranked renkleniyor mu?
 - [ ] Ana ekran 360 px'te kalabalık duruyor mu?
 
+## 64. Üst şerit ve bildirim (v0.99.39–40, 2 dk)
+- [ ] Ana ekranda ad, ateşböceği, altın hapları ve ayar düğmesi tahtanın ortasında mı, alt kenara oturmuyor mu? Paralar ortada mı?
+- [ ] 36'dan önceki bir kayıtla Kapışma sayfasında gri Ranked'e dokununca bildirim ekranın üstünde görünüyor mu?
+
 ## 5. Genel izlenim (serbest)
 - En sevdiğim an:
 - En çok zorlandığım yer:
