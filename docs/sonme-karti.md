@@ -1,6 +1,16 @@
 # Görev 8 · "Nedenini söyle": sönme kartı (YAKLAŞIM, 08/12/2026)
 
-Törehan kararı 08/12: Seçenek A (`docs/sonme-inceleme.md` §4). **Bu belge yalnız yaklaşım; oyun kodu değişmedi.** Onay gelince uygulanır.
+Törehan kararı 08/12: Seçenek A (`docs/sonme-inceleme.md` §4). Yaklaşım Törehan'ın onayıyla (08/12) **v0.99.66'da uygulandı** (aşağıda "Uygulama" bölümü; gerçek uygulamadan görüntüler `docs/sonme-karti/uygulama/`). Taslak görüntüler (`docs/sonme-karti/*.jpg`) yaklaşım dönemindendir.
+
+## Uygulama (v0.99.66)
+
+- **Kart:** `index.html` → `#sonmeKatman` (tanıtım kartının dili, turuncu "SÖNDÜN" rozeti), `css/arayuz.css` "Sönme kartı ve hatırlatma" bloğu, `js/game.js` → `sonmeKartBak` / `sonmeKartKapat`. Ölüm dalında `istatBitir('olum')` ve `deaths++`'tan sonra açılır; bölüm kart kapanınca baştan başlar. Kendiliğinden geçmez; açıldıktan sonraki 0,6 sn dokunuş sayılmaz (düğme soluk), Enter/Boşluk/Esc ve Android geri tuşu hemen kapatır. Odak "Tekrar dene"de; `role="dialog"`, başlık ve metin bağlı. Kart açıkken müzik kısılır, ses ve titreşim yok (sönme sesi ve titreşimi kart açılmadan önce, bugünkü gibi).
+- **Kim görür:** Hikâye 1–6, düşüş sönmesi (`why === 'düşüş'`), `save.seen.sonme` yok, 6. bölüm geçilmemiş. Kapışma, Günlük, Haftalık, ikinci yolculuk, deneme modları görmez.
+- **Neden:** son 1,5 sn'de boş atış → boş yana; son 3 sn'de en yüksek tutunmanın 3 m'den (60 birim) fazla altındaki halkaya tutunma → aşağıdakine; ikisi varsa sonuncusu; yoksa çok düştün (`skNeden`). Motor olaylarından (`missShot`, `attach`); rastgele sayı ve mekanik değişmez.
+- **Tuzak:** kart açılınca `save.seen.bos` yazılır ve sıradaki tanıtımlardan 'bos' çıkarılır: "Bu tarafta hedef yok" kartı hemen ardından açılmaz. (Bugünkü davranış aynı: ilk boş atışta bu tanıtım havada açılır; kart ondan sonra gelir.)
+- **Hatırlatma:** aynı bölümde 3. düşüş sönmesinde, kart görülmüşse ve bölüm geçilmemişse, bölüm başlarken üstte asılı etiket (o sönmenin nedeninin mini çizimi + "Havada: halkanın olduğu yana"); oyunu durdurmaz, 3 sn sonra ya da ilk dokunuşta kayarak çıkar. Bölüm başına bir kez (`save.seen.sonmeHatir`).
+- **Duvar yazıları:** 2. bölüm 6. düğüm, 3. bölüm 1. düğüm. Paralaks (0,88) ile 2'deki iki yazı ekranda 693 birim aralıklı; dört boyutta da (görünen yükseklik 640–780) yeni yazı üst panelin altına girdiğinde ateşböceği yazısı ekranın altından çıkmış olur, ikisi birlikte tam okunmaz. Düğüm kaydırılmadı.
+- **Ölçüm:** `sk_bos`, `sk_asagi`, `sk_genel` (kart, bölüm no), `sk_hatir`, `sk_gecti` (kartı gören bölümü ilk kez geçti; `save.skBolum`). `OLAY_TUR` ve `tools/olcum-rapor.js` "Sönme kartı" bölümü güncellendi; **Worker dağıtımı gerekir** (dağıtılana kadar sunucu bu türleri atlar).
 
 Değişmeyen kurallar:
 - Düşüş sınırı 26 m, boş atış kilidi, nişan kuralı aynı kalır.

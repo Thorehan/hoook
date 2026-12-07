@@ -4,7 +4,7 @@
 //   node tools/olcum-rapor.js --dosya ornek.json   (wrangler çıktısı dosyadan; deneme için: [ {results: sayaçlar}, {results: oyuncular} ])
 // v0.99.65 (Görev 7): Windows'ta kabuk kullanılmaz (eskiden shell: true ile SQL tırnaksız gidiyor, ">=" yönlendirme sayılıp
 // sunucu/ altında başıboş dosya oluşuyordu): npx, Node ile doğrudan (npm'in npx-cli.js'i) çağrılır. Yalnız SELECT; yazma yok.
-// Yeni bölümler: yeni oyuncu hunisi (yeni → b_ilk 1, 3, 5, 10), Kapışma (ks/kr/kc/ko), pass, canlı eşleşme, tür özeti.
+// Yeni bölümler: yeni oyuncu hunisi (yeni → b_ilk 1, 3, 5, 10), sönme kartı (sk_*, v0.99.66), Kapışma (ks/kr/kc/ko), pass, canlı eşleşme, tür özeti.
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -78,6 +78,16 @@ if (yeni || huni.some(h => h[1])) {
   console.log('\nYeni oyuncu hunisi (ilk açılış → bölümü ilk kez geçen):');
   console.log('  ilk açılış  ' + String(yeni).padStart(5));
   huni.forEach(([n, k]) => console.log('  ' + (n + '. bölüm').padEnd(11) + String(k).padStart(5) + (yeni ? ' (' + yuzde(k / yeni).trim() + ')' : '')));
+}
+
+// v0.99.66 (Görev 8) sönme kartı: Hikâye 1–6'da ilk düşüş sönmesinde bir kez, nedene göre (boş yana / aşağıdakine / çok düştün).
+// hatırlatma = aynı bölümde 3. sönmede asılı etiket; geçti = kartı gören oyuncu o bölümü (ilk kez) geçti.
+const skSat = [1, 2, 3, 4, 5, 6].map(n => ({ n, bos: say('sk_bos', n), asagi: say('sk_asagi', n), genel: say('sk_genel', n), hatir: say('sk_hatir', n), gecti: say('sk_gecti', n) }))
+  .filter(r => r.bos + r.asagi + r.genel + r.hatir + r.gecti);
+if (skSat.length) {
+  console.log('\nSönme kartı (bölüm · boş yana · aşağıdakine · çok düştün · hatırlatma · geçti / gösterilen):');
+  skSat.forEach(r => { const g = r.bos + r.asagi + r.genel;
+    console.log(String(r.n).padStart(4) + ' · ' + [r.bos, r.asagi, r.genel, r.hatir, r.gecti].map(x => String(x).padStart(5)).join(' · ') + (g ? ' (' + yuzde(r.gecti / g).trim() + ')' : '')); });
 }
 
 ['g', 'h'].forEach(k => {

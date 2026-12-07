@@ -495,6 +495,17 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 85. Sönme kartı ve hatırlatma (v0.99.66, Görev 8, 8 dk)
+Yeni bir kayıtla dene (uygulama verisini sil ya da tarayıcıda gizli sekme). 6. bölümü geçmiş kayıt kartı hiç görmez.
+- [ ] 1.–6. bölümde ilk kez düşerek sönünce, bölüm baştan başlamadan "SÖNDÜN" kartı çıktı mı? Çizim ve başlık yaptığın hatayla uyuşuyor mu (havada boş yana bastıysan "Boş yana bastın", aşağıdaki halkaya tutunup düştüysen "Aşağıdakine tutundun", hiç basmadan düştüysen "Çok düştün")?
+- [ ] Kart kendiliğinden geçmiyor mu? Açılır açılmaz ekrana yanlışlıkla dokununca kapanmıyor, yarım saniye sonra "Tekrar dene" ile kapanıyor mu? Android geri tuşu kartı kapatıp bölümü baştan başlatıyor mu?
+- [ ] Kart kapanınca hemen ardından "Bu tarafta hedef yok" kartı açılmadı mı?
+- [ ] İkinci sönmede kart yine çıkmadı mı (yalnız bir kez)?
+- [ ] Aynı bölümde 3. sönmede bölüm başlarken üstte asılı küçük etiket ("Havada: halkanın olduğu yana") çıktı mı? Oyun durmadan devam ediyor mu, 3 sn sonra ya da ilk dokunuşta kayarak gitti mi? 4. ve 5. sönmede yine çıkmadı mı?
+- [ ] 2. bölümde ortalara doğru "Bırakınca hemen sıradakinin yanına bas." ve 3. bölümün başında "Çok düşersen su yetişir." duvar yazısı okunuyor mu?
+- [ ] Kapışma, Günlük ve Haftalık'ta sönünce kart ya da etiket çıkmadı mı?
+- [ ] İngilizce seçiliyken kart "FADED" / "Try again" ve İngilizce metinle mi?
+
 ## 84. Canlı eşleşme herkese açık (v0.99.63, iki telefon, 5 dk)
 Adres bayraksız: `https://thorehan.github.io/hoook/`. Sürüm etiketi "Hoook v0.99.63" değilse sayfayı bir kez yenile.
 - [ ] İki telefon da Kapışma → Sıradan → aynı mod (15 sn içinde): maç kartında yeşil "oyuncu" çipi, eşleştiler mi?

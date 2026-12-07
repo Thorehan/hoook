@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.65)
+## Son durum (v0.99.66)
+
+- **v0.99.66** (08/12/2026, Fable Görev 8, Törehan onayı 08/12): **sönme kartı**. Hikâye 1–6'da (ilk yolculuk) ilk düşüş sönmesinde bölüm baştan başlamadan bir kez nedenini çizen kart (boş yana / aşağıdakine / çok düştün; "SÖNDÜN", "Tekrar dene"; 0,6 sn dokunma koruması). Aynı bölümde 3. sönmede oyunu durdurmayan asılı etiket (bölüm başına bir kez). 2. ve 3. bölüme birer duvar yazısı. 6. bölümü geçmiş kayıt, Kapışma, Günlük, Haftalık, ikinci yolculuk etkilenmez; mekanik regresyon taban5 ile birebir. Ölçüm `sk_bos`/`sk_asagi`/`sk_genel`/`sk_hatir`/`sk_gecti`: **Worker dağıtımı gerekiyor** (yalnız `OLAY_TUR`; Fable). Belge `docs/sonme-karti.md`, telefon listesi §85.
 
 - **v0.99.65** (08/12/2026, Fable Görev 7, Törehan onayı 08/12): **ölçüm eksikleri** (oyuncu bir şey görmez, mekanik regresyon taban5 ile birebir). Yeni olaylar `yeni`, `b_ilk` (yeni oyuncu hunisi), Kapışma `ks_`/`kr_`/`kc_`/`ko_` × `basla`/`bitti`/`terk`; `tools/olcum-rapor.js` Windows'ta düzeldi ve hunisi, Kapışma ve pass bölümleri eklendi. **Worker dağıtımı gerekiyor** (yalnız `OLAY_TUR`; Fable). Erken bölümlerde (3, 5, 6, 12–14) sönme incelemesi ve seçenekler `docs/sonme-inceleme.md` (karar Törehan'da; oyun değişmedi).
 

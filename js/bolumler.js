@@ -394,11 +394,13 @@
     { no: 2, ad: 'Bırak ve Savrul', kaynak: [1, 1], bolge: 0, akis: 7, su: 0,
       ipucu: 'Parlayan halkada ateşböceği var: içinden geç ya da tutun.',
       bolmeler: [{ tur: 'uygula', n: 18, dy: [160, 195], ff: 2, yazilar: [
-        [1, 'Parlayan halkada ateşböceği var. İçinden geç ya da tutun.']
+        [1, 'Parlayan halkada ateşböceği var. İçinden geç ya da tutun.'],
+        [6, 'Bırakınca hemen sıradakinin yanına bas.'] // v0.99.66 (Görev 8): sönme kartı öncesi; ateşböceği yazısıyla aynı ekrana düşmesin diye 6. düğüm
       ] }] },
     { no: 3, ad: 'Kova', kaynak: [1, 2], bolge: 0, akis: 8, su: 0,
       ipucu: 'En üstteki kovaya tutun: gün ışığı!',
       bolmeler: [{ tur: 'sina', n: 20, dy: [170, 210], ff: 2, yazilar: [
+        [1, 'Çok düşersen su yetişir.'], // v0.99.66 (Görev 8): düşüş sınırı ilk tutunmadan sonra görünür
         ['kova', 'En üstteki kovaya tutun: gün ışığı!']
       ] }] },
     { no: 4, ad: 'Savrul', kaynak: [2, 0], bolge: 0, akis: 7, su: 0,

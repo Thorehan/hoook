@@ -795,6 +795,7 @@
     kapTemizle(); // v0.99.35: önceki maçın perdesi, zamanlayıcıları ve rayı
     dalgalar = []; ucanlar = []; hizIz = 0; alevBoy = 0; alevBasCombo = 0;
     kpMin = Infinity; takla = null; dusSuY = null; sonmeDalga = null; flas = null; // v0.99.7: kıl payı · v0.99.9: su ve sönme
+    if (typeof sk === 'object' && sk) { skIzSifirla(); if (sk.acik) sonmeKartGizle(); sonmeHatirGizle(true); } // v0.99.66: sönme kartı
     // Günlük ve Haftalık Kuyu (v0.64): her koşu bir deneme hakkı harcar (Yeniden dene ve Baştan başla dahil). Hak yoksa
     // koşu başlamaz; hak penceresi açılır (video ile yenileme ya da Hikâye'ye devam). Meydan okuma hak harcamaz.
     if (mode === 'endless' && !meydan && (dailyKey || weekKey)) {
@@ -1134,10 +1135,11 @@
       }
       else if (e.type === 'erken') { if (sim.combo >= 2) { floatText(e.x, e.y - 24, 'erken!', '#8fa09c', 13, 'mini'); burst(e.x, e.y, 5, 'rgba(143,160,156,0.8)', 60, 0.35, 40); } }
       else if (e.type === 'kilit') tone(180, 0.05, 'square', 0.025);
-      else if (e.type === 'missShot') { if (!sim.def.bosBirak) wantIntro('bos'); tone(300, 0.08, 'triangle', 0.04, 200); floatText(sim.p.x + (aim.x < 0 ? -30 : 30), sim.p.y - 26, 'bu tarafta yok', '#8fa09c', 12, 'mini'); burst(sim.p.x + (aim.x < 0 ? -44 : 44), sim.p.y - 52, 7, 'rgba(143,160,156,0.85)', 80, 0.45, 90); }
+      else if (e.type === 'missShot') { if (mode === 'level') sk.bos = sim.t; if (!sim.def.bosBirak && !sk.acik) wantIntro('bos'); tone(300, 0.08, 'triangle', 0.04, 200); floatText(sim.p.x + (aim.x < 0 ? -30 : 30), sim.p.y - 26, 'bu tarafta yok', '#8fa09c', 12, 'mini'); burst(sim.p.x + (aim.x < 0 ? -44 : 44), sim.p.y - 52, 7, 'rgba(143,160,156,0.85)', 80, 0.45, 90); }
       else if (e.type === 'boost') { SFX.combo(8); buzz(15); burst(e.x, e.y + 8, 12, '#6fd3ff', 180, 0.45, 200); floatText(e.x, e.y - 30, 'HIZ!', '#6fd3ff', 18); hizIz = reduceMotion ? 0 : 0.6; dalga(e.x, e.y, 'rgba(111,211,255,0.9)', 12, 44, 0.35, 3); }
       else if (e.type === 'rescue') { SFX.fire(); buzz(25); floatText(sim.p.x, sim.p.y - 26, 'kurtarma kancası', COL.gok, 14); }
       else if (e.type === 'attach') {
+        if (mode === 'level' && e.what !== 'box' && sim.def.dusus && sim.dusTop != null && e.y + CFG.MIN_LEN > sim.dusTop + SK_ASAGI_PAY) sk.asagi = sim.t; // v0.99.66: aşağıdakine tutundu
         if (e.what !== 'box' && kpMin < KP_ESIK && lastT - kpT > 3000 && sim.status === 'play') kilPayi(); // v0.99.7
         kpMin = Infinity;
         SFX.attach(); shake = Math.max(shake, 3); buzz(e.what === 'box' ? TIT.kutu : TIT.tutun);
@@ -1279,6 +1281,7 @@
       else if (e.type === 'waterStart') { wantIntro('su'); if (!sim.def.suTakip) { floatText(sim.p.x, sim.p.y + 40, 'su yükseliyor', COL.suAcik, 14, 'mini'); tone(70, 0.7, 'sine', 0.05, 55); shake = Math.max(shake, 2); } }
       else if (e.type === 'devam') { perde = Math.max(perde, 0.7); tone(523, 0.12, 'triangle', 0.06, 784); burst(e.x, e.y, 18, '#ffd36a', 180, 0.5, -40); floatText(e.x, e.y - 34, 'devam!', '#ffd36a', 16); }
       else if (e.type === 'dead') {
+        sk.why = e.why; // v0.99.66: sönme kartı nedeni (düşüş sınırı)
         var suya = e.why === 'su' || (e.why === 'düşüş' && dusSuY != null); // v0.99.9: düşüş sınırı da su
         // düşüş: kor yumuşakça söner (suda buhar), ceza gibi değil
         if (suya) { tone(420, 0.5, 'triangle', 0.045, 110); tone(1800, 0.35, 'sine', 0.012, 600); } else SFX.dead();
@@ -3018,7 +3021,7 @@
       deadT += dt;
       if (mode === 'level' && deadT > 0.75) {
         if (sim.def.fenerli && E.fenerDon(sim)) { deaths++; deadT = null; acc = 0; perde = 1; trail = []; bekleyen = null; } // son yanan fenerden
-        else { istatBitir('olum'); deaths++; reset(); }
+        else { istatBitir('olum'); deaths++; if (sonmeKartBak()) deadT = null; else { var skN = skNeden(), skW = sk.why; reset(); sonmeHatirBak(skN, skW); } } // v0.99.66: sönme kartı, 3. sönmede hatırlatma
       }
       else if (mode === 'endless' && deadT > 0.6 && !resultShown && !devamDurum) { if (devamUygun()) devamTeklif(); else showEndlessResult(); }
     }
@@ -3795,6 +3798,7 @@
     var speed = E.speedMs(sim.maxSpeed);
     // bu oyunda kırılan rekorlar ve ilk kez kazanılan madalyalar
     var first = !b.done || !!b.tasindi; // taşınan (eski ilerlemeden) bölümde ilk gerçek geçiş
+    if (!b.done && save.skBolum === levelNo) { if (ONLINE && ONLINE.olay) ONLINE.olay('sk_gecti', levelNo); delete save.skBolum; } // v0.99.66: kartı gören oyuncu o bölümü geçti
     if (!b.done && ONLINE && ONLINE.olay) ONLINE.olay('b_ilk', levelNo, time); // v0.99.65: bölüm bu cihazda ilk kez geçildi (huni; taşınan bölümler sayılmaz)
     var newFF = ff > (b.ff || 0) && ff >= ffT && ffT > 0, newPerfect = perfect && !b.perfect, newFlow = flow && !b.flow;
     var recTime = !first && time < (b.time || Infinity), recReward = !first && reward > (b.reward || 0), recSpeed = !first && speed > (b.speed || 0) + 0.05;
@@ -4100,6 +4104,7 @@
   }
   function goHome() {
     istatBitir('terk');
+    sonmeKartGizle(); sonmeHatirGizle(true); // v0.99.66
     if (kap && kap.ag && kap.ag.canli && window.KuyuCanli) window.KuyuCanli.birak(); // v0.99.61: canlı eşleşme odasından çıkılır (rakibe "ayrıldı")
     kapTemizle();
     closePause();
@@ -4215,6 +4220,88 @@
     if (kapKartBekle) kapKartBekle(); // v0.99.57: Kapışma maç öncesi makara kartı kapandı: sayım başlar
   }
   var kapKartBekle = null;
+
+  // ---------- sönme kartı (v0.99.66, Görev 8, Törehan onayı 08/12; docs/sonme-karti.md) ----------
+  // Hikâye 1–6'da (ilk yolculuk) ilk düşüş sönmesinde, bölüm baştan başlamadan önce bir kez nedenini çizerek söyler.
+  // Neden motorun olaylarından (rastgele sayı ve mekanik yok): son 1,5 sn'de boş atış → 'bos'; son 3 sn'de en yüksek tutunmanın
+  // 3 m'den fazla altındaki halkaya tutunma → 'asagi'; ikisi de varsa sonuncusu; yoksa 'genel'. 6. bölümü geçmiş kayıt görmez.
+  // Aynı bölümde 3. sönmede oyunu durdurmayan asılı etiket (bölüm başına en çok bir kez). Ölçüm sk_bos/asagi/genel, sk_hatir, sk_gecti.
+  var SK_SON = 6, SK_BOS_SN = 1.5, SK_ASAGI_SN = 3, SK_ASAGI_PAY = 60, SK_KORUMA_MS = 600;
+  var sk = { bos: -9, asagi: -9, why: null, acik: false, acT: 0, hatirZ: null };
+  var SK_METIN = {
+    bos: ['Boş yana bastın', 'Havadayken halkanın olduğu yana bas. Boş yana basınca kanca döner, düşersin.'],
+    asagi: ['Aşağıdakine tutundun', 'Havadayken yukarıdaki halkanın yanına bas. Aşağıdaki halka seni suya çeker.'],
+    genel: ['Çok düştün', 'Su, tutunduğun en yüksek yerin altında bekler. Bırakınca hemen sıradakine bas.']
+  };
+  var SK_SAHNE = (function () {
+    var K = '#15112a', HALKA = '#e9a25a', IP = '#efe2c4';
+    function halka(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="11" fill="none" stroke="' + K + '" stroke-width="8"/><circle cx="' + x + '" cy="' + y + '" r="11" fill="none" stroke="' + HALKA + '" stroke-width="4.5"/>'; }
+    function cira(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="10" fill="#ff7a2f" stroke="' + K + '" stroke-width="3"/><circle cx="' + (x - 3) + '" cy="' + (y - 3) + '" r="3" fill="#ffd2a8"/>'; }
+    function su(y) { return '<path d="M0 ' + y + 'c15-7 25-7 40 0s25 7 40 0 25-7 40 0 25 7 40 0 25-7 40 0 25 7 40 0V140H0z" fill="#2f7fd0" stroke="' + K + '" stroke-width="3"/><path d="M6 ' + (y + 9) + 'h22M70 ' + (y + 13) + 'h18M150 ' + (y + 10) + 'h26" stroke="#5ec8ff" stroke-width="3" stroke-linecap="round"/>'; }
+    function tik(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#2fb3a6" stroke="' + K + '" stroke-width="2.6"/><path d="M' + (x - 4) + ' ' + y + 'l3 3 5-6" fill="none" stroke="' + K + '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'; }
+    function carpi(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#f2b23a" stroke="' + K + '" stroke-width="2.6"/><path d="M' + (x - 3.5) + ' ' + (y - 3.5) + 'l7 7M' + (x + 3.5) + ' ' + (y - 3.5) + 'l-7 7" stroke="' + K + '" stroke-width="2.8" stroke-linecap="round"/>'; }
+    function ok(x1, y1, x2, y2) { var a = Math.atan2(y2 - y1, x2 - x1), p = function (d) { return (x2 - 7 * Math.cos(a + d)).toFixed(1) + ' ' + (y2 - 7 * Math.sin(a + d)).toFixed(1); };
+      return '<path d="M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + 'M' + p(0.6) + 'L' + x2 + ' ' + y2 + 'L' + p(-0.6) + '" fill="none" stroke="#fff4dc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'; }
+    var ORTA = '<path d="M120 4V138" stroke="rgba(255,244,220,.22)" stroke-width="2" stroke-dasharray="5 6"/>', B = '<svg viewBox="0 0 240 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
+    return {
+      bos: B + ORTA + su(110) + halka(66, 30) + tik(88, 16) + '<path d="M134 62L198 44" stroke="' + IP + '" stroke-width="2.6" stroke-dasharray="4 5" stroke-linecap="round"/>' + carpi(206, 42) +
+        '<path d="M200 60c-14 10-30 12-46 8" fill="none" stroke="rgba(255,244,220,.75)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3 4"/>' + cira(124, 64) + ok(124, 80, 124, 100) + '</svg>',
+      asagi: B + ORTA + su(116) + halka(64, 26) + tik(86, 12) + halka(190, 92) + '<path d="M132 60L182 86" stroke="' + IP + '" stroke-width="3" stroke-linecap="round"/>' + carpi(212, 74) + cira(124, 56) + ok(108, 66, 118, 92) + '</svg>',
+      genel: B + su(104) + halka(70, 22) + '<path d="M70 34C78 52 96 66 112 80" fill="none" stroke="rgba(255,244,220,.6)" stroke-width="2.6" stroke-dasharray="3 5" stroke-linecap="round"/>' + cira(118, 86) +
+        '<path d="M168 22h22M179 22V104M168 104h22" fill="none" stroke="#fff4dc" stroke-width="3" stroke-linecap="round"/><rect x="186" y="50" width="44" height="24" rx="8" fill="' + K + '"/>' +
+        '<text x="208" y="67" text-anchor="middle" fill="#ffe066" font-family="Lilita One, sans-serif" font-size="15">26 m</text><path d="M84 22h80" stroke="rgba(255,244,220,.35)" stroke-width="2" stroke-dasharray="4 5"/></svg>'
+    };
+  })();
+  function skBolumu() { return mode === 'level' && !yuzDeneme && !sarkitDeneme && levelNo >= 1 && levelNo <= SK_SON && !(bestKayit()[SK_SON] && bestKayit()[SK_SON].done); }
+  function skIzSifirla() { sk.bos = -9; sk.asagi = -9; sk.why = null; }
+  function skNeden() {
+    var t = sim.t, kb = t - sk.bos < SK_BOS_SN, ka = t - sk.asagi < SK_ASAGI_SN;
+    return kb && ka ? (sk.bos > sk.asagi ? 'bos' : 'asagi') : kb ? 'bos' : ka ? 'asagi' : 'genel';
+  }
+  // Sönme dalı: kart gösterildiyse true (bölüm kart kapanınca baştan başlar)
+  function sonmeKartBak() {
+    if (!skBolumu() || sk.why !== 'düşüş' || save.seen.sonme) return false;
+    var n = skNeden(), M = SK_METIN[n];
+    save.seen.sonme = true; save.skBolum = levelNo;
+    save.seen.bos = true; introWant = introWant.filter(function (k) { return k !== 'bos'; }); // "Bu tarafta hedef yok" kartı hemen ardından açılmasın
+    persist();
+    if (ONLINE && ONLINE.olay) ONLINE.olay('sk_' + n, levelNo);
+    sk.acik = true; sk.acT = performance.now(); paused = true; active = null; bekleyen = null; MZ.kis(true); // müzik kısılır; ses ve titreşim yok
+    $('skSahne').innerHTML = SK_SAHNE[n]; $('skBaslik').textContent = dl(M[0]); $('skMetin').textContent = dl(M[1]);
+    var kart = $('sonmeKatman').querySelector('.sonme-kart'); kart.classList.add('koruma');
+    setTimeout(function () { kart.classList.remove('koruma'); }, SK_KORUMA_MS);
+    $('sonmeKatman').hidden = false;
+    $('skTamam').focus({ preventScroll: true });
+    return true;
+  }
+  // zorla: klavye ve geri tuşu (bilerek); dokunuş 0,6 sn korumalı
+  function sonmeKartKapat(zorla) {
+    if (!sk.acik) return;
+    if (!zorla && performance.now() - sk.acT < SK_KORUMA_MS) return;
+    sk.acik = false; $('sonmeKatman').hidden = true;
+    paused = false; lastT = 0; acc = 0;
+    reset();
+  }
+  function sonmeKartGizle() { sk.acik = false; $('sonmeKatman').hidden = true; } // bölüm değişti, ana menü
+  $('sonmeKatman').addEventListener('click', function () { sonmeKartKapat(false); });
+  // 3. sönmede hatırlatma: bölüm baştan başlarken, kart görülmüşse, bölüm geçilmemişse, bölüm başına bir kez
+  function sonmeHatirBak(n, why) {
+    if (!skBolumu() || why !== 'düşüş' || !save.seen.sonme || deaths < 3) return;
+    var b = bestKayit()[levelNo]; if (b && b.done) return;
+    var H = save.seen.sonmeHatir || (save.seen.sonmeHatir = {});
+    if (H[levelNo]) return;
+    H[levelNo] = 1; persist();
+    if (ONLINE && ONLINE.olay) ONLINE.olay('sk_hatir', levelNo);
+    $('skHatirSahne').innerHTML = SK_SAHNE[n];
+    var e = $('skHatir'); e.classList.remove('cik'); e.hidden = false;
+    clearTimeout(sk.hatirZ); sk.hatirZ = setTimeout(sonmeHatirGizle, 3000);
+  }
+  function sonmeHatirGizle(hemen) {
+    var e = $('skHatir'); clearTimeout(sk.hatirZ); sk.hatirZ = null;
+    if (e.hidden) return;
+    if (hemen || reduceMotion) { e.hidden = true; e.classList.remove('cik'); return; }
+    e.classList.add('cik'); sk.hatirZ = setTimeout(function () { e.hidden = true; e.classList.remove('cik'); }, 300);
+  }
   // v0.99.57: maç öncesi makara kartı Kapışma perdesinin (VS) üstünde açılır; perde arkada soluk görünür
   function kapMakaraKart() { openIntro('makara'); $('yeniKatman').classList.add('kap-ust'); }
   $('yeniKatman').addEventListener('click', function () { closeIntro(false); });
@@ -4321,6 +4408,7 @@
     ev.preventDefault();
     ac();
     if (finalT !== null) { if (finalT > 1) finalBitir(); return; }
+    sonmeHatirGizle(); // v0.99.66: ilk dokunuşta hatırlatma kayarak çıkar
     if (!sim || paused || sim.status !== 'play' || (mode === 'kapisma' && kap && (kap.mac.bitti || kap.faz !== 'mac' || pauseOpen))) return; // maç öncesi dokunuş sayılmaz
     active = ev.pointerId;
     try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -4361,6 +4449,7 @@
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   window.addEventListener('keydown', function (e) {
     if (e.target && e.target.tagName === 'INPUT') return;
+    if (sk.acik) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); sonmeKartKapat(true); } return; } // v0.99.66
     if (introOpen) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); closeIntro(false); } return; }
     if (pauseOpen) {
       if (!$('durAyar').hidden) { if (e.key === 'Escape') { e.preventDefault(); durAyarGoster(false); } return; }
@@ -4561,6 +4650,7 @@
     // Android geri tuşu (v0.80): oyun ekranında Escape ile aynı sıra; işlendiyse true
     geri: function () {
       if ($('oyunEkrani').hidden) return false;
+      if (sk.acik) { sonmeKartKapat(true); return true; } // v0.99.66: geri tuşu kartı kapatır, bölüm baştan
       if (introOpen) { closeIntro(false); return true; }
       if (pauseOpen) { if (!$('durAyar').hidden) durAyarGoster(false); else resumeGame(); return true; }
       if (mode === 'kapisma' && kap && !resultShown) { $('menuBtn').onclick(); return true; } // v0.99.35: maç öncesi vazgeç, maçta çık sorusu
