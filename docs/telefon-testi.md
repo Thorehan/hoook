@@ -495,6 +495,19 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 82. Aylık pass (v0.99.60, 12 dk)
+Aralık 2026'da ön sezon "Kış Işığı" açık (15 basamak, yalnız ücretsiz şerit). Ocak'ı denemek için adrese `?ay=2027-01` ekle.
+- [ ] 5. bölümü geçmemiş yeni bir kayıtta Bugün kartı kilitli mi, sezon rozeti görünmüyor mu? 5. bölümden sonra Bugün kartının köşesinde basamak rozeti (yay ve sayı) çıktı mı?
+- [ ] Bir görev bitir ya da bir bölüm geç: sonuç kartında tek satır var mı (kar tanesi, +PP, dolan çubuk, basamak)? Koşu sırasında pass yazısı çıkmadı mı?
+- [ ] Basamak geçince satır sarıya dönüp kısa bir ses çaldı mı? Ana ekrana dönünce üstten "N. basamak!" etiketi indi mi, 4 sn sonra çekildi mi? "Al" ödülleri verdi mi?
+- [ ] Bugün → sezon satırı → şerit sayfası: başlık kartı (PP çubuğu, kaynak çipleri), "Ücretsiz / Sezon kartı" başlığı kaydırırken üstte kalıyor mu? Sıradaki basamağa kendiliğinden kaydı mı?
+- [ ] Ücretsiz bir ödüle dokun: ateşböceği/altın toast'u, kutuda "Sezon kutusu" açılışı. Kutu video istedi mi (istememeli)? Market'in günlük 2 kutusu yerinde mi?
+- [ ] Sezon kartı sütununa ya da kilitli bir ödüle dokun: kilitli kart 6 görünümü gösteriyor mu, "Mağaza sürümünde" düğmesi pasif mi, fiyat yok mu? Görünüme dokununca Koleksiyon'da önizliyor mu?
+- [ ] Koleksiyon → Çerçeve ve Rozet sekmeleri: "SEZON" etiketli eşyalar kilitli mi, açıklamada "Market'te satılmaz" var mı? Market'te Çerçeve/Rozet sekmesi çıkmıyor mu?
+- [ ] 1 Ocak'ta (ya da saati ileri alarak) ilk açılış: tek "Aralık bitti" kartı (ön sezonun alınmayan ödülleri + Ranked ödülü), "Ocak sezonuna bak" ile şerit 0/30'dan mı başladı? Kart bir daha çıkmıyor mu?
+- [ ] Saati geri al: sezon geri gitmedi mi?
+- [ ] İngilizce seçiliyken şerit, etiket ve kartlar İngilizce mi ("Step 12!", "Season card", "In the store version")?
+
 ## 81. Makara herkese açık (v0.99.59, 8 dk)
 Adres: https://thorehan.github.io/hoook/ (bayraksız). Karşılaştırma için `?makara=0` eski hâli açar.
 - [ ] Haritada 34. bölüm "Makara Rayı" mı? Daha önce 34'ü geçtiysen yıldızların, rekorun ve ateşböceğin duruyor mu (yalnız hayalet silinir)?

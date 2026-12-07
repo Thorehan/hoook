@@ -1,7 +1,7 @@
 # İstişare 12 · Aylık pass (Görev 4) · yaklaşım belgesi
 
-> Durum: **taslak, kod yok** (07/12/2026). Fable'ın görevi; onay Törehan'dan Fable üzerinden. Oyun kodunda değişiklik yok.
-> Ölçüm: `node tools/pass-olcum.js` (oyun koduna bağlı değil, model). Taslak ekranlar: `docs/istisare-12/pass-taslak.js`, görüntüler `docs/istisare-12/ekran/`.
+> Durum: **onaylandı (Törehan 07/12) ve v0.99.60'ta uygulandı** (kod `js/pass.js`, test `tools/pass-test.js`, görüntüler `docs/istisare-12/uygulama/`). Onayda değişenler: ilk 5 basamak ucuz değil (eşit 150 PP); ücretsiz şeridin 30. basamağında ayın rozetinin sade hâli (ayda 7 çizim); ön sezonun 15. basamağında rozet yok; sezon sonu kartında rank kademe adı İngilizce. Aşağısı taslak metnidir.
+> Ölçüm: `node tools/pass-olcum.js` (model; v0.99.60'tan beri PP ve ödül tablolarını `js/pass.js`'ten okur). Taslak ekranlar: `docs/istisare-12/pass-taslak.js`, görüntüler `docs/istisare-12/ekran/`.
 
 ## 0. Kararlar (bu belgenin dayandığı)
 

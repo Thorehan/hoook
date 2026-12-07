@@ -61,3 +61,12 @@ if (enSon) console.log('Ulaşılan en ileri bölüm: ' + enSon);
   const top = r('kosu') + r('olum') + r('terk');
   if (top) console.log(`${ad} Kuyu: ${top} koşu (biten ${r('kosu')}, sönen ${r('olum')}, bırakılan ${r('terk')})`);
 });
+
+// v0.99.60 aylık pass: basamak basamak kaç oyuncu vardı (pass_basamak) ve kaç ücretsiz ödül alındı (pass_odul); bolum = basamak no
+const pb = {}, po = {};
+sayac.filter(r => r.tur === 'pass_basamak' || r.tur === 'pass_odul').forEach(r => { const m = r.tur === 'pass_basamak' ? pb : po; m[r.bolum] = (m[r.bolum] || 0) + r.n; });
+const pbN = Object.keys(pb).map(Number).sort((a, b) => a - b);
+if (pbN.length) {
+  console.log('\nPass basamakları (varış · alınan ücretsiz ödül):');
+  pbN.forEach(n => console.log('  ' + String(n).padStart(2) + '. basamak: ' + String(pb[n]).padStart(5) + ' · ' + String(po[n] || 0).padStart(5)));
+}

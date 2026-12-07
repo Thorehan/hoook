@@ -112,7 +112,20 @@
     { id: 'atki-kristal-kanat', tur: 'atki', ad: 'Kristal kanat', renk: '#c4b2ff', sekil: 'kanat', bolgeOdul: 'kristal1', etkinlik: 'Kristal Mağara sonu ödülü' },
     { id: 'ip-kristal', tur: 'ip', ad: 'Kristal ip', renk: '#b48cff', bolgeOdul: 'kristal2', etkinlik: 'Kristal Mağara · ikinci yolculuk sonu ödülü' },
     { id: 'atki-kule-bayragi', tur: 'atki', ad: 'Kule bayrağı', renk: '#d94a3a', sekil: 'pelerin', bolgeOdul: 'kule1', etkinlik: 'Eski Kule sonu ödülü' },
-    { id: 'alev-yildiz', tur: 'alev', ad: 'Yıldız alevi', renk: '#bfe3ff', renk2: '#ffffff', bolgeOdul: 'kule2', etkinlik: 'Eski Kule · ikinci yolculuk sonu ödülü' }
+    { id: 'alev-yildiz', tur: 'alev', ad: 'Yıldız alevi', renk: '#bfe3ff', renk2: '#ffffff', bolgeOdul: 'kule2', etkinlik: 'Eski Kule · ikinci yolculuk sonu ödülü' },
+    // Profil çerçevesi ve rozet (v0.99.60, aylık pass): yalnız arayüzde görünür (ana ekrandaki profil düğmesi, Profil, Kapışma VS kartı);
+    // oyunun içinde çizilmez. "Yok" bedava varsayılan.
+    { id: 'cerceve-yok', tur: 'cerceve', ad: 'Yok', renk: '', fiyat: 0 },
+    { id: 'rozet-yok', tur: 'rozet', ad: 'Yok', renk: '', fiyat: 0 },
+    // Aylık pass sezon görünümleri (v0.99.60, İstişare 12, Törehan 07/12): Market'te satılmaz, kutudan çıkmaz (etkinlik),
+    // yalnız sezon şeridinden gelir (js/pass.js). pass: 'p' ücretli şerit, 'u' ücretsiz şerit; basamak: şeritteki yeri.
+    { id: 'ip-kuzey', tur: 'ip', ad: 'Kuzey ışığı', renk: 'kuzey', nadir: 'destansi', sezon: '2027-01', pass: 'p', basamak: 1, etkinlik: 'Ocak 2027 sezonu' },
+    { id: 'bas-kulaklik', tur: 'bas', ad: 'Kulaklık', renk: 'kulaklik', nadir: 'destansi', sezon: '2027-01', pass: 'p', basamak: 6, etkinlik: 'Ocak 2027 sezonu' },
+    { id: 'cerceve-buz', tur: 'cerceve', ad: 'Buz çerçeve', renk: 'buz', nadir: 'destansi', sezon: '2027-01', pass: 'p', basamak: 12, etkinlik: 'Ocak 2027 sezonu' },
+    { id: 'yuz-kayak', tur: 'yuz', ad: 'Kayak gözlüğü', renk: 'kayak', nadir: 'destansi', sezon: '2027-01', pass: 'p', basamak: 18, etkinlik: 'Ocak 2027 sezonu' },
+    { id: 'rozet-kar', tur: 'rozet', ad: 'Kar tanesi', renk: 'kar', nadir: 'efsane', sezon: '2027-01', pass: 'p', basamak: 24, etkinlik: 'Ocak 2027 sezonu' },
+    { id: 'kr-buz', tur: 'karakter', ad: 'Buz feneri', renk: 'buz', nadir: 'efsane', sezon: '2027-01', pass: 'p', basamak: 30, etkinlik: 'Ocak 2027 sezonu' },
+    { id: 'rozet-kar-sade', tur: 'rozet', ad: 'Kar tanesi (sade)', renk: 'kar-sade', nadir: 'nadir', sezon: '2027-01', pass: 'u', basamak: 30, etkinlik: 'Ocak 2027 sezonu' }
   ];
   // v0.99.54 (Sarnıç, Törehan onayı 07/12; docs/sarnic-yayin-taslak.md §2): 4 Market eşyası + bölge sonu ödülü. Sarnıç gizliyken
   // katalogda hiç yok (Market, vitrin, kutu, haftanın ürünü bugünkü gibi); yalnız ?sarnic=1 ile (Node'da SARNIC=1) eklenir.
@@ -126,8 +139,10 @@
     { id: 'alev-turkuaz', tur: 'alev', ad: 'Turkuaz alev', renk: '#2fd3c0', renk2: '#d8fff8', fiyat: 520, sarnic: true },
     { id: 'atki-sarnic', tur: 'atki', ad: 'Sarnıç pelerini', renk: '#2a8f86', sekil: 'pelerin', bolgeOdul: 'sarnic1', etkinlik: 'Sarnıç sonu ödülü', sarnic: true });
   // Yuvalar (v0.76): sıra Koleksiyon ve Market sekmelerinin sırasıdır. İç adlar (govde, atki) eski kayıtlar için aynı kaldı.
-  var TURLER = { karakter: 'Karakter', govde: 'Renk', bas: 'Baş', yuz: 'Yüz', atki: 'Sırt', kanca: 'Kanca', ip: 'İp', iz: 'Uçuş izi', alev: 'Alev' };
-  var VARSAYILAN = { karakter: 'kr-cira', govde: 'govde-turuncu', bas: 'bas-yok', yuz: 'yuz-yok', atki: 'atki-turkuaz', ip: 'ip-keten', kanca: 'kanca-ok', iz: 'iz-atki', alev: 'alev-kor' };
+  // v0.99.60: Çerçeve ve Rozet (aylık pass) sonda; Market'te satılık eşyası olmayan tür Market sekmelerinde görünmez (satilikTurler)
+  var TURLER = { karakter: 'Karakter', govde: 'Renk', bas: 'Baş', yuz: 'Yüz', atki: 'Sırt', kanca: 'Kanca', ip: 'İp', iz: 'Uçuş izi', alev: 'Alev', cerceve: 'Çerçeve', rozet: 'Rozet' };
+  var VARSAYILAN = { karakter: 'kr-cira', govde: 'govde-turuncu', bas: 'bas-yok', yuz: 'yuz-yok', atki: 'atki-turkuaz', ip: 'ip-keten', kanca: 'kanca-ok', iz: 'iz-atki', alev: 'alev-kor', cerceve: 'cerceve-yok', rozet: 'rozet-yok' };
+  var VARSAYILAN_SAYI = Object.keys(VARSAYILAN).length; // başarım "Koleksiyoncu" bedava varsayılanları saymaz
   // Nadirlik (v0.76): açıkça verilmediyse fiyattan, ışık seviyesinden ya da ligden çıkar
   var NADIRLIK = { baslangic: 'Başlangıç', sira: 'Sıradan', nadir: 'Nadir', destansi: 'Destansı', efsane: 'Efsane' };
   function nadirlik(it) {
@@ -337,6 +352,7 @@
   // v0.96: Market'te bir kutu var (aşağıda, Törehan onayı 27/11); kutunun olasılıkları üstünde yazar. Ürünlerin içeriği ve fiyatı görünür.
   // Video yalnız oyuncu seçerse.
   function satilir(it) { return !!(it && it.fiyat > 0 && !it.isik && it.lig == null && !it.etkinlik); }
+  function satilikTurler() { return Object.keys(TURLER).filter(function (t) { return KATALOG.some(function (it) { return it.tur === t && satilir(it); }); }); }
   function tohumla(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rasgele(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function sec(r, liste) { return liste.length ? liste[Math.floor(r() * liste.length)] : null; }
@@ -638,7 +654,7 @@
     YILDIZ_ODUL: YILDIZ_ODUL, gunHedef: gunHedef, yildizSay: yildizSay, GUN_BITIS: GUN_BITIS, gunBitisli: gunBitisli, gunBitisPuan: gunBitisPuan, gunSureYildiz: gunSureYildiz, gunYildizOdul: gunYildizOdul, gunYildizKaydet: gunYildizKaydet, gunYildizDurum: gunYildizDurum,
     SERI_ODUL: SERI_ODUL, gecmisYaz: gecmisYaz,
     HAFTA_YILDIZ_ODUL: HAFTA_YILDIZ_ODUL, haftaHedef: haftaHedef, haftaYildizSay: haftaYildizSay, haftaYildizKaydet: haftaYildizKaydet, haftaYildizDurum: haftaYildizDurum,
-    GIRIS: GIRIS, GOREV_ATES: GOREV_ATES, BASARIM_ATES: BASARIM_ATES, KATALOG: KATALOG, TURLER: TURLER, VARSAYILAN: VARSAYILAN, NADIRLIK: NADIRLIK, nadirlik: nadirlik,
+    GIRIS: GIRIS, GOREV_ATES: GOREV_ATES, BASARIM_ATES: BASARIM_ATES, KATALOG: KATALOG, TURLER: TURLER, VARSAYILAN: VARSAYILAN, VARSAYILAN_SAYI: VARSAYILAN_SAYI, satilikTurler: satilikTurler, NADIRLIK: NADIRLIK, nadirlik: nadirlik,
     satilir: satilir, satista: satista, vitrin: vitrin, haftalikUrun: haftalikUrun, fiyatBugun: fiyatBugun, vitrinVideo: vitrinVideo, vitrinGordu: vitrinGordu, marketDurum: marketDurum,
     yeniUrunler: yeniUrunler, urunYeniMi: urunYeniMi, urunGordu: urunGordu, sekmeYeniMi: sekmeYeniMi, sekmeGordu: sekmeGordu, yeniVarMi: yeniVarMi,
     ensure: ensure, kazan: kazan, bolumOde: bolumOde, KRALICE_ATES: KRALICE_ATES, girisDurum: girisDurum, girisAl: girisAl,

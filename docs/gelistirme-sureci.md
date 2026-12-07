@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-12-07 · v0.99.60 · Aylık pass: `js/pass.js` (30 × 150 PP, iki şerit, ön sezon Kış Işığı, Ocak Buz Feneri), PP kaynakları, şerit sayfası, Bugün rozeti ve satırı, sonuç kartı satırı, basamak anı, kilitli sezon kartı, rank ile tek sezon sonu kartı; Çerçeve ve Rozet türleri, 7 sezon görünümü; `tools/pass-test.js`; ölçüm olayları `pass_basamak`/`pass_odul`; telefon §82.
 - 2026-12-07 · v0.99.59 · Makara herkese açık: `MAKARA_VARSAYILAN` true (`?makara=0` karşılaştırma); Günlük makara 08/12'den (`MAKARA_GUNLUK`, `tools/makara-gunluk-test.js`); Kapışma havuzu yeniden elendi; `bot.js` makaraya biner; regresyon taban5; telefon §81.
 - 2026-12-07 · v0.99.58 · Odada makara protokolü: `ODA_MAKARA` true (Worker p3 dağıtıldı); p3 yalnız `?makara=1` ile; `tools/oda-uctan.js canli` 3/3 ve 3/2 odaları.
 - 2026-12-07 · v0.99.57 · Makara Kuyu'da (gizli, `?makara=1`): 34 "Makara Rayı" öğretim, 35/36/38 pekiştirme, 42–83 seyrek, ikinci yolculuk; `gen.js` bölme `makara: n`, yan makara, akıntı çakışma denetimi, güç ±1; Günlük ve Kapışma aralık 10; `gecis.js` `makaraSifirla` (`hikayeV` 7); oda protokol 3 (`ODA_MAKARA` false); Kapışma kartı VS perdesinin üstünde; araçlar `makara-hikaye-denge.js`, `makara-hikaye-test.js`; `docs/makara-hikaye.md`; telefon testi §80.

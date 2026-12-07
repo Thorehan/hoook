@@ -1,0 +1,180 @@
+/* Hoook · aylık pass (İstişare 12, Görev 4; v0.99.60). Saf hesap: kayıt nesnesi (save) üzerinde çalışır; DOM ve saat bilmez
+   (ay ve gün anahtarı dışarıdan verilir, rank.js gibi). Tarayıcıda window.KuyuPass; Node'da require (tools/pass-test.js).
+   Onaylı (Törehan 07/12, docs/istisare-12-pass.md):
+   - Sezon takvim ayı (rank sezonuyla aynı gün döner). 30 basamak, her basamak 150 PP (eşit; ilk basamaklar ucuz değil).
+   - Pass puanı (PP) her moddan; en büyük pay görevde. Günlük tavan yok; her kaynakta puan azalır (PP tablosu).
+   - İki şerit: ücretsiz (açık) ve ücretli (görünür, kilitli: "Mağaza sürümünde"; fiyat yok). Ücretli şeritte ayda 6 görünüm
+     (1, 6, 12, 18, 24, 30); ücretsiz şeridin 30. basamağında ayın rozetinin sade hâli (ücretli şeritteki süslü hâli).
+   - Aralık 2026 ön sezon: 15 basamak, yalnız ücretsiz şerit (ilk 15 basamak; rozet yok); ilk gerçek sezon Ocak 2027.
+   - Pass kutusu video istemez ve kutunun günde 2 sınırına sayılmaz; pass altını günlük altın tavanına sayılmaz.
+   - Sezon bitince alınmamış ödüller kaybolmaz: sezon sonu kartında verilir (bekleyen). Satın alma Faz C (aktif hep false).
+   - Saat: cihaz saati geri alınırsa sezon geri gitmez (kayıttaki ay en büyük ay); ileri alınırsa sezon geçer. */
+(function (root) {
+  'use strict';
+  var EKO = typeof module !== 'undefined' && module.exports ? require('./ekonomi.js') : root.KuyuEkonomi;
+
+  var BEDEL = 150, ADET = 30;
+  // PP tablosu (docs/istisare-12-pass.md (a); tools/pass-olcum.js ile aynı)
+  var PP = {
+    gorev: [30, 40, 50],            // kolay, orta, zor; her görev günde bir kez (tamamlanınca)
+    bolumYeni: 6, madalya: 3,       // Hikâye: yalnız ilk geçiş; madalya ilk kazanılışta
+    gunlukKosu: [10, 5, 2],         // Günlük Kuyu: 1., 2., 3. ve sonraki koşular (video denemeleri de)
+    gunlukBitis: 12, gunlukYildiz: 4, // 500 m bitişi günde bir kez; yeni yıldız başına (yıldız zaten günde bir kez)
+    haftalikKosu: [10, 2], haftalikYildiz: 8, // günün ilk Haftalık koşusu 10, sonrakiler 2; yeni hafta yıldızı başına
+    kapisma: { galip: 12, berabere: 8, yenik: 6, terk: 0 },
+    kapismaAzal: [[5, 1], [10, 0.5], [Infinity, 0.2]] // günün 1–5. maçı tam, 6–10. yarım, sonrası beşte bir
+  };
+  // ödül: { t: 'a' ateşböceği | 'al' altın | 'kutu' | 'g' görünüm, n, id }
+  function A(n) { return { t: 'a', n: n }; }
+  function AL(n) { return { t: 'al', n: n }; }
+  function KT() { return { t: 'kutu', n: 1 }; }
+  function GR(i) { return { t: 'g', i: i }; } // sezonun görünüm listesindeki sıra
+  var UCRETSIZ = [A(15), A(15), A(20), A(20), AL(5), A(20), A(25), A(25), A(25), AL(5), A(30), KT(), A(30), A(30), AL(5),
+    A(30), A(35), A(35), A(35), AL(5), A(40), A(40), A(40), KT(), AL(10), A(40), A(45), A(45), A(50), AL(10)];
+  var UCRETLI = [GR(0), AL(15), A(60), AL(15), A(60), GR(1), AL(15), A(60), AL(15), KT(), A(70), GR(2), AL(15), A(70), AL(15),
+    A(70), AL(15), GR(3), A(80), AL(25), A(80), AL(15), A(80), GR(4), AL(15), A(90), AL(25), A(90), AL(15), GR(5)];
+  // Sezonlar. gorunum: ücretli şeridin 6 görünümü (sıra: ip ya da alev, baş, çerçeve, yüz ya da sırt, rozet, karakter);
+  // sade: ücretsiz şeridin 30. basamağındaki sade rozet. İçeriği henüz yazılmamış ay: görünüm yerleri "yakında" (id yok).
+  var ON_SEZON = { ad: 'Kış Işığı', onSezon: true, adet: 15 };
+  var SEZONLAR = {
+    '2027-01': { ad: 'Buz Feneri', gorunum: ['ip-kuzey', 'bas-kulaklik', 'cerceve-buz', 'yuz-kayak', 'rozet-kar', 'kr-buz'], sade: 'rozet-kar-sade' }
+  };
+  var ILK_SEZON = '2027-01';
+  function sezon(ay) {
+    var s = ay < ILK_SEZON ? ON_SEZON : SEZONLAR[ay] || { ad: 'Sezon', gorunum: [] };
+    return { ay: ay, ad: s.ad, onSezon: !!s.onSezon, adet: s.adet || ADET, gorunum: s.gorunum || [], sade: s.sade || null };
+  }
+  // n. basamağın ödülleri (dizi). serit: 'u' ücretsiz | 'p' ücretli
+  function odul(S, no, serit) {
+    if (no < 1 || no > S.adet) return [];
+    if (serit === 'p') {
+      if (S.onSezon) return [];
+      var o = UCRETLI[no - 1];
+      return [o.t === 'g' ? { t: 'g', id: S.gorunum[o.i] || null } : { t: o.t, n: o.n }];
+    }
+    var u = UCRETSIZ[no - 1], L = [{ t: u.t, n: u.n }];
+    if (no === S.adet && S.sade && !S.onSezon) L.unshift({ t: 'g', id: S.sade });
+    return L;
+  }
+  function toplam(S, serit) {
+    var t = { a: 0, al: 0, kutu: 0, g: [] };
+    for (var no = 1; no <= S.adet; no++) odul(S, no, serit).forEach(function (o) { if (o.t === 'g') { if (o.id) t.g.push(o.id); } else t[o.t] += o.n; });
+    return t;
+  }
+  function basamak(pp, adet) { return Math.min(adet, Math.floor(Math.max(0, pp) / BEDEL)); }
+
+  // ---------- kayıt ----------
+  function yeniKayit(ay) { return { ay: ay, pp: 0, alinan: { u: [], p: [] }, bugun: null, gorulen: 0, ozet: [], bekleyen: [], toplamPP: 0, aktif: false, bitis: null }; }
+  function kayit(save, ay) {
+    var p = save.pass;
+    if (!p || typeof p !== 'object' || typeof p.ay !== 'string') p = save.pass = yeniKayit(ay);
+    var y = yeniKayit(p.ay);
+    for (var k in y) if (p[k] == null || (typeof y[k] === 'object' && y[k] !== null && typeof p[k] !== 'object')) p[k] = y[k];
+    if (!Array.isArray(p.alinan.u)) p.alinan.u = []; if (!Array.isArray(p.alinan.p)) p.alinan.p = [];
+    if (ay && ay > p.ay) gec(p, ay); // ay < p.ay: saat geri alındı, sezon geri gitmez
+    return p;
+  }
+  // Sezon geçişi: alınmamış ücretsiz (ve pass varsa ücretli) ödüller bekleyene; şerit sıfırlanır
+  function gec(p, ay) {
+    var S = sezon(p.ay), b = basamak(p.pp, S.adet), L = [];
+    for (var no = 1; no <= b; no++) {
+      if (p.alinan.u.indexOf(no) < 0) L = L.concat(odul(S, no, 'u'));
+      if (p.aktif && p.alinan.p.indexOf(no) < 0) L = L.concat(odul(S, no, 'p'));
+    }
+    p.ozet.push({ ay: p.ay, basamak: b, adet: S.adet, pp: p.pp });
+    if (p.ozet.length > 24) p.ozet.shift();
+    if (p.pp > 0) p.bekleyen.push({ ay: p.ay, ad: S.ad, onSezon: S.onSezon, basamak: b, adet: S.adet, odul: L.filter(function (o) { return o.t !== 'g' || o.id; }), durum: 'bekliyor' });
+    p.ay = ay; p.pp = 0; p.alinan = { u: [], p: [] }; p.gorulen = 0;
+  }
+  function gunSayac(p, gun) {
+    if (!p.bugun || p.bugun.gun !== gun) p.bugun = { gun: gun, gunluk: 0, gunlukBitis: false, haftalik: 0, kapisma: 0 };
+    return p.bugun;
+  }
+  function kapismaKat(n) { for (var i = 0; i < PP.kapismaAzal.length; i++) if (n <= PP.kapismaAzal[i][0]) return PP.kapismaAzal[i][1]; return 0; }
+  // Olay: tur 'gorev' { tier } | 'bolum' { yeni, madalya } | 'gunluk' { bitti, yeniYildiz } | 'haftalik' { yeniYildiz } |
+  // 'kapisma' { sonuc: galip|berabere|yenik|terk }. Döner: { pp, once, sonra } (once/sonra: { basamak, pp })
+  function olay(save, ay, gun, tur, v) {
+    v = v || {};
+    var p = kayit(save, ay), S = sezon(p.ay), g = gunSayac(p, gun), pp = 0;
+    var once = { basamak: basamak(p.pp, S.adet), pp: p.pp };
+    if (tur === 'gorev') pp = PP.gorev[v.tier] || 0;
+    else if (tur === 'bolum') pp = (v.yeni ? PP.bolumYeni : 0) + PP.madalya * Math.max(0, v.madalya || 0);
+    else if (tur === 'gunluk') {
+      g.gunluk++; pp = PP.gunlukKosu[Math.min(g.gunluk, PP.gunlukKosu.length) - 1];
+      if (v.bitti && !g.gunlukBitis) { g.gunlukBitis = true; pp += PP.gunlukBitis; }
+      pp += PP.gunlukYildiz * Math.max(0, v.yeniYildiz || 0);
+    } else if (tur === 'haftalik') {
+      g.haftalik++; pp = PP.haftalikKosu[g.haftalik === 1 ? 0 : 1] + PP.haftalikYildiz * Math.max(0, v.yeniYildiz || 0);
+    } else if (tur === 'kapisma') {
+      var taban = PP.kapisma[v.sonuc] || 0;
+      if (taban > 0) { g.kapisma++; pp = Math.round(taban * kapismaKat(g.kapisma)); }
+    }
+    pp = Math.max(0, Math.floor(pp));
+    p.pp += pp; p.toplamPP += pp;
+    return { pp: pp, once: once, sonra: { basamak: basamak(p.pp, S.adet), pp: p.pp }, adet: S.adet };
+  }
+
+  // ---------- durum ve ödül alma ----------
+  function alinmis(p, serit, no) { return p.alinan[serit].indexOf(no) >= 0; }
+  function durum(save, ay) {
+    var p = kayit(save, ay), S = sezon(p.ay), b = basamak(p.pp, S.adet), hazir = 0, adimlar = [];
+    for (var no = 1; no <= S.adet; no++) {
+      var ua = alinmis(p, 'u', no), pa = alinmis(p, 'p', no);
+      if (no <= b && !ua) hazir++;
+      if (no <= b && p.aktif && !pa && !S.onSezon) hazir++;
+      adimlar.push({ no: no, gecti: no <= b, u: odul(S, no, 'u'), p: odul(S, no, 'p'), uAlindi: ua, pAlindi: pa });
+    }
+    var tamam = b >= S.adet;
+    return { ay: p.ay, ad: S.ad, onSezon: S.onSezon, adet: S.adet, bedel: BEDEL, pp: p.pp, basamak: b, tamam: tamam,
+      icinde: tamam ? BEDEL : p.pp - b * BEDEL, oran: tamam ? 1 : (p.pp - b * BEDEL) / BEDEL, hazir: hazir, aktif: !!p.aktif,
+      gorunum: S.gorunum.slice(), sade: S.sade, adimlar: adimlar, toplamU: toplam(S, 'u'), toplamP: toplam(S, 'p') };
+  }
+  // Ödülleri ver (dizi). Döner: verilenler (kutu sonucu ile). Görünüm dolaba eklenir, kuşanmak oyuncunun seçimi.
+  function ver(save, L, gun, rnd) {
+    EKO.ensure(save);
+    return L.map(function (o) {
+      if (o.t === 'a') return { t: 'a', n: EKO.kazan(save, o.n) };
+      if (o.t === 'al') return { t: 'al', n: EKO.altinVer(save, o.n) }; // tavansız (günlük altın tavanına sayılmaz)
+      if (o.t === 'kutu') return { t: 'kutu', kutu: EKO.kutuAc(save, gun, 'pass', rnd) }; // video yok, günlük kutu sınırına sayılmaz
+      if (o.t === 'g' && o.id) { var yeni = save.dolap.sahip.indexOf(o.id) < 0; if (yeni) save.dolap.sahip.push(o.id); return { t: 'g', id: o.id, yeni: yeni }; }
+      return { t: o.t };
+    });
+  }
+  // Bir basamağın ödülünü al. Döner: { ok, verilen } ya da { ok: false, neden }
+  function al(save, ay, gun, no, serit, rnd) {
+    serit = serit === 'p' ? 'p' : 'u';
+    var p = kayit(save, ay), S = sezon(p.ay), b = basamak(p.pp, S.adet);
+    if (no < 1 || no > S.adet) return { ok: false, neden: 'yok' };
+    if (no > b) return { ok: false, neden: 'gelecek' };
+    if (alinmis(p, serit, no)) return { ok: false, neden: 'alindi' };
+    if (serit === 'p' && (!p.aktif || S.onSezon)) return { ok: false, neden: 'kilitli' };
+    p.alinan[serit].push(no);
+    return { ok: true, no: no, serit: serit, verilen: ver(save, odul(S, no, serit), gun, rnd) };
+  }
+  // Hazır bütün ücretsiz ödüller (ana ekrandaki "Al"; sırayla)
+  function hepsiniAl(save, ay, gun, rnd) {
+    var d = durum(save, ay), out = [];
+    d.adimlar.forEach(function (a) { if (a.gecti && !a.uAlindi) { var r = al(save, ay, gun, a.no, 'u', rnd); if (r.ok) out.push(r); } });
+    return out;
+  }
+  // ---------- sezon sonu ----------
+  function bekleyenSon(save) { var p = save.pass; for (var i = 0; p && p.bekleyen && i < p.bekleyen.length; i++) if (p.bekleyen[i].durum === 'bekliyor') return p.bekleyen[i]; return null; }
+  function sonAl(save, gun, rnd) {
+    var s = bekleyenSon(save); if (!s) return null;
+    s.durum = 'alindi';
+    var verilen = ver(save, s.odul, gun, rnd);
+    var p = save.pass; while (p.bekleyen.length > 12) p.bekleyen.shift();
+    return { sezon: s, verilen: verilen };
+  }
+  // ---------- basamak anı (ana ekranda asılı etiket) ----------
+  // yeni: son gösterilenden sonra geçilen basamak sayısı (0 ise etiket yok)
+  function anDurum(save, ay) { var d = durum(save, ay), p = save.pass; return { yeni: Math.max(0, d.basamak - (p.gorulen || 0)), basamak: d.basamak, hazir: d.hazir, d: d }; }
+  function anGordu(save, ay) { var p = kayit(save, ay); p.gorulen = basamak(p.pp, sezon(p.ay).adet); }
+  // kalan gün (yerel takvim; t: Date): rank.js ile aynı
+  function kalanGun(t) { var son = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(); return son - t.getDate() + 1; }
+
+  var api = { BEDEL: BEDEL, ADET: ADET, PP: PP, UCRETSIZ: UCRETSIZ, UCRETLI: UCRETLI, SEZONLAR: SEZONLAR, ON_SEZON: ON_SEZON, ILK_SEZON: ILK_SEZON,
+    sezon: sezon, odul: odul, toplam: toplam, basamak: basamak, kayit: kayit, olay: olay, durum: durum, ver: ver, al: al, hepsiniAl: hepsiniAl,
+    bekleyenSon: bekleyenSon, sonAl: sonAl, anDurum: anDurum, anGordu: anGordu, kalanGun: kalanGun, kapismaKat: kapismaKat };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KuyuPass = api;
+})(typeof window !== 'undefined' ? window : this);

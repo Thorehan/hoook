@@ -1,23 +1,14 @@
-// Aylık pass ölçümü (İstişare 12 / Görev 4, TASLAK 07/12/2026): pass puanı (PP) tablosuyla model oyuncular sezonun
-// 30 basamağına kaç günde varır, puan hangi kaynaktan gelir? Oyun koduna bağlı değil; belge docs/istisare-12-pass.md.
+// Aylık pass ölçümü (İstişare 12 / Görev 4; v0.99.60): pass puanı (PP) tablosuyla model oyuncular sezonun
+// 30 basamağına kaç günde varır, puan hangi kaynaktan gelir? v0.99.60'tan beri PP ve ödül tabloları js/pass.js'ten okunur
+// (taslakta kendi kopyası vardı); belge docs/istisare-12-pass.md.
 //   node tools/pass-olcum.js            · BASAMAK=150 basamak bedeli, GUN=31 sezon uzunluğu
 // Oyuncu etkinliği günlük beklenen değerle sayılır (rastgele yok, iki koşu aynı). Hikâye hızı tools/ekonomi-olcum.js
 // botlarından (10 dk'da 9–12 bölüm) yarıya indirildi: insan menü, kart ve tekrar süresi harcar.
-const BASAMAK = +process.env.BASAMAK || 150, ADET = 30, GUN = +process.env.GUN || 31;
+const BASAMAK = +process.env.BASAMAK || require('../js/pass.js').BEDEL, ADET = 30, GUN = +process.env.GUN || 31;
 
-// ---- pass puanı tablosu (öneri) ----
-const PP = {
-  gorev: [30, 40, 50],            // günlük görev: kolay, orta, zor (günde bir kez her biri)
-  bolumYeni: 6,                   // Hikâye: bölümü ilk kez geçmek
-  madalya: 3,                     // Hikâye: yeni madalya (ateşböceği, akış, kusursuz); tekrar oynamak yalnız yeni madalyayla puan verir
-  gunlukKosu: [10, 5, 2],          // Günlük Kuyu: günün 1., 2., 3.+ koşusu (video denemeleri 3.+ gibi)
-  gunlukBitis: 12,                // Günlük: 500 m bitiş, günde bir kez
-  gunlukYildiz: 4,                // Günlük: yıldız başına, günde bir kez
-  haftalikKosu: [10, 2],           // Haftalık: günün ilk koşusu, sonrakiler
-  haftalikYildiz: 8,              // Haftalık: hafta yıldızı (haftada en çok 3)
-  kapisma: { galip: 12, berabere: 8, yenik: 6, terk: 0 }, // sıradan, ranked, arkadaş odası
-  kapismaAzal: [[5, 1], [10, 0.5], [Infinity, 0.2]]    // günün 1–5. maçı tam, 6–10. yarı, sonrası beşte bir
-};
+// ---- pass puanı tablosu: js/pass.js (oyunla aynı) ----
+const PASS = require('../js/pass.js');
+const PP = PASS.PP;
 const kapismaKat = i => PP.kapismaAzal.find(([n]) => i < n)[1];
 
 // ---- model oyuncular (bir oyun gününde beklenen etkinlik) ----
@@ -55,7 +46,7 @@ function gunPuan(p, durum, gunNo) {
   return k;
 }
 
-console.log(`Pass ölçümü (taslak): ${ADET} basamak × ${BASAMAK} PP = ${ADET * BASAMAK} PP, sezon ${GUN} gün`);
+console.log(`Pass ölçümü: ${ADET} basamak × ${BASAMAK} PP = ${ADET * BASAMAK} PP, sezon ${GUN} gün`);
 const sonuc = [];
 for (const p of PROFIL) {
   const durum = { bolum: p.bas }, kaynak = { gorev: 0, hikaye: 0, gunluk: 0, haftalik: 0, kapisma: 0 };
@@ -79,16 +70,10 @@ for (const p of PROFIL) {
 }
 console.log('Özet: ' + sonuc.map(s => `${s.ad.split(' (')[0]} ${s.gun30 ? s.gun30 + ' gün' : 'bitiremez'}`).join(' · '));
 
-// ---- 30 basamaklı ödül tablosu (öneri) ve ekonomiye etkisi ----
-// a: ateşböceği, al: altın, kutu: bir kutu (normalde 3 video), g: sezon görünümü (yalnız ücretli şerit, Market'te satılmaz)
-const UCRETSIZ = [
-  ['a', 15], ['a', 15], ['a', 20], ['a', 20], ['al', 5], ['a', 20], ['a', 25], ['a', 25], ['a', 25], ['al', 5],
-  ['a', 30], ['kutu', 1], ['a', 30], ['a', 30], ['al', 5], ['a', 30], ['a', 35], ['a', 35], ['a', 35], ['al', 5],
-  ['a', 40], ['a', 40], ['a', 40], ['kutu', 1], ['al', 10], ['a', 40], ['a', 45], ['a', 45], ['a', 50], ['al', 10]];
-const UCRETLI = [
-  ['g', 'ip-kuzey'], ['al', 15], ['a', 60], ['al', 15], ['a', 60], ['g', 'bas-kulaklik'], ['al', 15], ['a', 60], ['al', 15], ['kutu', 1],
-  ['a', 70], ['g', 'cerceve-buz'], ['al', 15], ['a', 70], ['al', 15], ['a', 70], ['al', 15], ['g', 'yuz-kayak'], ['a', 80], ['al', 25],
-  ['a', 80], ['al', 15], ['a', 80], ['g', 'rozet-kar'], ['al', 15], ['a', 90], ['al', 25], ['a', 90], ['al', 15], ['g', 'kr-buz']];
+// ---- 30 basamaklı ödül tablosu (js/pass.js, Ocak 2027 Buz Feneri) ve ekonomiye etkisi ----
+// a: ateşböceği, al: altın, kutu: bir kutu (normalde 3 video), g: sezon görünümü (ücretli şeritte 6; ücretsizin 30. basamağında sade rozet)
+const SZ = PASS.sezon(PASS.ILK_SEZON), seritL = serit => { const L = []; for (let no = 1; no <= SZ.adet; no++) PASS.odul(SZ, no, serit).forEach(o => L.push([o.t, o.t === 'g' ? o.id : o.n])); return L; };
+const UCRETSIZ = seritL('u'), UCRETLI = seritL('p');
 const say = (L, t) => L.filter(x => x[0] === t).reduce((s, x) => s + (t === 'g' ? 1 : x[1]), 0);
 const EKO = require('../js/ekonomi.js');
 const ATES_GUN = 152, ALTIN_GUN = 8.9; // taban5 ekonomi-olcum (ortalama oyuncu) ve v0.99.34 altın ölçümü

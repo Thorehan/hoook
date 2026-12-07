@@ -95,7 +95,7 @@
     { id: 'kusursuz', ad: 'Kusursuz', acik: 'Kusursuz geçilen bölüm', t: [3, 12, 30], val: function (s) { return count(s, 'perfect'); } },
     { id: 'derin', ad: 'Derin kuyu', acik: 'Bir koşuda en yüksek metre', t: [500, 2000, 5000], val: function (s) { return Math.max(s.totals.maxMeters, (s.endless && s.endless.meters) || 0); }, fmt: function (n) { return n + ' m'; } },
     { id: 'sadik', ad: 'Sadık', acik: 'En uzun Günlük Kuyu serisi', t: [3, 7, 30], val: function (s) { return (s.streak && s.streak.max) || 0; }, fmt: function (n) { return L('{n} gün', { n: n }); } },
-    { id: 'koleksiyon', ad: 'Koleksiyoncu', acik: 'Dolap\'ta toplanan görünüm', t: [3, 12, 30], val: function (s) { return Math.max(0, ((s.dolap && s.dolap.sahip) || []).length - 6); } },
+    { id: 'koleksiyon', ad: 'Koleksiyoncu', acik: 'Dolap\'ta toplanan görünüm', t: [3, 12, 30], val: function (s) { return Math.max(0, ((s.dolap && s.dolap.sahip) || []).length - 6 - ((s.dolap && s.dolap.sahip) || []).filter(function (id) { return id === 'cerceve-yok' || id === 'rozet-yok'; }).length); } }, // v0.99.60: Çerçeve ve Rozet'in bedava "Yok"u sayılmaz
     { id: 'gorevci', ad: 'Görevci', acik: 'Tamamlanan görev', t: [5, 25, 100], val: function (s) { return s.totals.missions; } }
   ];
   var KADEME = ['Bronz', 'Gümüş', 'Altın'];
@@ -147,7 +147,7 @@
       if (m.done) return;
       var v = runValue(m, run);
       m.prog = MISSIONS[m.k].how === 'max' ? Math.max(m.prog, v) : m.prog + v;
-      if (m.prog >= m.target) { m.prog = m.target; m.done = true; T.missions++; doneNow.push({ text: missionText(m), reward: REWARD[m.tier] }); }
+      if (m.prog >= m.target) { m.prog = m.target; m.done = true; T.missions++; doneNow.push({ text: missionText(m), reward: REWARD[m.tier], tier: m.tier }); }
     });
     return { missions: doneNow, ach: newAch(save) };
   }

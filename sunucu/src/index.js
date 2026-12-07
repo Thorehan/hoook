@@ -111,7 +111,8 @@ async function skor(istek, env, dogrula, simdi) {
 // ---------- ölçüm (v0.99.10) ----------
 // Oyun deneme sonuçlarını cihazda toplayıp tek istekte gönderir; burada gün × olay × bölüm sayaçlarına eklenir.
 // Kişisel veri tutulmaz; olay_oyuncu yalnız (gün, anonim kimlik) çifti: günlük etkin oyuncu ve ertesi gün dönüş için.
-const OLAY_TUR = /^(acilis|[bgh]_(gecis|olum|terk|kosu))$/, OLAY_ARALIK = 20000, OLAY_EN = 60;
+const OLAY_TUR = /^(acilis|[bgh]_(gecis|olum|terk|kosu)|pass_(basamak|odul))$/, // v0.99.60: pass_basamak (basamağa varış), pass_odul (ücretsiz ödül alındı); bolum = basamak no
+  OLAY_ARALIK = 20000, OLAY_EN = 60;
 async function olay(istek, env, dogrula, simdi) {
   const belge = (istek.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   const uid = belge ? await dogrula(belge) : null;

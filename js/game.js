@@ -105,7 +105,20 @@
   // Karakter ve takı çizimi (v0.76, js/karakter.js): Çıra'nın gövdesi korCiz; diğer karakterler ve takılar modülde
   var KK = window.KuyuKarakter;
   if (KK) KK.kur({ korCiz: function (c, x, y, r, t, r1, r2) { korCiz(c, x, y, r, t, r1, r2); }, renk: renk });
-  function renk(c, t) { return c === 'gokkusagi' ? 'hsl(' + Math.round((t || performance.now()) / 12 % 360) + ',85%,62%)' : c; }
+  function renk(c, t) { return c === 'gokkusagi' ? 'hsl(' + Math.round((t || performance.now()) / 12 % 360) + ',85%,62%)' : c === 'kuzey' ? kuzeyRenk(t, 0) : c; }
+  // v0.99.60 (aylık pass, Ocak 2027): kuzey ışığı ipi; yeşil, turkuaz, mor ve pembe ip boyunca akar (k: ip üstünde 0–1)
+  var KUZEY = [[95, 255, 176], [47, 211, 192], [143, 125, 255], [255, 122, 217]];
+  function kuzeyRenk(t, k) {
+    var f = (((t || performance.now()) / 900 + (k || 0) * 1.6) % 4 + 4) % 4, i = Math.floor(f), a = KUZEY[i], b = KUZEY[(i + 1) % 4], q = f - i;
+    return 'rgb(' + [0, 1, 2].map(function (j) { return Math.round(a[j] + (b[j] - a[j]) * q); }).join(',') + ')';
+  }
+  // İp çizgisinin rengi (x0,y0 → x1,y1): kuzey ışığında akan geçiş, diğerlerinde düz renk
+  function ipBoya(c, ip, x0, y0, x1, y1, t) {
+    if (ip !== 'kuzey') return renk(ip, t);
+    var g = c.createLinearGradient(x0, y0, x1, y1); t = t || performance.now();
+    for (var k = 0; k <= 4; k++) g.addColorStop(k / 4, kuzeyRenk(t, k / 4));
+    return g;
+  }
   function scarfCol(t) { return renk(look().atki, t); }
   function trailCol(t) { var c = look().iz; return c === 'atki' ? scarfCol(t) : renk(c, t); }
   function ropeCol() { return renk(look().ip); }
@@ -287,6 +300,64 @@
   }
   // sonuç kartı satırı için: bu koşuda ödenen altın ve günün sayacı (altın kapalıysa null)
   function altinBilgi(n) { var d = altinDurum(); if (!d) return null; return { n: n || 0, bugun: EKO.altinKayit(save, d.gun).bugun, tavan: EKO.ALTIN.tavan }; }
+  // ---------- aylık pass (v0.99.60, İstişare 12, Görev 4: js/pass.js) ----------
+  // PP her moddan: Hikâye (yeni bölüm, yeni madalya), Günlük, Haftalık, Kapışma ve tamamlanan görevler. Sezon takvim ayı (rank gibi
+  // yerel ay); ?ay=2027-01 deneme için ayı değiştirir. Kademeli açılışta pass Görevler'le (5. bölüm) açılır; öncesinde PP birikir ama
+  // sonuç kartında satır yok. Koşu sırasında yazı yok; sonuç kartında tek satır (+PP, çubuk, basamak).
+  var PASS = window.KuyuPass || null, PASS_AY = (/[?&]ay=(\d{4}-\d{2})(&|$)/.exec(location.search) || [])[1] || null;
+  function passAy() { if (PASS_AY) return PASS_AY; var t = new Date(), m = t.getMonth() + 1; return t.getFullYear() + '-' + (m < 10 ? '0' : '') + m; }
+  function passAcik() { return !!PASS && !!(window.KuyuScreens && window.KuyuScreens.ozAcik ? window.KuyuScreens.ozAcik('gorev') : true); }
+  function passKayit() { var ay0 = save.pass && save.pass.ay, p = PASS.kayit(save, passAy()); if (p.ay !== ay0) persist(); return p; }
+  var passKos = null; // bu sonuç kartının PP'si: { pp, once, sonra, adet }
+  function passOlay(tur, v) {
+    if (!PASS) return null;
+    passKayit();
+    var r = PASS.olay(save, passAy(), todayKey(), tur, v);
+    if (!passKos) passKos = { pp: 0, once: r.once, adet: r.adet };
+    passKos.pp += r.pp; passKos.sonra = r.sonra;
+    if (ONLINE && ONLINE.olay) for (var b = r.once.basamak + 1; b <= r.sonra.basamak; b++) ONLINE.olay('pass_basamak', b); // ölçüm: basamağa varış
+    persist();
+    return r;
+  }
+  var KAR_IK = '<svg class="ps-kar" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#15112a" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g><g stroke="#bfeaff" stroke-width="1.2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g></svg>';
+  function passOran(o) { var B = PASS.BEDEL; return o.basamak >= passKos.adet ? 1 : (o.pp - o.basamak * B) / B; }
+  function passIcYazi(o) { var B = PASS.BEDEL; return o.basamak >= passKos.adet ? passKos.adet + '/' + passKos.adet : (o.pp - o.basamak * B) + '/' + B; }
+  // Sonuç kartı satırı (kar tanesi, +PP, çubuk, basamak); PP yoksa ya da pass kilitliyse boş
+  function passSatir() {
+    if (!passKos || passKos.pp <= 0 || !passAcik()) return '';
+    var o = passKos.once;
+    return '<div class="pass-sonuc" id="passSonuc" role="img" aria-label="' + dl('Sezon: +{n} PP, {b}. basamak', { n: passKos.pp, b: passKos.sonra.basamak }) + '">' + KAR_IK +
+      '<b class="ps-pp">' + dl('+{n} PP', { n: passKos.pp }) + '</b><span class="ps-cubuk"><i id="psDolu" style="width:' + (passOran(o) * 100).toFixed(1) + '%"></i><span id="psYazi">' + passIcYazi(o) + '</span></span>' +
+      '<b class="ps-no" id="psNo">' + o.basamak + '</b></div>';
+  }
+  // Kart açıldıktan sonra çubuk dolar; basamak geçildiyse satır sarıya döner, kısa ses
+  function passOynat() {
+    var el = $('passSonuc'); if (!el || !passKos) return;
+    var k = passKos, dolu = $('psDolu'), son = function () { $('psYazi').textContent = passIcYazi(k.sonra); $('psNo').textContent = k.sonra.basamak; dolu.style.width = (passOran(k.sonra) * 100).toFixed(1) + '%'; };
+    if (k.sonra.basamak > k.once.basamak) {
+      setTimeout(function () { dolu.style.width = '100%'; }, 650);
+      setTimeout(function () {
+        el.classList.add('gecti'); dolu.style.transition = 'none'; dolu.style.width = '0%'; void dolu.offsetWidth; dolu.style.transition = ''; son();
+        if (!reduceMotion) { el.classList.remove('salla'); void el.offsetWidth; el.classList.add('salla'); }
+        tone(784, 0.14, 'triangle', 0.045); setTimeout(function () { tone(1175, 0.2, 'triangle', 0.045); }, 110); buzz([8, 30, 8]);
+      }, 1250);
+    } else setTimeout(son, 650);
+  }
+  // Profil süsü (çerçeve, rozet): kuşanılanın küçük resmi (data URL); "Yok" ise null. Ana ekran, Profil, Kapışma VS kartı.
+  var SUS_BELLEK = {};
+  function profilSus() {
+    var k = (save.dolap && save.dolap.kusan) || {}, out = { cerceve: null, rozet: null };
+    ['cerceve', 'rozet'].forEach(function (t) {
+      var it = EKO.item(k[t]); if (!it || !it.renk || !KK) return;
+      if (!SUS_BELLEK[it.id]) {
+        var cv = document.createElement('canvas'), S = 96; cv.width = cv.height = S; var c = cv.getContext('2d');
+        if (t === 'cerceve') KK.cerceve(c, it.renk, S * 0.14, S * 0.12, S * 0.72, 0.6); else KK.rozet(c, it.renk, S / 2, S * 0.4, S * 0.3, 0.6);
+        SUS_BELLEK[it.id] = cv.toDataURL();
+      }
+      out[t] = SUS_BELLEK[it.id];
+    });
+    return out;
+  }
   function altinOdeKos() {
     var d = altinDurum(); if (!d) return 0;
     if (d.k === 'g' && sim.status === 'won') altinRun = altinRun.concat(EKO.altinBitisIdler()); // v0.99.34: Günlük'ü bitirene günde bir kez +2
@@ -1875,7 +1946,7 @@
       }
     } else if (sim.hook) { tx = sim.hook.x; ty = sim.hook.y; }
     if (tx === null) return;
-    ctx.strokeStyle = ropeCol(); ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.strokeStyle = ipBoya(ctx, look().ip, tx, ty, p.x, p.y - 2); ctx.lineWidth = 2; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(p.x, p.y - 2); ctx.lineTo(tx, ty); ctx.stroke();
     if (sim.hook) {
       var a = Math.atan2(sim.hook.dy, sim.hook.dx);
@@ -3079,9 +3150,9 @@
         '<div class="kp-tabela"><h2 id="kpBaslik">' + dl('Çark dönüyor') + '</h2><p class="kp-sure" id="kpSure">&nbsp;</p></div></div>';
       kapCarkCevir();
     } else if (faz === 'kart') {
-      var ad = (save.profile && save.profile.name) || dl('Tırmanıcı');
+      var ad = (save.profile && save.profile.name) || dl('Tırmanıcı'), SUS = profilSus();
       ic.innerHTML = '<div class="kp-kartlar">' +
-        '<div class="kp-oy kp-sen"><i class="kp-civi" aria-hidden="true"></i><canvas id="kpSenC" width="96" height="96" aria-hidden="true"></canvas><b>' + dl('Sen') + '</b><small>' + kapAdTemiz(ad) + '</small></div>' +
+        '<div class="kp-oy kp-sen"><i class="kp-civi" aria-hidden="true"></i><span class="kp-cv"><canvas id="kpSenC" width="96" height="96" aria-hidden="true"></canvas>' + (SUS.cerceve ? '<img class="kp-cerceve" src="' + SUS.cerceve + '" alt="">' : '') + '</span><b>' + (SUS.rozet ? '<img class="kp-rozet" src="' + SUS.rozet + '" alt="">' : '') + dl('Sen') + '</b><small>' + kapAdTemiz(ad) + '</small></div>' + // v0.99.60: kuşanılan çerçeve ve rozet (bot döneminde yalnız oyuncunun)
         '<span class="kp-vs" aria-label="' + dl('karşı') + '">VS</span>' +
         '<div class="kp-oy kp-rakip"><i class="kp-civi" aria-hidden="true"></i><canvas id="kpRakipC" width="96" height="96" aria-hidden="true"></canvas><b>' + (A.ag ? kapAdTemiz(M.rakip.ad) : dl(M.rakip.ad)) + '</b><small class="kp-yapay' + (A.ag ? ' kp-arkadas' : '') + '">' + dl(A.ag ? 'arkadaş' : 'yapay') + '</small></div>' +
         '</div>' +
@@ -3373,7 +3444,9 @@
     var M = kap.mac, s = M.sonuc, a = s.oy, b = s.rakip, A = KAP.AYAR[kap.mod], R = kapAyar.ranked;
     var ben = s.kazanan === 'oy', ber = s.kazanan === 'berabere';
     var altin = 0, rankSonuc = null;
+    passKos = null;
     if (!kapAyar.deneme) {
+      passOlay('kapisma', { sonuc: s.neden === 'terk' ? 'terk' : ben ? 'galip' : ber ? 'berabere' : 'yenik' }); // v0.99.60: 12/8/6, çıkan 0; günün 6. maçından sonra azalır
       var K0 = kapKayit(); K0.mac++; if (ben) K0.galip++;
       if (!kapAyar.sabitGuc && !(R && rankAcik())) { K0.guc = Math.max(0, Math.min(4, K0.guc + (ben ? 1 : ber ? 0 : -1))); kapAyar.guc = K0.guc; }
       if (R && rankAcik()) {
@@ -3403,13 +3476,14 @@
     $('kart').innerHTML =
       '<div class="sonuc-bas"><h2>' + title + '</h2><span>' + dl(KAP_AD[kap.mod]) + (R ? ' · ' + dl('Ranked') : '') + ' · ' + dl(KAP_NEDEN[s.neden] || '') + '</span></div>' +
       '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, ben) + satir('rakip', dl(M.rakip.ad), ' <small class="kp-yapay">' + dl('yapay') + '</small>', b, s.kazanan === 'rakip') + '</div>' +
-      altinHtml + kapRankHtml(rankSonuc) +
+      altinHtml + kapRankHtml(rankSonuc) + passSatir() +
       (R ? '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeni maç') + '</button>' +
         '<div class="dur-iki"><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>'
         : '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Rövanş') + '</button>' +
         '<div class="dur-iki"><button type="button" id="kapModBtn">' + dl('Mod değiştir') + '</button><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>');
     showSheet();
     kapRankOynat(rankSonuc);
+    passOynat();
     $('menuDonBtn').onclick = function () { goHome(); };
     if ($('kapModBtn')) $('kapModBtn').onclick = function () { goHome(); if (window.KuyuScreens && window.KuyuScreens.kapAc) window.KuyuScreens.kapAc('mod'); };
     $('yenidenBtn').onclick = function () {
@@ -3447,13 +3521,14 @@
       return;
     }
     var ben = s.kazanan === 'oy', ber = s.kazanan === 'berabere';
+    if (!kap.passVerildi) { kap.passVerildi = true; passKos = null; passOlay('kapisma', { sonuc: s.neden === 'terk' && !ben ? 'terk' : ben ? 'galip' : ber ? 'berabere' : 'yenik' }); } // v0.99.60: oda maçı da PP
     if (ben) SFX.won(); else tone(330, 0.25, 'triangle', 0.05, 220);
     var nd = s.neden === 'kopma' ? (ben ? dl('{ad} bağlantıyı kaybetti', { ad: ad }) : dl('Bağlantı koptu')) : s.neden === 'terk' && ben ? dl('{ad} maçtan çıktı', { ad: ad }) : dl(KAP_AG_NEDEN[s.neden] || KAP_NEDEN[s.neden] || '');
     $('kart').className = 'kart sonuc kap-sonuc' + (ben ? ' kazandi' : '');
     $('kart').innerHTML =
       '<div class="sonuc-bas"><h2>' + dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin') + '</h2><span>' + dl(KAP_AD[kap.mod]) + ' · ' + dl('Arkadaş odası') + ' · ' + nd + '</span></div>' +
       '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, ben) + satir('rakip', ad, arkEk, s.rakip, s.kazanan === 'rakip') + '</div>' +
-      '<p class="ag-rovans" id="agRovans" aria-live="polite"></p>' +
+      passSatir() + '<p class="ag-rovans" id="agRovans" aria-live="polite"></p>' +
       '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Rövanş') + '</button>' +
       '<div class="dur-iki"><button type="button" id="kapOdayaBtn">' + dl('Odaya dön') + '</button><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>';
     showSheet();
@@ -3466,6 +3541,7 @@
       g.rovans(); kap.rovansBen = Date.now(); kapAgRovans();
     };
     $('yenidenBtn').focus({ preventScroll: true });
+    passOynat();
     kapAgRovans();
   }
   // Rövanş durumu satırı: "Rövanş istedin · {ad} bekleniyor" (15 sn çubuk) / "{ad} rövanş istiyor" / "{ad} odaya döndü" / "{ad} odadan ayrıldı"
@@ -3616,6 +3692,7 @@
   // Koşu bitti: görev ilerlemesi ve başarımlar (js/gorevler.js).
   function recordRun(run) {
     var r = GOREV.record(save, run, todayKey());
+    r.missions.forEach(function (m) { passOlay('gorev', { tier: m.tier }); }); // v0.99.60: görev tamamlanınca 30/40/50 PP
     // başarım kademesi ödülü: geçilen her kademe için (bronz 10, gümüş 25, altın 50)
     r.ach.forEach(function (a) { a.ates = 0; for (var k = (a.onceki || 0) + 1; k <= a.tier; k++) a.ates += EKO.kazan(save, EKO.BASARIM_ATES[k - 1]); });
     persist();
@@ -3667,6 +3744,7 @@
   function showLevelResult() {
     kartlariGoster(700);
     resultShown = true;
+    passKos = null;
     if (yuzDeneme) { yuzSonuc(); return; }
     setTimeout(notGoster, 600);
     istatBitir('gecis');
@@ -3702,6 +3780,7 @@
     var onceOd = Math.max(b.ff || 0, b.odenen || 0), odenen = EKO.bolumOde(save, onceOd, Math.max(onceOd, ff));
     var altinOd = altinOdeKos(); if (altinOd) persist(); // v0.99.33: altın (v0.99.35: ranked açıkken)
     if (b.odenen) yeniKayit.odenen = b.odenen;
+    passOlay('bolum', { yeni: first, madalya: (newFF ? 1 : 0) + (newPerfect ? 1 : 0) + (newFlow ? 1 : 0) }); // v0.99.60: yeni bölüm 6, yeni madalya 3 PP
     var kaz = recordRun({ mode: 'level', won: true, ff: ff, boosts: sim.boosts, gates: sim.gates, maxCombo: sim.maxCombo, speed: speed, perfect: perfect });
     kaz.kralice = kraliceOd;
     // v0.99.5 (İstişare 8 P1·6): bölgenin son bölümü ilk kez geçildi → kutlama ve bölgeye özel, satılmayan görünüm
@@ -3731,12 +3810,13 @@
       stat(IK.hiz, dl('{n} m/sn', { n: fmt(speed, 0) }), dl('en yüksek hız {n} metre/saniye', { n: fmt(speed, 1) }), recSpeed) +
       (sim.tam ? stat(IK.tam, dl('{n} tam', { n: sim.tam }), dl('{n} kez tam zamanında bıraktın', { n: sim.tam }), false) : '') +
       (sim.tamKova ? stat(IK.tam, dl('TAM kova +50'), dl('kovaya akışla ve TAM bırakışla girdin, ödüle 50 eklendi'), false) : '') +
-      '</div>' + kazanimHtml(kaz, odenen, altinBilgi(altinOd)) +
+      '</div>' + kazanimHtml(kaz, odenen, altinBilgi(altinOd)) + passSatir() +
       dolapKisaYol(cuzdanOnce) +
       (acilisSatirF ? acilisSatirF(levelNo) : '') + // v0.99.41 açılış yolu (b): sıradaki açılışa kalan bölüm
       '<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (sonBolumMu() ? dl('Hikâye') + ' ›' : dl('Bölüm {n}', { n: sonrakiNo() }) + ' ›') + '</button>' +
       '<div class="dur-iki"><button type="button" id="tekrarBtn">Tekrar</button><button type="button" id="bolumlerDonBtn">Bölümler</button></div>';
     showSheet();
+    passOynat();
     countUp($('odulSayi'), reward);
     // madalyalar tek tek yanar (CSS) ve her biri bir nota çalar
     [ffT > 0 && ff >= ffT, perfect, flow].forEach(function (ok, i) { if (ok) setTimeout(function () { tone([784, 988, 1175][i], 0.22, 'triangle', 0.05); tone([1568, 1976, 2349][i], 0.12, 'sine', 0.015); }, 380 + i * 280); });
@@ -3825,6 +3905,7 @@
   function showEndlessResult() {
     kartlariGoster(700);
     resultShown = true;
+    passKos = null;
     istatBitir('kosu');
     var cuzdanOnce = save.cuzdan.ates;
     var raw = E.score(sim), mult = E.speedMult(sim), sc = E.finalScore(sim), m = E.meters(sim);
@@ -3852,6 +3933,7 @@
       }
       save.streak = st;
       var yz = EKO.gunYildizKaydet(save, dailyKey, m, sure), hedef = EKO.gunHedef(dailyKey);
+      if (!sarkitDeneme) passOlay('gunluk', { bitti: bitti, yeniYildiz: yz.yeni }); // v0.99.60: koşu 10/5/2, bitiş 12, yeni yıldız 4 PP
       EKO.gecmisYaz(save, 'gunluk', dailyKey, { puan: d.best, metre: d.meters, yildiz: yz.yildiz });
       var hedefYazi = hedef.bitis ? dl('Tepe {m} m · 2 yıldız {a} sn · 3 yıldız {b} sn', { m: hedef.metre, a: hedef.sure[0], b: hedef.sure[1] }) : dl('Günün hedefi {l} m', { l: hedef.esik.join(' · ') });
       var yildizHtml = '<div class="gun-yildiz" aria-label="' + hedefYazi + ', ' + dl('{n} yıldız', { n: yz.yildiz }) + '"><span class="yildizlar">' +
@@ -3875,6 +3957,7 @@
       var hk = EKO.haftalikKaydet(save, weekKey, sc, m), hd = EKO.haftalikDurum(save, weekKey);
       // haftanın hedefi (v0.66): puanla 1–3 yıldız, her yıldız haftada bir kez ödül
       var hy = EKO.haftaYildizKaydet(save, weekKey, sc), hh = EKO.haftaHedef(weekKey);
+      passOlay('haftalik', { yeniYildiz: hy.yeni }); // v0.99.60: günün ilk koşusu 10, sonrakiler 2, hafta yıldızı 8 PP
       var haftaYildizHtml = '<div class="gun-yildiz" aria-label="' + dl('Haftanın hedefi {p} puan, {y} yıldız', { p: hh.puan, y: hy.yildiz }) + '"><span class="yildizlar">' +
         [0, 1, 2].map(function (i) { return '<i class="' + (i < hy.yildiz ? 'var' : '') + '">' + IKS('yildiz') + '</i>'; }).join('') + '</span><small>' + dl('Haftanın hedefi {l} puan', { l: hh.esik.join(' · ') }) +
         (hy.odul ? ' · ' + dl('+{n} ateşböceği', { n: hy.odul }) : '') + '</small></div>';
@@ -3922,7 +4005,7 @@
       (sim.devam ? stat(IK.akis, dl('{n} devam', { n: sim.devam }), dl('{n} kez devam ettin', { n: sim.devam }), false) : '') +
       '</div>' +
       (dailyKey ? yildizHtml : weekKey && !meydan ? haftaYildizHtml : '') +
-      '<p class="rekor-satir">' + recLine + '</p>' + kazanimHtml(kaz, odenen, altinBilgi(altinOd)) +
+      '<p class="rekor-satir">' + recLine + '</p>' + kazanimHtml(kaz, odenen, altinBilgi(altinOd)) + passSatir() +
       dolapKisaYol(cuzdanOnce) +
       (tahta ? '<div class="skor-tablo" id="skorTablo" aria-live="polite"><small>' + dl('Skor tablosu yükleniyor…') + '</small></div>' : '') +
       '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + yenidenYazi() + '</button>' +
@@ -3930,6 +4013,7 @@
         : sarkitDeneme ? '<div class="dur-iki"><button type="button" id="menuDonBtn">Ana menü</button></div>'
         : '<div class="dur-iki"><button type="button" id="meydanBtn">' + (meydan ? 'Karşılık ver' : 'Meydan oku') + '</button><button type="button" id="menuDonBtn">Ana menü</button></div>');
     showSheet();
+    passOynat();
     countUp($('odulSayi'), sc);
     $('menuDonBtn').onclick = function () { goHome(); };
     $('yenidenBtn').onclick = function () { reset(); };
@@ -4284,6 +4368,16 @@
     },
     // Sezon sonu kartı "Ödülü al": bekleyen ödül altın olarak verilir (günlük tavana sayılmaz)
     sezonOdulAl: function () { var r = rankKayit(), n = RNK.odulAl(r); if (n) EKO.altinVer(save, n); persist(); return n; },
+    // v0.99.60 aylık pass (js/pass.js): durum, basamak ödülü, ana ekrandaki basamak anı, sezon sonu (alınmamış ödüller)
+    passVar: !!PASS, passAcik: passAcik, passPP: PASS ? PASS.PP : null, passSezon: function (ay) { return PASS ? PASS.sezon(ay) : null; }, passIlk: PASS ? PASS.ILK_SEZON : null,
+    passDurum: function () { if (!PASS) return null; passKayit(); var d = PASS.durum(save, passAy()); d.kalan = PASS.kalanGun(new Date()); return d; },
+    passAl: function (no) { if (!PASS) return null; var r = PASS.al(save, passAy(), todayKey(), no, 'u'); if (r.ok) { GORUNUM = null; persist(); if (ONLINE && ONLINE.olay) ONLINE.olay('pass_odul', no); } return r; },
+    passHepsi: function () { if (!PASS) return []; var L = PASS.hepsiniAl(save, passAy(), todayKey()); if (L.length) { GORUNUM = null; persist(); L.forEach(function (r) { if (ONLINE && ONLINE.olay) ONLINE.olay('pass_odul', r.no); }); } return L; },
+    passAn: function () { if (!PASS) return null; passKayit(); return PASS.anDurum(save, passAy()); },
+    passAnGordu: function () { if (PASS) { PASS.anGordu(save, passAy()); persist(); } },
+    passSon: function () { if (!PASS) return null; passKayit(); return PASS.bekleyenSon(save); },
+    passSonAl: function () { if (!PASS) return null; var r = PASS.sonAl(save, todayKey()); GORUNUM = null; persist(); return r; },
+    profilSus: profilSus,
     // v0.99.35: altın (ranked açıkken; öncesinde çağrılmaz, kayda dokunmaz)
     rankedAcik: rankedAcik, altinAcik: altinAcik, RANKED_ACILIS: RANKED_ACILIS,
     // v0.99.42 arkadaş odası (js/arkadas.js): oda iletisi maça; maçta mı; ana menüye dönüş; karakter görünümü ve ilerleme

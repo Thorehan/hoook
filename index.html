@@ -16,9 +16,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Figtree:wght@400;600;800&family=Lilita+One&display=swap">
-<link rel="stylesheet" href="css/kuyu.css?v=0.99.59">
-<link rel="stylesheet" href="css/ekranlar.css?v=0.99.59">
-<link rel="stylesheet" href="css/arayuz.css?v=0.99.59">
+<link rel="stylesheet" href="css/kuyu.css?v=0.99.60">
+<link rel="stylesheet" href="css/ekranlar.css?v=0.99.60">
+<link rel="stylesheet" href="css/arayuz.css?v=0.99.60">
 </head>
 <body>
 <!-- v0.90: oyun alanı tam ekran; bölüm adı, göstergeler ve duraklat düğmesi oyunun içinde, saydam çıkartmalar.
@@ -82,7 +82,7 @@
   <img id="acilisLogo" class="marka-logo" src="assets/funday-morning-logo.webp" alt="Funday Morning Games">
   <div class="yukleme" aria-hidden="true"><div id="yuklemeDolgu"></div></div>
   <div class="yukleme-not" id="yuklemeNot">Yükleniyor…</div>
-  <div class="ek-surum">Hoook v0.99.59</div>
+  <div class="ek-surum">Hoook v0.99.60</div>
 </section>
 
 <!-- Giriş: yalnızca ilk açılışta -->
@@ -211,6 +211,8 @@
 <section class="ekran sayfa-ekran sekmeli askida gorevler" id="ekGorevler" hidden>
   <div class="sayfa-ust"><h2>Bugün</h2></div>
   <div class="sayfa-ic">
+    <!-- v0.99.60 (İstişare 12): aylık pass sezon satırı; dokununca şerit sayfası -->
+    <button type="button" class="pass-satir" id="passSatir" hidden></button>
     <!-- v0.99.7 (İstişare 8 P2·9): günün işleri tek yerde; yapılanlar işaretli -->
     <div class="bugun-liste" id="bugunListe"></div>
     <div class="giris-satir" id="girisSatir"></div>
@@ -220,6 +222,12 @@
     <div class="basarim-liste" id="basarimListe"></div>
     <p class="not">Görevler her gece yarısı (Türkiye saati) yenilenir ve o gün herkes için aynıdır. Sayılan koşular: geçilen bölümler ile biten Günlük ve Haftalık Kuyu koşuları. Görev ödülleri ateşböceğidir (kolay 5, orta 10, zor 15); istersen video izleyip ikiye katlarsın. Başarımların üç kademesi var: Bronz, Gümüş, Altın.</p>
   </div>
+</section>
+
+<!-- Sezon şeridi (v0.99.60, İstişare 12 aylık pass): başlık kartı, iki şerit (ücretsiz açık, sezon kartı kilitli) -->
+<section class="ekran sayfa-ekran sekmeli askida pass-sayfa" id="ekPass" hidden>
+  <div class="sayfa-ust"><button type="button" class="ps-geri" id="passGeri" aria-label="Bugün'e dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#15112a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="passBaslik">Sezon</h2></div>
+  <div class="sayfa-ic" id="passIc"></div>
 </section>
 
 <!-- Market (v0.77, İstişare 4 Aşama 3): haftanın ürünü, günlük vitrin, kategoriler; ürüne dokununca büyük önizlemeli ürün kartı -->
@@ -285,7 +293,8 @@
     <div class="pr-pano"><span class="ip-cift" aria-hidden="true"><i></i><i></i></span>
       <canvas id="prCira" aria-hidden="true"></canvas>
       <div class="pr-kimlik">
-        <div class="pr-ad"><b id="pAd">Tırmanıcı</b><span id="pHesap">Misafir · bu cihaz</span></div>
+        <span class="avatar pr-avatar" id="prAvatar" aria-hidden="true"></span>
+        <div class="pr-ad"><span class="pr-ad-satir"><img class="pr-rozet-ik" id="prRozet" alt="" hidden><b id="pAd">Tırmanıcı</b></span><span id="pHesap">Misafir · bu cihaz</span></div>
         <button type="button" class="pr-duzenle" id="prAdBtn" aria-label="Adını değiştir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#ffe066" stroke="#15112a" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="#15112a" stroke-width="2.2"/></svg></button>
       </div>
       <div class="pr-rozetler"><span class="pr-rozet" id="prLig">Lig yok</span><span class="pr-rozet seri" id="prSeri">Seri 0 gün</span></div>
@@ -388,7 +397,7 @@
     <button type="button" class="ay-git" id="ipucuSifirBtn">Tanıtım kartlarını yeniden göster</button>
     <a class="ay-git" id="gizlilikBtn" href="privacy.html" target="_blank" rel="noopener">Gizlilik politikası</a>
     </div>
-    <p class="surum">Hoook v0.99.59 · prototip · Funday Morning Games</p>
+    <p class="surum">Hoook v0.99.60 · prototip · Funday Morning Games</p>
   </div>
 </section>
 
@@ -533,20 +542,46 @@
   </div>
 </div>
 
-<!-- Sezon sonu kartı (v0.99.37, İstişare 11 Görev 3 §4.5): sezonun en iyi kademesi, ödül (altın; sezon rozeti Görev 4), yeni sezonun başlangıcı -->
+<!-- Sezon sonu kartı (v0.99.37, İstişare 11 Görev 3 §4.5): sezonun en iyi kademesi, ödül (altın), yeni sezonun başlangıcı.
+     v0.99.60 (İstişare 12): aylık pass ile tek "ay bitti" kartı: pass bölümü (sezon rozeti, basamak, alınmayan ödüller) + rank bölümü -->
 <div class="katman-ust pano" id="sezonKatman" hidden role="dialog" aria-modal="true" aria-labelledby="sezonBaslik">
   <div class="kart sezon-kart">
     <h2 class="pano-tabela" id="sezonBaslik">Sezon bitti!</h2>
-    <div class="sezon-iki">
-      <div class="sz-kutu"><span class="sz-rozet" id="sezonEnIyiRozet"></span><small>Sezonun en iyisi</small><b id="sezonEnIyi"></b></div>
-      <span class="sz-ok" aria-hidden="true">›</span>
-      <div class="sz-kutu yeni"><span class="sz-rozet" id="sezonYeniRozet"></span><small>Yeni sezon</small><b id="sezonYeni"></b></div>
+    <div class="sz-pass" id="sezonPass" hidden>
+      <span class="sz-pass-rozet" id="sezonPassRozet" aria-hidden="true"></span>
+      <h3 id="sezonPassBaslik"></h3>
+      <p class="pano-bilgi" id="sezonPassMetin"></p>
+      <ul class="sz-liste" id="sezonPassListe"></ul>
     </div>
-    <p class="sezon-odul" id="sezonOdul"></p>
-    <p class="pano-bilgi" id="sezonMetin"></p>
+    <div class="sz-rank" id="sezonRank">
+      <div class="sezon-iki">
+        <div class="sz-kutu"><span class="sz-rozet" id="sezonEnIyiRozet"></span><small>Sezonun en iyisi</small><b id="sezonEnIyi"></b></div>
+        <span class="sz-ok" aria-hidden="true">›</span>
+        <div class="sz-kutu yeni"><span class="sz-rozet" id="sezonYeniRozet"></span><small>Yeni sezon</small><b id="sezonYeni"></b></div>
+      </div>
+      <p class="sezon-odul" id="sezonOdul"></p>
+      <p class="pano-bilgi" id="sezonMetin"></p>
+    </div>
+    <p class="sz-yeni-satir" id="sezonYeniSatir" hidden></p>
     <button type="button" class="ana buyuk genis" id="sezonAl">Ödülü al</button>
+    <button type="button" class="metin-btn" id="sezonKapat" hidden>Kapat</button>
   </div>
 </div>
+
+<!-- Kilitli sezon kartı (v0.99.60, İstişare 12 (d) 4): ücretli şeridin görünümleri; satın alma mağaza sürümünde, fiyat yok -->
+<div class="katman-ust pano" id="passKatman" hidden role="dialog" aria-modal="true" aria-labelledby="passKilitBaslik">
+  <div class="kart pass-kilit-kart">
+    <h2 class="pano-tabela" id="passKilitBaslik">Sezon kartı</h2>
+    <p class="pano-bilgi" id="passKilitMetin"></p>
+    <div class="pk-izgara" id="passKilitIzgara"></div>
+    <ul class="pk-liste" id="passKilitListe"></ul>
+    <button type="button" class="ana buyuk genis pk-magaza" id="passKilitAl" disabled>Mağaza sürümünde</button>
+    <button type="button" class="metin-btn" id="passKilitTamam">Tamam</button>
+  </div>
+</div>
+
+<!-- Basamak anı (v0.99.60): ana ekranda üstten asılı etiket iner, 4 sn sonra çekilir; koşu sırasında yazı yok -->
+<div class="pass-an" id="passAn" hidden role="status"><div class="pa-ic"><span class="ps-halka pa-halka" id="passAnHalka"></span><span class="pa-yazi"><b id="passAnBaslik"></b><small id="passAnAlt"></small></span><button type="button" class="pa-al" id="passAnAl">Al</button></div></div>
 
 <div class="katman-ust pano" id="secimKatman" hidden role="dialog" aria-modal="true" aria-labelledby="secimBaslik">
   <div class="kart">
@@ -563,30 +598,31 @@
 <div class="oda-perde" id="odaPerde" hidden role="dialog" aria-modal="true" aria-labelledby="odaBaslik"><div class="kp-ic oda-ic" id="odaIc"></div></div>
 <div class="bildirim" id="bildirim" role="status" hidden></div>
 
-<script src="js/dil/en.js?v=0.99.59"></script>
-<script src="js/dil.js?v=0.99.59"></script>
-<script src="js/engine.js?v=0.99.59"></script>
-<script src="js/levels.js?v=0.99.59"></script>
-<script src="js/bolumler.js?v=0.99.59"></script>
-<script src="js/gen.js?v=0.99.59"></script>
-<script src="js/sarnic.js?v=0.99.59"></script>
-<script src="js/kapisma-ag.js?v=0.99.59"></script>
-<script src="js/kapisma.js?v=0.99.59"></script>
-<script src="js/rank.js?v=0.99.59"></script>
-<script src="js/gorevler.js?v=0.99.59"></script>
-<script src="js/ekonomi.js?v=0.99.59"></script>
-<script src="js/istatistik.js?v=0.99.59"></script>
-<script src="js/muzik.js?v=0.99.59"></script>
-<script src="js/notlar.js?v=0.99.59"></script>
-<script src="js/hayalet.js?v=0.99.59"></script>
-<script src="js/online.js?v=0.99.59"></script>
-<script src="js/oda.js?v=0.99.59"></script>
-<script src="js/karakter.js?v=0.99.59"></script>
-<script src="js/gecis.js?v=0.99.59"></script>
-<script src="js/ikon.js?v=0.99.59"></script>
-<script src="js/game.js?v=0.99.59"></script>
-<script src="js/screens.js?v=0.99.59"></script>
-<script src="js/arkadas.js?v=0.99.59"></script>
-<script src="js/olcum.js?v=0.99.59"></script>
+<script src="js/dil/en.js?v=0.99.60"></script>
+<script src="js/dil.js?v=0.99.60"></script>
+<script src="js/engine.js?v=0.99.60"></script>
+<script src="js/levels.js?v=0.99.60"></script>
+<script src="js/bolumler.js?v=0.99.60"></script>
+<script src="js/gen.js?v=0.99.60"></script>
+<script src="js/sarnic.js?v=0.99.60"></script>
+<script src="js/kapisma-ag.js?v=0.99.60"></script>
+<script src="js/kapisma.js?v=0.99.60"></script>
+<script src="js/rank.js?v=0.99.60"></script>
+<script src="js/gorevler.js?v=0.99.60"></script>
+<script src="js/ekonomi.js?v=0.99.60"></script>
+<script src="js/pass.js?v=0.99.60"></script>
+<script src="js/istatistik.js?v=0.99.60"></script>
+<script src="js/muzik.js?v=0.99.60"></script>
+<script src="js/notlar.js?v=0.99.60"></script>
+<script src="js/hayalet.js?v=0.99.60"></script>
+<script src="js/online.js?v=0.99.60"></script>
+<script src="js/oda.js?v=0.99.60"></script>
+<script src="js/karakter.js?v=0.99.60"></script>
+<script src="js/gecis.js?v=0.99.60"></script>
+<script src="js/ikon.js?v=0.99.60"></script>
+<script src="js/game.js?v=0.99.60"></script>
+<script src="js/screens.js?v=0.99.60"></script>
+<script src="js/arkadas.js?v=0.99.60"></script>
+<script src="js/olcum.js?v=0.99.60"></script>
 </body>
 </html>
