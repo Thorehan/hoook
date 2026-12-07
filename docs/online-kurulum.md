@@ -76,3 +76,20 @@ gün × olay × bölüm toplamlarını (`olay_sayac`) ve günlük (gün, anonim 
 **Rapor:** `node tools/olcum-rapor.js [gün]` (varsayılan 7 gün; `sunucu/` klasöründe `npx wrangler@4 login` bir kez). Bölüm bölüm geçme oranı,
 ortalama süre, ölümde bölümün neresinde kalındığı, bırakma; en çok takılınan bölümler; günlük etkin oyuncu, ertesi gün dönüş; Günlük ve Haftalık koşular.
 `olay_oyuncu` 60 günden eski satırlar silinebilir: `DELETE FROM olay_oyuncu WHERE gun < date('now','-60 days')`.
+
+Windows'ta rapor `npx`'i kabuk olmadan çağırır (v0.99.65; eskiden `shell: true` SQL'i bölüyor, `sunucu/` içine `date('now'` adlı boş dosya bırakıyordu). Rapor yalnız `SELECT` çalıştırır.
+
+**Olay türleri** (hepsi toplam sayaç; `bolum` sütunu, `sure` toplam saniye, `ilerleme` 0–1 toplamı; yeni tür eklenince `sunucu/src/index.js` → `OLAY_TUR` ve `tools/olcum-rapor.js` birlikte, sonra Worker dağıtılır; dağıtılmayan türü sunucu sessizce atlar):
+
+| Olay | Ne zaman | `bolum` | `sure` | `ilerleme` |
+|---|---|---|---|---|
+| `acilis` | oyun açıldı | 0 | | |
+| `yeni` (v0.99.65) | bu cihazda ilk açılış (kayıt yok) | 0 | | |
+| `b_gecis` · `b_olum` · `b_terk` | Hikâye bölümü geçildi / söndü / bırakıldı | bölüm no | koşu sn | sönmede bölümün neresi (Çıra'nın o anki yeri) |
+| `b_ilk` (v0.99.65) | bölüm bu cihazda ilk kez geçildi (huni; eski kayıttan taşınanlar sayılmaz) | bölüm no | koşu sn | |
+| `g_*` · `h_*` (`kosu`, `olum`, `terk`) | Günlük / Haftalık koşu | 0 | koşu sn | |
+| `pass_basamak` · `pass_odul` (v0.99.60) | pass basamağı geçildi / ödül alındı | basamak no | | |
+| `k_eslesme` · `k_bot` (v0.99.61) | canlı Sıradan: gerçek rakip / 15 sn'de bota düştü | mod no | bekleme sn | |
+| `ks_*` · `kr_*` · `kc_*` · `ko_*` (v0.99.65; `basla`, `bitti`, `terk`) | Kapışma maçı: `ks` Sıradan bot, `kr` Ranked bot, `kc` canlı Sıradan, `ko` arkadaş odası. `basla` maç başladı (geri sayım bitti); `bitti` maç sonuçlandı (rakibin çıkması ya da kopması dahil); `terk` oyuncu maçtan çıktı (Maçtan çık, ya da canlıda 10 sn arka plan) | mod no (0 Yarış, 1 30 Saniye, 2 Sudan Kaç) | maç sn | 1 = oyuncu kazandı (kazanma oranı) |
+
+Rapordaki "kopuk" sütunu başlayan − biten − terk: maç başladı ama hiç sonuçlanmadı (sayfa ya da uygulama kapandı). Deneme maçı (öğretici bot) sayılmaz.

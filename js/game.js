@@ -19,6 +19,7 @@
   var KEY = 'kuyu.v2';
   var save = { best: {}, last: 1, mute: false, haptics: true, endless: { score: 0, meters: 0, combo: 0 }, maxLevel: 1, profile: null, stats: { maxSpeed: 0, bestReward: 0 }, seen: {} };
   try { var raw = localStorage.getItem(KEY); if (raw) save = Object.assign(save, JSON.parse(raw)); } catch (e) {}
+  var YENI_KAYIT = !raw; // v0.99.65 (Görev 7): bu cihazda ilk açılış (ölçüm hunisinin başı)
   if (!save.stats) save.stats = { maxSpeed: 0, bestReward: 0 };
   if (!save.seen) save.seen = {};
   // Hikâye geçişi (v0.62): 24 uzun bölüm + ikinci yolculuk (25–48) asıl Hikâye oldu. Eski bölüm kayıtları save.eskiBest'e
@@ -94,6 +95,7 @@
   GOREV.ensure(save);
   EKO.ensure(save);
   if (ONLINE && ONLINE.olay) ONLINE.olay('acilis', 0); // v0.99.10: ölçüm (kapalıysa hiçbir şey yapmaz)
+  if (ONLINE && ONLINE.olay && YENI_KAYIT) ONLINE.olay('yeni', 0); // v0.99.65: ilk açılış (huni: yeni → b_ilk 1, 3, 5, 10)
   // v0.99.5: bölge sonu ödülleri geriye dönük (bölgenin son bölümü geçilmişse; sessiz, Koleksiyon'da görünür)
   var bolgeOdulGeri = 0;
   IST.ensure(save);
@@ -3210,6 +3212,7 @@
     }
     tone(1320, 0.16, 'triangle', 0.05); buzz(14);
     kap.faz = 'mac'; acc = 0; lastT = 0; active = null; bekleyen = null;
+    kapOlcum('basla');
     var P = $('kapPerde');
     if (reduceMotion) P.hidden = true;
     else { P.classList.add('kalk'); kapZam(function () { P.hidden = true; P.classList.remove('kalk'); }, 320); }
@@ -3255,6 +3258,18 @@
   }
   function kapVazgec() { kapTemizle(); goHome(); }
   // v0.99.61 ölçüm (Görev 5b, canlı eşleşme): k_eslesme (gerçek rakip bulundu) / k_bot (15 sn'de bota düştü); bolum = mod no, sure = bekleme sn
+  // v0.99.65 (Görev 7): Kapışma ölçümü, toplam sayaç. tur: ks (bot sıradan) | kr (bot Ranked) | kc (canlı) | ko (arkadaş odası)
+  // + _basla (geri sayım bitti, maç başladı) | _bitti (sonuç) | _terk (oyuncu maçtan çıktı); bolum = mod no (0 Yarış, 1 30 Saniye,
+  // 2 Sudan Kaç), sure = maç süresi sn, ilerleme = kazandı (1/0). Her maçta bir başlangıç, bir son (rövanş yeni maç sayılır).
+  function kapOlcum(son) {
+    if (!kap || !kap.mac || !kapAyar || !ONLINE || !ONLINE.olay || !KAP) return;
+    var ag = kap.ag, M = kap.mac, s = M.sonuc, bas = son === 'basla', k = bas ? '_olcB' : '_olcS';
+    if ((kapAyar.deneme && !ag) || M[k]) return;
+    M[k] = true;
+    var tip = ag ? (ag.canli ? 'kc' : 'ko') : kapAyar.ranked ? 'kr' : 'ks';
+    var tur = bas ? 'basla' : s && s.neden === 'terk' && s.kazanan === 'rakip' ? 'terk' : 'bitti';
+    ONLINE.olay(tip + '_' + tur, Math.max(0, KAP.MODLAR.indexOf(kap.mod)), bas ? 0 : (s ? s.sure : M.t) || 0, !bas && s && s.kazanan === 'oy' ? 1 : 0);
+  }
   function kapOlay(tur, sn) { if (ONLINE && ONLINE.olay && KAP) ONLINE.olay(tur, Math.max(0, KAP.MODLAR.indexOf(kap ? kap.mod : 'yaris')), Math.max(0, sn | 0)); }
   // Rakip aranıyor: Çıra kancada salınır (hareket azaltma açıksa durur)
   function kapCiraSal(t0) {
@@ -3455,6 +3470,7 @@
     if (resultShown) return;
     if (kap.ag) { kapAgSonuc(); return; }
     resultShown = true;
+    kapOlcum('son');
     kartlariGoster(700);
     $('kapRay').hidden = true; $('kapCik').hidden = true; pauseOpen = false; $('puan').classList.remove('son5');
     var M = kap.mac, s = M.sonuc, a = s.oy, b = s.rakip, A = KAP.AYAR[kap.mod], R = kapAyar.ranked;
@@ -3517,6 +3533,7 @@
   var KAP_AG_NEDEN = { terk: 'Maçtan çıkan yenilir', kopma: 'Bağlantı koptu', gecersiz: 'Olanaksız sonuç reddedildi' };
   function kapAgSonuc() {
     var M = kap.mac, s = M.sonuc, A = KAP.AYAR[kap.mod], ad = kapAdTemiz(M.rakip.ad), ilk = !resultShown;
+    if (s) kapOlcum('son');
     resultShown = true;
     if (ilk) { kartlariGoster(700); $('kapRay').hidden = true; $('kapCik').hidden = true; pauseOpen = false; $('puan').classList.remove('son5'); }
     var a = s ? s.oy : M.oy.durum();
@@ -3778,6 +3795,7 @@
     var speed = E.speedMs(sim.maxSpeed);
     // bu oyunda kırılan rekorlar ve ilk kez kazanılan madalyalar
     var first = !b.done || !!b.tasindi; // taşınan (eski ilerlemeden) bölümde ilk gerçek geçiş
+    if (!b.done && ONLINE && ONLINE.olay) ONLINE.olay('b_ilk', levelNo, time); // v0.99.65: bölüm bu cihazda ilk kez geçildi (huni; taşınan bölümler sayılmaz)
     var newFF = ff > (b.ff || 0) && ff >= ffT && ffT > 0, newPerfect = perfect && !b.perfect, newFlow = flow && !b.flow;
     var recTime = !first && time < (b.time || Infinity), recReward = !first && reward > (b.reward || 0), recSpeed = !first && speed > (b.speed || 0) + 0.05;
     if (HY && (first || recTime || !b.time)) HY.sakla(hayaletYeri(), hayaletKayit, time); // en kısa süreli koşu hayalet olur

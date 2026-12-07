@@ -230,6 +230,8 @@ Test: `tools/kuyruk-test.js` → "uyku" denetimleri (6 tane).
 
 Eski Worker bilinmeyen olay türlerini sessizce atlar; dağıtımdan önce gönderilen olaylar kaybolur ama hata çıkmaz.
 
+v0.99.65 (Görev 7): her Kapışma maçı için `kc_basla` / `kc_bitti` / `kc_terk` (canlı), `ko_*` (arkadaş odası), `ks_*` / `kr_*` (Sıradan / Ranked bot); `bolum` mod no, `sure` maç sn, `ilerleme` 1 = oyuncu kazandı; `terk` oyuncunun kendisi çıktı. Ayrıntı `docs/online-kurulum.md` → Olay türleri.
+
 ## 8 · Testler
 
 **`node tools/kuyruk-test.js`:** 49 denetim.

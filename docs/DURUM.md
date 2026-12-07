@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.64)
+## Son durum (v0.99.65)
+
+- **v0.99.65** (08/12/2026, Fable Görev 7, Törehan onayı 08/12): **ölçüm eksikleri** (oyuncu bir şey görmez, mekanik regresyon taban5 ile birebir). Yeni olaylar `yeni`, `b_ilk` (yeni oyuncu hunisi), Kapışma `ks_`/`kr_`/`kc_`/`ko_` × `basla`/`bitti`/`terk`; `tools/olcum-rapor.js` Windows'ta düzeldi ve hunisi, Kapışma ve pass bölümleri eklendi. **Worker dağıtımı gerekiyor** (yalnız `OLAY_TUR`; Fable). Erken bölümlerde (3, 5, 6, 12–14) sönme incelemesi ve seçenekler `docs/sonme-inceleme.md` (karar Törehan'da; oyun değişmedi).
 
 - **v0.99.64** (07/12/2026, Fable Görev 6a, Törehan kararları 07/12): **mağaza paketinin kurulumsuz hazırlığı** (Android Studio/JDK yok, APK yok, hesap yok). Paket adı kesin **`com.fundaymorninggames.hoook`** (eski öneri `com.fundaymorning.hoook` yerine). İlk mağaza sürümü "reklamlı sade çıkış" (uygulama + AdMob ödüllü reklam + davet bağlantıları; hesap bağlama, canlı Ranked, sunucuda cüzdan/rank, pass satın alma ilk güncellemede). Reklam katmanı `js/reklam.js` (taklit web'de birebir aynı, AdMob yalnız pakette, yalnız Google TEST kimlikleri), paket köprüsü `js/paket.js` (web'de etkisiz), Capacitor 9 iskeleti (`package.json`, `capacitor.config.json`, `tools/paket-hazirla.js`, `android/`). Belgeler `docs/magaza/`: `reklam.md`, `paket.md` (denetim + APK aşaması listesi), `baglantilar.md` (⚑ yol kararı Törehan'da), `gizlilik-reklamli-taslak.md`, `veri-guvenligi.md`, `hesaplar.md` (kişisel ve kuruluş yolu yan yana; hesapların kimde, ne zaman açılacağı ortakların ortak kararı), `ekran-goruntuleri.md`, `metinler.md`. Testler `node tools/reklam-test.js`.
 

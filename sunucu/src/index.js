@@ -112,7 +112,8 @@ async function skor(istek, env, dogrula, simdi) {
 // ---------- ölçüm (v0.99.10) ----------
 // Oyun deneme sonuçlarını cihazda toplayıp tek istekte gönderir; burada gün × olay × bölüm sayaçlarına eklenir.
 // Kişisel veri tutulmaz; olay_oyuncu yalnız (gün, anonim kimlik) çifti: günlük etkin oyuncu ve ertesi gün dönüş için.
-const OLAY_TUR = /^(acilis|[bgh]_(gecis|olum|terk|kosu)|pass_(basamak|odul)|k_(eslesme|bot))$/, // v0.99.60: pass_basamak (basamağa varış), pass_odul (ücretsiz ödül alındı); bolum = basamak no. v0.99.61: k_eslesme / k_bot (canlı eşleşme; bolum = mod no, sure = bekleme sn)
+const OLAY_TUR = /^(acilis|yeni|[bgh]_(gecis|olum|terk|kosu)|b_ilk|pass_(basamak|odul)|k_(eslesme|bot)|k[srco]_(basla|bitti|terk))$/, // v0.99.65 (Görev 7): yeni (ilk açılış), b_ilk (bölüm ilk kez geçildi; huni), Kapışma ks/kr/kc/ko_basla|bitti|terk (bolum = mod no, sure = maç sn, ilerleme = kazandı).
+  // v0.99.60: pass_basamak (basamağa varış), pass_odul (ücretsiz ödül alındı); bolum = basamak no. v0.99.61: k_eslesme / k_bot (canlı eşleşme; bolum = mod no, sure = bekleme sn)
   OLAY_ARALIK = 20000, OLAY_EN = 60;
 async function olay(istek, env, dogrula, simdi) {
   const belge = (istek.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
