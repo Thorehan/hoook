@@ -1,6 +1,7 @@
 /* Hoook · genel eşleşme birim testleri (Görev 5b, v0.99.61; docs/istisare-11-canli.md).
    1) kuyruk çekirdeği (sunucu/src/kuyruk-cekirdek.js): ara denetimi, ilk gelen, mod ayrımı, süre, IP sınırı
    2) kuyruk nesnesi (sunucu/src/kuyruk.js) sahte soketlerle: sıra, eşleşme, eşleşme odasının kurulması, iptal, hata kodları
+   2b) uyku: boş kuyruk süre harcamaz (zamanlayıcı/alarm/depo yok, Hibernation)
    3) eşleşme odası (sunucu/src/oda-cekirdek.js kurEslesme): kendiliğinden başlama, jetonsuz giriş yok, enY, ayrılma, 15 sn, rövanş
    Kullanım: node tools/kuyruk-test.js */
 'use strict';
@@ -111,6 +112,40 @@ function sahteOdaNesneleri() {
   const s2 = Q6.webSocketMessage(R2, JSON.stringify({ t: 'ara', p: AG.PROTOKOL, mod: 'otuz' }));
   await Q6.webSocketMessage(R1, JSON.stringify({ t: 'iptal' })); birak(); await s2;
   ok(son(R1).t === 'eslesti' && son(R2).t === 'eslesti', 'oda kurulurken gelen iptal yok sayılır (eşleşme önce gelir)');
+
+  // uyku: boş kuyruk süre harcamaz. Nesne zamanlayıcı, alarm ya da depo kullanmaz; soketleri Hibernation API'siyle alır
+  // (ctx.acceptWebSocket, ws.accept değil); son soket kapanınca bellekte tutan hiçbir şey kalmaz → Cloudflare nesneyi uyutur.
+  {
+    const kaynak = require('fs').readFileSync(require('path').join(__dirname, '../sunucu/src/kuyruk.js'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    ok(!/setTimeout|setInterval|setAlarm|storage|\.accept\(|waitUntil|blockConcurrencyWhile/.test(kaynak), 'uyku: kuyruk kodunda zamanlayıcı, alarm, depo, ws.accept yok');
+    const kullanilan = [], zaman = [], S = new Set();
+    const depo = new Proxy({}, { get(_, k) { kullanilan.push('storage.' + String(k)); return () => { throw new Error('depo'); }; } });
+    const ctxU = new Proxy({ acceptWebSocket(ws) { S.add(ws); ws._S = S; }, getWebSockets() { return Array.from(S); } },
+      { get(h, k) { if (k === 'storage') return depo; if (!(k in h)) kullanilan.push('ctx.' + String(k)); return h[k]; } });
+    const odaSahte = { idFromName: x => x, get: () => ({ fetch: async () => new Response(JSON.stringify({ token: 'a', token2: 'b' })) }) };
+    const sok = () => { const w = soket(); w.accept = () => kullanilan.push('ws.accept'); return w; };
+    const g = { st: global.setTimeout, si: global.setInterval };
+    global.setTimeout = (...x) => { zaman.push('setTimeout'); return g.st(...x); };
+    global.setInterval = (...x) => { zaman.push('setInterval'); return g.si(...x); };
+    let bos = [];
+    try {
+      const QU = new Kuyruk(ctxU, { ODA: odaSahte });
+      const msg = (w, m) => QU.webSocketMessage(w, JSON.stringify(m));
+      const U1 = sok(); QU.kabul(U1, 'u1'); await msg(U1, { t: 'ara', p: AG.PROTOKOL, mod: 'yaris' });
+      ok(son(U1).t === 'sira' && S.size === 1, 'uyku: bekleyen yalnız soket ekinde (Hibernation API ile alınmış soket)');
+      await msg(U1, { t: 'iptal' }); bos.push(S.size);
+      const U2 = sok(), U3 = sok(); QU.kabul(U2, 'u2'); QU.kabul(U3, 'u3');
+      await msg(U2, { t: 'ara', p: AG.PROTOKOL, mod: 'otuz' }); await msg(U3, { t: 'ara', p: AG.PROTOKOL, mod: 'otuz' });
+      ok(son(U2).t === 'eslesti' && son(U3).t === 'eslesti', 'uyku: eşleşme (sahte oda) gerçekleşir'); bos.push(S.size);
+      const U4 = sok(); QU.kabul(U4, 'u4'); await msg(U4, { t: 'ara', p: AG.PROTOKOL, mod: 'su' });
+      await QU.webSocketClose(U4, 1001); bos.push(S.size);
+      const U5 = sok(); QU.kabul(U5, 'u5'); await msg(U5, { t: 'ara', p: 99, mod: 'su' }); bos.push(S.size);
+    } finally { global.setTimeout = g.st; global.setInterval = g.si; }
+    ok(bos.join() === '0,0,0,0', 'uyku: iptal, eşleşme, sayfa kapanması ve hata sonrası açık soket kalmaz (' + bos.join() + ')');
+    ok(zaman.length === 0, 'uyku: hiçbir zamanlayıcı kurulmaz (' + zaman.join() + ')');
+    ok(kullanilan.length === 0, 'uyku: depo, alarm, ws.accept ya da başka ctx özelliği kullanılmaz (' + kullanilan.join() + ')');
+  }
 
   // ---------- 3) eşleşme odası çekirdeği ----------
   let t = 1e12;

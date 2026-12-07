@@ -192,8 +192,26 @@ Toplam: maç başına ~25 istek, ~9,5 GB-sn (Yarış ve Sudan Kaç daha uzun: ~1
 
 - **İstek sınırı:** 100.000 / 25 ≈ 4.000 maç/gün.
 - **Süre sınırı:** 13.000 / 9,5 ≈ 1.350 maç/gün. Süre daha önce dolar.
-- **Kuyruk süresi:** az oyuncuda önemsiz. Sürekli dolu kuyrukta nesne hiç uyumaz: en kötü 86.400 sn × 0,125 = **10.800 GB-sn/gün**. Bu, ücretsiz sürenin %83'üdür.
+- **Kuyruk süresi:** az oyuncuda önemsiz (boş kuyruk uyur, aşağıda). Gün boyu sürekli arama gelirse nesne hiç uyumaz: en kötü 86.400 sn × 0,125 = **10.800 GB-sn/gün**. Bu, ücretsiz sürenin %83'üdür.
 - **Gerçekçi kapasite:** yoğun saatlerde kuyruk günün ~%30'unda uyanıksa (~3.200 GB-sn), maçlara ~9.800 GB-sn kalır, yani **~1.000 maç/gün**.
+
+### Boş kuyruk uyur (süre harcamaz)
+
+Kuyruk nesnesi yalnız bir olay gelince uyanır: bağlantı, `ara`, `iptal`, soket kapanması. Olayı işler ve bitirir. Arada kendini uyanık tutacak hiçbir şey yapmaz:
+- zamanlayıcı yok (`setTimeout`, `setInterval`);
+- alarm yok (`setAlarm`), depoya okuma/yazma yok (`storage`);
+- soketler Hibernation API'siyle alınır (`ctx.acceptWebSocket`, `ws.accept` değil). Bu yüzden açık soket nesneyi bellekte tutmaz;
+- istemci kuyruğa ping atmaz; 60 sn süre dolumu ve IP sınırı bir sonraki `ara` geldiğinde denetlenir, saatle değil.
+
+Bu yüzden:
+- **Kuyruk boşken** (son soket iptal, eşleşme, sayfa kapanması ya da hatayla kapandıktan sonra) nesne işi biter bitmez uyur ve hiç süre yazılmaz.
+- **Biri beklerken** de olay yoksa uyuyabilir (Cloudflare boştaki nesneyi ~10 sn içinde bellekten çıkarır). Bekleyen bilgisi soket ekinde durduğu için uyanınca kaybolmaz.
+- Yukarıdaki "en kötü 10.800 GB-sn/gün" yalnız gün boyu saniyede birkaç arama gelirse olur; bir üst sınırdır.
+
+Test: `tools/kuyruk-test.js` → "uyku" denetimleri (6 tane).
+- Kaynakta zamanlayıcı, alarm, depo, `ws.accept`, `waitUntil` yok.
+- Sahte `ctx`, depo ya da bilinmeyen bir özelliğe dokunulursa kaydeder; `setTimeout` ve `setInterval` gözlenir.
+- Arama, iptal, eşleşme, sayfa kapanması ve sürüm hatasından sonra açık soket 0, kurulan zamanlayıcı 0, dokunulan depo/alarm/ctx özelliği 0.
 
 ### Sonuç
 
@@ -214,9 +232,10 @@ Eski Worker bilinmeyen olay türlerini sessizce atlar; dağıtımdan önce gönd
 
 ## 8 · Testler
 
-**`node tools/kuyruk-test.js`:** 43 denetim.
+**`node tools/kuyruk-test.js`:** 49 denetim.
 - kuyruk çekirdeği;
 - sahte soketlerle kuyruk nesnesi: sıra, ilk gelen kuran, mod ayrımı, iptal, kapanan sayfa, sürüm, ranked kuyruğu yok, IP sınırı, 60 sn, oda kurulamadı, kurulurken iptal;
+- uyku: boş kuyruk zamanlayıcı, alarm ve depo kullanmaz, son soketten sonra açık bir şey kalmaz (§6 "Boş kuyruk uyur");
 - eşleşme odası: jetonsuz giriş yok, kendiliğinden başlama, en küçük `enY`, kural ve makara, mod değişmez, maçta ayrılma, 15 sn `gelmedi`, 3 dk, rövanş, "odaya" yok, sonuçta 30 sn kopma, arkadaş odası değişmedi.
 
 **`node tools/canli-uctan.js`:** yerel uçtan uca, gerçek zamanlı.
