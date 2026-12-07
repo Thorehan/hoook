@@ -7,7 +7,7 @@
    aynı koltuğa oturur.
    Kullanım: node tools/oda-uctan.js [hizli]   (hizli: yalnız gecikmesiz koşul ve kopma; ~1 dk)
    Canlı kip (v0.99.56): node tools/oda-uctan.js canli → GERÇEK Worker'a (js/online.js AYAR.url) anonim Firebase hesabıyla bağlanır;
-   30 Saniye: iki istemci protokol 2 → puan, biri 1 → hız; her odada bir rövanş (kural korunuyor mu). Gerçek sunucuda 4 oda açar. */
+   30 Saniye: iki istemci protokol 2 → puan, biri 1 → hız; v0.99.58: iki istemci 3 → puan + makaralı parkur, 3/2 → makarasız; her odada bir rövanş (kural korunuyor mu). Gerçek sunucuda 6 oda açar. */
 'use strict';
 const S = require('./sahte-sunucu.js');
 const K = require('../js/kapisma.js');
@@ -143,15 +143,18 @@ async function canli() {
       const s = A.sonuc, ref = s && agsiz(A.mod, A.tohum, 3, 1, A.kural, A.makara);
       const refKaz = ref && (ref.kazanan === 'a' ? 'kuran' : ref.kazanan === 'b' ? 'misafir' : 'berabere');
       const beklenenKural = pA >= 2 && pB >= 2 ? 'puan' : 'hiz';
-      const iyi = !!s && A.kural === beklenenKural && B.kural === beklenenKural && s.neden === beklenenKural && s.kazanan === refKaz && s.neden === ref.neden && B.sonuc && B.sonuc.kazanan === s.kazanan;
+      const beklenenMakara = pA >= 3 && pB >= 3; // v0.99.58: protokol 3 → makaralı parkur
+      const iyi = !!s && A.makara === beklenenMakara && B.makara === beklenenMakara && A.kural === beklenenKural && B.kural === beklenenKural && s.neden === beklenenKural && s.kazanan === refKaz && s.neden === ref.neden && B.sonuc && B.sonuc.kazanan === s.kazanan;
       if (!iyi) hata++;
-      sonuclar.push('tur ' + tur + (tur === 2 ? ' (rövanş)' : '') + ': kural ' + A.kural + '/' + B.kural + ' · sonuç ' + (s ? s.kazanan + '/' + s.neden : 'yok') +
+      sonuclar.push('tur ' + tur + (tur === 2 ? ' (rövanş)' : '') + ': kural ' + A.kural + '/' + B.kural + ' · makara ' + (A.makara ? 'var' : 'yok') + '/' + (B.makara ? 'var' : 'yok') + ' · sonuç ' + (s ? s.kazanan + '/' + s.neden : 'yok') +
         ' · beklenen ' + refKaz + '/' + (ref && ref.neden) + ' ' + (iyi ? '✓' : '✗'));
     }
     console.log('  protokol ' + pA + '/' + pB + ' (kuran/misafir, oda ' + o.kod + '): ' + sonuclar.join(' · '));
     A.b.kapat(); B.b.kapat();
   };
   console.log('30 Saniye odaları (kuran İyi bot, misafir Orta bot; beklenen: aynı botların ağsız maçı, odanın kuralıyla):');
+  await tek(3, 3);
+  await tek(3, 2);
   await tek(2, 2);
   await tek(1, 2);
   await tek(2, 1);

@@ -163,7 +163,8 @@ Haftalık ve Sudan Kaç'a girmez. 30 Saniye'de makara ve alev itişi toplanmaz (
 - `?makara=1` ile oynanan Günlük ve Haftalık skor tablosuna gönderilmez (sonuç kartında "Makara denemesi: skor tabloya gönderilmedi.").
 - `?sarnic=1` artık makarayı açmaz.
 - **Arkadaş odası, protokol 3:** iki istemci p ≥ 3 ise sunucu `basla`'da `makara: true` gönderir (yeniden bağlanmada da). Biri eski sürümse makarasız.
-  `kapisma-ag.js` → `ODA_MAKARA = false`: istemci Worker dağıtılana kadar p3 göndermez (`ISTEMCI_P` 2). Worker'ı Fable dağıtır; "dağıtıldı" haberinden sonra `ODA_MAKARA` true.
+  v0.99.58: Worker protokol 3 ile dağıtıldı (Fable 07/12, sürüm 6b38d0ff); `kapisma-ag.js` → `ODA_MAKARA = true`. İstemci p3'ü yalnız makara açıkken gönderir (`?makara=1`); bayraksız istemci p2, yani makara açılana dek odada makara yok.
+  Canlı deneme `node tools/oda-uctan.js canli`: 3/3 → puan + makara, 3/2 → puan, makarasız; 2/2, 1/2, 2/1, 1/1 eskisi gibi.
   Testler: `tools/oda-cekirdek-test.js` (3/3 → makara, 3/2 → yok, 1/3 → hız + yok, rövanş, yeniden bağlanma), `ODA_P=3 node tools/oda-uctan.js hizli` (makara var/var, üç modda sonuç ağsız maçla aynı), `ODA_P=2` (yok/yok).
 - **Kapışma tohum havuzu (`HAVUZ`):** açılışta makaralı parkurla yeniden elenir (`HAVUZ=1`).
 
@@ -172,6 +173,6 @@ Haftalık ve Sudan Kaç'a girmez. 30 Saniye'de makara ve alev itişi toplanmaz (
 ## 5. Açılış günü işleri (Törehan "aç" deyince)
 1. `MAKARA_VARSAYILAN = true` (`bolumler.js`), `MAKARA_GUNLUK` = ertesi gün (`game.js`), `KAP.MAKARA.acik` bayrağı izler.
 2. `HAVUZ=1` ile Kapışma tohum havuzu yeniden elenir.
-3. Worker protokol 3 dağıtıldıysa `ODA_MAKARA = true`.
+3. ~~`ODA_MAKARA = true`~~ (v0.99.58'de yapıldı; bayrak açılınca istemci kendiliğinden p3 gönderir).
 4. Hayalet silme açılışta kendiliğinden (`hikayeV 7`).
 5. Sarnıç açılırsa 167 makarayı ikinci kez öğretir: o gün 167–176'nın öğretim yazıları "hatırlatma"ya çevrilebilir (bu görevde dokunulmadı).

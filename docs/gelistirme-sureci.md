@@ -133,6 +133,7 @@ Kullanıcı hikâyeye online'dan önce geçti; online (5) sonra.
 - [?] Bekçinin adı.
 
 ## Yapılanlar
+- 2026-12-07 · v0.99.58 · Odada makara protokolü: `ODA_MAKARA` true (Worker p3 dağıtıldı); p3 yalnız `?makara=1` ile; `tools/oda-uctan.js canli` 3/3 ve 3/2 odaları.
 - 2026-12-07 · v0.99.57 · Makara Kuyu'da (gizli, `?makara=1`): 34 "Makara Rayı" öğretim, 35/36/38 pekiştirme, 42–83 seyrek, ikinci yolculuk; `gen.js` bölme `makara: n`, yan makara, akıntı çakışma denetimi, güç ±1; Günlük ve Kapışma aralık 10; `gecis.js` `makaraSifirla` (`hikayeV` 7); oda protokol 3 (`ODA_MAKARA` false); Kapışma kartı VS perdesinin üstünde; araçlar `makara-hikaye-denge.js`, `makara-hikaye-test.js`; `docs/makara-hikaye.md`; telefon testi §80.
 - 2026-12-07 · v0.99.56 · Odada 30 Saniye puan kuralı açık: `kapisma-ag.js` → `ODA_PUAN` true; `sunucu/src/index.js` `/oda/saglik` → `protokol` + `destek`; `tools/oda-uctan.js canli` (gerçek Worker); telefon testi §79.
 - 2026-12-07 · v0.99.55 · 30 Saniye puan kuralı varsayılan (bot maçları; `?otuz=eski`); arkadaş odası protokol 2: `kapisma-ag.js` → `PROTOKOL_DESTEK`, `ISTEMCI_P`, `ODA_PUAN`, `otuzPuan`, `odaKural`, `agKarar(…, kural)`; `oda-cekirdek.js` → koltuk protokolü `K.p`, `M.kural`, `basla.kural`; `arkadas.js`/`game.js` oda kuralını sunucudan alır; testler `oda-test.js`, `oda-cekirdek-test.js`, `oda-uctan.js` (`ODA_P`).
