@@ -35,7 +35,7 @@ const enYuksek = s => Math.max(0, Math.min(1, (s.startY - s.topY) / Math.max(1, 
 
 function oyna(def, m, seed) {
   const s = E.createSim(def), r = rng(seed);
-  let sonYan = null, hata = 0, bas = 0; const iz = { bos: -9, birak: -9, durgun: false, enAlt: 0 };
+  let sonYan = null, hata = 0, bas = 0; const iz = { bos: -9, birak: -9, durgun: false, enAlt: 0, asagi: -9 };
   while (s.status === 'play' && s.t < 120) {
     let f = m.tarz === 'spam' || m.tarz === 'sag' || m.tarz === 'sol' ? 0.5 : iyiTaraf(s);
     if (f == null) { step(s, 0.1); continue; }
@@ -74,6 +74,7 @@ function oyna(def, m, seed) {
     if (m.tutus === 'kisa') step(s, U(r, 0.08, 0.22)); // kısa dokunuş: kanca tutar tutmaz parmak kalkar
     else {
       step(s, 0.8, () => (s.rope && !s.hook) || !s.hook); // kanca gider
+      if (s.rope && !a.miss && s.dusTop != null && s.rope.y + C.MIN_LEN > s.dusTop + 60) iz.asagi = s.t; // en yüksek tutunmanın 3 m'den fazla altındaki halkaya tutundu
       if (s.rope && !a.miss) {
         if (m.tutus === 'savrul') { const kes = U(r, 0.15, 0.85), L0 = s.rope.len; step(s, 1.6, () => !s.rope || s.rope.len <= C.MIN_LEN + (L0 - C.MIN_LEN) * (1 - kes)); } // çekilirken bir yerde bırakır
         else { step(s, 1.6, () => s.rope && s.rope.len <= C.MIN_LEN + 0.01 && Math.hypot(s.p.x - s.p.px, s.p.y - s.p.py) / C.DT < 120); step(s, U(r, 0.2, 0.8)); } // sarılır, asılı kalır
@@ -87,7 +88,10 @@ function oyna(def, m, seed) {
   // sönme nedeni: son 1,5 sn içinde boş atış (yanlış taraf → kanca dönene kadar ve 0,4 sn kilit) mı, yoksa parmak kalktıktan sonraki dokunuş mu geç kaldı
   if (process.env.IZ && seed === +process.env.IZ) console.log(`  son: ${s.status} t ${s.t.toFixed(2)}`);
   const neden = s.status !== 'dead' ? '' : s.t - iz.bos < 1.5 ? 'bos' : iz.durgun ? 'durgun-gec' : 'savrul-gec';
-  return { won: s.status === 'won', dead: s.status === 'dead', neden, sure: s.status === 'dead' ? s.t - iz.birak : 0, nerede: s.status === 'dead' ? nerede(s) : null, enY: enYuksek(s), hata, t: s.t };
+  // Görev 8 sönme kartı için oyunun görebileceği ayrım: son 1,5 sn'de boş atış → 'bos'; son 3 sn'de aşağıdaki halkaya tutunma → 'asagi'; ikisi de varsa sonuncusu; yoksa 'genel'
+  const kb = s.t - iz.bos < 1.5, ka = s.t - iz.asagi < 3;
+  const kart = s.status !== 'dead' ? '' : kb && ka ? (iz.bos > iz.asagi ? 'bos' : 'asagi') : kb ? 'bos' : ka ? 'asagi' : 'genel';
+  return { won: s.status === 'won', dead: s.status === 'dead', neden, kart, sure: s.status === 'dead' ? s.t - iz.birak : 0, nerede: s.status === 'dead' ? nerede(s) : null, enY: enYuksek(s), hata, t: s.t };
 }
 const MODEL = (process.env.MODEL ? JSON.parse(process.env.MODEL) : [
   { ad: 'temkinli %20', tarz: 'temkinli', p: 0.2 },
@@ -116,7 +120,7 @@ if (process.env.DIZILIS === '1') {
   process.exit(0);
 }
 
-const NED = [], HIS = [];
+const NED = [], HIS = [], KRT = [];
 console.log(`Acemi ölçümü · ${N} deneme · tek deneme geçme % · sönme % · sönme yeri ortanca (oyundaki "bölümün neresi")`);
 console.log('Bölüm            ' + MODEL.map(m => m.ad.padEnd(22)).join(''));
 for (const no of LISTE) {
@@ -125,6 +129,7 @@ for (const no of LISTE) {
     const o = []; for (let k = 1; k <= N; k++) o.push(oyna(d, m, no * 7919 + k * 31 + mi * 1000003));
     const g = o.filter(x => x.won).length, dd = o.filter(x => x.dead), ner = dd.map(x => x.nerede).sort((a, b) => a - b);
     const med = ner.length ? ner[ner.length >> 1] : null;
+    if (process.env.KART) { const say = {}; dd.forEach(x => say[x.kart] = (say[x.kart] || 0) + 1); KRT.push(`${String(no).padStart(3)} ${m.ad.padEnd(14)} ` + ['bos', 'asagi', 'genel'].map(k => k + ' ' + Math.round(100 * (say[k] || 0) / Math.max(1, dd.length)) + '%').join(' · ') + ` (${dd.length} sönme)`); }
     if (process.env.HIST) { const b = Array(10).fill(0); ner.forEach(v => b[Math.min(9, Math.floor(v * 10))]++); HIS.push(`${String(no).padStart(3)} ${m.ad.padEnd(14)} ` + b.map(v => String(v).padStart(4)).join('')); }
     if (process.env.NEDEN) { const say = {}; dd.forEach(x => say[x.neden] = (say[x.neden] || 0) + 1); NED.push(`${no} ${m.ad}: ` + Object.entries(say).map(([k, v]) => k + ' ' + Math.round(100 * v / Math.max(1, dd.length)) + '%').join(' · ') + ` · bırakıştan sönmeye ort. ${(dd.reduce((t, x) => t + x.sure, 0) / Math.max(1, dd.length)).toFixed(2)} sn`); }
     return `${String(Math.round(100 * g / N)).padStart(3)}% ${String(Math.round(100 * dd.length / N)).padStart(3)}% ${med == null ? '   -' : String(Math.round(med * 100)).padStart(3) + '%'}`.padEnd(22);
@@ -133,3 +138,4 @@ for (const no of LISTE) {
 }
 if (NED.length) console.log(['', 'Sönme nedeni (bos: son 1,5 sn içinde boş atış · durgun-gec: asılı dururken bıraktı, sonraki dokunuş geç · savrul-gec: savrulurken bıraktı, sonraki dokunuş geç)'].concat(NED).join('\n'));
 if (HIS.length) console.log(['', 'Sönme yeri dağılımı (sönme sayısı; %0–10, %10–20 … %90–100)'].concat(HIS).join('\n'));
+if (KRT.length) console.log(['', 'Sönme kartı ayrımı (KART=1; bos: son 1,5 sn boş atış · asagi: son 3 sn aşağıdaki halkaya tutunma · genel: ikisi de yok)'].concat(KRT).join('\n'));
