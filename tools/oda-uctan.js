@@ -5,7 +5,9 @@
    Ölçülen: kendi maçın bitince kararın gelme süresi, rakibin çizim gecikmesi, maç başına sunucuya gelen ileti (istek birimi),
    depo yazımı. Kopma: maçta bir taraf bağlantıyı keser → ~5 sn sonra öbürü kazanır; bekleme odasında 30 sn içinde dönen
    aynı koltuğa oturur.
-   Kullanım: node tools/oda-uctan.js [hizli]   (hizli: yalnız gecikmesiz koşul ve kopma; ~1 dk) */
+   Kullanım: node tools/oda-uctan.js [hizli]   (hizli: yalnız gecikmesiz koşul ve kopma; ~1 dk)
+   Canlı kip (v0.99.56): node tools/oda-uctan.js canli → GERÇEK Worker'a (js/online.js AYAR.url) anonim Firebase hesabıyla bağlanır;
+   30 Saniye: iki istemci protokol 2 → puan, biri 1 → hız; her odada bir rövanş (kural korunuyor mu). Gerçek sunucuda 4 oda açar. */
 'use strict';
 const S = require('./sahte-sunucu.js');
 const K = require('../js/kapisma.js');
@@ -15,8 +17,8 @@ const HIZLI = process.argv.includes('hizli');
 AG.ISTEMCI_P = +process.env.ODA_P || AG.PROTOKOL;
 
 // js/oda.js'i Node'da yükle (tarayıcı ortamının kullandığı kısmı)
-function odaIstemci(port) {
-  const ONL = { ayar: () => ({ url: 'http://127.0.0.1:' + port }), acik: () => true,
+function odaIstemci(port, onl) {
+  const ONL = onl || { ayar: () => ({ url: 'http://127.0.0.1:' + port }), acik: () => true,
     oturum: () => fetch('http://127.0.0.1:' + port + '/v1/accounts:signUp', { method: 'POST' }).then(r => r.json()).then(y => ({ belge: y.idToken })) };
   const eski = global.window; global.window = { KuyuOnline: ONL, KuyuKapismaAg: AG };
   delete require.cache[require.resolve('../js/oda.js')]; require('../js/oda.js');
@@ -110,7 +112,54 @@ async function sunucuAc(ag) {
   return { port: k.sunucu.address().port, k, kapat: () => k.sunucu.close() };
 }
 
+// ---------- canlı kip: gerçek Worker ----------
+async function canli() {
+  const ONLINE = require('../js/online.js'), url = ONLINE.AYAR.url, anahtar = ONLINE.AYAR.firebase;
+  const saglik = await fetch(url + '/oda/saglik').then(r => r.json()).catch(e => ({ hata: String(e) }));
+  console.log('Canlı Worker: ' + url + ' · /oda/saglik ' + JSON.stringify(saglik));
+  let belge = null; // tek anonim hesap (odayı kuran); WebSocket kimlik istemez
+  const ONL = { ayar: () => ({ url }), acik: () => true, oturum: async () => {
+    if (belge) return { belge };
+    const y = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + encodeURIComponent(anahtar), { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Referer: 'https://thorehan.github.io/' }, body: JSON.stringify({ returnSecureToken: true }) }).then(r => r.json());
+    if (!y.idToken) throw new Error('anonim giriş: ' + JSON.stringify(y.error || y).slice(0, 200));
+    belge = y.idToken; return { belge };
+  } };
+  const O = odaIstemci(0, ONL);
+  let hata = 0;
+  const tek = async (pA, pB) => {
+    const A = new Oyuncu(O, 'Kuran', 3), B = new Oyuncu(O, 'Misafir', 1);
+    const o = await O.kur('otuz');
+    AG.ISTEMCI_P = pA; A.baglan(o.kod, o.token); await bekle(1500);
+    AG.ISTEMCI_P = pB; B.baglan(o.kod, null); await bekle(1500);
+    const sonuclar = [];
+    for (let tur = 1; tur <= 2; tur++) {
+      A.sonuc = B.sonuc = null;
+      if (tur === 1) A.b.gonder({ t: 'basla' }); else { A.b.gonder({ t: 'rovans' }); B.b.gonder({ t: 'rovans' }); }
+      for (let i = 0; i < 90 && !(A.sonuc && B.sonuc); i++) await bekle(1000);
+      await bekle(300);
+      const s = A.sonuc, ref = s && agsiz(A.mod, A.tohum, 3, 1, A.kural);
+      const refKaz = ref && (ref.kazanan === 'a' ? 'kuran' : ref.kazanan === 'b' ? 'misafir' : 'berabere');
+      const beklenenKural = pA >= 2 && pB >= 2 ? 'puan' : 'hiz';
+      const iyi = !!s && A.kural === beklenenKural && B.kural === beklenenKural && s.neden === beklenenKural && s.kazanan === refKaz && s.neden === ref.neden && B.sonuc && B.sonuc.kazanan === s.kazanan;
+      if (!iyi) hata++;
+      sonuclar.push('tur ' + tur + (tur === 2 ? ' (rövanş)' : '') + ': kural ' + A.kural + '/' + B.kural + ' · sonuç ' + (s ? s.kazanan + '/' + s.neden : 'yok') +
+        ' · beklenen ' + refKaz + '/' + (ref && ref.neden) + ' ' + (iyi ? '✓' : '✗'));
+    }
+    console.log('  protokol ' + pA + '/' + pB + ' (kuran/misafir, oda ' + o.kod + '): ' + sonuclar.join(' · '));
+    A.b.kapat(); B.b.kapat();
+  };
+  console.log('30 Saniye odaları (kuran İyi bot, misafir Orta bot; beklenen: aynı botların ağsız maçı, odanın kuralıyla):');
+  await tek(2, 2);
+  await tek(1, 2);
+  await tek(2, 1);
+  await tek(1, 1);
+  console.log(hata ? hata + ' HATA' : 'Tamam: hata yok');
+  process.exit(hata ? 1 : 0);
+}
+
 (async () => {
+  if (process.argv.includes('canli')) return canli();
   const kosullar = HIZLI ? [['gecikmesiz', { gecikme: 0, titreme: 0, kayip: 0 }]]
     : [['gecikmesiz', { gecikme: 0, titreme: 0, kayip: 0 }], ['200 ms ±60, %5 kayıp', { gecikme: 200, titreme: 60, kayip: 0.05 }], ['1 sn ±200, %10 kayıp', { gecikme: 1000, titreme: 200, kayip: 0.1 }]];
   const sunucular = {};

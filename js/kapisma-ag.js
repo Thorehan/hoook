@@ -10,7 +10,7 @@
   // puan kuralıyla, biri 1 ise eski hız kuralıyla oynar (kural "basla" iletisinde gelir; eski istemci yok sayar, zaten hız kuralı).
   // İstemci, Worker dağıtılana dek 1 gönderir (ODA_PUAN false): eski sunucu 2'yi "surum" diye reddederdi. Bkz. docs/otuz-puan.md.
   var PROTOKOL = 2, PROTOKOL_DESTEK = [1, 2];
-  var ODA_PUAN = false;                         // Worker dağıtılınca (Fable "dağıtıldı" deyince) true: istemci protokol 2 ile bağlanır
+  var ODA_PUAN = true;                          // v0.99.56: Worker protokol 2 ile dağıtıldı (Fable 07/12); istemci protokol 2 ile bağlanır
   var ISTEMCI_P = ODA_PUAN ? PROTOKOL : 1;
   // Oda kodu: 4 harf; ünlü yok (kod sözcük oluşturmasın), karışan 0/O, 1/I yok → 21 ünsüz + 8 rakam = 29 karakter, 707.281 kod
   var ALFABE = 'BCDFGHJKLMNPQRSTVWXYZ23456789', KOD_UZ = 4;

@@ -495,6 +495,14 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 79. Arkadaş odasında 30 Saniye puan kuralı (v0.99.56, iki telefon, 6 dk)
+İki telefon da https://thorehan.github.io/hoook/ adresini yenilesin (v0.99.56 olmalı). Biri Kapışma → Arkadaşla → oda kurar, öbürü kodla katılır.
+- [ ] Oda kurarken mod listesinde 30 Saniye "Hız + yükseklik puanı · 30 sn" diyor mu?
+- [ ] 30 Saniye maçı: maç kartında "Puan: en yüksek hız + yükseklik ÷ 3", maçta puan çipi ve rakibin puanı görünüyor mu?
+- [ ] Sonuç kartında iki telefonda da aynı kazanan ve "Puanı yüksek olan kazanır" yazıyor mu? Puanlar iki telefonda aynı mı?
+- [ ] Rövanş: ikinci maç da puanla mı bitiyor?
+- [ ] (Varsa) eski sürümde kalmış bir telefonla: oda açılıyor mu, maç eski hız kuralıyla mı bitiyor ve iki telefon aynı sonucu mu gösteriyor?
+
 ## 78. 30 Saniye puan kuralı açık (v0.99.55, 5 dk)
 Adres: https://thorehan.github.io/hoook/ (Kapışma → Sıradan → 30 Saniye). Karşılaştırma: https://thorehan.github.io/hoook/?otuz=eski
 - [ ] Mod listesinde 30 Saniye "Hız + yükseklik puanı · 30 sn" diyor mu; maç kartında "Puan: en yüksek hız + yükseklik ÷ 3" var mı?

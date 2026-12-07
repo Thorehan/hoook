@@ -12,6 +12,7 @@
 // Puan henüz doğrulanmıyor (Aşama 2: dokunuş günlüğü + engine.js ile yeniden oynatma).
 
 import { temizAd } from './ad.js';
+import AG from '../../js/kapisma-ag.js'; // v0.99.56: /oda/saglik protokol listesi
 
 const TAHTA = /^[hg]-\d{4}-\d{2}-\d{2}$/;
 const GUN_KAYMA = 3 * 3600e3; // oyunla aynı: gün ve hafta Türkiye saatine göre döner (js/game.js GUN_KAYMA)
@@ -244,7 +245,7 @@ export async function isle(istek, env, ek) {
       if (engel) return engel;
       return env.ODA.get(env.ODA.idFromName(odaYol[1])).fetch(istek);
     }
-    if (istek.method === 'GET' && url.pathname === '/oda/saglik') yanit = json({ ok: true, protokol: 1, oda: !!env.ODA });
+    if (istek.method === 'GET' && url.pathname === '/oda/saglik') yanit = json({ ok: true, protokol: Math.max(...AG.PROTOKOL_DESTEK), destek: AG.PROTOKOL_DESTEK, oda: !!env.ODA }); // v0.99.56: dağıtılan sürüm görünsün
     else if (istek.method === 'POST' && url.pathname === '/oda') yanit = await odaKur(istek, env, dogrula, simdi);
     else if (istek.method === 'GET' && odaYol) yanit = (await odaKapi(istek, env, odaYol[1], simdi)) || json({ var: true });
     else if (istek.method === 'GET' && url.pathname === '/tablo') yanit = await tablo(url, env);

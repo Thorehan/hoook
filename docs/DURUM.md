@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.55)
+## Son durum (v0.99.56)
+
+- **v0.99.56** (07/12/2026): Worker protokol 2 ile dağıtıldı (Fable, 85fc39c); arkadaş odasında 30 Saniye puan kuralı açık (`kapisma-ag.js` → `ODA_PUAN` true, istemci protokol 2). Gerçek Worker'a karşı `node tools/oda-uctan.js canli`: 2/2 → puan, 1/2, 2/1, 1/1 → hız, rövanşta kural korunuyor. `/oda/saglik` artık `protokol` (en büyük) ve `destek` listesini döner (sonraki Worker dağıtımında görünür). Telefon listesi §79 (iki telefonla oda).
 
 - **v0.99.55** (07/12/2026, Törehan onayı): 30 Saniye puan kuralı (hız + yükseklik ÷ 3) bot maçlarında (sıradan ve ranked) varsayılan; `?otuz=eski` eski hız kuralı. Kayıtlı sonuçlar ve Elo geriye dönük değişmez. Arkadaş odası için protokol 2 yazıldı (`kapisma-ag.js` → `PROTOKOL_DESTEK`, `odaKural`; `oda-cekirdek.js` → maç başında `M.kural`): iki oyuncu da protokol 2 ise puan, biri eskiyse hız kuralı; sunucu protokol 1'i kabul etmeyi sürdürür. İstemci Worker dağıtılana dek protokol 1 gönderir (`ODA_PUAN` false). Kalan tek taraf galibiyeti (havuz tohumu 10) Fable kararıyla olduğu gibi. Regresyon: 30 Saniye ve oda testi dışında taban3 ile birebir; yeni taban taban4. Sıradaki: Fable Worker'ı dağıtır (`wrangler deploy`), "dağıtıldı" deyince `ODA_PUAN` true.
 

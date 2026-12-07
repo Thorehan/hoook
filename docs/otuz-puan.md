@@ -97,4 +97,5 @@ Oyuncu tarafı İyi bot ile oynatıldı (`KuyuDebug`), rakip Orta.
   4. Yeni istemci: `basla.kural`'ı ag nesnesine yazar (`arkadas.js`), `otuzYeni(ag)` → `ag.kural === 'puan'`; maç kartı, puan çipi, sonuç kartı ona göre.
   5. Sıra: önce Worker. İstemci, `ODA_PUAN` false iken protokol 1 gönderir (`ISTEMCI_P`): eski Worker 2'yi `surum` diye reddederdi. Fable "dağıtıldı" deyince `ODA_PUAN = true` (tek satır), oda mod listesindeki alt yazı da puana döner.
   6. Testler: `oda-test.js` (kural eşleşmesi 30 Saniye iki kuralla, `otuzPuan` iki dosyada aynı, `odaKural`), `oda-cekirdek-test.js` (protokol 1/1, 1/2, 2/1 → hız; 2/2 → puan; eski maç durumu → hız; rövanşta kural), `oda-uctan.js hizli` gerçek Worker koduyla (`ODA_P=1` eski istemci): ikisi de ✓.
+- **v0.99.56:** Worker dağıtıldı (Fable 07/12, 85fc39c), `ODA_PUAN` true. Canlı deneme (`node tools/oda-uctan.js canli`, gerçek Worker): 2/2 → puan, 1/2 · 2/1 · 1/1 → hız; rövanşta kural aynı; iki istemci aynı sonuç, ağsız maçla aynı kazanan. `/oda/saglik` `{ protokol: 2, destek: [1, 2] }` (sonraki Worker dağıtımıyla).
 - Ranked (bot) maçlar istemcide karar verir; ağ ranked'i gelince aynı protokol yolu.
