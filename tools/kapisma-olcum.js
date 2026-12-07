@@ -4,12 +4,13 @@
    Kullanım: node tools/kapisma-olcum.js [maç sayısı=12] [mod]
      AYAR'ı denemek için ortam: KAP_YARIS_BITIS, KAP_SU_HIZ0, KAP_SU_IKI, KAP_SU_TAVAN, KAP_SU_BAS, KAP_OTUZ_MAXV, KAP_OTUZ_ESIK
      Tohumlar oyundaki gibi elenmiş havuzdan (js/kapisma.js → HAVUZ); SERBEST=1 havuzsuz sabit tohumlar.
-     HAVUZ=1: her mod için botla elenmiş tohum havuzu üretir (js/kapisma.js → HAVUZ'a yapıştırılır). */
+     HAVUZ=1: her mod için botla elenmiş tohum havuzu üretir (js/kapisma.js → HAVUZ'a yapıştırılır). v0.99.59: makara açıkken
+     Yarış ve 30 Saniye tohumu makaralı ve makarasız parkurda ikisinde de uygun olmalı (34'ü geçen ve geçmeyen oyuncu aynı havuzdan). */
 'use strict';
 var K = require('../js/kapisma.js');
 var N = +process.argv[2] || 12, SADECE = process.argv[3] || null;
 var A = K.AYAR, env = process.env;
-if (env.MAKARA) K.MAKARA.acik = true; // v0.99.53: makaralı parkur (Yarış, 30 Saniye; öğrenilmiş türler hepsi açık)
+if (env.MAKARA) K.MAKARA.acik = env.MAKARA !== '0'; // v0.99.53: makaralı parkur (Yarış, 30 Saniye; öğrenilmiş türler hepsi açık)
 if (env.MK_ARA) K.MAKARA.ara = +env.MK_ARA; // v0.99.57: makara deneme aralığı (varsayılan kapisma.js MAKARA.ara)
 if (env.KAP_YARIS_BITIS) A.yaris.bitisM = +env.KAP_YARIS_BITIS;
 if (env.KAP_SU_HIZ0) A.su.suHiz0 = +env.KAP_SU_HIZ0;
@@ -84,10 +85,16 @@ if (env.HAVUZ) {
   K.MODLAR.forEach(function (mod) {
     havuz[mod] = [];
     for (var i = 0; havuz[mod].length < 64 && i < 400; i++) {
-      var t = (0x1000 + i * 2654435761) >>> 0, s = mac(mod, t, mod === 'otuz' ? 2 : 1, mod === 'otuz' ? 2 : 1), ok;
-      if (mod === 'yaris') ok = s.neden === 'tepe' && s.sure > 28 && s.sure < 45 && s.oy.donus + s.rakip.donus === 0;
-      else if (mod === 'otuz') ok = s.oy.donus + s.rakip.donus === 0;
-      else ok = s.neden !== 'sure' && s.sure > 28 && s.sure < 45;
+      var t = (0x1000 + i * 2654435761) >>> 0;
+      var uygun = function () {
+        var s = mac(mod, t, mod === 'otuz' ? 2 : 1, mod === 'otuz' ? 2 : 1);
+        if (mod === 'yaris') return s.neden === 'tepe' && s.sure > 28 && s.sure < 45 && s.oy.donus + s.rakip.donus === 0;
+        if (mod === 'otuz') return s.oy.donus + s.rakip.donus === 0;
+        return s.neden !== 'sure' && s.sure > 28 && s.sure < 45;
+      };
+      // v0.99.59: makara açıkken tohum hem makaralı (34'ü geçmiş) hem makarasız (geçmemiş) parkurda uygun olmalı; Sudan Kaç'ta makara yok
+      var ok = uygun();
+      if (ok && K.MAKARA.acik && mod !== 'su') { K.MAKARA.acik = false; ok = uygun(); K.MAKARA.acik = true; }
       if (ok) havuz[mod].push(t);
     }
   });

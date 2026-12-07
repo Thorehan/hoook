@@ -14,7 +14,7 @@
   // yoksa 2 (makarasız). Sunucu 1, 2 ve 3'ü kabul eder.
   var PROTOKOL = 3, PROTOKOL_DESTEK = [1, 2, 3];
   var ODA_PUAN = true;                          // v0.99.56: Worker protokol 2 ile dağıtıldı (Fable 07/12); istemci protokol 2 ile bağlanır
-  var ODA_MAKARA = true;                        // v0.99.58: Worker protokol 3 ile dağıtıldı (Fable 07/12); p3 yalnız makara açıkken (?makara=1), bayraksız istemci p2
+  var ODA_MAKARA = true;                        // v0.99.58: Worker protokol 3 ile dağıtıldı (Fable 07/12); v0.99.59: makara açık, istemci p3 (?makara=0 ile p2)
   var MAKARA_ACIK = !!(root && root.KuyuBolumler && root.KuyuBolumler.MAKARA_YAYIN);
   var ISTEMCI_P = ODA_MAKARA && MAKARA_ACIK ? 3 : ODA_PUAN ? 2 : 1;
   // Oda kodu: 4 harf; ünlü yok (kod sözcük oluşturmasın), karışan 0/O, 1/I yok → 21 ünsüz + 8 rakam = 29 karakter, 707.281 kod

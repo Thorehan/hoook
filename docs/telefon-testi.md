@@ -495,6 +495,16 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 81. Makara herkese açık (v0.99.59, 8 dk)
+Adres: https://thorehan.github.io/hoook/ (bayraksız). Karşılaştırma için `?makara=0` eski hâli açar.
+- [ ] Haritada 34. bölüm "Makara Rayı" mı? Daha önce 34'ü geçtiysen yıldızların, rekorun ve ateşböceğin duruyor mu (yalnız hayalet silinir)?
+- [ ] 34'te "Makara halkası" kartı çıkıyor, makaraya tutununca yukarı taşınıyor musun? 35, 36, 38'de ikişer makara var mı?
+- [ ] Günlük Kuyu: bugün (07/12) makara yok; 08/12'den itibaren 500 m'de birkaç makara. Haftalık'ta ve Sudan Kaç'ta makara yok.
+- [ ] 08/12 Günlük koşusu bitince sonuç kartında "skor gönderilmedi" yazısı çıkmıyor, puan tabloda görünüyor mu?
+- [ ] Kapışma → Sıradan → Yarış (34 geçilmiş kayıtla): VS ekranında makara kartı en üstte; maçta makara var. 34'ü geçmemiş kayıtta makara yok.
+- [ ] Arkadaş odası (iki telefon, ikisi de yeni sürüm): 30 Saniye'de makara var mı? Biri eski sürümdeyse makarasız mı?
+- [ ] `?makara=0` ile 34 "Maden Yolu" ve Günlük makarasız mı (sonuç kartında "Makara denemesi: skor tabloya gönderilmedi." yazar)?
+
 ## 80. Makara Kuyu'da (v0.99.57, gizli, 10 dk)
 Adres: https://thorehan.github.io/hoook/?makara=1 (bayraksız adres eskisi gibi kalmalı). Haritada 34. bölüm "Makara Rayı" olmalı.
 - [ ] 34'ün bölüm sayfası: ad "Makara Rayı", ipucu "Bekçinin makarası: tutun, seni rayında yukarı taşır. …", akış hedefi x6.

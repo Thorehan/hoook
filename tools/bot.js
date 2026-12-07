@@ -112,6 +112,13 @@ function play(def, style, route) {
       log.push(`${tag} -> fırladı, tepe (${apex[0].toFixed(0)},${apex[1].toFixed(0)})`);
       continue;
     }
+    // makara (v0.99.59): rota rayın dibini tutar, sıradaki adım rayın tepesinden; ip sarılınca makara taşır, tepeye varınca sürdür
+    const mk = s.rope.ref && s.rope.ref.makara ? s.rope.ref : null;
+    if (mk) {
+      runFor(s, 6, () => !s.rope || s.rope.ref !== mk || mk.y <= mk.makara.ust + 0.5);
+      log.push(`${tag} -> makara tepesi (${s.p.x.toFixed(0)},${s.p.y.toFixed(0)}) t=${s.t.toFixed(2)}`);
+      continue;
+    }
     if (style === 'akis') {
       // tam sarılmadan, ip 70 birime inince sıradakine geç
       runFor(s, 1.2, () => s.rope && s.rope.len <= 70);

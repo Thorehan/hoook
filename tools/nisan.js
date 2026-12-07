@@ -88,8 +88,8 @@ function play(def, where, maxT, style) {
 
 // v0.99.45: YUZEN=1 node tools/nisan.js → yalnız yüzen halka denemesi (js/sarnic.js, D1–D4); olağan çıktı değişmez
 // v0.99.46: MAKARA=1 node tools/nisan.js → yalnız makara denemesi (M1–M4)
-const SARNIC = process.env.YUZEN || process.env.MAKARA ? require('../js/sarnic.js') : null;
-const DENEME = SARNIC ? (process.env.MAKARA ? { denemeSayi: SARNIC.makaraSayi, deneme: SARNIC.makara, harf: 'M' } : { denemeSayi: SARNIC.denemeSayi, deneme: SARNIC.deneme, harf: 'D' }) : null;
+const SARNIC = process.env.YUZEN || process.env.MAKARA === '1' ? require('../js/sarnic.js') : null;
+const DENEME = SARNIC ? (process.env.MAKARA === '1' ? { denemeSayi: SARNIC.makaraSayi, deneme: SARNIC.makara, harf: 'M' } : { denemeSayi: SARNIC.denemeSayi, deneme: SARNIC.deneme, harf: 'D' }) : null;
 for (const style of ['isaret', 'akis', 'hava']) {
   found.length = 0; checks = 0; asagiAtis = 0; asagiIhlal = 0; asagiOrnek.length = 0;
   let won = 0, total = 0, meters = 0;

@@ -1,10 +1,10 @@
-# Makara Kuyu'ya giriyor (v0.99.57, 07/12/2026)
+# Makara Kuyu'ya giriyor (v0.99.57, 07/12/2026; herkese açık v0.99.59)
 
 Görev: Fable, 07/12 (Törehan kararı). Makara halkası Sarnıç'tan ayrılıyor; Kuyu Hikâye bölümlerinde öğretiliyor ve modlarda sıklaşıyor.
 Sarnıç gizli kalıyor; 167–206 bölümlerine, notlara ve eşyalara dokunulmadı. Bölüm sayısı ve numaralar değişmedi.
 
-**Yayında gizli:** `MAKARA_VARSAYILAN = false` (`js/bolumler.js`). Oyunda `?makara=1`, Node'da `MAKARA=1` açar.
-Bayrak kapalıyken her şey v0.99.56 ile birebir aynı (regresyon: 21 çıktı dosyası taban4 ile `cmp`; bkz. sonuç bölümü).
+**Açık (v0.99.59, Törehan 07/12: "Denedim, aç"):** `MAKARA_VARSAYILAN = true` (`js/bolumler.js`). Karşılaştırma için oyunda `?makara=0`, Node'da `MAKARA=0` kapatır
+(o koşuda Günlük/Haftalık skoru gönderilmez). v0.99.57–58'de gizliydi (`?makara=1`); kapalı hâl v0.99.56 ile birebir aynıydı (taban4). Yeni regresyon tabanı taban5.
 
 Makara ayarı v0.99.47'deki gibi: pencere 70 (öğretim bölmesinde 110), itiş 520, doğru bırakıştan sonraki yükselişte yerçekimi %75.
 
@@ -156,7 +156,7 @@ Kapışma, `MAKARA=1 MK_ARA=n node tools/kapisma-olcum.js 12 yaris|otuz`:
 **Karar: 6 ve 8 kuralları tutmadı; Günlük ve Kapışma aralık 10** (`game.js` → `MAKARA_ARA_GUNLUK`, `kapisma.js` → `MAKARA.ara`).
 Bugünkü yerleşimle (yerinde çevirme, aralık 10) Günlük 500 m'de 1,3 makara düşüyordu; şimdi 3,2.
 
-**Başlangıç günü:** `MAKARA_GUNLUK` Törehan "aç" deyince ertesi güne çekilir. O güne kadar Günlük tohumları birebir aynı.
+**Başlangıç günü:** `MAKARA_GUNLUK` = 2026-12-08 (açılışın ertesi günü). 07/12 ve önceki Günlük parkurları birebir aynı: `node tools/makara-gunluk-test.js` (21 gün makaralı/makarasız aynı, 08–14/12'de 600 m'de 2–5 makara).
 Haftalık ve Sudan Kaç'a girmez. 30 Saniye'de makara ve alev itişi toplanmaz (`itisTek`).
 
 **Bayrak ve çevrimiçi:**
@@ -170,9 +170,11 @@ Haftalık ve Sudan Kaç'a girmez. 30 Saniye'de makara ve alev itişi toplanmaz (
 
 ---
 
-## 5. Açılış günü işleri (Törehan "aç" deyince)
-1. `MAKARA_VARSAYILAN = true` (`bolumler.js`), `MAKARA_GUNLUK` = ertesi gün (`game.js`), `KAP.MAKARA.acik` bayrağı izler.
-2. `HAVUZ=1` ile Kapışma tohum havuzu yeniden elenir.
-3. ~~`ODA_MAKARA = true`~~ (v0.99.58'de yapıldı; bayrak açılınca istemci kendiliğinden p3 gönderir).
+## 5. Açılış (v0.99.59, 07/12/2026, yapıldı)
+1. `MAKARA_VARSAYILAN = true` (`bolumler.js`); `?makara=0` / `MAKARA=0` kapatır. `MAKARA_GUNLUK` = 2026-12-08 (`game.js`). `KAP.MAKARA.acik` bayrağı izler (`kapisma.js` varsayılanı da true).
+2. Kapışma tohum havuzu `HAVUZ=1` ile yeniden elendi: Yarış ve 30 Saniye tohumu makaralı ve makarasız parkurda ikisinde de uygun olmalı (34'ü geçen ve geçmeyen oyuncu aynı havuzdan). Sudan Kaç havuzu aynı.
+3. `ODA_MAKARA = true` (v0.99.58); bayrak açık olduğu için istemci artık p3 gönderir. Eski sürümdeki biriyle oda makarasız.
 4. Hayalet silme açılışta kendiliğinden (`hikayeV 7`).
 5. Sarnıç açılırsa 167 makarayı ikinci kez öğretir: o gün 167–176'nın öğretim yazıları "hatırlatma"ya çevrilebilir (bu görevde dokunulmadı).
+6. `tools/bot.js` makaraya biner (rotada makara adımı rayın tepesine varınca sürer); 28 bölüm rahat, akış ve ateşböceği rotasıyla geçer, `MAKARA=0` çıktısı taban4 ile birebir. Bayraksız adres görüntüleri `docs/makara-hikaye/acik-sayfa-360.jpg`, `acik-sayfa-430.jpg`, `acik-oyun-430.jpg`.
+7. Bilinen ölçüm kusuru: `hikaye-denge` ve `zincir-olcum` akış modelleri makarada döngüye girer (makaralı bölümlerde süre uzar, zincir oranı düşer); oyunun değil modelin sorunu, `tools/makara-hikaye-denge.js` makaralı bölümlerin asıl ölçümüdür.

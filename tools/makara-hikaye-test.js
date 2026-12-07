@@ -7,7 +7,7 @@
 //   · makara rayında başka halka yok, rayın tepesinden sıradaki halka menzilde
 const path = require('path');
 function yukle(acik) {
-  if (acik) process.env.MAKARA = '1'; else delete process.env.MAKARA;
+  process.env.MAKARA = acik ? '1' : '0'; // v0.99.59: varsayılan açık, kapalı hâl MAKARA=0
   for (const k of Object.keys(require.cache)) if (k.includes(path.sep + 'js' + path.sep)) delete require.cache[k];
   const G = require('../js/gen.js'), B = require('../js/bolumler.js');
   return { G, B };

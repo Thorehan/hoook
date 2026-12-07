@@ -747,10 +747,9 @@
   // susuz), 35, 36 ve 38 ikişer makarayla pekiştirir, sonra 83'e dek her 4–6 bölümde bir bölüme makara. İkinci yolculuk aynı tariften.
   // Bayrak arkasında: MAKARA_YAYIN kapalıyken (varsayılan) bu bölümler bugünkü tarifle kurulur; ?makara=1 (Node MAKARA=1) yeni tarifle.
   // Yalnız listedeki alanlar değişir; bölme alanlarında 'bolme' bölmenin üstüne yazılır. Numaralar ve öbür bölümler aynı.
-  var MAKARA_VARSAYILAN = false; // Törehan "aç" deyince true (açılış günü işleri: docs/makara-hikaye.md sonu)
-  var MAKARA_URL = typeof location !== 'undefined' && /[?&]makara=1(&|$)/.test(location.search);
-  var MAKARA_ENV = typeof process !== 'undefined' && process.env && process.env.MAKARA === '1';
-  var MAKARA_YAYIN = MAKARA_VARSAYILAN || MAKARA_URL || MAKARA_ENV;
+  var MAKARA_VARSAYILAN = true; // v0.99.59: Törehan "Denedim, aç" (07/12); ?makara=0 (Node MAKARA=0) karşılaştırma için kapatır
+  var MAKARA_ARAMA = typeof location !== 'undefined' ? location.search : '', MAKARA_ENV = typeof process !== 'undefined' && process.env ? process.env.MAKARA : null;
+  var MAKARA_YAYIN = /[?&]makara=1(&|$)/.test(MAKARA_ARAMA) || MAKARA_ENV === '1' ? true : /[?&]makara=0(&|$)/.test(MAKARA_ARAMA) || MAKARA_ENV === '0' ? false : MAKARA_VARSAYILAN;
   var MAKARA_OGRET = 34;
   var MAKARA_TARIF = {
     34: { ad: 'Makara Rayı', akis: 6, su: 0,
@@ -797,7 +796,7 @@
   // makaralı bölümler: ilk yolculuk numarası (ikinci yolculukta + 83)
   var MAKARA_BOLUM = Object.keys(MAKARA_TARIF).map(Number);
   var api = { BOLUMLER: BOLUMLER, bul: bul, sayi: BOLUMLER.length, KISA: KISA, kisaBul: kisaBul, kisaSayi: KISA.length,
-    MAKARA_YAYIN: MAKARA_YAYIN, MAKARA_DENEME: MAKARA_YAYIN && !MAKARA_VARSAYILAN, MAKARA_OGRET: MAKARA_OGRET, MAKARA_BOLUM: MAKARA_BOLUM, MAKARA_TARIF: MAKARA_TARIF };
+    MAKARA_YAYIN: MAKARA_YAYIN, MAKARA_DENEME: MAKARA_YAYIN !== MAKARA_VARSAYILAN, MAKARA_OGRET: MAKARA_OGRET, MAKARA_BOLUM: MAKARA_BOLUM, MAKARA_TARIF: MAKARA_TARIF };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuBolumler = api;
 })(typeof window !== 'undefined' ? window : this);

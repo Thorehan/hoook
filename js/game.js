@@ -377,7 +377,7 @@
   // v0.99.51: ?sarnic=1 yalnız deneme için açar (iki yol arayüzü; eksik bölümler yer tutucu). Açıkken oynanan Sarnıç bölümleri kayda yazılır.
   var SARNIC_YAYIN = /[?&]sarnic=1(&|$)/.test(location.search);
   // v0.99.57 (docs/makara-hikaye.md): makara Sarnıç'tan ayrıldı; kendi bayrağı (bolumler.js → MAKARA_YAYIN; ?makara=1). Açıkken Hikâye'de
-  // 34'te öğretilir, Günlük ve Kapışma'da sıklaşır. MAKARA_DENEME: varsayılan kapalıyken adresle açılmış (Günlük/Haftalık skoru gitmez).
+  // 34'te öğretilir, Günlük ve Kapışma'da sıklaşır. MAKARA_DENEME: adres varsayılandan saptırmış (v0.99.59'dan beri ?makara=0; Günlük/Haftalık skoru gitmez).
   var MAKARA_YAYIN = !!(window.KuyuBolumler && window.KuyuBolumler.MAKARA_YAYIN), MAKARA_DENEME = !!(window.KuyuBolumler && window.KuyuBolumler.MAKARA_DENEME);
   // v0.99.18 (A4): bölge hikâyesi dile göre (ad sözlükten, gösterirken çevrilir)
   BOLGELER.forEach(function (B) { B.hikaye = dl(B.hikaye); B.ikinci = B.ikinci && dl(B.ikinci); B.final = { baslik: dl(B.final.baslik), metin: dl(B.final.metin) }; });
@@ -701,7 +701,7 @@
   var ZINCIR_GUNLUK = '2026-12-06', ZINCIR_HAFTALIK = '2026-12-07';
   // v0.99.53 (Sarnıç, plan §6): makara Günlük'e yeni günden girer (Haftalık'a girmez); bayrak arkasında (SARNIC_YAYIN). Yayına açılırken
   // MAKARA_GUNLUK açılış gününün ertesine çekilir: o günden önceki Günlük tohumları makarasız, birebir aynı kalır.
-  var MAKARA_GUNLUK = '2026-12-07';
+  var MAKARA_GUNLUK = '2026-12-08'; // v0.99.59: açılış 07/12, Günlük'te ertesi günden; 07/12 ve önceki tohumlar aynı (tools/makara-gunluk-test.js)
   var MAKARA_ARA_GUNLUK = 10; // v0.99.57: Günlük'te makara deneme aralığı (düğüm; ölçüm tools/makara-mod-olcum.js)
   function korAyar(key, bas, zbas, mbas) { var k = key || todayKey(), y = k >= bas; return { kor: y, cark: y, akinti: y, zincirHalka: !!zbas && k >= zbas, makara: MAKARA_YAYIN && !!mbas && k >= mbas, makaraAra: MAKARA_ARA_GUNLUK }; } // kor halka (v0.69), döner çark (v0.70) ve akıntı sütunu (v0.71) aynı tarihten
   // Halka ustalığı (v0.90) ustalık payına yeni günden (Günlük) ve yeni haftadan (Haftalık) itibaren katılır: o gün/hafta oynanmış puanlar aynı ölçüyle kalır
@@ -3954,7 +3954,7 @@
   function skorTablosu(tahta, puan, metre) {
     var kosu = sim, ad = (save.profile && save.profile.name) || 'Tırmanıcı';
     function yaz(html) { var el = $('skorTablo'); if (el && sim === kosu) el.innerHTML = html; }
-    if (MAKARA_DENEME) { yaz('<b>' + dl('Makara denemesi: skor tabloya gönderilmedi.') + '</b>'); return; } // v0.99.57: ?makara=1 koşusu tabloyu karıştırmasın
+    if (MAKARA_DENEME) { yaz('<b>' + dl('Makara denemesi: skor tabloya gönderilmedi.') + '</b>'); return; } // v0.99.57: varsayılandan farklı makara ayarıyla (v0.99.59: ?makara=0) koşu tabloyu karıştırmasın
     ONLINE.gonder(save, tahta, ad, puan, metre).then(function () { persist(); return ONLINE.tablo(tahta, 100); }).then(function (rows) {
       var oz = ONLINE.ozet(rows, ONLINE.kimlik(save), 5);
       yaz('<b>' + dl('Skor tablosu') + ' · ' + (oz.sira ? dl('{s}. sıradasın ({n} oyuncu)', { s: oz.sira, n: oz.toplam }) : dl('ilk 100 dışındasın')) + '</b><ol>' +
