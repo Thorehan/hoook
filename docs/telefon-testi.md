@@ -495,7 +495,17 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
-## 83. Canlı eşleşme, Sıradan (v0.99.62, gizli, iki telefon, 10 dk)
+## 84. Canlı eşleşme herkese açık (v0.99.63, iki telefon, 5 dk)
+Adres bayraksız: `https://thorehan.github.io/hoook/`. Sürüm etiketi "Hoook v0.99.63" değilse sayfayı bir kez yenile.
+- [ ] İki telefon da Kapışma → Sıradan → aynı mod (15 sn içinde): maç kartında yeşil "oyuncu" çipi, eşleştiler mi?
+- [ ] 30 Saniye sonucunda iki satırda da üstte "N puan", altında "m/sn · m" var mı (bot maçındaki gibi)? Arkadaş odasında 30 Saniye sonucu da aynı mı?
+- [ ] Tek telefon Sıradan'da ararsa 15 sn sonra "Rakip bulundu · yapay" ve bot maçı başladı mı? Hata yazısı çıkmadı mı?
+- [ ] Ranked bugünkü gibi mi (bota karşı, çark, altın ve rank satırı)?
+- [ ] Uçak modundayken Sıradan: hata görmeden hemen bot maçına geçti mi?
+- [ ] `?canli=0` eklenince arama 1,5–3 sn'de botla mı (eski davranış)?
+- [ ] Gizlilik sayfası (`privacy.html`) §4: "Online match / Çevrim içi maç" paragrafı görünüyor mu?
+
+## 83. Canlı eşleşme, Sıradan (v0.99.62, gizli, iki telefon, 10 dk) · Törehan 07/12 denedi: "Denedim, aç"
 Worker dağıtıldı ve istemcide açık (v0.99.62); yalnız `?canli=1` ile. İki telefon aynı Wi-Fi'de de olabilir. İki telefonda da adres `https://thorehan.github.io/hoook/?canli=1`. Ranked canlıda kapalı: orada bugünkü gibi bot.
 - [ ] Telefon A: Kapışma → Sıradan → 30 Saniye. "Rakip aranıyor" sayacı işliyor mu? Telefon B aynı modu 15 sn içinde seçsin: ikisinde de maç kartı çıktı mı (rakibin adı, kendi karakteri, yeşil "oyuncu" çipi, kuşandığı çerçeve/rozet)? Sayım iki telefonda aynı anda mı bitiyor?
 - [ ] Maçta rakip soluk görünüyor mu, akıcı mı? Üstte "Rakip: {ad} · oyuncu" yazıyor mu? İkisinde aynı kazanan mı çıktı?

@@ -1,6 +1,6 @@
 # İstişare 11 · Görev 5b · Genel canlı eşleşme (yalnız Sıradan)
 
-**Sürüm:** v0.99.61 (07/12/2026), canlıya bağlandı v0.99.62. **Durum:** gizli (`?canli=1`). Worker 07/12'de dağıtıldı (Fable; `/oda/saglik` → `eslesme: true`). v0.99.62'den beri `js/canli.js` → `DAGITILDI` true: `?canli=1` ile gerçek sunucuda eşleşir. Bayraksız herkese açılması Törehan'ın "aç"ına bağlı.
+**Sürüm:** v0.99.61 (07/12/2026), canlı sunucuya bağlandı v0.99.62, **herkese açık v0.99.63**. **Durum:** açık. Törehan iki telefonla denedi, "Denedim, aç" dedi (07/12). Sıradan'da mod seçen herkes kuyruğa girer; 15 sn'de rakip yoksa yapay bot. Ranked değişmedi: bota karşı, yerel cüzdan ve rank. **Kapatma anahtarı:** §12.
 
 ## 1 · Kararlar (Törehan, 07/12)
 
@@ -106,7 +106,7 @@ Köken denetimi arkadaş odasıyla aynıdır (`KOKENLER`).
 
 ## 4 · İstemci (`js/canli.js`, `window.KuyuCanli`)
 
-**Ne zaman açık:** yalnız `?canli=1` ile. Canlı Worker'da ayrıca `DAGITILDI` true olmalı; yerel sunucuda (`?online=yerel`) her zaman açık. Bayraksız oyunda hiçbir şey değişmez: arama 1,5–3 sn'lik bugünkü bot araması.
+**Ne zaman açık:** v0.99.63'ten beri herkeste (`js/canli.js` → `ACIK` true), online bağlantı varsa (`KuyuOda.hazir()`). `?canli=0` o cihazda kapatır; o zaman arama bugünkü 1,5–3 sn'lik bot aramasıdır. (v0.99.61–62'de yalnız `?canli=1` ile açıktı.)
 
 **Akış**
 1. Kapışma'nın "Rakip aranıyor" perdesi (`game.js` → `kapPerde('ara')`) Sıradan'da `KuyuCanli.ara(mod)` çağırır. Ranked ve arkadaş odası buraya hiç gelmez.
@@ -121,7 +121,7 @@ Köken denetimi arkadaş odasıyla aynıdır (`KOKENLER`).
 
 ### Görünür değişiklikler
 
-Yaklaşım notu 07/12'de Fable'a gönderildi. Değişiklikler yalnız bayrakla görünür.
+Yaklaşım notu 07/12'de Fable'a gönderildi, Törehan onayladı. v0.99.61–62'de yalnız `?canli=1` ile, v0.99.63'ten beri herkeste görünür.
 - **Maç kartında gerçek rakip:**
   - kendi karakteri (silik siluet değil);
   - adı;
@@ -141,10 +141,10 @@ Yerel sunucuyla çekildi; rakip Node'da oyunun kendi koduyla oynayan bot.
 
 | Boyut | Görüntüler |
 |---|---|
-| 360 | `360-mac-karti-oyuncu`, `360-mac-ici`, `360-sonuc-rakip-ayrildi` |
+| 360 | `360-mac-karti-oyuncu`, `360-mac-ici`, `360-sonuc-rakip-ayrildi`, `360-sonuc-otuz-puan` (v0.99.63: 30 Saniye satırında puan) |
 | 375 | `375-arama`, `375-mac-karti-oyuncu`, `375-sonuc-rovans-istiyor`, `375-yeni-rakip-bota-dustu` ("Yeni rakip" → 15 sn → yapay bot maçı) |
 | 390 | `390-arama`, `390-sonuc-rakip-ayrildi` |
-| 430 | `430-mac-karti-oyuncu`, `430-bota-dustu-yapay` |
+| 430 | `430-mac-karti-oyuncu`, `430-bota-dustu-yapay`, `430-sonuc-otuz-puan` (v0.99.63, bayraksız adresle) |
 
 Not: tarayıcı paneli gizliyken sayfanın kendi maçı ilerlemedi. Bazı sonuç kartlarında bu yüzden "Bağlantı koptu" yazıyor; bu kopma kuralının doğru işlediğini de gösteriyor. Gerçek oyun telefonda denenecek (§7).
 
@@ -259,14 +259,14 @@ Eski Worker bilinmeyen olay türlerini sessizce atlar; dağıtımdan önce gönd
   - "Ayrıldı" iletisi geliyor.
   - Bota düşme 15,1 sn, gelmeyen rakip 16,4 sn, iptal eden eşleşmiyor.
 
-**Değişmeyen testler:** `oda-test`, `oda-cekirdek-test`, `online-test` ve regresyon (taban5 ile birebir). Bayraksız istemci yeni yolu hiç çağırmaz.
+**Değişmeyen testler:** `oda-test`, `oda-cekirdek-test`, `online-test` ve regresyon (taban5 ile birebir; v0.99.63'te de). Regresyon araçları Node'da ve canlı yolu çağırmaz.
 
 **Tarayıcı:** `?online=yerel&canli=1`, rakip Node'da (`require('./tools/canli-uctan.js').rakip('http://localhost:8767', 'otuz')`):
 - eşleşme, maç kartı, maç, sonuç, rövanş;
 - rakibin ayrılması;
 - "Yeni rakip" → 15 sn → bot maçı.
 
-Bayraksız açılışta `KuyuCanli.acik()` false.
+v0.99.61–62'de bayraksız açılışta `KuyuCanli.acik()` false idi. v0.99.63'ten beri bayraksız true, `?canli=0` ile false.
 
 ## 9 · Worker dağıtım notu (Fable)
 
@@ -301,4 +301,26 @@ Bayraksız açılışta `KuyuCanli.acik()` false.
 
 ## 11 · Telefon denemesi
 
-`docs/telefon-testi.md` §83: iki telefon, `?canli=1`. Worker dağıtıldıktan ve `DAGITILDI` açıldıktan sonra yapılır.
+`docs/telefon-testi.md` §83: iki telefon, `?canli=1` (v0.99.62). Törehan 07/12'de denedi ve onayladı ("Denedim, aç"). Herkese açık sürüm için kısa kontrol §84.
+
+## 12 · Kapatma anahtarı ve hata durumunda davranış (v0.99.63)
+
+**Herkeste kapatmak (acil):** `js/canli.js` içinde tek satır:
+
+```js
+  var ACIK = true;   // false yapıp yayınla → canlı eşleşme herkeste kapanır
+```
+
+- `false` yapılıp sürüm yayınlanınca Sıradan bugünkü yerel bot maçına döner (1,5–3 sn arama).
+- Worker'a ve oda koduna dokunulmaz; arkadaş odası etkilenmez (onun anahtarı `js/arkadas.js` → `CANLI`).
+- Kapalıyken `?canli=1` o cihazda yine açar (deneme için).
+
+**Tek cihazda kapatmak / karşılaştırmak:** `?canli=0`.
+
+**Sunucu sorunu (oyuncu hata görmez):** her durumda perde "Rakip bulundu · yapay" der ve bot maçı başlar.
+- Kuyruğa ulaşılamıyor (ağ yok, Worker hata veriyor, ücretsiz katman sınırı aşıldı ve istek reddediliyor): soket kapanır, hemen bot.
+- Kuyruk ya da oda kurulamıyor (`hata`): hemen bot.
+- Bağlantı askıda kalıyor: 15 sn + 2 sn'de bot.
+- Eşleşip odaya bağlanılamıyor: 17 sn'de bot.
+- Maç sırasında bağlantı giderse arkadaş odasındaki kural geçerlidir: 5 sn içinde dönmezse kopma.
+- `canli-uctan` bunları deniyor: bota düşme, gelmeyen rakip, iptal. Ölçümde `k_bot` sayısı bu durumları gösterir.

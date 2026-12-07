@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.62)
+## Son durum (v0.99.63)
+
+- **v0.99.63** (07/12/2026): **canlı eşleşme herkese açık** (Törehan iki telefonla denedi: "Denedim, aç"). Sıradan'da mod seçen herkes gerçek rakip arar, 15 sn'de yoksa ya da sunucuya ulaşılamazsa sessizce yapay bot; Ranked değişmedi (bot, yerel cüzdan ve rank). Kapatma anahtarı `js/canli.js` → `ACIK` (tek satır), tek cihazda `?canli=0`. 30 Saniye oda ve canlı sonuç kartında puan satırı. Gizlilik sayfası §4'e çevrim içi maç paragrafı (yürürlük 7 Aralık). Telefon kısa kontrol §84. Belge `docs/istisare-11-canli.md` §12.
 
 - **v0.99.62** (07/12/2026): Worker dağıtıldı (Fable, `/oda/saglik` → `eslesme: true`). `js/canli.js` → `DAGITILDI` true: canlı eşleşme gerçek sunucuda, yine yalnız `?canli=1` ile. `node tools/canli-uctan.js canli` hepsi geçti (eşleşme 2,0 sn, bota düşme 15,1 sn). Sıradaki: Törehan iki telefonla dener (`docs/telefon-testi.md` §83, adres `https://thorehan.github.io/hoook/?canli=1`), "aç" derse bayraksız açılır.
 

@@ -3145,7 +3145,7 @@
         tone(660, 0.1, 'triangle', 0.05); setTimeout(function () { tone(990, 0.14, 'triangle', 0.05); }, 90); buzz(12);
         kapZam(function () { kapPerde(A.ranked ? 'cark' : 'kart'); }, 700);
       };
-      // v0.99.61 (Görev 5b, ?canli=1): Sıradan'da gerçek rakip aranır (js/canli.js); 15 sn'de yoksa ya da sunucuya ulaşılamazsa aynı bot maçı.
+      // v0.99.61 (Görev 5b; v0.99.63'ten beri herkese açık, kapatma js/canli.js → ACIK, ?canli=0): Sıradan'da gerçek rakip aranır; 15 sn'de yoksa ya da sunucuya ulaşılamazsa aynı bot maçı (oyuncu hata görmez).
       // Eşleşince maç canli.js'den ağ moduyla başlar (startKapisma o.ag; bu perde ve zamanlayıcıları kapanır).
       if (!A.ranked && !A.ag && window.KuyuCanli && window.KuyuCanli.acik()) {
         var kc = kap, dus = function () { if (kap === kc && kc.faz === 'ara') { kc.canli = null; kapOlay('k_bot', Math.round((performance.now() - t0) / 1000)); kapZam(botBul, 300); } };
@@ -3523,6 +3523,7 @@
     function deger(d) {
       if (!d) return '…';
       if (kap.mod === 'yaris') return d.status === 'won' ? sureYazi(d.bitisT) : dl('{n} m kaldı', { n: Math.max(0, A.bitisM - d.m) });
+      if (kap.mod === 'otuz' && otuzYeni(kap.ag)) return '<em class="kap-puan">' + dl('{p} puan', { p: KAP.otuzPuan(d) }) + '</em> ' + dl('{n} m/sn', { n: fmt(E.speedMs(d.maxVy), 0) }) + ' · ' + d.m + ' m'; // v0.99.63: oda ve canlı kartında da puan (bot kartı gibi)
       if (kap.mod === 'otuz') return dl('{n} m/sn', { n: fmt(E.speedMs(d.maxVy), 0) }) + ' · ' + d.m + ' m';
       return (d.sondu ? sureYazi(d.t) : sureYazi(s ? s.sure : d.t)) + ' · ' + d.m + ' m';
     }

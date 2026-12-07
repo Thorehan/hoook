@@ -1,5 +1,7 @@
 /* Hoook · genel canlı eşleşme, yalnız Sıradan (Görev 5b, v0.99.61; docs/istisare-11-canli.md). Tarayıcıda window.KuyuCanli.
-   Gizli: yalnız ?canli=1 ile (Törehan iki telefonla dener, "aç" deyince herkese). Ranked canlıda kapalı (hesap bağlama mağaza paketiyle).
+   v0.99.63'ten beri herkese açık (Törehan "aç", 07/12): Sıradan'da mod seçen herkes kuyruğa girer. Ranked canlıda kapalı (bot; hesap
+   bağlama mağaza paketiyle). Kapatma: aşağıdaki ACIK = false (tek satır) → herkes bugünkü bot maçına; ?canli=0 tek cihazda kapatır,
+   ?canli=1 ACIK false iken tek cihazda açar (deneme).
    Akış: Kapışma "Rakip aranıyor" perdesi (game.js kapPerde 'ara') buraya sorar → kuyruk nesnesine WebSocket (/eslesme/ws, ara {p, mod})
    → eşleşince eşleşme odasına bağlanılır (js/oda.js Baglanti, yol /eslesme/oda/<ad>/ws, jetonla) → oda "basla" deyince maç
    game.js ağ moduyla (startKapisma o.ag, arkadaş odasıyla aynı çekirdek) başlar. 15 sn'de gerçek rakip yoksa ya da sunucuya
@@ -7,11 +9,11 @@
 (function () {
   'use strict';
   var W = window, G = W.KuyuGame, ODA = W.KuyuOda, AG = W.KuyuKapismaAg, ONL = W.KuyuOnline;
-  var BAYRAK = /[?&]canli=1(&|$)/.test(location.search);
-  // Worker'da /eslesme yolu dağıtılınca true (Fable "dağıtıldı" der); o zamana dek yalnız yerel sunucuyla (?online=yerel) çalışır
-  var DAGITILDI = true; // v0.99.62: Worker dağıtıldı (Fable 07/12); canlı eşleşme yine yalnız ?canli=1 ile
+  // KAPATMA ANAHTARI (v0.99.63): false yapılıp yayınlanırsa canlı eşleşme herkeste kapanır, Sıradan bugünkü yerel bot maçına döner.
+  var ACIK = true;
+  var AC = /[?&]canli=1(&|$)/.test(location.search), KAPAT = /[?&]canli=0(&|$)/.test(location.search); // tek cihazda aç / kapat
   var ARA_MS = 15000, IPTAL_MS = 2000, GEL_MS = 17000;
-  function acik() { return !!(BAYRAK && ODA && AG && G && ODA.hazir() && (DAGITILDI || ONL.ayar().url === ONL.YEREL.url)); }
+  function acik() { return !!(!KAPAT && (ACIK || AC) && ODA && AG && G && ODA.hazir()); }
   function tx(s, v) { return W.KuyuDil ? W.KuyuDil.T(s, v) : s; }
   function bilgi() { var s = G.save(); return { ad: (s.profile && s.profile.name) || tx('Tırmanıcı'), gor: G.kusanilan(), enY: G.enYuksek() }; }
 
