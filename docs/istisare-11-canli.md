@@ -1,6 +1,6 @@
 # İstişare 11 · Görev 5b · Genel canlı eşleşme (yalnız Sıradan)
 
-**Sürüm:** v0.99.61 (07/12/2026). **Durum:** gizli (`?canli=1`). Sunucu kodu hazır; Worker'ı Fable dağıtır. İstemci, canlı Worker'daki yeni yolu `js/canli.js` → `DAGITILDI` true olana dek çağırmaz. O zamana dek yalnız yerel sunucuyla (`?online=yerel`) çalışır.
+**Sürüm:** v0.99.61 (07/12/2026), canlıya bağlandı v0.99.62. **Durum:** gizli (`?canli=1`). Worker 07/12'de dağıtıldı (Fable; `/oda/saglik` → `eslesme: true`). v0.99.62'den beri `js/canli.js` → `DAGITILDI` true: `?canli=1` ile gerçek sunucuda eşleşir. Bayraksız herkese açılması Törehan'ın "aç"ına bağlı.
 
 ## 1 · Kararlar (Törehan, 07/12)
 
@@ -251,6 +251,13 @@ Eski Worker bilinmeyen olay türlerini sessizce atlar; dağıtımdan önce gönd
 07/12 çıktısı: hepsi geçti.
 
 **`node tools/canli-uctan.js canli`:** aynı denetimler gerçek Worker'a karşı. Dağıtımdan sonra çalıştırılır; `/oda/saglik` içinde `eslesme: true` arar.
+- Canlıda bütün istemciler bu bilgisayarın tek IP'sinden gelir. Kuyruk aynı IP'den en çok 4 aramaya izin verir. Bu yüzden canlıda üç mod sırayla denenir; yerelde sahte sunucu her istemciye ayrı IP verdiği için aynı anda denenir.
+- İlk koşuda üç mod aynı anda denendi. Yarış eşleşti; 30 Saniye ve Sudan Kaç eşleşmedi. Sayıma göre sebep test düzeniydi, sunucu hatası değildi: Ayla'nın 3 araması ile Yarış'ın kurulmakta olan eşleşmesi aynı IP'den 4 ediyordu.
+- 07/12 çıktısı (v0.99.62, Worker b5e8c7cf), hepsi geçti:
+  - Üç modda eşleşme 2,0 sn.
+  - Sonuçlar ağsız maçla aynı: Yarış kuran/tepe, 30 Saniye kuran/puan ve rövanş turu, Sudan Kaç'ta kopma 5,2 sn.
+  - "Ayrıldı" iletisi geliyor.
+  - Bota düşme 15,1 sn, gelmeyen rakip 16,4 sn, iptal eden eşleşmiyor.
 
 **Değişmeyen testler:** `oda-test`, `oda-cekirdek-test`, `online-test` ve regresyon (taban5 ile birebir). Bayraksız istemci yeni yolu hiç çağırmaz.
 

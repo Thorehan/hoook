@@ -96,7 +96,8 @@ async function eslesmeTesti(url, mod, ekA, ekB) {
   for (let i = 0; i < 40 && !(A.mac && B.mac); i++) await bekle(250);
   const ga = A.mac && A.mac.g, gb = B.mac && B.mac.g;
   ok(!!(ga && gb) && ga.koltuk === 'kuran' && gb.koltuk === 'misafir' && ga.tohum === gb.tohum && ga.mod === mod && ga.ad === 'Berk' && gb.ad === 'Ayla' && ga.canli && gb.gor && gb.gor.cerceve === 'cerceve-altin',
-    mod + ': eşleşti (ilk arayan kuran, aynı tohum, rakibin adı ve kuşandığı geliyor) · bekleme ' + (A.mac ? ((A.mac.g.bekledi || 0) / 1000).toFixed(1) : '?') + ' sn');
+    mod + ': eşleşti (ilk arayan kuran, aynı tohum, rakibin adı ve kuşandığı geliyor) · bekleme ' + (A.mac ? ((A.mac.g.bekledi || 0) / 1000).toFixed(1) : '?') + ' sn' +
+    (A.botlar.length || B.botlar.length ? ' · bota düştü: ' + A.botlar.concat(B.botlar).join(',') : ''));
   ok(A.olaylar.some(o => o[0] === 'k_eslesme') && B.olaylar.some(o => o[0] === 'k_eslesme'), mod + ': ölçüm k_eslesme');
   if (!ga || !gb) return;
   if (ekB) await ekB(A, B);
@@ -107,7 +108,9 @@ async function eslesmeTesti(url, mod, ekA, ekB) {
 }
 
 async function calistir(url) {
-  console.log('1) Üç mod aynı anda (Ayla İyi bot ilk arar, Berk Orta bot 1,2 sn sonra):');
+  // Canlıda bütün istemciler bu bilgisayarın tek IP'sinden gelir; kuyruk aynı IP'den en çok 4 aramaya izin verir (IP_UST),
+  // bu yüzden canlıda üç mod sırayla denenir (yerel sahte sunucu her istemciye ayrı IP verir, orada aynı anda).
+  console.log('1) Üç mod ' + (CANLI ? 'sırayla (tek IP)' : 'aynı anda') + ' (Ayla İyi bot ilk arar, Berk Orta bot 1,2 sn sonra):');
   const rovans = async (A, B) => { // 30 Saniye: iki taraflı rövanş
     A.mac.g.rovans(); await bekle(800); B.mac.g.rovans();
     for (let i = 0; i < 20 && !(A.maclar.length === 2 && B.maclar.length === 2); i++) await bekle(250);
@@ -130,7 +133,8 @@ async function calistir(url) {
     B.mac.sonuc = s;
   };
   kopma.kopma = true;
-  await Promise.all([eslesmeTesti(url, 'yaris', cikis), eslesmeTesti(url, 'otuz', rovans), eslesmeTesti(url, 'su', null, kopma)]);
+  const testler = [() => eslesmeTesti(url, 'yaris', cikis), () => eslesmeTesti(url, 'otuz', rovans), () => eslesmeTesti(url, 'su', null, kopma)];
+  if (CANLI) { for (const t of testler) await t(); } else await Promise.all(testler.map(t => t()));
 
   console.log('2–4) Bota düşme, iptal, gelmeyen rakip (aynı anda, ayrı modlarda):');
   await Promise.all([

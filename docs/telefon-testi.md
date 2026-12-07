@@ -495,8 +495,8 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
-## 83. Canlı eşleşme, Sıradan (v0.99.61, gizli, iki telefon, 10 dk)
-Worker dağıtılıp istemcide açıldıktan sonra (Fable haber verir). İki telefonda da adres `https://thorehan.github.io/hoook/?canli=1`. Ranked canlıda kapalı: orada bugünkü gibi bot.
+## 83. Canlı eşleşme, Sıradan (v0.99.62, gizli, iki telefon, 10 dk)
+Worker dağıtıldı ve istemcide açık (v0.99.62); yalnız `?canli=1` ile. İki telefon aynı Wi-Fi'de de olabilir. İki telefonda da adres `https://thorehan.github.io/hoook/?canli=1`. Ranked canlıda kapalı: orada bugünkü gibi bot.
 - [ ] Telefon A: Kapışma → Sıradan → 30 Saniye. "Rakip aranıyor" sayacı işliyor mu? Telefon B aynı modu 15 sn içinde seçsin: ikisinde de maç kartı çıktı mı (rakibin adı, kendi karakteri, yeşil "oyuncu" çipi, kuşandığı çerçeve/rozet)? Sayım iki telefonda aynı anda mı bitiyor?
 - [ ] Maçta rakip soluk görünüyor mu, akıcı mı? Üstte "Rakip: {ad} · oyuncu" yazıyor mu? İkisinde aynı kazanan mı çıktı?
 - [ ] Sonuç kartında "Sıradan" yazıyor mu, PP satırı var mı, altın ve rank satırı yok mu? İki telefonda da "Rövanş": yeni parkurda yeni maç başladı mı?

@@ -9,7 +9,7 @@
   var W = window, G = W.KuyuGame, ODA = W.KuyuOda, AG = W.KuyuKapismaAg, ONL = W.KuyuOnline;
   var BAYRAK = /[?&]canli=1(&|$)/.test(location.search);
   // Worker'da /eslesme yolu dağıtılınca true (Fable "dağıtıldı" der); o zamana dek yalnız yerel sunucuyla (?online=yerel) çalışır
-  var DAGITILDI = false;
+  var DAGITILDI = true; // v0.99.62: Worker dağıtıldı (Fable 07/12); canlı eşleşme yine yalnız ?canli=1 ile
   var ARA_MS = 15000, IPTAL_MS = 2000, GEL_MS = 17000;
   function acik() { return !!(BAYRAK && ODA && AG && G && ODA.hazir() && (DAGITILDI || ONL.ayar().url === ONL.YEREL.url)); }
   function tx(s, v) { return W.KuyuDil ? W.KuyuDil.T(s, v) : s; }
