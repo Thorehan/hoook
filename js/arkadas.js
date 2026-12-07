@@ -153,7 +153,7 @@
     el.classList.toggle('son', kalan <= 60);
   }
   function davetAdres() {
-    var u = location.origin + location.pathname + '?oda=' + A.kod;
+    var u = (window.KuyuPaket ? window.KuyuPaket.kok() : location.origin + location.pathname) + '?oda=' + A.kod;
     return ONL.ayar().url === ONL.YEREL.url ? u + '&online=yerel' : u; // yerel denemede bağlantıyı açan da yerel sunucuya gider
   }
   function kopyala(metin, bildirim) {

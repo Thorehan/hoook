@@ -1,0 +1,52 @@
+# Veri güvenliği formu (Google Play) ve gizlilik etiketi (App Store) · reklamlı sürüm TASLAĞI (Görev 6a, v0.99.64)
+
+> `metinler.md` §5–6'daki reklamsız taslağın yerini alır (çıkışta). Kaynak: oyunun bugünkü veri akışı (`privacy.html`) + AdMob SDK'sının topladıkları. ⚑ Google'ın AdMob için yayımladığı veri güvenliği rehberi çıkıştan önce yeniden okunmalı (SDK sürümüne göre değişebiliyor): https://developers.google.com/admob/android/privacy/play-data-disclosure
+
+## 1 · Google Play veri güvenliği
+
+**Genel sorular**
+
+| Soru | Yanıt |
+|---|---|
+| Uygulama kullanıcı verisi topluyor ya da paylaşıyor mu? | Evet |
+| Toplanan bütün veriler aktarımda şifreleniyor mu? | Evet (HTTPS; WebSocket'ler WSS) |
+| Kullanıcı verilerinin silinmesini isteyebilir mi? | Evet: mağaza sayfasındaki geliştirici e-postası; sıralama ve istatistik 60 günde kendiliğinden silinir; arkadaş odası ve canlı maç verisi saklanmaz |
+| Hesap oluşturma | Yok (anonim kimlik; kullanıcı adı/parola yok). Hesap silme bağlantısı sorusu: hesap oluşturulmadığı için "uygulama hesap oluşturmaz". |
+| Aileler politikası / çocuk hedefi | Hayır (13+) |
+
+**Veri türleri** ("Paylaşılan": üçüncü tarafa aktarım. Hizmet sağlayıcıya (Firebase, Cloudflare) giden ve bizim adımıza işlenen veri Play'in tanımında paylaşım sayılmaz; AdMob SDK'sının Google adına topladığı veri ise **paylaşılan** olarak bildirilir.)
+
+| Veri türü | Toplanan | Paylaşılan | Amaç | İsteğe bağlı mı | Kaynak |
+|---|---|---|---|---|---|
+| Kişisel bilgi → Ad (takma ad) | ✔ | ✘ | Uygulama işlevi (sıralama, arkadaş odası, canlı maç rakibi görür) | Hayır (varsayılan "Climber"), değiştirilebilir | Oyun |
+| Uygulama etkinliği → Uygulama içi etkileşimler | ✔ | ✔ (reklam etkileşimleri, Google) | Analiz (bölüm toplamları), uygulama işlevi (puan, maç konumu), reklam (gösterim/izleme/tıklama) | İstatistik kapatılabilir; reklam yalnız izlenirse | Oyun + AdMob |
+| Uygulama bilgileri ve performans → Çökme kayıtları, Tanılama | ✔ | ✔ (Google) | Reklam (SDK tanılaması), sahtekârlık önleme | Yalnız reklam izlenirse | AdMob |
+| Cihaz ya da diğer kimlikler → Reklam kimliği / cihaz kimliği | ✔ | ✔ (Google) | Reklam, analiz (reklam ölçümü), sahtekârlık önleme ve güvenlik; kişiselleştirme yalnız rızayla | Reklam izlenirse; kullanıcı cihazda silebilir | AdMob |
+| Cihaz ya da diğer kimlikler → anonim Firebase kimliği | ✔ | ✘ | Uygulama işlevi, analiz | Çevrim içi özellikler | Oyun |
+| Konum → Yaklaşık konum | ✔ ⚑ | ✔ (Google) | Reklam (IP'den ülke/bölge; rıza bölgesi) | — | AdMob |
+| Konum (kesin), kişiler, fotoğraf, ses, dosyalar, takvim, finans, sağlık, mesajlar, e-posta, web geçmişi | ✘ | ✘ | — | — | — |
+
+⚑ **Yaklaşık konum:** Google'ın rehberi, AdMob SDK'sının IP adresinden yaklaşık konum türettiğini ve bunun "yaklaşık konum" olarak bildirilmesini önerir (geçmiş sürümlerde böyleydi). Çıkıştan önce rehberle teyit edilir; bildirmemek ret sebebi olabilir, gereğinden fazla bildirmek değildir.
+
+**Android izinleri (manifest):** `INTERNET`, `VIBRATE`; AdMob SDK'sı `com.google.android.gms.permission.AD_ID`'yi kendisi ekler (Android 13+ için reklam kimliği izni). Play Console'daki "reklam kimliği kullanıyor mu" sorusu: **Evet, reklam ve analiz için**.
+
+**Reklam içeriyor mu?** Evet (mağaza sayfasında "Reklam içerir" etiketi).
+
+## 2 · App Store gizlilik etiketi ("App Privacy")
+
+| Kategori | Veri | Kullanıcıya bağlı mı | İzleme için mi | Amaç |
+|---|---|---|---|---|
+| Identifiers | Device ID (IDFA; yalnız ATT izni verilirse) | Hayır | **Evet** | Third-Party Advertising |
+| Identifiers | User ID (anonim Firebase kimliği) | Hayır | Hayır | App Functionality, Analytics |
+| Usage Data | Product Interaction (oyun toplamları, reklam etkileşimleri) | Hayır | Hayır (oyun) / Evet (reklam, izinle) | Analytics, App Functionality, Third-Party Advertising |
+| Usage Data | Advertising Data | Hayır | Evet (izinle) | Third-Party Advertising |
+| Diagnostics | Crash Data, Performance Data (SDK) | Hayır | Hayır | Third-Party Advertising (SDK), App Functionality |
+| Location | Coarse Location (IP'den, SDK) ⚑ | Hayır | Hayır | Third-Party Advertising |
+| User Content | Other User Content (takma ad) | Hayır | Hayır | App Functionality |
+
+- **Tracking: Evet** (ATT izniyle IDFA → üçüncü taraf reklam). Bu yüzden ATT sorusu zorunlu ([App Store kuralı 5.1.2(i)](https://developer.apple.com/app-store/review/guidelines/)).
+- Gizlilik bildirimi: uygulama ve SDK'lar için `PrivacyInfo.xcprivacy` (Google Mobile Ads SDK kendi bildirimini taşır; uygulamanınki iOS aşamasında: `UserDefaults`/`localStorage` gerekçesi).
+
+## 3 · İçerik derecelendirmesi (IARC) eki
+
+`metinler.md` §4'e ek: "Uygulama reklam içeriyor mu?" **Evet**. Rastgele ödül (Market kutusu) yanıtı aynı (gerçek parayla satın alma yok). "Kullanıcılar etkileşime giriyor mu?" **Evet**: takma ad sıralamada ve canlı maçta rakibe görünür; sohbet yok, konum paylaşımı yok.

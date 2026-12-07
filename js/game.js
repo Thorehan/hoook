@@ -4046,7 +4046,7 @@
 
   function bildir(msg, ms) { if (window.KuyuScreens && window.KuyuScreens.toast) window.KuyuScreens.toast(msg, ms); }
   function meydanPaylas(m) {
-    var url = ONLINE.meydanBaglanti(location.origin + location.pathname, m);
+    var url = ONLINE.meydanBaglanti(window.KuyuPaket ? window.KuyuPaket.kok() : location.origin + location.pathname, m); // v0.99.64: pakette herkese açık adres
     var metin = dl('Hoook!\'ta {p} puan yaptım. Aynı kuyuda beni geçebilir misin?', { p: m.puan });
     if (navigator.share) { navigator.share({ title: 'Hoook!', text: metin, url: url }).catch(function () {}); return; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(metin + ' ' + url).then(function () { bildir(dl('Bağlantı kopyalandı. Arkadaşına gönder.'), 2800); }, function () { bildir(url, 6000); });
@@ -4276,6 +4276,11 @@
   $('dTitresimBtn').onclick = function () { save.haptics = save.haptics === false; persist(); syncPauseToggles(); };
   $('dAyarBtn').onclick = function () { durAyarGoster($('durAyar').hidden); };
   $('dAyarGeri').onclick = function () { durAyarGoster(false); };
+  // v0.99.64: mağaza paketinde ödüllü reklam ekrandayken oyun sesi susar (iOS'ta sayfa görünür kalır); web'de olay hiç gelmez
+  if (window.KuyuReklam) window.KuyuReklam.dinle(function (t) {
+    if (!audio) return;
+    if (t === 'basla') audio.suspend(); else if (!document.hidden && (!save.mute || muzikAcik())) audio.resume();
+  });
   // Telefon arka plana alınınca (bildirim, arama, uygulama değişimi) oyun kendiliğinden durur.
   document.addEventListener('visibilitychange', function () {
     if (audio) { if (document.hidden) audio.suspend(); else if (!save.mute || muzikAcik()) audio.resume(); }

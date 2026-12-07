@@ -1,0 +1,17 @@
+{
+  "appId": "com.fundaymorninggames.hoook",
+  "appName": "Hoook!",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0f1016",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "backgroundColor": "#0f1016",
+    "contentInset": "never"
+  }
+}

@@ -1319,23 +1319,44 @@
   // v0.97: videolar art arda oynamaz; her video tek başına. done() bir onay döndürürse ({ metin, sira, tamam }) pencere
   // kapanmadan "1/3 izlendi" onayı görünür; oyuncu Tamam'a basar, bir sonraki video için yeniden video düğmesine basar.
   // İzlenen video hemen sayılır (onay beklenmez). İkinci argüman eski çağrılarla uyum için yok sayılır.
-  var VIDEO_SN = 5, videoAcik = null, videoTamamFn = null;
+  // v0.99.64 (Görev 6a): çağrılar js/reklam.js arayüzünün arkasında (KuyuReklam.goster → 'odul' | 'vazgecti' | 'yuklenemedi').
+  // Web'de sağlayıcı aşağıdaki taklit (davranış v0.97'deki gibi); mağaza paketinde AdMob ödüllü reklam.
+  var VIDEO_SN = 5, videoAcik = null, videoTamamFn = null, REKLAM = window.KuyuReklam || null;
   var VIDEO_BILGI = 'Deneme sürümünde reklam yok; burada ödüllü video oynayacak. Video bitince ödülün gelir.';
-  function video(done, adet, iptal) {
-    var kalan = VIDEO_SN, son = performance.now(), iv = 0;
+  function videoHazirla() {
     $('videoSayac').hidden = false; $('videoTik').hidden = true; $('videoTamam').hidden = true; $('videoVazgec').hidden = false; $('videoSira').hidden = true;
     $('videoBilgi').textContent = VIDEO_BILGI; videoTamamFn = null;
+  }
+  // taklit sağlayıcı: 5 sn geri sayım; bitince 'odul' (pencere açık kalır, onay bunun üstünde görünür), Vazgeç ve geri 'vazgecti'
+  var taklitVideo = { ad: 'taklit', hazirMi: function () { return true; }, goster: function (bitti) {
+    var kalan = VIDEO_SN, son = performance.now(), iv = 0;
+    videoHazirla();
     function yaz() { $('videoSayac').textContent = Math.max(0, Math.ceil(kalan)); }
-    function bitir() { clearInterval(iv); videoAcik = null; }
+    function kes() { clearInterval(iv); videoAcik = null; }
     pencereAc('videoKatman'); yaz();
     iv = setInterval(function () {
       var simdi = performance.now(), dt = (simdi - son) / 1000; son = simdi;
       if (document.hidden) return; // görünmezken süre akmaz
       kalan -= Math.min(dt, 0.5);
-      if (kalan <= 0) { bitir(); var onay = done(); if (onay) videoOnay(onay); else pencereKapat('videoKatman'); return; }
+      if (kalan <= 0) { kes(); bitti('odul'); return; }
       yaz();
     }, 200);
-    videoAcik = { iptal: function () { bitir(); pencereKapat('videoKatman'); toast('Video yarıda kaldı, ödül yok', 1800); if (iptal) iptal(); } };
+    videoAcik = { iptal: function () { kes(); bitti('vazgecti'); } };
+  } };
+  if (REKLAM) REKLAM.kaydet(taklitVideo);
+  function video(done, adet, iptal) {
+    (REKLAM || taklitVideo).goster(function (sonuc) {
+      if (sonuc === 'odul') {
+        var onay = done();
+        if (onay) { if (!pencereAcik('videoKatman')) { videoHazirla(); pencereAc('videoKatman'); } videoOnay(onay); } else pencereKapat('videoKatman');
+        return;
+      }
+      pencereKapat('videoKatman');
+      if (sonuc === 'vazgecti') toast('Video yarıda kaldı, ödül yok', 1800);
+      // 'yuklenemedi' yalnız pakette olur (AdMob yüklenemedi, çevrimdışı). Görünür durum yaklaşımı onay bekliyor
+      // (docs/magaza/reklam.md §4); o zamana dek ödül yok, iptal yolu çalışır.
+      if (iptal) iptal();
+    });
   }
   function videoOnay(o) {
     $('videoSayac').hidden = true; $('videoTik').hidden = false; $('videoVazgec').hidden = true;
@@ -2635,7 +2656,8 @@
   document.addEventListener('fullscreenchange', function () { $('tamEkranBtn').textContent = document.fullscreenElement ? 'Kapat' : 'Aç'; });
 
   // Servis çalışanı: ana ekrana eklenebilir ve internetsiz açılır (https ya da localhost'ta)
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  // v0.99.64: mağaza paketinde kaydedilmez (dosyalar paketin içinde; iOS'ta zaten çalışmaz)
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !(window.KuyuPaket && window.KuyuPaket.yerel)) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
 
@@ -2702,11 +2724,16 @@
     if (['ekAcilis', 'ekGiris', 'ekTanitim', 'ekAna', 'oyun'].indexOf(current) < 0) { home(); return true; }
     return false;
   }
-  window.addEventListener('popstate', function () {
-    if (geriIsle()) { geriKur(); return; }
+  // v0.99.64: aynı sıra mağaza paketinde Capacitor geri tuşundan da çağrılır (js/paket.js); cik orada uygulamayı kapatır.
+  function geriTusu(cik) {
+    if (geriIsle()) return true;
     var t = Date.now();
-    if (t - cikisT < 2000) { try { history.back(); } catch (e) {} return; } // ikinci geri: çık
-    cikisT = t; toast('Çıkmak için tekrar geri', 2000); geriKur();
+    if (t - cikisT < 2000) { cik(); return false; } // ikinci geri: çık
+    cikisT = t; toast('Çıkmak için tekrar geri', 2000); return true;
+  }
+  window.KuyuScreens.geriTusu = geriTusu;
+  window.addEventListener('popstate', function () {
+    if (geriTusu(function () { try { history.back(); } catch (e) {} })) geriKur();
   });
   geriKur();
 
