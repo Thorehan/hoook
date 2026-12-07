@@ -41,7 +41,8 @@ Oyuncu.prototype.basla = function (m) {
   const tohum = K.havuzTohum(m.mod, K.rng(m.tohum));
   this.tohum = tohum; this.mod = m.mod; this.tur = m.tur; this.kural = m.kural || 'hiz'; this.sonuc = null; this.sonAn = null;
   const rakip = new K.AgKaynagi('o');
-  this.mac = new K.Mac({ mod: m.mod, tohum, rakip, acik: K.acikTurler(999), ag: true, oyuncuBot: new K.Bot(this.guc, tohum ^ (this.guc + 1) * 7919) });
+  this.makara = m.makara === true; // v0.99.57: sunucu iki taraf protokol 3 ise makaralı parkur der (oyunda game.js acikT.makara)
+  this.mac = new K.Mac({ mod: m.mod, tohum, rakip, acik: Object.assign(K.acikTurler(999), { makara: this.makara }), ag: true, oyuncuBot: new K.Bot(this.guc, tohum ^ (this.guc + 1) * 7919) });
   const M = this.mac, b = this.b, bas = b.yerelAn(m.baslaAn);
   let buf = [], ornekT = 0, paketT = -1, sonGitti = false, acc = 0, onceki = null;
   clearInterval(this.iv);
@@ -62,9 +63,10 @@ Oyuncu.prototype.basla = function (m) {
 };
 
 // Aynı maçın ağsız sonucu (iki bot, aynı tohum, aynı bot tohumları)
-function agsiz(mod, tohum, gA, gB, kural) {
-  const a = new K.Taraf(mod, K.parkur(mod, tohum, K.acikTurler(999), K.suTakvim(null)), K.suTakvim(null));
-  const b = new K.Taraf(mod, K.parkur(mod, tohum, K.acikTurler(999), K.suTakvim(null)), K.suTakvim(null));
+function agsiz(mod, tohum, gA, gB, kural, makara) {
+  const ac = Object.assign(K.acikTurler(999), { makara: !!makara });
+  const a = new K.Taraf(mod, K.parkur(mod, tohum, ac, K.suTakvim(null)), K.suTakvim(null));
+  const b = new K.Taraf(mod, K.parkur(mod, tohum, ac, K.suTakvim(null)), K.suTakvim(null));
   const ba = new K.Bot(gA, tohum ^ (gA + 1) * 7919), bb = new K.Bot(gB, tohum ^ (gB + 1) * 7919);
   for (let i = 0; i < 120 * 400; i++) {
     if (!a.bitti && a.s.status === 'play' && !AG.sonMu(mod, AG.ozet(a.durum()))) ba.adim(a.s);
@@ -94,11 +96,11 @@ async function macOyna(sunucu, ad, mod, sonra) {
   await bekle(300);
   const s = A.sonuc;
   if (!s) console.log('  [başlamadı] ' + ad + ' ' + mod + ' kuran: ' + A.gelen.map(m => m.t + (m.kod ? ':' + m.kod : '')).join(',') + ' · misafir: ' + B.gelen.map(m => m.t + (m.kod ? ':' + m.kod : '')).join(','));
-  const ref = s && agsiz(A.mod, A.tohum, 3, 1, A.kural);
+  const ref = s && agsiz(A.mod, A.tohum, 3, 1, A.kural, A.makara);
   const refKaz = ref && (ref.kazanan === 'a' ? 'kuran' : ref.kazanan === 'b' ? 'misafir' : 'berabere');
   const gelen = A.b.olcum.giden + B.b.olcum.giden - once;
   const r = { ad, mod, kazanan: s && s.kazanan, neden: s && s.neden, beklenen: refKaz + '/' + (ref && ref.neden), ayni: !!s && s.kazanan === refKaz && s.neden === ref.neden,
-    ikiTarafAyni: !!(A.sonuc && B.sonuc && A.sonuc.kazanan === B.sonuc.kazanan),
+    ikiTarafAyni: !!(A.sonuc && B.sonuc && A.sonuc.kazanan === B.sonuc.kazanan), makara: (A.makara ? 'var' : 'yok') + '/' + (B.makara ? 'var' : 'yok'),
     kararSn: [A, B].filter(x => x.sonAn).map(x => ((x.sonucAn - x.sonAn) / 1000).toFixed(2)),
     rakipGeri: ort(A.gecikmeler.concat(B.gecikmeler)).toFixed(2), donuk: Math.round(100 * ((A.donuk || 0) + (B.donuk || 0)) / Math.max(1, (A.olc || 0) + (B.olc || 0))), gelenIleti: gelen, macSn: s && s.d && Math.max(s.d.kuran ? s.d.kuran.T : 0, s.d.misafir ? s.d.misafir.T : 0).toFixed(1) };
   A.b.kapat(); B.b.kapat();
@@ -138,7 +140,7 @@ async function canli() {
       if (tur === 1) A.b.gonder({ t: 'basla' }); else { A.b.gonder({ t: 'rovans' }); B.b.gonder({ t: 'rovans' }); }
       for (let i = 0; i < 90 && !(A.sonuc && B.sonuc); i++) await bekle(1000);
       await bekle(300);
-      const s = A.sonuc, ref = s && agsiz(A.mod, A.tohum, 3, 1, A.kural);
+      const s = A.sonuc, ref = s && agsiz(A.mod, A.tohum, 3, 1, A.kural, A.makara);
       const refKaz = ref && (ref.kazanan === 'a' ? 'kuran' : ref.kazanan === 'b' ? 'misafir' : 'berabere');
       const beklenenKural = pA >= 2 && pB >= 2 ? 'puan' : 'hiz';
       const iyi = !!s && A.kural === beklenenKural && B.kural === beklenenKural && s.neden === beklenenKural && s.kazanan === refKaz && s.neden === ref.neden && B.sonuc && B.sonuc.kazanan === s.kazanan;
@@ -171,7 +173,7 @@ async function canli() {
   const sonuc = await Promise.all(isler);
   console.log('Maçlar (kuran İyi bot, misafir Orta bot; beklenen: aynı botların ağsız maçı):');
   for (const r of sonuc) {
-    console.log('  ' + r.ad.padEnd(22) + r.mod.padEnd(6) + ' sonuç ' + (r.kazanan + '/' + r.neden).padEnd(18) + ' beklenen ' + r.beklenen.padEnd(18) +
+    console.log('  ' + r.ad.padEnd(22) + r.mod.padEnd(6) + ' makara ' + r.makara + ' sonuç ' + (r.kazanan + '/' + r.neden).padEnd(18) + ' beklenen ' + r.beklenen.padEnd(18) +
       (r.ayni && r.ikiTarafAyni ? ' ✓' : ' ✗') + ' · maç ' + r.macSn + ' sn · karar ' + r.kararSn.join('/') + ' sn sonra · rakip ' + r.rakipGeri + ' sn geriden çizilir, %' + r.donuk + ' donuk · sunucuya ' + r.gelenIleti + ' ileti (iki oyuncu)');
     if (!r.ayni || !r.ikiTarafAyni) hata++;
   }

@@ -83,6 +83,14 @@
     GC.aynaSifirla(save, hk, function (n) { return n > T.kisaSayi && GEN.AYNA_BOLGE.indexOf((T.kisaBul(n - T.kisaSayi) || {}).bolge) >= 0; });
     try { if (hk) localStorage.setItem('kuyu.hayalet', JSON.stringify(hk)); localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
   })();
+  // v0.99.57: makara açıkken makaralı bölümlerin (ilk ve ikinci yolculuk) hayaletleri bir kez silinir (save.hikayeV 7)
+  (function makaraHayalet() {
+    var GC = window.KuyuGecis, T = window.KuyuBolumler;
+    if (!GC || !GC.makaraSifirla || !T || !T.MAKARA_YAYIN || (save.hikayeV || 0) !== GC.SURUM_AYNA) return;
+    var hk = null; try { hk = JSON.parse(localStorage.getItem('kuyu.hayalet') || 'null'); } catch (e) {}
+    GC.makaraSifirla(save, hk, function (n) { return T.MAKARA_BOLUM.indexOf(n > T.kisaSayi ? n - T.kisaSayi : n) >= 0; });
+    try { if (hk) localStorage.setItem('kuyu.hayalet', JSON.stringify(hk)); localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
+  })();
   GOREV.ensure(save);
   EKO.ensure(save);
   if (ONLINE && ONLINE.olay) ONLINE.olay('acilis', 0); // v0.99.10: ölçüm (kapalıysa hiçbir şey yapmaz)
@@ -368,6 +376,9 @@
   // Sarnıç bölümleri tamamlanana dek menüde (Çıra'nın yolu, harita, iki yol) görünmez (Fable 06/12).
   // v0.99.51: ?sarnic=1 yalnız deneme için açar (iki yol arayüzü; eksik bölümler yer tutucu). Açıkken oynanan Sarnıç bölümleri kayda yazılır.
   var SARNIC_YAYIN = /[?&]sarnic=1(&|$)/.test(location.search);
+  // v0.99.57 (docs/makara-hikaye.md): makara Sarnıç'tan ayrıldı; kendi bayrağı (bolumler.js → MAKARA_YAYIN; ?makara=1). Açıkken Hikâye'de
+  // 34'te öğretilir, Günlük ve Kapışma'da sıklaşır. MAKARA_DENEME: varsayılan kapalıyken adresle açılmış (Günlük/Haftalık skoru gitmez).
+  var MAKARA_YAYIN = !!(window.KuyuBolumler && window.KuyuBolumler.MAKARA_YAYIN), MAKARA_DENEME = !!(window.KuyuBolumler && window.KuyuBolumler.MAKARA_DENEME);
   // v0.99.18 (A4): bölge hikâyesi dile göre (ad sözlükten, gösterirken çevrilir)
   BOLGELER.forEach(function (B) { B.hikaye = dl(B.hikaye); B.ikinci = B.ikinci && dl(B.ikinci); B.final = { baslik: dl(B.final.baslik), metin: dl(B.final.metin) }; });
   var BOLGE_ILK = [1, 19, 37, 61, 167]; // her bölgenin açıldığı bölüm (v0.92: kısa bölümler)
@@ -691,7 +702,8 @@
   // v0.99.53 (Sarnıç, plan §6): makara Günlük'e yeni günden girer (Haftalık'a girmez); bayrak arkasında (SARNIC_YAYIN). Yayına açılırken
   // MAKARA_GUNLUK açılış gününün ertesine çekilir: o günden önceki Günlük tohumları makarasız, birebir aynı kalır.
   var MAKARA_GUNLUK = '2026-12-07';
-  function korAyar(key, bas, zbas, mbas) { var k = key || todayKey(), y = k >= bas; return { kor: y, cark: y, akinti: y, zincirHalka: !!zbas && k >= zbas, makara: SARNIC_YAYIN && !!mbas && k >= mbas }; } // kor halka (v0.69), döner çark (v0.70) ve akıntı sütunu (v0.71) aynı tarihten
+  var MAKARA_ARA_GUNLUK = 10; // v0.99.57: Günlük'te makara deneme aralığı (düğüm; ölçüm tools/makara-mod-olcum.js)
+  function korAyar(key, bas, zbas, mbas) { var k = key || todayKey(), y = k >= bas; return { kor: y, cark: y, akinti: y, zincirHalka: !!zbas && k >= zbas, makara: MAKARA_YAYIN && !!mbas && k >= mbas, makaraAra: MAKARA_ARA_GUNLUK }; } // kor halka (v0.69), döner çark (v0.70) ve akıntı sütunu (v0.71) aynı tarihten
   // Halka ustalığı (v0.90) ustalık payına yeni günden (Günlük) ve yeni haftadan (Haftalık) itibaren katılır: o gün/hafta oynanmış puanlar aynı ölçüyle kalır
   var HALKA_GUNLUK = '2026-11-26', HALKA_HAFTALIK = '2026-11-30';
   // Giriş tamponu basılan tarafı saklar (v0.99.50, Fable 06/12): Günlük 07/12'den, Haftalık 07/12 haftasından; eski gün ve hafta eski davranışta
@@ -2952,7 +2964,7 @@
   // Maçta duraklat yok (iki tarafın saati aynı): duraklat düğmesi "Maçtan çık?" sorar, çıkan yenilir (ranked'de giriş altını gider).
   // Rakip yalnız konum akışından soluk çizilir (karakterin silik hattı; efekt, ses, titreşim yok); maç kuralları js/kapisma.js'de.
   var KAP = window.KuyuKapisma || null, kap = null, kapAyar = null;
-  if (KAP && KAP.MAKARA) KAP.MAKARA.acik = SARNIC_YAYIN;
+  if (KAP && KAP.MAKARA) KAP.MAKARA.acik = MAKARA_YAYIN; // v0.99.57: Sarnıç bayrağından ayrıldı
   if (KAP && KAP.OTUZ) KAP.OTUZ.acik = !/[?&]otuz=eski(&|$)/.test(location.search); // v0.99.55: 30 Saniye puan kuralı varsayılan (Törehan 07/12); ?otuz=eski karşılaştırma
   function otuzYeni(ag) { return ag ? ag.kural === 'puan' : !!(KAP && KAP.OTUZ && KAP.OTUZ.acik); } // ağ maçı: sunucunun bildirdiği oda kuralı (protokol 2) // v0.99.53: makara Yarış ve 30 Saniye'de (176'yı geçene), bayrak arkasında
   // Rank ve özel görev (v0.99.36 mekanik, v0.99.37 arayüz; docs/istisare-11-rank.md): ranked açılınca (10. bölüm) rank da açık.
@@ -3006,7 +3018,9 @@
       mod = AGK.mod; tohum = KAP.havuzTohum(mod, KAP.rng(AGK.tohum)); gorev = null;
     }
     var rakip = AGK ? new KAP.AgKaynagi(AGK.ad) : new KAP.BotKaynagi(A.guc, (r() * 4294967296) >>> 0);
-    kap = { mod: mod, tohum: tohum, mac: new KAP.Mac({ mod: mod, tohum: tohum, rakip: rakip, acik: KAP.acikTurler(AGK ? AGK.enY : enYuksek), ag: !!AGK }), donus: 0, sonT: 0,
+    var acikT = KAP.acikTurler(AGK ? AGK.enY : enYuksek);
+    if (AGK && acikT.makara) acikT.makara = AGK.makara === true; // v0.99.57: odada makara yalnız iki taraf protokol 3 ise (sunucu basla.makara)
+    kap = { mod: mod, tohum: tohum, mac: new KAP.Mac({ mod: mod, tohum: tohum, rakip: rakip, acik: acikT, ag: !!AGK }), donus: 0, sonT: 0, makara: !!acikT.makara && mod !== 'su',
       faz: 'hazir', zam: [], raf: 0, ucret: false, sonmeT: null, rekorVy: 0, ziplaT: 0, gizliT: null, r: r, gorev: gorev, yeniOyuncu: enYuksek < 3,
       ag: AGK, buf: [], ornekT: 0, paketT: -1, sonGitti: false, bekT: 0, benKopuk: false, rovans: null };
     sim = kap.mac.sim(); def = sim.def;
@@ -3078,9 +3092,15 @@
         (A.ranked ? '<div class="kp-pot" id="kpPot">' + IKS('sikke') + '<span>' + dl('{a} + {a} → Kazanan {k}', { a: EKO.ALTIN.giris, k: EKO.ALTIN.kazanc }) + '</span></div>' : '') +
         '<div class="kp-sayim-aski" id="kpSayim" hidden><i class="kp-ip" aria-hidden="true"></i><b id="kpSayi">3</b></div>';
       kapKartCiz();
+      // v0.99.57: parkurda makara varsa ve kart görülmediyse maç öncesi bir kez makara kartı (maç sırasında kart açılmaz). Botla: sayım
+      // kart kapanınca başlar. Odada sayım sunucunun anında başladığından kart sayımla kapanır.
+      var mkKart = !save.seen.makara && kap.makara;
+      if (mkKart && !A.ag) { kapKartBekle = function () { kapKartBekle = null; if (kap && kap.faz === 'kart') kapZam(function () { kapPerde('sayim'); }, 600); }; kapZam(kapMakaraKart, 500); return; }
+      if (mkKart) kapZam(kapMakaraKart, 300);
       // arkadaş odası: 3·2·1 sunucunun ortak anında biter (iki tarafta aynı); bot: kart 2 sn
       kapZam(function () { kapPerde('sayim'); }, A.ag ? Math.max(200, A.ag.baslaAn - Date.now() - 2400) : 2000);
     } else if (faz === 'sayim') {
+      if (introOpen && kap.ag) closeIntro();
       var sy = $('kpSayim'), n = 3;
       sy.hidden = false;
       var adim = function () {
@@ -3934,6 +3954,7 @@
   function skorTablosu(tahta, puan, metre) {
     var kosu = sim, ad = (save.profile && save.profile.name) || 'Tırmanıcı';
     function yaz(html) { var el = $('skorTablo'); if (el && sim === kosu) el.innerHTML = html; }
+    if (MAKARA_DENEME) { yaz('<b>' + dl('Makara denemesi: skor tabloya gönderilmedi.') + '</b>'); return; } // v0.99.57: ?makara=1 koşusu tabloyu karıştırmasın
     ONLINE.gonder(save, tahta, ad, puan, metre).then(function () { persist(); return ONLINE.tablo(tahta, 100); }).then(function (rows) {
       var oz = ONLINE.ozet(rows, ONLINE.kimlik(save), 5);
       yaz('<b>' + dl('Skor tablosu') + ' · ' + (oz.sira ? dl('{s}. sıradasın ({n} oyuncu)', { s: oz.sira, n: oz.toplam }) : dl('ilk 100 dışındasın')) + '</b><ol>' +
@@ -4068,9 +4089,13 @@
   }
   function closeIntro(silent) {
     if (!introOpen) { $('yeniKatman').hidden = true; return; }
-    introOpen = false; $('yeniKatman').hidden = true;
+    introOpen = false; $('yeniKatman').hidden = true; $('yeniKatman').classList.remove('kap-ust');
     if (!silent && !pauseOpen) { paused = false; lastT = 0; acc = 0; }
+    if (kapKartBekle) kapKartBekle(); // v0.99.57: Kapışma maç öncesi makara kartı kapandı: sayım başlar
   }
+  var kapKartBekle = null;
+  // v0.99.57: maç öncesi makara kartı Kapışma perdesinin (VS) üstünde açılır; perde arkada soluk görünür
+  function kapMakaraKart() { openIntro('makara'); $('yeniKatman').classList.add('kap-ust'); }
   $('yeniKatman').addEventListener('click', function () { closeIntro(false); });
 
   // ---------- duraklatma ----------

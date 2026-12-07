@@ -9,9 +9,14 @@
   // Protokol 2 (v0.99.55): 30 Saniye puan kuralı odada. Sunucu 1 ve 2'yi kabul eder; maç başlarken iki oyuncu da 2 ise oda
   // puan kuralıyla, biri 1 ise eski hız kuralıyla oynar (kural "basla" iletisinde gelir; eski istemci yok sayar, zaten hız kuralı).
   // İstemci, Worker dağıtılana dek 1 gönderir (ODA_PUAN false): eski sunucu 2'yi "surum" diye reddederdi. Bkz. docs/otuz-puan.md.
-  var PROTOKOL = 2, PROTOKOL_DESTEK = [1, 2];
+  // Protokol 3 (v0.99.57, docs/makara-hikaye.md): makara odada. İki oyuncu da 3 ise sunucu "basla"da makara: true gönderir, parkurda
+  // makara olur (Hikâye'de öğrenilmişse). İstemci 3'ü yalnız makara açıkken (MAKARA_YAYIN) ve Worker dağıtıldıktan sonra (ODA_MAKARA) gönderir;
+  // yoksa 2 (makarasız). Sunucu 1, 2 ve 3'ü kabul eder.
+  var PROTOKOL = 3, PROTOKOL_DESTEK = [1, 2, 3];
   var ODA_PUAN = true;                          // v0.99.56: Worker protokol 2 ile dağıtıldı (Fable 07/12); istemci protokol 2 ile bağlanır
-  var ISTEMCI_P = ODA_PUAN ? PROTOKOL : 1;
+  var ODA_MAKARA = false;                       // v0.99.57: Worker protokol 3 ile dağıtılınca true (Fable dağıtır)
+  var MAKARA_ACIK = !!(root && root.KuyuBolumler && root.KuyuBolumler.MAKARA_YAYIN);
+  var ISTEMCI_P = ODA_MAKARA && MAKARA_ACIK ? 3 : ODA_PUAN ? 2 : 1;
   // Oda kodu: 4 harf; ünlü yok (kod sözcük oluşturmasın), karışan 0/O, 1/I yok → 21 ünsüz + 8 rakam = 29 karakter, 707.281 kod
   var ALFABE = 'BCDFGHJKLMNPQRSTVWXYZ23456789', KOD_UZ = 4;
   var SINIR = { yaris: { enCok: 150 }, otuz: { sure: 30, esik: 0, maxV: 2600, kural: 'puan', bol: 3 }, su: { enCok: 180 } };
@@ -55,6 +60,8 @@
   function otuzPuan(d) { return Math.round((d.maxVy || 0) / 20 + (d.m || 0) / SINIR.otuz.bol); }
   // Odanın 30 Saniye kuralı: protokolü 2 olmayan oyuncu varsa eski hız kuralı
   function odaKural(pA, pB) { return pA >= 2 && pB >= 2 ? SINIR.otuz.kural : 'hiz'; }
+  // Odada makara: iki oyuncu da protokol 3 (v0.99.57)
+  function odaMakara(pA, pB) { return pA >= 3 && pB >= 3; }
   // İki özetten karar: null (henüz belli değil) ya da { kazanan: 'a' | 'b' | 'berabere', neden }.
   // a / b ayrıca { terk: true } (maçtan çıktı) ya da { kopuk: true } (bağlantısı koptu) taşıyabilir.
   // Yerel Mac.karar ile aynı sonuçlar (iki taraf aynı sim zamanındayken); fark: öbür tarafın zamanı yetişene dek beklenir.
@@ -179,7 +186,7 @@
       bitisT: d.bitisT, sondu: st === 3, donus: 0, akis: 0, tam: 0, kanca: 0, bos: 0, donuk: donuk && this.t > this.gec + 1.5, kopuk: this.kopuk };
   };
 
-  var api = { AgKaynagi: AgKaynagi, UST: UST, PROTOKOL: PROTOKOL, PROTOKOL_DESTEK: PROTOKOL_DESTEK, ODA_PUAN: ODA_PUAN, ISTEMCI_P: ISTEMCI_P, otuzPuan: otuzPuan, odaKural: odaKural, ALFABE: ALFABE, KOD_UZ: KOD_UZ, SINIR: SINIR, MODLAR: MODLAR, ORNEK_HZ: ORNEK_HZ, PAKET_MS: PAKET_MS,
+  var api = { AgKaynagi: AgKaynagi, UST: UST, PROTOKOL: PROTOKOL, PROTOKOL_DESTEK: PROTOKOL_DESTEK, ODA_PUAN: ODA_PUAN, ODA_MAKARA: ODA_MAKARA, ISTEMCI_P: ISTEMCI_P, otuzPuan: otuzPuan, odaKural: odaKural, odaMakara: odaMakara, ALFABE: ALFABE, KOD_UZ: KOD_UZ, SINIR: SINIR, MODLAR: MODLAR, ORNEK_HZ: ORNEK_HZ, PAKET_MS: PAKET_MS,
     KOPMA_MS: KOPMA_MS, GECIKME: GECIKME, GECIKME_UST: GECIKME_UST, kodTemiz: kodTemiz, kodGecerli: kodGecerli, kodUret: kodUret, ozet: ozet, sonMu: sonMu,
     agKarar: agKarar, zorlaKarar: zorlaKarar, makul: makul, ornek: ornek, araDeger: araDeger };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

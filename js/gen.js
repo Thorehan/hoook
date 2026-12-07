@@ -33,6 +33,7 @@
   function hangOf(n) {
     if (n.kind === 'panelL') return { x: WL + 10 + 12, y: n.y + 20 };
     if (n.kind === 'panelR') return { x: WR - 10 - 12, y: n.y + 20 };
+    if (n.makara) return { x: n.x, y: n.y - n.makara + MIN }; // v0.99.57: Hikâye makara düğümü; sıradaki düğüm rayın tepesinden
     return { x: n.x, y: n.y + MIN };
   }
 
@@ -558,6 +559,7 @@
     var sarkitAcik = !!(kural && kural.id === 'sarkit'); // v0.99.21: rastgele sayı çekmez
     var zincirHalkaAcik = !!(ayar && ayar.zincirHalka); // v0.99.30: zincir halkalarda (Günlük 06/12, Haftalık 07/12 haftasından)
     var makaraAcik = !!(ayar && ayar.makara); // v0.99.53 (Sarnıç, plan §6): Günlük, Kapışma Yarış ve 30 Saniye; rastgele sayı çekmez
+    var makaraAra = (ayar && ayar.makaraAra) || 10; // v0.99.57: deneme aralığı (düğüm); Günlük ve Kapışma kendi değerini verir
     // v0.99.31 (İstişare 11, Kapışma parkuru): ateşböceği, zincir ve güç yok; yan yol halkaları sade halka olarak kalır.
     // Rastgele sayı çağrıları aynı (yalnız sonuç nesneleri farklı), kapalıyken hiçbir şey değişmez.
     var kapismaAcik = !!(ayar && ayar.kapisma);
@@ -647,12 +649,14 @@
     // Makara (v0.99.53, docs/sarnic-plan.md §6): her MAKARA_ARA düğümde bir denenir; 6 düğüm geride (üstü üretilmiş olsun) sade
     // bir ana halka (ya da yanındaki hız halkası), üstünde 360–520 birim boş dik ray alanı (yanda 30 birim) varsa makaraya döner. Yeni halka eklemez, rastgele sayı çekmez:
     // ana yol, tohumlar ve öbür halkalar aynı kalır. Rayın tepesinden menzilde yukarıda bir halka olmalı (geç kalan da sürer).
-    var MAKARA_ARA = 10, MAKARA_RAY = [520, 500, 480, 460, 440, 420, 400, 380, 360];
+    // v0.99.57 (docs/makara-hikaye.md §c): yerinde dönüşüm olmazsa karar noktasının karşı yanına ya da duvar dibine yeni bir makara
+    // halkası (yan makara) konur; akıntı denetimi gerçek çakışma; kalkan gibi güçler ±1 düğüm kapatır (kanat 9). Rastgele sayı yok.
+    var MAKARA_RAY = [520, 500, 480, 460, 440, 420, 400, 380, 360];
     function sonsuzMakara(s) {
       var nd = st.nodes, c = nd.length - 6;
-      if (c < 12 || c - (st.lastMakara == null ? -99 : st.lastMakara) < MAKARA_ARA || nd[c].kind !== 'ring') return;
+      if (c < 12 || c - (st.lastMakara == null ? -99 : st.lastMakara) < makaraAra || nd[c].kind !== 'ring') return;
       if (Math.abs(c - st.lastDal) < 4 || (st.lastZincir != null && c >= st.lastZincir - 1 && c <= st.lastZincir + 3)) return;
-      if ((st.gucIdx || []).some(function (g) { return c >= g.c - 2 && c <= g.c + (g.tur === 'kanat' ? 9 : 2); })) return;
+      if ((st.gucIdx || []).some(function (g) { return g.tur === 'kanat' ? c >= g.c - 2 && c <= g.c + 9 : c >= g.c - 1 && c <= g.c + 1; })) return;
       var once = halkaOf(s, nd[c - 1]);
       if (once && (once.yay != null || once.carkKur || once.cark)) return; // makaraya fırlatılarak gelinmesin
       // aday: bu düğümün sade ana halkası ya da yanındaki hız halkası seçeneği (karar noktasının hızlı yolu makara olur)
@@ -663,13 +667,32 @@
         if (o.x === tc.x && o.y === tc.y && !o.hiz) aday.unshift(o); else if (o.hiz && Math.abs(o.y - tc.y) < 60) aday.push(o);
       }
       for (var ai = 0; ai < aday.length; ai++) if (makaraYap(s, aday[ai], c)) return;
+      makaraYan(s, c);
+    }
+    // Yan makara: c düğümünün karşı yanında (önceki asılma noktasına göre) ya da duvar dibinde (x 30 / 330) yeni halka; c−1'den
+    // ulaşılır, rayı boş, tepeden sıradaki halka menzilde. Adaylar sabit sırayla; ana yol aynı kalır, yalnız halka eklenir.
+    function makaraYan(s, c) {
+      var nd = st.nodes, from = hangOf(nd[c - 1]), t = target(nd[c]), mx = 2 * from.x - t.x, dene = [];
+      [0, 30, -30, 60, -60].forEach(function (ox) { [0, 20, -20, 40].forEach(function (oy) { dene.push({ x: mx + ox, y: t.y + oy }); }); });
+      [-90, 90, -120, 120].forEach(function (ox) { dene.push({ x: t.x + ox, y: t.y + 10 }); });
+      [30, 330].forEach(function (wx) { [0, 30, -30, 60, 90].forEach(function (oy) { dene.push({ x: wx, y: t.y + oy, duvar: true }); }); });
+      for (var i = 0; i < dene.length; i++) {
+        var g = { x: Math.round(dene[i].x), y: Math.round(dene[i].y) }, d = Math.hypot(g.x - from.x, g.y - from.y);
+        if (g.x < (dene[i].duvar ? 24 : 40) || g.x > (dene[i].duvar ? 336 : 320) || d < 150 || d > REACH - 20) continue;
+        if (s.rings.some(function (o) { var ox = o.sw ? o.sw.px : o.cark ? o.cark.cx : o.x, oy = o.sw ? o.sw.py + 100 : o.cark ? o.cark.cy : o.y; return Math.hypot(ox - g.x, oy - g.y) < (o.cark || o.carkKur ? 100 : 60); })) continue;
+        if (s.fireflies.some(function (o) { return Math.hypot(o.x - g.x, o.y - g.y) < 50; })) continue;
+        s.rings.push(g);
+        if (makaraYap(s, g, c)) { g.yan = true; st.makaraYan = (st.makaraYan || 0) + 1; return true; }
+        s.rings.pop();
+      }
+      return false;
     }
     function makaraYap(s, g, c) {
       for (var k = 0; k < MAKARA_RAY.length; k++) {
         var ust = g.y - MAKARA_RAY[k];
         var dolu = s.rings.some(function (o) { var ox = o.sw ? o.sw.px : o.cark ? o.cark.cx : o.x, oy = o.sw ? o.sw.py + 100 : o.cark ? o.cark.cy : o.y; return o !== g && Math.abs(ox - g.x) < (o.sw || o.carkKur || o.cark ? 120 : 30) && oy > ust - 50 && oy < g.y + 20; })
           || s.rects.some(function (o) { return !o.wall && o.type !== 'wall' && o.x < g.x + 40 && o.x + o.w > g.x - 40 && o.y < g.y && o.y + o.h > ust - 50; })
-          || (s.akintilar || []).some(function (a) { return akintiUzak(a, g.x, (g.y + ust) / 2) < 40 + MAKARA_RAY[k] / 2; })
+          || (s.akintilar || []).some(function (a) { return a.x < g.x + 40 && a.x + a.w > g.x - 40 && a.y < g.y + 20 && a.y + a.h > ust - 50; })
           || (s.gucler || []).some(function (o) { return Math.abs(o.x - g.x) < 50 && o.y > ust - 50 && o.y < g.y; })
           || s.fireflies.some(function (o) { return !o.ring && Math.abs(o.x - g.x) < 50 && o.y > ust - 50 && o.y < g.y; });
         if (dolu) continue;
@@ -902,8 +925,8 @@
   // v0.99.8 (Törehan 30/11: akış zorlaşmıştı): bölüm uzarken akış hedefi aynı oranda büyümez; zincir tek hatada koptuğu için
   // uzun hedef doğrusal değil hızla zorlaşır. Akış hedefi: öğret ve final ×1, diğerleri ×1,2 (Faz 2'de ×1,2 / ×1,1 / ×1,5 idi).
   var AKIS_UZAT = { ogret: 1.0, diger: 1.2, final: 1.0 }, AKIS_ASILI = 0.55;
-  var UZAT = { ogret: 1.2, diger: 1.5, final: 1.1 }, UZAT_SAY = ['ff', 'hiz', 'kor', 'yay', 'kapi', 'sarkac', 'gecit', 'dal', 'zincir', 'cark', 'akinti'];
-  var OGRET_EN_AZ = { hiz: 3, kor: 3, yay: 3, sarkac: 3, gecit: 2, cark: 3, akinti: 3 };
+  var UZAT = { ogret: 1.2, diger: 1.5, final: 1.1 }, UZAT_SAY = ['ff', 'hiz', 'kor', 'yay', 'kapi', 'sarkac', 'gecit', 'dal', 'zincir', 'cark', 'akinti', 'makara'];
+  var OGRET_EN_AZ = { hiz: 3, kor: 3, yay: 3, sarkac: 3, gecit: 2, cark: 3, akinti: 3, makara: 3 };
   function uzatBolme(b, k, ogret) {
     var o = Object.assign({}, b, { n: Math.round(b.n * k) });
     UZAT_SAY.forEach(function (s) { if (b[s]) o[s] = Math.max(b[s], Math.round(b[s] * k)); });
@@ -977,6 +1000,7 @@
     if (KARANLIK_BOLGE.indexOf(t.bolge) >= 0) d.karanlik = true;
     return d;
   }
+  var MK_RAY = 440, MK_OGRET_PAY = 110; // Hikâye makarası: ray boyu (birim; öğret dışında 400 ya da 440), öğret bölmesinde doğru an payı
   function bolumKur(tarif, no, tohum) {
     var r = rng(tohum);
     var nodes = [], hp = { x: 180, y: 0 }, prevKind = null, bolmeler = [];
@@ -990,7 +1014,14 @@
         hp = hangOf(nodes[nodes.length - 1]); prevKind = 'ring'; k0 = 2;
         kutu = { raf: [262, -100, 82, 16, 's'], kutu: [300, -114], dugme: [140, 12, 80], kapak: [WL, -360, W - 2 * WL, 20, 'g'] };
       }
-      for (var k = k0; k < B.n; k++) { var n = bolmeDugum(r, hp, B, prevKind, ayniYan ? { yon: sonYon, p: 0.4 } : null); sonYon = n.kind === 'ring' ? (n.x > hp.x ? 1 : -1) : 0; nodes.push(n); prevKind = n.kind; hp = hangOf(n); }
+      // makara (v0.99.57, docs/makara-hikaye.md): bölmenin eşit aralıklı sıralarındaki halka makaraya döner (panelse sıradaki halka);
+      // sonraki düğümler rayın tepesinden kurulur. Rastgele sayı çekmez; makarasız bölmede hiçbir şey değişmez.
+      var mkSira = {}, mkBekle = 0;
+      for (var mq = 0; mq < (B.makara || 0); mq++) mkSira[Math.max(k0 + 2, Math.min(B.n - 3, Math.round((mq + 1) * B.n / (B.makara + 1)) - 1))] = true;
+      for (var k = k0; k < B.n; k++) { var n = bolmeDugum(r, hp, B, prevKind, ayniYan ? { yon: sonYon, p: 0.4 } : null); sonYon = n.kind === 'ring' ? (n.x > hp.x ? 1 : -1) : 0;
+        if (mkSira[k]) mkBekle++;
+        if (mkBekle && n.kind === 'ring' && k < B.n - 1) { n.makara = B.tur === 'ogret' ? MK_RAY : MK_RAY - ((n.x + n.y) % 2) * 40; n.pay = B.tur === 'ogret' ? MK_OGRET_PAY : 0; mkBekle--; }
+        nodes.push(n); prevKind = n.kind; hp = hangOf(n); }
       var fen = -1;
       if (bi < tarif.bolmeler.length - 1) { var f = fenerDugum(r, hp); nodes.push(f); prevKind = 'ring'; hp = hangOf(f); fen = nodes.length - 1; }
       bolmeler.push({ B: B, bas: bas, son: bas + B.n - 1, fener: fen });
@@ -998,7 +1029,7 @@
     var goal = { x: clamp(lerp(hp.x, 180, 0.6), 90, 270), y: hp.y - 175 };
     var start = { x: 180, y: 0 }, allPts = [start].concat(nodes.map(hangOf));
     var out = { rects: [], rings: [], panels: [] };
-    nodes.forEach(function (nn) { placeNode(out, nn); });
+    nodes.forEach(function (nn) { placeNode(out, nn); if (nn.makara) { var mo = out.rings[out.rings.length - 1]; mo.makaraR = nn.makara; mo.pay = nn.pay; } });
     var fenerHalka = {};
     nodes.forEach(function (nn) { if (nn.fener) fenerHalka[nn.x + ',' + nn.y] = true; });
     // ateşböceği ve hız halkaları: her bölmede, bölmenin içindeki karar noktalarında (ilk düğüm ve fenerin yanı değil)
@@ -1006,7 +1037,7 @@
     function alternatifKoy(bm, adet, liste) {
       if (!adet) return;
       var ic = [];
-      for (var i = bm.bas + 1; i <= bm.son - 1; i++) if (!nodes[i].kutu && !(nodes[i - 1] && nodes[i - 1].kutu && i === bm.bas + 1)) ic.push(i);
+      for (var i = bm.bas + 1; i <= bm.son - 1; i++) if (!nodes[i].kutu && !nodes[i].makara && !(nodes[i - 1] && nodes[i - 1].kutu && i === bm.bas + 1)) ic.push(i);
       for (var q = 0; q < adet; q++) {
         var hedef = Math.round((q + 1) * ic.length / (adet + 1)) - 1;
         for (var tr = 0; tr < ic.length; tr++) {
@@ -1034,7 +1065,7 @@
     });
     // rüzgâr şeritleri, yay ve sarkaç halkaları: bölmenin ana yolunda, karar noktası olmayan adımlarda (createLevel kuralları)
     function halkaNesne(nn) { for (var q = 0; q < out.rings.length; q++) if (out.rings[q].x === nn.x && out.rings[q].y === nn.y) return out.rings[q]; return null; }
-    function serbest(j) { return nodes[j] && !nodes[j].fener && !nodes[j].kutu && !altAt[j] && !(nodes[j + 1] && altAt[j + 1]) && !(nodes[j + 1] && nodes[j + 1].fener); }
+    function serbest(j) { return nodes[j] && !nodes[j].makara && !nodes[j].fener && !nodes[j].kutu && !altAt[j] && !(nodes[j + 1] && altAt[j + 1]) && !(nodes[j + 1] && nodes[j + 1].fener); }
     function dagit(bm, adet, aralik, uygun, yap) {
       if (!adet) return;
       var son = -99, ic = [];
@@ -1054,7 +1085,7 @@
       dagit(bm, bm.B.gecit || 0, 5, function (j) {
         var k = j + PORTAL_SKIP;
         if (k > bm.son - 1) return false;
-        for (var q = j; q <= k + 1; q++) if (!nodes[q] || nodes[q].fener || nodes[q].kutu || altAt[q]) return false;
+        for (var q = j; q <= k + 1; q++) if (!nodes[q] || nodes[q].makara || nodes[q].fener || nodes[q].kutu || altAt[q]) return false;
         return true;
       }, function (j) {
         var k = j + PORTAL_SKIP, pp = portalPair(allPts[j], target(nodes[j]), target(nodes[j + 1]), allPts[k], target(nodes[k]), target(nodes[k + 1]),
@@ -1071,7 +1102,7 @@
     function portalNokta() { return portals.reduce(function (a, p) { return a.concat([p.a, p.b]); }, []); }
     var gates = [];
     bolmeler.forEach(function (bm) {
-      dagit(bm, bm.B.kapi || 0, 2, function (j) { return !altAt[j] && !altAt[j - 1] && !nodes[j].kutu && !nodes[j].fener; }, function (j) {
+      dagit(bm, bm.B.kapi || 0, 2, function (j) { return !nodes[j].makara && !altAt[j] && !altAt[j - 1] && !nodes[j].kutu && !nodes[j].fener; }, function (j) {
         var gg = gateOn(allPts[j], target(nodes[j]), out.rings.concat(ffRings, hizRings, gates, portalNokta())); if (gg) gates.push(gg); return !!gg;
       });
       dagit(bm, bm.B.yay || 0, 3, function (j) { return serbest(j) && nodes[j].kind === 'ring' && nodes[j + 1]; }, function (j) {
@@ -1094,7 +1125,7 @@
       dagit(bm, bm.B.dal || 0, 5, function (j) {
         if (j < 1 || j + 4 >= nodes.length) return false;
         var once = halkaNesne(nodes[j - 1]); if (once && (once.yay != null || once.sarkac)) return false;
-        for (var q = j; q <= j + 4; q++) if (!nodes[q] || nodes[q].fener || nodes[q].kutu || altAt[q] || portalAt[q]) return false;
+        for (var q = j; q <= j + 4; q++) if (!nodes[q] || nodes[q].makara || nodes[q].fener || nodes[q].kutu || altAt[q] || portalAt[q]) return false;
         return true;
       }, function (j) {
         var hatlar = [];
@@ -1117,7 +1148,7 @@
       // Rastgele sayı yok; dagit() aynı. Ölçüm: node tools/zincir-olcum.js
       function zincirHalka(q) {
         // yan yol (ateşböceği ya da hız halkası çatalı) bitişiğinde zincir yok: biri seçilince öbürü kaçar, madalya imkânsızlaşır
-        if (!nodes[q] || nodes[q].fener || nodes[q].kutu || q > bm.son || portalAt[q] || altAt[q] || altAt[q - 1] || altAt[q + 1]) return null;
+        if (!nodes[q] || nodes[q].makara || nodes[q].fener || nodes[q].kutu || q > bm.son || portalAt[q] || altAt[q] || altAt[q - 1] || altAt[q + 1]) return null;
         var o = halkaNesne(nodes[q]);
         if (!o || o.yay != null || o.sarkac || o.kor || o.carkKur || o.cark || fenerHalka[o.x + ',' + o.y]) return null;
         return o;
@@ -1173,7 +1204,7 @@
     function rectUzak(rx, ry, rw, rh, px, py) { var dx = Math.max(rx - px, 0, px - (rx + rw)), dy = Math.max(ry - py, 0, py - (ry + rh)); return Math.hypot(dx, dy); }
     bolmeler.forEach(function (bm) {
       dagit(bm, bm.B.akinti || 0, 4, function (j) {
-        for (var q = j; q <= j + 3; q++) if (!nodes[q] || nodes[q].fener || nodes[q].kutu || portalAt[q]) return false;
+        for (var q = j; q <= j + 3; q++) if (!nodes[q] || nodes[q].makara || nodes[q].fener || nodes[q].kutu || portalAt[q]) return false;
         return j + 3 <= bm.son + 1;
       }, function (j) {
         var a = allPts[j + 1], b = target(nodes[j + 1]);
@@ -1227,7 +1258,7 @@
       rings: out.rings.reduce(function (acc, p) {
         var a = sh(p);
         if (p.cark) { for (var ck = 0; ck < 3; ck++) acc.push([a[0], a[1], 'cark', ck, p.cark]); return acc; } // çark: üç halka, merkez düğüm
-        if (fenerHalka[p.x + ',' + p.y]) a.push('fener'); else if (p.yay != null) a.push('yay', p.yay); else if (p.sarkac) a.push('sarkac'); else if (p.kor) a.push('kor');
+        if (p.makaraR) { a.push('makara', a[1] - p.makaraR); if (p.pay) a.push(p.pay); } else if (fenerHalka[p.x + ',' + p.y]) a.push('fener'); else if (p.yay != null) a.push('yay', p.yay); else if (p.sarkac) a.push('sarkac'); else if (p.kor) a.push('kor');
         acc.push(a); return acc;
       }, [])
         .concat(ffRings.map(function (a) { return [a.x, Math.round(a.y + off), 'ff']; }))
@@ -1237,7 +1268,7 @@
         .concat(dallar.reduce(function (acc, d) { return acc.concat([[d.b1.x, Math.round(d.b1.y + off), 'firlat'], [d.b2.x, Math.round(d.b2.y + off), 'ff', 'dal']]); }, [])),
       fireflies: zincirler.map(function (z) { return [z[0], Math.round(z[1] + off), z[2], z[3]]; }),
       gucler: gucler.map(function (g) { return [g[0], Math.round(g[1] + off), g[2]]; }),
-      dalB2: dallar.length ? [dallar[0].b2.x, Math.round(dallar[0].b2.y + off)] : null, dalSay: dallar.length, zincirSay: zN, carkSay: carklar.length,
+      dalB2: dallar.length ? [dallar[0].b2.x, Math.round(dallar[0].b2.y + off)] : null, dalSay: dallar.length, zincirSay: zN, carkSay: carklar.length, akintiSay: akintilar.length, gecitSay: portals.length, kapiSay: gates.length,
       akintilar: akintilar.map(function (ak) { return [ak[0], Math.round(ak[1] + off), ak[2], ak[3]]; }),
       yazilar: yazilar.map(function (yz) { return { x: yz.x, y: Math.round(yz.y + off), m: yz.m }; }),
       fenerler: bolmeler.filter(function (bm) { return bm.fener >= 0; }).map(function (bm) { return sh(target(nodes[bm.fener])); }),

@@ -1691,6 +1691,7 @@ li.yapay { opacity: .72; }
 #oyunEkrani .kap-perde { position: absolute; z-index: 8; inset: 0; display: flex; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
   background: rgba(12,9,26,.9); color: #fff; animation: ortuGir .25s ease both; touch-action: none; }
 #oyunEkrani .kap-perde[hidden] { display: none; }
+#oyunEkrani .katman.tanitim-katman.kap-ust { z-index: 9; } /* v0.99.57: Kapışma maç öncesi makara kartı perdenin üstünde */
 #oyunEkrani .kap-perde.kalk { animation: perdeKalk .3s ease-in both; }
 @keyframes perdeKalk { to { transform: translateY(-100%); } }
 .kp-ic { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; max-width: 400px; }

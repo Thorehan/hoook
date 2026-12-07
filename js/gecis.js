@@ -13,7 +13,7 @@
    Kayıt nesnesi üzerinde çalışır, DOM bilmez; Node'da da yüklenir (tools/gecis-test.js). */
 (function (root) {
   'use strict';
-  var KISA_DENEME = 100, IKINCI_FARK = 59, SURUM = 3, SURUM_IKINCI = 4, SURUM_FAZ2 = 5, SURUM_AYNA = 6;
+  var KISA_DENEME = 100, IKINCI_FARK = 59, SURUM = 3, SURUM_IKINCI = 4, SURUM_FAZ2 = 5, SURUM_AYNA = 6, SURUM_MAKARA = 7;
 
   // eski bölüm numarası → yeni numara (null: artık yok)
   function esle(eski, kisaSayi) {
@@ -97,8 +97,16 @@
     save.hikayeV = SURUM_AYNA;
     return true;
   }
+  // v0.99.57 (docs/makara-hikaye.md): makara giren bölümlerin hayaletleri eski yerleşimi gösterir, bir kez silinir (makara açıkken).
+  // Rekor, madalya, yıldız ve ödenen ateşböceği kalır. makaraMi(n): bölüm makaralı mı.
+  function makaraSifirla(save, hayalet, makaraMi) {
+    if ((save.hikayeV || 0) !== SURUM_AYNA) return false;
+    if (hayalet && hayalet.bolum) Object.keys(hayalet.bolum).forEach(function (k) { if (makaraMi(+k)) delete hayalet.bolum[k]; });
+    save.hikayeV = SURUM_MAKARA;
+    return true;
+  }
 
-  var api = { aynaSifirla: aynaSifirla, SURUM_AYNA: SURUM_AYNA, kisaGecis: kisaGecis, ikinciGecis: ikinciGecis, faz2Sifirla: faz2Sifirla, esle: esle, SURUM: SURUM, SURUM_IKINCI: SURUM_IKINCI, SURUM_FAZ2: SURUM_FAZ2, IKINCI_FARK: IKINCI_FARK };
+  var api = { makaraSifirla: makaraSifirla, SURUM_MAKARA: SURUM_MAKARA, aynaSifirla: aynaSifirla, SURUM_AYNA: SURUM_AYNA, kisaGecis: kisaGecis, ikinciGecis: ikinciGecis, faz2Sifirla: faz2Sifirla, esle: esle, SURUM: SURUM, SURUM_IKINCI: SURUM_IKINCI, SURUM_FAZ2: SURUM_FAZ2, IKINCI_FARK: IKINCI_FARK };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuGecis = api;
 })(typeof window !== 'undefined' ? window : this);

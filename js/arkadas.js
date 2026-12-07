@@ -224,7 +224,7 @@
         A.tur = m.tur; A.faz = 'mac'; A.sorCik = false;
         perdeKapat(); if (S().ustleriKapat) S().ustleriKapat();
         var R = rakip() || { ad: tx('Arkadaş'), gor: {} };
-        G.startKapisma(m.mod, null, null, { ag: { kanal: A.bag, tur: m.tur, mod: m.mod, tohum: m.tohum, enY: m.enY, kural: m.kural === 'puan' ? 'puan' : 'hiz', baslaAn: A.bag.yerelAn(m.baslaAn), ad: R.ad, gor: R.gor, koltuk: ben(),
+        G.startKapisma(m.mod, null, null, { ag: { kanal: A.bag, tur: m.tur, mod: m.mod, tohum: m.tohum, enY: m.enY, kural: m.kural === 'puan' ? 'puan' : 'hiz', makara: m.makara === true, baslaAn: A.bag.yerelAn(m.baslaAn), ad: R.ad, gor: R.gor, koltuk: ben(),
           rovans: function () { A.bag.gonder({ t: 'rovans' }); },
           odaya: function () { A.bag.gonder({ t: 'odaya' }); A.faz = 'bekle'; G.anaMenu(); if (A.oda) { A.oda.durum = 'bekle'; odaCiz(); } },
           menu: function () { sifirla(); menuyeDon(); } } });

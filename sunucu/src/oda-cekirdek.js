@@ -11,6 +11,8 @@
 // Protokol 2 (v0.99.55): 30 Saniye puan kuralı. Koltuk protokolü (K.p) her bağlanışta yazılır; maç başlarken iki koltuk da 2 ise
 // M.kural 'puan', değilse 'hiz' (AG.odaKural). Karar M.kural ile verilir; kural yazılmamış eski maç durumu 'hiz' sayılır.
 // Protokol 1 istemcisi değişmeden oynar: basla'daki kural alanını yok sayar, hız kuralı zaten onun gördüğü kuraldır.
+// Protokol 3 (v0.99.57): makara. Maç başlarken (rövanş dahil) iki koltuk da 3 ise M.makara true (AG.odaMakara), basla'da gider;
+// 1 ve 2 istemcileri alanı yok sayar ve makarasız oynar (öbür taraf da 3 olmadığından makara false).
 import AG from '../../js/kapisma-ag.js';
 import { temizAd } from './ad.js';
 
@@ -68,11 +70,12 @@ export class OdaCekirdek {
     D.tur++; D.durum = 'mac'; D.kapanis = null; D.sonuc = null; D.rovans = null;
     D.mac = { tur: D.tur, mod: D.mod, tohum: rastgele32(), enY: Math.min(D.k.kuran.enY, D.k.misafir.enY), baslaAn: simdi + BASLA_MS,
       kural: D.mod === 'otuz' ? AG.odaKural(D.k.kuran.p || 1, D.k.misafir.p || 1) : null,
+      makara: AG.odaMakara(D.k.kuran.p || 1, D.k.misafir.p || 1),
       sinir: simdi + BASLA_MS + ((AG.SINIR[D.mod].enCok || AG.SINIR[D.mod].sure) + 20) * 1000,
       d: { kuran: null, misafir: null }, haber: { kuran: simdi + BASLA_MS, misafir: simdi + BASLA_MS }, terk: {}, gecersiz: {}, son: {} };
     this.kalici = true;
     const M = D.mac;
-    c.giden.push(['hepsi', { t: 'basla', tur: M.tur, mod: M.mod, tohum: M.tohum, enY: M.enY, baslaAn: M.baslaAn, kural: M.kural, s: simdi }]);
+    c.giden.push(['hepsi', { t: 'basla', tur: M.tur, mod: M.mod, tohum: M.tohum, enY: M.enY, baslaAn: M.baslaAn, kural: M.kural, makara: M.makara, s: simdi }]);
   }
   _karar(c, simdi, zorla) {
     const D = this.D, M = D.mac; if (!M || D.durum !== 'mac') return;
@@ -125,7 +128,7 @@ export class OdaCekirdek {
     if (geri && D.k[obur(k)]) c.giden.push([obur(k), { t: 'geri', kim: k }]);
     this._odaYay(c);
     // maç ya da sonuç sürerken dönen tarafa durum yeniden gönderilir
-    if (D.mac) { const M = D.mac; c.giden.push([k, { t: 'basla', tur: M.tur, mod: M.mod, tohum: M.tohum, enY: M.enY, baslaAn: M.baslaAn, kural: M.kural, s: simdi, geri: true }]); }
+    if (D.mac) { const M = D.mac; c.giden.push([k, { t: 'basla', tur: M.tur, mod: M.mod, tohum: M.tohum, enY: M.enY, baslaAn: M.baslaAn, kural: M.kural, makara: !!M.makara, s: simdi, geri: true }]); }
     else if (D.sonuc && D.durum === 'sonuc') c.giden.push([k, Object.assign({ t: 'sonuc' }, D.sonuc)]);
     return c;
   }

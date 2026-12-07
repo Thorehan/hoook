@@ -32,9 +32,10 @@
   // Halka türünün Hikâye'de öğretildiği bölüm (v0.99.33: hız, yay, rüzgâr kapısı, sarkaç, geçit, fırlatma yolu da; Törehan
   // 05/12: sıradan 5. bölümde açıldığı için oyuncu öğrenmediği halkayla karşılaşmamalı)
   var OGRENME = { hiz: 10, kor: 20, yay: 22, kapi: 25, sarkac: 28, gecit: 37, dal: 41, cark: 50, akinti: 69 };
-  // v0.99.53 (Sarnıç, plan §6, Fable 06/12): makara I. bölme bitince (176) Yarış ve 30 Saniye'de; Sudan Kaç'a girmez.
-  // Bayrak arkasında (MAKARA.acik, oyunda SARNIC_YAYIN): kapalıyken türler ve parkurlar bugünkü gibi.
-  var MAKARA = { acik: false, bolum: 176 };
+  // v0.99.53 (Sarnıç, plan §6, Fable 06/12): makara Yarış ve 30 Saniye'de; Sudan Kaç'a girmez.
+  // v0.99.57 (docs/makara-hikaye.md): Hikâye'de öğretildiği bölüm (34) geçilince; deneme aralığı 'ara' düğüm (yan makarayla).
+  // Bayrak arkasında (MAKARA.acik, oyunda MAKARA_YAYIN): kapalıyken türler ve parkurlar bugünkü gibi.
+  var MAKARA = { acik: false, bolum: 34, ara: 10 };
   // v0.99.54 (Törehan 07/12, Fable C): 30 Saniye'de yeni kazanma kuralı, puan = en yüksek hız (m/sn) + yükseklik (m) ÷ bol.
   // v0.99.55 (Törehan onayı 07/12): bot maçlarında (sıradan, ranked) varsayılan; ?otuz=eski (Node OTUZ_ESKI=1) eski hız kuralı.
   // Ağ (arkadaş odası) maçlarında kazananı sunucu odanın kuralıyla verir (kapisma-ag.js agKarar, protokol 2; docs/otuz-puan.md).
@@ -59,7 +60,7 @@
     var A = AYAR[mod];
     acik = acik || acikTurler();
     var kapali = {}; ['hiz', 'yay', 'kapi', 'sarkac', 'gecit', 'dal'].forEach(function (k) { kapali[k] = acik[k] === false; });
-    var d = G.createEndless(tohum >>> 0, null, { kor: acik.kor, cark: acik.cark, akinti: acik.akinti, kapisma: true, kapali: kapali, makara: !!acik.makara && mod !== 'su' });
+    var d = G.createEndless(tohum >>> 0, null, { kor: acik.kor, cark: acik.cark, akinti: acik.akinti, kapisma: true, kapali: kapali, makara: !!acik.makara && mod !== 'su', makaraAra: MAKARA.ara });
     d.kapisma = mod; d.id = 'kapisma';
     if (mod === 'otuz' && acik.makara) d.itisTek = true; // makara itişi ile alev itişi toplanmaz
     d.suTakip = null; d.water = 0; d.waterSpeed = null; d.gucler = null;

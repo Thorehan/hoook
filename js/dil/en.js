@@ -1435,6 +1435,26 @@
     "Hız + yükseklik puanı · 30 sn": "Speed + height score · 30 s",
     "Puanı yüksek olan kazanır": "Higher score wins",
     "puanın {p}: {h} m/sn, {m} m": "your score {p}: {h} m/s, {m} m",
-    "rakibin puanı {p}": "rival score {p}"
+    "rakibin puanı {p}": "rival score {p}",
+    // v0.99.57 makara Hikâye bölümlerinde (?makara=1)
+    'Makara Rayı': 'Pulley Rail',
+    'Bekçinin makarası: tutun, seni rayında yukarı taşır. Halka altın parçadayken bırak: fırlarsın.': 'The keeper pulley: hold on and it carries you up its rail. Let go while the ring is on the gold part to launch.',
+    'Madenin eski makaraları hâlâ dönüyor.': 'The old mine pulleys still turn.',
+    'Tutun: makara seni rayında taşır.': 'Hold on: the pulley carries you up its rail.',
+    'Halka altın parçadayken bırak: fırlarsın.': 'Let go while the ring is on the gold part to launch.',
+    'Geç kalırsan tepede asılı kalırsın. Sıradakine atıl.': 'Too late and you hang at the top. Hook the next one.',
+    'Rüzgâr, hız, sarkaç, kor ve makara. Önce işarete bak.': 'Wind, speed, pendulums, cinders and pulleys. Look at the marker first.',
+    'Madenin son kuyusu: yay, sarkaç, rüzgâr, hız, kor ve makara. Öğrendiklerinin hepsi burada.': 'The last well of the mine: springs, pendulums, wind, speed, cinders and pulleys. Everything you learned is here.',
+    'Geçit taşır, yay fırlatır, makara çeker. Her çıkışta sıradakine hazır ol.': 'Gates carry, springs launch, pulleys pull. Be ready for the next one at every exit.',
+    'Fırlatma yolunda ip halkaya varmadan bırak. Yolda bir makara da var.': 'On a launch path, let go before the rope reaches the ring. There is a pulley on the way too.',
+    'Sarkaç, rüzgâr şeridi ve makara: önce işarete bak, sonra dokun.': 'Pendulum, wind strip and pulley: look at the marker first, then tap.',
+    'Parlak zincir, fırlatma yolu ve makara: üçü de akış ister.': 'Shining chain, launch path and pulley: all three need flow.',
+    'Mağaranın kalbine yaklaştın: geçit, sarkaç ve makara.': 'You are near the heart of the cave: gates, pendulums and pulleys.',
+    'Ahşap, sarkaç, rüzgâr ve makara dar merdivende.': 'Wood, pendulums, wind and pulleys on a narrow ladder.',
+    'Art arda yönlendirme: yay, geçit, makara, yine yay.': 'One redirect after another: spring, gate, pulley, spring again.',
+    'Rüzgâr, fırlatma yolu, zincir, akıntı ve makara. TAM bırakarak tırman; alevi koru.': 'Wind, launch path, chain, updraft and pulley. Climb with PERFECT releases; keep the flame.',
+    'İki yol, bir akıntı sütunu ve makara: akışla en kısa yol.': 'Two paths, an updraft column and a pulley: with flow, the shortest way.',
+    'Son kuyular. Fener yukarıda: yay, sarkaç, rüzgâr ve makara.': 'The last wells. The lantern is above: springs, pendulums, wind and pulleys.',
+    'Makara denemesi: skor tabloya gönderilmedi.': 'Pulley trial: score not sent to the leaderboard.'
   });
 })(typeof window !== 'undefined' ? window : this);

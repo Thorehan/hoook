@@ -743,6 +743,45 @@
         ['kova', 'Çıra, fenere hoş geldin.']
       ] }] }
   ];
+  // v0.99.57 (Törehan ve Fable 07/12, docs/makara-hikaye.md): makara halkası Kuyu Hikâye'sine girer. 34 öğretir (Maden Yolu → Makara Rayı,
+  // susuz), 35, 36 ve 38 ikişer makarayla pekiştirir, sonra 83'e dek her 4–6 bölümde bir bölüme makara. İkinci yolculuk aynı tariften.
+  // Bayrak arkasında: MAKARA_YAYIN kapalıyken (varsayılan) bu bölümler bugünkü tarifle kurulur; ?makara=1 (Node MAKARA=1) yeni tarifle.
+  // Yalnız listedeki alanlar değişir; bölme alanlarında 'bolme' bölmenin üstüne yazılır. Numaralar ve öbür bölümler aynı.
+  var MAKARA_VARSAYILAN = false; // Törehan "aç" deyince true (açılış günü işleri: docs/makara-hikaye.md sonu)
+  var MAKARA_URL = typeof location !== 'undefined' && /[?&]makara=1(&|$)/.test(location.search);
+  var MAKARA_ENV = typeof process !== 'undefined' && process.env && process.env.MAKARA === '1';
+  var MAKARA_YAYIN = MAKARA_VARSAYILAN || MAKARA_URL || MAKARA_ENV;
+  var MAKARA_OGRET = 34;
+  var MAKARA_TARIF = {
+    34: { ad: 'Makara Rayı', akis: 6, su: 0,
+      ipucu: 'Bekçinin makarası: tutun, seni rayında yukarı taşır. Halka altın parçadayken bırak: fırlarsın.',
+      bolme: { tur: 'ogret', n: 15, dy: [175, 215], duzen: 'zikzak', yay: 0, sarkac: 0, makara: 3, ff: 1, yazilar: [
+        [0, 'Madenin eski makaraları hâlâ dönüyor.'],
+        [3, 'Tutun: makara seni rayında taşır.'],
+        [6, 'Halka altın parçadayken bırak: fırlarsın.'],
+        [11, 'Geç kalırsan tepede asılı kalırsın. Sıradakine atıl.']
+      ] } },
+    35: { ipucu: 'Rüzgâr, hız, sarkaç, kor ve makara. Önce işarete bak.', bolme: { makara: 1 } },
+    36: { ipucu: 'Madenin son kuyusu: yay, sarkaç, rüzgâr, hız, kor ve makara. Öğrendiklerinin hepsi burada.', bolme: { makara: 1 } },
+    38: { ipucu: 'Geçit taşır, yay fırlatır, makara çeker. Her çıkışta sıradakine hazır ol.', bolme: { makara: 1 } },
+    42: { ipucu: 'Fırlatma yolunda ip halkaya varmadan bırak. Yolda bir makara da var.', bolme: { makara: 1 } },
+    47: { ipucu: 'Sarkaç, rüzgâr şeridi ve makara: önce işarete bak, sonra dokun.', bolme: { makara: 1 } },
+    52: { ipucu: 'Parlak zincir, fırlatma yolu ve makara: üçü de akış ister.', bolme: { makara: 1 } },
+    57: { ipucu: 'Mağaranın kalbine yaklaştın: geçit, sarkaç ve makara.', bolme: { makara: 1 } },
+    62: { ipucu: 'Ahşap, sarkaç, rüzgâr ve makara dar merdivende.', bolme: { makara: 1 } },
+    66: { ipucu: 'Art arda yönlendirme: yay, geçit, makara, yine yay.', bolme: { makara: 1 } },
+    72: { ipucu: 'Rüzgâr, fırlatma yolu, zincir, akıntı ve makara. TAM bırakarak tırman; alevi koru.', bolme: { makara: 1 } },
+    76: { ipucu: 'İki yol, bir akıntı sütunu ve makara: akışla en kısa yol.', bolme: { makara: 1 } },
+    80: { ipucu: 'Son kuyular. Fener yukarıda: yay, sarkaç, rüzgâr ve makara.', bolme: { makara: 1 } },
+    83: { bolme: { makara: 1 } }
+  };
+  function makaraTarif(t, o) {
+    var y = Object.assign({}, t);
+    ['ad', 'ipucu', 'akis', 'su'].forEach(function (k) { if (o[k] != null) y[k] = o[k]; });
+    y.bolmeler = t.bolmeler.map(function (b, i) { return i === 0 && o.bolme ? Object.assign({}, b, o.bolme) : b; });
+    return y;
+  }
+  if (MAKARA_YAYIN) KISA = KISA.map(function (t) { return MAKARA_TARIF[t.no] ? makaraTarif(t, MAKARA_TARIF[t.no]) : t; });
   function bul(no) { for (var i = 0; i < BOLUMLER.length; i++) if (BOLUMLER[i].no === no) return BOLUMLER[i]; return null; }
   // v0.99.18 (A4): bölüm adı, ipucu ve tebeşir yazıları dile göre (js/dil.js). Yalnız metin değişir: yerleşim,
   // rastgele sayılar ve kayıt aynı. Dil değişince sayfa yeniden yüklenir; Node'da (testler) Türkçe.
@@ -755,7 +794,10 @@
     });
   })();
   function kisaBul(no) { for (var i = 0; i < KISA.length; i++) if (KISA[i].no === no) return KISA[i]; return null; }
-  var api = { BOLUMLER: BOLUMLER, bul: bul, sayi: BOLUMLER.length, KISA: KISA, kisaBul: kisaBul, kisaSayi: KISA.length };
+  // makaralı bölümler: ilk yolculuk numarası (ikinci yolculukta + 83)
+  var MAKARA_BOLUM = Object.keys(MAKARA_TARIF).map(Number);
+  var api = { BOLUMLER: BOLUMLER, bul: bul, sayi: BOLUMLER.length, KISA: KISA, kisaBul: kisaBul, kisaSayi: KISA.length,
+    MAKARA_YAYIN: MAKARA_YAYIN, MAKARA_DENEME: MAKARA_YAYIN && !MAKARA_VARSAYILAN, MAKARA_OGRET: MAKARA_OGRET, MAKARA_BOLUM: MAKARA_BOLUM, MAKARA_TARIF: MAKARA_TARIF };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuBolumler = api;
 })(typeof window !== 'undefined' ? window : this);

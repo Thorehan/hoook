@@ -107,4 +107,20 @@ assert(!('uzunBest' in yeni) && !('kisaDeneme' in yeni) && !('uzunIkinci' in yen
 // v3 olmadan v4 çalışmaz
 assert.strictEqual(GC.ikinciGecis({ best: {}, hikayeV: 2 }, dep2, null), false);
 
-console.log('Tamam: kısa bölümlere geçiş (eşleme, taşınan bölümler, ödenmiş ateşböcekleri, ikinci yolculuk uzun → kısa, hayalet ve istatistik, Kâşif)');
+// 4) v0.99.57 makara: makaralı bölümlerin hayaletleri bir kez silinir; rekor, madalya ve ödenmiş ateşböceği kalır
+{
+  const mk = n => [34, 35, 80].indexOf(n > 83 ? n - 83 : n) >= 0;
+  const kay = { hikayeV: GC.SURUM_AYNA, best: { 34: { t: 20 }, 117: { t: 22 }, 33: { t: 9 } }, odenen: { 34: 3 } };
+  const hy = { bolum: { 33: 'a', 34: 'b', 117: 'c', 163: 'd', 50: 'e' } };
+  assert.strictEqual(GC.makaraSifirla(kay, hy, mk), true);
+  assert.deepStrictEqual(Object.keys(hy.bolum).sort(), ['33', '50']);
+  assert.strictEqual(kay.hikayeV, GC.SURUM_MAKARA);
+  assert.deepStrictEqual(kay.best, { 34: { t: 20 }, 117: { t: 22 }, 33: { t: 9 } }); assert.deepStrictEqual(kay.odenen, { 34: 3 });
+  // ikinci kez çalışmaz, yeni hayalet kalır
+  hy.bolum[34] = 'yeni';
+  assert.strictEqual(GC.makaraSifirla(kay, hy, mk), false); assert.strictEqual(hy.bolum[34], 'yeni');
+  // v6'ya gelmemiş kayıtta çalışmaz
+  assert.strictEqual(GC.makaraSifirla({ hikayeV: 5 }, { bolum: { 34: 'x' } }, mk), false);
+}
+
+console.log('Tamam: kısa bölümlere geçiş (eşleme, taşınan bölümler, ödenmiş ateşböcekleri, ikinci yolculuk uzun → kısa, hayalet ve istatistik, Kâşif, makara hayaletleri)');

@@ -495,6 +495,16 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 80. Makara Kuyu'da (v0.99.57, gizli, 10 dk)
+Adres: https://thorehan.github.io/hoook/?makara=1 (bayraksız adres eskisi gibi kalmalı). Haritada 34. bölüm "Makara Rayı" olmalı.
+- [ ] 34'ün bölüm sayfası: ad "Makara Rayı", ipucu "Bekçinin makarası: tutun, seni rayında yukarı taşır. …", akış hedefi x6.
+- [ ] 34'te ilk makara ekrana girince "Makara halkası" kartı çıkıyor mu? Tebeşir yazıları (4 tane) okunuyor mu, makaraların üstüne binmiyor mu?
+- [ ] Makaraya tutun, altın parçada bırak: fırlıyor musun? Geç kalınca tepede asılı kalıp sıradakine atılabiliyor musun?
+- [ ] 35, 36, 38'de ikişer makara; ipuçlarında "makara" geçiyor mu? Su yükselirken makara rahat mı, sıkıştırıyor mu?
+- [ ] Günlük Kuyu (`?makara=1`): 500 m'de 3–4 makara (bir kısmı duvar dibinde ya da karşı yanda). Sonuç kartında "Makara denemesi: skor tabloya gönderilmedi." yazıyor mu?
+- [ ] Kapışma → Sıradan → Yarış (34 geçilmiş kayıtla): "VS" ekranında makara kartı en üstte açılıyor mu, kapanınca 3·2·1 başlıyor mu? Maçta makara var mı?
+- [ ] Bayraksız adreste (https://thorehan.github.io/hoook/) 34 "Maden Yolu" mu, Günlük'te makara yok mu?
+
 ## 79. Arkadaş odasında 30 Saniye puan kuralı (v0.99.56, iki telefon, 6 dk)
 İki telefon da https://thorehan.github.io/hoook/ adresini yenilesin (v0.99.56 olmalı). Biri Kapışma → Arkadaşla → oda kurar, öbürü kodla katılır.
 - [ ] Oda kurarken mod listesinde 30 Saniye "Hız + yükseklik puanı · 30 sn" diyor mu?

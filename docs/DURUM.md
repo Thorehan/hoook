@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.56)
+## Son durum (v0.99.57)
+
+- **v0.99.57** (07/12/2026, Fable görevi, Törehan kararı): makara Kuyu Hikâye'sine ve modlara girdi, yayında gizli (`?makara=1`). Öğretim 34 "Makara Rayı" (eski Maden Yolu), pekiştirme 35, 36, 38, seyrek 42–83; ikinci yolculuk aynı tariften. Günlük ve Kapışma aralık 10 (6 ve 8 ölçümde kural bozdu). Oda protokol 3 sunucuda hazır; istemci `ODA_MAKARA` false (Fable Worker'ı dağıtınca true). Bayrak kapalıyken regresyon taban4 ile birebir. Telefon listesi §80. Açılış günü işleri `docs/makara-hikaye.md` §5; Törehan "aç" deyince.
 
 - **v0.99.56** (07/12/2026): Worker protokol 2 ile dağıtıldı (Fable, 85fc39c); arkadaş odasında 30 Saniye puan kuralı açık (`kapisma-ag.js` → `ODA_PUAN` true, istemci protokol 2). Gerçek Worker'a karşı `node tools/oda-uctan.js canli`: 2/2 → puan, 1/2, 2/1, 1/1 → hız, rövanşta kural korunuyor. `/oda/saglik` artık `protokol` (en büyük) ve `destek` listesini döner (sonraki Worker dağıtımında görünür). Telefon listesi §79 (iki telefonla oda).
 

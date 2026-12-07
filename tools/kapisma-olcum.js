@@ -10,6 +10,7 @@ var K = require('../js/kapisma.js');
 var N = +process.argv[2] || 12, SADECE = process.argv[3] || null;
 var A = K.AYAR, env = process.env;
 if (env.MAKARA) K.MAKARA.acik = true; // v0.99.53: makaralı parkur (Yarış, 30 Saniye; öğrenilmiş türler hepsi açık)
+if (env.MK_ARA) K.MAKARA.ara = +env.MK_ARA; // v0.99.57: makara deneme aralığı (varsayılan kapisma.js MAKARA.ara)
 if (env.KAP_YARIS_BITIS) A.yaris.bitisM = +env.KAP_YARIS_BITIS;
 if (env.KAP_SU_HIZ0) A.su.suHiz0 = +env.KAP_SU_HIZ0;
 if (env.KAP_SU_IKI) A.su.suIki = +env.KAP_SU_IKI;

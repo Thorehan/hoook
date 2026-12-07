@@ -99,6 +99,19 @@ function calistir(ok) {
   r = om.r; tm = t + BASLA_MS;
   r.o.mesaj('misafir', { t: 'rovans' }, tm + 30500); r.o.mesaj('kuran', { t: 'rovans' }, tm + 30600);
   ok(r.o.D.mac && r.o.D.mac.kural === 'puan', 'rövanşta kural yeniden yazılır');
+  // protokol 2 (makarasız istemci) ile 3 karşılaşınca kural yine puan
+  om = otuzMac(2, 3); ok(om.kural === 'puan' && om.so && om.so.neden === 'puan', '30 Saniye: protokol 2 ve 3 → puan kuralı');
+  // makara (v0.99.57, protokol 3): iki taraf 3 ise basla.makara true, değilse false; rövanşta yeniden yazılır; dönen tarafa da gider
+  const mkBasla = (pA, pB, mod) => { const q = ikiKisi(mod || 'yaris', pA, pB), cb = q.o.mesaj('kuran', { t: 'basla' }, t); return { q, k: ilet(cb, 'kuran', 'basla')[0], m: ilet(cb, 'misafir', 'basla')[0] }; };
+  let mb = mkBasla(3, 3); ok(mb.k.makara === true && mb.m.makara === true, 'makara: iki oyuncu protokol 3 → makara');
+  mb = mkBasla(3, 2); ok(mb.k.makara === false && mb.m.makara === false, 'makara: biri protokol 2 → makarasız');
+  mb = mkBasla(1, 3, 'otuz'); ok(mb.k.makara === false && mb.k.kural === 'hiz', 'makara: biri protokol 1 → makarasız, hız kuralı');
+  mb = mkBasla(3, 3, 'otuz'); ok(mb.k.makara === true && mb.k.kural === 'puan', 'makara: 30 Saniye protokol 3 → makara ve puan');
+  { const q = mb.q, tq = t + BASLA_MS; nab(q.o, tq + 30100); q.o.mesaj('kuran', { t: 'k', tur: 1, d: d(30, { maxVy: 1900, m: 300 }) }, tq + 30100); q.o.mesaj('misafir', { t: 'k', tur: 1, d: d(30, { maxVy: 2100, m: 150 }) }, tq + 30300);
+    q.o.mesaj('misafir', { t: 'rovans' }, tq + 30500); const cr = q.o.mesaj('kuran', { t: 'rovans' }, tq + 30600);
+    ok(ilet(cr, 'kuran', 'basla')[0].makara === true && q.o.D.mac.makara === true, 'makara: rövanşta yeniden yazılır');
+    q.o.kop('misafir', tq + 31000); const cg = q.o.baglan(mer({ token: q.mtoken, ad: 'Veli', enY: 12, p: 3 }), tq + 32000);
+    ok(ilet(cg, 'misafir', 'basla')[0].makara === true, 'makara: dönen tarafa maçla birlikte gider'); }
   r = otuzMac(AG.PROTOKOL, AG.PROTOKOL).r;
   // odaya dön
   c = r.o.mesaj('kuran', { t: 'odaya' }, tm + 31000); ok(r.o.D.durum === 'bekle' && ilet(c, 'misafir', 'odaya')[0].kim === 'kuran', 'odaya dön');
