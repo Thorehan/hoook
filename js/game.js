@@ -345,8 +345,8 @@
   }
   // Profil süsü (çerçeve, rozet): kuşanılanın küçük resmi (data URL); "Yok" ise null. Ana ekran, Profil, Kapışma VS kartı.
   var SUS_BELLEK = {};
-  function profilSus() {
-    var k = (save.dolap && save.dolap.kusan) || {}, out = { cerceve: null, rozet: null };
+  function profilSus(kusan) { // kusan: başkasının kuşandığı kimlikler (v0.99.61 canlı rakip); verilmezse oyuncununki
+    var k = kusan || (save.dolap && save.dolap.kusan) || {}, out = { cerceve: null, rozet: null };
     ['cerceve', 'rozet'].forEach(function (t) {
       var it = EKO.item(k[t]); if (!it || !it.renk || !KK) return;
       if (!SUS_BELLEK[it.id]) {
@@ -3102,7 +3102,7 @@
   }
   // Maç dışına çıkınca (ana menü, başka mod, yeni maç): zamanlayıcılar, perde, ray ve çık sorusu kapanır
   function kapTemizle() {
-    if (kap) { kap.zam.forEach(clearTimeout); kap.zam = []; cancelAnimationFrame(kap.raf); }
+    if (kap) { kap.zam.forEach(clearTimeout); kap.zam = []; cancelAnimationFrame(kap.raf); if (kap.canli) { kap.canli.iptal(); kap.canli = null; } } // v0.99.61: canlı arama kuyruktan çıkar
     $('kapPerde').hidden = true; $('kapPerde').className = 'kap-perde'; $('kapRay').hidden = true; $('kapCik').hidden = true;
     $('puan').classList.remove('son5');
   }
@@ -3140,11 +3140,17 @@
       var sure = function () { var s = Math.floor((performance.now() - t0) / 1000); if ($('kpSure')) $('kpSure').textContent = '0:' + (s < 10 ? '0' : '') + s; };
       var iv = setInterval(sure, 250); kap.zam.push(iv);
       kapCiraSal(t0);
-      kapZam(function () {
+      var botBul = function () {
         clearInterval(iv); $('kpBaslik').textContent = dl('Rakip bulundu'); $('kpSure').textContent = dl(M.rakip.ad) + ' · ' + dl('yapay');
         tone(660, 0.1, 'triangle', 0.05); setTimeout(function () { tone(990, 0.14, 'triangle', 0.05); }, 90); buzz(12);
         kapZam(function () { kapPerde(A.ranked ? 'cark' : 'kart'); }, 700);
-      }, bul);
+      };
+      // v0.99.61 (Görev 5b, ?canli=1): Sıradan'da gerçek rakip aranır (js/canli.js); 15 sn'de yoksa ya da sunucuya ulaşılamazsa aynı bot maçı.
+      // Eşleşince maç canli.js'den ağ moduyla başlar (startKapisma o.ag; bu perde ve zamanlayıcıları kapanır).
+      if (!A.ranked && !A.ag && window.KuyuCanli && window.KuyuCanli.acik()) {
+        var kc = kap, dus = function () { if (kap === kc && kc.faz === 'ara') { kc.canli = null; kapOlay('k_bot', Math.round((performance.now() - t0) / 1000)); kapZam(botBul, 300); } };
+        kap.canli = window.KuyuCanli.ara(kap.mod, { bot: dus });
+      } else kapZam(botBul, bul);
     } else if (faz === 'cark') {
       ic.innerHTML = '<div class="kp-aski kp-cark-aski"><i class="kp-ip" aria-hidden="true"></i><canvas class="kp-cark" id="kpCark" width="240" height="240" aria-hidden="true"></canvas>' +
         '<div class="kp-tabela"><h2 id="kpBaslik">' + dl('Çark dönüyor') + '</h2><p class="kp-sure" id="kpSure">&nbsp;</p></div></div>';
@@ -3154,7 +3160,7 @@
       ic.innerHTML = '<div class="kp-kartlar">' +
         '<div class="kp-oy kp-sen"><i class="kp-civi" aria-hidden="true"></i><span class="kp-cv"><canvas id="kpSenC" width="96" height="96" aria-hidden="true"></canvas>' + (SUS.cerceve ? '<img class="kp-cerceve" src="' + SUS.cerceve + '" alt="">' : '') + '</span><b>' + (SUS.rozet ? '<img class="kp-rozet" src="' + SUS.rozet + '" alt="">' : '') + dl('Sen') + '</b><small>' + kapAdTemiz(ad) + '</small></div>' + // v0.99.60: kuşanılan çerçeve ve rozet (bot döneminde yalnız oyuncunun)
         '<span class="kp-vs" aria-label="' + dl('karşı') + '">VS</span>' +
-        '<div class="kp-oy kp-rakip"><i class="kp-civi" aria-hidden="true"></i><canvas id="kpRakipC" width="96" height="96" aria-hidden="true"></canvas><b>' + (A.ag ? kapAdTemiz(M.rakip.ad) : dl(M.rakip.ad)) + '</b><small class="kp-yapay' + (A.ag ? ' kp-arkadas' : '') + '">' + dl(A.ag ? 'arkadaş' : 'yapay') + '</small></div>' +
+        kapRakipKart(A, M) +
         '</div>' +
         '<div class="kp-mod" style="--kp-renk:' + KAP_RENK[kap.mod] + '"><b>' + dl(KAP_AD[kap.mod]) + (A.ranked ? ' · ' + dl('Ranked') : '') + '</b><span>' + dl(kapKural(kap.mod, A.ag)) + '</span></div>' +
         (kap.yeniOyuncu ? '<p class="kp-ipucu">' + dl('Sol yarı sola, sağ yarı sağa kanca atar') + '</p>' : '') + // v0.99.38: ilk bölümleri geçmemiş oyuncuya
@@ -3184,6 +3190,14 @@
     }
   }
   var KAP_GOREV_IK = { akis: 'akis', tam: 'kanca', bossuz: 'nisan', azKanca: 'metre' };
+  // Maç kartında rakip: bot "yapay" (silik siluet), arkadaş odası "arkadaş", canlı eşleşme "oyuncu" + kuşandığı çerçeve ve rozet (v0.99.61)
+  function kapEtiket(ag) { return ag ? (ag.canli ? 'oyuncu' : 'arkadaş') : 'yapay'; }
+  function kapEtiketSinif(ag) { return 'kp-yapay' + (ag ? (ag.canli ? ' kp-oyuncu' : ' kp-arkadas') : ''); }
+  function kapRakipKart(A, M) {
+    var SUS = A.ag && A.ag.canli ? profilSus(A.ag.gor || {}) : { cerceve: null, rozet: null };
+    return '<div class="kp-oy kp-rakip"><i class="kp-civi" aria-hidden="true"></i><span class="kp-cv"><canvas id="kpRakipC" width="96" height="96" aria-hidden="true"></canvas>' + (SUS.cerceve ? '<img class="kp-cerceve" src="' + SUS.cerceve + '" alt="">' : '') + '</span>' +
+      '<b>' + (SUS.rozet ? '<img class="kp-rozet" src="' + SUS.rozet + '" alt="">' : '') + (A.ag ? kapAdTemiz(M.rakip.ad) : dl(M.rakip.ad)) + '</b><small class="' + kapEtiketSinif(A.ag) + '">' + dl(kapEtiket(A.ag)) + '</small></div>';
+  }
   function kapGorevYazi(g) { return dl(g.metin, { n: g.n % 1 ? fmt(g.n, 1) : g.n }); }
   function kapAdTemiz(s) { return String(s || '').replace(/[<>&"]/g, '').slice(0, 16); }
   // geri sayım bitti: ranked ücreti kesilir (vazgeçilirse ya da rakip bulunmazsa kesilmez), perde yukarı kayar, maç başlar
@@ -3240,6 +3254,8 @@
     return false;
   }
   function kapVazgec() { kapTemizle(); goHome(); }
+  // v0.99.61 ölçüm (Görev 5b, canlı eşleşme): k_eslesme (gerçek rakip bulundu) / k_bot (15 sn'de bota düştü); bolum = mod no, sure = bekleme sn
+  function kapOlay(tur, sn) { if (ONLINE && ONLINE.olay && KAP) ONLINE.olay(tur, Math.max(0, KAP.MODLAR.indexOf(kap ? kap.mod : 'yaris')), Math.max(0, sn | 0)); }
   // Rakip aranıyor: Çıra kancada salınır (hareket azaltma açıksa durur)
   function kapCiraSal(t0) {
     var c = $('kpCira'); if (!c) return;
@@ -3419,7 +3435,7 @@
           rk(b.m + ' m', dl('rakip {n} metrede', { n: b.m }));
       }
     }
-    var hh = kap.ag ? dl('Rakip: {ad} · arkadaş', { ad: kapAdTemiz(M.rakip.ad) }) : dl('Rakip: {ad} · yapay', { ad: dl(M.rakip.ad) });
+    var hh = kap.ag ? dl(kap.ag.canli ? 'Rakip: {ad} · oyuncu' : 'Rakip: {ad} · arkadaş', { ad: kapAdTemiz(M.rakip.ad) }) : dl('Rakip: {ad} · yapay', { ad: dl(M.rakip.ad) });
     if (kap.ag && (b.donuk || b.kopuk) && !M.bitti) hh += '<span class="kg-mini ag-bekle">' + dl('bağlantı bekleniyor') + '</span>'; // rakibin bağlantısı
     if (kap.ag && kap.benKopuk && !M.bitti) hh += '<span class="kg-mini ag-kopuk" role="img" aria-label="' + dl('bağlantın koptu') + '">' + AG_KOPUK_IK + '</span>'; // senin bağlantın (yazısız)
     if (kap.gorev) { // görev mini sayacı (≤14 px): akış ve TAM "12/30"; diğerleri yalnız ikon, bozulunca soluk; tamamlanınca bir kez sallanır
@@ -3511,7 +3527,7 @@
       return (d.sondu ? sureYazi(d.t) : sureYazi(s ? s.sure : d.t)) + ' · ' + d.m + ' m';
     }
     var satir = function (kim, adY, ek, d, kaz) { return '<div class="kap-satir ' + kim + (kaz ? ' kazanan' : '') + '"><b>' + adY + ek + '</b><span>' + deger(d) + '</span></div>'; };
-    var arkEk = ' <small class="kp-yapay kp-arkadas">' + dl('arkadaş') + '</small>';
+    var arkEk = ' <small class="' + kapEtiketSinif(kap.ag) + '">' + dl(kapEtiket(kap.ag)) + '</small>', canli = !!kap.ag.canli;
     if (!s) { // karar bekleniyor
       var neden = kap.mod === 'yaris' && a.status === 'won' ? 'Tepeye vardın' : a.sondu ? 'Söndün' : 'Süre doldu';
       $('kart').className = 'kart sonuc kap-sonuc ag-bekliyor';
@@ -3526,14 +3542,14 @@
     var nd = s.neden === 'kopma' ? (ben ? dl('{ad} bağlantıyı kaybetti', { ad: ad }) : dl('Bağlantı koptu')) : s.neden === 'terk' && ben ? dl('{ad} maçtan çıktı', { ad: ad }) : dl(KAP_AG_NEDEN[s.neden] || KAP_NEDEN[s.neden] || '');
     $('kart').className = 'kart sonuc kap-sonuc' + (ben ? ' kazandi' : '');
     $('kart').innerHTML =
-      '<div class="sonuc-bas"><h2>' + dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin') + '</h2><span>' + dl(KAP_AD[kap.mod]) + ' · ' + dl('Arkadaş odası') + ' · ' + nd + '</span></div>' +
+      '<div class="sonuc-bas"><h2>' + dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin') + '</h2><span>' + dl(KAP_AD[kap.mod]) + ' · ' + dl(canli ? 'Sıradan' : 'Arkadaş odası') + ' · ' + nd + '</span></div>' +
       '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, ben) + satir('rakip', ad, arkEk, s.rakip, s.kazanan === 'rakip') + '</div>' +
       passSatir() + '<p class="ag-rovans" id="agRovans" aria-live="polite"></p>' +
       '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Rövanş') + '</button>' +
-      '<div class="dur-iki"><button type="button" id="kapOdayaBtn">' + dl('Odaya dön') + '</button><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>';
+      '<div class="dur-iki"><button type="button" id="kapOdayaBtn">' + dl(canli ? 'Yeni rakip' : 'Odaya dön') + '</button><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>';
     showSheet();
     $('menuDonBtn').onclick = function () { var g = kap && kap.ag; if (g) g.menu(); };
-    $('kapOdayaBtn').onclick = function () { var g = kap && kap.ag; if (g) g.odaya(); };
+    $('kapOdayaBtn').onclick = function () { var g = kap && kap.ag; if (g) (g.canli ? g.yeni : g.odaya)(); }; // v0.99.61 canlı: aynı modda yeni arama
     $('yenidenBtn').onclick = function () {
       var g = kap && kap.ag; if (!g) return;
       if (kap.rovans && kap.rovans.kapandi) return;
@@ -3552,6 +3568,7 @@
     if (r && r.t === 'rovans' && !r[ben] && !r[rk]) { kap.rovansBen = 0; benIstedi = false; }
     btn.disabled = false; btn.textContent = dl('Rövanş'); el.className = 'ag-rovans'; $('kapOdayaBtn').hidden = false;
     if (r && (r.t === 'ayrildi' || r.kapandi)) {
+      if (kap.ag.canli) { el.textContent = dl('{ad} ayrıldı', { ad: ad }); btn.hidden = true; $('kapOdayaBtn').focus({ preventScroll: true }); return; } // v0.99.61: Yeni rakip kalır
       el.textContent = dl(r.kapandi ? '{ad} odayı kapattı' : '{ad} odadan ayrıldı', { ad: ad }); btn.hidden = true; $('kapOdayaBtn').hidden = !!r.kapandi;
       $('menuDonBtn').focus({ preventScroll: true }); return;
     }
@@ -4064,6 +4081,7 @@
   }
   function goHome() {
     istatBitir('terk');
+    if (kap && kap.ag && kap.ag.canli && window.KuyuCanli) window.KuyuCanli.birak(); // v0.99.61: canlı eşleşme odasından çıkılır (rakibe "ayrıldı")
     kapTemizle();
     closePause();
     paused = true;
@@ -4382,6 +4400,7 @@
     rankedAcik: rankedAcik, altinAcik: altinAcik, RANKED_ACILIS: RANKED_ACILIS,
     // v0.99.42 arkadaş odası (js/arkadas.js): oda iletisi maça; maçta mı; ana menüye dönüş; karakter görünümü ve ilerleme
     kapAgIleti: function (m) { return kapAgIleti(m); },
+    kapOlay: function (tur, sn) { kapOlay(tur, sn); }, // v0.99.61 (js/canli.js)
     kapAgMacta: function () { return !!(kap && kap.ag && mode === 'kapisma' && !$('oyunEkrani').hidden); },
     anaMenu: function () { goHome(); },
     sesGeldi: function () { tone(660, 0.09, 'triangle', 0.05); setTimeout(function () { tone(990, 0.12, 'triangle', 0.05); }, 90); buzz([10, 40, 10]); }, // arkadaş katıldı anı

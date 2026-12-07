@@ -2,6 +2,7 @@
 // WebSocket Hibernation: bekleme odasında bağlantılar açık dururken nesne bellekten çıkabilir, ileti gelince uyanır.
 // Kurallar oda-cekirdek.js'de; burada yalnız soket, depo ve saat.
 //   POST /kur {kod, mod} → { token }   (Worker çağırır; aynı kodun eski odası silinir)
+//   POST /kur {kod, mod, eslesme: true} → { token, token2 }   (v0.99.61: kuyruk nesnesi çağırır; eşleşme odası)
 //   GET  /ws (Upgrade: websocket)       (Worker yönlendirir; oda kodu ve hız sınırı Worker'da denetlenir)
 // Depoya yalnız durum değişince yazılır (konum iletilerinde yazılmaz). Maç sürerken saniyede bir saat (setInterval:
 // nesne bu sırada uyumaz); diğer süreler (oda kapanışı, bekleme kopması, rövanş) depo alarmıyla.
@@ -21,9 +22,10 @@ export class Oda {
       let b = {}; try { b = await istek.json(); } catch (e) { /* boş */ }
       for (const ws of this.ctx.getWebSockets()) { ws.serializeAttachment({ koltuk: null, eski: true }); try { ws.close(1000, 'yeni oda'); } catch (e) { /* */ } }
       await this.ctx.storage.deleteAll(); this.sonAlarm = undefined;
-      const token = this.C.kur(String(b.kod || ''), b.mod, Date.now());
+      // v0.99.61: eşleşme odası (kuyruk.js kurar): iki koltuk jetonlu, iki jeton döner
+      const y = b.eslesme ? this.C.kurEslesme(String(b.kod || ''), b.mod, Date.now()) : [this.C.kur(String(b.kod || ''), b.mod, Date.now())];
       await this._isle({ giden: [], kapat: [] });
-      return new Response(JSON.stringify({ token }), { headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify(b.eslesme ? { token: y[0], token2: y[1] } : { token: y[0] }), { headers: { 'Content-Type': 'application/json' } });
     }
     if (u.pathname.endsWith('/ws')) {
       if ((istek.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('websocket', { status: 426 });

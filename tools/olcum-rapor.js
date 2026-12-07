@@ -70,3 +70,12 @@ if (pbN.length) {
   console.log('\nPass basamakları (varış · alınan ücretsiz ödül):');
   pbN.forEach(n => console.log('  ' + String(n).padStart(2) + '. basamak: ' + String(pb[n]).padStart(5) + ' · ' + String(po[n] || 0).padStart(5)));
 }
+
+// v0.99.61 genel canlı eşleşme (?canli=1): mod başına gerçek rakip bulunan (k_eslesme) ve 15 sn'de bota düşen (k_bot) aramalar;
+// bolum = mod no (0 Yarış, 1 30 Saniye, 2 Sudan Kaç), sure = bekleme saniyesi
+const KMOD = ['Yarış', '30 Saniye', 'Sudan Kaç'], ke = {}, kb = {};
+sayac.filter(r => r.tur === 'k_eslesme' || r.tur === 'k_bot').forEach(r => { const m = r.tur === 'k_eslesme' ? ke : kb, x = m[r.bolum] || (m[r.bolum] = { n: 0, s: 0 }); x.n += r.n; x.s += r.s; });
+if (Object.keys(ke).length || Object.keys(kb).length) {
+  console.log('\nCanlı eşleşme (gerçek rakip · ort. bekleme · bota düşen):');
+  [0, 1, 2].forEach(i => { const e = ke[i] || { n: 0, s: 0 }, b = kb[i] || { n: 0, s: 0 }; if (e.n || b.n) console.log('  ' + KMOD[i].padEnd(10) + String(e.n).padStart(5) + ' · ' + (e.n ? (e.s / e.n).toFixed(1) : '-').padStart(5) + ' sn · ' + String(b.n).padStart(5) + (e.n + b.n ? ' (' + yuzde(e.n / (e.n + b.n)).trim() + ' gerçek rakip)' : '')); });
+}

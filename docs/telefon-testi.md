@@ -495,6 +495,20 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 83. Canlı eşleşme, Sıradan (v0.99.61, gizli, iki telefon, 10 dk)
+Worker dağıtılıp istemcide açıldıktan sonra (Fable haber verir). İki telefonda da adres `https://thorehan.github.io/hoook/?canli=1`. Ranked canlıda kapalı: orada bugünkü gibi bot.
+- [ ] Telefon A: Kapışma → Sıradan → 30 Saniye. "Rakip aranıyor" sayacı işliyor mu? Telefon B aynı modu 15 sn içinde seçsin: ikisinde de maç kartı çıktı mı (rakibin adı, kendi karakteri, yeşil "oyuncu" çipi, kuşandığı çerçeve/rozet)? Sayım iki telefonda aynı anda mı bitiyor?
+- [ ] Maçta rakip soluk görünüyor mu, akıcı mı? Üstte "Rakip: {ad} · oyuncu" yazıyor mu? İkisinde aynı kazanan mı çıktı?
+- [ ] Sonuç kartında "Sıradan" yazıyor mu, PP satırı var mı, altın ve rank satırı yok mu? İki telefonda da "Rövanş": yeni parkurda yeni maç başladı mı?
+- [ ] Biri "Ana menü"ye bassın: öbüründe "{ad} ayrıldı" çıkıp Rövanş kayboldu mu, "Yeni rakip" duruyor mu?
+- [ ] "Yeni rakip": yeniden arıyor mu? Öbür telefon aramazsa 15 sn sonra "Rakip bulundu · Acemi · yapay" ve bot maçı başladı mı?
+- [ ] Farklı modlar: A Yarış, B Sudan Kaç seçsin: eşleşmediler mi (ikisi de 15 sn'de bota)? Sonra ikisi de Sudan Kaç: eşleştiler mi?
+- [ ] Arama sırasında "Vazgeç": öbür telefon sonra arayınca onunla eşleşmedi mi? Arama sırasında uygulamayı kapat: öbürü onunla eşleşmedi mi?
+- [ ] Maçta bir telefonun interneti 2 sn kesilsin: maç sürüyor mu? 10 sn kesilsin: öbürü kopmayla kazandı mı?
+- [ ] Maçta "Maçtan çık": çıkan yenildi, öbüründe "{ad} maçtan çıktı" mı?
+- [ ] Bayraksız adreste (`?canli=1` olmadan) arama bugünkü gibi 1,5–3 sn'de botla mı?
+- [ ] İngilizce seçiliyken "player", "New rival", "{ad} left" mi?
+
 ## 82. Aylık pass (v0.99.60, 12 dk)
 Aralık 2026'da ön sezon "Kış Işığı" açık (15 basamak, yalnız ücretsiz şerit). Ocak'ı denemek için adrese `?ay=2027-01` ekle.
 - [ ] 5. bölümü geçmemiş yeni bir kayıtta Bugün kartı kilitli mi, sezon rozeti görünmüyor mu? 5. bölümden sonra Bugün kartının köşesinde basamak rozeti (yay ve sayı) çıktı mı?

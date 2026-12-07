@@ -42,14 +42,16 @@
   // Bağlantı: bilgi { ad, gor, enY }; dinle(ileti) sunucu iletilerini alır, ayrıca yerel olaylar:
   //   { t: '_acik' } ilk bağlanış · { t: '_kopuk' } bağlantı gitti (yeniden deneniyor) · { t: '_geri' } döndü ·
   //   { t: '_bitti', kod } bağlantı kalıcı kapandı (hata ya da kapat())
-  function Baglanti(kod, token, bilgi, dinle) {
-    this.kod = kod; this.token = token || null; this.bilgi = bilgi; this.dinle = dinle;
+  // sec.yol (v0.99.61, genel eşleşme odası, js/canli.js): WebSocket yolu (ör. /eslesme/oda/<ad>/ws); verilirse oda kodu sorulmaz
+  // (GET /oda/<kod> yok) ve sayfa yenilenince dönmek için sekmeye kaydedilmez.
+  function Baglanti(kod, token, bilgi, dinle, sec) {
+    this.kod = kod; this.token = token || null; this.bilgi = bilgi; this.dinle = dinle; this.yol = (sec && sec.yol) || null;
     this.koltuk = null; this.fark = 0; this.rtt = null; this.durum = 'baglaniyor'; this.deneme = 0; this.ilkAcik = false; this.bitti = false;
     this.olcum = { giden: 0, gelen: 0, bayt: 0 };
     this._ac();
   }
   Baglanti.prototype._ac = function () {
-    var b = this, url = adres('/oda/' + encodeURIComponent(this.kod) + '/ws').replace(/^http/, 'ws');
+    var b = this, url = adres(this.yol || '/oda/' + encodeURIComponent(this.kod) + '/ws').replace(/^http/, 'ws');
     var ws; try { ws = new WebSocket(url); } catch (e) { this._kapandi(); return; }
     this.ws = ws; this.acildi = false;
     ws.onopen = function () {
@@ -63,13 +65,13 @@
       if (m.t === 'pong') { b._pong(m); return; }
       if (m.t === 'hos') {
         b.koltuk = m.koltuk; b.token = m.token; b.deneme = 0;
-        saklaYaz({ kod: b.kod, token: b.token });
+        if (!b.yol) saklaYaz({ kod: b.kod, token: b.token });
         if (b.rtt == null) b.fark = m.s - Date.now();
         var ilk = !b.ilkAcik; b.ilkAcik = true; b.durum = 'acik';
         b.dinle({ t: ilk ? '_acik' : '_geri' });
         return;
       }
-      if (m.t === 'hata') { b.bitti = true; saklaYaz(null); b.dinle({ t: '_bitti', kod: m.kod }); return; }
+      if (m.t === 'hata') { b.bitti = true; if (!b.yol) saklaYaz(null); b.dinle({ t: '_bitti', kod: m.kod }); return; }
       b.dinle(m);
     };
     ws.onclose = function () { if (b.ws === ws) b._kapandi(); };
@@ -92,7 +94,7 @@
     clearTimeout(this.zam);
     var sonra = function () { b.zam = setTimeout(function () { if (!b.bitti) b._ac(); }, Math.min(3000, 300 * b.deneme)); };
     // iki denemeden sonra oda hâlâ var mı bir kez sorulur: kapanmış odaya inatla bağlanmak yanlış kod sınırını doldurmasın
-    if (this.ilkAcik && this.deneme === 2) {
+    if (this.ilkAcik && this.deneme === 2 && !this.yol) {
       bak(this.kod).then(sonra, function (e) {
         if (b.bitti) return;
         if (e.tur === 'yok' || e.tur === 'cok') { b.bitti = true; saklaYaz(null); b.dinle({ t: '_bitti', kod: e.tur === 'yok' ? 'kapandi' : 'cok' }); } else sonra();
@@ -111,11 +113,11 @@
   // Odadan çık: sunucuya haber verir, bağlantıyı kapatır
   Baglanti.prototype.kapat = function (ayril) {
     if (ayril !== false) this._yolla({ t: 'ayril' });
-    this.bitti = true; saklaYaz(null); clearTimeout(this.zam);
+    this.bitti = true; if (!this.yol) saklaYaz(null); clearTimeout(this.zam);
     var ws = this.ws; this.ws = null;
     if (ws) setTimeout(function () { try { ws.close(1000); } catch (e) { /* */ } }, 100);
   };
 
-  root.KuyuOda = { kur: kur, bak: bak, Baglanti: Baglanti, yedek: saklaOku, yedekSil: function () { saklaYaz(null); },
+  root.KuyuOda = { kur: kur, bak: bak, Baglanti: Baglanti, adres: adres, yedek: saklaOku, yedekSil: function () { saklaYaz(null); },
     hazir: function () { return !!(ONL && AG && typeof WebSocket !== 'undefined' && ONL.acik()); } };
 })(typeof window !== 'undefined' ? window : this);

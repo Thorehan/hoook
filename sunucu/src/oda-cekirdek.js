@@ -13,6 +13,10 @@
 // Protokol 1 istemcisi değişmeden oynar: basla'daki kural alanını yok sayar, hız kuralı zaten onun gördüğü kuraldır.
 // Protokol 3 (v0.99.57): makara. Maç başlarken (rövanş dahil) iki koltuk da 3 ise M.makara true (AG.odaMakara), basla'da gider;
 // 1 ve 2 istemcileri alanı yok sayar ve makarasız oynar (öbür taraf da 3 olmadığından makara false).
+// Eşleşme odası (Görev 5b, v0.99.61, docs/istisare-11-canli.md): kuyruk nesnesi (kuyruk.js) iki koltuğu jetonlarıyla önceden kurar
+// (kurEslesme); ikisi de bağlanınca maç kendiliğinden başlar. Başlat, mod ve odaya yok; biri ayrılınca (ya da 30 sn dönmezse) öbürüne
+// "ayrildi" gider ve oda kapanır (hata kodu 'rakip-ayrildi'). Biri 15 sn içinde hiç gelmezse oda 'gelmedi' koduyla kapanır.
+// Maç, karar, kopma (5 sn), terk, rövanş, protokol 2–3 ve enY kuralı arkadaş odasıyla aynı.
 import AG from '../../js/kapisma-ag.js';
 import { temizAd } from './ad.js';
 
@@ -22,6 +26,8 @@ export const BEKLE_KOPMA = 30e3;     // bekleme odasında bağlantı 30 sn için
 export const ROVANS_MS = 15e3;       // rövanş isteği 15 sn geçerli
 export const BASLA_MS = 5000;        // "basla"dan maçın ilk anına: maç kartı + 3·2·1 (iki tarafta aynı sunucu anı)
 export const ILETI_UST = 4096;       // bir iletinin en çok uzunluğu (bayt)
+export const ESLESME_GEL = 15e3;     // eşleşme odası: iki taraf bu sürede bağlanmazsa oda kapanır ('gelmedi')
+export const ESLESME_SONUC = 3 * 60e3; // eşleşme odası: sonuçtan sonra rövanş olmazsa 3 dk'da kapanır
 
 const KOLTUK = ['kuran', 'misafir'];
 const obur = k => (k === 'kuran' ? 'misafir' : 'kuran');
@@ -50,6 +56,14 @@ export class OdaCekirdek {
       kapanis: simdi + ODA_SURE, mac: null, sonuc: null, rovans: null };
     this.kalici = true;
     return token;
+  }
+  // Eşleşme odası (kuyruk kurar): iki koltuk jetonlarıyla hazır; dönüş [kuranJeton, misafirJeton]
+  kurEslesme(kod, mod, simdi) {
+    const a = jeton(), b = jeton(), K = token => ({ token, ad: 'Tırmanıcı', gor: {}, enY: 0, bagli: false, kopT: null, ilk: true });
+    this.D = { v: 1, kod, eslesme: true, kurT: simdi, durum: 'bekle', mod: AG.MODLAR.includes(mod) ? mod : 'yaris', tur: 0,
+      k: { kuran: K(a), misafir: K(b) }, kapanis: simdi + ESLESME_GEL, mac: null, sonuc: null, rovans: null };
+    this.kalici = true;
+    return [a, b];
   }
   var() { return !!this.D && this.D.durum !== 'kapali'; }
 
@@ -94,7 +108,7 @@ export class OdaCekirdek {
     if ((a && a.gecersiz) || (b && b.gecersiz)) s = { kazanan: a && a.gecersiz ? (b && b.gecersiz ? 'berabere' : 'b') : 'a', neden: 'gecersiz' };
     const kazanan = s.kazanan === 'a' ? 'kuran' : s.kazanan === 'b' ? 'misafir' : 'berabere';
     D.sonuc = { tur: M.tur, kazanan, neden: s.neden, d: { kuran: M.d.kuran, misafir: M.d.misafir } };
-    D.durum = 'sonuc'; D.kapanis = simdi + ODA_SURE; D.mac = null; this.kalici = true;
+    D.durum = 'sonuc'; D.kapanis = simdi + (D.eslesme ? ESLESME_SONUC : ODA_SURE); D.mac = null; this.kalici = true;
     c.giden.push(['hepsi', Object.assign({ t: 'sonuc' }, D.sonuc)]);
   }
 
@@ -113,7 +127,7 @@ export class OdaCekirdek {
     if (D.durum === 'kapali' || simdi - D.kurT > ODA_OMUR) { c.hata = 'kapandi'; return c; }
     let k = KOLTUK.find(x => D.k[x] && m.token && D.k[x].token === m.token) || null, yeni = false;
     if (!k) {
-      if (D.k.misafir || D.durum !== 'bekle') { c.hata = 'dolu'; return c; }
+      if (D.eslesme || D.k.misafir || D.durum !== 'bekle') { c.hata = 'dolu'; return c; }
       D.k.misafir = { token: jeton(), ad: 'Tırmanıcı', gor: {}, enY: 0, bagli: false, kopT: null };
       D.kapanis = simdi + ODA_SURE; // ikisi de odada: 10 dk içinde maç başlamazsa kapanır
       k = 'misafir'; yeni = true;
@@ -130,6 +144,8 @@ export class OdaCekirdek {
     // maç ya da sonuç sürerken dönen tarafa durum yeniden gönderilir
     if (D.mac) { const M = D.mac; c.giden.push([k, { t: 'basla', tur: M.tur, mod: M.mod, tohum: M.tohum, enY: M.enY, baslaAn: M.baslaAn, kural: M.kural, makara: !!M.makara, s: simdi, geri: true }]); }
     else if (D.sonuc && D.durum === 'sonuc') c.giden.push([k, Object.assign({ t: 'sonuc' }, D.sonuc)]);
+    // eşleşme odası: iki taraf da geldi → maç kendiliğinden başlar (yalnız ilk tur; sonrası rövanşla)
+    if (D.eslesme && D.durum === 'bekle' && D.tur === 0 && D.k.kuran.bagli && D.k.misafir.bagli) this._basla(c, simdi);
     return c;
   }
   // Soket kapandı (ağ koptu ya da uygulama kapandı)
@@ -149,10 +165,10 @@ export class OdaCekirdek {
     switch (m.t) {
       case 'ping': c.giden.push([k, { t: 'pong', c: m.c, s: simdi }]); break;
       case 'mod':
-        if (k === 'kuran' && D.durum === 'bekle' && AG.MODLAR.includes(m.mod) && m.mod !== D.mod) { D.mod = m.mod; this.kalici = true; this._odaYay(c); }
+        if (!D.eslesme && k === 'kuran' && D.durum === 'bekle' && AG.MODLAR.includes(m.mod) && m.mod !== D.mod) { D.mod = m.mod; this.kalici = true; this._odaYay(c); }
         break;
       case 'basla':
-        if (k === 'kuran' && D.durum === 'bekle' && D.k.misafir && D.k.kuran.bagli && D.k.misafir.bagli) this._basla(c, simdi);
+        if (!D.eslesme && k === 'kuran' && D.durum === 'bekle' && D.k.misafir && D.k.kuran.bagli && D.k.misafir.bagli) this._basla(c, simdi);
         break;
       case 'k': {
         if (!M || m.tur !== M.tur || simdi < M.baslaAn - 1000) break;
@@ -179,7 +195,7 @@ export class OdaCekirdek {
         }
         break;
       case 'odaya':
-        if (D.durum === 'sonuc') { D.durum = 'bekle'; D.rovans = null; D.kapanis = simdi + ODA_SURE; this.kalici = true; c.giden.push(['hepsi', { t: 'odaya', kim: k }]); this._odaYay(c); }
+        if (!D.eslesme && D.durum === 'sonuc') { D.durum = 'bekle'; D.rovans = null; D.kapanis = simdi + ODA_SURE; this.kalici = true; c.giden.push(['hepsi', { t: 'odaya', kim: k }]); this._odaYay(c); }
         break;
       case 'ayril': this._ayril(c, k, simdi); break;
     }
@@ -187,6 +203,11 @@ export class OdaCekirdek {
   }
   _ayril(c, k, simdi) {
     const D = this.D;
+    if (D.eslesme) { // eşleşme odası: maçtaysa terk sayılır, öbürüne haber gider, oda kapanır (rövanş yok)
+      if (D.mac) { D.mac.terk[k] = true; this._karar(c, simdi); }
+      if (D.k[obur(k)]) c.giden.push([obur(k), { t: 'ayrildi', kim: k }]);
+      this._kapat(c, 'rakip-ayrildi', k); return;
+    }
     if (k === 'kuran') { this._kapat(c, 'kuran-cikti', 'kuran'); return; }
     if (D.mac) { D.mac.terk.misafir = true; this._karar(c, simdi); }
     D.k.misafir = null; c.kapat.push('misafir');
@@ -199,12 +220,13 @@ export class OdaCekirdek {
   zaman(simdi) {
     const c = this._bos(), D = this.D;
     if (!D || D.durum === 'kapali') return c;
-    if (simdi - D.kurT > ODA_OMUR || (D.kapanis != null && simdi >= D.kapanis)) { this._kapat(c, 'kapandi'); return c; }
+    if (simdi - D.kurT > ODA_OMUR || (D.kapanis != null && simdi >= D.kapanis)) { this._kapat(c, D.eslesme && D.tur === 0 ? 'gelmedi' : 'kapandi'); return c; }
     if (D.durum === 'mac') this._karar(c, simdi, simdi >= D.mac.sinir);
     else {
       for (const k of KOLTUK) {
         const K = D.k[k];
         if (!K || K.bagli || K.kopT == null || simdi - K.kopT < BEKLE_KOPMA) continue;
+        if (D.eslesme) { if (D.tur > 0) { this._ayril(c, k, simdi); return c; } continue; } // ilk maçtan önce: 15 sn kuralı
         if (k === 'kuran') { this._kapat(c, 'kuran-cikti', 'kuran'); return c; }
         this._ayril(c, 'misafir', simdi);
       }

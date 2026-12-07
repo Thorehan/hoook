@@ -1,0 +1,72 @@
+// Hoook · genel eşleşme kuyruğu Durable Object'i (Görev 5b, v0.99.61; docs/istisare-11-canli.md). Tek nesne (adı 'genel'),
+// SQLite tabanlı sınıf (ücretsiz katman), WebSocket Hibernation: arayanlar beklerken nesne bellekten çıkabilir, ileti gelince uyanır.
+// Depoya hiç yazılmaz: bekleyenler soket eklerinde. Kurallar kuyruk-cekirdek.js'de; burada yalnız soket ve eşleşme odası kurma.
+//   GET /ws (Upgrade: websocket)   (Worker yönlendirir; köken Worker'da denetlenir)
+// Eşleşince oda nesnesinde (oda.js, ad 'e:<24 hane>') eşleşme odası kurulur, iki tarafa jetonu gider, kuyruk soketi kapanır.
+import { araDogrula, eskiler, ipSay, esBul, odaAdi, IP_UST, ARA_UST } from './kuyruk-cekirdek.js';
+
+const yaz = (ws, m) => { try { ws.send(JSON.stringify(m)); } catch (e) { /* kapanmış */ } };
+const ek = ws => { try { return ws.deserializeAttachment() || {}; } catch (e) { return {}; } };
+const kapat = (ws, kod, neden) => { try { ws.close(kod || 1000, neden || ''); } catch (e) { /* */ } };
+async function ipOzet(ip) { // gizlilik: IP yalnız kısaltılmış özetiyle ve yalnız soket açıkken (bellekte) tutulur
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hoook-kuyruk:' + ip));
+  return Array.from(new Uint8Array(h).slice(0, 8), b => b.toString(16).padStart(2, '0')).join('');
+}
+
+export class Kuyruk {
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; this.sira = 0; }
+  async fetch(istek) {
+    if ((istek.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('websocket', { status: 426 });
+    const pair = new WebSocketPair(), [istemci, sunucu] = Object.values(pair);
+    this.kabul(sunucu, await ipOzet(istek.headers.get('CF-Connecting-IP') || 'yerel'));
+    return new Response(null, { status: 101, webSocket: istemci });
+  }
+  kabul(ws, ip) { this.ctx.acceptWebSocket(ws); ws.serializeAttachment({ durum: 'yeni', ip }); }
+  _liste(haric) { return this.ctx.getWebSockets().filter(o => o !== haric).map(o => ({ ws: o, a: ek(o) })); }
+
+  async webSocketMessage(ws, veri) {
+    if (typeof veri !== 'string' || veri.length > ARA_UST) return;
+    let m; try { m = JSON.parse(veri); } catch (e) { return; }
+    const a = ek(ws), simdi = Date.now();
+    if (!m || m.t === 'ping') return;
+    if (m.t === 'iptal') { // eşleşiyorsa yok sayılır: "eslesti" zaten yolda (istemci onu alır)
+      if (a.durum === 'yeni' || a.durum === 'bekle') { ws.serializeAttachment(Object.assign(a, { durum: 'bitti' })); yaz(ws, { t: 'iptal' }); kapat(ws, 1000, 'iptal'); }
+      return;
+    }
+    if (m.t !== 'ara' || a.durum !== 'yeni') return;
+    const v = araDogrula(m);
+    if (v.hata) { ws.serializeAttachment(Object.assign(a, { durum: 'bitti' })); yaz(ws, { t: 'hata', kod: v.hata }); kapat(ws, 1000, v.hata); return; }
+    let L = this._liste(ws);
+    for (const x of eskiler(L, simdi)) { x.ws.serializeAttachment(Object.assign(x.a, { durum: 'bitti' })); yaz(x.ws, { t: 'hata', kod: 'sure' }); kapat(x.ws, 1000, 'sure'); }
+    L = this._liste(ws);
+    if (ipSay(L, a.ip) >= IP_UST) { ws.serializeAttachment(Object.assign(a, { durum: 'bitti' })); yaz(ws, { t: 'hata', kod: 'cok' }); kapat(ws, 1000, 'cok'); return; }
+    Object.assign(a, { durum: 'bekle', mod: v.mod, p: v.p, t: simdi, s: ++this.sira });
+    const es = esBul(L, v.mod, simdi);
+    if (!es) { ws.serializeAttachment(a); yaz(ws, { t: 'sira', mod: v.mod }); return; }
+    // eşleşti: iki taraf "eslesiyor" (başka aramaya verilmesin), oda kurulur
+    a.durum = 'eslesiyor'; ws.serializeAttachment(a);
+    es.a.durum = 'eslesiyor'; es.ws.serializeAttachment(es.a);
+    const ad = odaAdi();
+    let j = null;
+    try {
+      const y = await this.env.ODA.get(this.env.ODA.idFromName('e:' + ad)).fetch('https://oda/kur', { method: 'POST', body: JSON.stringify({ kod: 'e:' + ad, mod: v.mod, eslesme: true }) });
+      if (y.ok) j = await y.json();
+    } catch (e) { j = null; }
+    const S = this.ctx.getWebSockets(), acik = w => S.includes(w);
+    if (!j || !j.token || !j.token2) {
+      for (const w of [ws, es.ws]) if (acik(w)) { w.serializeAttachment(Object.assign(ek(w), { durum: 'bitti' })); yaz(w, { t: 'hata', kod: 'sunucu' }); kapat(w, 1000, 'sunucu'); }
+      return;
+    }
+    // kurulurken taraflardan biri gittiyse kalan kuyruğa geri döner (kurulan oda 15 sn'de kendiliğinden kapanır)
+    if (!acik(ws) || !acik(es.ws)) {
+      for (const [w, x] of [[ws, a], [es.ws, es.a]]) if (acik(w)) { x.durum = 'bekle'; w.serializeAttachment(x); }
+      return;
+    }
+    // ilk gelen (bekleyen) odayı "kuran" koltuğunda açar; ikisi de kuyruktan çıkar
+    yaz(es.ws, { t: 'eslesti', oda: ad, token: j.token, koltuk: 'kuran', mod: v.mod });
+    yaz(ws, { t: 'eslesti', oda: ad, token: j.token2, koltuk: 'misafir', mod: v.mod });
+    for (const w of [ws, es.ws]) { w.serializeAttachment(Object.assign(ek(w), { durum: 'bitti' })); kapat(w, 1000, 'eslesti'); }
+  }
+  async webSocketClose(ws, kod) { ws.serializeAttachment(Object.assign(ek(ws), { durum: 'bitti' })); kapat(ws, kod === 1005 ? 1000 : kod); }
+  async webSocketError(ws) { await this.webSocketClose(ws, 1011); }
+}

@@ -13,6 +13,7 @@
 
 import { temizAd } from './ad.js';
 import AG from '../../js/kapisma-ag.js'; // v0.99.56: /oda/saglik protokol listesi
+import { ODA_AD } from './kuyruk-cekirdek.js';
 
 const TAHTA = /^[hg]-\d{4}-\d{2}-\d{2}$/;
 const GUN_KAYMA = 3 * 3600e3; // oyunla aynı: gün ve hafta Türkiye saatine göre döner (js/game.js GUN_KAYMA)
@@ -111,7 +112,7 @@ async function skor(istek, env, dogrula, simdi) {
 // ---------- ölçüm (v0.99.10) ----------
 // Oyun deneme sonuçlarını cihazda toplayıp tek istekte gönderir; burada gün × olay × bölüm sayaçlarına eklenir.
 // Kişisel veri tutulmaz; olay_oyuncu yalnız (gün, anonim kimlik) çifti: günlük etkin oyuncu ve ertesi gün dönüş için.
-const OLAY_TUR = /^(acilis|[bgh]_(gecis|olum|terk|kosu)|pass_(basamak|odul))$/, // v0.99.60: pass_basamak (basamağa varış), pass_odul (ücretsiz ödül alındı); bolum = basamak no
+const OLAY_TUR = /^(acilis|[bgh]_(gecis|olum|terk|kosu)|pass_(basamak|odul)|k_(eslesme|bot))$/, // v0.99.60: pass_basamak (basamağa varış), pass_odul (ücretsiz ödül alındı); bolum = basamak no. v0.99.61: k_eslesme / k_bot (canlı eşleşme; bolum = mod no, sure = bekleme sn)
   OLAY_ARALIK = 20000, OLAY_EN = 60;
 async function olay(istek, env, dogrula, simdi) {
   const belge = (istek.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
@@ -222,6 +223,20 @@ export async function odaKapi(istek, env, kod, simdi) {
   }
   return null;
 }
+// ---------- genel eşleşme (Görev 5b, v0.99.61; docs/istisare-11-canli.md) ----------
+//   GET /eslesme/ws                → WebSocket, tek kuyruk nesnesine (sunucu/src/kuyruk.js; protokol kuyruk-cekirdek.js)
+//   GET /eslesme/oda/<24 hane>/ws  → WebSocket, eşleşme odasına (oda nesnesi 'e:<ad>'; koltuklar jetonlu, D1'e yazılmaz)
+// Kimlik istemez (misafir oynar; arkadaş odasına katılma gibi). Sınır: kuyrukta IP başına 4 arama (kuyruk nesnesi bellekte sayar).
+function eslesmeYol(istek, env, url) {
+  if (url.pathname === '/eslesme/ws') {
+    if (!env.KUYRUK || !env.ODA) return json({ hata: 'kapali' }, 503);
+    return env.KUYRUK.get(env.KUYRUK.idFromName('genel')).fetch(istek);
+  }
+  const m = /^\/eslesme\/oda\/([^/]{1,32})\/ws$/.exec(url.pathname);
+  if (!m || !ODA_AD.test(m[1])) return json({ hata: 'yok' }, 404);
+  if (!env.ODA) return json({ hata: 'kapali' }, 503);
+  return env.ODA.get(env.ODA.idFromName('e:' + m[1])).fetch(istek);
+}
 function kokenIzinli(istek, env) {
   const koken = istek.headers.get('Origin');
   return !koken || String(env.KOKENLER || '').split(',').map(s => s.trim()).includes(koken);
@@ -238,6 +253,11 @@ export async function isle(istek, env, ek) {
   let yanit;
   const odaYol = /^\/oda\/([^/]{1,8})(\/ws)?$/.exec(url.pathname);
   try {
+    if (url.pathname.startsWith('/eslesme/')) { // v0.99.61: genel eşleşme (yalnız WebSocket)
+      if (!kokenIzinli(istek, env)) return json({ hata: 'koken' }, 403);
+      if ((istek.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return json({ hata: 'websocket' }, 426);
+      return eslesmeYol(istek, env, url);
+    }
     if (odaYol && odaYol[2] && odaYol[1] !== 'saglik') { // WebSocket: başarılı yanıt (101) oda nesnesinden olduğu gibi döner
       if (!env.ODA) return json({ hata: 'kapali' }, 503);
       if (!kokenIzinli(istek, env)) return json({ hata: 'koken' }, 403);
@@ -246,7 +266,7 @@ export async function isle(istek, env, ek) {
       if (engel) return engel;
       return env.ODA.get(env.ODA.idFromName(odaYol[1])).fetch(istek);
     }
-    if (istek.method === 'GET' && url.pathname === '/oda/saglik') yanit = json({ ok: true, protokol: Math.max(...AG.PROTOKOL_DESTEK), destek: AG.PROTOKOL_DESTEK, oda: !!env.ODA }); // v0.99.56: dağıtılan sürüm görünsün
+    if (istek.method === 'GET' && url.pathname === '/oda/saglik') yanit = json({ ok: true, protokol: Math.max(...AG.PROTOKOL_DESTEK), destek: AG.PROTOKOL_DESTEK, oda: !!env.ODA, eslesme: !!env.KUYRUK }); // v0.99.56: dağıtılan sürüm görünsün
     else if (istek.method === 'POST' && url.pathname === '/oda') yanit = await odaKur(istek, env, dogrula, simdi);
     else if (istek.method === 'GET' && odaYol) yanit = (await odaKapi(istek, env, odaYol[1], simdi)) || json({ var: true });
     else if (istek.method === 'GET' && url.pathname === '/tablo') yanit = await tablo(url, env);
@@ -260,4 +280,5 @@ export async function isle(istek, env, ek) {
 
 export { temizAd, acikTahtalar };
 export { Oda } from './oda.js';
+export { Kuyruk } from './kuyruk.js';
 export default { fetch: (istek, env) => isle(istek, env) };

@@ -1364,6 +1364,11 @@
     "Arkadaşın": "Your friend",
     "arkadaş": "friend",
     "Rakip: {ad} · arkadaş": "Rival: {ad} · friend",
+    // v0.99.61: genel canlı eşleşme (Görev 5b, ?canli=1)
+    "oyuncu": "player",
+    "Rakip: {ad} · oyuncu": "Rival: {ad} · player",
+    "Yeni rakip": "New rival",
+    "{ad} ayrıldı": "{ad} left",
     "Arkadaşın oyunun eski sürümünde · sayfayı yenilesin": "Your friend has an old version · ask them to reload",
     "Bağlantı bekleniyor…": "Waiting for connection…",
     "bağlantı bekleniyor": "waiting for connection",

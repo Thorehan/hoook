@@ -61,7 +61,10 @@ function sahteNesneler(ag) {
       return { fetch: (u, init) => o.fetch(u instanceof Request ? u : new Request(u, init)) };
     }
   };
-  return { ODA, odalar };
+  // v0.99.61: genel eşleşme kuyruğu (tek nesne; kuyruk.js gerçek kodu)
+  const KQ = require('../sunucu/src/kuyruk.js'), kctx = ctxKur(), kuyruk = new KQ.Kuyruk(kctx, { ODA });
+  const KUYRUK = { idFromName: n => n, get: () => ({ fetch: () => new Response('yerel', { status: 501 }) }) };
+  return { ODA, odalar, KUYRUK, kuyruk };
 }
 
 // ---------- bağımlılıksız küçük WebSocket sunucusu (RFC 6455: metin, kapatma, ping) ----------
@@ -108,7 +111,7 @@ function kur(secenek) {
   const ek = process.argv.indexOf('--koken') > 0 ? ',' + process.argv[process.argv.indexOf('--koken') + 1] : '';
   const ag = secenek.ag || { gecikme: +arg('--gecikme', 0), titreme: +arg('--titreme', 0), kayip: +arg('--kayip', 0) };
   const N = sahteNesneler(secenek.odaModul || require('../sunucu/src/oda.js'));
-  const env = { DB: d1(db), FIREBASE_PROJE: 'yerel', KOKENLER: 'http://localhost:8766,http://127.0.0.1:8766' + ek, ODA: N.ODA };
+  const env = { DB: d1(db), FIREBASE_PROJE: 'yerel', KOKENLER: 'http://localhost:8766,http://127.0.0.1:8766' + ek, ODA: N.ODA, KUYRUK: N.KUYRUK };
   const saat = secenek.saat || Date.now;
   let sayac = 0;
   // Sahte Firebase: belge "sahte.<uid>", yenileme belgesi "yenile.<uid>"
@@ -143,14 +146,19 @@ function kur(secenek) {
   const gecik = () => ag.gecikme + Math.random() * ag.titreme;
   sunucu.on('upgrade', async (req, soket, kafa) => {
     const m = /^\/oda\/([^/?]{1,8})\/ws/.exec(req.url || '');
+    const me = /^\/eslesme\/oda\/([0-9a-f]{24})\/ws/.exec(req.url || ''), mk = /^\/eslesme\/ws(\?|$)/.test(req.url || ''); // v0.99.61
     const reddet = kod => { soket.write('HTTP/1.1 ' + kod + ' Hata\r\nConnection: close\r\n\r\n'); soket.destroy(); };
-    if (!m) return reddet(404);
+    if (!m && !me && !mk) return reddet(404);
     const koken = req.headers.origin;
     if (koken && !env.KOKENLER.split(',').includes(koken)) return reddet(403);
-    const engel = await W.odaKapi(new Request('http://localhost' + req.url, { headers: { 'CF-Connecting-IP': req.socket.remoteAddress || 'yerel' } }), env, m[1], saat());
-    if (engel) return reddet(engel.status);
+    if (m) {
+      const engel = await W.odaKapi(new Request('http://localhost' + req.url, { headers: { 'CF-Connecting-IP': req.socket.remoteAddress || 'yerel' } }), env, m[1], saat());
+      if (engel) return reddet(engel.status);
+    }
     const tel = wsYukselt(req, soket, kafa); if (!tel) return;
-    const oda = N.odalar.get(m[1]);
+    // kuyruk soketi ya da oda soketi (eşleşme odası 'e:<ad>'; kurulmamışsa boş oda nesnesi "yok" der)
+    if (me) N.ODA.get('e:' + me[1]);
+    const oda = mk ? N.kuyruk : N.odalar.get(me ? 'e:' + me[1] : m[1]);
     if (!oda) { tel.kapat(1011, 'yok'); return; }
     // oda.js'in gördüğü soket: gönderilen iletiler ağ koşuluna göre geciktirilir (sıra korunur), konum paketleri düşebilir
     // sıralı kuyruk: her yön tek zamanlayıcıyla, gönderildiği sırayla teslim (gerçek WebSocket gibi; ayrı setTimeout'lar aynı
@@ -170,7 +178,7 @@ function kur(secenek) {
       serializeAttachment(o) { ek = JSON.parse(JSON.stringify(o)); },
       deserializeAttachment() { return ek; }
     };
-    oda.kabul(ws);
+    if (mk) oda.kabul(ws, String(req.socket.remoteAddress || 'yerel') + (req.headers['x-sahte-ip'] || '')); else oda.kabul(ws);
     tel.onmesaj = veri => { sayim.gelen++; gelen(() => oda.webSocketMessage(ws, veri)); };
     tel.onkapat = kod => { gelen(() => { ws._ctx && ws._ctx._cik(ws); oda.webSocketClose(ws, kod); }); };
   });

@@ -1,0 +1,183 @@
+/* Hoook · genel canlı eşleşme uçtan uca (Görev 5b, v0.99.61; docs/istisare-11-canli.md). Gerçek zamanlı: her istemci oyunun
+   kendi kodu (js/canli.js + js/oda.js + kapisma.js ağ modu + bot) ile kuyruğa ve eşleşme odasına bağlanır; oyunun yerine küçük
+   bir sahte KuyuGame (startKapisma ağ maçını botla oynar, kapAgIleti iletileri alır).
+   Yerel: node tools/canli-uctan.js        → tools/sahte-sunucu.js (gerçek Worker, kuyruk ve oda nesnesi kodu)
+   Canlı: node tools/canli-uctan.js canli  → GERÇEK Worker (js/online.js AYAR.url); yalnız Worker dağıtıldıktan sonra.
+   Denetlenen:
+   1) üç mod aynı anda: iki istemci eşleşir, maç kendiliğinden başlar, kazanan ve neden aynı botların ağsız maçıyla aynı;
+      30 Saniye'de iki taraflı rövanş (yeni parkur); Yarış'tan sonra biri "Ana menü" → öbürüne "ayrıldı";
+      Sudan Kaç'ta biri maçın 8. sn'sinde kopar ve dönmez → öbürü ~5 sn sonra kopmayla kazanır
+   2) tek arayan 15 sn'de yerel bota düşer (kuyruğa girip sayfası kapanan biri onu eşleşmeye bağlamaz)
+   3) iptal (Vazgeç): iptal edenin araması kalmaz, sonra arayan 15 sn'de bota düşer
+   4) eşleşti ama rakip odaya hiç gelmedi → ~15 sn'de bota düşer */
+'use strict';
+const S = require('./sahte-sunucu.js');
+const K = require('../js/kapisma.js');
+const AG = require('../js/kapisma-ag.js');
+const CANLI = process.argv.includes('canli');
+AG.ISTEMCI_P = AG.PROTOKOL;
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+let hata = 0;
+const ok = (k, ad) => { console.log('  ' + (k ? '✓ ' : '✗ ') + ad); if (!k) hata++; };
+
+// Bir istemci: oyunun js/oda.js ve js/canli.js'i kendi window'uyla (iki istemci aynı süreçte ayrı nesneler)
+function Istemci(url, ad, guc) {
+  const I = this; I.ad = ad; I.guc = guc; I.gelen = []; I.maclar = []; I.botlar = []; I.olaylar = []; I.yeniArama = 0; I.menu = 0;
+  const ONL = { ayar: () => ({ url }), YEREL: { url }, acik: () => true };
+  const G = {
+    save: () => ({ profile: { name: ad } }), kusanilan: () => ({ govde: 'govde-mavi', cerceve: 'cerceve-altin' }), enYuksek: () => 999,
+    kapAgMacta: () => !!I.mac, kapOlay: (tur, sn) => I.olaylar.push([tur, sn]),
+    anaMenu: () => { I.menu++; I.mac = null; },
+    startKapisma: (mod, guc0, tohum0, o) => { if (o && o.ag) I.basla(o.ag); else I.yeniArama++; },
+    kapAgIleti: m => I.ileti(m)
+  };
+  const eski = { window: global.window, location: global.location };
+  global.window = { KuyuOnline: ONL, KuyuKapismaAg: AG, KuyuGame: G }; global.location = { search: '?canli=1' };
+  for (const f of ['../js/oda.js', '../js/canli.js']) { delete require.cache[require.resolve(f)]; require(f); }
+  I.O = global.window.KuyuOda; I.C = global.window.KuyuCanli; global.window = eski.window; global.location = eski.location;
+}
+Istemci.prototype.ara = function (mod) { const I = this; I.botNeden = null; I.botAn = null; I.araAn = Date.now(); I.h = I.C.ara(mod, { bot: n => { I.botNeden = n; I.botAn = Date.now(); I.botlar.push(n); } }); return I.h; };
+Istemci.prototype.basla = function (g) { // game.js kapKur + kapAgGonder ile aynı: ağ maçı, oyuncu yerine bot
+  const I = this, tohum = K.havuzTohum(g.mod, K.rng(g.tohum));
+  clearInterval(I.iv);
+  const M = new K.Mac({ mod: g.mod, tohum, rakip: new K.AgKaynagi(g.ad), acik: Object.assign(K.acikTurler(g.enY), { makara: g.makara === true }), ag: true, oyuncuBot: new K.Bot(I.guc, tohum ^ (I.guc + 1) * 7919) });
+  const mac = { g, tohum, M, sonuc: null, sonAn: null, sonucAn: null, rovans: null }; I.mac = mac; I.maclar.push(mac);
+  let buf = [], ornekT = 0, paketT = -1, sonGitti = false, acc = 0, onceki = null;
+  I.iv = setInterval(() => {
+    const simdi = Date.now(); if (simdi < g.baslaAn) return;
+    if (onceki == null) onceki = g.baslaAn;
+    acc += (simdi - onceki) / 1000; onceki = simdi;
+    let n = 0; while (acc >= 1 / 120 && n < 40 && !M.bitti) { M.adim(); acc -= 1 / 120; n++; }
+    if (M.bitti || sonGitti || I.dondu) return;
+    const T = M.oy.s.t;
+    if (T + 1e-9 >= ornekT) { buf.push(AG.ornek(M.oy.durum())); ornekT = Math.floor(T * 10 + 1e-6) / 10 + 0.1; if (buf.length > 20) buf.shift(); }
+    if (M.t - paketT >= AG.PAKET_MS / 1000 || M.oySon) {
+      if (g.kanal.gonder({ t: 'k', tur: g.tur, o: buf, d: M.ozet() })) { buf = []; paketT = M.t; if (M.oySon) { sonGitti = true; mac.sonAn = Date.now(); } }
+    }
+  }, 4);
+};
+Istemci.prototype.ileti = function (m) {
+  const I = this, mac = I.mac; I.gelen.push(m);
+  if (!mac) return;
+  if (m.t === 'k') mac.M.rakip.ekle(m.o, m.d);
+  else if (m.t === 'sonuc' && m.tur === mac.g.tur) { mac.sonuc = m; mac.sonucAn = Date.now(); clearInterval(I.iv); }
+  else if (m.t === 'rovans' || m.t === 'ayrildi') mac.rovans = m;
+};
+// aynı botların ağsız maçı (tools/oda-uctan.js ile aynı)
+function agsiz(mod, tohum, gA, gB, kural, makara) {
+  const ac = Object.assign(K.acikTurler(999), { makara: !!makara });
+  const a = new K.Taraf(mod, K.parkur(mod, tohum, ac, K.suTakvim(null)), K.suTakvim(null)), b = new K.Taraf(mod, K.parkur(mod, tohum, ac, K.suTakvim(null)), K.suTakvim(null));
+  const ba = new K.Bot(gA, tohum ^ (gA + 1) * 7919), bb = new K.Bot(gB, tohum ^ (gB + 1) * 7919);
+  for (let i = 0; i < 120 * 400; i++) {
+    if (!a.bitti && a.s.status === 'play' && !AG.sonMu(mod, AG.ozet(a.durum()))) ba.adim(a.s);
+    if (!b.bitti && b.s.status === 'play' && !AG.sonMu(mod, AG.ozet(b.durum()))) bb.adim(b.s);
+    if (!AG.sonMu(mod, AG.ozet(a.durum()))) a.adim();
+    if (!AG.sonMu(mod, AG.ozet(b.durum()))) b.adim();
+    const k = AG.agKarar(mod, AG.ozet(a.durum()), AG.ozet(b.durum()), kural);
+    if (k) return k;
+  }
+  return null;
+}
+async function sonucBekle(I, J, sn) { for (let i = 0; i < sn * 4 && !(I.mac && I.mac.sonuc && J.mac && J.mac.sonuc); i++) await bekle(250); await bekle(300); }
+function kararDenet(ad, I, J) { // I kuran mı misafir mi: koltuktan
+  const a = I.mac, b = J.mac, s = a && a.sonuc;
+  if (!s) { ok(false, ad + ': sonuç gelmedi'); return; }
+  const kuran = a.g.koltuk === 'kuran' ? I : J, misafir = kuran === I ? J : I;
+  const ref = agsiz(a.g.mod, a.tohum, kuran.guc, misafir.guc, a.g.kural, a.g.makara);
+  const refKaz = ref && (ref.kazanan === 'a' ? 'kuran' : ref.kazanan === 'b' ? 'misafir' : 'berabere');
+  ok(s.kazanan === refKaz && s.neden === ref.neden && b.sonuc && b.sonuc.kazanan === s.kazanan,
+    ad + ': ' + s.kazanan + '/' + s.neden + ' (beklenen ' + refKaz + '/' + (ref && ref.neden) + ') · kural ' + a.g.kural + ' · makara ' + (a.g.makara ? 'var' : 'yok') +
+    ' · tur ' + a.g.tur + ' · maç ' + (Math.max(s.d.kuran ? s.d.kuran.T : 0, s.d.misafir ? s.d.misafir.T : 0)).toFixed(1) + ' sn');
+}
+
+async function eslesmeTesti(url, mod, ekA, ekB) {
+  const A = new Istemci(url, 'Ayla', 3), B = new Istemci(url, 'Berk', 1);
+  A.ara(mod); await bekle(1200); B.ara(mod);
+  for (let i = 0; i < 40 && !(A.mac && B.mac); i++) await bekle(250);
+  const ga = A.mac && A.mac.g, gb = B.mac && B.mac.g;
+  ok(!!(ga && gb) && ga.koltuk === 'kuran' && gb.koltuk === 'misafir' && ga.tohum === gb.tohum && ga.mod === mod && ga.ad === 'Berk' && gb.ad === 'Ayla' && ga.canli && gb.gor && gb.gor.cerceve === 'cerceve-altin',
+    mod + ': eşleşti (ilk arayan kuran, aynı tohum, rakibin adı ve kuşandığı geliyor) · bekleme ' + (A.mac ? ((A.mac.g.bekledi || 0) / 1000).toFixed(1) : '?') + ' sn');
+  ok(A.olaylar.some(o => o[0] === 'k_eslesme') && B.olaylar.some(o => o[0] === 'k_eslesme'), mod + ': ölçüm k_eslesme');
+  if (!ga || !gb) return;
+  if (ekB) await ekB(A, B);
+  await sonucBekle(A, B, 200);
+  if (!ekB || !ekB.kopma) kararDenet(mod, A, B);
+  if (ekA) await ekA(A, B);
+  A.C.birak(); B.C.birak();
+}
+
+async function calistir(url) {
+  console.log('1) Üç mod aynı anda (Ayla İyi bot ilk arar, Berk Orta bot 1,2 sn sonra):');
+  const rovans = async (A, B) => { // 30 Saniye: iki taraflı rövanş
+    A.mac.g.rovans(); await bekle(800); B.mac.g.rovans();
+    for (let i = 0; i < 20 && !(A.maclar.length === 2 && B.maclar.length === 2); i++) await bekle(250);
+    ok(A.maclar.length === 2 && A.mac.g.tur === 2 && A.mac.tohum !== A.maclar[0].tohum, 'otuz: rövanş yeni turda, yeni parkur');
+    await sonucBekle(A, B, 60); kararDenet('otuz rövanş', A, B);
+  };
+  const cikis = async (A, B) => { // Yarış: Berk "Ana menü" → Ayla'ya "ayrıldı"
+    B.mac.g.menu();
+    for (let i = 0; i < 20 && !(A.mac && A.mac.rovans && A.mac.rovans.t === 'ayrildi'); i++) await bekle(250);
+    ok(!!(A.mac && A.mac.rovans && A.mac.rovans.t === 'ayrildi') && B.menu === 1, 'yaris: sonuçtan sonra Ana menü → rakibe "ayrıldı"');
+  };
+  const kopma = async (A, B) => { // Sudan Kaç: Berk 8. sn'de kopar, dönmez
+    await bekle(5000 + 8000);
+    const an = Date.now(); clearInterval(B.iv); B.dondu = true;
+    const ws = B.C.durum() && B.O; void ws; // bağlantı: canli.js içindeki Baglanti
+    const bag = B.mac.g.kanal; bag.bitti = true; try { bag.ws.close(); } catch (e) { /* */ }
+    for (let i = 0; i < 60 && !(A.mac.sonuc); i++) await bekle(250);
+    const s = A.mac.sonuc;
+    ok(!!s && s.kazanan === A.mac.g.koltuk && s.neden === 'kopma', 'su: rakip maçta kopup dönmeyince kazandın (kopma), ' + (s ? ((A.mac.sonucAn - an) / 1000).toFixed(1) : '?') + ' sn sonra');
+    B.mac.sonuc = s;
+  };
+  kopma.kopma = true;
+  await Promise.all([eslesmeTesti(url, 'yaris', cikis), eslesmeTesti(url, 'otuz', rovans), eslesmeTesti(url, 'su', null, kopma)]);
+
+  console.log('2–4) Bota düşme, iptal, gelmeyen rakip (aynı anda, ayrı modlarda):');
+  await Promise.all([
+    (async () => { // 2) tek arayan; önce biri kuyruğa girip sayfasını kapatır
+      const w = new WebSocket(url.replace(/^http/, 'ws') + '/eslesme/ws'); await new Promise(r => { w.onopen = r; });
+      w.send(JSON.stringify({ t: 'ara', p: AG.PROTOKOL, mod: 'yaris' })); await bekle(500); w.close(); await bekle(500);
+      const A = new Istemci(url, 'Tek', 2); A.ara('yaris');
+      for (let i = 0; i < 80 && !A.botNeden; i++) await bekle(250);
+      const sn = A.botAn ? (A.botAn - A.araAn) / 1000 : null;
+      ok(A.botNeden && !A.mac && sn >= 14.5 && sn < 18, 'yaris: gerçek rakip yok → ' + (sn ? sn.toFixed(1) : '?') + ' sn\'de bota düştü (' + A.botNeden + '); sayfası kapanan eşleşmedi');
+    })(),
+    (async () => { // 3) iptal
+      const A = new Istemci(url, 'Vaz', 2), B = new Istemci(url, 'Son', 2);
+      A.ara('otuz'); await bekle(1000); A.h.iptal(); await bekle(800);
+      B.ara('otuz');
+      for (let i = 0; i < 80 && !B.botNeden; i++) await bekle(250);
+      ok(!A.mac && !B.mac && !A.botNeden && B.botNeden, 'otuz: Vazgeç → kuyruktan çıktı; sonra arayan onunla eşleşmedi, ' + (B.botAn ? ((B.botAn - B.araAn) / 1000).toFixed(1) : '?') + ' sn\'de bota düştü');
+    })(),
+    (async () => { // 4) eşleşti, rakip gelmedi
+      const A = new Istemci(url, 'Gel', 2); A.ara('su'); await bekle(800);
+      const w = new WebSocket(url.replace(/^http/, 'ws') + '/eslesme/ws'); let es = null;
+      w.onmessage = e => { const m = JSON.parse(e.data); if (m.t === 'eslesti') es = m; };
+      await new Promise(r => { w.onopen = r; }); w.send(JSON.stringify({ t: 'ara', p: AG.PROTOKOL, mod: 'su' }));
+      for (let i = 0; i < 80 && !A.botNeden; i++) await bekle(250);
+      const sn = A.botAn ? (A.botAn - A.araAn) / 1000 : null;
+      ok(!!es && A.botNeden && !A.mac, 'su: eşleşti ama rakip odaya gelmedi → ' + (sn ? sn.toFixed(1) : '?') + ' sn\'de bota düştü (' + A.botNeden + ')');
+    })()
+  ]);
+}
+
+// Tarayıcıda elle denemek için rakip: node -e "require('./tools/canli-uctan.js').rakip('http://localhost:8767', 'otuz')"
+module.exports = { Istemci, rakip: (url, mod, guc) => { const R = new Istemci(url, 'Deniz', guc == null ? 2 : guc); R.ara(mod || 'yaris'); return R; } };
+if (require.main === module) (async () => {
+  let url, kapat = () => {};
+  if (CANLI) {
+    url = require('../js/online.js').AYAR.url;
+    const sg = await fetch(url + '/oda/saglik').then(r => r.json()).catch(e => ({ hata: String(e) }));
+    console.log('Canlı Worker: ' + url + ' · /oda/saglik ' + JSON.stringify(sg));
+    if (!sg.eslesme) { console.log('Worker\'da genel eşleşme yok (dağıtılmadı).'); process.exit(1); }
+  } else {
+    const k = S.kur({ ag: { gecikme: 0, titreme: 0, kayip: 0 } });
+    await new Promise(r => k.sunucu.listen(0, '127.0.0.1', r));
+    url = 'http://127.0.0.1:' + k.sunucu.address().port; kapat = () => k.sunucu.close();
+    console.log('Yerel sunucu: ' + url);
+  }
+  await calistir(url);
+  kapat();
+  console.log(hata ? hata + ' HATA' : 'Tamam: hata yok');
+  process.exit(hata ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

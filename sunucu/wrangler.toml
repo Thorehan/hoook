@@ -20,6 +20,15 @@ database_id = "3bb9ce0c-e7af-4550-8c9d-fff2718d655f"
 name = "ODA"
 class_name = "Oda"
 
+# Genel eşleşme (Görev 5b, v0.99.61): tek kuyruk nesnesi ('genel'). Depoya yazmaz; SQLite sınıfı ücretsiz katman için.
+[[durable_objects.bindings]]
+name = "KUYRUK"
+class_name = "Kuyruk"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Oda"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Kuyruk"]
