@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.67)
+## Son durum (v0.99.68)
+
+- **v0.99.68** (08/12/2026, Fable Görev 10, Törehan): Kapışma "Rakip aranıyor" halatı burkulmuş sallanıyordu (üstte dik duran 28 px CSS ipi + altında sallanan tuval ipi). Halat artık tek tuvalde tepeden uca tek parça, Çıra ucunda onunla döner; düzen ve süre aynı. Arkadaş odası "Oda kuruluyor…" da düzeldi. Önce/sonra `docs/halat/`, telefon listesi §87.
 
 - **v0.99.67** (08/12/2026, Fable Görev 9 Aşama 2, Törehan taslağı onayladı 08/12): **öğretim**. 1. bölüm (ilk yolculuk) adım adım rehber: yarım ekran başparmak bölgesi, sıradaki halkaya bağ, parmak ve çip ("Bas, basılı tut", "Bırak", "Buraya", kısa dokunuşta "Basılı tut"); 3 doğrudan sonra Faz 2, 5 doğru + son ikisi hatasız ya da 10 tutunmada biter; 2. bölüm ilk 2 tutunma Faz 2, 2–3. bölümde aynı tutunmada iki hatada Faz 1 desteği. Tanıtım kartları koşu başına taşındı (tek cümle, en çok 2 satır, "YENİ", "Başla"; Günlük/Haftalık'ta 300 m gölge üretim, gerçek koşunun rastgele sayıları aynı); bölüm içinde 2,5 sn'lik asılı etiket, oyun durmaz. `bos` kartı kalktı, 19. bölüme `bosBirak` kuralı; akış sonuç kartında bir satır. Mekanik/nişan/üretici aynı, regresyon taban5 ile birebir. Ölçüm `og_*`: ✅ Worker dağıtıldı (Fable, sürüm 4cf5ff97). Belge `docs/ogretim-yaklasim.md` (§5 uygulama), görüntüler `docs/ogretim/uygulama/`, telefon listesi §86.
 

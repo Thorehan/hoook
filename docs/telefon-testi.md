@@ -495,6 +495,12 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 87. "Rakip aranıyor" halatı (v0.99.68, Görev 10, 2 dk)
+- [ ] Kapışma → Sıradan → bir mod: "Rakip aranıyor" ekranında halat tepeden Çıra'ya kadar tek parça, düz bir çizgi olarak mı sallanıyor? Hiçbir anda kırık ya da katlanmış görünmüyor mu?
+- [ ] Çıra halatın ucunda kalıyor, halatla birlikte mi dönüyor? Tabela ve Vazgeç eskisiyle aynı yerde mi?
+- [ ] Arkadaşla → Oda kur: "Oda kuruluyor…" ekranında da aynısı.
+- [ ] Hareket azaltma açıkken halat dik ve durgun mu?
+
 ## 86. Öğretim: 1. bölüm rehberi, koşu başı kartı, asılı etiket (v0.99.67, Görev 9, 10 dk)
 Yeni bir kayıtla dene (uygulama verisini sil ya da tarayıcıda gizli sekme).
 - [ ] 1. bölümde ekranın alt yarısında bir yan parlıyor, halkaya kesikli çizgi uzanıyor, parmak "Bas, basılı tut" diyor mu? Parmak başparmağının altında kalıp çipi kapatmıyor mu?

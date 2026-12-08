@@ -3113,7 +3113,7 @@
     P.hidden = false; P.className = 'kap-perde faz-' + faz;
     active = null; bekleyen = null;
     if (faz === 'ara') {
-      ic.innerHTML = '<div class="kp-aski"><i class="kp-ip" aria-hidden="true"></i><canvas class="kp-cira" id="kpCira" width="120" height="120" aria-hidden="true"></canvas>' +
+      ic.innerHTML = '<div class="kp-aski"><canvas class="kp-cira kp-cira-ip" id="kpCira" width="160" height="146" aria-hidden="true"></canvas>' +
         '<div class="kp-tabela"><h2 id="kpBaslik">' + dl('Rakip aranıyor') + '</h2><p class="kp-sure" id="kpSure">0:00</p></div></div>' +
         '<button type="button" class="kp-vazgec" id="kpVazgec">' + dl('Vazgeç') + '</button>';
       $('kpVazgec').onclick = kapVazgec;
@@ -3251,17 +3251,32 @@
     ONLINE.olay(tip + '_' + tur, Math.max(0, KAP.MODLAR.indexOf(kap.mod)), bas ? 0 : (s ? s.sure : M.t) || 0, !bas && s && s.kazanan === 'oy' ? 1 : 0);
   }
   function kapOlay(tur, sn) { if (ONLINE && ONLINE.olay && KAP) ONLINE.olay(tur, Math.max(0, KAP.MODLAR.indexOf(kap ? kap.mod : 'yaris')), Math.max(0, sn | 0)); }
+  // Askıda Çıra (rakip aranıyor; arkadaş odası "kuruluyor"): halat tepedeki askı noktasından uca tek parça çizilir,
+  // Çıra halatın ucunda onunla birlikte döner. v0.99.68: eskiden üstteki 28 px'lik sabit CSS ipi dik dururken tuvaldeki
+  // ip onun altından sallanıyordu; birleşim yerinde halat kırık görünüyordu. Tuval artık o ipin yerini de kaplar
+  // (.kp-cira-ip 160×146, düzen aynı) ve cihaz piksel oranında çizilir.
+  var ASKI_IP = 100, ASKI_GOVDE = 14, ASKI_SAL = 0.26;
+  function askiCiraCiz(c, t, L) {
+    var dpr = Math.min(3, window.devicePixelRatio || 1), W = c.clientWidth || 160, H = c.clientHeight || 146;
+    var pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+    if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }
+    var x = c.getContext('2d'), a = reduceMotion ? 0 : Math.sin(t * 2.4) * ASKI_SAL;
+    var ip = Math.min(ASKI_IP, H - 46), r = 15;
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+    x.save(); x.translate(W / 2, 0); x.rotate(-a); // +y ekseni halat boyunca
+    x.lineCap = 'butt';
+    x.strokeStyle = 'rgba(21,17,42,.45)'; x.lineWidth = 3; x.beginPath(); x.moveTo(1, 0); x.lineTo(1, ip); x.stroke(); // CSS ipinin gölgesi gibi
+    x.strokeStyle = '#efe2c4'; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, ip + 2); x.stroke();
+    if (KK) KK.ciz(x, 0, ip + ASKI_GOVDE, r, t, L, { x: Math.sin(a) * 0.6, y: -0.8 }); else { x.fillStyle = '#ff7a2f'; x.beginPath(); x.arc(0, ip + ASKI_GOVDE, r, 0, 7); x.fill(); }
+    x.restore();
+  }
   // Rakip aranıyor: Çıra kancada salınır (hareket azaltma açıksa durur)
   function kapCiraSal(t0) {
     var c = $('kpCira'); if (!c) return;
-    var x = c.getContext('2d'), k = kap;
+    var k = kap;
     var ciz = function (now) {
       if (kap !== k || k.faz !== 'ara' || !c.isConnected) return;
-      var t = (now - t0) / 1000, a = reduceMotion ? 0 : Math.sin(t * 2.4) * 0.32;
-      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 120, 120);
-      var px = 60 + Math.sin(a) * 70, py = 4 + Math.cos(a) * 70;
-      x.strokeStyle = '#efe2c4'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(60, 0); x.lineTo(px, py); x.stroke();
-      if (KK) KK.ciz(x, px, py + 14, 15, t, look(), { x: Math.sin(a) * 0.6, y: -0.8 }); else { x.fillStyle = '#ff7a2f'; x.beginPath(); x.arc(px, py + 14, 15, 0, 7); x.fill(); }
+      askiCiraCiz(c, (now - t0) / 1000, look());
       if (!reduceMotion) k.raf = requestAnimationFrame(ciz);
     };
     k.raf = requestAnimationFrame(ciz); ciz(t0);
@@ -4906,6 +4921,7 @@
     toggleHaptics: function () { save.haptics = save.haptics === false; persist(); if (save.haptics) buzz(20); return save.haptics; },
     unlockAudio: function () { ac(); },
     pause: function () { pauseGame(); },
+    askiCiraCiz: askiCiraCiz, // v0.99.68: arkadaş odası "kuruluyor" perdesi de aynı halatı çizer (arkadas.js)
     kosuKartAcik: function () { return introOpen; }, // v0.99.67: koşu başı kartı açıkken hikâye etiketi bekler (screens.js)
     resume: function () { resumeGame(); },
     // Android geri tuşu (v0.80): oyun ekranında Escape ile aynı sıra; işlendiyse true

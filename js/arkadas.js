@@ -38,8 +38,10 @@
   function salinanCira(c, t0) {
     if (!c) return;
     var x = c.getContext('2d'), W = c.width, H = c.height, L = G.gorunumAl(G.kusanilan());
+    var ip = G.askiCiraCiz && /kp-cira-ip/.test(c.className); // v0.99.68: askıda Çıra tek parça halatla (game.js)
     var ciz = function (now) {
       if (!c.isConnected) return;
+      if (ip) { G.askiCiraCiz(c, (now - t0) / 1000, L); if (!reduceMotion) A.raf = requestAnimationFrame(ciz); return; }
       var t = (now - t0) / 1000, a = reduceMotion ? 0 : Math.sin(t * 2.4) * 0.3, r = W * 0.12, uz = H * 0.55;
       x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
       var px = W / 2 + Math.sin(a) * uz, py = Math.cos(a) * uz;
@@ -56,7 +58,7 @@
   // Yükleniyor: "Oda kuruluyor…" / "Odaya katılıyor…" + Vazgeç
   function yukleniyor(metin) {
     perdeAc();
-    $('odaIc').innerHTML = '<div class="kp-aski"><i class="kp-ip" aria-hidden="true"></i><canvas class="kp-cira" id="odaCira" width="120" height="120" aria-hidden="true"></canvas>' +
+    $('odaIc').innerHTML = '<div class="kp-aski"><canvas class="kp-cira kp-cira-ip" id="odaCira" width="160" height="146" aria-hidden="true"></canvas>' +
       '<div class="kp-tabela"><h2 id="odaBaslik">' + tx(metin) + '</h2></div></div>' +
       '<button type="button" class="kp-vazgec" id="odaVazgec">' + tx('Vazgeç') + '</button>';
     salinanCira($('odaCira'), performance.now());
