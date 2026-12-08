@@ -2925,7 +2925,7 @@ html.oyun4 #duraklat .anahtar::before { content: ''; position: absolute; inset: 
 .dur-madalya[hidden] { display: none; }
 @media (max-height: 700px) { html.oyun4 #duraklat > .kart { gap: 8px; } html.oyun4 #duraklat button.ana { min-height: 52px; } }
 @media (prefers-reduced-motion: reduce) { html.oyun4 #duraklat > .kart, html.oyun4 #duraklat.kapaniyor > .kart { animation: none; } html.oyun4 #oyunEkrani #menuBtn { transition: none; } }
-/* v0.99.82: duraklatma açıkken hikâye kâğıdı kartın üstüne binmez (360 px boyda başlığı örtüyordu); v0.99.84 kâğıdı panele taşıyınca bu kural kalkar */
+/* v0.99.82: duraklatma açıkken hikâye kâğıdı kartın üstüne binmez (360 px boyda başlığı örtüyordu); v0.99.84'te kâğıt panel kartı oldu ama yeri aynı, kural kalır */
 html.oyun4 body:has(#duraklat:not([hidden])) .hikaye-kart { visibility: hidden; }
 
 /* ---------- v0.99.83 · Görsel dil Aşama 4b: sonuç kartları (karar 1 B; docs/gorsel-dil/asama4/yaklasim.md §2.2) ----------
@@ -2949,14 +2949,13 @@ html.oyun4 #oyunEkrani #kart.o4s .o4y .ik-d { color: var(--g-soluk); }
 html.oyun4 #oyunEkrani #kart.o4s .o4y i.dolu { animation: o4Yildiz .32s var(--g-egri) both; animation-delay: calc(.3s + var(--i) * .22s); }
 @keyframes o4Yildiz { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 html.oyun4 #oyunEkrani #kart.o4s .yildiz-yeni { font-style: normal; padding: 2px 8px; border-radius: var(--g-r-hap); background: var(--g-kor); color: var(--g-k); font: 800 12px/16px var(--g-font-govde); letter-spacing: .06em; }
-/* ödül ya da puan: tek satır (E ateşböceği + sayı); hesap 12 px tek satır, dokununca açılır */
+/* ödül ya da puan: tek satır (E ateşböceği + sayı); hesap 12 px, en çok iki satır (v0.99.84: üç noktayla kesilmez) */
 html.oyun4 #oyunEkrani #kart.o4s .odul-satir { gap: 8px; min-height: 36px; }
 html.oyun4 #oyunEkrani #kart.o4s .odul-satir > .ik { width: 32px; height: 32px; flex: none; }
 html.oyun4 #oyunEkrani #kart.o4s .odul-satir b { color: var(--g-krem); font: 800 32px/36px var(--g-font-baslik); letter-spacing: 0; text-shadow: none; font-variant-numeric: tabular-nums; }
 html.oyun4 #oyunEkrani #kart.o4s .odul-satir small { margin-bottom: 4px; color: var(--g-soluk); font: var(--g-yazi-etiket); }
 html.oyun4 #oyunEkrani #kart.o4s .rekor-etiket { padding: 2px 8px; border-radius: var(--g-r-hap); background: var(--g-kor); color: var(--g-k); border: var(--g-kontur) solid var(--g-k); font: 800 12px/16px var(--g-font-govde); letter-spacing: .06em; }
-html.oyun4 #oyunEkrani #kart.o4s .odul-hesap { align-self: stretch; max-width: 100%; margin: -6px 0 0; color: var(--g-soluk); font: var(--g-yazi-etiket); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-html.oyun4 #oyunEkrani #kart.o4s .odul-hesap.acik { white-space: normal; }
+html.oyun4 #oyunEkrani #kart.o4s .odul-hesap { align-self: stretch; max-width: 100%; margin: -6px 0 0; color: var(--g-soluk); font: var(--g-yazi-etiket); text-align: center; text-wrap: balance; }
 /* madalyalar: sık satır (E 28 kazanılan, D 24 kazanılmamış); YENİ rozeti ve fenere dönüş notu 12 px */
 html.oyun4 #oyunEkrani #kart.o4s .msik-kart .msik-o { position: relative; flex-wrap: wrap; min-height: 48px; padding: 6px 8px; border-radius: var(--g-r-panel); }
 html.oyun4 #oyunEkrani #kart.o4s .msik-kart .msik-o .ik-d { width: 24px; height: 24px; }
@@ -3045,3 +3044,60 @@ html.oyun4 #oyunEkrani .kart.devam-kart h2 { color: var(--g-krem); font: var(--g
 html.oyun4.buyuk-yazi #oyunEkrani #kart.o4s .odul-hesap, html.oyun4.buyuk-yazi #oyunEkrani #kart.o4s .yildiz-ipucu, html.oyun4.buyuk-yazi #oyunEkrani #kart.o4s .rekor-satir,
 html.oyun4.buyuk-yazi #oyunEkrani #kart.o4s .sonuc-bas > span, html.oyun4.buyuk-yazi #oyunEkrani #kart.o4s .kazanimlar li small { font-size: 14px; line-height: 18px; }
 @media (prefers-reduced-motion: reduce) { html.oyun4 #oyunEkrani .katman.alt > #kart.o4s, html.oyun4 #oyunEkrani #kart.o4s .o4y i.dolu, html.oyun4 #oyunEkrani #kart.o4s .msik-kart .msik-o.var { animation: none; } }
+
+/* ---------- v0.99.84 · Görsel dil Aşama 4c: tanıtım kartı (karar 3 C), sönme kartı, asılı etiketler, bölge ve günün kuralı kâğıdı (karar 6) ---------- */
+/* sonuç kartı açıkken üst göstergenin bilgileri (ad, rozetler, günün hedefi, sıradaki lig, puan hapı) gizlenir: hepsi kartta var,
+   Çıra'nın halkası onlara binmesin (360×640'ta Günlük/Haftalık alt satırı, kart uzunsa rozetler). Duraklat düğmesi yerinde kalır. */
+html.oyun4 #oyunEkrani:has(#katman:not([hidden]) > #kart.o4s) .serit > .bilgi, html.oyun4 #oyunEkrani:has(#katman:not([hidden]) > #kart.o4s) .serit > #puan { visibility: hidden; }
+/* sonuç kartı açılırken bekleyen açıklamalar (bölge, Alevlendin, Halka ustalığı …) kartın içinde panel satırı (game.js → sonucKagit) */
+html.oyun4 #oyunEkrani #kart.o4s .sonuc-kagit { align-self: stretch; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: var(--g-r-panel); background: rgba(11,7,20,.35);
+  border: var(--g-kontur) solid var(--g-k); text-align: left; }
+html.oyun4 #oyunEkrani #kart.o4s .sonuc-kagit small { color: var(--g-kor); font: var(--g-yazi-etiket); letter-spacing: .1em; text-transform: uppercase; }
+html.oyun4 #oyunEkrani #kart.o4s .sonuc-kagit span { color: var(--g-krem); font: 600 13px/18px var(--g-font-govde); }
+/* tanıtım ve sönme kartı: panel kartı alttan, 12 px kor üst etiket, sahne kutusu, Baloo 24 başlık, birincil düğme */
+html.oyun4 #oyunEkrani #yeniKatman, html.oyun4 #oyunEkrani #sonmeKatman { padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(11,7,20,.5); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.oyun4 #oyunEkrani #yeniKatman > .kart.yeni-kart, html.oyun4 #oyunEkrani #sonmeKatman > .kart.sonme-kart { width: 100%; max-width: 400px; gap: 12px; padding: 16px; align-items: stretch; text-align: left;
+  border-radius: var(--g-r-kart); background: var(--g-panel); border: var(--g-kontur) solid var(--g-k); box-shadow: var(--g-taban-panel), var(--g-isik-panel); color: var(--g-krem); animation: o4KartGir .28s var(--g-egri) both; }
+html.oyun4 #oyunEkrani #yeniKatman > .kart.yeni-kart::before, html.oyun4 #oyunEkrani #sonmeKatman > .kart.sonme-kart::before { display: none; }
+html.oyun4 #oyunEkrani #yeniKatman .yeni-rozet, html.oyun4 #oyunEkrani #sonmeKatman .yeni-rozet { position: static; align-self: flex-start; transform: none; padding: 0; background: none; border: 0; box-shadow: none;
+  color: var(--g-kor); font: var(--g-yazi-etiket); letter-spacing: .12em; text-transform: uppercase; }
+html.oyun4 #oyunEkrani #yeniKatman .sk-sahne, html.oyun4 #oyunEkrani #sonmeKatman .sk-sahne { width: 100%; max-width: none; aspect-ratio: 240 / 124; border-radius: var(--g-r-panel); background: rgba(11,7,20,.55);
+  border: var(--g-kontur) solid var(--g-k); box-shadow: none; }
+.yeni-sahne[hidden], .yeni-ikon[hidden] { display: none; }
+html.oyun4 #oyunEkrani #yeniKatman .yeni-tek { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; }
+html.oyun4 #oyunEkrani #yeniKatman .yeni-tek[hidden] { display: none; }
+html.oyun4 #oyunEkrani #yeniKatman .yeni-tek > .yeni-ikon { grid-row: 1 / 3; }
+html.oyun4 #oyunEkrani #yeniKatman .yeni-tek > .yeni-ikon[hidden] ~ * { grid-column: 1 / -1; }
+html.oyun4 #oyunEkrani #yeniKatman .yeni-ikon { width: 64px; height: 64px; border-radius: var(--g-r-panel); background: rgba(11,7,20,.45); border: 0; }
+html.oyun4 #oyunEkrani #yeniKatman .yeni-ikon svg { width: 52px; height: 52px; }
+html.oyun4 #oyunEkrani #yeniKatman h2, html.oyun4 #oyunEkrani #sonmeKatman h2 { margin: 0; color: var(--g-krem); font: var(--g-yazi-dugme); letter-spacing: 0; text-shadow: none; text-align: left; }
+html.oyun4 #oyunEkrani #yeniKatman p, html.oyun4 #oyunEkrani #sonmeKatman p { max-width: none; margin: 0; color: var(--g-soluk); font: 600 15px/20px var(--g-font-govde); opacity: 1; text-align: left; }
+html.oyun4 #oyunEkrani #yeniKatman .yeni-satirlar { gap: 12px; }
+html.oyun4 #oyunEkrani #yeniKatman .yeni-satir { gap: 12px; padding: 0; border: 0; border-radius: 0; background: none; }
+html.oyun4 #oyunEkrani #yeniKatman .yeni-satir .yeni-ikon { width: 56px; height: 56px; border-radius: var(--g-r-panel); }
+html.oyun4 #oyunEkrani #yeniKatman .yeni-satir .yeni-ikon svg { width: 44px; height: 44px; }
+html.oyun4 #oyunEkrani #yeniKatman .yeni-satir b { color: var(--g-krem); font: 800 18px/22px var(--g-font-baslik); }
+html.oyun4 #oyunEkrani #yeniKatman .yeni-satir span { margin-top: 2px; color: var(--g-soluk); font: 600 14px/18px var(--g-font-govde); opacity: 1; }
+html.oyun4 #oyunEkrani #yeniKatman button.ana, html.oyun4 #oyunEkrani #sonmeKatman button.ana { width: 100%; min-height: 56px; margin: 0; border-radius: var(--g-r-hap); background: var(--g-kor); border: var(--g-kontur) solid var(--g-k);
+  box-shadow: var(--g-taban-dugme), var(--g-isik-dugme); color: var(--g-k); font: var(--g-yazi-dugme); letter-spacing: 0; text-shadow: none; }
+html.oyun4 #oyunEkrani #yeniKatman button.ana:active, html.oyun4 #oyunEkrani #sonmeKatman button.ana:active { transform: translateY(3px); box-shadow: var(--g-taban-bas); }
+@media (hover: hover) { html.oyun4 #oyunEkrani #yeniKatman button.ana:hover, html.oyun4 #oyunEkrani #sonmeKatman button.ana:hover { background: #ff8a45; } }
+@media (max-height: 700px) { html.oyun4 #oyunEkrani #yeniKatman > .kart.yeni-kart, html.oyun4 #oyunEkrani #sonmeKatman > .kart.sonme-kart { gap: 10px; } html.oyun4 #oyunEkrani #yeniKatman button.ana, html.oyun4 #oyunEkrani #sonmeKatman button.ana { min-height: 52px; } }
+html.oyun4.buyuk-yazi #oyunEkrani #yeniKatman p, html.oyun4.buyuk-yazi #oyunEkrani #sonmeKatman p, html.oyun4.buyuk-yazi #oyunEkrani #yeniKatman .yeni-satir span { font-size: 16px; line-height: 22px; }
+/* asılı etiket, kurtarma etiketi, sönme hatırlatması, 1. bölüm çipi: koyu hap, 2 px kontur, 12 px mini yazı, E 24 ikon, kor YENİ */
+html.oyun4 #oyunEkrani .og-etiket > div, html.oyun4 #oyunEkrani .sk-hatir > div, html.oyun4 #oyunEkrani .og-cip { gap: 6px; padding: 4px 10px 4px 4px; border: var(--g-kontur) solid var(--g-ik-kontur); border-radius: var(--g-r-hap);
+  background: rgba(26,20,48,.94); box-shadow: 0 2px 0 var(--g-ik-kontur); color: var(--g-krem); font: 800 12px/16px var(--g-font-govde); letter-spacing: 0; }
+html.oyun4 #oyunEkrani .og-cip { padding: 4px 10px; }
+html.oyun4 #oyunEkrani .og-et-ikon { width: 24px; height: 24px; border-radius: 50%; background: rgba(11,7,20,.6); border: 0; }
+html.oyun4 #oyunEkrani .og-etiket em { padding: 0 6px; border-radius: var(--g-r-hap); background: var(--g-kor); border: var(--g-kontur) solid var(--g-ik-kontur); color: var(--g-k); font: 800 10px/14px var(--g-font-govde); letter-spacing: .06em; }
+html.oyun4 #oyunEkrani .sk-hatir .sk-mini { border-radius: var(--g-r-hap); border: 0; background: rgba(11,7,20,.6); }
+html.oyun4 #oyunEkrani .og-etiket > i, html.oyun4 #oyunEkrani .sk-hatir > i b { width: 2px; background: #efe2c4; box-shadow: 1px 0 0 rgba(26,15,46,.5); }
+html.oyun4 #oyunEkrani .og-iz { border: var(--g-kontur) solid var(--g-ik-kontur); }
+/* bölge ve günün kuralı kâğıdı (karar 6): panel kartı + 12 px kor üst etiket; bant ve krem kâğıt kalktı, yeri ve süresi aynı */
+html.oyun4 .hikaye-kart { width: min(100% - 24px, 400px); padding: 10px 14px 12px; border-radius: var(--g-r-kart); background: var(--g-panel); border: var(--g-kontur) solid var(--g-k);
+  box-shadow: var(--g-taban-panel), var(--g-isik-panel); text-align: left; }
+html.oyun4 .hikaye-kart::before { display: none; }
+html.oyun4 .hikaye-kart b { color: var(--g-kor); font: var(--g-yazi-etiket); letter-spacing: .1em; text-transform: uppercase; }
+html.oyun4 .hikaye-kart span { color: var(--g-krem); font: 600 14px/19px var(--g-font-govde); }
+html.oyun4.buyuk-yazi .hikaye-kart span { font-size: 16px; line-height: 22px; }
+@media (prefers-reduced-motion: reduce) { html.oyun4 #oyunEkrani #yeniKatman > .kart.yeni-kart, html.oyun4 #oyunEkrani #sonmeKatman > .kart.sonme-kart { animation: none; } }

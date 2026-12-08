@@ -373,7 +373,7 @@ Yaklaşım ve kararlar `asama4/yaklasim.md` (Törehan 08/12: sonuç kartı B, HU
 - **Duraklatma:** panel kartı (r 20, ip ve eğik tabela yok; açılırken 18 px kayarak solar, büyüme yok; hareket azaltmada anlık). Başlık Baloo 2 24. Bilgi satırı 12 px (Hikâye'de bölüm · metre; Günlük/Haftalık'ta bugünkü satır). Hikâye'de sık madalya satırı (`madalyaSik`: ikon + değer, ad ekran okuyucuda; kazanılan kor çerçeveli, kaçan soluk). Devam et birincil (kor, 56), Baştan başla ikincil (krem, 48), Ana menü üçüncül (panel, 48; mavi kalktı). Dişli 44 px daire, açıkken kor. Ayarlar alt görünümü aynı işlevle, satırlar panel diline.
 - **İkonlar (`js/ikon.js`):** E `kanca`, `akis`, `yildiz`; D `kanca`, `akis`, `metre`, `hiz`, `sure`, `su`, `alev`, `duraklat`, `bastan`, `ev`, `geri`, `yildiz`. D çizgisi 18 px ve altında 4,6 birim (~1,5 px). Oyun ekranındaki `data-ik` düğmeleri D çizgisiyle (`dataIk`).
 - **Dokunulmayan:** canvas'taki güç göstergesi (`drawGucHud`) ve mini yazılar; Kapışma'nın "Maçtan çık?" panosu ve sonuç kartı (Aşama 5).
-- **Hikâye kâğıdı:** duraklatma açıkken "Yeni bölge" / "Günün kuralı" kâğıdı gizlenir (360×640'ta kartın başlığını örtüyordu); kâğıt v0.99.84'te panele taşınınca bu kural kalkar.
+- **Hikâye kâğıdı:** duraklatma açıkken "Yeni bölge" / "Günün kuralı" kâğıdı gizlenir (360×640'ta kartın başlığını örtüyordu); v0.99.84'te kâğıt panele taşındı, kural kaldı (panel kâğıt da üstte, kısa ekranda başlığı örter; §15.3).
 - **Ayarlar anahtarları:** görünür boyut 58×34 aynı; görünmez `::before` ile dokunma alanı 66×48.
 - **Kare süresi (yerel, başsız Chrome 390×844; 600 kare `KuyuDebug.kare` ortalaması ve rozet satırını 1000 kez yeniden yazıp yerleşim; ms):**
 
@@ -394,7 +394,7 @@ Gerçek oyun görüntüleri: [360×640 TR](asama4/uygulama-82-360x640_tr.jpg), [
 - **Kart:** panel kartı (r 20, 2 px kontur, taban gölge), alttan kayarak açılır; ip, kanca ve krem tabela kalktı. Arkada sahne `rgba(11,7,20,.5)` ile kararır, bulanıklık yok.
 - **Çıra:** kartın sol üstünde, kartın kenarındaki halkada asılı (`sonucCira` + `sonucCiraBasla`: 72×92 canvas, `KuyuKarakter.ciz` r 22, kuşanılan görünüş). Yavaş salınır; hareket azaltmada durur; kart kapanınca ya da değişince döngü biter.
 - **Üst:** 12 px büyük harf üst satır (bölüm, mod, tarih, deneme), başlık Baloo 2 32/36 (yükseklik < 700'de 24/28) ve E yıldızlar (kazanılmamış D, `yildizO4`).
-- **Ödül / puan:** E ateşböceği 32 + Baloo 32 sayı (sayarak gelir) + REKOR kor hap. Hesap satırı 12 px tek satır; dokununca açılır (`sonucHesapBagla`). Ekran denetimi bunu "kesik" diye işaretler; bilerek.
+- **Ödül / puan:** E ateşböceği 32 + Baloo 32 sayı (sayarak gelir) + REKOR kor hap. Hesap satırı 12 px; v0.99.84'ten beri en çok iki satır, üç noktayla kesilmez (v0.99.83'te tek satır + dokununca açılırdı, kesik yazı kuralına aykırıydı).
 - **Madalyalar:** sık satır (`madalyaSonuc` → `madalyaSik(L, true)`): kazanılan E 28 + kor çerçeve, kazanılmamış D 24 soluk; ad ekran okuyucuda. İlk kez kazanılan madalyada YENİ kor rozeti; fenere dönüldüyse "n kez fenere döndün" 12 px. Madalya sesleri aynı.
 - **Satırlar:** bölge sonu, kazanımlar (en çok 2, fazlası "+n"), seri ödülü, pass, Market kısa yolu, açılış yolu, skor tablosu aynı panel satırı (44 px, `rgba(11,7,20,.35)`, 2 px kontur). Kor çerçeve yalnız öne çıkanlarda (bölge sonu, açılış, seri, "sen" satırı).
 - **Pass satırı:** çubuk 8 px kor; basamak yazısı (3/150) çubuğun dışında, taşma yok. Kimlikler (`psDolu`, `psYazi`, `psNo`) aynı, `passOynat` değişmedi.
@@ -413,3 +413,127 @@ Gerçek oyun görüntüleri: [360×640 TR](asama4/uygulama-82-360x640_tr.jpg), [
 - **Kare süresi:** sonuç kartı koşu bittikten sonra açılır; koşu sırasındaki kareye etkisi yok. Kart açıkken yalnız 72×92 Çıra canvas'ı çizilir (ana ekrandaki askı Çıra'sı gibi).
 
 Gerçek oyun görüntüleri: [360×640 TR](asama4/uygulama-83-360x640_tr.jpg), [430×932 EN](asama4/uygulama-83-430x932_en.jpg) (Hikâye ilk geçiş, bölge sonu, tekrar, Günlük, Haftalık, Sarnıç denemesi).
+
+### 15.3 · Tanıtım, sönme, asılı etiketler, bölge kâğıdı (v0.99.84, karar 3 C ve 6)
+
+- **Tanıtım kartı (koşu başı, `kartAc`):** panel kartı alttan (r 20, en çok 400 px; arkada `rgba(11,7,20,.5)`, bulanıklık yok); eğik rozet yerine 12 px kor üst etiket (YENİ, iki öğede YENİ · 2); başlık Baloo 2 24, cümle 15/20 soluk; "Başla" kor 56 birincil (kısa ekranda 52). Nesne: 64 px karo içinde INTRO çizimi + başlık + cümle (karar 3 C). Dört kural (su, su izliyor, boş yan, el yorulur) kartın üstünde 240×124 sahne alır (`SK_SAHNE.kural`: sönme kartının halka / Çıra / su parçalarıyla, kontur `#1a0f2e`); tek kurallı kartta ikon karosu gizlenir, iki satırlı kartta kural satırı ikonunu korur. Ne zaman çıktığı, en çok iki satır, 0,6 sn koruma, Kapışma makara kartı aynı.
+- **Sönme kartı (`sonmeKartBak`):** aynı panel kartı; SÖNDÜN 12 px kor üst etiket, sahne aynı (kontur `#1a0f2e`), Baloo 24 başlık, "Tekrar dene" birincil. Koruma, geri tuşu, müzik kısma aynı.
+- **Asılı etiket, kurtarma etiketi, sönme hatırlatması, 1. bölüm çipi:** koyu hap (`rgba` panel, 2 px `#1a0f2e` kontur), 12 px Figtree 800, ikon 24 px daire içinde, kor YENİ rozeti; ip krem 2 px. Konum, süre (2,5 sn / 3 sn), en çok 2 koşu kuralı aynı. Oyunu durdurmaz.
+- **Bölge ve günün kuralı kâğıdı (karar 6):** panel kartı (r 20, 2 px kontur), başlık 12 px kor büyük harf, metin krem 14/19; bant ve krem kâğıt kalktı, yeri (`top: 84px`) ve süresi aynı. Duraklatma açıkken gizlenme kuralı kaldı: panel kâğıt da üstte durur ve 360×640'ta duraklatma kartının başlığını örter.
+- **Sonuç kartı açılırken bekleyen açıklamalar** (bölge, Alevlendin, Halka ustalığı …, `kartErtele`): yeni görünüşte üstte ayrı kâğıt olarak açılmaz; kartın içinde düğmelerin üstünde panel satırı olur (`sonucKagit`: 12 px kor başlık + 13 px metin, `role=status`). Eski görünüşte (`?eski=oyun`) eski yol aynı.
+- **Sonuç kartı açıkken HUD:** bölüm adı, rozetler, "3 yıldız için …", "Sıradaki: …" ve puan hapı gizlenir (`visibility: hidden`; hepsi kartta var), duraklat düğmesi kalır. 360×640'ta Çıra'nın halkası ve ipi artık üst satırlara binmez.
+- **Üç nokta yok:** ödül / puan hesap satırı en çok iki satır (`text-wrap: balance`), `sonucHesapBagla` kalktı. Ekran denetimine `ucnokta` kuralı eklendi: hesaplanmış `text-overflow: ellipsis` ile taşan ya da kendi metni "…" / "..." ile biten her görünür öğe işaretlenir. Sonuç: 4 boy × TR + EN, 8 koşu × 13 denetlenen görüntü (104), 0 bulgu.
+- **Test kancaları (yalnız `KuyuDebug`, kayda yazmaz):** `tanit([..])`, `sonmeGoster(neden, hatir)`, `etiket(ad, yeni)`, `ertele(baslik, metin)`.
+- **Dokunulmayan:** INTRO çizimleri yeniden çizilmedi (karo içinde aynı çizim); güç göstergesi (`drawGucHud`) canvas çizgileri yarı saydam renkli, koyu kontur yok, değişmedi; mini yazılar; Kapışma harita şeridi ve sonuç kartı (Aşama 5).
+
+- **Ölçü (v0.99.84, sonuç kartı yüksekliği px; düğmelerin alt kenarı / ekran; HUD "3 yıldız için" satırı her boyda gizli):**
+
+| Boy | Hikâye | Günlük | Haftalık | Uzun kart (2 açıklama + Halka ustalığı satırı) |
+|---|---|---|---|---|
+| 360×640 TR / EN | 442 / 442 | 544 / 556 | 528 / 556 | 662 / 680, kayar, düğme 614/640 |
+| 375×667 TR / EN | 442 / 442 | 528 / 540 | 528 / 556 | 662 / 662, kayar, düğme 641/667 |
+| 390×844 TR / EN | 470 / 470 | 542 / 578 | 542 / 594 | 694 / 694, kaydırmasız |
+| 430×932 TR / EN | 470 / 470 | 526 / 578 | 542 / 594 | 676 / 694, kaydırmasız |
+
+Ekran denetimi (küçük dokunma alanı, kesik yazı, taşma, üç nokta): 8 koşu × 13 denetlenen görüntü (104), 0 bulgu. Karşılaştırma `?eski=oyun` 360×640 TR: eski bulgular aynı (`kesik .ps-cubuk`, 40 px düğmeler, Hikâye kartı düğmesi 649/640).
+- **Kare süresi:** tanıtım ve sönme kartı koşu başlamadan ya da koşu dururken, sonuç kartı koşu bittikten sonra açılır; koşu karesine etkileri yok. Asılı etiket ve bölge kâğıdı DOM öğesi, yalnız açılırken yazılır; canvas çizimi (`drawGucHud`, mini yazılar) değişmedi. Koşu karesi v0.99.82 ölçümüyle aynı yol (§15.1).
+
+### 15.4 · Aşama 4 işlev denetimi (`asama4/yaklasim.md` §2, v0.99.82–84)
+
+**HUD (§2.1)**
+
+| İşlev | Durum | Nasıl |
+|---|---|---|
+| Bölüm adı | korundu | `#baslik` aynı yer, 12 px etiket (v0.99.82) |
+| Madalya rozetleri | korundu | `#cipler` aynı içerik (ateşböceği n/N, atış kaldı/kaçtı, akış + alev pip'leri); D 16 glif + 15 px tabular, kazanılan kor + E (`hudIk`) |
+| Rozet altı etiketleri | korundu | 1–3. bölümde 12 px ad |
+| Bitişli Günlük | korundu | `#puan` süre hapı + `hudHedef` 12 px; metre, akış rozetleri |
+| Haftalık / Sonsuz | korundu | puan hapı, metre, akış · çarpan, sıradaki hedef |
+| Kapışma | korundu | `kapHud` aynı, hap dili; `#kapRay` harita şeridi değişmedi (Aşama 5) |
+| Duraklat | korundu | `#menuBtn` 44 px daire, D glif; sonuç kartı açıkken de görünür |
+| Güç göstergesi | korundu, dokunulmadı | `drawGucHud` aynı (koyu kontur yoktu, yeniden boyanacak çizgi yok) |
+| Mini yazılar | korundu, dokunulmadı | `floatText(..., 'mini')` ≤ 14 px |
+| Değişince güncelleme | korundu | `lastHud` anahtarı aynı; tabular sayılar |
+
+**Hikâye bölüm sonu (§2.2, `showLevelResult`)**
+
+| İşlev | Durum | Nasıl |
+|---|---|---|
+| Başlık + yıldız + YENİ | korundu | Baloo 32 (kısa 24) + `yildizO4` E/D yıldız |
+| Bölüm bilgisi | korundu | 12 px üst satır (ad, ilk kez, n. deneme) |
+| Ödül satırı | korundu | countUp, REKOR hapı; hesap 12 px en çok 2 satır (v0.99.84; dokununca açılma kalktı, metin tam görünür) |
+| Bölge sonu kutusu | korundu | panel satırı, kor çerçeve, aynı metin |
+| Madalyalar | korundu | `madalyaSonuc` sık satır, E 28 / D 24, YENİ rozeti, fener sayısı, sesler aynı |
+| Yıldız ipucu | korundu | 12 px satır |
+| İstatistik çipleri | korundu | süre (REKOR), hız, TAM, TAM kova küçük haplar |
+| Kazanımlar | korundu | panel satırı, en çok 2 + "+n" (`kazanimHtml`) |
+| Pass satırı | korundu | `passSatir`, `psDolu`/`psYazi`/`psNo` aynı, `passOynat` aynı; 3/150 taşması giderildi |
+| Dolap kısa yolu | korundu | `dolapKisaYol` panel satırı |
+| Açılış satırı | korundu | `acilisSatirF` panel satırı |
+| Sıradaki bölüm | korundu | `#sonrakiBtn` birincil 56 |
+| Tekrar / Bölümler | korundu | `dur-iki` iki üçüncül 48 |
+| Odak | korundu | sıradaki bölüm düğmesi |
+
+**Günlük / Haftalık / Meydan / Sarkıt (§2.2, `showEndlessResult`)**
+
+| İşlev | Durum | Nasıl |
+|---|---|---|
+| Başlık | korundu | aynı metinler |
+| Alt satır | korundu | 12 px üst satır (mod · tarih · deneme · kalan hak) |
+| Puan | korundu | Baloo 32, countUp, REKOR; hesap en çok 2 satır |
+| İstatistik | korundu | haplar (süre, metre, akış, hız, tam, zincir, devam) |
+| Günün / haftanın yıldızları | korundu | E/D yıldız üçlüsü + hedef satırı + ödül |
+| Seri ödülü, donma hakkı | korundu | panel satırı |
+| Rekor satırı | korundu | 12 px (en iyi, seri, kalan hak, yeni kuyu süresi) |
+| Skor tablosu | korundu | `#skorTablo` panel listesi, "sen" kor; ağ yoksa not |
+| Kazanımlar, pass, dolap | korundu | aynı satırlar |
+| Birincil | korundu | "Bir daha dene · n hak" / "Yeni koşu" / "Hakları yenile" |
+| İkincil | korundu | Hikâye · n. bölüm / Meydan oku / Karşılık ver / Ana menü |
+
+**Sarnıç denemesi, devam teklifi, Kapışma (§2.2)**
+
+| İşlev | Durum | Nasıl |
+|---|---|---|
+| Sarnıç denemesi (`yuzSonuc`) | korundu | aynı iskelet, madalyalar ve deneme sayacı |
+| Devam teklifi (`devamTeklif`) | korundu | işlev aynı, yalnız panel rengi |
+| Kapışma sonucu (`kapSonuc`, `kapAgSonuc`) | dokunulmadı | Aşama 5; `o4s` sınıfını almaz |
+
+**Tanıtım ve etiketler (§2.3)**
+
+| İşlev | Durum | Nasıl |
+|---|---|---|
+| Ne zaman | korundu | `kosuBasiBak` aynı (koşu başı, 1. bölümde yok, en çok 2) |
+| Tek kart | korundu | karar 3 C: nesne ikon + cümle, kural sahneyle (v0.99.84) |
+| İki satırlı kart | korundu | YENİ · 2, iki satır |
+| Dokunma koruması | korundu | 0,6 sn |
+| Kapışma makara kartı | korundu | `kap-ust` aynı kart |
+| Asılı etiket | korundu | `#ogEtiket` koyu hap, 12 px, kor YENİ; konum, 2,5 sn, en çok 2 koşu aynı |
+| Kurtarma etiketi | korundu | aynı dil |
+| 1. bölüm el rehberi | korundu | `og-cip` hap, `og-iz` kontur `#1a0f2e`; akış ve hareket azaltma aynı |
+| Bölge / günün kuralı kâğıdı | korundu | `#hikayeKart` panel kartı + 12 px kor başlık; sonuç kartı açılırken kartın içinde |
+| Sönme hatırlatması | korundu | `#skHatir` koyu hap, aynı sahne, 3 sn |
+
+**Duraklatma (§2.4)**
+
+| İşlev | Durum | Nasıl |
+|---|---|---|
+| Ne zaman | korundu | `#menuBtn`, Android geri; Kapışma "Maçtan çık?" aynı |
+| Başlık + Ayarlar | korundu | Baloo 24, 44 px dişli |
+| Bilgi | korundu | 12 px satır + sık madalya satırı |
+| Devam et | korundu | birincil kor 56 |
+| Baştan başla / Yeni koşu | korundu | ikincil krem 48 |
+| Ana menü | korundu | üçüncül panel 48 (mavi kalktı) |
+| Ayarlar alt görünümü | korundu | Müzik, Ses, Titreşim, Geri; dokunma alanı 66×48 |
+| İp bırakılmaz | korundu | `pauseGame`/`closePause` mantığına dokunulmadı |
+
+**Sönme kartı (§2.5)**
+
+| İşlev | Durum | Nasıl |
+|---|---|---|
+| Ne zaman | korundu | 1–6. bölüm, ilk düşüş, bir kez |
+| Neden | korundu | boş yan / aşağıdaki halka / genel |
+| Görünüş | korundu | 12 px kor SÖNDÜN, aynı sahne, Baloo 24, birincil |
+| Koruma, geri tuşu | korundu | 0,6 sn, geri kapatır |
+| Müzik | korundu | kısılır, ses ve titreşim yok |
+
+Gerçek oyun görüntüleri: [360×640 TR](asama4/uygulama-84-360x640_tr.jpg), [375×667 EN](asama4/uygulama-84-375x667_en.jpg), [390×844 TR](asama4/uygulama-84-390x844_tr.jpg), [430×932 EN](asama4/uygulama-84-430x932_en.jpg) (bölge kâğıdı, tanıtım: nesne, kural + nesne, el yorulur, boş yan; sönme; asılı etiket ve hatırlatma; 1. bölüm rehberi; açıklama satırlı Hikâye sonucu, Günlük, Haftalık, Hikâye).

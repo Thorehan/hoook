@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.83)
+## Son durum (v0.99.84)
+
+- **v0.99.84** (09/12/2026, Fable Görev 22, görsel dil Aşama 4c, Aşama 4'ün son ara sürümü): tanıtım kartı (karar 3 C: nesne ikon + cümle, dört kural sahneyle), sönme kartı ve hatırlatması, asılı etiketler, bölge ve günün kuralı kâğıdı panel kartı (karar 6); sonuç kartında bekleyen açıklamalar kartın içinde, HUD bilgileri kart açıkken gizli, üç noktalı satır yok. `?eski=oyun` eskisi. Sıradaki: Aşama 5 (Kapışma perdesi ve sonuç kartı).
 
 - **v0.99.83** (09/12/2026, Fable Görev 22, görsel dil Aşama 4b): sonuç kartları (karar 1 B: Çıra kartın halkasında, sık madalya satırı, E yıldızlar, düğmeler kartın altına yapışık, 360×640'ta kaydırmasız; pass satırı 3/150 taşması düzeldi). Kapışma sonuç kartı Aşama 5. `?eski=oyun` eski kart. Hesaplar aynı. Sıradaki: tanıtım ve sönme kartı (v0.99.84).
 

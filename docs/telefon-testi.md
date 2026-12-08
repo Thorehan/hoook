@@ -495,6 +495,16 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 103. Tanıtım, sönme kartı, asılı etiketler, bölge kâğıdı (v0.99.84, Görev 22, 6 dk)
+Adres: https://thorehan.github.io/hoook/ (karşılaştırma: `?eski=oyun`; kare hızı: `?olcum=1`). Yeni oyuncu gibi denemek için gizli sekme.
+- [ ] Yeni bir öğenin ilk görüldüğü bölümde koşu başı kartı: alttan panel kart, solda üstte turuncu küçük "YENİ" (iki öğede "YENİ · 2"), ikon + başlık + cümle; "Başla" ilk 0,6 sn'de çalışmıyor, sonra çalışıyor mu?
+- [ ] Su / su izliyor / boş yan / el yorulur kartında üstte küçük sahne (halka, Çıra, su) var ve anlaşılır mı?
+- [ ] 1–6. bölümde ilk düşüşte "SÖNDÜN" kartı: sahne, başlık, cümle, "Tekrar dene"; Android geri tuşu kapatıyor mu? Aynı bölümde 3. sönmede üstte küçük hatırlatma çıkıyor mu?
+- [ ] Bölüm içinde yeni öğe ekrana girince yanında koyu küçük etiket (ikon + ad + turuncu YENİ) 2,5 sn görünüyor mu? Oyunu durdurmuyor mu?
+- [ ] "Yeni bölge" / "Günün kuralı" kâğıdı koyu panel kart, başlığı küçük turuncu harflerle mi? Duraklatınca kartın üstüne binmiyor mu?
+- [ ] Bölüm ya da Günlük bitince: üstteki rozetler ve "3 yıldız için …" satırı kart açıkken gizli mi? Koşuda "Alevlendin!" ya da "Halka ustalığı!" olduysa açıklaması kartın içinde mi (kartın üstünde kâğıt yok)? Ödül hesabı yazısı "…" ile kesilmeden tam mı?
+- [ ] Kare hızı: `?olcum=1` ile 34. bölümde 1 dk; öncekiyle aynı mı?
+
 ## 102. Sonuç kartları (v0.99.83, Görev 22, 5 dk)
 Adres: https://thorehan.github.io/hoook/ (karşılaştırma: `?eski=oyun`; kare hızı: `?olcum=1`)
 - [ ] Bir Hikâye bölümünü bitir: kart alttan açılıyor mu? Çıra kartın sol üstündeki halkada asılı, kuşandığın takılarla mı, hafifçe salınıyor mu? Başlık ve yıldızlar okunuyor mu?

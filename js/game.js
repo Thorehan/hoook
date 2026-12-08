@@ -1151,11 +1151,6 @@
       if (!reduceMotion) requestAnimationFrame(kare);
     })(t0);
   }
-  // Ödül/puan hesabı satırı tek satır, dokununca tamamı açılır (karar gerektirmez)
-  function sonucHesapBagla() {
-    var p = document.querySelector('#kart.o4s .odul-hesap'); if (!p) return;
-    p.onclick = function () { p.classList.toggle('acik'); };
-  }
   // Haftalık hedef sırası (v0.96, İstişare 7): koşu başında bir kez kurulur: alınmamış hafta yıldızları, haftanın en iyisi
   // (rekorun), üstteki ligler. Puan ölçüsü sonuçtaki puan (çarpanlı, E.finalScore). Geçilen hedef kutlanır, sıradaki görünür.
   function haftaSiradaki() {
@@ -2867,10 +2862,21 @@
     if (YAZI) { if (window.KuyuScreens && window.KuyuScreens.hikaye) window.KuyuScreens.hikaye(b, m, ms); return; }
     ertelenen.push([b, m, ms]);
   }
-  function kartlariGoster(gec) {
+  function kartlariGoster(gec, sonuc) {
     if (!ertelenen.length || !window.KuyuScreens || !window.KuyuScreens.hikaye) return;
     var L = ertelenen; ertelenen = []; gec = gec || 700;
+    // v0.99.84: yeni görünüşte sonuç kartı açılırken bekleyen açıklamalar kartın içinde panel satırı olur (üstteki kâğıt kartın üstüne binmesin)
+    if (O4 && sonuc) { setTimeout(function () { sonucKagit(L); }, 0); return; }
     L.forEach(function (k) { setTimeout(function () { window.KuyuScreens.hikaye(k[0], k[1], k[2]); }, gec); gec += k[2] + 300; });
+  }
+  function sonucKagit(L) {
+    var k = $('kart'), d = k && k.classList.contains('o4s') ? k.querySelector('.sonuc-dugmeler') : null;
+    if (!d) { L.forEach(function (a) { window.KuyuScreens.hikaye(a[0], a[1], a[2]); }); return; }
+    L.forEach(function (a) {
+      var e = document.createElement('div'), b = document.createElement('small'), m = document.createElement('span');
+      e.className = 'sonuc-kagit'; e.setAttribute('role', 'status'); b.textContent = dl(a[0]); m.textContent = dl(a[1]);
+      e.appendChild(b); e.appendChild(m); k.insertBefore(e, d);
+    });
   }
   function drawFloaters(dt) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -4066,7 +4072,7 @@
     $('katman').hidden = false;
   }
   function showLevelResult() {
-    kartlariGoster(700);
+    kartlariGoster(700, true);
     resultShown = true;
     passKos = null;
     if (yuzDeneme) { yuzSonuc(); return; }
@@ -4142,7 +4148,7 @@
       sonucDugme('<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (sonBolumMu() ? dl('Hikâye') + ' ›' : dl('Bölüm {n}', { n: sonrakiNo() }) + ' ›') + '</button>' +
       '<div class="dur-iki"><button type="button" id="tekrarBtn">Tekrar</button><button type="button" id="bolumlerDonBtn">Bölümler</button></div>');
     showSheet();
-    sonucCiraBasla(); sonucHesapBagla();
+    sonucCiraBasla();
     passOynat();
     countUp($('odulSayi'), reward);
     // madalyalar tek tek yanar (CSS) ve her biri bir nota çalar
@@ -4231,7 +4237,7 @@
     return h.kalan > 0 ? dl('Bir daha dene · {n} hak', { n: h.kalan }) : h.son ? dl('Bugünlük bu kadar') : IKS('video') + dl('Deneme yenile');
   }
   function showEndlessResult() {
-    kartlariGoster(700);
+    kartlariGoster(700, true);
     resultShown = true;
     passKos = null;
     istatBitir('kosu');
@@ -4341,7 +4347,7 @@
         : sarkitDeneme ? '<div class="dur-iki"><button type="button" id="menuDonBtn">Ana menü</button></div>'
         : '<div class="dur-iki"><button type="button" id="meydanBtn">' + (meydan ? 'Karşılık ver' : 'Meydan oku') + '</button><button type="button" id="menuDonBtn">Ana menü</button></div>'));
     showSheet();
-    sonucCiraBasla(); sonucHesapBagla();
+    sonucCiraBasla();
     passOynat();
     countUp($('odulSayi'), sc);
     $('menuDonBtn').onclick = function () { goHome(); };
@@ -4503,6 +4509,10 @@
     introOpen = true; introAcT = performance.now(); paused = true; active = null; bekleyen = null; // parmak kartta kalkarsa ip bırakılmasın
     $('yeniRozet').textContent = dl('YENİ') + (tek ? '' : ' · ' + keys.length);
     $('yeniTek').hidden = !tek; $('yeniSatirlar').hidden = tek;
+    // v0.99.84 (Aşama 4, karar 3 C): kartta kural varsa (su, su izliyor, boş yan, el yorulur) üstte küçük sahne, nesneler ikonla
+    var sahne = O4 ? keys.filter(function (k) { return SK_SAHNE.kural[k]; })[0] : null, sh = $('yeniSahne');
+    if (sh) { sh.hidden = !sahne; sh.innerHTML = sahne ? SK_SAHNE.kural[sahne] : ''; }
+    $('yeniIkon').hidden = !!(tek && sahne);
     if (tek) {
       var c = INTRO[keys[0]];
       $('yeniIkon').innerHTML = c.i; $('yeniBaslik').textContent = dl(c.t); $('yeniMetin').textContent = dl(c.m, { n: CFG.ZINCIR_BONUS });
@@ -4804,7 +4814,7 @@
     genel: ['Çok düştün', 'Su, tutunduğun en yüksek yerin altında bekler. Bırakınca hemen sıradakine bas.']
   };
   var SK_SAHNE = (function () {
-    var K = '#15112a', HALKA = '#e9a25a', IP = '#efe2c4';
+    var K = O4 ? '#1a0f2e' : '#15112a', HALKA = '#e9a25a', IP = '#efe2c4'; // v0.99.84: yeni görünüşte ikon konturu (#1a0f2e)
     function halka(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="11" fill="none" stroke="' + K + '" stroke-width="8"/><circle cx="' + x + '" cy="' + y + '" r="11" fill="none" stroke="' + HALKA + '" stroke-width="4.5"/>'; }
     function cira(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="10" fill="#ff7a2f" stroke="' + K + '" stroke-width="3"/><circle cx="' + (x - 3) + '" cy="' + (y - 3) + '" r="3" fill="#ffd2a8"/>'; }
     function su(y) { return '<path d="M0 ' + y + 'c15-7 25-7 40 0s25 7 40 0 25-7 40 0 25 7 40 0 25-7 40 0 25 7 40 0V140H0z" fill="#2f7fd0" stroke="' + K + '" stroke-width="3"/><path d="M6 ' + (y + 9) + 'h22M70 ' + (y + 13) + 'h18M150 ' + (y + 10) + 'h26" stroke="#5ec8ff" stroke-width="3" stroke-linecap="round"/>'; }
@@ -4819,7 +4829,17 @@
       asagi: B + ORTA + su(116) + halka(64, 26) + tik(86, 12) + halka(190, 92) + '<path d="M132 60L182 86" stroke="' + IP + '" stroke-width="3" stroke-linecap="round"/>' + carpi(212, 74) + cira(124, 56) + ok(108, 66, 118, 92) + '</svg>',
       genel: B + su(104) + halka(70, 22) + '<path d="M70 34C78 52 96 66 112 80" fill="none" stroke="rgba(255,244,220,.6)" stroke-width="2.6" stroke-dasharray="3 5" stroke-linecap="round"/>' + cira(118, 86) +
         '<path d="M168 22h22M179 22V104M168 104h22" fill="none" stroke="#fff4dc" stroke-width="3" stroke-linecap="round"/><rect x="186" y="50" width="44" height="24" rx="8" fill="' + K + '"/>' +
-        '<text x="208" y="67" text-anchor="middle" fill="#ffe066" style="font: 800 15px var(--font-afis)">26 m</text><path d="M84 22h80" stroke="rgba(255,244,220,.35)" stroke-width="2" stroke-dasharray="4 5"/></svg>'
+        '<text x="208" y="67" text-anchor="middle" fill="#ffe066" style="font: 800 15px var(--font-afis)">26 m</text><path d="M84 22h80" stroke="rgba(255,244,220,.35)" stroke-width="2" stroke-dasharray="4 5"/></svg>',
+      // v0.99.84 (Aşama 4, karar 3 C): dört kural tanıtım kartında aynı sahne diliyle (nesneler ikonla kalır)
+      kural: {
+        su: B + su(108) + halka(74, 30) + '<path d="M78 42C92 60 112 70 128 74" fill="none" stroke="rgba(255,244,220,.6)" stroke-width="2.6" stroke-dasharray="3 5" stroke-linecap="round"/>' + cira(132, 76) + ok(150, 72, 150, 100) + '</svg>',
+        bolgeSu: B + su(104) + halka(104, 28) + '<path d="M104 39V58" stroke="' + IP + '" stroke-width="3" stroke-linecap="round"/>' + cira(104, 66) +
+          '<path d="M160 28h20M170 28V96M160 96h20" fill="none" stroke="#fff4dc" stroke-width="3" stroke-linecap="round"/>' + ok(40, 128, 40, 112) + ok(214, 128, 214, 112) + '</svg>',
+        bosBirak: B + ORTA + su(112) + halka(66, 30) + '<path d="M72 40L104 60" stroke="' + IP + '" stroke-width="2.6" stroke-dasharray="4 5" stroke-linecap="round"/>' + cira(110, 64) + ok(110, 80, 110, 100) +
+          '<circle cx="190" cy="52" r="16" fill="none" stroke="rgba(255,244,220,.55)" stroke-width="2.6" stroke-dasharray="4 4"/>' + carpi(190, 52) + '</svg>',
+        kayma: B + su(114) + halka(120, 26) + '<path d="M120 37V56" stroke="' + IP + '" stroke-width="3" stroke-linecap="round"/>' + cira(120, 66) +
+          '<circle cx="120" cy="66" r="20" fill="none" stroke="rgba(255,244,220,.15)" stroke-width="5"/><path d="M120 46a20 20 0 0 1 17 9.4" fill="none" stroke="#ff7a2f" stroke-width="5" stroke-linecap="round"/>' + ok(160, 66, 160, 98) + '</svg>'
+      }
     };
   })();
   function skBolumu() { return mode === 'level' && !yuzDeneme && !sarkitDeneme && levelNo >= 1 && levelNo <= SK_SON && !(bestKayit()[SK_SON] && bestKayit()[SK_SON].done); }
@@ -5069,7 +5089,11 @@
     kapisma: function () { return kap; },
     gecis: function () { return gecis; }, // v0.99.74 test: OYNA geçişinin durumu
     og: function () { return og; }, // v0.99.67 test: adım adım elin durumu
-    tanit: function (k) { openIntro(k); }, // v0.99.45 test: tanıtım kartını aç (yüzen halka kartı kayda yazılmaz)
+    tanit: function (k) { if (Array.isArray(k)) kartAc(k); else openIntro(k); }, // v0.99.84 test: dizi verilirse iki satırlı kart (kayda yazılmaz)
+    // v0.99.84 test (görüntü için, kayda yazmaz): sönme kartı ya da hatırlatması, asılı etiket, ertelenen açıklama
+    sonmeGoster: function (n, hatir) { if (hatir) { $('skHatirSahne').innerHTML = SK_SAHNE[n]; $('skHatir').hidden = false; return; } $('skSahne').innerHTML = SK_SAHNE[n]; $('skBaslik').textContent = dl(SK_METIN[n][0]); $('skMetin').textContent = dl(SK_METIN[n][1]); $('sonmeKatman').hidden = false; },
+    etiket: function (k, yeni) { etiketAc({ k: k, ref: null }, dl(INTRO[k] ? (k === 'kurtarma' ? INTRO[k].m : INTRO[k].t) : k), !!yeni); },
+    ertele: function (b, m) { ertelenen.push([b, m, 4000]); }, // v0.99.45 test: tanıtım kartını aç (yüzen halka kartı kayda yazılmaz)
     // v0.99.35 test: perde zamanlayıcılarını bekleme; 'mac' doğrudan maçı başlatır (ranked ücreti dahil)
     kapFaz: function (f) { if (!kap) return; kap.zam.forEach(clearTimeout); kap.zam = []; if (f === 'mac') kapBasla(); else kapPerde(f); } };
 
