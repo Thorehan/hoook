@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoook görsel dil · 2. tur (D · E · F)</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Taslak: fontlar Google Fonts'tan (hepsi SIL Open Font License 1.1). Uygulamada çevrimdışı gömülecek. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&display=swap">
+<link rel="stylesheet" href="pano2.css">
+</head>
+<body>
+<main class="pano">
+  <header>
+    <h1>Hoook görsel dil · 2. tur: üç ayrı iskelet (D · E · F)</h1>
+    <p>1. tur (A/B/C) aynı düzenin üç boyasıydı. Bu turda her yön ana ekranı başka bir iskeletle kuruyor, ikonlar başka bir yapı kuralından türüyor. Kapsam dar: ana ekran (390×844 ve 360×640), 12 ikonluk çekirdek takım (48 ve 24 px), birincil düğmenin 4 durumu, canlı açılış ve OYNA basışı.</p>
+    <p class="not-kucuk">Arka planlar oyunun kendi canvas'ından alınmış görüntü (<code>img/</code>); Çıra oyunun kendi çizim koduyla canlı çiziliyor. <span id="kaynakNot"></span> Belge: <a href="yonler2.md" style="color:#9fd3ff">yonler2.md</a>.</p>
+    <div class="denetim">
+      <a href="?" id="dilTr">Türkçe</a><a href="?dil=en" id="dilEn">English</a>
+      <button type="button" id="hepsiYeniden">Bütün açılışları yeniden oynat</button>
+      <a href="#yon-d">D · Sade</a><a href="#yon-e">E · Çıra sahnede</a><a href="#yon-f">F · Kuyunun ağzı</a>
+    </div>
+  </header>
+  <div id="pano"></div>
+</main>
+<script>
+  (function () { var en = /[?&]dil=en/.test(location.search); document.getElementById(en ? 'dilEn' : 'dilTr').setAttribute('aria-current', 'true'); })();
+</script>
+<script src="../../../js/karakter.js"></script>
+<script src="ikon2.js"></script>
+<script src="sahne2.js"></script>
+<script src="pano2.js"></script>
+</body>
+</html>
