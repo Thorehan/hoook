@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoook! · Görsel dil 4. tur · Market ve Koleksiyon taslağı</title>
+<!-- Yazı tipleri oyunun kendi dosyalarından (fonts/, OFL); ağdan istek yok. -->
+<link rel="stylesheet" href="pano4.css">
+</head>
+<body>
+<main class="pano">
+  <header>
+    <h1>Hoook! · Görsel dil 4. tur: Market ve Koleksiyon (Aşama 3 taslağı)</h1>
+    <p>Görev 19 B. Ana ekranın (v0.99.75) ailesinde iki Market ve iki Koleksiyon adayı, gerçek katalogla (js/ekonomi.js) ve gerçek çizimle (js/karakter.js + yeni takılar tur4/takilar4.js). Canlı: kaydırma, raflar, ürün sayfası, AL, kutu, video yer tutucu, Kuşan/Çıkar, "Market'te", Çıra → Koleksiyon geçişi. Oyun kaydına dokunmaz. Kurallar <a href="../sistem.md" style="color:#ffb380">sistem.md</a>, rapor <a href="rapor.md" style="color:#ffb380">rapor.md</a>.</p>
+    <nav class="denetim" aria-label="Pano">
+      <a href="pano4.html" id="dilTr">Türkçe</a><a href="pano4.html?dil=en" id="dilEn">English</a>
+      <a href="#market">Market</a><a href="#koleksiyon">Koleksiyon</a><a href="#gecis">Çıra → Koleksiyon</a><a href="#durumlar">Durumlar</a><a href="#takilar">Takılar</a><a href="#denetim">Sığma denetimi</a>
+    </nav>
+    <p class="not-kucuk" id="kaynakNot">Yükleniyor…</p>
+  </header>
+  <div id="pano"></div>
+</main>
+<!-- renk körlüğü benzetimi (Machado, Oliveira, Fernandes 2009; şiddet 1,0) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="cvd-p" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0"/></filter>
+  <filter id="cvd-d" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0"/></filter>
+  <filter id="cvd-t" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="1.255528 -0.076749 -0.178779 0 0  -0.078411 0.930809 0.147602 0 0  0.004733 0.691367 0.303900 0 0  0 0 0 1 0"/></filter>
+</svg>
+<script src="../../../js/dil/en.js"></script>
+<script>
+  // Oyunun dil seçimine (localStorage kuyu.dil) dokunmamak için js/dil.js yüklenmez; ekonomi.js'in eşya adı çevirisi bu küçük köprüden.
+  (function () {
+    var en = /[?&]dil=en/.test(location.search), S = (window.KuyuDilSozluk || {}).en || {};
+    window.KuyuDil = { aktif: function () { return en ? 'en' : 'tr'; }, T: function (t, v) { var o = en && S[t] != null ? S[t] : t; return v ? o.replace(/\{(\w+)\}/g, function (m, k) { return v[k] != null ? v[k] : m; }) : o; } };
+    document.getElementById(en ? 'dilEn' : 'dilTr').setAttribute('aria-current', 'true'); if (en) document.documentElement.lang = 'en';
+  })();
+</script>
+<script src="../../../js/ekonomi.js"></script>
+<script src="../../../js/karakter.js"></script>
+<script src="../../../js/ikon.js"></script>
+<script src="../tur3/sahne3.js"></script>
+<script src="takilar4.js"></script>
+<script src="pano4.js"></script>
+</body>
+</html>
