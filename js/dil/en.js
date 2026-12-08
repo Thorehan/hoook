@@ -1580,6 +1580,12 @@
     'Varmadan bırak, havada sıradakine tutun: akış uzar.': 'Let go before you arrive and grab the next in the air: flow grows.',
     'Dokun: kanca uzanır': 'Tap: your hook reaches up',
     'Su gelince yüzer ve seni taşır: tepeye varmadan atıl.': 'It floats up with the water: jump off before the top.',
-    'Titremeye başlayınca o halkadan ayrıl.': 'When it starts shaking, leave that ring.'
+    'Titremeye başlayınca o halkadan ayrıl.': 'When it starts shaking, leave that ring.',
+    // v0.99.74 (görsel dil Aşama 2): ana ekran E + D, hep etiketli sekme çubuğu
+    'Oyna': 'Play',
+    'Dolap': 'Wardrobe',
+    'Çıra: görünüşünü değiştir': 'Ember: change your look',
+    'Hikâye tamam': 'Story complete',
+    'Sezon': 'Season'
   });
 })(typeof window !== 'undefined' ? window : this);

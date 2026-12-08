@@ -55,7 +55,7 @@
   if (window.KuyuGorev && window.KuyuGorev.kilit) window.KuyuGorev.kilit(function () { return !ozAcik('yarisma'); });
   function ozAcik(id) { var a = acilisBul(id); return !a || kademe() === 'hepsi' || nextLevel() - 1 >= a.n || (id === 'ranked' && !!(G.rankedAcik && G.rankedAcik())); }
   function ozElemanlar() {
-    return [['market', ['paraBtn', document.querySelector('#altMenu [data-sekme="ekDolap"]')]], ['gorev', ['anaGorevBtn']],
+    return [['market', ['paraBtn', document.querySelector('#altMenu [data-sekme="ekDolap"]')]], ['gorev', ['anaGorevBtn', 'ePass']], // v0.99.74: ana ekranın pass şeridi Görevler'le açılır
       ['yarisma', ['yanGunluk', 'yanHaftalik', document.querySelector('#altMenu [data-sekme="ekYarisma"]')]], ['kutu', ['mKutu']],
       ['ranked', ['kapRankedBtn', 'kapSeritRanked']]]; // v0.99.38: Kapışma etiketi ilk günden görünür; ranked 10'a dek kilitli görünür
   }
@@ -80,7 +80,7 @@
     if (!b || ozAcik(b.dataset.oz)) return;
     e.preventDefault(); e.stopPropagation();
     var a = acilisBul(b.dataset.oz), kalan = a.n - (nextLevel() - 1);
-    toast(tx('{ad} {n}. bölümü geçince açılır', { ad: tx(a.ad), n: a.n }) + (kalan > 0 ? ' · ' + tx('{n} bölüm kaldı', { n: kalan }) : ''), 2000);
+    toast(tx('{ad} {n}. bölümü geçince açılır', { ad: tx(b.dataset.ozAd || a.ad), n: a.n }) + (kalan > 0 ? ' · ' + tx('{n} bölüm kaldı', { n: kalan }) : ''), 2000);
   }, true);
   // yeni açılanı ana ekranda duyur (her biri bir kez)
   function acilisDuyur() {
@@ -226,10 +226,11 @@
     var a = SEKME_SIRA[onceki], b = SEKME_SIRA[id], sinif = a != null && b != null ? (b > a ? 'gec-sag' : 'gec-sol') : 'gec-pop';
     el.classList.remove('gec-sag', 'gec-sol', 'gec-pop'); void el.offsetWidth; el.classList.add(sinif);
   }
+  var gecisSessiz = false; // v0.99.74: OYNA geçişinin sonunda ekran zaten yerinde (pop yok)
   function show(id) {
     var onceki = current;
     current = id;
-    gecis(onceki, id);
+    if (!gecisSessiz) gecis(onceki, id);
     EKRANLAR.forEach(function (e) { $(e).hidden = e !== id; });
     $('oyunEkrani').hidden = id !== 'oyun';
     // alt gezinme çubuğu yalnızca menü sekmelerinde
@@ -252,7 +253,7 @@
   // v0.99.67: koşu başı tanıtım kartı açıkken bekler, kart kapanınca gösterilir (game.js → closeIntro → hikayeBosalt)
   var hikayeT = null, hikayeSira = [];
   function hikaye(baslik, metin, ms) {
-    if (G.kosuKartAcik && G.kosuKartAcik()) { hikayeSira.push([baslik, metin, ms]); return; }
+    if ((G.kosuKartAcik && G.kosuKartAcik()) || gB) { hikayeSira.push([baslik, metin, ms]); return; } // v0.99.74: OYNA geçişi sürerken de bekler
     $('hkBaslik').textContent = tx(baslik); $('hkMetin').textContent = tx(metin);
     $('hikayeKart').hidden = false; $('hikayeKart').classList.remove('gizlen');
     clearTimeout(hikayeT);
@@ -406,6 +407,11 @@
     $('dokunBtn').setAttribute('aria-label', bitti ? 'Hikâye tamam: bölümleri aç' : tx('Başla: {n}. bölüm, {ad}, {b}', { n: cur, ad: curAd, b: bAd }));
     $('dokunBtn').classList.toggle('su', sar && !bitti);
     $('oynaHedef').hidden = bitti;
+    if (YENI) { // v0.99.74: ana ekranın başlığı (bölüm numarası ve adı) ve arka planı (sıradaki bölümün bulanık sahnesi)
+      $('eUst').textContent = bitti ? '' : tx('{n}. bölüm', { n: cur });
+      $('eAd').textContent = bitti ? tx('Hikâye tamam') : curAd;
+      eArkaCiz(cur);
+    }
     yolCipi();
     sarnicDuyur();
     // bu bölümün hedefleri: ateşböceği noktaları + kusursuz + akış (Sarnıç'ta serbest ateşböcekleri de sayılır: sonuç kartıyla aynı)
@@ -439,6 +445,9 @@
     if (ik && ik.seviye > ik.gorulen) { G.isikGordu(ik.seviye); setTimeout(function () { toast(tx('Kuyu biraz daha aydınlandı · Işık {a}/{b}', { a: ik.seviye, b: ik.en }) + (ik.odul ? ' · ' + tx('Dolap\'ta yeni: {ad} {tur}', { ad: tx(ik.odul.ad), tur: tx(window.KuyuEkonomi.TURLER[ik.odul.tur]).toLocaleLowerCase(yerKod()) }) : ''), ik.odul ? 3600 : 2400); }, 700); }
     if (yalnizDoldur === true) return;
     show('ekAna');
+    homeSonra();
+  }
+  function homeSonra() {
     // günlük giriş: bugün alınmadıysa ana menüye ilk gelişte bir kez göster
     var gd = G.giris();
     if (gd.hazir && girisSorulan !== G.dailyInfo().key) { girisSorulan = G.dailyInfo().key; openGiris(); }
@@ -749,6 +758,7 @@
     // v0.99.60: pass açıkken köşede basamak rozeti; görev ya da sezon ödülü hazırsa sarı ve salınır (kırmızı nokta yerine; kartta tek uyarı)
     var pd = passRozetYaz();
     if (pd) { $('anaGorevNokta').hidden = true; $('passRozet').classList.toggle('al', bekleyen > 0 || pd.hazir > 0); }
+    if (YENI) { $('anaGorevNokta').hidden = !bekleyen; anaPassYaz(); } // v0.99.74: sezon ödülü pass şeridinde, görev ödülü madalyonda
     $('anaGorevBtn').setAttribute('aria-label', tx('Bugün: {a} / {b} iş tamam. Görevler: {c} / {d}. {alt}', { a: bs.bitti, b: bs.top, c: bitti, d: list.length, alt: alt }) +
       (pd ? ' ' + tx('Sezon: {b}. basamak.', { b: pd.basamak }) + (pd.hazir ? ' ' + tx(pd.hazir === 1 ? '1 ödül hazır' : '{n} ödül hazır', { n: pd.hazir }) + '.' : '') : ''));
   }
@@ -913,8 +923,8 @@
   }
   $('anaGorevBtn').addEventListener('click', function () { openTasks(); });
   // v0.75: ana ekranın yan kartları ve üst çubuğu
-  $('yanGunluk').addEventListener('click', function () { G.startDaily(); });
-  $('yanHaftalik').addEventListener('click', function () { G.startWeekly(); });
+  $('yanGunluk').addEventListener('click', function () { oynaGecis(function () { G.startDaily(); }); }); // v0.99.74: zemine iniş geçişi
+  $('yanHaftalik').addEventListener('click', function () { oynaGecis(function () { G.startWeekly(); }); });
   $('paraBtn').addEventListener('click', function () { openDolap('market'); });
   $('ayarBtn').addEventListener('click', function () { openSettings(); });
   $('bolumHap').addEventListener('click', function () { openHarita(); }); // v0.87: "harita ›" çipi kuyu duvarı haritasını açar
@@ -931,7 +941,7 @@
   }
   // dokun ve başla: ilk bölüm geçilene dek öğretici (İlk Halka), sonra Sonsuz Kuyu
   function hakYazi(h, zaman) { return h.kalan > 0 ? tx('{a}/{b} deneme', { a: h.kalan, b: h.toplam }) : h.son ? tx(zaman + ' yeni denemeler') : tx('Deneme bitti, videoyla 1 deneme'); }
-  $('dokunBtn').addEventListener('click', function () { if (G.hikayeBitti()) openLevels(); else G.startLevel(G.siradakiOyna ? G.siradakiOyna() : G.siradaki()); });
+  $('dokunBtn').addEventListener('click', function () { if (G.hikayeBitti()) openLevels(); else oynaGecis(function () { G.startLevel(G.siradakiOyna ? G.siradakiOyna() : G.siradaki()); }); }); // v0.99.74: OYNA geçişi B
   // ---------- Yol çipi (v0.99.51, iki yol; docs/sarnic/iki-yol.md §2) ----------
   // OYNA'nın altında bölüm çipinin sağında, OYNA'ya iple asılı küçük etiket: öbür yolun adı ve sıradaki bölümü. Dokununca yalnız
   // etkin yol değişir (oyun başlamaz), OYNA ve çipler bir kez salınır. Yalnız iki yol da sürerken görünür.
@@ -980,7 +990,232 @@
     }, 900);
   }
   // v0.83: "Başlamak için dokun": ana ekranda düğme olmayan her yere dokunmak OYNA ile aynı
-  $('ekAna').addEventListener('click', function (e) { if (!e.target.closest('button, .ana-ust, .kiris')) { if (G.dokunus) G.dokunus(true); $('dokunBtn').click(); } });
+  $('ekAna').addEventListener('click', function (e) { if (!e.target.closest('button, .ana-ust, .kiris, .e-kalkan') && !gB) { if (G.dokunus) G.dokunus(true); $('dokunBtn').click(); } });
+  // ---------- Ana ekran E + D (v0.99.74, görsel dil Aşama 2; docs/gorsel-dil/sistem.md §6, §9, §10) ----------
+  // Düzen: üst satır (profil, para, Ayarlar) · bölüm başlığı (dokununca harita) · sahne (Çıra ekranın %22'si, ipte asılı; dokununca
+  // Koleksiyon; solda Günlük ve Bugün, sağda Haftalık ve Dolap) · pass şeridi · OYNA + Kapışma (VS). Bugünkü düğmeler kimlikleri ve
+  // dinleyicileriyle yeni yerlerine taşınır: kilit, rozet, duyuru ve sayılar aynı kodla yazılır. Arka plan sıradaki bölümün kendisi
+  // (game.js → onizleme, düşük çözünürlükte bir kez; büyütülerek bulanık). ?eski=1: eski Askıda Menü ve kesme geçiş.
+  var YENI = !(window.KuyuGorunum && window.KuyuGorunum.eski) && !/[?&]eski=ana(&|$)/.test(location.search); // ?eski=ana: yalnız eski ana ekran + eski kesme geçiş
+  var GECIS_D = 0.32; // OYNA geçişinde kameranın kayması: ekran yüksekliğinin oranı (game.js → gecisKur)
+  function eDuzenKur() {
+    var A = $('ekAna');
+    document.documentElement.classList.add('e2');
+    function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; }
+    function dugme(id, cls, html) { var b = el('button', cls, html); b.type = 'button'; b.id = id; return b; }
+    function mdl(b, ik) { // madalyon: 56 px daire + etiket; eski SVG ikonun yerine E ailesi
+      var sv = b.querySelector(':scope > svg'), d = el('span', 'e-daire', IK.e(ik, 48));
+      if (sv) b.replaceChild(d, sv); else b.insertBefore(d, b.firstChild);
+      b.classList.add('e-mdl'); return b;
+    }
+    A.classList.add('e2');
+    var arka = el('canvas'); arka.id = 'anaArka'; arka.setAttribute('aria-hidden', 'true'); A.insertBefore(arka, $('anaSahne'));
+    var baslik = el('div', 'e-baslik'), sahne = el('div', 'e-sahne'), sol = el('div', 'e-sol'), sag = el('div', 'e-sag'), alt = el('div', 'e-alt'), sira = el('div', 'e-oyna-sira');
+    $('bolumHap').insertAdjacentHTML('afterbegin', '<small class="e-ust" id="eUst"></small><b class="e-ad" id="eAd"></b>');
+    baslik.appendChild(A.querySelector('.a-bolum')); // yol çipi (iki yol) aynı kapta kalır
+    sol.appendChild(mdl($('yanGunluk'), 'gunluk')); sol.appendChild(mdl($('anaGorevBtn'), 'gorev'));
+    var dolap = dugme('eDolap', 'yan-kart e-mdl', '<span class="e-daire">' + IK.e('koleksiyon', 48) + '</span><b>' + tx('Dolap') + '</b>');
+    sag.appendChild(mdl($('yanHaftalik'), 'haftalik')); sag.appendChild(dolap);
+    var cira = dugme('eCira', 'e-cira'); cira.setAttribute('aria-label', tx('Çıra: görünüşünü değiştir'));
+    sahne.appendChild(sol); sahne.appendChild(cira); sahne.appendChild(sag);
+    var pass = dugme('ePass', 'e-pass'); pass.hidden = true; pass.dataset.ozAd = 'Sezon';
+    pass.innerHTML = '<span class="ep-ik" aria-hidden="true">' + IK.e('pass', 48) + '</span><span class="ep-bilgi"><span class="ep-satir"><b id="ePassAd"></b><em id="ePassSay"></em></span>' +
+      '<span class="ep-cubuk" aria-hidden="true"><i id="ePassCubuk"></i></span><small id="ePassAlt"></small></span><span class="g-rozet-etiket ep-hazir" id="ePassHazir" hidden></span>';
+    $('dokunBtn').classList.add('e-oyna'); $('kapismaBtn').classList.add('e-vs');
+    sira.appendChild($('dokunBtn')); sira.appendChild($('kapismaBtn'));
+    alt.appendChild(pass); alt.appendChild(sira);
+    var ref = A.querySelector('.askilar');
+    A.insertBefore(baslik, ref); A.insertBefore(sahne, ref); A.insertBefore(alt, ref);
+    var kalkan = el('div', 'e-kalkan'); kalkan.id = 'eKalkan'; kalkan.hidden = true; kalkan.setAttribute('aria-hidden', 'true'); A.appendChild(kalkan);
+    kalkan.addEventListener('pointerdown', function (e) { e.preventDefault(); if (gB) G.gecisAtla(); }); // ikinci dokunuş geçişi bitirir
+    kalkan.addEventListener('click', function (e) { e.stopPropagation(); });
+    dolap.addEventListener('click', function () { openKol(); });
+    cira.addEventListener('click', function () { openKol(); });
+    pass.addEventListener('click', function () {
+      if (!passAcik()) { toast(tx('{ad} {n}. bölümü geçince açılır', { ad: tx('Sezon'), n: acilisBul('gorev').n }), 1800); return; }
+      openPass();
+    });
+    // sekme çubuğu: hep etiketli; edilgen sekme D çizgisi, seçili sekme E dolu ikon + üstte kor çizgi (CSS)
+    var SEK = { ekDolap: 'market', ekKoleksiyon: 'koleksiyon', ekAna: 'oyna', ekYarisma: 'yarisma', ekProfil: 'profil' };
+    document.querySelectorAll('#altMenu [data-sekme]').forEach(function (b) {
+      var ad = SEK[b.dataset.sekme], ik = b.querySelector('.am-ik'); if (!ad || !ik) return;
+      ik.innerHTML = IK.e(ad, 24, { tur: 'd', cls: 'am-d' }) + IK.e(ad, 28, { cls: 'am-e' });
+    });
+    var oy = document.querySelector('#altMenu .oyna-sekme > span:not(.am-ik)'); if (oy) oy.textContent = tx('Oyna');
+    $('altMenu').classList.add('e2');
+  }
+  if (YENI) eDuzenKur();
+  // pass şeridi: sezon adı, basamak/toplam, ilerleme; ödül hazırsa köşede etiket rozeti; pass yoksa (sezon arası) şerit kalkar
+  function anaPassYaz() {
+    var el = $('ePass'); if (!el) return;
+    var d = G.passVar ? G.passDurum() : null; el.hidden = !d; if (!d) return;
+    var acik = passAcik(), top = (d.adimlar && d.adimlar.length) || 30, oran = acik ? Math.min(1, d.basamak / top) : 0;
+    el.classList.toggle('kilitli', !acik); el.classList.toggle('hazir', acik && d.hazir > 0);
+    $('ePassAd').textContent = tx(d.ad);
+    $('ePassSay').textContent = acik ? d.basamak + '/' + top : '';
+    $('ePassCubuk').style.width = Math.round(oran * 100) + '%';
+    $('ePassAlt').textContent = acik ? '' : tx('{n}. bölümü geçince açılır', { n: acilisBul('gorev').n });
+    var hz = $('ePassHazir'); hz.hidden = !(acik && d.hazir > 0); if (!hz.hidden) hz.textContent = tx('Ödül hazır');
+    el.setAttribute('aria-label', tx(d.onSezon ? 'Ön sezon · {ad}' : 'Sezon · {ad}', { ad: tx(d.ad) }) + ', ' +
+      (acik ? tx('{b}. basamak', { b: d.basamak }) + (d.hazir ? ', ' + tx(d.hazir === 1 ? '1 ödül hazır' : '{n} ödül hazır', { n: d.hazir }) : '') : $('ePassAlt').textContent));
+  }
+  // arka plan: sıradaki bölümün geçişin ilk karesindeki görüntüsü; 1/4 çözünürlükte çizilir, 1/8'e indirilip büyütülür (bulanık), üstü karartılır
+  var eArkaKey = '';
+  function eArkaCiz(n) {
+    var c = $('anaArka'); if (!c) return;
+    var w = Math.round(c.clientWidth || innerWidth), h = Math.round(c.clientHeight || innerHeight), key = n + 'x' + w + 'x' + h;
+    if (key === eArkaKey || !w || !h) return;
+    eArkaKey = key;
+    var o = G.onizleme ? G.onizleme(n, w, h, 0.25, GECIS_D) : null, x;
+    c.width = w; c.height = h; x = c.getContext('2d');
+    x.fillStyle = '#0d0a18'; x.fillRect(0, 0, w, h);
+    if (o) {
+      var k = document.createElement('canvas'), kx; k.width = Math.max(1, Math.round(o.w / 8)); k.height = Math.max(1, Math.round(o.h / 8)); kx = k.getContext('2d');
+      kx.imageSmoothingEnabled = true; kx.imageSmoothingQuality = 'high'; kx.drawImage(o.cv, 0, 0, k.width, k.height);
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(k, o.left, o.top, o.w, o.h);
+    }
+    x.fillStyle = 'rgba(11,7,20,.34)'; x.fillRect(0, 0, w, h);
+    var g = x.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, 'rgba(11,7,20,.62)'); g.addColorStop(0.24, 'rgba(11,7,20,0)'); g.addColorStop(0.6, 'rgba(11,7,20,0)'); g.addColorStop(1, 'rgba(11,7,20,.82)');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+  }
+  window.addEventListener('resize', function () { eArkaKey = ''; if (current === 'ekAna' && YENI) eArkaCiz(G.siradakiOyna ? G.siradakiOyna() : G.siradaki()); });
+  // Çıra bloğu: ekran yüksekliğinin %22'si (çengel + ip + Çıra), sahne alanına sığmazsa küçülür (r en az 24); sahnenin ortasında
+  function eSahneYer(w, h) {
+    var s = document.querySelector('#ekAna .e-sahne'), A = $('ekAna'); if (!s) return null;
+    var sr = s.getBoundingClientRect(), ar = A.getBoundingClientRect(), sh = sr.height;
+    if (!sh) return null;
+    var blok = Math.min(h * 0.22, sh * 0.94), r = Math.max(24, blok * 0.231), ip = Math.max(8, blok - 2 * r - 14);
+    var hy = sr.top - ar.top + (sh - blok) / 2 + 7;
+    return { hx: sr.left - ar.left + sr.width / 2, hy: hy, ip: ip, r: r, cs: Math.max(6, r * 0.2) };
+  }
+  function eCengel(ctx, x, y, s) { ring(ctx, x, y, s); }
+  var eYer = null; // son çizilen ana ekran Çıra'sı: { x, y, r, hx, hy, cs } (geçişin başlangıcı)
+  function drawSceneE(now) {
+    var f = fitCanvas(sceneCanvas), ctx = f.ctx, w = f.w, h = f.h, t = now / 1000, u = Math.min(w, 460) / 360;
+    ctx.clearRect(0, 0, w, h);
+    var Y = eSahneYer(w, h); if (!Y) return;
+    var ang = reduceMotion ? 0 : Math.sin(t * 1.3) * 0.1, L = Y.ip + Y.r, cx = Y.hx + Math.sin(ang) * L, cy = Y.hy + Math.cos(ang) * L;
+    // ışık konisi yukarıdan Çıra'ya; arkasında sıcak parıltı
+    ctx.fillStyle = 'rgba(255,236,200,.05)';
+    ctx.beginPath(); ctx.moveTo(Y.hx - w * 0.16, 0); ctx.lineTo(Y.hx + w * 0.16, 0); ctx.lineTo(Y.hx + Y.r * 2.6, cy + Y.r); ctx.lineTo(Y.hx - Y.r * 2.6, cy + Y.r); ctx.closePath(); ctx.fill();
+    var pg = ctx.createRadialGradient(cx, cy, Y.r * 0.4, cx, cy, Y.r * 3.2);
+    pg.addColorStop(0, 'rgba(255,150,70,.30)'); pg.addColorStop(1, 'rgba(255,150,70,0)');
+    ctx.fillStyle = pg; ctx.fillRect(cx - Y.r * 3.2, cy - Y.r * 3.2, Y.r * 6.4, Y.r * 6.4);
+    // kuyunun ışığı (bugünkü gibi): seviyeyle sıcak parıltı, duvar fenerleri ve daha çok ateşböceği
+    var sv = isikSv;
+    if (sv > 0) {
+      var wg = ctx.createRadialGradient(w / 2, h * 0.62, 0, w / 2, h * 0.62, h * 0.7);
+      wg.addColorStop(0, 'rgba(232,230,140,' + (0.025 * sv) + ')'); wg.addColorStop(1, 'rgba(232,230,140,0)');
+      ctx.fillStyle = wg; ctx.fillRect(0, 0, w, h);
+      for (var fi = 0; fi < Math.min(DUVAR_FENER.length, sv - 2); fi++) duvarFener(ctx, DUVAR_FENER[fi][0] * w, DUVAR_FENER[fi][1] * h, u, t + fi);
+    }
+    flies.slice(0, 8 + 3 * sv).forEach(function (fl) {
+      var x = (fl.x + Math.sin(t * 0.3 * fl.s + fl.p) * 0.05) * w, y = (fl.y + Math.cos(t * 0.4 * fl.s + fl.p) * 0.03) * h, a = 0.45 + 0.4 * Math.sin(t * 2 * fl.s + fl.p);
+      var g = ctx.createRadialGradient(x, y, 0, x, y, 12 * u);
+      g.addColorStop(0, 'rgba(232,242,124,' + (a * 0.9) + ')'); g.addColorStop(1, 'rgba(232,242,124,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - 12 * u, y - 12 * u, 24 * u, 24 * u);
+    });
+    eCengel(ctx, Y.hx, Y.hy, Y.cs);
+    ctx.strokeStyle = G.renk(G.gorunum().ip); ctx.lineWidth = Math.max(2, Y.r * 0.06); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(Y.hx, Y.hy + Y.cs * 0.6); ctx.lineTo(cx, cy - Y.r * 0.9); ctx.stroke();
+    hero(ctx, cx, cy, Y.r, { x: Math.sin(t * 0.8) * 0.6, y: -0.4 });
+    eYer = { x: cx, y: cy, r: Y.r, hx: Y.hx, hy: Y.hy, cs: Y.cs };
+    var cb = $('eCira'), d = Math.round(Y.r * 2.3), k = Math.round(Y.hx - d / 2) + ',' + Math.round(Y.hy + L - d / 2) + ',' + d;
+    if (cb && cb._k !== k) { cb._k = k; var sr = cb.parentNode.getBoundingClientRect(), ar = $('ekAna').getBoundingClientRect(); cb.style.left = (Y.hx - d / 2 - (sr.left - ar.left)) + 'px'; cb.style.top = (Y.hy + L - d / 2 - (sr.top - ar.top)) + 'px'; cb.style.width = cb.style.height = d + 'px'; }
+  }
+
+  // ---------- OYNA geçişi B ve ters geçiş (v0.99.74; game.js → gecisKur, gecisBilgi; sistem.md §10) ----------
+  // El değiştirme: OYNA'da bölüm kurulur, oyun tuvali ana ekranın arkasında görünür; ana ekranın tuvali yalnız Çıra'yı çizer ve onu
+  // bölümün ilk çengeline taşır (boyu oyun boyuna iner). Arayüz yalnız transform ve opacity ile kayar. Zaman çizelgesi tek işlevde
+  // (gecisCiz(tau)); ters geçiş aynı işlevi tersten oynatır. İkinci dokunuş ve geri tuşu sona atlar; ilk 100 ms'de kare 24 ms'yi
+  // aşarsa (yavaş telefon) sona atlanır. Hareket azaltmada geçiş yok (anlık). Tekrar oyna, sonraki bölüm ve harita akışında oynamaz.
+  var gB = null;
+  function sinir(k) { return k < 0 ? 0 : k > 1 ? 1 : k; }
+  function gE(k) { k = sinir(k); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; } // game.js → gecisE ile aynı
+  function oynaGecis(fn) {
+    if (!YENI || reduceMotion || current !== 'ekAna' || gB || !G.gecisIste || anyPencere()) { fn(); return; }
+    G.gecisIste({ D: GECIS_D });
+    try { fn(); } finally { G.gecisIste(null); }
+  }
+  function anyPencere() { return !!document.querySelector('.katman-ust:not([hidden])'); } // açık pencereden (Kapışma, hak …) başlayan koşu kesmeyle
+  function gecisGruplar() {
+    var A = $('ekAna');
+    return { ust: A.querySelector('.ana-ust'), bas: A.querySelector('.e-baslik'), sol: A.querySelector('.e-sol'), sag: A.querySelector('.e-sag'), alt: A.querySelector('.e-alt'), menu: $('altMenu'), arka: $('anaArka'), cira: $('eCira') };
+  }
+  function gecisHazir() { // oyun ekranı açıldı; ana ekran üstünde kalır (saydam, dokunuşu kalkan alır)
+    $('ekAna').hidden = false; $('ekAna').classList.add('gecis-b');
+    $('altMenu').hidden = false; $('altMenu').classList.add('gecis-b');
+    $('eKalkan').hidden = false;
+  }
+  function gecisBasla(g) {
+    var A = $('ekAna');
+    if (g.yon < 0) { home(true); gecisHazir(); kilitleriUygula(); if (!$('hikayeKart').hidden) { clearTimeout(hikayeT); hikayeKapat(); } } // dönüşte koşunun hikâye kartı başlığın üstünde kalmaz
+    var Y = eSahneYer(A.clientWidth || innerWidth, A.clientHeight || innerHeight);
+    var bas = g.yon > 0 && eYer ? eYer : Y ? { x: Y.hx, y: Y.hy + Y.ip + Y.r, r: Y.r, hx: Y.hx, hy: Y.hy, cs: Y.cs } : { x: innerWidth / 2, y: innerHeight * 0.45, r: 40, hx: innerWidth / 2, hy: innerHeight * 0.3, cs: 8 };
+    var cv0 = $('anaSahne');
+    gB = { g: g, bas: bas, raf: 0, ilk: null, son: null, yavas: 0, f: cv0 && cv0.clientWidth ? fitCanvas(cv0) : null }; // tuval ölçüsü bir kez: karelerde düzen okunmaz
+    stopScene();
+    gecisCiz(g, g.yon > 0 ? 0 : GECIS_SURE_MS);
+    var b = gB;
+    function kare(now) {
+      if (gB !== b) return;
+      if (!b.isindi) { b.isindi = true; b.raf = requestAnimationFrame(kare); return; } // ilk kare ısınma: oyun tuvalinin ilk çizimi ve katmanların ilk birleşimi zamana sayılmaz (tau 0'da kalır)
+      if (g.t0 == null) { g.t0 = now; b.ilk = now; }
+      else if (now - b.ilk <= 100 && now - b.son > 24 && GECIS_ATLA && (++b.yavas >= 2 || now - b.son > 50)) { G.gecisAtla(); return; } // yavaş kareler: sona atla (tek takılma sayılmaz)
+      b.son = now;
+      var k = sinir((now - g.t0) / (g.yon > 0 ? GECIS_SURE_MS : DONUS_SURE_MS)), tau = g.yon > 0 ? k * GECIS_SURE_MS : (1 - k) * GECIS_SURE_MS;
+      gecisCiz(g, tau);
+      if (k >= 1) { G.gecisAtla(); return; }
+      b.raf = requestAnimationFrame(kare);
+    }
+    b.raf = requestAnimationFrame(kare);
+  }
+  var GECIS_SURE_MS = 900, DONUS_SURE_MS = 700;
+  var GECIS_ATLA = !/[?&]gecis_olc=1/.test(location.search); // ?gecis_olc=1: kare süresi ölçümü için yavaş karede atlamaz
+  function gecisCiz(g, tau) {
+    var P = gecisGruplar(), a1 = gE(tau / 280), kam = gE(tau / 820), kay = Math.max(g.DK, 140) * kam, so = 1 - gE((tau - 260) / 260);
+    function tr(e, x, y, o) { if (!e) return; e.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; e.style.opacity = o.toFixed(3); }
+    tr(P.ust, 0, -96 * a1, 1 - a1);
+    tr(P.bas, 0, -24 * a1, 1 - a1);
+    tr(P.sol, -120 * a1, 0, 1 - a1);
+    tr(P.sag, 120 * a1, 0, 1 - a1);
+    tr(P.alt, 0, kay, so);
+    tr(P.menu, 0, kay, so);
+    tr(P.arka, 0, g.DK * kam, 1 - gE((tau - 100) / 700));
+    if (P.cira) P.cira.style.visibility = tau > 0 ? 'hidden' : '';
+    gecisCira(g, tau);
+  }
+  // Çıra ve ipi: ana ekranın yerinden oyundaki yerine (oyunun o anki kamerasıyla); boyu ana ekran boyundan oyun boyuna
+  function gecisCira(g, tau) {
+    var f = gB.f; if (!f) return;
+    f.ctx.setTransform(f.dpr, 0, 0, f.dpr, 0, 0);
+    var x = f.ctx, w = f.w, H = gB.bas, b = g.bilgi || {}, off = g.DK * (1 - gE(tau / 820));
+    var e2 = gE((tau - 60) / 740), a1 = gE(tau / 280), gc = b.cira, top = b.ofset ? b.ofset.y : 0;
+    var hd = gc && gc.gorunur ? { x: gc.x, y: gc.y - off, r: gc.r } : { x: w / 2, y: top - 30, r: gc ? gc.r : 12 }; // görünmüyorsa (söndü, ekranın üstünde): yukarıdan
+    var cx = H.x + (hd.x - H.x) * e2, cy = H.y + (hd.y - H.y) * e2, r = H.r + (hd.r - H.r) * e2;
+    var an = b.cengel ? { x: b.cengel.x, y: b.cengel.y - off } : null, ax = an ? H.hx + (an.x - H.hx) * e2 : H.hx, ay = an ? H.hy + (an.y - H.hy) * e2 : H.hy, ipA = an ? 1 : 1 - e2;
+    x.clearRect(0, 0, w, f.h);
+    if (a1 < 1) { x.globalAlpha = 1 - a1; eCengel(x, H.hx, H.hy, H.cs); x.globalAlpha = 1; }
+    if (ipA > 0.02) {
+      x.globalAlpha = ipA; x.strokeStyle = G.renk(G.gorunum().ip); x.lineWidth = Math.max(2, r * 0.06 + (1 - e2) * 0.5); x.lineCap = 'round';
+      x.beginPath(); x.moveTo(ax, ay + (an ? 0 : H.cs * 0.6)); x.lineTo(cx, cy - r * 0.9); x.stroke(); x.globalAlpha = 1;
+    }
+    hero(x, cx, cy, r, { x: 0, y: -0.5 });
+  }
+  // geçiş bitti (game.js → gecisBitir): satır içi stiller temizlenir; girişte ana ekran gizlenir, dönüşte ana ekran açılır
+  function gecisSon(g, sessiz) {
+    if (gB) { cancelAnimationFrame(gB.raf); gB = null; }
+    var P = gecisGruplar();
+    Object.keys(P).forEach(function (k) { var e = P[k]; if (e) { e.style.transform = ''; e.style.opacity = ''; e.style.visibility = ''; } });
+    $('ekAna').classList.remove('gecis-b'); $('altMenu').classList.remove('gecis-b'); $('eKalkan').hidden = true;
+    var cv = $('anaSahne'); if (cv && cv.width) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+    if (g.yon > 0) {
+      if (current === 'oyun') { $('ekAna').hidden = true; $('altMenu').hidden = true; }
+      if (!sessiz && !(G.kosuKartAcik && G.kosuKartAcik())) hikayeBosalt(false);
+    } else if (!sessiz) { gecisSessiz = true; try { show('ekAna'); } finally { gecisSessiz = false; } homeSonra(); }
+    else if (current === 'oyun') { $('ekAna').hidden = true; $('altMenu').hidden = true; }
+  }
   // ---------- pencereler (v0.90, İstişare 5 Aşama 3): yukarıdan iki iple inen pano; kapanınca yukarı çekilir ----------
   function pencereAc(id) { var k = $(id); clearTimeout(k._kapaT); k.classList.remove('kapaniyor'); k.hidden = false; }
   function pencereKapat(id) {
@@ -2511,6 +2746,7 @@
   function drawScene(now) {
     sceneRaf = requestAnimationFrame(drawScene);
     if (!sceneCanvas || sceneCanvas.clientWidth === 0) return;
+    if (YENI && current === 'ekAna') { drawSceneE(now); return; } // v0.99.74: E düzeni (arka plan #anaArka'da)
     var f = fitCanvas(sceneCanvas), ctx = f.ctx, w = f.w, h = f.h, t = now / 1000;
     var u = Math.min(w, 460) / 360; // dünya birimi
     var cx = w / 2;
@@ -2686,7 +2922,8 @@
     },
     levels: function (liste) { if (liste) openLevels(); else openHarita(); },
     ileri: ileri,
-    showGame: function () { show('oyun'); },
+    showGame: function (g) { show('oyun'); if (g) gecisHazir(); }, // v0.99.74 g: OYNA geçişi (ana ekran oyunun üstünde kalır)
+    gecisBasla: gecisBasla, gecisSon: gecisSon, donusIste: function () { return YENI && !reduceMotion; },
     toast: toast,
     hikaye: hikaye,
     hikayeBosalt: hikayeBosalt,
@@ -2710,6 +2947,7 @@
   var GERI = { hoook: 'geri' }, cikisT = 0;
   function geriKur() { try { if (!(history.state && history.state.hoook === 'geri')) history.pushState(GERI, ''); } catch (e) {} }
   function geriIsle() {
+    if (gB) { G.gecisAtla(); return true; } // v0.99.74: OYNA geçişi sürerken geri: geçiş biter
     if (pencereAcik('videoKatman')) { if (videoAcik) videoAcik.iptal(); else videoTamam(); return true; } // geri: video sürerken keser (ödül yok), onayda Tamam gibi // v0.96: geri videoyu keser, ödül yok
     if (pencereAcik('kutuKatman')) { if ($('kutuSahne').classList.contains('acik')) kutuKapat(); else kutuAcilsin(); return true; }
     if (pencereAcik('secimKatman')) { pencereKapat('secimKatman'); return true; }

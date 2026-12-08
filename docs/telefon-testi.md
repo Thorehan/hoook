@@ -495,6 +495,26 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 93. Görsel dil Aşama 2: yeni ana ekran ve OYNA geçişi (v0.99.74, Görev 18, 15 dk)
+Adres: https://thorehan.github.io/hoook/ (yeni ana ekran). Karşılaştırma: `?eski=ana` (yalnız eski ana ekran ve eski kesme geçiş) ya da `?eski=1` (Aşama 1 dahil bütün eski görünüş). Kare süresi ölçümü: `?gecis_olc=1&olcum=1` (yavaş karede atlamaz).
+- [ ] Ana ekran: üstte profil, ateşböceği (+), altın, Ayarlar; ortada bölüm numarası ve adı, altında "bölge · n/m · noktalar · harita ›"; Çıra ipte asılı ve canlı (göz kırpma, sallanma), solda Günlük ve Bugün, sağda Haftalık ve Dolap; altta Kış Işığı şeridi, OYNA ve VS (Kapışma); en altta etiketli sekme çubuğu. Bir şey eksik ya da üst üste mi?
+- [ ] Arka plan sıradaki bölümün bulanık sahnesi mi (duvar, halkalar)? Bölüm geçince bir sonrakine dönüyor mu?
+- [ ] Çıra'ya dokun: Koleksiyon açılıyor mu? Dolap'a dokun: aynı. Bölüm başlığına dokun: harita açılıyor mu?
+- [ ] Kış Işığı şeridine dokun: pass ekranı açılıyor mu? Basamak ödülü varken şeritte "Ödül hazır" etiketi görünüyor mu?
+- [ ] OYNA: ana ekran dağılıp kamera aşağı mı kayıyor, Çıra küçülerek bölümdeki yerine (çengeline) mi iniyor? Yaklaşık 1 sn; takılıyor mu, akıcı mı? İlk açılıştaki ilk OYNA'da da oynuyor mu (yoksa doğrudan bölüme mi atlıyor)?
+- [ ] Geçiş sürerken ekrana bir kez dokun: hemen bölüme atlıyor mu? Bu dokunuş kancayı da atmamalı.
+- [ ] Geçiş sürerken Android geri tuşu: geçiş bitip bölümde kalıyor mu (uygulamadan çıkmıyor)? Bölümde geri tuşu: duraklatma açılıyor mu?
+- [ ] Yeni bir bölgenin ilk bölümünde ya da yeni halka tanıtılırken tanıtım kartı geçiş bittikten sonra mı çıkıyor? 1. bölümde el rehberi bozulmadan mı?
+- [ ] Duraklat → Ana menü: ters geçiş (oyun ekranı yukarı, ana ekran geri gelir) oynuyor mu? Sonuç kartında "Ana menü" (Günlük, Haftalık) için de?
+- [ ] "Tekrar" ve "Bölüm n ›" (sonraki bölüm): geçiş oynamamalı, bölüm hemen başlamalı.
+- [ ] Günlük ve Haftalık: geçişte Çıra zemine iniyor mu? Hak yokken video penceresi açılıyor, geçiş oynamıyor mu?
+- [ ] VS (Kapışma): pencere açılıyor, bot maçı eskisi gibi mi (Kapışma'da yeni geçiş yok)?
+- [ ] Telefon ayarlarında hareket azaltma (Android: Animasyonları kaldır) açıkken OYNA: geçiş yok, bölüm anında mı?
+- [ ] Kare hızı: `?gecis_olc=1&olcum=1` ile aç, OYNA'ya 3 kez bas; göstergede geçiş sırasında kare süresi kaç ms (16'ya yakın mı, 33'ü geçiyor mu)? Eski/ucuz Android'de de dene; geçiş kendiliğinden atlanıyorsa yaz.
+- [ ] Yeni oyuncu (Ayarlar → yedekten başka bir kayıt ya da gizli sekme): Günlük, Haftalık, Bugün, Kış Işığı ve Market kilitli görünüyor, dokununca "n. bölümü geçince açılır" yazıyor mu?
+- [ ] Uzun adla (16 harf) üstteki profil hapı taşıyor mu? İngilizce seçiliyken bir yazı kesiliyor mu? 360 px'lik küçük ekranda madalyonlar Çıra'ya biniyor mu?
+- [ ] Uçak modunda ana ekran açılıyor, VS ve Günlük düğmeleri çalışır görünüyor mu (skor tablosu yoksa yazısı çıkıyor mu)?
+
 ## 92. Görsel dil Aşama 1: yazı tipi, ikonlar, belirteçler (v0.99.73, Görev 17, 10 dk)
 Adres: https://thorehan.github.io/hoook/ (yeni görünüş). Karşılaştırma: https://thorehan.github.io/hoook/?eski=1 (eski yazı tipi ve ikonlar; sekme boyunca kalır, `?eski=0` kapatır). Düzenler değişmedi; değişen yalnız yazı tipi, ikonlar ve renk belirteçleri.
 - [ ] İlk açılışta açılış ekranından sonra menü yazıları bir an başka yazı tipinde görünüp sonra kaymıyor mu (yazı tipleri artık oyunla geliyor)?

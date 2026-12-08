@@ -1,6 +1,6 @@
 {
   "name": "hoook",
-  "version": "0.99.73",
+  "version": "0.99.74",
   "private": true,
   "description": "Hoook! mağaza paketi (Capacitor). Web oyunu derlemesiz; bu dosya yalnız paket araçları için (docs/magaza/paket.md).",
   "license": "UNLICENSED",

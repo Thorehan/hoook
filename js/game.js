@@ -827,6 +827,85 @@
     var sd = (Date.now() ^ (Math.random() * 1e9)) >>> 0, kr = sarkitDeneme ? GEN.KURAL_SARKIT : null; // serbest koşu: tohum bir kez seçilir
     return function () { return GEN.createEndless(sd, kr, { kor: true, cark: true, akinti: true, zincirHalka: true }); };
   }
+  // ---------- OYNA geçişi B (v0.99.74, görsel dil Aşama 2; docs/gorsel-dil/sistem.md §10) ----------
+  // Ana ekrandan girişte kamera kuyunun dibinden (camTarget + D) bölümün başına kayar. Bu sürede Çıra'yı ve ipini ana ekranın
+  // tuvali çizer (el değiştirme, screens.js → gecisBasla); oyun kendininkini çizmez. Geçiş yalnız görüntü: motor adım atmaz
+  // (su, süre ve hayalet bekler), girdi sayılmaz. Zaman çizelgesi ikisinde aynı: tau 0 → 900 ms (giriş); dönüşte 900 → 0 (700 ms).
+  // Kamera kayması: ofset(tau) = D · (1 − e(tau / 820)); giriş ucunda (tau 900) kamera oyunun kendi yerinde (camTarget ya da dönüşte bulunduğu yer).
+  var gecisIstek = null, gecis = null, GECIS_SURE = 900, GECIS_KAM = 820, DONUS_SURE = 700;
+  function gecisE(k) { k = k < 0 ? 0 : k > 1 ? 1 : k; return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+  function gecisTau(t) {
+    if (!gecis || gecis.bitti) return gecis && gecis.yon < 0 ? 0 : GECIS_SURE;
+    if (gecis.t0 == null) return gecis.yon > 0 ? 0 : GECIS_SURE;
+    var k = Math.max(0, Math.min(1, (t - gecis.t0) / (gecis.yon > 0 ? GECIS_SURE : DONUS_SURE)));
+    return gecis.yon > 0 ? k * GECIS_SURE : (1 - k) * GECIS_SURE;
+  }
+  function gecisOfset(tau) { return gecis ? gecis.D * (1 - gecisE(tau / GECIS_KAM)) : 0; }
+  // Çıra'nın, ipin ucunun ve tuvalin ekran yeri (CSS piksel; uzun ekranda tuvalin üst ofseti dahil), kameranın şu anki yerinde
+  function gecisBilgi() {
+    if (!sim) return null;
+    var r = canvas.getBoundingClientRect(), an = sim.rope && sim.rope.kind === 'anchor' ? sim.rope : sim.rope && sim.rope.kind === 'box' ? sim.rope.box : null;
+    function ek(x, y) { return { x: r.left + x * K, y: r.top + (y - cam) * K }; }
+    var c = ek(sim.p.x, sim.p.y);
+    return { cira: { x: c.x, y: c.y, r: CFG.R * K, gorunur: sim.status !== 'dead' && c.y > r.top - CFG.R * K && c.y < r.bottom + CFG.R * K },
+      cengel: an ? ek(an.x, an.y) : null, K: K, ofset: { x: r.left, y: r.top, w: r.width, h: r.height }, zemin: mode !== 'level' };
+  }
+  // yon 1: ana ekrandan oyuna (reset sonunda); -1: oyundan ana ekrana (goHome). gi.D: kayma, ekran yüksekliğinin oranı
+  function gecisKur(gi, yon) {
+    var vh = viewH / K;
+    gecis = { yon: yon, t0: null, bitti: false, D: mode === 'level' ? (gi.D || 0) * vh : 0, camRef: 0 };
+    if (yon > 0) { camBak = 0; camV = 0; gecis.camRef = camTarget(); cam = gecis.camRef; }
+    else gecis.camRef = cam;
+    var b = gecisBilgi(); // kayma bitince (oyunun kendi yerinde)
+    perde = 0; active = null; bekleyen = null;
+    if (yon > 0) { cam = gecis.camRef + gecis.D; lastT = 0; acc = 0; $('oyunEkrani').classList.add('gecis-hud'); }
+    gecis.bilgi = b; gecis.DK = gecis.D * K;
+    window.KuyuScreens.gecisBasla(gecis);
+  }
+  function gecisKare(t, dt) {
+    cam = gecis.camRef + gecisOfset(gecisTau(t)); camV = 0;
+    render(t, dt);
+  }
+  // atla: ikinci dokunuş, geri tuşu ya da yavaş kare (screens.js çağırır); sessiz: yeni koşu başlarken eski geçiş
+  function gecisBitir(sessiz) {
+    var g = gecis; if (!g) return;
+    gecis = null; $('oyunEkrani').classList.remove('gecis-hud', 'gecis-cik');
+    if (g.yon > 0) { cam = g.camRef; camV = 0; lastT = 0; acc = 0; if (!sessiz) { ogKosu(); kosuBasiBak(); } }
+    else if (sim) E.release(sim);
+    if (window.KuyuScreens && window.KuyuScreens.gecisSon) window.KuyuScreens.gecisSon(g, !!sessiz);
+  }
+  // Ana ekranın arka planı: sıradaki bölümün başlangıç sahnesi, geçişin ilk karesindeki kamerayla (camTarget + D). Düşük çözünürlükte
+  // bir kez çizilir (screens.js büyüterek bulanıklaştırır; CSS süzgeci yok). Oyunun durumu değişmez: değişkenler geri konur.
+  // Çıra, ip, parçacık, hayalet, el ve etiket çizilmez; yalnız duvar, bölge süsleri, halkalar, ateşböcekleri, hedef ve su.
+  function onizleme(n, sw, sh, oran, Dor) {
+    var es = [mode, levelNo, def, sim, cam, camBak, ctx, K, DPR, viewW, viewH, levelBolge, bricks, brick, winT, yuzDeneme], son = null;
+    try {
+      var bw = Math.min(sw, 480), vw = Math.floor(bw), vhp = sh;
+      if (vhp / vw > 2.3) vhp = vw * 2.3;
+      if (vhp < 360) vhp = 360;
+      vhp = Math.floor(vhp);
+      var d = levelDef(n), cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(vw * oran)); cv.height = Math.max(1, Math.round(vhp * oran));
+      mode = 'level'; levelNo = n; def = d; sim = E.createSim(d); levelBolge = d.bolge || 0; winT = null; camBak = 0; yuzDeneme = 0;
+      viewW = vw; viewH = vhp; K = vw / CFG.W; DPR = oran; ctx = cv.getContext('2d');
+      buildBricks();
+      var vh = viewH / K, t = performance.now();
+      cam = camTarget() + (Dor || 0) * vh;
+      ctx.setTransform(K * DPR, 0, 0, K * DPR, 0, -cam * K * DPR);
+      drawBackground(t);
+      drawGoal(t);
+      for (var i = 0; i < sim.rects.length; i++) drawRect(sim.rects[i]);
+      sim.buttons.forEach(drawButton);
+      sim.rings.forEach(function (r) { if (r.y > cam - 40 && r.y < cam + vh + 40) { if (r.kapi) drawGate(r, t); else if (r.gecit || r.cikis) drawPortal(r, t); else { drawRing(r.x, r.y); if (r.ff && !r.got) drawFireflyRing(r, t); } } });
+      sim.fireflies.forEach(function (f) { if (f.y > cam - 20 && f.y < cam + vh + 20) drawFirefly(f, t); });
+      sim.boxes.forEach(drawBox);
+      drawWater(t);
+      son = { cv: cv, w: vw, h: vhp, left: Math.round((sw - vw) / 2), top: Math.max(0, Math.round((sh - vhp) / 2)), bolge: levelBolge };
+    } catch (e) { son = null; }
+    mode = es[0]; levelNo = es[1]; def = es[2]; sim = es[3]; cam = es[4]; camBak = es[5]; ctx = es[6]; K = es[7]; DPR = es[8]; viewW = es[9]; viewH = es[10];
+    levelBolge = es[11]; bricks = es[12]; brick = es[13]; winT = es[14]; yuzDeneme = es[15];
+    return son;
+  }
   function reset() {
     kapTemizle(); // v0.99.35: önceki maçın perdesi, zamanlayıcıları ve rayı
     dalgalar = []; ucanlar = []; hizIz = 0; alevBoy = 0; alevBasCombo = 0;
@@ -840,6 +919,8 @@
       persist();
     }
     istatBitir('terk'); // Baştan başla / Yeni koşu
+    var gi = gecisIstek; gecisIstek = null; // v0.99.74: ana ekrandan OYNA geçişi (hak düştükten sonra; hak yoksa geçiş de yok)
+    if (gecis) gecisBitir(true); // önceki geçiş yarıda kaldıysa
     if (mode === 'endless') { sonsuzUret = endlessUretici(); def = newEndlessDef(sonsuzUret); } else sonsuzUret = null;
     // v0.99.72: fırlatma denemesinde Hikâye akış hedefi adayın çarpanıyla (def'in kopyası; bölüm önbelleği ve harita aynı)
     if (mode === 'level' && FIRLAT_ADAY && FIRLAT_ADAY.akisHedef && FIRLAT_ADAY.akisHedef !== 1 && def && def.flow && !def._firlatHedef) def = Object.assign({}, def, { flow: Math.round(def.flow * FIRLAT_ADAY.akisHedef), _firlatHedef: def.flow });
@@ -857,14 +938,15 @@
     $('katman').hidden = true;
     closePause(); closeIntro(true);
     paused = false; acc = 0; lastT = 0;
-    if (window.KuyuScreens) window.KuyuScreens.showGame();
+    if (window.KuyuScreens) window.KuyuScreens.showGame(!!gi && !reduceMotion);
     layout();
     camBak = 0; camV = 0;
     cam = camTarget() + (reduceMotion ? 0 : 60); // koşu başında kamera hafifçe süzülerek yerine oturur
     perde = reduceMotion ? 0.6 : 1;
     updateHud(true);
     notGoster(); // önceki denemede bulunup su yetişen notun metni
-    ogKosu(); kosuBasiBak(); // v0.99.67: adım adım el ve koşu başı tanıtım kartı (docs/ogretim-yaklasim.md)
+    if (gi && !reduceMotion && window.KuyuScreens && window.KuyuScreens.gecisBasla) gecisKur(gi, 1); // v0.99.74: el ve tanıtım kartı geçiş bitince
+    else { ogKosu(); kosuBasiBak(); } // v0.99.67: adım adım el ve koşu başı tanıtım kartı (docs/ogretim-yaklasim.md)
   }
 
   // ---------- Hayalet (js/hayalet.js) ----------
@@ -2778,15 +2860,15 @@
     drawHayalet(t);
     drawGucler(t);
     drawAimMarkers(t);
-    drawRope();
+    if (!gecis) drawRope(); // v0.99.74: geçişte Çıra'yı ve ipini ana ekranın tuvali çizer
     drawFirlatHis(t);
     drawTamBolge(t);
-    if (sim.status !== 'dead') {
+    if (sim.status !== 'dead' && !gecis) {
       var tk = takla ? (t - takla.t0) / 550 : 1;
       if (tk < 1) { var ta = takla.yon * 2 * Math.PI * (1 - Math.pow(1 - tk, 3)); ctx.save(); ctx.translate(sim.p.x, sim.p.y); ctx.rotate(ta); ctx.translate(-sim.p.x, -sim.p.y); drawHero(t); ctx.restore(); }
       else { takla = null; drawHero(t); }
       drawGrip();
-    } else drawSonme(t);
+    } else if (!gecis) drawSonme(t);
     drawAkanlar(t);
     drawParticles(dt);
     drawDusus(t, dt);
@@ -2801,7 +2883,7 @@
     drawKovaIsigi(t);
     drawUnvan(t);
     drawUcanlar(dt);
-    ogGuncelle(dt); ogCiz(dt); // v0.99.67: 1. bölüm adım adım el
+    if (!gecis) { ogGuncelle(dt); ogCiz(dt); } // v0.99.67: 1. bölüm adım adım el (v0.99.74: geçiş bitince)
     drawEtiketIp();
     drawGucHud();
     if (finalT !== null) drawFinal();
@@ -3063,6 +3145,7 @@
   var acc = 0, lastT = 0;
   function frame(t) {
     requestAnimationFrame(frame);
+    if (gecis && sim && !$('oyunEkrani').hidden) { var dtg = Math.min(0.05, (t - (lastT || t)) / 1000); lastT = t; gecisKare(t, dtg); return; } // v0.99.74: OYNA geçişi (motor beklemede; düzen okunmaz)
     if (paused || !sim) { lastT = 0; return; }
     // oyun ekranı gizliyse (menüye başka yoldan geçildi) çizme ve ilerleme: boyutu 0 tuvale çizim hata verir, pil harcar
     if (canvas.offsetParent === null) { lastT = 0; return; }
@@ -4237,12 +4320,16 @@
     if (window.KuyuScreens && window.KuyuScreens.levels) window.KuyuScreens.levels(); else goHome();
   }
   function goHome() {
+    // v0.99.74: Hikâye, Günlük ve Haftalık'tan ana ekrana ters geçiş (Kapışma'da yok: maç perdesi ayrı); ana ekran izin vermezse (?eski=1) kesme
+    var don = !gecis && mode !== 'kapisma' && !reduceMotion && !!sim && !$('oyunEkrani').hidden && !!(window.KuyuScreens && window.KuyuScreens.donusIste && window.KuyuScreens.donusIste());
     istatBitir('terk');
     sonmeKartGizle(); sonmeHatirGizle(true); // v0.99.66
     if (kap && kap.ag && kap.ag.canli && window.KuyuCanli) window.KuyuCanli.birak(); // v0.99.61: canlı eşleşme odasından çıkılır (rakibe "ayrıldı")
+    if (gecis) gecisBitir(true);
     kapTemizle();
     closePause();
     paused = true;
+    if (don) { $('oyunEkrani').classList.add('gecis-cik'); gecisKur({ D: 0.32 }, -1); return; } // ana ekran dönüşün sonunda açılır (screens.js → gecisSon)
     if (sim) E.release(sim);
     if (window.KuyuScreens) window.KuyuScreens.home();
   }
@@ -4819,6 +4906,7 @@
   canvas.addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
     ac();
+    if (gecis) { gecisBitir(false); return; } // v0.99.74: geçişte dokunuş geçişi bitirir (ana ekranın kalkanı da yakalar)
     if (finalT !== null) { if (finalT > 1) finalBitir(); return; }
     sonmeHatirGizle(); // v0.99.66: ilk dokunuşta hatırlatma kayarak çıkar
     if (et.acik && et.acik.k === 'kurtarma') etiketKapat(); // v0.99.67: kurtarma etiketi ilk dokunuşta çıkar
@@ -4863,6 +4951,7 @@
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   window.addEventListener('keydown', function (e) {
     if (e.target && e.target.tagName === 'INPUT') return;
+    if (gecis) { if (!/^(Shift|Control|Alt|Meta)$/.test(e.key)) { e.preventDefault(); gecisBitir(false); } return; } // v0.99.74: geçişte tuş geçişi bitirir, kanca atmaz
     if (sk.acik) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); sonmeKartKapat(true); } return; } // v0.99.66
     if (introOpen) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); closeIntro(false); } return; }
     if (pauseOpen) {
@@ -4894,6 +4983,7 @@
       else for (var i = 0; i < (n || 0) && sim.status === 'play'; i++) E.step(sim);
       lastT = t || lastT; handleEvents(); if (!paused && mode !== 'kapisma') etiketKare(); kameraIlerlet(1 / 60); render(t || lastT, 1 / 60); updateHud(); },
     kapisma: function () { return kap; },
+    gecis: function () { return gecis; }, // v0.99.74 test: OYNA geçişinin durumu
     og: function () { return og; }, // v0.99.67 test: adım adım elin durumu
     tanit: function (k) { openIntro(k); }, // v0.99.45 test: tanıtım kartını aç (yüzen halka kartı kayda yazılmaz)
     // v0.99.35 test: perde zamanlayıcılarını bekleme; 'mac' doğrudan maçı başlatır (ranked ücreti dahil)
@@ -4931,6 +5021,9 @@
     kapOlay: function (tur, sn) { kapOlay(tur, sn); }, // v0.99.61 (js/canli.js)
     kapAgMacta: function () { return !!(kap && kap.ag && mode === 'kapisma' && !$('oyunEkrani').hidden); },
     anaMenu: function () { goHome(); },
+    // v0.99.74 OYNA geçişi B (görsel dil Aşama 2): ana ekran bir sonraki koşu başlangıcını geçişle ister; atla: ikinci dokunuş, geri tuşu, yavaş kare
+    gecisIste: function (o) { gecisIstek = o || null; }, gecisAtla: function () { gecisBitir(false); }, gecisVar: function () { return !!gecis; },
+    gecisBilgi: gecisBilgi, onizleme: onizleme,
     sesGeldi: function () { tone(660, 0.09, 'triangle', 0.05); setTimeout(function () { tone(990, 0.12, 'triangle', 0.05); }, 90); buzz([10, 40, 10]); }, // arkadaş katıldı anı
     kusanilan: function () { var k = (save.dolap && save.dolap.kusan) || {}, o = {}; for (var t in k) if (typeof k[t] === 'string') o[t] = k[t]; return o; },
     gorunumAl: function (ids) { return EKO.gorunum(save, ids || {}); },

@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.73)
+## Son durum (v0.99.74)
+
+- **v0.99.74** (08/12/2026, Fable Görev 18, görsel dil Aşama 2; Törehan: E düzeni + D, Çıra %22 ipte asılı, geçiş B; Fable: sekme hep etiketli, Dolap, Ödül pass şeridinde): yeni ana ekran (Çıra ortada, yan madalyonlar Günlük · Bugün | Haftalık · Dolap, Kış Işığı şeridi, OYNA + VS Kapışma; arka planda sıradaki bölümün bulanık sahnesi), 60 px etiketli sekme çubuğu, OYNA geçişi B ve ters geçiş (Hikâye, Günlük, Haftalık; Kapışma eski kesme). `?eski=ana` eski ana ekran, `?eski=1` bütün eski görünüş. Mekanik aynı. Sıradaki: Törehan'ın telefon testi §93 (geçiş akıcılığı, ucuz Android'de kare süresi `?gecis_olc=1&olcum=1`), sonra Aşama 3 (Market ve Koleksiyon; `docs/gorsel-dil/plan.md`).
 
 - **v0.99.73** (08/12/2026, Fable Görev 17, görsel dil Aşama 1; Törehan: E düzeni, Çıra %22, geçiş B, Baloo 2; Fable: sekme hep etiketli, Dolap, logo SVG): yazı tipleri pakette (Baloo 2 + Figtree, `fonts/`, OFL; Google Fonts isteği yok), Lilita One kalktı, logo SVG, `--g-*` belirteçleri, `js/ikon.js` E ailesi (ateşböceği tek ikon, altın, kilit, video, saat, hediye, Ayarlar, ana ekran yan etiketleri), `g-dugme`/`g-kart`/`g-rozet`. `?eski=1` eskiyi gösterir. Mekanik aynı. Sıradaki: Aşama 2 (ana ekran E+D, hep etiketli sekme çubuğu, OYNA geçişi B; `docs/gorsel-dil/plan.md`). Telefon testi §92.
 

@@ -268,3 +268,53 @@ Kodla (`js/karakter.js`), boyanmış görsel gerekmeden:
 - `yildiz`, `tik`, `oynat`, `geri`, `duraklat`, `ev`, `bastan`; oyun içi `metre`, `hiz`, `akis`, `kanca`, `su`, `nisan`, `alev`, `yeni`; `og-*`; 25 INTRO çizimi; `game.js` mini glifleri → Aşama 4.
 - `HR_IK` harita işaretleri ve kalan satır içi SVG'ler (yenile, Kapışma) → Aşama 5.
 - Metin işaretleri: `›` (Tam tablo ›, harita ›, Oyna ›, Kapışma yön okları), `‹ Geri` → D çizgisi ok ikonu, Aşama 4–5. `× − ÷ · ©` tipografi olarak kalır (Baloo 2 ve Figtree'de var). Emoji yok.
+
+## 13 · Uygulama durumu · Aşama 2 (v0.99.74, Görev 18, 08/12/2026)
+
+**Ana ekran E + D** (`screens.js` → `eDuzenKur`, CSS `arayuz.css` "v0.99.74" bölümü). Bugünkü düğmeler kimlikleri ve olaylarıyla yeni yerlerine taşındı; `?eski=ana` (ya da `?eski=1`) taşımayı yapmaz, eski Askıda Menü olduğu gibi kalır.
+
+| Giriş | Eski yer | Yeni yer |
+|---|---|---|
+| OYNA (`dokunBtn`) | ortada askıdaki büyük tabela + altında bölüm etiketi | altta geniş kor düğme (64 px; kısa ekranda 56) |
+| Bölüm bilgisi ve harita (`.a-bolum`, `oynaHedef`) | OYNA'nın altındaki krem etiket | üstte başlık: "71. BÖLÜM", bölüm adı (Baloo 2 32), "bölge · n/m · hedef noktaları · harita ›"; dokununca harita |
+| Sarnıç yol çipi (`yolDegis`) | bölüm etiketinin yanında ikinci askı | başlığın içinde (aynı `.a-bolum`) |
+| Günlük (`yanGunluk`) | sol üst askılı kart | sol madalyon üstte (yıldızlar, hak, "bugün n/10" altın) |
+| Bugün / Görevler (`anaGorevBtn`) | sol ikinci askılı kart, köşede pass basamak rozeti | sol madalyon altta; görev ödülü noktası köşede (pass rozeti şeride geçti) |
+| Haftalık (`yanHaftalik`) | sağ üst askılı kart | sağ madalyon üstte |
+| Dolap (yeni, `eDolap`) | yoktu (Koleksiyon sekmesi) | sağ madalyon altta → Koleksiyon |
+| Çıra (`eCira`) | duvar halkasında küçük, dokunulmaz | sahnenin ortasında %22, dokununca Koleksiyon |
+| Kapışma (`kapismaBtn`, rozet, rank kalkanı, "Yeni: Kapışma!") | sağ ikinci askılı kart | OYNA'nın sağında 64 px VS paneli; balon ve rozet üstünde |
+| Pass / Ödül | Bugün kartının köşesindeki basamak rozeti | OYNA'nın üstünde Kış Işığı şeridi (`ePass`): basamak/toplam, çubuk, "Ödül hazır"; kilitliyken açılış bölümü yazar |
+| Profil, ateşböceği +, altın, Ayarlar | üst ahşap şerit | aynı yer (şeffaf üst satır) |
+| Sekme çubuğu | 5 sekme, ortada yükseltilmiş OYNA | 60 px, 5 eşit sekme, hep etiketli; edilgen D çizgi, seçili E dolu + kor çizgi; nokta ve kilit köşede |
+| "Yeni: …" balonları, bildirim noktaları, kademeli kilitler | kart köşeleri | madalyon/panel köşeleri; `ozElemanlar` listesine `ePass` eklendi (`gorev` ile 5. bölümde açılır; kilit yazısı "Sezon") |
+| İlk girişteki ad ve dil seçimi | ana ekrandan önce | değişmedi |
+
+**Kapışma'nın yeri.** OYNA'nın sağında, aynı sırada 64 px panel. Gerekçe: Kapışma bir oynama yolu; OYNA'nın yanında tek bakışta "oyna ya da kapış" seçimi olur. Yan madalyonlar simetrik günlük işler olarak kalır (sol Günlük · Bugün, sağ Haftalık · Dolap); Dolap kararı korunur; OYNA tek kor vurgu kalır (VS koyu panel, kırmızı çıkartma). Görüntü `asama2/ana-390x844.jpg`.
+
+**Arka plan.** `game.js` → `onizleme(n, w, h, 0.25, D)` sıradaki bölümün geçişin ilk karesindeki görüntüsünü (duvar, bölge süsleri, halkalar, ateşböcekleri, hedef, su; Çıra ve ip yok) 1/4 çözünürlükte bir kez çizer, oyunun durumunu geri koyar; `eArkaCiz` 1/8'e indirip `#anaArka`'ya büyütür (doğal bulanıklık), üstte karartma ve alt degrade. Bölüm ya da ekran boyu değişince yeniden.
+
+**Geçiş B** (§10'daki zaman çizelgesi): giriş 900 ms, dönüş 700 ms; `tau` 0 → 900. Ana ekran öğeleri: üst satır −96 px, başlık −24 px, yanlar ±120 px (0–280 ms), şerit + OYNA + sekme çubuğu kamerayla aşağı ve 260–520 ms'de söner, arka plan 100–800 ms'de söner. Kamera `cam = camRef + D · (1 − e(tau / 820))`, D = 0,32 ekran (Hikâye); Günlük ve Haftalık'ta D = 0 (zemin), Çıra zemine iner, ipi söner. Çıra ve ip yalnız ana ekran tuvalinde çizilir (oyun `gecis` boyunca kendininkini çizmez, motor adım atmaz). Uzun ekranda (oran > 2,3) oyun tuvalinin üst ofseti `gecisBilgi().ofset` ile hesaba katılır.
+
+**Atlama ve ölçüm.** İkinci dokunuş, tuş ve Android geri tuşu sona atlar. İlk kare ısınma sayılır (oyun tuvalinin ilk çizimi); sonra ilk 100 ms'de iki kare 24 ms'yi ya da bir kare 50 ms'yi geçerse sona atlanır. Plan "bir kare > 24 ms" diyordu; başsız Chrome'da 1× hızda bile her ilk girişte tek bir 25–33 ms kare görüldü, bu kuralla geçiş hiç oynamazdı. Ana ekran katmanları baştan ayrı katmanda (`will-change`), geçişte düzen okunmaz. `?gecis_olc=1` yavaş karede atlamaz (ölçüm için).
+
+**Kare süresi ölçümü** (başsız Chrome, 390×844, DPR 2, yazılımla çizim; `?gecis_olc=1` ile atlamasız; rAF aralığı, ms; başsız Chrome 120 Hz zamanlayıcıyla çalıştığı için 1×'te ortalama ~9 ms):
+
+| Durum | Giriş: kare · ort · p95 · en uzun | Dönüş: kare · ort · p95 · en uzun | Atlamalı (normal) |
+|---|---|---|---|
+| Hikâye, CPU 1× | 104 · 8,9 · 8,5 · 33 | 73 · 10,0 · 16,8 · 33 | oynar (102 kare, en uzun 42) |
+| Günlük, CPU 1× | 105 · 8,8 · 8,5 · 33 | 76 · 9,6 · 16,7 · 33 | oynar (94 kare; kimi koşuda atlar) |
+| Hikâye, CPU 4× | 52 · 21,9 · 33 · 208 (ısınma karesi) | 41 · 20,2 · 58 · 92 | girişte atlar (~0,3 sn), dönüş oynar |
+| Günlük, CPU 4× | 52 · 27,8 · 42 · 500 (ısınma) | 50 · 15,7 · 33 · 67 | girişte atlar, dönüş oynar |
+| Hikâye, CPU 6× | 41 · 36,0 · 117 · 542 | 32 · 29,0 · 58 · 192 | ikisi de atlar |
+| Günlük, CPU 6× | 31 · 46,1 · 83 · 450 | 33 · 27,9 · 75 · 192 | ikisi de atlar |
+
+İlk ölçümde 1×'te bile her ilk girişte 33–50 ms'lik birkaç kare vardı ve geçiş atlanıyordu; ana ekran katmanlarını baştan ayırmak (`will-change`), ilk kareyi ısınma saymak ve geçişte düzen okumamak (tuval ölçüsü bir kez, `offsetParent` yerine `hidden`) bunu giderdi. 4× ve 6× yavaşlatmada atlama kuralı beklendiği gibi çalışıyor: geçiş kesilip bölüm başlıyor. Gerçek telefonda ölçüm `telefon-testi.md` §93.
+
+**Geçiş olmayan yollar (eski kesme):** Kapışma (VS → pencere → maç perdesi), haritadan bölüm, sonuç kartında Tekrar ve sonraki bölüm, açık pencereden (hak videosu) başlayan koşu, Hikâye sonuç kartındaki "Bölümler". Hareket azaltmada hiç geçiş yok.
+
+**Bilinen eksikler:** pass şeridinin sağında sıradaki ödülün çizimi yok (yalnız sayı ve çubuk); "Yeni: Kapışma!" balonu şeridin sağ ucunun üstüne biner; Kapışma'ya OYNA'dan perdeye geçiş Aşama 5'te.
+
+**Görüntüler** (`asama2/`, gerçek uygulamadan, başsız Chrome): `ana-<boy>.jpg` ve `-en` (360×640, 375×667, 390×844, 430×932), `durum-*.jpg` (yeni oyuncu kilitleri TR ve 360 EN, sezon arası, ödül hazır, uzun ad 360/390, çevrimdışı, Sarnıç iki yol ve Sarnıç yolu, uzun ekran 390×1000), `gecis-hikaye-giris.jpg` ve `gecis-hikaye-donus.jpg` (kare kare), `gecis-gunluk-giris.jpg`, `gecis-uzun-ekran-390x1000.jpg`, `kapisma-akis.jpg` (pencere → maç → sonuç → ana ekran, eski kesme), `bolum1-el-rehberi.jpg`, `once-sonra.jpg` (v0.99.73 ve v0.99.74, 360/390/430), `eski-ana-karsilastirma.jpg` (`?eski=ana`).
+
+**Capacitor paketi (`www/`):** bu sürümde yeniden üretilmedi (git dışı). Üretmek için `npm run paket` (`tools/paket-hazirla.js`), Android'e aktarmak için `npm run paket:android`.
