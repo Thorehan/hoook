@@ -277,6 +277,9 @@
     var loaded = false;
     var logo = $('acilisLogo');
     var waits = [document.fonts && document.fonts.ready, logo.decode ? logo.decode() : null];
+    // v0.99.73: yazı tipleri pakette (index.html'de preload). Açılış ekranı dört dosyanın da (latin + latin-ext, Türkçe harfler
+    // latin-ext'te) yüklenmesini bekler; böylece menü ve canvas yazıları ilk karede doğru yazı tipiyle çizilir, sonradan kaymaz.
+    if (document.fonts && document.fonts.load) ['800 16px "Baloo 2"', '800 16px "Hoook Afis"', '700 16px "Figtree"'].forEach(function (f) { waits.push(document.fonts.load(f, 'Aa1 İĞŞÇÖÜığşçöü')); });
     Promise.all(waits.map(function (p) { return Promise.resolve(p).catch(function () {}); })).then(function () { loaded = true; });
     var t0 = performance.now(), MIN_MS = deepLink ? 900 : 2200;
     (function stepLoad(now) {
@@ -1782,7 +1785,7 @@
       if (sus && KKr) KKr.cerceve(c, it.renk, x, y, s, t);
     } else {
       var ad = (save().profile && save().profile.name) || tx('Tırmanıcı'), r = h * 0.2;
-      c.font = '400 ' + Math.round(h * 0.15) + 'px "Lilita One", sans-serif'; c.textBaseline = 'middle';
+      c.font = window.KuyuGorunum ? KuyuGorunum.afis(Math.round(h * 0.15)) : '800 ' + Math.round(h * 0.15) + 'px "Baloo 2", sans-serif'; c.textBaseline = 'middle'; // v0.99.73
       var tw = c.measureText(ad).width, bx = w / 2 - (tw + r * 2.4) / 2;
       if (sus && KKr) KKr.rozet(c, it.renk, bx + r, h * 0.44, r, t); else { c.setLineDash([5, 5]); c.strokeStyle = 'rgba(255,244,220,.45)'; c.lineWidth = 3; c.beginPath(); c.arc(bx + r, h * 0.44, r * 0.8, 0, 6.29); c.stroke(); c.setLineDash([]); }
       c.fillStyle = '#fff4dc'; c.fillText(ad, bx + r * 2.4, h * 0.46);

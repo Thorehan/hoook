@@ -252,7 +252,7 @@ button, [role="tab"] { -webkit-tap-highlight-color: transparent; touch-action: m
   --s-cizgi: #15112a; --s-gece: #1c1838; --s-gece2: #2a2350; --s-krem: #fff4dc; --s-ip: #efe2c4;
   --s-kor: #ff7a2f; --s-kor2: #e0521b; --s-bocek: #ffe066; --s-mavi: #5ec8ff; --s-mor: #9b6bff; --s-yesil: #5fd38d; --s-pembe: #ff6fa8;
   --s-soluk: #b9b2dc;
-  --font-afis: "Lilita One", "Baloo 2", system-ui, sans-serif;
+  --font-afis: "Hoook Afis", "Baloo 2", system-ui, sans-serif; /* v0.99.73: Lilita One yerine Baloo 2 800 (kuyu.css @font-face) */
 }
 
 /* ---------- kiriş: ana ekranın tepesinde tahta; üst şerit onun üstünde durur ---------- */
@@ -2361,3 +2361,82 @@ li.yapay { opacity: .72; }
 /* sonuç kartı: ilk akışın açıklaması (bir kez) */
 #oyunEkrani .kazanimlar li.kz-akis svg { width: 22px; height: 22px; flex: none; }
 @media (prefers-reduced-motion: reduce) { .og-kat *, .og-etiket, .og-etiket.cik { animation: none !important; } }
+
+/* =====================================================================
+   v0.99.73 · Görsel dil Aşama 1 (docs/gorsel-dil/sistem.md, plan.md): belirteçler, yazı tipi, ikon, bileşenler.
+   Düzenler değişmez; görünüş yalnız belirteç ve yazı tipi kadar değişir. ?eski=1 (js/gorunum.js, html.eski) eskiyi gösterir.
+   Belirteç adları --g- ön ekli (kuyu.css'teki --soluk gibi eski adlarla çakışmasın).
+   ===================================================================== */
+:root {
+  /* renk (§1): tek vurgu + nötrler */
+  --g-k: #0b0714;          /* arayüz konturu, taban gölgesi, vurgu üstündeki yazı (kor üstünde 7,7 : 1) */
+  --g-panel: #241d3a;      /* panel, hap, madalyon, şerit */
+  --g-panel2: #1a1430;     /* sekme çubuğu */
+  --g-krem: #f6eedd;       /* ana yazı (panelde 13,9 : 1) */
+  --g-soluk: #b7afc9;      /* ikincil yazı (panelde 7,6 : 1) */
+  --g-kor: #ff7a2f;        /* tek vurgu: birincil eylem, ilerleme, seçili sekme, bildirim rozeti */
+  --g-kor-bas: #e0601a;    /* vurgunun basılı hâli */
+  --g-kapali: #4a4160; --g-kapali-yazi: #a59cbb; /* devre dışı (3,6 : 1, WCAG muaf) */
+  --g-ik-kontur: #1a0f2e; --g-ik-krem: #f6ead2; --g-ik-kemik: #cfc3ae; /* ikon içi (js/ikon.js E ailesi) */
+  --g-ates: #e8f27c; --g-altin: #f2b33d; /* malzeme renkleri (vurgu sayılmaz) */
+  /* tipografi (§2): dört boy, sabit satır yüksekliği */
+  --g-font-baslik: "Baloo 2", system-ui, sans-serif;
+  --g-font-govde: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --g-yazi-baslik: 800 32px/36px var(--g-font-baslik);
+  --g-yazi-dugme: 800 24px/28px var(--g-font-baslik);
+  --g-yazi-govde: 700 15px/20px var(--g-font-govde);
+  --g-yazi-etiket: 700 12px/16px var(--g-font-govde);
+  /* boşluk (§4): 4/8 ızgarası */
+  --g-b1: 4px; --g-b2: 8px; --g-b3: 12px; --g-b4: 16px; --g-b6: 24px;
+  --g-dokun: 44px; --g-dokun-hedef: 48px;
+  /* köşe, kontur, gölge (§5): tek derinlik kuralı, bulanık gölge yok */
+  --g-r-panel: 16px; --g-r-kart: 20px; --g-r-hap: 999px;
+  --g-kontur: 2px;
+  --g-taban-panel: 0 3px 0 var(--g-k); --g-taban-dugme: 0 4px 0 var(--g-k); --g-taban-bas: 0 1px 0 var(--g-k);
+  --g-isik-panel: inset 0 1px 0 rgba(255,255,255,.10); --g-isik-dugme: inset 0 2px 0 rgba(255,255,255,.35);
+  /* hareket (§8): kayma ve solma, büyüme yok */
+  --g-sure-dokun: 120ms; --g-sure-kart: 240ms; --g-egri: cubic-bezier(.2, .8, .2, 1);
+  /* iki ayrı kontur rengi tek belirtece indi (dokum.md sorun 9): eski katmanlar da --g-k'yi kullanır */
+  --s-cizgi: var(--g-k); --a-kontur: var(--g-k);
+}
+html.eski { --s-cizgi: #15112a; --a-kontur: #1a0f2e; --font-afis: "Lilita One", "Baloo 2", system-ui, sans-serif; font-synthesis: none; }
+
+/* para birimi ateşböceği tek ikon (E ailesi; js/ikon.js --ik-ates'i yazar). ?eski=1'de değişken yok: eski sarı nokta kalır */
+html:not(.eski) .ikon-ates { background: var(--ik-ates, radial-gradient(circle, #fbffd8 0 22%, #e8f27c 23% 48%, rgba(232,242,124,.25) 49%)) 50% 50% / contain no-repeat; border-radius: 0; }
+/* E ailesi ikonları kutuyu doldurur; satır içi kullanımda taşma yok */
+svg.ik-e { overflow: visible; }
+
+/* logo (tanıtım tabelası): H, k ve ! harfleri SVG; görünüş eski yazıyla aynı (kontur 3 px, 5 px sert gölge) */
+.tb-tabela svg.tb-harf { display: block; height: 1em; flex: none; overflow: visible; filter: drop-shadow(0 5px 0 var(--s-cizgi)); }
+.tb-tabela svg.tb-harf path { fill: currentColor; stroke: var(--s-cizgi); stroke-width: 3px; vector-effect: non-scaling-stroke; paint-order: stroke fill; stroke-linejoin: miter; }
+
+/* ---------- bileşenler (§6) ---------- */
+/* birincil düğme, dört durum: normal · basılı (3 px iner) · kapalı (nedeni altta yazar) · yükleniyor (aria-busy) */
+button.g-dugme, .pano button.ana.g-dugme { min-height: 56px; padding: 0 var(--g-b6); border-radius: var(--g-r-hap); background: var(--g-kor) !important; color: var(--g-k);
+  border: var(--g-kontur) solid var(--g-k) !important; box-shadow: var(--g-taban-dugme), var(--g-isik-dugme); font: var(--g-yazi-dugme); letter-spacing: 0;
+  -webkit-text-stroke: 0; text-shadow: none; filter: none; transition: transform var(--g-sure-dokun) var(--g-egri), box-shadow var(--g-sure-dokun) var(--g-egri), background-color var(--g-sure-dokun); }
+button.g-dugme:hover, .pano button.ana.g-dugme:hover { background: #ff8a45 !important; }
+button.g-dugme:active, button.g-dugme.bas, .pano button.ana.g-dugme:active { transform: translateY(3px); background: var(--g-kor-bas) !important; box-shadow: var(--g-taban-bas), var(--g-isik-dugme); }
+button.g-dugme:disabled, button.g-dugme.kapali, .pano button.ana.g-dugme:disabled { background: var(--g-kapali) !important; color: var(--g-kapali-yazi); transform: none; box-shadow: var(--g-taban-dugme); cursor: default; }
+button.g-dugme[aria-busy="true"] { position: relative; overflow: hidden; pointer-events: none; }
+button.g-dugme[aria-busy="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: 3px; margin: 0 28%;
+  background: repeating-linear-gradient(90deg, var(--g-k) 0 8px, transparent 8px 14px); background-size: 28px 3px; animation: gIpAkar .8s linear infinite; }
+@keyframes gIpAkar { to { background-position: 28px 0; } }
+button.g-dugme.ikincil { background: var(--g-krem) !important; }
+/* panel kartı */
+.g-kart { background: var(--g-panel); border: var(--g-kontur) solid var(--g-k); border-radius: var(--g-r-panel); box-shadow: var(--g-taban-panel), var(--g-isik-panel); color: var(--g-krem); }
+/* rozetler: sayı · nokta · kilit · etiket */
+.g-rozet-sayi { display: inline-block; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--g-r-hap); background: var(--g-kor); border: var(--g-kontur) solid var(--g-k);
+  color: var(--g-k); font: 800 12px/16px var(--g-font-govde); font-style: normal; text-align: center; font-variant-numeric: tabular-nums; }
+.g-rozet-nokta { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--g-kor); border: var(--g-kontur) solid var(--g-k); }
+.g-rozet-kilit { display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 6px 0 3px; border-radius: var(--g-r-hap); background: var(--g-krem); border: var(--g-kontur) solid var(--g-k);
+  color: var(--g-k); font: 800 12px/16px var(--g-font-govde); }
+.g-rozet-etiket { display: inline-block; padding: 2px 8px; border-radius: var(--g-r-hap); background: var(--g-kor); border: var(--g-kontur) solid var(--g-k); color: var(--g-k); font: var(--g-yazi-etiket); white-space: nowrap; }
+/* kullanım (en az riskli yerler): bildirim rozeti (.nokta-say) sayı rozeti oldu: kor zemin, koyu yazı, 2 px kontur */
+html:not(.eski) .nokta-say { background: var(--g-kor); border: var(--g-kontur) solid var(--g-k); color: var(--g-k); font: 800 12px/16px var(--g-font-govde); }
+html:not(.eski) #ekAna .nokta-say { background: var(--g-kor); border-width: var(--g-kontur); }
+@media (prefers-reduced-motion: reduce) { button.g-dugme { transition: none; } button.g-dugme[aria-busy="true"]::after { animation: none; } }
+.pano button.ana.buyuk.genis.g-dugme { min-height: 56px; font: var(--g-yazi-dugme); }
+.kp-pot .kp-ok { width: 16px; height: 16px; flex: none; } /* v0.99.73: '→' yazı tiplerinin alt kümesinde yok; çizilmiş ok */
+/* panel kartı kullanımı (en az riskli yer): Ayarlar satırları */
+html:not(.eski) .askida .ayar-satir.g-kart { background: var(--g-panel); border: var(--g-kontur) solid var(--g-k); border-radius: var(--g-r-panel); box-shadow: var(--g-taban-panel), var(--g-isik-panel); }

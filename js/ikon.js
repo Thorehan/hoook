@@ -1,4 +1,4 @@
-// Hoook · arayüz ikonları (v0.90, İstişare 5 Aşama 3). Yazı simgelerinin (★ ☆ ✓ ▶ ⏱ 🔒) yerine çıkartma dilinde
+// Hoook · arayüz ikonları (v0.90, İstişare 5 Aşama 3; v0.99.73 görsel dil Aşama 1: E ailesi, aşağıda). Yazı simgelerinin (★ ☆ ✓ ▶ ⏱ 🔒) yerine çıkartma dilinde
 // küçük SVG'ler: düz renk dolgu, koyu (#15112a) kalın çizgi. Dışarıdan görsel yok; hepsi burada elle çizildi.
 //   KuyuIkon.svg('yildiz')            → <svg class="ik ik-yildiz">…</svg>
 //   KuyuIkon.svg('yildiz', 'bos')     → ek sınıf (CSS renk değiştirir)
@@ -78,7 +78,120 @@
   P['og-kanat'] = '<path d="M11 16C6 16.2 2.6 13.4 2.4 7c2.6 2.2 5.2 3 8.6 3z" fill="#e6f7ff" stroke="' + C + '" stroke-width="2" stroke-linejoin="round"/><path d="M13 16c5 .2 8.4-2.6 8.6-9-2.6 2.2-5.2 3-8.6 3z" fill="#e6f7ff" stroke="' + C + '" stroke-width="2" stroke-linejoin="round"/>' +
     '<path d="M4.6 10.4c1.6 1.4 3.6 2.2 6 2.4M19.4 10.4c-1.6 1.4-3.6 2.2-6 2.4" fill="none" stroke="#8fb8c8" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="14.6" r="2.4" fill="#ffb347" stroke="' + C + '" stroke-width="1.8"/>';
   P['og-akinti'] = '<rect x="6" y="2.6" width="12" height="18.8" rx="3" fill="#96d2ff" fill-opacity=".6" stroke="' + C + '" stroke-width="2.2"/>' + cz('M9 10.6L12 7.6l3 3M9 16.6L12 13.6l3 3', '#fff', 2);
-  function svg(ad, cls) {
+  // ---------- v0.99.73 · görsel dil Aşama 1: E ailesi (docs/gorsel-dil/sistem.md §7) ----------
+  // Kural: her ikon bir halkaya asılı, koyu konturlu (#1a0f2e), dolu bir nesne; ışık sol üstten (tek parlama), gölge yok.
+  // Metaforlar kuyu dünyasından. Çizim 48'lik ızgarada; üç boy kademesi:
+  //   48: tam (asma halkası, kısa ip, iç ayrıntı, parlama) · 32: halka küçülür, ayrıntı kalır ·
+  //   24: asma halkası ve ipi kalkar, nesne kutuyu doldurur (VB24: sınır kutusu + 2,6 birim pay), ayrıntı ve parlama yok, kontur kalınlaşır.
+  //   Halka nesnenin parçasıysa (koleksiyon, yarışma, görev) her boyda kalır. 24'e özel yol: koleksiyon, görev, pass.
+  // İkincil D çizgisi (tek kalınlıkta ip, dolgu yok): yalnız edilgen sekme ve HUD için (Aşama 2 ve 4); { tur: 'd' }.
+  //   KuyuIkon.e('ates', 24)            → <svg class="ik ik-e ik-ates" …>
+  //   KuyuIkon.e('gorev', 48, { cls: 'x' }) · KuyuIkon.e('oyna', 24, { tur: 'd' })
+  // ?eski=1 (js/gorunum.js) eski ikonları gösterir; ESLE'deki eski adlar o zaman eski çizimle çıkar.
+  var K = '#1a0f2e', KREM = '#f6ead2', KEMIK = '#cfc3ae', KOR = '#ff7a2f';
+  function kad(b) { return b <= 28 ? 24 : b < 40 ? 32 : 48; }
+  function halka(b, parca) {
+    var k = kad(b);
+    if (k === 24 && !parca) return '';
+    var r = k === 24 ? 5 : k === 32 ? 4.2 : 3.8, w = k === 24 ? 3.8 : k === 32 ? 3 : 2.5;
+    return '<circle cx="24" cy="7.5" r="' + r + '" fill="none" stroke="' + K + '" stroke-width="' + (w + 2.2) + '"/><circle cx="24" cy="7.5" r="' + r + '" fill="none" stroke="' + KEMIK + '" stroke-width="' + (w - 0.6) + '"/>';
+  }
+  function cizgi(d, b) { var k = kad(b), w = k === 24 ? 3.6 : k === 32 ? 3 : 2.4; return '<path d="' + d + '" fill="none" stroke="' + K + '" stroke-width="' + (w + 2.6) + '" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="' + KREM + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  function asma(d, b) { return kad(b) === 24 ? '' : cizgi(d, b); }
+  function dolu(d, renk, b, ek) { var k = kad(b); return '<path d="' + d + '" fill="' + renk + '" stroke="' + K + '" stroke-width="' + (k === 24 ? 3.6 : k === 32 ? 2.9 : 2.5) + '" stroke-linejoin="round" stroke-linecap="round"' + (ek || '') + '/>'; }
+  function parla(d, b) { return kad(b) === 24 ? '' : '<path d="' + d + '" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>'; }
+  function ayrinti(s, b) { return kad(b) === 24 ? '' : s; }
+  function ciftCizgi(d, b, renk) { var k = kad(b), w = k === 24 ? 4.4 : k === 32 ? 3.6 : 3.2; return '<path d="' + d + '" fill="none" stroke="' + K + '" stroke-width="' + (w + 3) + '" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="' + (renk || KEMIK) + '" stroke-width="' + w + '" stroke-linecap="round"/>'; }
+  var E = {
+    // 12 çekirdek (Görev 16, tur3/ikon3.js'ten)
+    oyna: function (b) { return halka(b) + asma('M24 11v6', b) + dolu('M17 16.5q0-3 2.6-1.5l17 10.5q2.4 1.5 0 3L19.6 39q-2.6 1.5-2.6-1.5z', KOR, b) + parla('M20.5 20v6', b); },
+    market: function (b) { return halka(b) + asma('M24 11v2', b) + cizgi('M13 24Q15 11 24 11t11 13', b) + dolu('M11 22h26l-3 19.5q-.3 2-2.3 2H16.3q-2 0-2.3-2z', KREM, b) + ayrinti('<path d="M12.6 30.5h22.8" stroke="' + K + '" stroke-width="2.2"/>', b) + parla('M15 26.5l.8 6', b); },
+    koleksiyon: function (b) {
+      if (kad(b) === 24) return dolu('M22 11C13 13 11 21 11.5 40h9.5l1.5-26z', KREM, b) + dolu('M26 11c8 2 10.5 9 10 25h-9l-1-22z', KREM, b) + '<path d="M12 33.5h9.2M27.2 30h9" stroke="' + KOR + '" stroke-width="4"/>' + halka(b, true);
+      return dolu('M22.5 10.5C15 12 13 19 14 41l7.5.8.8-27z', KREM, b) + dolu('M25.5 10.5c7 2 8.8 9 7.5 26l-7 .8-.5-23z', KREM, b) + ayrinti('<path d="M14.4 35.5l7.3.6M26 32.5l6.7-.4" stroke="' + KOR + '" stroke-width="3"/>', b) + halka(b, true) + parla('M17 16q-1 4-.8 9', b);
+    },
+    yarisma: function (b) { return ciftCizgi('M24 11L15 34a5.5 5.5 0 0 0 10 3.5', b) + ciftCizgi('M24 11l9 23a5.5 5.5 0 0 1-10 3.5', b) + halka(b, true); },
+    profil: function (b) { var k = kad(b); return halka(b) + asma('M24 11v6', b) + dolu('M24 15.5c2.6 4.5 7 6.5 6.4 11H17.6c-.6-4.5 3.8-6.5 6.4-11z', '#ffb03f', b) + dolu('M24 21a11 11 0 1 1 0 22 11 11 0 0 1 0-22z', KOR, b) + '<circle cx="24" cy="31" r="' + (k === 24 ? 5.6 : 5) + '" fill="#fff" stroke="' + K + '" stroke-width="' + (k === 24 ? 2.6 : 1.8) + '"/><circle cx="25.2" cy="30" r="' + (k === 24 ? 2.8 : 2.4) + '" fill="' + K + '"/>' + parla('M16.5 28q.5-3.5 3-5', b); },
+    ayarlar: function (b) { var k = kad(b); return halka(b) + asma('M24 11v5', b) + cizgi('M12 29v13M36 29v9', b) + dolu('M24 16.5a12.5 12.5 0 1 1 0 25 12.5 12.5 0 0 1 0-25z', KEMIK, b) + ayrinti('<circle cx="24" cy="29" r="8" fill="none" stroke="' + K + '" stroke-width="2"/>', b) + '<circle cx="24" cy="29" r="' + (k === 24 ? 4.2 : 3) + '" fill="' + K + '"/>' + parla('M15.5 25q1.5-4 5-5.5', b); },
+    ates: function (b) {
+      var k = kad(b);
+      return (k === 24 ? '<circle cx="24" cy="30" r="11" fill="#e8f27c" opacity=".9"/>' : '<circle cx="24" cy="35.5" r="9.5" fill="#e8f27c" opacity=".75"/>') + halka(b) + asma('M24 11v5', b) +
+        dolu('M23 22c-6-6-14-4-12 1.5s8 4 12 .5z', 'rgba(220,240,255,.95)', b) + dolu('M25 22c6-6 14-4 12 1.5s-8 4-12 .5z', 'rgba(220,240,255,.95)', b) +
+        dolu('M24 16.5a4.5 4.5 0 0 1 4.5 4.5v5h-9v-5a4.5 4.5 0 0 1 4.5-4.5z', '#3a2f78', b) + dolu('M19.5 26h9v4a4.5 6 0 0 1-9 0z', '#fffbe0', b);
+    },
+    altin: function (b) { return halka(b) + asma('M24 11v5', b) + dolu('M24 15.5a13.5 13.5 0 1 1 0 27 13.5 13.5 0 0 1 0-27z', '#f2b33d', b) + ayrinti('<circle cx="24" cy="29" r="9.5" fill="none" stroke="#b86a0c" stroke-width="2"/>', b) + dolu('M20.5 25.5h7v7h-7z', '#ffe08a', b) + parla('M14.8 26q1-4.5 4.5-6.5', b); },
+    gunluk: function (b) {
+      var k = kad(b), s = '', n = k === 24 ? 6 : 8;
+      for (var i = 0; i < n; i++) { var a = i * 2 * Math.PI / n - Math.PI / 2, x = 24 + Math.cos(a) * 13.5, y = 29.5 + Math.sin(a) * 13.5; s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (k === 24 ? 3.4 : 2.4) + '" fill="' + KREM + '" stroke="' + K + '" stroke-width="' + (k === 24 ? 2.8 : 2) + '"/>'; }
+      return halka(b) + asma('M24 11v5', b) + s + dolu('M24 20a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19z', KREM, b) + parla('M17.8 27q1-3.5 4-4.6', b);
+    },
+    haftalik: function (b) { return halka(b) + asma('M24 11l1 4', b) + dolu('M26 14.5A14 14 0 1 0 39 32.5 11 11 0 1 1 26 14.5z', KEMIK, b) + parla('M15 25q2-5 6.5-7', b); },
+    gorev: function (b) {
+      if (kad(b) === 24) return cizgi('M24 11v30', b) + dolu('M24 19c7 0 11 4 11 9s-4 9-11 9-11-4-11-9 4-9 11-9z', KREM, b) + '<path d="M17.5 24.5q6.5 3.5 13 7M17.5 31.5q6.5-3.5 13-7" stroke="' + K + '" stroke-width="3" fill="none" stroke-linecap="round"/>' + halka(b, true);
+      return cizgi('M24 11v33', b) + dolu('M24 21.5c4.5 0 7.5 3 7.5 6.5s-3 6.5-7.5 6.5-7.5-3-7.5-6.5 3-6.5 7.5-6.5z', KREM, b) + ayrinti('<path d="M19 25.5q5 2.5 10 5M19 30.5q5-2.5 10-5" stroke="' + K + '" stroke-width="2" fill="none" stroke-linecap="round"/>', b) + halka(b, true);
+    },
+    pass: function (b) {
+      if (kad(b) === 24) return dolu('M16 12h16l3 5H13z', KEMIK, b) + dolu('M14 17h20v19H14z', KREM, b) + dolu('M24 20.5c3.4 4 4.8 6.6 4.8 9.2a4.8 4.8 0 0 1-9.6 0c0-2.6 1.4-5.2 4.8-9.2z', KOR, b) + dolu('M12.5 36h23l-2 5.5h-19z', KEMIK, b);
+      return halka(b) + asma('M24 11v4', b) + dolu('M18 15h12l2.5 4h-17z', KEMIK, b) + dolu('M17 19h14v18H17z', KREM, b) + dolu('M24 23.5c2.5 3 3.5 5 3.5 7a3.5 3.5 0 0 1-7 0c0-2 1-4 3.5-7z', KOR, b) + dolu('M15.5 37h17l-1.5 4.5H17z', KEMIK, b) + parla('M19.5 22v6', b);
+    },
+    // Aşama 1 ek: kilit (halkaya asılı asma kilit), video (iki iple asılı ekran), saat (ipte kum saati), hediye (sandık)
+    kilit: function (b) { var k = kad(b); return halka(b) + asma('M24 11v2.5', b) + ciftCizgi('M16.5 25v-4.5a7.5 7.5 0 0 1 15 0V25', b) + dolu('M12 23.5h24q2.5 0 2.5 2.5v12.5q0 2.5-2.5 2.5H12q-2.5 0-2.5-2.5V26q0-2.5 2.5-2.5z', '#f2c14e', b) + '<circle cx="24" cy="30.5" r="' + (k === 24 ? 3.6 : 2.8) + '" fill="' + K + '"/><path d="M24 31v' + (k === 24 ? 5.5 : 5) + '" stroke="' + K + '" stroke-width="' + (k === 24 ? 3.6 : 3) + '" stroke-linecap="round"/>' + parla('M13.5 27.5v8', b); },
+    video: function (b) { return halka(b) + asma('M24 11L13 18M24 11l11 7', b) + dolu('M9 18h30q3 0 3 3v15q0 3-3 3H9q-3 0-3-3V21q0-3 3-3z', '#5ec8ff', b) + dolu('M20 22.5v12q0 1.6 1.4.8l9.6-6q1.3-.8 0-1.6l-9.6-6q-1.4-.8-1.4.8z', KREM, b) + parla('M10 22.5v6', b); },
+    saat: function (b) { return halka(b) + asma('M24 11v3', b) + dolu('M13 14h22v4.5H13z', '#a2693a', b) + dolu('M15.5 18.5h17q0 7.5-6 10.5 6 3 6 10.5h-17q0-7.5 6-10.5-6-3-6-10.5z', KREM, b) + ayrinti('<path d="M19.5 22h9q-1.5 3-4.5 4.5-3-1.5-4.5-4.5z" fill="#ffb03f"/>', b) + dolu('M19 39q1-4.5 5-6 4 1.5 5 6z', '#ffb03f', b) + dolu('M13 39h22v4.5H13z', '#a2693a', b); },
+    hediye: function (b) { return halka(b) + asma('M24 11v4.5', b) + dolu('M10 24.5q0-9 14-9t14 9z', '#c98a4b', b) + dolu('M10 24.5h28v14q0 2.5-2.5 2.5h-23Q10 41 10 38.5z', '#a2693a', b) + ayrinti('<path d="M10.5 31h27" stroke="' + K + '" stroke-width="2"/>', b) + dolu('M20.5 22.5h7v8h-7z', '#f2b33d', b) + parla('M13.5 21.5q2.5-3 6.5-4', b); }
+  };
+  // 24 kademesinde sığdırılmış viewBox (asma halkası kalkınca nesne kutuyu doldursun): tarayıcıda getBBox ile ölçüldü, sabit
+  var VB24 = {
+    oyna: '12.3 11.9 30.2 30.2',
+    market: '5.15 8.4 37.7 37.7',
+    koleksiyon: '2.46 -0.1 42.7 42.7',
+    yarisma: '2.72 -0.1 42.55 42.55',
+    profil: '7.65 12.9 32.7 32.7',
+    ayarlar: '8.65 13.9 30.7 30.7',
+    ates: '8.09 12.84 31.83 31.83',
+    altin: '7.9 12.9 32.2 32.2',
+    gunluk: '4.5 10 39 39',
+    haftalik: '8.69 11.89 33.2 33.2',
+    gorev: '2.15 -0.1 43.7 43.7',
+    pass: '6.65 9.4 34.7 34.7',
+    kilit: '6.9 9.9 34.2 34.2',
+    video: '3.4 7.9 41.2 41.2',
+    saat: '6.65 11.4 34.7 34.7',
+    hediye: '7.4 11.65 33.2 33.2'
+  };
+  var D = {
+    oyna: { p: 'M13 17.5a4.5 4.5 0 0 1 4.5-4.5L36 24 17.5 35V21' },
+    market: { p: 'M28 7.5a4 4 0 1 0-4 4V13c-9 0-12 3.5-12 8l3.5 18h17L36 21c0-4.5-3-8-12-8' },
+    koleksiyon: { p: 'M20 12a4 4 0 1 1 4 4v4L41 33H7l17-13' },
+    yarisma: { p: 'M12 27a4 4 0 0 0 8 0V10h11v25a4 4 0 0 1-8 0' },
+    profil: { p: 'M24 7c3 6 12 9.5 12 21a12 12 0 0 1-24 0c0-11.5 9-15 12-21', nokta: [24, 28, 3.6] },
+    ayarlar: { p: 'M15 41V21a9 9 0 1 0 18 0 9 9 0 1 0-18 0 9 9 0 0 1 18 0v14a3.5 3.5 0 0 1-7 0', nokta: [24, 21, 2.4] },
+    ates: { p: 'M20 21.5c-4-7-11.5-5.5-10.5-1S17 25 20 23.5V25c0 3.5 1.8 6 4 6s4-2.5 4-6v-1.5c3 1.5 9.5 1 10.5-3.5s-6.5-6-10.5 1c0-4-1.8-6.5-4-6.5s-4 2.5-4 7', nokta: [24, 38, 3.6] },
+    altin: { p: 'M38 24a14 14 0 1 0-28 0 14 14 0 1 0 28 0h-8.5v-4.5h-11v9h11V24' },
+    gunluk: { p: 'M7 33h8a9 9 0 0 1 18 0h8', nokta: [24, 14, 3] },
+    haftalik: { p: 'M29 8.5A15.5 15.5 0 1 0 39.5 31 12 12 0 1 1 29 8.5z', nokta: [35.5, 15.5, 2.2] },
+    gorev: { p: 'M6 37c10-2 20-6 22-12a6 6 0 1 0-8 0c2 6 12 10 22 12' },
+    pass: { p: 'M21 9.5a3 3 0 0 1 6 0V12h5l-2 4v17l2 4H16l2-4V16l-2-4h8', nokta: [24, 25.5, 3.4] }
+  };
+  function dCiz(ad, boy) {
+    var t = D[ad], k = boy <= 28 ? 3.4 : 2.75;
+    var h = '<path d="' + t.p + '" fill="none" stroke="currentColor" stroke-width="' + k + '" stroke-linecap="round" stroke-linejoin="round"/>';
+    if (t.nokta) h += '<circle cx="' + t.nokta[0] + '" cy="' + t.nokta[1] + '" r="' + (boy <= 28 ? t.nokta[2] * 1.15 : t.nokta[2]) + '" fill="currentColor"/>';
+    return h;
+  }
+  function e(ad, boy, o) {
+    o = o || {}; boy = boy || 24;
+    var d = o.tur === 'd' && D[ad];
+    if (!d && !E[ad]) return '';
+    var vb = !d && kad(boy) === 24 && VB24[ad] ? VB24[ad] : '0 0 48 48';
+    return '<svg xmlns="http://www.w3.org/2000/svg" class="ik ik-' + (d ? 'd' : 'e') + ' ik-' + ad + (o.cls ? ' ' + o.cls : '') + '" viewBox="' + vb + '" aria-hidden="true" focusable="false"><g class="ic">' + (d ? dCiz(ad, boy) : E[ad](boy)) + '</g></svg>';
+  }
+  var ESKI = !!(typeof window !== 'undefined' && window.KuyuGorunum && window.KuyuGorunum.eski);
+  // Eski ad → E ailesi (Aşama 1'de değişenler). yildiz, tik, oynat, geri, duraklat, ev, bastan ve oyun içi rozetler Aşama 4'te.
+  var ESLE = { atesbocegi: 'ates', sikke: 'altin', kilit: 'kilit', video: 'video', saat: 'saat', hediye: 'hediye', disli: 'ayarlar' };
+  // boy: ikonun gösterildiği yaklaşık piksel boyu (E ailesinin kademesini seçer; verilmezse 24)
+  function svg(ad, cls, boy) {
+    if (!ESKI && ESLE[ad]) return e(ESLE[ad], boy || 24, { cls: 'ik-' + ad + (cls ? ' ' + cls : '') });
     return '<svg class="ik ik-' + ad + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[ad] || '') + '</svg>';
   }
   function yildizlar(n, cls) {
@@ -117,7 +230,20 @@
       '<path d="' + KALKAN + '" fill="' + z.a + '" stroke="' + C + '" stroke-width="2.4" stroke-linejoin="round"/>' +
       '<path d="M7 7.6L16 5.1l9 2.5V12H7z" fill="' + z.b + '" opacity=".6"/>' + amb + '</svg>';
   }
-  window.KuyuIkon = { svg: svg, yildizlar: yildizlar, rozet: rozet };
-  // Sayfadaki data-ik="ad" öğelerine ikon başa eklenir (düğme yazısı korunur)
-  if (typeof document !== 'undefined') document.querySelectorAll('[data-ik]').forEach(function (el) { el.insertAdjacentHTML('afterbegin', svg(el.getAttribute('data-ik'))); });
+  window.KuyuIkon = { svg: svg, yildizlar: yildizlar, rozet: rozet, e: e, ADLAR: Object.keys(E), eski: ESKI };
+  if (typeof document !== 'undefined') {
+    // Sayfadaki data-ik="ad" öğelerine ikon başa eklenir (düğme yazısı korunur)
+    document.querySelectorAll('[data-ik]').forEach(function (el) { el.insertAdjacentHTML('afterbegin', svg(el.getAttribute('data-ik'))); });
+    if (!ESKI) {
+      // v0.99.73: index.html'deki satır içi eski SVG'ler (data-ike="ad") E ailesiyle değişir; ?eski=1'de eskisi kalır.
+      // data-ike-boy kademeyi seçer (verilmezse 24). Sınıflar korunur (CSS boyutları aynı).
+      document.querySelectorAll('svg[data-ike]').forEach(function (el) {
+        var cls = (el.getAttribute('class') || '').split(/\s+/).filter(function (c) { return c && c !== 'ik'; }).join(' ');
+        el.outerHTML = e(el.getAttribute('data-ike'), +el.getAttribute('data-ike-boy') || 24, { cls: cls });
+      });
+      // Para birimi ateşböceği tek ikon (dokum.md sorun 1–2): CSS'teki .ikon-ates noktası (ekranlar.css) bu ikonu arka plan
+      // olarak çizer; böylece JS ile üretilen bütün .ikon-ates öğeleri de aynı çizimi alır (arayuz.css → --ik-ates).
+      document.documentElement.style.setProperty('--ik-ates', 'url("data:image/svg+xml,' + encodeURIComponent(e('ates', 24)) + '")');
+    }
+  }
 })();

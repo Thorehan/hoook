@@ -4,6 +4,8 @@
   // v0.99.17: oyun içi metinler dile göre (js/dil.js); kaynak Türkçe
   function dl(s, v) { return window.KuyuDil ? window.KuyuDil.T(s, v) : (v ? s.replace(/\{(\w+)\}/g, function (m, k) { return v[k] != null ? v[k] : m; }) : s); }
   function dlYer() { return window.KuyuDil && window.KuyuDil.aktif() !== 'tr' ? 'en-US' : 'tr-TR'; }
+  // v0.99.73 (görsel dil Aşama 1): canvas başlık yazısı Baloo 2 800 (?eski=1'de Lilita One; js/gorunum.js)
+  function afisYazi(px) { return window.KuyuGorunum ? window.KuyuGorunum.afis(px) : '800 ' + px + 'px "Baloo 2", system-ui, sans-serif'; }
   var E = window.KuyuEngine, HAND = window.KuyuLevels, GEN = window.KuyuGen, GOREV = window.KuyuGorev, EKO = window.KuyuEkonomi, IST = window.KuyuIstat, NOT = window.KuyuNotlar, HY = window.KuyuHayalet, ONLINE = window.KuyuOnline, CFG = E.CFG;
   var $ = function (id) { return document.getElementById(id); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1629,7 +1631,7 @@
       ctx.fillStyle = k % 2 ? '#fff4dc' : '#ffe066'; ctx.fillRect(x, y - kare, Math.min(kare, x1 - x), kare);
     }
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    ctx.font = '400 20px "Lilita One", "Baloo 2", system-ui, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#15112a'; ctx.fillStyle = '#ffe066';
+    ctx.font = afisYazi(20); ctx.lineWidth = 4; ctx.strokeStyle = '#15112a'; ctx.fillStyle = '#ffe066'; // v0.99.73: Lilita One yerine Baloo 2 800 (js/gorunum.js)
     var tx = CFG.W / 2, ty = y - 2 * kare - 10;
     ctx.strokeText('TEPE · ' + BM + ' m', tx, ty); ctx.fillText('TEPE · ' + BM + ' m', tx, ty);
     ctx.restore();
@@ -3243,7 +3245,7 @@
         (kap.yeniOyuncu ? '<p class="kp-ipucu">' + dl('Sol yarı sola, sağ yarı sağa kanca atar') + '</p>' : '') + // v0.99.38: ilk bölümleri geçmemiş oyuncuya
         (kap.gorev ? '<div class="kp-gorev-aski"><i class="kp-ip" aria-hidden="true"></i><div class="kp-gorev" role="note" aria-label="' + dl('Görev: {g}', { g: kapGorevYazi(kap.gorev) }) + ' · +' + RNK.GOREV + '">' +
           IKS(KAP_GOREV_IK[kap.gorev.id]) + '<span><small>' + dl('Görev') + '</small><b>' + kapGorevYazi(kap.gorev) + '</b></span><em>+' + RNK.GOREV + '</em></div></div>' : '') +
-        (A.ranked ? '<div class="kp-pot" id="kpPot">' + IKS('sikke') + '<span>' + dl('{a} + {a} → Kazanan {k}', { a: EKO.ALTIN.giris, k: EKO.ALTIN.kazanc }) + '</span></div>' : '') +
+        (A.ranked ? '<div class="kp-pot" id="kpPot">' + IKS('sikke') + '<span>' + dl('{a} + {a} → Kazanan {k}', { a: EKO.ALTIN.giris, k: EKO.ALTIN.kazanc }).replace('→', '<svg class="kp-ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5L13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>') + '</span></div>' : '') +
         '<div class="kp-sayim-aski" id="kpSayim" hidden><i class="kp-ip" aria-hidden="true"></i><b id="kpSayi">3</b></div>';
       kapKartCiz();
       // v0.99.57: parkurda makara varsa ve kart görülmediyse maç öncesi bir kez makara kartı (maç sırasında kart açılmaz). Botla: sayım
@@ -3390,7 +3392,7 @@
         x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 100, a0, a0 + dilim); x.closePath();
         x.fillStyle = KAP_RENK[L[i]]; x.fill(); x.lineWidth = 4; x.strokeStyle = '#15112a'; x.stroke();
         x.save(); x.rotate(a0 + dilim / 2); x.translate(60, 0); x.rotate(Math.PI / 2);
-        x.fillStyle = '#15112a'; x.font = '400 ' + (L.length > 2 ? 17 : 20) + 'px "Lilita One", system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillStyle = '#15112a'; x.font = afisYazi(L.length > 2 ? 17 : 20); x.textAlign = 'center'; x.textBaseline = 'middle';
         x.fillText(dl(KAP_AD[L[i]]), 0, 0); x.restore();
       }
       x.beginPath(); x.arc(0, 0, 100, 0, Math.PI * 2); x.lineWidth = 5; x.strokeStyle = '#15112a'; x.stroke();
@@ -4658,7 +4660,7 @@
       asagi: B + ORTA + su(116) + halka(64, 26) + tik(86, 12) + halka(190, 92) + '<path d="M132 60L182 86" stroke="' + IP + '" stroke-width="3" stroke-linecap="round"/>' + carpi(212, 74) + cira(124, 56) + ok(108, 66, 118, 92) + '</svg>',
       genel: B + su(104) + halka(70, 22) + '<path d="M70 34C78 52 96 66 112 80" fill="none" stroke="rgba(255,244,220,.6)" stroke-width="2.6" stroke-dasharray="3 5" stroke-linecap="round"/>' + cira(118, 86) +
         '<path d="M168 22h22M179 22V104M168 104h22" fill="none" stroke="#fff4dc" stroke-width="3" stroke-linecap="round"/><rect x="186" y="50" width="44" height="24" rx="8" fill="' + K + '"/>' +
-        '<text x="208" y="67" text-anchor="middle" fill="#ffe066" font-family="Lilita One, sans-serif" font-size="15">26 m</text><path d="M84 22h80" stroke="rgba(255,244,220,.35)" stroke-width="2" stroke-dasharray="4 5"/></svg>'
+        '<text x="208" y="67" text-anchor="middle" fill="#ffe066" style="font: 800 15px var(--font-afis)">26 m</text><path d="M84 22h80" stroke="rgba(255,244,220,.35)" stroke-width="2" stroke-dasharray="4 5"/></svg>'
     };
   })();
   function skBolumu() { return mode === 'level' && !yuzDeneme && !sarkitDeneme && levelNo >= 1 && levelNo <= SK_SON && !(bestKayit()[SK_SON] && bestKayit()[SK_SON].done); }

@@ -23,9 +23,19 @@ for (const r of refs) {
   if (!sw.includes(`'${r.file}'`)) fail(`${r.file} sw.js listesinde yok (internetsiz açılmaz)`);
 }
 // 3) servis çalışanı listesindeki her dosya diskte mi
-for (const m of sw.matchAll(/'([^'\s]+\.(?:js|css|html|webmanifest|png|webp))'/g)) {
+for (const m of sw.matchAll(/'([^'\s]+\.(?:js|css|html|webmanifest|png|webp|woff2))'/g)) {
   if (!fs.existsSync(path.join(root, m[1]))) fail(`sw.js listesindeki ${m[1]} diskte yok`);
 }
+// 3b) yazı tipleri (v0.99.73): CSS'teki her @font-face dosyası diskte ve servis çalışanı listesinde; Google Fonts isteği yok
+for (const f of fs.readdirSync(path.join(root, 'css')).filter(f => f.endsWith('.css'))) {
+  const css = fs.readFileSync(path.join(root, 'css', f), 'utf8');
+  for (const m of css.matchAll(/url\("?\.\.\/(fonts\/[^")]+)"?\)/g)) {
+    if (!fs.existsSync(path.join(root, m[1]))) fail(`css/${f} içindeki ${m[1]} diskte yok`);
+    if (!sw.includes(`'${m[1]}'`)) fail(`${m[1]} sw.js listesinde yok (internetsiz açılmaz)`);
+  }
+}
+if (/fonts\.(googleapis|gstatic)\.com/.test(html)) fail('index.html Google Fonts sunucusuna istek atıyor (yazı tipleri fonts/ altında olmalı)');
+if (!fs.existsSync(path.join(root, 'fonts', 'OFL.txt'))) fail('fonts/OFL.txt (yazı tipi lisansı) yok');
 // 4) manifest simgeleri
 const man = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 for (const ic of man.icons) if (!fs.existsSync(path.join(root, ic.src))) fail(`manifest simgesi ${ic.src} yok`);

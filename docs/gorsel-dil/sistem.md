@@ -1,7 +1,7 @@
 # Hoook! tasarım sistemi (taslak 1) · E düzeni + D disiplini
 
 Görev 16 · 08/12/2026. Seçilen yön: E "Çıra sahnede" düzeni, D'nin disipliniyle. Canlı örnekler ve görseller `docs/gorsel-dil/tur3/` (pano: `tur3/pano3.html`). Uygulama sırası `docs/gorsel-dil/plan.md`.
-Bu belge taslaktır: oyun koduna henüz geçmedi. Belirteç adları panodaki CSS değişkenleriyle aynı (`tur3/pano3.css`).
+Aşama 1 (temel) v0.99.73'te oyuna geçti, uygulama durumu §12'de. Belirteçler oyunda `--g-` önekiyle (`css/arayuz.css` sonu; panodaki adlar `tur3/pano3.css`, ör. pano `--kor` → oyun `--g-kor`); öbür bölümler Aşama 2–5'te uygulanacak.
 
 ## 0 · Bu turda verilen kararlar (gerekçeleri ilgili bölümde)
 
@@ -54,7 +54,7 @@ Diğer gerekçeler:
 - Baloo 2 daha yuvarlak ve sıcak; çizgi film Çıra'yla ve E'nin dolu ikonlarıyla aynı dil. Lilita One afiş harfi; uzun Türkçe sözcüklerde ("Koleksiyon", "Ateşböceği") sıkışık ve ağır.
 - Figtree gövde ve sayı için kalır (zaten oyunda).
 
-**Pakete gömme:** yazı tipleri `fonts/` altına woff2 olarak konur, `@font-face` ile yerelden yüklenir (`font-display: swap`). Latin + latin-ext alt kümeleri yeterli. Uygulama çevrimdışı açılır, Google'a istek gitmez. Bu turda dosya indirilmedi; boyutları uygulama oturumunda ölçülecek.
+**Pakete gömme:** yazı tipleri `fonts/` altına woff2 olarak konur, `@font-face` ile yerelden yüklenir (`font-display: swap`). Latin + latin-ext alt kümeleri yeterli. Uygulama çevrimdışı açılır, Google'a istek gitmez. v0.99.73'te uygulandı: dört woff2 toplam 91.008 bayt (ayrıntı §12).
 
 **Lisanslar** (hepsi SIL Open Font License 1.1; ticari kullanım, gömme ve alt küme serbest; yazı tipi tek başına satılamaz; lisans metni dosyalarla birlikte dağıtılır):
 - Baloo 2 · Ek Type · OFL 1.1
@@ -229,3 +229,42 @@ Kodla (`js/karakter.js`), boyanmış görsel gerekmeden:
 - **Koleksiyon önizlemesi (r 60–90):** düz dikdörtgen atkı yeniden çizilmeli: kıvrımlı, uçları sarkan, iki ton. Kask ışığı, silindir, taç ve kayak gözlüğünde ikinci ton ve tek parlama eklenmeli. Gözlük, bıyık, maske bu boyda kaba: kenar yumuşatma ve ince iç çizgi gerekir.
 - **Tek kaynak:** ana ekran, Koleksiyon, Market ürün resmi ve oyun aynı `ciz` işlevini kullanır; boya göre ayrıntı düzeyi (`r < 16`: oyun; `16–50`: ana ekran; `> 50`: önizleme) işlevin içinde seçilir.
 - Boyanmış görsel bu aşamada önerilmiyor. İleride yalnız mağaza görselleri (simge + öne çıkan görsel) için istenirse kaba bedel 150–300 $ (≈ 6.750–13.500 TL, 1 $ ≈ 45 TL varsayımıyla). Teklif alınmadı, harcama yok.
+
+## 12 · Uygulama durumu · Aşama 1 (v0.99.73, Görev 17, 08/12/2026)
+
+**Yazı tipleri yerelde.** Kaynak yalnız `fonts.googleapis.com` CSS'i ve `fonts.gstatic.com` dosyaları; latin + latin-ext alt kümeleri, Google'ın `unicode-range` değerleriyle. Google değişken dosya veriyor (400–800 tek dosya).
+
+| Dosya | Bayt |
+|---|---|
+| `fonts/baloo2-latin.woff2` | 33.188 |
+| `fonts/baloo2-latin-ext.woff2` | 27.384 |
+| `fonts/figtree-latin.woff2` | 20.156 |
+| `fonts/figtree-latin-ext.woff2` | 10.280 |
+| **Toplam** | **91.008** |
+
+`fonts/OFL.txt`: Baloo 2 ve Figtree telif satırları + OFL 1.1 metni (github.com/google/fonts deposundan). Lilita One pakette yok.
+
+**Türkçe harf kanıtı** (`asama1/yazi-tipi-kaniti.jpg`): tuvalde her harf `"Aile", monospace` ve `"Aile", serif` ile ölçüldü; iki genişlik eşitse glif ailenin dosyasından gelir. Baloo 2 800, Figtree 700 ve "Hoook Afis" için Ş ş Ğ ğ İ ı Ö ö Ü ü Ç ç on ikisi de dosyada; `document.fonts.check` üçünde de true. Lilita One'da Ş ş Ğ ğ İ yok (yedeğe düşüyor). Alt kümelerde olmayan tek arayüz işareti `→` (U+2192): tek kullanıldığı yer (Kapışma pot satırı) SVG oka çevrildi.
+
+**Düzen sıçraması önlemi:** `index.html`'de dört woff2 için `<link rel="preload" as="font" crossorigin>`; açılış perdesi (`screens.js`) `document.fonts.load` ile Baloo 2, Hoook Afis ve Figtree'yi Türkçe örnek metinle bekler, yani ilk metin yazı tipi gelmeden çizilmez. `font-display: swap` yalnız yedek güvencesi. `size-adjust`/`ascent-override` seçilmedi: cihazdaki yedek yazı tipine göre değişir, perde zaten metni bekliyor. Ölçüm: yeni sürümde ağda yalnız yerel adres (Google Fonts isteği 0); eski sürüm fonts.googleapis.com + fonts.gstatic.com'a gidiyordu.
+
+**"Hoook Afis" takma adı:** aynı Baloo 2 dosyaları tek `font-weight: 800` ile tanımlı; değişken yazı tipi istenen ağırlıktan bağımsız 800 çizer. Böylece eski `font: 400 … var(--font-afis)` kuralları (≈100) dokunmadan Baloo 2 800 olur. `--font-afis: "Hoook Afis", "Baloo 2", system-ui, sans-serif`. Tuval yazıları `KuyuGorunum.afis(px)` / `game.js` → `afisYazi(px)`.
+
+**Logo:** "Hoook!" harfleri Lilita One glif yollarından SVG (`index.html` → `h1.tb-tabela svg.tb-harf`); kontur 3 px ölçeklenmeyen, gölge `drop-shadow(0 5px 0)`. Görünüş öncekiyle aynı, yazı tipi yüklenmez.
+
+**Belirteçler:** §1–§5 değerleri `css/arayuz.css` sonunda `:root` içinde `--g-…` (renk, 4 yazı boyu, boşluk `--g-b1..b6`, `--g-dokun` 44, köşe, kontur, gölge, süre). Eski `--s-cizgi` ve `--a-kontur` `--g-k`'ya bağlandı; ekran düzenleri değişmedi.
+
+**İkon ailesi** (`js/ikon.js` → `KuyuIkon.e(ad, boy)`; `asama1/ikon-ailesi-14-48.jpg`): oyna, market, koleksiyon, yarisma, profil, ayarlar, ates, altin, gunluk, haftalik, gorev, pass, kilit, video, saat, hediye. 48'lik ızgara; kademe boya göre (≤28 → 24, <40 → 32, üstü 48); 24'te sığdırılmış viewBox (`VB24`, başsız Chrome'da getBBox ile ölçüldü). Eski adlar `ESLE` ile eşlenir: atesbocegi→ates, sikke→altin, kilit, video, saat, hediye, disli→ayarlar. Ateşböceği: beş ayrı çizim yerine tek ikon (CSS `.ikon-ates` noktası `--ik-ates` veri adresiyle aynı SVG'yi gösterir). `index.html`'deki satır içi ikonlar `data-ike` ile değişir (Ayarlar, Günlük, Görevler, Haftalık, üç altın). Rank rozetleri değişmedi.
+
+**Bileşenler:** `.g-dugme` (normal, basılı: 3 px aşağı + koyu kor, kapalı, yükleniyor: akan ip çizgisi), `.g-kart`, `.g-rozet-sayi/-nokta/-kilit/-etiket`. Kullanıldığı yerler: Altın kartı "Tamam", sezon sonu "Al", kilitli sezon kartı düğmesi, Ayarlar satırları (`g-kart`), bildirim rozetleri (`.nokta-say`).
+
+**Karşılaştırma:** `?eski=1` eski yazı tipini (Lilita One, Google'dan) ve eski ikonları açar, oturum boyunca kalır (`sessionStorage` `hoook.eski`); `?eski=0` kapatır.
+
+**Taşma taraması:** 360/375/390/430 TR + 390 EN, on bir ekran (`asama1/once-sonra-*.jpg`, özet `ozet-yan-yana.jpg`). Yeni kırpılma, taşma ya da satır kırılması yok. Tek fark 390 EN Market'te salınan kartın fiyat etiketi (ölçümde 2 satır, görüntüde sorun yok). Önceden var olanlar: Ayarlar anahtarları 58×34 (dokunma alanı `::after` ile büyütülmüş), Profil'de uzun ad kısaltılıyor.
+
+**Kalan eski ikon ve işaretler (değişeceği aşama):**
+- Sekme çubuğu satır içi SVG'leri → Aşama 2.
+- `TUR_IK` Market rozetleri → Aşama 3.
+- `yildiz`, `tik`, `oynat`, `geri`, `duraklat`, `ev`, `bastan`; oyun içi `metre`, `hiz`, `akis`, `kanca`, `su`, `nisan`, `alev`, `yeni`; `og-*`; 25 INTRO çizimi; `game.js` mini glifleri → Aşama 4.
+- `HR_IK` harita işaretleri ve kalan satır içi SVG'ler (yenile, Kapışma) → Aşama 5.
+- Metin işaretleri: `›` (Tam tablo ›, harita ›, Oyna ›, Kapışma yön okları), `‹ Geri` → D çizgisi ok ikonu, Aşama 4–5. `× − ÷ · ©` tipografi olarak kalır (Baloo 2 ve Figtree'de var). Emoji yok.

@@ -495,6 +495,20 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 92. Görsel dil Aşama 1: yazı tipi, ikonlar, belirteçler (v0.99.73, Görev 17, 10 dk)
+Adres: https://thorehan.github.io/hoook/ (yeni görünüş). Karşılaştırma: https://thorehan.github.io/hoook/?eski=1 (eski yazı tipi ve ikonlar; sekme boyunca kalır, `?eski=0` kapatır). Düzenler değişmedi; değişen yalnız yazı tipi, ikonlar ve renk belirteçleri.
+- [ ] İlk açılışta açılış ekranından sonra menü yazıları bir an başka yazı tipinde görünüp sonra kaymıyor mu (yazı tipleri artık oyunla geliyor)?
+- [ ] Uçak modunda (internetsiz) oyunu aç: başlıklar yine aynı yuvarlak yazı tipinde mi (Baloo 2), sistem yazı tipine düşmüyor mu? (Önce bir kez internetle açmış ol.)
+- [ ] Türkçe başlıklarda Ş, Ğ, İ, ş, ğ harfleri öbür harflerle aynı yazı tipinde mi? Bak: "Kış Işığı" (pass), "Günlük", "Kapışma", "Ateşböceği", "Makara Rayı".
+- [ ] Tanıtım tabelasındaki "Hoook!" logosu eskisiyle aynı mı (harfler, kontur, gölge, eğik ünlem)?
+- [ ] Ateşböceği parası her yerde aynı ikon mu (üstteki hap, Market fiyatları, ödüller, pass, günlük giriş)? Küçük boyda (fiyat çipi) okunuyor mu?
+- [ ] Altın, kilit, video, saat (Market süresi), hediye/sandık (günlük giriş) ve Ayarlar (makara) ikonları yeni; tanınıyor mu? Hangisi tanınmıyor?
+- [ ] Ana ekranda Günlük (güneş), Haftalık (hilal), Bugün (düğümlü ip) ikonları anlaşılır mı?
+- [ ] Bildirim rozetleri (Günlük ve Kapışma köşesindeki nokta, sayı) kor turuncusu oldu; dikkat çekiyor mu?
+- [ ] Altın kartı "Tamam", sezon sonu "Ödülü al" ve kilitli sezon kartı düğmesi yeni düğme stilinde: basınca 3 px iniyor, kilitliyken gri mi?
+- [ ] 360 px'lik küçük telefonda ya da İngilizce seçiliyken bir yazı kesiliyor ya da taşıyor mu? Hangi ekranda?
+- [ ] `?eski=1` ile aç, sonra parametresiz yenile: eski görünüş kalıyor mu? `?eski=0` yeniye dönüyor mu?
+
 ## 91. Yukarı fırlatma denemesi (v0.99.72, Görev 15 Aşama 1, 20 dk)
 Aynı telefonda, **sırayla**. Bağlantı oturum boyunca kalır (sekmeyi kapatana ya da `?firlat=0` açana dek). Her adımda Hikâye'de aynı iki bölüm: **13. TAM** ve **31. Alev** (ya da açık olan en yüksek bölüm), sonra Kapışma → Sıradan → Yarış, bir maç (bot). Ayrıntı ve ölçümler `docs/firlatma-inceleme.md`, önce/sonra kareleri `docs/firlatma/`.
 1. https://thorehan.github.io/hoook/?firlat=0 (bugünkü kural; işaret yok)

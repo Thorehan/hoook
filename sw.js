@@ -14,11 +14,13 @@ const MEDIA = 'hoook-media-v1';
 const CORE = [
   './', 'index.html', 'privacy.html', 'manifest.webmanifest',
   'css/kuyu.css', 'css/ekranlar.css', 'css/arayuz.css',
-  'js/dil/en.js', 'js/dil.js', 'js/engine.js', 'js/levels.js', 'js/bolumler.js', 'js/gen.js', 'js/sarnic.js', 'js/kapisma-ag.js', 'js/kapisma.js', 'js/rank.js', 'js/gorevler.js', 'js/ekonomi.js', 'js/pass.js', 'js/istatistik.js', 'js/muzik.js', 'js/notlar.js', 'js/hayalet.js', 'js/online.js', 'js/oda.js', 'js/karakter.js', 'js/gecis.js', 'js/ikon.js', 'js/reklam.js', 'js/paket.js', 'js/tanitim.js', 'js/game.js', 'js/screens.js', 'js/arkadas.js', 'js/canli.js', 'js/olcum.js',
+  'js/gorunum.js', 'js/dil/en.js', 'js/dil.js', 'js/engine.js', 'js/levels.js', 'js/bolumler.js', 'js/gen.js', 'js/sarnic.js', 'js/kapisma-ag.js', 'js/kapisma.js', 'js/rank.js', 'js/gorevler.js', 'js/ekonomi.js', 'js/pass.js', 'js/istatistik.js', 'js/muzik.js', 'js/notlar.js', 'js/hayalet.js', 'js/online.js', 'js/oda.js', 'js/karakter.js', 'js/gecis.js', 'js/ikon.js', 'js/reklam.js', 'js/paket.js', 'js/tanitim.js', 'js/game.js', 'js/screens.js', 'js/arkadas.js', 'js/canli.js', 'js/olcum.js',
 ];
 const CORE_MEDIA = [
   'assets/funday-morning-logo.webp',
   'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'assets/icons/apple-180.png',
+  // v0.99.73: yazı tipleri pakette (Google Fonts yerine); değişmezler, değişirse adları değişir
+  'fonts/baloo2-latin.woff2', 'fonts/baloo2-latin-ext.woff2', 'fonts/figtree-latin.woff2', 'fonts/figtree-latin-ext.woff2',
 ];
 
 // Bir dosya alınamazsa kurulum durmaz (o dosya ilk kullanıldığında yine önbelleğe girer).
@@ -45,12 +47,12 @@ self.addEventListener('activate', e => {
   })());
 });
 
-const isMedia = url => /\/assets\/.*\.(webp|png|jpg|svg|mp3|ogg|m4a)$/.test(url.pathname); // müzik dosyaları da (v0.32)
+const isMedia = url => /\/assets\/.*\.(webp|png|jpg|svg|mp3|ogg|m4a)$/.test(url.pathname) || /\/fonts\/.*\.woff2$/.test(url.pathname); // müzik dosyaları da (v0.32), yazı tipleri (v0.99.73)
 
 self.addEventListener('fetch', e => {
   const req = e.request;
   const url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== location.origin) return; // yazı tipleri tarayıcıya kalsın
+  if (req.method !== 'GET' || url.origin !== location.origin) return; // başka sitelerin istekleri tarayıcıya kalsın
   if (isMedia(url)) {
     e.respondWith((async () => {
       const cache = await caches.open(MEDIA);
