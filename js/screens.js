@@ -1601,7 +1601,7 @@
   var VIDEO_BILGI = 'Deneme sürümünde reklam yok; burada ödüllü video oynayacak. Video bitince ödülün gelir.';
   function videoHazirla() {
     $('videoSayac').hidden = false; $('videoTik').hidden = true; $('videoTamam').hidden = true; $('videoVazgec').hidden = false; $('videoSira').hidden = true;
-    $('videoBilgi').textContent = VIDEO_BILGI; videoTamamFn = null;
+    $('videoBilgi').textContent = VIDEO_BILGI; videoTamamFn = null; $('videoBaslik').textContent = tx('Ödüllü video'); $('videoKatman').classList.remove('hata');
   }
   // taklit sağlayıcı: 5 sn geri sayım; bitince 'odul' (pencere açık kalır, onay bunun üstünde görünür), Vazgeç ve geri 'vazgecti'
   var taklitVideo = { ad: 'taklit', hazirMi: function () { return true; }, goster: function (bitti) {
@@ -1627,12 +1627,21 @@
         if (onay) { if (!pencereAcik('videoKatman')) { videoHazirla(); pencereAc('videoKatman'); } videoOnay(onay); } else pencereKapat('videoKatman');
         return;
       }
+      if (sonuc === 'yuklenemedi' && YENI) { videoYok(iptal); return; } // v0.99.77: görünür durum (docs/magaza/reklam.md §4.1)
       pencereKapat('videoKatman');
       if (sonuc === 'vazgecti') toast('Video yarıda kaldı, ödül yok', 1800);
-      // 'yuklenemedi' yalnız pakette olur (AdMob yüklenemedi, çevrimdışı). Görünür durum yaklaşımı onay bekliyor
-      // (docs/magaza/reklam.md §4); o zamana dek ödül yok, iptal yolu çalışır.
+      // 'yuklenemedi' yalnız pakette olur (AdMob yüklenemedi, çevrimdışı). Eski görünüşte (?eski=1) pencere kapanır,
+      // ödül yok, iptal yolu çalışır.
       if (iptal) iptal();
     });
+  }
+  // reklam gelmedi (stok yok, çevrimdışı): aynı pencerede "Şu an reklam yok" + Tamam, ödül yok, hak harcanmaz
+  function videoYok(iptal) {
+    if (!pencereAcik('videoKatman')) { videoHazirla(); pencereAc('videoKatman'); }
+    $('videoKatman').classList.add('hata');
+    $('videoSayac').hidden = true; $('videoTik').hidden = true; $('videoVazgec').hidden = true; $('videoSira').hidden = true;
+    $('videoBaslik').textContent = tx('Video şu an yok'); $('videoBilgi').textContent = tx('Şu an reklam yok. Biraz sonra yine dene.');
+    videoTamamFn = iptal || null; $('videoTamam').hidden = false; $('videoTamam').focus({ preventScroll: true });
   }
   function videoOnay(o) {
     $('videoSayac').hidden = true; $('videoTik').hidden = false; $('videoVazgec').hidden = true;
@@ -1667,12 +1676,14 @@
       var it = EK.item(s.id);
       $('kutuCikan').innerHTML = '<img src="' + resim(it) + '" alt="">';
       $('kutuNadir').textContent = tx(EK.NADIRLIK[s.nadir]) + ' · ' + tx(EK.TURLER[it.tur]); $('kutuNadir').className = 'n-yazi n-' + s.nadir;
+      if (YENI) { $('kutuNadir').innerHTML = ndRozet(it) + '<span class="m3-tur">· ' + turAd(it.tur) + '</span>'; $('kutuNadir').className = 'n-yazi m3-nd-satir'; $('kutuCikan').innerHTML = '<span class="m3-res n-' + ndOf(it) + '"><img src="' + resim(it) + '" alt=""></span>'; $('kutuGiy').textContent = tx('KUŞAN'); }
       $('kutuMetin').textContent = s.yinelenen ? tx('{ad} sende vardı: +{n} ateşböceği', { ad: tx(it.ad), n: s.ates }) : tx('Yeni: {ad}', { ad: tx(it.ad) });
       $('kutuGiy').hidden = !!s.yinelenen; $('kutuGiy').dataset.urun = it.id;
     } else {
       $('kutuCikan').innerHTML = '<i class="ikon-ates" aria-hidden="true"></i><b>+' + s.ates + '</b>';
       $('kutuNadir').textContent = 'Ateşböceği'; $('kutuNadir').className = 'n-yazi n-ates';
       $('kutuMetin').textContent = tx('+{n} ateşböceği cüzdana eklendi', { n: s.ates });
+      if (YENI) { $('kutuCikan').innerHTML = ikE('ates', 64) + '<b>+' + s.ates + '</b>'; $('kutuNadir').innerHTML = '<span class="m3-tur">' + tx('Ateşböceği') + '</span>'; $('kutuNadir').className = 'n-yazi m3-nd-satir'; }
     }
     $('kutuTamam').hidden = false;
     if (G.sfx) G.sfx.firefly();
@@ -1682,7 +1693,7 @@
   function kutuKapat() { kutuSonuc = null; clearTimeout(kutuT1); clearTimeout(kutuT2); pencereKapat('kutuKatman'); if (current === 'ekDolap') renderMarket(); else if (current === 'ekAna') home2(); }
   $('kutuSahne').addEventListener('click', kutuAcilsin);
   $('kutuTamam').addEventListener('click', kutuKapat);
-  $('kutuGiy').addEventListener('click', function () { var id = $('kutuGiy').dataset.urun; if (id && G.kusan(id)) toast(tx('Giyildi: {ad}', { ad: tx(window.KuyuEkonomi.item(id).ad) })); kutuKapat(); });
+  $('kutuGiy').addEventListener('click', function () { var id = $('kutuGiy').dataset.urun; if (id && G.kusan(id)) toast(YENI ? tx('{ad} kuşanıldı', { ad: tx(window.KuyuEkonomi.item(id).ad) }) : tx('Giyildi: {ad}', { ad: tx(window.KuyuEkonomi.item(id).ad) })); kutuKapat(); });
 
   // ---------- seçim panosu (v0.96): ad değiştirme hakkı ----------
   function secimAc(baslik, metin, videoYazi, atesYazi, atesOk, onVideo, onAtes) {
@@ -1734,7 +1745,7 @@
   // Haftanın ürünü (Destansı/Efsane, pazartesi döner), günlük vitrin (4 ürün, biri video ile %50), kategoriler.
   // Ürüne dokunmak ürün kartını açar: büyük önizleme, nadirlik, fiyat; Al ya da (sende varsa) Giy. Rastgele kutu yok.
   var dolapTur = 'karakter', dolapMod = 'market', urunId = null, urunRaf = 0;
-  function openDolap() { renderMarket(); show('ekDolap'); $('ekDolap').scrollTop = 0; G.vitrinGordu(); $('marketNokta').hidden = true; }
+  function openDolap() { renderMarket(); show('ekDolap'); $('ekDolap').scrollTop = 0; if ($('m3Kay')) { $('m3Kay').scrollTop = 0; m3Baslat(); } G.vitrinGordu(); $('marketNokta').hidden = true; }
   // alt menüdeki Market noktası (v0.97): bugün Market'e girilmedi ve görülmemiş yeni ürün var; Market'e girmek siler
   function marketNoktaYaz(id) { $('marketNokta').hidden = !G.vitrinYeni() || (id || current) === 'ekDolap'; }
   function urunDurum(it) {
@@ -1785,7 +1796,8 @@
     $('mVideoAtes').classList.toggle('bitti', !vd.kalan);
     $('mKutuOlasilik').textContent = tx('Kutudan çıkabilenler: {l}. Sende olan eşya çıkarsa ateşböceğine döner.', { l: kd.olasilik.map(function (o) { return (o[0] === 'ates' ? tx('Ateşböceği ({a})', { a: kd.ates.join('–') }) : tx(EK.NADIRLIK[o[0]])) + ' ' + tx('%{n}', { n: o[1] }); }).join(' · ') });
   }
-  $('mKutu').addEventListener('click', function () {
+  // v0.99.77: kutu ve video kartının eylemi adlı işlevde (eski ve yeni Market aynı akışı çağırır)
+  function kutuTikla() {
     var kd = G.kutuDurum(); if (!kd.kalan) { toast('Bugünkü kutular açıldı, yarın yenisi gelir', 2000); return; }
     if (kd.izlenen >= kd.video) { kutuAcMarket(); return; } // videolar izlenmiş (onaydan önce çıkılmış olabilir)
     // v0.97: her video tek başına; bitince onay, sonraki video için kart yeniden basılır
@@ -1794,13 +1806,18 @@
       if (r.hazir) return { sira: r.izlenen + '/' + r.gerek, metin: tx('Videolar tamam. Kutun hazır!'), tamam: kutuAcMarket };
       return { sira: r.izlenen + '/' + r.gerek, metin: tx('Video izlendi. Kutu için {n} video daha; sıradakine Kutu kartından bas.', { n: r.gerek - r.izlenen }), tamam: renderMarket };
     });
-  });
+  }
+  $('mKutu').addEventListener('click', kutuTikla);
   function kutuAcMarket() { var r = G.kutuAc(); if (r) kutuGoster(r, 'Kutu'); else renderMarket(); }
-  $('mVideoAtes').addEventListener('click', function () {
+  // acId: ürün sayfasından ("n eksik" altındaki video) açıldıysa ödülden sonra sayfa yeniden açılır
+  function vatesTikla(acId) {
     if (!G.videoAtesDurum().kalan) { toast(tx('Bugünün videoları tamam · yarın yeniden'), 2000); return; } // son basamaktan sonra video açılmaz
-    video(function () { var n = G.videoAtesAl(); if (n) { if (G.sfx) G.sfx.firefly(); toast(tx('+{n} ateşböceği', { n: n })); } renderMarket(); });
-  });
+    if (acId) urunKapat(true);
+    video(function () { var n = G.videoAtesAl(); if (n) { if (G.sfx) G.sfx.firefly(); toast(tx('+{n} ateşböceği', { n: n })); } renderMarket(); if (acId) urunAc(acId); });
+  }
+  $('mVideoAtes').addEventListener('click', function () { vatesTikla(); });
   function renderMarket() {
+    if (YENI) { m3Render(); return; } // v0.99.77: yeni Market (eskisi ?eski=1)
     var EK = window.KuyuEkonomi, T = G.tahtalar();
     marketEkstra();
     $('dolapBakiye').textContent = G.cuzdan().ates;
@@ -1859,6 +1876,7 @@
     clearTimeout(urunKapTimer); $('urunKatman').classList.remove('kapaniyor');
     $('urunSayfa').style.transition = ''; $('urunSayfa').style.transform = '';
     $('urunKatman').hidden = false;
+    if (YENI) urunAc3(it, d, has, on);
     urunOnizle();
     (al.disabled ? $('urunKapat') : al).focus({ preventScroll: true });
   }
@@ -1901,7 +1919,10 @@
   function kutla(el) {
     if (!el) return;
     salla(el);
-    if (reduceMotion) return;
+    bocekUcur(el);
+  }
+  function bocekUcur(el) { // ateşböceği parçacıkları yükselir (büyüme yok)
+    if (!el || reduceMotion) return;
     for (var i = 0; i < 8; i++) {
       var p = document.createElement('i'), a = -Math.PI / 2 + (i - 3.5) * 0.34, d = 38 + (i % 3) * 14;
       p.className = 'bocek-parca'; p.setAttribute('aria-hidden', 'true');
@@ -1926,10 +1947,14 @@
       urunRaf = requestAnimationFrame(tick);
     })(performance.now());
   }
+  // v0.99.77: çift dokunma koruması (ikinci dokunuş aynı alımı ya da kuşanmayı yeniden tetiklemez)
+  var alKilit = 0;
   $('urunAl').addEventListener('click', function () {
     var it = window.KuyuEkonomi.item(urunId); if (!it) return;
+    var simdi = Date.now(); if (simdi - alKilit < 700) return; alKilit = simdi;
     if (sahipMi(it.id)) { G.kusan(it.id); resimBellek = {}; toast(tx('{ad} kuşanıldı', { ad: tx(it.ad) }), 1600); urunKapat(); renderMarket(); marketKutla(it.id); return; }
     var r = G.satinAl(it.id);
+    if (r.ok && YENI) { resimBellek = {}; if (G.sfx) G.sfx.won(); renderMarket(); urunBasari(it); return; } // sayfa açık kalır: "Alındı ve kuşanıldı"
     if (r.ok) { resimBellek = {}; if (G.sfx) G.sfx.won(); toast(tx('{ad} alındı ve kuşanıldı', { ad: tx(it.ad) })); urunKapat(); renderMarket(); marketKutla(it.id); return; }
     if (r.neden === 'yetersiz') toast(tx('{n} ateşböceği eksik. Bölümlerde ateşböceği topla; Günlük ve Haftalık Kuyu, görev ve günlük giriş de ateşböceği verir.', { n: r.eksik }));
     urunAc(it.id);
@@ -1966,6 +1991,209 @@
       if (alevGoster) G.alevCiz(c, hx, hy, r, now, 1 + Math.floor(t / 1.6) % 3, L.alev, L.alev2);
       hero(c, hx, hy, r, { x: Math.sin(t * 0.8) * 0.6, y: -0.5 }, null, L);
   }
+  // ---------- v0.99.77 · Görsel dil Aşama 3: Market B (docs/gorsel-dil/tur4/rapor.md, sistem.md §14) ----------
+  // Yeni görünüşte Market yeniden çizilir: üst satır (başlık, ateşböceği ve altın hapı), haftanın ürünü (ipte asılı Çıra),
+  // günlük vitrin ve raflar iki sütun, kutu ve video kartları yan yana, olasılık kutusu, yapışık raf sekmeleri. İşlevler ve
+  // G.* çağrıları aynı, yalnız görünüş ve yazı. Nadirlik renk + biçim + yazı (renk körlüğünde biçim yeter). ?eski=1: eski Market.
+  var ND_YOL = {
+    baslangic: '<circle class="nds" cx="8" cy="8" r="5.4"/>', sira: '<circle class="nds" cx="8" cy="8" r="5.6"/>',
+    nadir: '<path class="nds" d="M8 1.4L14.6 8 8 14.6 1.4 8z"/>', destansi: '<path class="nds" d="M8 1.2l5.9 3.4v6.8L8 14.8l-5.9-3.4V4.6z"/>',
+    efsane: '<path class="nds" d="M8 1.2L9.88 6.01 15.04 6.31 11.04 9.59 12.35 14.59 8 11.8 3.65 14.59 4.96 9.59.96 6.31 6.12 6.01z"/>',
+    bolge: '<path class="nds" d="M3.4 14.6V1.8h9.8l-2.4 3.4 2.4 3.4H3.4"/>'
+  };
+  function ndOf(it) { return it.bolgeOdul ? 'bolge' : it.fiyat === 0 ? 'baslangic' : window.KuyuEkonomi.nadirlik(it); }
+  function ndSvg(n) { return '<svg viewBox="0 0 16 16" aria-hidden="true">' + (ND_YOL[n] || ND_YOL.sira) + '</svg>'; }
+  function ndAd(it) { var n = ndOf(it); return n === 'bolge' ? tx('Bölge ödülü') : tx(window.KuyuEkonomi.NADIRLIK[n]); }
+  function ndRozet(it, cls) { var n = ndOf(it); return '<span class="nd nd-' + n + (cls ? ' ' + cls : '') + '">' + ndSvg(n) + ndAd(it).toLocaleUpperCase(yerKod()) + '</span>'; }
+  function turAd(t) { return tx(window.KuyuEkonomi.TURLER[t]); }
+  // tür ikonları: seçili sekmede E (konturlu dolu), edilgen D (tek çizgi, currentColor)
+  var TK = 'stroke="#1a0f2e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
+  var TUR_E = {
+    karakter: '<path d="M9.4 8.4c.3-2.4 1.4-3.8 2.6-5.4 1.2 1.6 2.3 3 2.6 5.4" fill="#ffb03f" ' + TK + '/><circle cx="12" cy="14.4" r="7" fill="#f26a3a" ' + TK + '/><circle cx="12" cy="13.6" r="3.1" fill="#fff" ' + TK + '/><circle cx="12.7" cy="12.8" r="1.4" fill="#1a1210"/>',
+    govde: '<path d="M12 3c3.2 4.4 6 7.4 6 10.8a6 6 0 0 1-12 0C6 10.4 8.8 7.4 12 3z" fill="#5ec8ff" ' + TK + '/><path d="M9.2 14.2a3 3 0 0 0 2.4 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
+    bas: '<path d="M5 15.6c0-5 3.2-8.4 7-8.4s7 3.4 7 8.4z" fill="#ff3b4e" ' + TK + '/><rect x="4" y="14.6" width="16" height="4.2" rx="2" fill="#fff" ' + TK + '/><circle cx="12" cy="5.8" r="2.1" fill="#fff" ' + TK + '/>',
+    yuz: '<path d="M6.4 11.2L2.6 10M17.6 11.2l3.8-1.2" fill="none" ' + TK + '/><rect x="6.2" y="7.4" width="11.6" height="10" rx="4.4" fill="#2a2140" ' + TK + '/><path d="M8.6 9.4l2.2 0-2 5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>',
+    atki: '<path d="M14 12.4l1.2 7.8 3.4-.8-1.6-7.6z" fill="#e2445c" ' + TK + '/><path d="M3.6 8.4c5.4 2.4 11.4 2.4 16.8 0v4.6c-5.4 2.4-11.4 2.4-16.8 0z" fill="#e2445c" ' + TK + '/>',
+    kanca: '<path d="M12 3.4v9.8a4.4 4.4 0 1 1-4.4-4.4" fill="none" stroke="#1a0f2e" stroke-width="5" stroke-linecap="round"/><path d="M12 3.4v9.8a4.4 4.4 0 1 1-4.4-4.4" fill="none" stroke="#f6ead2" stroke-width="2.2" stroke-linecap="round"/>',
+    ip: '<path d="M3.6 7.4c4.2 0 4.2 4 8.4 4s4.2-4 8.4-4M3.6 14.2c4.2 0 4.2 4 8.4 4s4.2-4 8.4-4" fill="none" stroke="#1a0f2e" stroke-width="4.6" stroke-linecap="round"/><path d="M3.6 7.4c4.2 0 4.2 4 8.4 4s4.2-4 8.4-4M3.6 14.2c4.2 0 4.2 4 8.4 4s4.2-4 8.4-4" fill="none" stroke="#e9dcc0" stroke-width="2.2" stroke-linecap="round"/>',
+    iz: '<path d="M3.4 20.4l5-5M6.8 21.6l3-3" stroke="#1a0f2e" stroke-width="4.2" stroke-linecap="round"/><path d="M3.4 20.4l5-5M6.8 21.6l3-3" stroke="#ffe066" stroke-width="2" stroke-linecap="round"/><path d="M14.6 3L16.15 7.47 20.88 7.56 17.11 10.42 18.48 14.94 14.6 12.24 10.72 14.94 12.09 10.42 8.32 7.56 13.05 7.47z" fill="#ffe066" ' + TK + '/>',
+    alev: '<path d="M12 2.8c2.8 3.6 5.6 6 5.6 9.8A5.6 5.6 0 0 1 6.4 12.6c0-2.6 1.8-4.4 2.8-5.8.3 2 1.1 3 2.2 3.6C11.6 7.8 11.3 5.2 12 2.8z" fill="#ff7a2f" ' + TK + '/><path d="M12 13c1.2 1.3 2 2.3 2 3.5a2 2 0 0 1-4 0c0-1.2.8-2.2 2-3.5z" fill="#ffe066"/>',
+    cerceve: '<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5" fill="#8fd6ff" ' + TK + '/><rect x="7.4" y="7.4" width="9.2" height="9.2" rx="3" fill="#241d3a" stroke="#1a0f2e" stroke-width="1.6"/>',
+    rozet: '<path d="M8.4 15.6l-1.6 6 3-1.4 2.2 2 .4-6.4M15.6 15.6l1.6 6-3-1.4" fill="#3b4fc4" ' + TK + '/><path d="M12 2.6l7 4v8l-7 4-7-4v-8z" fill="#ffcf3f" ' + TK + '/>'
+  };
+  var TUR_D = {
+    karakter: '<circle cx="12" cy="14" r="7"/><circle cx="12" cy="13.4" r="2.6"/><path d="M10 7.6c.4-1.8 1-3 2-4.4 1 1.4 1.6 2.6 2 4.4"/>',
+    govde: '<path d="M12 3c3.2 4.4 6 7.4 6 10.8a6 6 0 0 1-12 0C6 10.4 8.8 7.4 12 3z"/>', bas: '<path d="M5 15.6c0-5 3.2-8.4 7-8.4s7 3.4 7 8.4M4.4 15.6h15.2v3H4.4z"/>',
+    yuz: '<rect x="6.2" y="7.4" width="11.6" height="10" rx="4.4"/><path d="M6.2 11L2.6 10M17.8 11l3.6-1"/>', atki: '<path d="M3.6 8.4c5.4 2.4 11.4 2.4 16.8 0v4.6c-5.4 2.4-11.4 2.4-16.8 0zM14.4 13.6l1 6.4 2.8-.6-1.2-6.4"/>',
+    kanca: '<path d="M12 3.4v9.8a4.4 4.4 0 1 1-4.4-4.4"/>', ip: '<path d="M3.6 7.4c4.2 0 4.2 4 8.4 4s4.2-4 8.4-4M3.6 14.2c4.2 0 4.2 4 8.4 4s4.2-4 8.4-4"/>',
+    iz: '<path d="M3.4 20.4l5-5M6.8 21.6l3-3M14.6 3L16.15 7.47 20.88 7.56 17.11 10.42 18.48 14.94 14.6 12.24 10.72 14.94 12.09 10.42 8.32 7.56 13.05 7.47z"/>',
+    alev: '<path d="M12 2.8c2.8 3.6 5.6 6 5.6 9.8A5.6 5.6 0 0 1 6.4 12.6c0-2.6 1.8-4.4 2.8-5.8.3 2 1.1 3 2.2 3.6C11.6 7.8 11.3 5.2 12 2.8z"/>',
+    cerceve: '<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5"/><rect x="7.6" y="7.6" width="8.8" height="8.8" rx="2.6"/>', rozet: '<path d="M12 2.6l7 4v8l-7 4-7-4v-8z"/>'
+  };
+  function turIk(t) {
+    return '<svg class="ik tik-d" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + (TUR_D[t] || '') + '</g></svg>' +
+      '<svg class="ik tik-e" viewBox="0 0 24 24" aria-hidden="true">' + (TUR_E[t] || '') + '</svg>';
+  }
+  function ikE(ad, boy) { return IK.e(ad, boy || 24) || IK.svg(ad); }
+  // ürünün Market'teki durumu (urunDurum'un yeni görünüşü): fiyat hapı, kilit hapı ya da sende
+  function durum3(it) {
+    var EK = window.KuyuEkonomi, sv = save(), has = sahipMi(it.id), on = sv.dolap.kusan[it.tur] === it.id, f = G.fiyat(it.id);
+    function kilit(m) { return { kilit: true, metin: m, hap: '<span class="fy kilit">' + ikE('kilit', 18) + m + '</span>' }; }
+    if (on) return { sahip: true, on: true, metin: tx('kuşanıldı'), hap: '<span class="fy sende">' + ikE('tik', 18) + tx('KUŞANILDI') + '</span>' };
+    if (has) return { sahip: true, metin: tx('sende'), hap: '<span class="fy sende">' + tx('SENDE') + '</span>' };
+    if (it.bolgeOdul) return kilit(tx('BÖLGE'));
+    if (it.sezon) return kilit(tx('SEZON'));
+    if (it.etkinlik) return kilit(tx('ETKİNLİK'));
+    if (it.isik) return kilit(tx('IŞIK {n}', { n: it.isik }));
+    if (it.lig != null) return kilit(tx(EK.LIG[it.lig].ad).toLocaleUpperCase(yerKod()));
+    if (!G.satista(it.id)) return kilit(tx('HAFTASI GELİNCE'));
+    var yet = G.cuzdan().ates >= f;
+    return { fiyat: f, yet: yet, metin: tx('{n} ateşböceği', { n: f }), hap: '<span class="fy' + (yet ? '' : ' yetmez') + '">' + ikE('ates', 22) + f + (f < it.fiyat ? '<s>' + it.fiyat + '</s>' : '') + '</span>' };
+  }
+  function urunKart3(it, ind) {
+    var st = durum3(it), n = ndOf(it), yeni = G.urunYeni(it.id);
+    var serit = ind && !st.sahip ? '<span class="m3-serit">' + (G.vitrinIndirimde(it.id) ? tx('%50 İNDİRİM') : ikE('video', 16) + tx('%{n}', { n: 50 })) + '</span>' : '';
+    var aria = it.ad + (yeni ? ', ' + tx('yeni') : '') + ', ' + ndAd(it) + ', ' + turAd(it.tur) + ', ' + st.metin;
+    return '<button type="button" class="g-kart m3-urun' + (st.sahip ? ' sahip' : '') + (st.kilit ? ' kilitli' : '') + '" data-urun="' + it.id + '" aria-label="' + aria.replace(/"/g, '&quot;') + '">' +
+      (yeni ? '<i class="g-rozet-nokta m3-yeni" aria-hidden="true"></i>' : '') + serit +
+      '<span class="m3-res n-' + n + '"><img src="' + resim(it) + '" alt="">' + ndRozet(it, 'hap-ic') + '</span>' +
+      '<span class="m3-ad">' + it.ad + '</span><span class="m3-tur">' + turAd(it.tur) + '</span>' + st.hap + '</button>';
+  }
+  function kutuKart3() {
+    var kd = G.kutuDurum(), kv = kd.izlenen >= kd.video ? tx('Kutun hazır, aç!') : kd.izlenen ? tx('{a}/{b} video izlendi', { a: kd.izlenen, b: kd.video }) : tx('{n} video izle, aç', { n: kd.video });
+    var pip = ''; for (var i = 0; i < kd.video; i++) pip += '<i class="' + (i < kd.izlenen ? 'ok' : '') + '"></i>';
+    var aria = kd.kalan ? tx('Kutu: {kv}; bugün {n} kutu kaldı', { kv: kv, n: kd.kalan }) : tx('Kutu') + ': ' + tx('Yarın yeni kutu');
+    return '<button type="button" id="mKutu" class="g-kart m3-ek m3-kutu' + (kd.kalan ? '' : ' bitti') + '" data-eylem="kutu" aria-label="' + aria + '"><span class="m3-ek-ik">' + ikE('hediye', 48) + '</span><span class="m3-ek-bilgi"><b>' + tx('Kutu') + '</b><small>' + (kd.kalan ? kv : tx('Yarın yeni kutu')) + '</small>' +
+      (kd.kalan ? '<span class="m3-pip kutu-pip" aria-hidden="true">' + pip + '</span><small>' + tx('bugün {a}/{b}', { a: kd.kalan, b: kd.gunluk }) + '</small>' : '') + '</span></button>';
+  }
+  function vatesKart3() {
+    var vd = G.videoAtesDurum();
+    var pip = vd.merdiven.map(function (o, i) { return '<i class="' + (i < vd.izlenen ? 'ok' : i === vd.izlenen ? 'sira-bu' : '') + '">+' + o + '</i>'; }).join('');
+    var bas = vd.kalan ? tx('+{n} ateşböceği', { n: vd.odul }) : tx('Bugünün videoları tamam');
+    var aria = vd.kalan ? tx('Video izle, +{n} ateşböceği; bugün {a}/{b} toplandı', { n: vd.odul, a: vd.toplanan, b: vd.toplam }) : tx('Bugünün videoları tamam');
+    return '<button type="button" id="mVideoAtes" class="g-kart m3-ek m3-vates' + (vd.kalan ? '' : ' bitti') + '" data-eylem="vates" aria-label="' + aria + '"><span class="m3-ek-ik">' + ikE('video', 48) + '</span><span class="m3-ek-bilgi"><b>' + bas + '</b><small>' +
+      (vd.kalan ? tx('Video izle · toplanan {a}/{b}', { a: vd.toplanan, b: vd.toplam }) : tx('yarın yeniden')) + '</small><span class="m3-pip" aria-hidden="true">' + pip + '</span></span></button>';
+  }
+  function olasilik3() {
+    var EK = window.KuyuEkonomi, kd = G.kutuDurum();
+    return '<div class="m3-olas"><div class="m3-ol-sira">' + kd.olasilik.map(function (o) {
+      return o[0] === 'ates' ? '<span class="m3-ol">' + ikE('ates', 16) + tx('Ateşböceği') + ' ' + tx('%{n}', { n: o[1] }) + ' (' + kd.ates.join('–') + ')</span>' :
+        '<span class="m3-ol"><span class="nd nd-' + o[0] + '">' + ndSvg(o[0]) + '</span>' + tx(EK.NADIRLIK[o[0]]) + ' ' + tx('%{n}', { n: o[1] }) + '</span>';
+    }).join('') + '</div><p>' + tx('Sende olan eşya çıkarsa ateşböceğine döner.') + '</p></div>';
+  }
+  var m3Raf = 0, m3Cv = null;
+  function m3Render() {
+    var EK = window.KuyuEkonomi, Tb = G.tahtalar(), kay = $('m3Kay'), y = kay ? kay.scrollTop : 0;
+    $('dolapBakiye').textContent = G.cuzdan().ates;
+    var A = G.altin ? G.altin() : null; if ($('m3Altin')) { $('m3Altin').textContent = A ? A.bakiye : 0; $('m3AltinHap').hidden = !A; }
+    var hu = EK.item(G.haftaUrun()), h = '';
+    if (hu) {
+      var hs = durum3(hu), hy = !hs.sahip && G.urunYeni(hu.id), hn = ndOf(hu);
+      h += '<button type="button" class="g-kart m3-hafta" data-urun="' + hu.id + '" aria-label="' + (tx('HAFTANIN ÜRÜNÜ') + ', ' + hu.ad + ', ' + ndAd(hu) + ', ' + hs.metin).replace(/"/g, '&quot;') + '">' + (hy ? '<i class="g-rozet-nokta m3-yeni" aria-hidden="true"></i>' : '') +
+        '<span class="m3-res n-' + hn + '"><canvas id="m3HaftaCv" aria-hidden="true"></canvas></span><span class="mh-bilgi"><span class="mh-ust">' + tx('HAFTANIN ÜRÜNÜ') + '</span><span class="mh-sure">' + ikE('saat', 16) + zm(Tb.haftaKalan) + '</span>' +
+        '<b class="mh-ad">' + hu.ad + '</b><span class="mh-nd">' + ndRozet(hu) + '<span class="m3-tur">· ' + turAd(hu.tur) + '</span></span>' + (hn === 'efsane' ? '<span class="mh-not">' + tx('Efsane: yalnız bu hafta satılır') + '</span>' : '') + hs.hap + '</span></button>';
+    }
+    var v = G.vitrin(), hepsi = v.urunler.every(function (id) { return sahipMi(id); });
+    h += '<div class="m3-bas"><h3>' + tx('Günlük vitrin') + (G.yeniVar('vitrin') ? '<i class="g-rozet-nokta" aria-label="' + tx('yeni') + '"></i>' : '') + '</h3><small>' + ikE('saat', 16) + tx('{s} sonra yenilenir', { s: zm(Tb.gunKalan) }) + '</small></div>';
+    if (hepsi) h += '<p class="m3-bos">' + tx('Bugünün vitrini sende. Yarın yenisi gelir.') + '</p>';
+    h += '<div class="m3-izgara">' + v.urunler.map(function (id) { return urunKart3(EK.item(id), id === v.indirimli); }).join('') + '</div>';
+    h += '<div class="m3-bas"><h3>' + tx('Video ile') + '</h3><small>' + tx('yalnız sen seçersen') + '</small></div><div class="m3-ekler">' + kutuKart3() + vatesKart3() + '</div>' + olasilik3();
+    var turler = EK.satilikTurler ? EK.satilikTurler() : Object.keys(EK.TURLER);
+    if (turler.indexOf(dolapTur) < 0) dolapTur = 'karakter';
+    h += '<div class="m3-bas"><h3>' + tx('Raflar') + '</h3><small>' + tx('Dokun, önizle, al') + '</small></div>';
+    h += '<div class="m3-cip-bar"><div class="m3-yatay" role="tablist" aria-label="' + tx('Market bölümü') + '">' + turler.map(function (t) {
+      var y2 = G.sekmeYeni(t);
+      return '<button type="button" class="m3-cip" role="tab" data-mtur="' + t + '" aria-selected="' + (t === dolapTur) + '"' + (y2 ? ' aria-label="' + tx('{t}, yeni ürün var', { t: turAd(t) }) + '"' : '') + '>' + turIk(t) + '<span>' + turAd(t) + '</span>' + (y2 ? '<i class="g-rozet-nokta" aria-hidden="true"></i>' : '') + '</button>';
+    }).join('') + '</div></div>';
+    var NS = { baslangic: 0, sira: 1, nadir: 2, destansi: 3, efsane: 4 };
+    h += '<div class="m3-izgara">' + EK.KATALOG.filter(function (it) { return it.tur === dolapTur && it.fiyat !== 0 && !it.sezon; })
+      .sort(function (a, b) { return (sahipMi(a.id) - sahipMi(b.id)) || (NS[EK.nadirlik(a)] - NS[EK.nadirlik(b)]) || ((a.fiyat || 0) - (b.fiyat || 0)); })
+      .map(function (it) { return urunKart3(it, false); }).join('') + '</div>';
+    h += '<p class="m3-not">' + tx('Hepsi yalnızca görünüş; güçlendirme satılmaz; kutunun olasılıkları üstünde yazar. Ateşböceği bölümlerden, Günlük ve Haftalık Kuyu\'dan, görevlerden ve günlük girişten gelir. Efsane ürünler yalnız haftanın ürünü oldukları hafta satılır; "Işık", lig ve etkinlik ürünleri satılmaz.') + '</p>';
+    $('m3Ic').innerHTML = h;
+    kay.scrollTop = y;
+    m3Cv = $('m3HaftaCv'); m3Baslat();
+    kilitleriUygula(); // kutunun kademeli açılış kilidi (mKutu) yeniden çizilen kartta da
+  }
+  // haftanın ürünü: ipte asılı Çıra o ürünle (yalnız Market açıkken çizilir)
+  function m3Baslat() {
+    cancelAnimationFrame(m3Raf);
+    (function tick(now) {
+      if (current !== 'ekDolap' || !m3Cv || !m3Cv.isConnected) { m3Raf = 0; return; }
+      var hu = window.KuyuEkonomi.item(G.haftaUrun());
+      if (hu && m3Cv.clientWidth) {
+        var f = fitCanvas(m3Cv), ek = {}; ek[hu.tur] = hu.id;
+        var L = G.gorunumIle(ek), t = now / 1000, r = Math.min(f.w * 0.27, f.h * 0.2), ax = f.w / 2, ay = Math.max(14, r * 0.55), ip = f.h - ay - r * 1.55;
+        var ang = reduceMotion ? 0 : Math.sin(t * 1.3) * 0.1, x = ax + Math.sin(ang) * (ip + r * 0.2), yy = ay + Math.cos(ang) * (ip + r * 0.2);
+        f.ctx.clearRect(0, 0, f.w, f.h);
+        if (hu.tur === 'alev') G.alevCiz(f.ctx, x, yy, r, now, 1 + Math.floor(t / 1.6) % 3, L.alev, L.alev2);
+        ring(f.ctx, ax, ay, Math.max(5, r * 0.2));
+        f.ctx.strokeStyle = G.renk(L.ip, now); f.ctx.lineWidth = Math.max(2, r * 0.07); f.ctx.lineCap = 'round';
+        f.ctx.beginPath(); f.ctx.moveTo(ax, ay + 3); f.ctx.lineTo(x, yy - r * 0.9); f.ctx.stroke();
+        hero(f.ctx, x, yy, r, { x: Math.sin(t * 0.8) * 0.5, y: -0.4 }, null, L);
+      }
+      m3Raf = requestAnimationFrame(tick);
+    })(performance.now());
+  }
+  function m3Kur() {
+    var D = $('ekDolap');
+    D.classList.remove('askida'); D.classList.add('e3');
+    D.innerHTML = '<div class="m3-ust"><h2 id="dolapBaslik">' + tx('Market') + '</h2>' +
+      '<span class="g3-hap" role="img" aria-label="' + tx('ateşböceği') + '">' + ikE('ates', 24) + '<b id="dolapBakiye">0</b></span>' +
+      '<span class="g3-hap" id="m3AltinHap" role="img" aria-label="' + tx('altın') + '">' + ikE('altin', 24) + '<b id="m3Altin">0</b></span></div>' +
+      '<div class="m3-kay" id="m3Kay"><div class="m3-ic" id="m3Ic"></div></div>';
+    D.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-urun], [data-mtur], [data-eylem]'); if (!b || !D.contains(b)) return;
+      if (b.dataset.mtur) { dolapTur = b.dataset.mtur; if (G.sekmeYeni(dolapTur)) G.sekmeGordu(dolapTur); renderMarket(); var c = D.querySelector('.m3-cip[aria-selected="true"]'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest', inline: 'nearest' }); return; }
+      if (b.dataset.urun) { salla(b); urunAc(b.dataset.urun); return; }
+      if (b.dataset.eylem === 'kutu') kutuTikla(); else if (b.dataset.eylem === 'vates') vatesTikla();
+    });
+    // ürün sayfası: nadirlik satırı, bakiye sonrası, "Nereden kazanılır?" ve video, başarı hâli (alındı ve kuşanıldı)
+    var S = $('urunSayfa'); $('urunKatman').classList.add('e3'); S.classList.add('e3');
+    S.insertAdjacentHTML('afterbegin', '<i class="m3-tutamak" aria-hidden="true"></i>');
+    $('urunAl').insertAdjacentHTML('afterend', '<p class="m3-bakiye" id="urunBakiye" hidden></p><div class="m3-basari" id="urunBasari" role="status" hidden></div>' +
+      '<div class="m3-yardim" id="urunYardim" hidden><b>' + tx('Nereden kazanılır?') + '</b><span>' + tx('Bölümler, Günlük ve Haftalık Kuyu, görevler ve günlük giriş.') + '</span></div>' +
+      '<button type="button" class="g-dugme ikincil m3-kucuk" id="urunVates" hidden></button><button type="button" class="g-dugme ikincil m3-kucuk" id="urunKolGit" hidden>' + tx("Koleksiyon'da gör") + '</button>');
+    $('urunAl').classList.add('g-dugme'); $('urunVideo').classList.add('g-dugme', 'ikincil', 'm3-kucuk');
+    $('urunVates').addEventListener('click', function () { var id = urunId; vatesTikla(id); });
+    $('urunKolGit').addEventListener('click', function () { var it = window.KuyuEkonomi.item(urunId); urunKapat(true); if (it) openKol(it.tur, it.id); });
+    // kutu ve video pencereleri yeni panel dilinde
+    $('kutuKatman').classList.add('e3'); $('videoKatman').classList.add('e3');
+    var kc = document.querySelector('#kutuSahne .kutu-cizim'); if (kc) kc.innerHTML = ikE('hediye', 96);
+    $('kutuGiy').classList.add('g-dugme'); $('kutuTamam').classList.add('g-dugme', 'ikincil');
+    $('videoTamam').classList.add('g-dugme');
+  }
+  // ürün sayfası yeni görünüş (urunAc'ın sonunda): nadirlik rozeti, KUŞAN, eksik ve yardım, bakiye sonrası
+  function urunAc3(it, d, has, on) {
+    var al = $('urunAl');
+    $('urunSayfa').classList.remove('basari');
+    $('urunNadir').innerHTML = ndRozet(it) + '<span class="m3-tur">· ' + turAd(it.tur) + '</span>'; $('urunNadir').className = 'n-yazi m3-nd-satir';
+    $('urunBasari').hidden = true; $('urunKolGit').hidden = true; $('urunKapat').textContent = tx('Vazgeç');
+    $('urunBakiye').hidden = true; $('urunYardim').hidden = true; $('urunVates').hidden = true; al.hidden = false;
+    var f = d.fiyat;
+    if (on) al.textContent = tx('KUŞANILDI');
+    else if (has) al.textContent = tx('KUŞAN');
+    else if (d.sinif === 'kilit') al.textContent = tx('Satılmaz');
+    else if (d.sinif === 'yetmez') {
+      al.innerHTML = ikE('ates', 28) + tx('{n} eksik', { n: f - G.cuzdan().ates });
+      $('urunYardim').hidden = false;
+      var vd = G.videoAtesDurum(); if (vd.kalan) { $('urunVates').hidden = false; $('urunVates').innerHTML = ikE('video', 20) + tx('Video izle, +{n}', { n: vd.odul }); }
+    } else {
+      al.innerHTML = tx('AL · {f}', { f: ikE('ates', 28) + f });
+      $('urunBakiye').hidden = false; $('urunBakiye').innerHTML = tx('Bakiyen') + ' ' + ikE('ates', 16) + '<b>' + G.cuzdan().ates + '</b><span class="m3-ok" aria-hidden="true">→</span><b>' + (G.cuzdan().ates - f) + '</b>';
+      $('urunBakiye').setAttribute('aria-label', tx('Bakiyen {a}, aldıktan sonra {b}', { a: G.cuzdan().ates, b: G.cuzdan().ates - f }));
+    }
+  }
+  // satın alındı: sayfa kapanmaz, aynı yerde "Alındı ve kuşanıldı", Koleksiyon'da gör ya da Tamam
+  function urunBasari(it) {
+    $('urunSayfa').classList.add('basari');
+    $('urunAl').hidden = true; $('urunVideo').hidden = true; $('urunBakiye').hidden = true; $('urunYardim').hidden = true; $('urunVates').hidden = true; $('urunNot').textContent = '';
+    $('urunBasari').hidden = false; $('urunBasari').innerHTML = ikE('tik', 28) + tx('Alındı ve kuşanıldı');
+    $('urunKolGit').hidden = false; $('urunKapat').textContent = tx('Tamam');
+    bocekUcur($('urunSayfa'));
+    $('urunKolGit').focus({ preventScroll: true });
+  }
+  if (YENI) m3Kur();
   // ---------- Koleksiyon (v0.76, İstişare 4 Aşama 2) ----------
   // Karakterler ve takılar: nadirlik çerçeveli ızgara, büyük önizleme; sende olanı GİY, olmayanın nasıl açıldığı yazar.
   var kolTur = 'karakter', kolSecili = null, kolRaf = 0, resimBellek = {};

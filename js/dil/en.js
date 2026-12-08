@@ -1588,6 +1588,27 @@
     'Hikâye tamam': 'Story complete',
     'Sezon': 'Season',
     // v0.99.75: pass şeridindeki sıradaki ödül
-    'sıradaki ödül: {x}': 'next reward: {x}'
+    'sıradaki ödül: {x}': 'next reward: {x}',
+    // v0.99.77 (görsel dil Aşama 3): Market B,
+    'AL · {f}': 'BUY · {f}',
+    'KUŞAN': 'EQUIP',
+    'SENDE': 'OWNED',
+    'HAFTASI GELİNCE': 'WHEN FEATURED',
+    'yarın yeniden': 'again tomorrow',
+    'Sende olan eşya çıkarsa ateşböceğine döner.': 'If you already own the item, it turns into fireflies.',
+    'Efsane: yalnız bu hafta satılır': 'Legendary: on sale this week only',
+    '{s} sonra yenilenir': 'new in {s}',
+    'Bugünün vitrini sende. Yarın yenisi gelir.': "You own all of today's picks. New ones tomorrow.",
+    'Video ile': 'With a video',
+    'yalnız sen seçersen': 'only if you choose',
+    'Raflar': 'Shelves',
+    'Nereden kazanılır?': 'Where to earn?',
+    'Bölümler, Günlük ve Haftalık Kuyu, görevler ve günlük giriş.': 'Levels, the Daily and Weekly Well, tasks and daily login.',
+    'Video izle, +{n}': 'Watch a video, +{n}',
+    'Bakiyen': 'Your balance',
+    'Bakiyen {a}, aldıktan sonra {b}': 'Your balance {a}, after buying {b}',
+    'Alındı ve kuşanıldı': 'Bought and equipped',
+    'Video şu an yok': 'No video right now',
+    'Şu an reklam yok. Biraz sonra yine dene.': 'No ad right now. Try again in a bit.'
   });
 })(typeof window !== 'undefined' ? window : this);

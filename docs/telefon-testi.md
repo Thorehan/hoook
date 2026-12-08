@@ -495,6 +495,18 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 96. Yeni Market (v0.99.77, Görev 20 Aşama 3, 8 dk)
+Adres: https://thorehan.github.io/hoook/ (karşılaştırma: `?eski=1` eski Market)
+- [ ] Market sekmesi: üstte haftanın ürünü kartında Çıra ipte asılı ve ürünü takmış mı? Süre, nadirlik ve fiyat okunuyor mu?
+- [ ] Günlük vitrin 2×2: başlıkta "… sonra yenilenir" yazıyor mu? İndirimli üründe köşede video %50 şeridi var mı? Yeni ürünlerde kor nokta, ürünü açınca kalkıyor mu?
+- [ ] Aşağı kaydır: "Video ile" Kutu ve video ateşböceği kartları, olasılık kutusu; "Raflar" çipleri ekranın üstüne yapışıyor mu? Çipe dokununca raf değişiyor mu?
+- [ ] Bir ürünü aç: "AL · fiyat" altında "Bakiyen a → b" doğru mu? AL'a hızlıca iki kez dokun: yalnız bir kez mi alındı (bakiye bir kez düştü)? "Alındı ve kuşanıldı" + "Koleksiyon'da gör" + Tamam çıkıyor mu?
+- [ ] Parası yetmeyen bir ürün: "n eksik", "Nereden kazanılır?" ve "Video izle, +n" var mı? Video bitince sayfa yeniden açılıp eksik azalıyor mu?
+- [ ] Sende olan bir ürün: KUŞAN yazıyor mu, dokununca kuşanıyor mu? Kilitli (Işık, lig, sezon) üründe neden yazıyor mu?
+- [ ] Kutu: 3 video sonra açılış penceresi yeni görünüşte mi (ip yok), çıkan eşyanın resmi, nadirliği ve KUŞAN düğmesi var mı?
+- [ ] Sayfayı aşağı sürükleyince kapanıyor mu? Android geri tuşu sayfayı kapatıyor mu?
+- [ ] İngilizce seçiliyken her şey İngilizce mi (Shop, Daily picks, With a video, Shelves, BUY, Your balance)?
+
 ## 95. Oyuncu adı çevrilmiyor (v0.99.76, Görev 20, 3 dk)
 Adres: https://thorehan.github.io/hoook/
 - [ ] Ayarlar'dan İngilizceyi seç. Adın ana ekranda ve Profil'de yazdığın gibi mi duruyor (ör. "Deneme" → "Tries" olmamalı)?
