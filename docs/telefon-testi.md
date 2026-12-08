@@ -495,6 +495,14 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 98. Yeni takı çizimleri ve küçük resimler (v0.99.79, Görev 20 Aşama 3, 6 dk)
+Adres: https://thorehan.github.io/hoook/ (karşılaştırma: `?eski=1` eski çizim)
+- [ ] Koleksiyon'da Baş, Yüz ve Sırt sekmelerinde her takıyı seç: büyük sahnede kontur ince mi, takı Çıra'ya oturuyor mu (bere, kask, silindir, kulaklık, taç; gözlük, bıyık, monokl, maske, kayak gözlüğü; atkı, pelerin, kanat)? Göz takının arkasında okunuyor mu?
+- [ ] Ana ekranda kuşandığın takı yeni çizimle mi? Atkının uçları salınıyor mu?
+- [ ] Bir bölüm oyna: koşuda Çıra ve takısı eskisi gibi küçük ve okunur mu (değişmemiş olmalı)? Takılma var mı?
+- [ ] Kapışma'da VS kartında senin Çıra'n yeni çizimle mi, rakibin silik silueti eskisi gibi mi?
+- [ ] Koleksiyon ve Market'te İp, Kanca, Uçuş izi ve Renk kartlarının küçük resimleri ne olduklarını anlatıyor mu (ip ve kanca, iz ve Çıra, Çıra ve boya damlası)? Gökkuşağı ve kuzey ışığı ipi renkli mi?
+
 ## 97. Yeni Koleksiyon ve Çıra geçişi (v0.99.78, Görev 20 Aşama 3, 8 dk)
 Adres: https://thorehan.github.io/hoook/ (karşılaştırma: `?eski=1` eski Koleksiyon)
 - [ ] Ana ekranda Çıra'ya dokun: Çıra ipiyle yukarı çekilip Koleksiyon'un büyük Çıra'sı yukarıdan inip sallanarak oturuyor mu? Takılma ya da sıçrama var mı? Dolap madalyonuyla da aynı mı?

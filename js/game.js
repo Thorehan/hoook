@@ -108,7 +108,7 @@
   function look() { if (!GORUNUM) GORUNUM = EKO.gorunum(save); return GORUNUM; }
   // Karakter ve takı çizimi (v0.76, js/karakter.js): Çıra'nın gövdesi korCiz; diğer karakterler ve takılar modülde
   var KK = window.KuyuKarakter;
-  if (KK) KK.kur({ korCiz: function (c, x, y, r, t, r1, r2) { korCiz(c, x, y, r, t, r1, r2); }, renk: renk });
+  if (KK) KK.kur({ korCiz: function (c, x, y, r, t, r1, r2) { korCiz(c, x, y, r, t, r1, r2); }, renk: renk, eski: !!(window.KuyuGorunum && window.KuyuGorunum.eski) }); // v0.99.79: ?eski=1 eski takı çizimi
   function renk(c, t) { return c === 'gokkusagi' ? 'hsl(' + Math.round((t || performance.now()) / 12 % 360) + ',85%,62%)' : c === 'kuzey' ? kuzeyRenk(t, 0) : c; }
   // v0.99.60 (aylık pass, Ocak 2027): kuzey ışığı ipi; yeşil, turkuaz, mor ve pembe ip boyunca akar (k: ip üstünde 0–1)
   var KUZEY = [[95, 255, 176], [47, 211, 192], [143, 125, 255], [255, 122, 217]];
@@ -3522,7 +3522,7 @@
     var key = olcek.toFixed(2); if (silBellek[key]) return silBellek[key];
     var R = CFG.R * olcek, S = Math.ceil(R * 3.4), c1 = document.createElement('canvas'); c1.width = c1.height = S;
     var x1 = c1.getContext('2d');
-    if (KK) KK.ciz(x1, S / 2, S / 2, R, 0, {}, { x: 0, y: -1 }); else { x1.beginPath(); x1.arc(S / 2, S / 2, R, 0, 7); x1.fill(); }
+    if (KK) KK.ciz(x1, S / 2, S / 2, R, 0, { atkiSekil: 'yok' }, { x: 0, y: -1 }); else { x1.beginPath(); x1.arc(S / 2, S / 2, R, 0, 7); x1.fill(); } // v0.99.79: atkısız, siluet eskisiyle aynı kalsın (atkının yeni uçları dış hattı değiştirmesin)
     // maske: yarı saydam parıltı ve gölge dışarıda kalsın (yalnız gövdenin kendisi), renksiz açık ton
     var im = x1.getImageData(0, 0, S, S), px = im.data;
     for (var i = 0; i < px.length; i += 4) { var op = px[i + 3] > 150; px[i] = 223; px[i + 1] = 243; px[i + 2] = 246; px[i + 3] = op ? 255 : 0; }

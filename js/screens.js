@@ -2164,6 +2164,7 @@
     $('kutuKatman').classList.add('e3'); $('videoKatman').classList.add('e3');
     var kc = document.querySelector('#kutuSahne .kutu-cizim'); if (kc) kc.innerHTML = ikE('hediye', 96);
     $('kutuGiy').classList.add('g-dugme'); $('kutuTamam').classList.add('g-dugme', 'ikincil');
+    $('kutuGiy').textContent = tx('KUŞAN'); // v0.99.79: kutu sonucunda da GİY → KUŞAN
     $('videoTamam').classList.add('g-dugme');
   }
   // ürün sayfası yeni görünüş (urunAc'ın sonunda): nadirlik rozeti, KUŞAN, eksik ve yardım, bakiye sonrası
@@ -2202,11 +2203,84 @@
   var kolTur = 'karakter', kolSecili = null, kolRaf = 0, resimBellek = {};
   var NAD_SIRA = { baslangic: 0, sira: 1, nadir: 2, destansi: 3, efsane: 4 };
   function kolEk(it) { var ek = {}; ek[it.tur] = it.id; if (it.tur === 'karakter') { ek.govde = 'govde-turuncu'; ek.bas = 'bas-yok'; ek.yuz = 'yuz-yok'; ek.atki = 'atki-turkuaz'; } return ek; }
+  // v0.99.79: ip, kanca, uçuş izi ve renk küçük resimleri yeni dilde (kontur en çok 4 px, iki ton, tek parlama, ışık sol üstten). ?eski=1 eskisi
+  var KR_KONTUR = '#1a0f2e', KR_KANCA_UC = { ok: 12, capa: 26, hilal: 17, elmas: 19, kalp: 16, yildiz: 17 };
+  function krBoya(c, renk, x0, y0, x1, y1) {
+    if (renk !== 'kuzey' && renk !== 'gokkusagi') return G.renk(renk, 900);
+    var g = c.createLinearGradient(x0, y0, x1, y1), K = renk === 'kuzey' ? ['#5fffb0', '#2fd3c0', '#8f7dff', '#ff7ad9'] : ['#ff5a5a', '#ffb03f', '#ffe45c', '#5fd39a', '#5cb8ff', '#a77cf2'];
+    K.forEach(function (k, i) { g.addColorStop(i / (K.length - 1), k); });
+    return g;
+  }
+  // kanca: 8 yöne kaydırılmış koyu kopya kontur olur, sağ alt yarı gölge tonu, sol üstte ince parlama şeridi
+  function krKanca(c, x, y, olcek, bicim, aci) {
+    var k = 0.6, O = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]];
+    c.save(); c.translate(x, y); c.scale(olcek, olcek);
+    O.forEach(function (o) { c.save(); c.translate(o[0] * k, o[1] * k); G.kancaCiz(c, bicim, KR_KONTUR, aci); c.restore(); });
+    c.save(); G.kancaCiz(c, bicim, '#e6eeec', aci); c.restore();
+    c.save(); c.beginPath(); c.moveTo(-20, 20); c.lineTo(20, -20); c.lineTo(20, 20); c.closePath(); c.clip(); G.kancaCiz(c, bicim, '#a9b7b5', aci); c.restore();
+    c.save(); c.beginPath(); c.moveTo(-20, -5.5); c.lineTo(-5.5, -20); c.lineTo(-3.5, -20); c.lineTo(-20, -3.5); c.closePath(); c.clip(); G.kancaCiz(c, bicim, '#ffffff', aci); c.restore();
+    c.restore();
+  }
+  function resimYeni(c, S, it) {
+    if (it.tur === 'kanca') {
+      var kcy = S / 2 - 2, kuc = kcy + (KR_KANCA_UC[it.renk] || 14) - 2;
+      c.lineCap = 'round'; c.beginPath(); c.moveTo(S / 2, kuc); c.quadraticCurveTo(S / 2 + 6, (kuc + S) / 2, S / 2 - 2, S - 2);
+      c.strokeStyle = KR_KONTUR; c.lineWidth = 6.5; c.stroke(); c.strokeStyle = '#eadfc4'; c.lineWidth = 3; c.stroke();
+      krKanca(c, S / 2, kcy, 3, it.renk, -Math.PI / 2);
+      return true;
+    }
+    if (it.tur === 'ip') {
+      var P = [18, 14, 64, 26, 12, 50, 56, 60], ipYol = function () { c.beginPath(); c.moveTo(P[0], P[1]); c.bezierCurveTo(P[2], P[3], P[4], P[5], P[6], P[7]); };
+      var nokta = function (u) { var m = 1 - u; return [m * m * m * P[0] + 3 * m * m * u * P[2] + 3 * m * u * u * P[4] + u * u * u * P[6], m * m * m * P[1] + 3 * m * m * u * P[3] + 3 * m * u * u * P[5] + u * u * u * P[7], 3 * m * m * (P[2] - P[0]) + 6 * m * u * (P[4] - P[2]) + 3 * u * u * (P[6] - P[4]), 3 * m * m * (P[3] - P[1]) + 6 * m * u * (P[5] - P[3]) + 3 * u * u * (P[7] - P[5])]; };
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      ipYol(); c.strokeStyle = KR_KONTUR; c.lineWidth = 10; c.stroke();
+      ipYol(); c.strokeStyle = krBoya(c, it.renk, P[0], P[1], P[6], P[7]); c.lineWidth = 6.4; c.stroke();
+      c.save(); c.translate(1.1, 1.1); ipYol(); c.strokeStyle = 'rgba(26,15,46,.32)'; c.lineWidth = 2.2; c.stroke(); c.restore();
+      c.strokeStyle = 'rgba(26,15,46,.38)'; c.lineWidth = 1.1; c.beginPath();
+      for (var b = 1; b < 16; b++) { var q = nokta(b / 16), L = Math.hypot(q[2], q[3]) || 1, ux = q[2] / L, uy = q[3] / L; c.moveTo(q[0] - uy * 2.6 - ux * 1.4, q[1] + ux * 2.6 - uy * 1.4); c.lineTo(q[0] + uy * 2.6 + ux * 1.4, q[1] - ux * 2.6 + uy * 1.4); }
+      c.stroke();
+      c.save(); c.translate(-1.2, -1.2); c.setLineDash([16, 400]); c.lineDashOffset = -4; ipYol(); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.5; c.stroke(); c.restore();
+      c.beginPath(); c.arc(P[0], P[1], 4.6, 0, 6.29); c.strokeStyle = KR_KONTUR; c.lineWidth = 5; c.stroke(); c.strokeStyle = '#d08a45'; c.lineWidth = 2.4; c.stroke();
+      var son = nokta(1), sL = Math.hypot(son[2], son[3]) || 1;
+      krKanca(c, P[6] + son[2] / sL * 5, P[7] + son[3] / sL * 5, 1.5, 'ok', Math.atan2(son[3], son[2]));
+      return true;
+    }
+    if (it.tur === 'iz') {
+      var izR = it.renk === 'atki' ? G.gorunum().atki : it.renk, tc = document.createElement('canvas'), x2, hx = 52, hy = 26, N = 24, yolN = [];
+      tc.width = tc.height = S * 2; x2 = tc.getContext('2d'); x2.scale(2, 2);
+      for (var k = 0; k <= N; k++) { var u = k / N; yolN.push([8 + (hx - 8) * u, 68 + (hy - 68) * u + Math.sin(u * Math.PI) * 9, 0.8 + 8.4 * u]); }
+      var serit = function (kat) {
+        x2.beginPath();
+        yolN.forEach(function (p, i) { var a = yolN[Math.max(0, i - 1)], z = yolN[Math.min(N, i + 1)], tx = z[0] - a[0], ty = z[1] - a[1], L = Math.hypot(tx, ty) || 1; var px = p[0] - ty / L * p[2] * kat, py = p[1] + tx / L * p[2] * kat; if (i) x2.lineTo(px, py); else x2.moveTo(px, py); });
+        for (var i = N; i >= 0; i--) { var p = yolN[i], a = yolN[Math.max(0, i - 1)], z = yolN[Math.min(N, i + 1)], tx = z[0] - a[0], ty = z[1] - a[1], L = Math.hypot(tx, ty) || 1; x2.lineTo(p[0] + ty / L * p[2] * kat, p[1] - tx / L * p[2] * kat); }
+        x2.closePath();
+      };
+      serit(1); x2.fillStyle = krBoya(x2, izR, 8, 68, hx, hy); x2.fill();
+      serit(0.4); x2.fillStyle = 'rgba(255,255,255,.5)'; x2.fill();
+      x2.globalCompositeOperation = 'destination-in';
+      var mg = x2.createLinearGradient(8, 68, hx, hy); mg.addColorStop(0, 'rgba(0,0,0,0)'); mg.addColorStop(0.4, 'rgba(0,0,0,.4)'); mg.addColorStop(1, 'rgba(0,0,0,1)');
+      x2.fillStyle = mg; x2.fillRect(0, 0, S, S);
+      c.drawImage(tc, 0, 0, S, S);
+      G.kahramanCiz(c, hx, hy, 11, 0.6, G.gorunumIle({}), { x: 0.6, y: -0.6 });
+      return true;
+    }
+    if (it.tur === 'govde') {
+      G.kahramanCiz(c, S / 2 - 6, S / 2 + 4, 20, 0.6, G.gorunumIle(kolEk(it)), { x: 0.25, y: -0.3 });
+      var dx = S - 16, dy = S - 15, dr = 9, damla = function () { c.beginPath(); c.moveTo(dx, dy - dr * 1.75); c.bezierCurveTo(dx + dr * 0.35, dy - dr * 1.05, dx + dr, dy - dr * 0.55, dx + dr, dy); c.arc(dx, dy, dr, 0, Math.PI); c.bezierCurveTo(dx - dr, dy - dr * 0.55, dx - dr * 0.35, dy - dr * 1.05, dx, dy - dr * 1.75); c.closePath(); };
+      damla(); c.fillStyle = krBoya(c, it.renk, dx - dr, dy - dr * 1.75, dx + dr, dy + dr); c.fill();
+      c.save(); damla(); c.clip(); c.fillStyle = it.renk2 || 'rgba(26,15,46,.3)'; c.beginPath(); c.arc(dx + dr * 0.6, dy + dr * 0.45, dr * 0.95, 0, 6.29); c.fill(); c.restore();
+      damla(); c.strokeStyle = KR_KONTUR; c.lineWidth = 2; c.lineJoin = 'round'; c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(dx - dr * 0.42, dy - dr * 0.25, dr * 0.18, dr * 0.32, 0.4, 0, 6.29); c.fill();
+      return true;
+    }
+    return false;
+  }
   // küçük resim (data URL); görünüm değişince bellek temizlenir (takılar seçili karakterin üstünde görünür)
   function resim(it) {
     if (resimBellek[it.id]) return resimBellek[it.id];
     var cv = document.createElement('canvas'), d = 2, S = 76; cv.width = cv.height = S * d;
     var c = cv.getContext('2d'); c.scale(d, d);
+    if (YENI && resimYeni(c, S, it)) return (resimBellek[it.id] = cv.toDataURL());
     if (it.tur === 'kanca') { c.translate(S / 2, S / 2 + 4); c.scale(3, 3); G.kancaCiz(c, it.renk, '#e6eeec', -Math.PI / 2); }
     else if (it.tur === 'cerceve') { G.kahramanCiz(c, S / 2, S / 2 + 6, 17, 0.6, G.gorunumIle({ cerceve: it.id }), { x: 0.2, y: -0.3 }); if (it.renk && window.KuyuKarakter) window.KuyuKarakter.cerceve(c, it.renk, S * 0.17, S * 0.15, S * 0.66, 0.6); } // v0.99.60
     else if (it.tur === 'rozet') { if (it.renk && window.KuyuKarakter) window.KuyuKarakter.rozet(c, it.renk, S / 2, S * 0.4, S * 0.27, 0.6); else { c.setLineDash([5, 5]); c.strokeStyle = 'rgba(255,244,220,.5)'; c.lineWidth = 3; c.beginPath(); for (var hx = 0; hx < 6; hx++) { var ha = hx / 6 * 6.283 - Math.PI / 2; c.lineTo(S / 2 + Math.cos(ha) * 20, S / 2 + Math.sin(ha) * 20); } c.closePath(); c.stroke(); } }
