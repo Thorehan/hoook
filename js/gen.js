@@ -942,13 +942,50 @@
     var ogret = b.tur === 'ogret', k = ogret ? UZAT.ogret : UZAT.diger;
     return Object.assign({}, t, { bolmeler: [uzatBolme(b, k, ogret)].concat(t.bolmeler.slice(1)), akis: Math.round(t.akis * (ogret ? AKIS_UZAT.ogret : AKIS_UZAT.diger)) });
   }
+  // v0.99.70 (Görev 12 Aşama 2, docs/atesbocegi-yerlesim.md): Hikâye ateşböcekleri akış yolunda ama seçim ister. Bölüm kurulduktan sonra
+  // sabit tablodan (bolumler.js → FF_YER) ateşböceği işareti bir düz halkadan ötekine geçer. Halkalar, yerleri, sayıları ve rastgele sayılar
+  // aynı; fırlatma yolu, zincir ve kraliçe yerinde. Tablodaki yerler bölümde tutmazsa (ör. ?makara=0) bölüm olduğu gibi kalır.
+  // d.ffIlk: eski ateşböceği halkaları (kraliçe bunlardan seçilir, game.js → kraliceKur). d.ffEskiYer: yeni yer → eski yer (altın kimliği
+  // eski yerde kalır, game.js → altinKimlik). ffRoute (bot rotası) yeni halkalara göre kurulur.
+  function ffYerUygula(d, no) {
+    var T = tarifler(), tab = T && T.FF_YER_ACIK && T.FF_YER && T.FF_YER[no];
+    if (!d || !tab || !tab.length) return d;
+    function bul(x, y) { for (var i = 0; i < d.rings.length; i++) if (d.rings[i][0] === x && d.rings[i][1] === y) return i; return -1; }
+    var eski = [], yeni = [], i, k;
+    for (k = 0; k < tab.length; k++) {
+      var a = bul(tab[k][0], tab[k][1]), b = bul(tab[k][2], tab[k][3]);
+      if (a < 0 || b < 0 || d.rings[a].length !== 3 || d.rings[a][2] !== 'ff') return d;
+      eski.push(a); yeni.push(b);
+    }
+    for (k = 0; k < yeni.length; k++) if (d.rings[yeni[k]].length !== 2 && eski.indexOf(yeni[k]) < 0) return d;
+    d.ffIlk = d.rings.filter(function (r) { return r[2] === 'ff'; }).map(function (r) { return r.slice(); });
+    d.ffEskiYer = {};
+    tab.forEach(function (e) { d.ffEskiYer[e[2] + ',' + e[3]] = [e[0], e[1]]; });
+    eski.forEach(function (j) { d.rings[j] = [d.rings[j][0], d.rings[j][1]]; });
+    yeni.forEach(function (j) { d.rings[j] = [d.rings[j][0], d.rings[j][1], 'ff']; });
+    // bot rotası: yerinde kalan ateşböceklerinin adımı kalır; yeni ateşböceği halkası rotada değilse yükseklikçe en yakın ana adımın yerine
+    var ff = function (x, y) { var j = bul(x, y); return j >= 0 && d.rings[j][2] === 'ff'; };
+    var R = d.route.map(function (st, j) { var f = d.ffRoute[j]; return f && f[0] === 'hook' && (f[1] !== st[1] || f[2] !== st[2]) && ff(f[1], f[2]) ? f : st; });
+    var dolu = R.map(function (st) { return st[0] === 'hook' && ff(st[1], st[2]); });
+    d.rings.forEach(function (r) {
+      if (r[2] !== 'ff' || r[3] === 'dal' || R.some(function (st) { return st[0] === 'hook' && st[1] === r[0] && st[2] === r[1]; })) return;
+      var en = -1;
+      for (i = 1; i < R.length - 1; i++) {
+        if (R[i][0] !== 'hook' || dolu[i] || (R[i - 1] && R[i - 1][0] !== 'hook') || (R[i + 1] && R[i + 1][0] !== 'hook')) continue;
+        if (en < 0 || Math.abs(R[i][2] - r[1]) < Math.abs(R[en][2] - r[1])) en = i;
+      }
+      if (en >= 0) { R[en] = ['hook', r[0], r[1]]; dolu[en] = true; }
+    });
+    d.ffRoute = R; d.ffYer = true;
+    return d;
+  }
   function createKisa(no) {
     var T = tarifler(), t = T && T.kisaBul && T.kisaBul(no);
     if (!t) return null;
     var tarif = kisaUzat(T, t);
     var d = bolumKur(tarif, 100 + no, 900001 + no * 7919);
     d.kisa = no; d.fenerli = !!tarif.final; d.comboHang = AKIS_ASILI; // v0.99.8: Hikâye'de asılı kalma payı biraz geniş
-    return d;
+    return ffYerUygula(d, no);
   }
   // İkinci yolculuğun kısa bölümleri (v0.93, A5.3): ilk yolculuğun kısa tarifinden, uzun ikinci yolculuğun kurallarıyla (ikinciTarif):
   // yazı ve kutu yok, öğret → sına (en az 1 ateşböceği), su baştan ve daha yakından izler, halkalar biraz seyrek, not yok.
@@ -998,7 +1035,7 @@
     d.kisa = no; d.kisaIkinci = no; d.fenerli = !!t.final; d.comboHang = AKIS_ASILI;
     if (AYNA_BOLGE.indexOf(t.bolge) >= 0) aynala(d);
     if (KARANLIK_BOLGE.indexOf(t.bolge) >= 0) d.karanlik = true;
-    return d;
+    return ffYerUygula(d, T.kisaSayi + no);
   }
   var MK_RAY = 440, MK_OGRET_PAY = 110; // Hikâye makarası: ray boyu (birim; öğret dışında 400 ya da 440), öğret bölmesinde doğru an payı
   function bolumKur(tarif, no, tohum) {

@@ -495,6 +495,18 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 89. Ateşböceği akış yolunda (v0.99.70, Görev 12, 15 dk)
+Hikâye'de 2, 8, 23, 45 ve 66. bölümler (görüntüler `docs/atesbocegi-yerlesim/sonra-b*.svg`). Karşılaştırmak için aynı bölümü `?ffyer=0` ile de oyna (eski yerleşim).
+- [ ] Akışla tırmanırken ateşböceklerinin çoğu yolunun üstünde mi? Ateşböceği için geri dönmek ya da asılıp beklemek gerekmiyor mu?
+- [ ] Bazı ateşböcekleri bir çatalda, yukarıdakinin yanındaki alttaki halkada mı? O yana basınca akış kopmadan devam edebiliyor musun? Düşünmeden yukarıdakine basınca kaçıyor mu (seçim hissi var mı)?
+- [ ] Bu beş bölümün her birinde üç madalyayı (ateşböceği, Kusursuz, Akış) tek koşuda alabiliyor musun? Kaçıncı denemede?
+- [ ] 2. bölüm: başta "Bırakınca hemen sıradakinin yanına bas.", ilk ateşböceğine yaklaşırken "Parlayan halkada ateşböceği var…" yazısı mı çıkıyor? İkisi aynı ekrana düşmüyor mu?
+- [ ] 5. bölüm: "Havadayken ateşböceği hangi yandaysa o yana bas." yazısı oyundakiyle uyuşuyor mu?
+- [ ] 8. bölüm: "Ateşböceği halkaları bazen panelin yanında." Ateşböcekleri gerçekten panelin yanındaki halkalarda mı?
+- [ ] 1. bölüm rehberi (yeni kayıt): ateşböceği halkası göründüğünde rehber onu gösteriyor mu, ateşböceğini alıyor musun?
+- [ ] Kraliçe bölümünde (23) kraliçe eskisi gibi mor ve yerinde mi? Haritada bölümün ateşböceği sayısı aynı mı?
+- [ ] İngilizce seçiliyken 5. ve 8. bölüm yazıları İngilizce mi?
+
 ## 88. Sudan Kaç su denemesi (v0.99.69, Görev 11b, 15 dk)
 Aynı telefonda, sırayla. Her bağlantıda Kapışma → Sıradan → Sudan Kaç, **üçer maç** (bot). Bağlantı oturum boyunca kalır; sıradakine geçmeden uygulamayı/sekmeyi kapat ya da `?su=0` aç.
 1. https://thorehan.github.io/hoook/?su=0 (bugünkü kural; işaret yok)

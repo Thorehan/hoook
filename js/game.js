@@ -167,13 +167,16 @@
   // (ikinci yolculukta aynı sıra: 102, 106, …). Yeni nesne yok: bölümdeki ateşböceği halkalarından biri kraliçe olur.
   // Önce fırlatma yolunun ateşböceği (akış ister), yoksa duvara en yakın olan; bekçinin notunun halkası seçilmez.
   function kraliceBolum(n) { var k = n > KISA_SAYI ? n - KISA_SAYI : n; return I10 && k >= 19 && (k - 19) % 4 === 0; }
+  // v0.99.70: ateşböcekleri akış yoluna taşınınca (gen.js → ffYerUygula) kraliçe yine eski halkalardan seçilir (d.ffIlk); o halka taşınmaz.
   function kraliceKur(d, n) {
     if (!d || !kraliceBolum(n)) return;
-    var not = !d.ikinci && d.not && NOT && NOT.halka ? NOT.halka(d) : null;
-    var aday = (d.rings || []).filter(function (r) { return r[2] === 'ff' && !(not && r[0] === not[0] && r[1] === not[1]); });
+    var ilk = d.ffIlk ? Object.assign({}, d, { rings: d.ffIlk }) : d;
+    var not = !d.ikinci && d.not && NOT && NOT.halka ? NOT.halka(ilk) : null;
+    var aday = (ilk.rings || []).filter(function (r) { return r[2] === 'ff' && !(not && r[0] === not[0] && r[1] === not[1]); });
     if (!aday.length) return;
     var dal = aday.filter(function (r) { return r[3] === 'dal'; });
     var sec = (dal.length ? dal : aday).slice().sort(function (a, b) { return Math.abs(b[0] - 180) - Math.abs(a[0] - 180) || a[1] - b[1]; })[0];
+    if (!(d.rings || []).some(function (r) { return r[2] === 'ff' && r[0] === sec[0] && r[1] === sec[1]; })) return;
     d.kralice = [sec[0], sec[1]];
   }
   // Bölgeler: kısa bölümlerin tarifindeki bölgeden (Taş 1–18, Maden 19–36, Kristal 37–60, Kule 61–83); ikinci yolculukta aynı aralıklar + 83
@@ -290,7 +293,13 @@
   function altinVar(f) {
     var d = altinDurum(); if (!d || !EKO.altinUygun(f)) return false;
     if (EKO.altinKayit(save, d.gun).bugun + altinRun.length >= EKO.ALTIN.tavan) return false; // günün tavanı doldu: sikke yok
-    return EKO.altinTasir(save, d.gun, d.k, EKO.altinId(f), d.P);
+    return EKO.altinTasir(save, d.gun, d.k, altinKimlik(f), d.P);
+  }
+  // v0.99.70: Hikâye'de yeri değişen ateşböceğinin altın kimliği eski yeri (gen.js → ffYerUygula, def.ffEskiYer). Böylece hangi
+  // ateşböceğinin altın taşıdığı değişmez ve yayın günü önceki yerde alınmış altın yeni yerde yeniden çıkmaz.
+  function altinKimlik(f) {
+    var m = mode === 'level' && def ? def.ffEskiYer : null, o = m && m[Math.round(f.x) + ',' + Math.round(f.y)];
+    return EKO.altinId(o ? { x: o[0], y: o[1] } : f);
   }
   function altinNokta(x, y, t) { // ateşböceğinin sağ üstünde iple asılı küçük sikke (sarı-turuncu, koyu kenarlı); kraliçe büyük, mor ve taçlı
     var sx = x + 9, sy = y - 10 + Math.sin(t / 300 + x) * 1.2;
@@ -1270,7 +1279,7 @@
         floatText(e.x, e.y - 28, dl('KRALİÇE! +{n}', { n: EKO.KRALICE_ATES }), '#e6d4ff', 18); notAl(e);
         dalga(e.x, e.y, 'rgba(225,205,255,0.95)', 12, 60, 0.5, 4); ucur(e.x, e.y, '#cipler .r-ates', 'tac', 0.15);
       }
-      else if (e.type === 'firefly') { if (altinVar(e)) { altinRun.push(EKO.altinId(e)); tone(1568, 0.09, 'triangle', 0.04, 2093); burst(e.x, e.y, 8, '#ffd24a', 120, 0.5, -30); } SFX.firefly(); buzz([8, 40, 8]); burst(e.x, e.y, 16, COL.atesbocegi, 160, 0.6, -40); if (mode === 'endless') floatText(e.x, e.y - 10, '+25', COL.atesbocegi, 14, 'mini'); notAl(e); }
+      else if (e.type === 'firefly') { if (altinVar(e)) { altinRun.push(altinKimlik(e)); tone(1568, 0.09, 'triangle', 0.04, 2093); burst(e.x, e.y, 8, '#ffd24a', 120, 0.5, -30); } SFX.firefly(); buzz([8, 40, 8]); burst(e.x, e.y, 16, COL.atesbocegi, 160, 0.6, -40); if (mode === 'endless') floatText(e.x, e.y - 10, '+25', COL.atesbocegi, 14, 'mini'); notAl(e); }
       else if (e.type === 'gecit') {
         tone(330, 0.25, 'sine', 0.08, 990); buzz([10, 30, 10]);
         burst(e.x, e.y, 14, 'rgb(' + GECIT_COL + ')', 160, 0.45, 0); burst(e.x2, e.y2, 18, 'rgb(' + GECIT_COL + ')', 200, 0.55, -40);
@@ -4358,7 +4367,7 @@
     if (l && r && l.ref === r.ref) { h = l; yan = l.x < sim.p.x ? 'sol' : 'sag'; }
     else if (l && r) {
       var lf = !!(l.ref && l.ref.ff), rf = !!(r.ref && r.ref.ff);
-      h = lf !== rf ? (lf ? r : l) : (l.y >= r.y ? l : r); yan = h === l ? 'sol' : 'sag';
+      h = lf !== rf ? (lf ? l : r) : (l.y >= r.y ? l : r); yan = h === l ? 'sol' : 'sag'; // v0.99.70: ateşböceği akış yolunda; rehber onu gösterir (önce ateşböceği olmayanı)
     } else { h = l || r; yan = l ? 'sol' : 'sag'; }
     return { x: h.x, y: h.y, ref: h.ref, yan: yan };
   }

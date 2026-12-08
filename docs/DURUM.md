@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.69)
+## Son durum (v0.99.70)
+
+- **v0.99.70** (08/12/2026, Fable Görev 12 Aşama 2, Törehan: S2 "yolda ama seçim ister"): Hikâye 1–166'da ateşböcekleri akış yoluna taşındı. Sabit tablo `bolumler.js` → `FF_YER` (145 bölüm, 290 taşıma; 43'te bir taşıma elle geri alındı), üretici bitince `gen.js` → `ffYerUygula`; halkalar, sayılar, par, akış hedefi ve rastgele sayılar aynı; fırlatma yolu, zincir, kraliçe yerinde. Kraliçe eski halkalardan, altın kimliği eski yerde (`altinKimlik`), 1. bölüm rehberi ateşböceğini gösterir, 2./5./8. bölüm yazıları. `?ffyer=0` eski yerleşim. Ölçüm: usta 1–83'te 82/83 bölümde tek koşuda üç madalya (yalnız 72, zincir), dikkatli ilk deneme %35 → %53, düşünmeden %17 → %30, spam Taş'ta ateşböceği madalyası %47 (üç madalya %0). Regresyon taban5 ile yalnız ekonomi (~152 → ~159/gün, ateşböceği daha erken) ve önceden bilinen kapışma/kontrol satırları farklı; yeni taban taban6. Belge `docs/atesbocegi-yerlesim.md` §9, telefon listesi §89.
 
 - **v0.99.69** (08/12/2026, Fable Görev 11b, Törehan: ortak su kalır, yalnız hızlanır): Sudan Kaç su deneme takvimleri `?su=a` ve `?su=a2` (oturum boyunca, yalnız bot maçlarında; canlı ve oda bugünkü kuralla, protokol ve Worker değişmedi; maçta "deneme: su …" işareti; deneme maçları ölçüme gönderilmez). a2: erken maç ≤ %3, ilk 20 sn su ekranda Acemi %26 / Orta %15 (bugün %3 / %4), Acemi ilk maç %57. Ölçüm `docs/su-hizi-inceleme.md` §8. Törehan telefonda seçer (telefon-testi §88); canlıya geçiş ayrı görev (protokol 4).
 

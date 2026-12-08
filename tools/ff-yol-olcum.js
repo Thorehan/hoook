@@ -20,6 +20,11 @@
 //   SEV=S0,S2 node tools/ff-yol-olcum.js        yalnız bu yerleşimler (varsayılan S0,S1,S2,S3,S4)
 //   CIZ=45,66 CIZ_SEV=S4 SEV=S0,S1,S4 node tools/ff-yol-olcum.js 0   çizimin üçüncü paneli S4 (varsayılan S2)
 //   DY=80                                       S2 çatalının en çok yükseklik farkı
+// v0.99.70'ten beri oyun S2 yerleşimini kullanır (bolumler.js → FF_YER, gen.js → ffYerUygula): betikteki S0 artık oyunun yerleşimi.
+//   FFYER=0 node tools/ff-yol-olcum.js …        eski (v0.99.69) yerleşim S0 olur; S1–S4 ve TABLO bunun üstünden kurulur
+//   SEV=S0 node tools/ff-yol-olcum.js 4         oyunun yerleşimini doğrula (IKINCI=1 ile 84–166)
+//   CIZ=2,8 CIZ_SONRA=1 SEV=S0 node tools/ff-yol-olcum.js 0   önce/sonra çizimi (sonra-b2.svg …: v0.99.69 ve gerçek üretici)
+//   TABLO=1 SEV=S0,S2 FFYER=0 node tools/ff-yol-olcum.js 0   oyundaki FF_YER tablosunu yeniden üretir (IKINCI=1 ile 84–166)
 // Modeller (tools/hikaye-denge.js, tools/ekonomi-olcum.js ile aynı nişan oyuncusu; rota bilmez, iki işarete bakar):
 //   usta-rota  (yalnız S0) bölümü bilir: ateşböceği rotası + fırlatma yolu, her düğüme akışla (tools/bot.js 'akis'; deterministik)
 //   usta       nişanla, hatasız, akış (ip 60 ± 10 kala bırakır); gördüğü ateşböceği, fırlatma, zincir halkasını ve S0 ateşböceğine
@@ -38,22 +43,26 @@ const T = require('../js/bolumler.js');
 const NOT = require('../js/notlar.js');
 const C = E.CFG;
 const IKINCI = process.env.IKINCI === '1', AYRINTI = process.env.AYRINTI === '1', TABLO = process.env.TABLO === '1';
-const CIZ = (process.env.CIZ || '').split(',').filter(Boolean).map(Number);
+const CIZ = (process.env.CIZ || '').split(',').filter(Boolean).map(Number), CIZ_SONRA = process.env.CIZ_SONRA === '1';
 const N = process.argv[2] != null ? +process.argv[2] : 4, ILK = +process.argv[3] || 1, SON = +process.argv[4] || T.kisaSayi, MAXT = 200;
 const DY = +process.env.DY || 80; // S2 çatalı: öteki halka yukarıdakinden en çok bu kadar aşağıda ("eşit iki yol")
 function rng(seed) { let x = seed >>> 0 || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const key = (x, y) => Math.round(x) + ',' + Math.round(y);
 
 // ---------- bölüm (oyundaki gibi: game.js → levelDef, kraliceKur) ----------
-function bolum(no) {
+// eski: v0.99.69 yerleşimi (bolumler.js → FF_YER kapalı; FFYER=0 ile bütün betik eski yerleşimle çalışır)
+function bolum(no, eski) {
+  const acik = T.FF_YER_ACIK; if (eski) T.FF_YER_ACIK = false;
   const d = IKINCI ? G.createKisaIkinci(no) : G.createKisa(no);
-  if (no >= 19 && (no - 19) % 4 === 0) { // kraliçe: dal varsa o, yoksa duvara en yakın ateşböceği halkası; notun halkası değil
-    const not = !d.ikinci && d.not ? NOT.halka(d) : null;
-    const aday = d.rings.filter(r => r[2] === 'ff' && !(not && r[0] === not[0] && r[1] === not[1]));
+  T.FF_YER_ACIK = acik;
+  if (no >= 19 && (no - 19) % 4 === 0) { // kraliçe: dal varsa o, yoksa duvara en yakın ateşböceği halkası; notun halkası değil (v0.99.70: eski halkalardan)
+    const ilk = d.ffIlk ? Object.assign({}, d, { rings: d.ffIlk }) : d;
+    const not = !d.ikinci && d.not ? NOT.halka(ilk) : null;
+    const aday = ilk.rings.filter(r => r[2] === 'ff' && !(not && r[0] === not[0] && r[1] === not[1]));
     if (aday.length) {
       const dal = aday.filter(r => r[3] === 'dal');
       const sec = (dal.length ? dal : aday).slice().sort((a, b) => Math.abs(b[0] - 180) - Math.abs(a[0] - 180) || a[1] - b[1])[0];
-      d.kralice = [sec[0], sec[1]];
+      if (d.rings.some(r => r[2] === 'ff' && r[0] === sec[0] && r[1] === sec[1])) d.kralice = [sec[0], sec[1]];
     }
   }
   return d;
@@ -418,13 +427,13 @@ function svgBolum(def, iz, baslik, ox, olc) {
   o += `<circle cx="${sx(def.goal[0])}" cy="${sy(def.goal[1])}" r="6" fill="none" stroke="#fbbf24" stroke-width="2"/>`;
   return o + '</g>';
 }
-function ciz(no, defs, izler) {
+function ciz(no, defs, izler, ad, on) {
   const olc = 0.18, gen = 360 * olc + 12, H = Math.max(...defs.map(d => d.H)) * olc;
-  const ad = ['S0 bugün', 'S1 hepsi yolda', (process.env.CIZ_SEV || 'S2') === 'S3' ? 'S3 TAM' : 'S2 seçim'];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${(gen * 3).toFixed(0)}" height="${(H + 16).toFixed(0)}" viewBox="0 -14 ${(gen * 3).toFixed(0)} ${(H + 16).toFixed(0)}"><rect x="0" y="-14" width="100%" height="100%" fill="#fff"/>` +
+  ad = ad || ['S0 bugün', 'S1 hepsi yolda', (process.env.CIZ_SEV || 'S2') === 'S3' ? 'S3 TAM' : 'S2 seçim'];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${(gen * defs.length).toFixed(0)}" height="${(H + 16).toFixed(0)}" viewBox="0 -14 ${(gen * defs.length).toFixed(0)} ${(H + 16).toFixed(0)}"><rect x="0" y="-14" width="100%" height="100%" fill="#fff"/>` +
     defs.map((d, i) => svgBolum(d, izler[i], ad[i], gen * i, olc)).join('') + '</svg>';
   const dir = path.join(__dirname, '..', 'docs', 'atesbocegi-yerlesim'); fs.mkdirSync(dir, { recursive: true });
-  const dosya = path.join(dir, (IKINCI ? 'i' : 'b') + no + '.svg'); fs.writeFileSync(dosya, svg); return path.relative(path.join(__dirname, '..'), dosya);
+  const dosya = path.join(dir, (on || '') + (IKINCI ? 'i' : 'b') + no + '.svg'); fs.writeFileSync(dosya, svg); return path.relative(path.join(__dirname, '..'), dosya);
 }
 
 // ---------- ana döngü ----------
@@ -437,7 +446,7 @@ for (let no = ILK; no <= SON; no++) {
   const d0 = hazirla(bolum(no), []), ffl = ffDokum(d0), bg = d0.bolge;
   const URET = { S0: () => d0, S1: () => S1(d0), S2: () => S2(d0), S3: () => S3(d0), S4: () => S4(d0) }, D = {};
   SEV.forEach(sev => { D[sev] = URET[sev](); if (sev !== 'S0') D[sev].tasinan.forEach(t => { const y = yerSay[sev]; y[t.tur] = (y[t.tur] || 0) + 1; }); });
-  if (TABLO) tablo[(IKINCI ? 83 : 0) + no] = Object.fromEntries(SEV.filter(v => v !== 'S0').map(v => [v, D[v].tasinan.map(t => t.to)]));
+  if (TABLO) tablo[(IKINCI ? 83 : 0) + no] = Object.fromEntries(SEV.filter(v => v !== 'S0').map(v => [v, D[v].tasinan.filter(t => t.from[0] !== t.to[0] || t.from[1] !== t.to[1]).map(t => [t.from[0], t.from[1], t.to[0], t.to[1]])]));
   const turYaz = ffl.map(o => o.kralice ? 'K' : o.tur === 'dal' ? 'D' : o.tur === 'yeni' ? 'Y' : 'A').join('') + (d0.zincirSay ? ' Z' + d0.zincirSay : '');
   const hucre = [];
   if (N > 0) SEV.forEach(sev => {
@@ -477,7 +486,11 @@ for (let no = ILK; no <= SON; no++) {
       ayrinti.push({ no, bg, tur: o.kralice ? 'kraliçe' : o.tur, yolda, bedel, gs });
     });
   }
-  if (CIZ.includes(no)) {
+  if (CIZ.includes(no) && CIZ_SONRA) { // önce (v0.99.69) ve sonra (oyunun gerçek üreticisi, v0.99.70)
+    const once = hazirla(bolum(no, true), []), sonra = hazirla(bolum(no), Object.entries(d0.ffEskiYer || {}).map(([k, e]) => ({ from: e, to: k.split(',').map(Number) })));
+    const cz = [once, sonra], izler = cz.map(d => nisanOyna(d, MOD.usta(d), no * 31 + 1, true)._iz);
+    console.log('çizim: ' + ciz(no, cz, izler, ['önce', 'sonra'], 'sonra-'));
+  } else if (CIZ.includes(no)) {
     const cz = ['S0', 'S1', process.env.CIZ_SEV || 'S2'].map(v => D[v] || URET[v]()), izler = cz.map(d => nisanOyna(d, MOD.usta(d), no * 31 + 1, true)._iz);
     console.log('çizim: ' + ciz(no, cz, izler));
   }

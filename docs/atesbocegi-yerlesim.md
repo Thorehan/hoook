@@ -1,4 +1,6 @@
-# Ateşböceği yerleşimi: akış yoluna taşıma (Görev 12, Aşama 1, 08/12/2026)
+# Ateşböceği yerleşimi: akış yoluna taşıma (Görev 12, 08/12/2026)
+
+> **v0.99.70'te uygulandı (Aşama 2): Törehan S2'yi seçti.** Uygulama, gerçek kodla ölçüm ve regresyon §9'da. §0–§8 Aşama 1'in ölçüm ve önerisidir (v0.99.69 yerleşimiyle).
 
 Fable'ın Görev 12'si. Törehan'ın kararı (08/12):
 - Ateşböcekleri akış yoluna taşınır. İyi oyuncu üç madalyayı **tek koşuda** alabilmeli.
@@ -36,8 +38,8 @@ Araç: `node tools/ff-yol-olcum.js` (yeni). Bölümü gerçek üreticiyle kurar.
 | Bölge | Halka ateşböceği | Yolda | Sapma ister | Sapıp alan usta | Alamayan | Sapınca atış | Sapınca süre |
 |---|---|---|---|---|---|---|---|
 | Taş (1–18) | 46 | 22 (%48) | 24 | 15 | 9 | +0,9 | +0,2 sn |
-| Maden (19–40) | 43 | 21 (%49) | 22 | 13 | 9 | +1,0 | +0,1 sn |
-| Kristal (41–60) | 53 | 23 (%43) | 30 | 19 | 11 | +0,9 | +0,1 sn |
+| Maden (19–36) | 43 | 21 (%49) | 22 | 13 | 9 | +1,0 | +0,1 sn |
+| Kristal (37–60) | 53 | 23 (%43) | 30 | 19 | 11 | +0,9 | +0,1 sn |
 | Kule (61–83) | 57 | 18 (%32) | 39 | 26 | 13 | +0,6 | +0,1 sn |
 | **Hepsi** | **199** | **84 (%42)** | **115** | **73** | **42** | **+0,8** | **+0,1 sn** |
 
@@ -395,3 +397,141 @@ Tek çekirdek. Süreler başka bir Node ölçümü aynı anda çalışırken al�
 - usta-rota bölümü bilen bir bot. Gerçek usta bölümü bir iki denemede öğrenir; ölçüm "ilk deneme" diyor.
 - S2'de çatal yalnız ateşböceklerinin ~%23'ünde bulundu. Kalanı yolda. Daha çok çatal istenirse halka yerine dokunmak gerekir (bu görevde yasak).
 - TAM kuralı motorda yok. Betik taklit etti.
+
+## 9 · Uygulama (v0.99.70)
+
+Törehan S2'yi seçti (08/12). S1 ve S4 yok, motora yeni kural yok.
+
+### 9.1 Ne değişti
+
+| Yer | Değişiklik |
+|---|---|
+| `js/bolumler.js` → `FF_YER` | Sabit tablo. Bölüm → `[eski x, eski y, yeni x, yeni y]`. 145 bölüm, 290 taşıma (ilk yolculuk 74 bölüm / 154, ikinci 71 / 136). 21 bölümde taşıma yok. `FF_YER_ACIK`: `?ffyer=0` (Node `FFYER=0`) eski yerleşim. |
+| `js/gen.js` → `ffYerUygula` | `createKisa` ve `createKisaIkinci` sonunda (ikincide aynadan sonra) çalışır. Önce bütün eski yerlerden `'ff'` kalkar, sonra yeni yerlere konur. Rastgele sayı çekmez. Tablodaki bir yer tutmazsa bölüm olduğu gibi kalır (ör. `?makara=0` ile makaralı bölümler). |
+| `js/gen.js` → `ffRoute` | Bot rotası: yerinde kalan ateşböceğinin adımı kalır. Yeni halka rotada değilse yükseklikçe en yakın ana adımın yerine konur. |
+| `js/game.js` → `kraliceKur` | Kraliçe eski ateşböceği halkalarından seçilir (`def.ffIlk`; notun halkası da eski yerleşimden). 34 kraliçe bölümünün hepsinde kraliçe eskisiyle aynı yerde. Not halkası ile kraliçe hiçbir bölümde çakışmıyor. |
+| `js/game.js` → `altinKimlik` | Altın kimliği taşınan ateşböceğinde eski yer (`def.ffEskiYer`). Ucuz yol seçildi: kayıt değişmez, eşleme bölüm tanımında. |
+| `js/game.js` → `ogHedef` | 1. bölüm rehberi iki yanda iki halka görünce ateşböceği olanı gösterir (önce olmayanı gösteriyordu). |
+| `js/bolumler.js` metinler | 2., 5. ve 8. bölüm (§9.4). İngilizcesi `js/dil/en.js`'te. |
+
+Tablo yeniden üretmek için: `TABLO=1 SEV=S0,S2 FFYER=0 node tools/ff-yol-olcum.js 0` (ikinci yolculuk `IKINCI=1` ile). 43 için elle düzeltme var (§9.3).
+
+**Taşıma boyu.** 290 taşımanın 58'i aynı yükseklikte (karşı halkaya), 157'si en çok 200 birim, 229'u en çok 600 birim. 40 taşıma 1000 birimden uzun, 12'si 2000'den. En uzunu 7095 birim (ikinci yolculuk 36). Uzun taşımada ateşböceği bölümün başka bir kesimine geçiyor. Bölümdeki ateşböceği sayısı aynı ama dağılımı değişebilir (§9.6).
+
+### 9.2 Altın kimliği
+
+- Önce: kimlik ateşböceğinin yeri (`x:y`). Yer değişince yayın günü aynı altın yeni yerde yeniden çıkabilirdi.
+- Şimdi: taşınan ateşböceğinin kimliği eski yeri. Hangi ateşböceğinin altın taşıdığı yayından önceki gibi. O gün alınmış altın yeniden çıkmaz.
+- Kayıt ve `ekonomi.js` değişmedi. Günlük'te eşleme yok, aynı.
+
+### 9.3 Ölçüm: önce / sonra (gerçek oyun kodu)
+
+"Önce" v0.99.69 (Aşama 1'in S0'ı, `FFYER=0`). "Sonra" oyunun kendi üreticisi (`SEV=S0 node tools/ff-yol-olcum.js 4`). Sonra sütunu Aşama 1'in S2 ölçümünü birebir tutuyor (43 düzeltmesi dışında).
+
+**İlk yolculuk 1–83, 4 deneme, ilk denemede üç madalya:**
+
+| Model | Önce | Sonra |
+|---|---|---|
+| Usta, en iyisi (rota ya da 4 koşudan biri) | %94 (5 bölüm yok: 34, 52, 58, 72, 83) | **%99 (yalnız 72 yok)** |
+| Usta-rota (bot) | %89 | %87 |
+| Usta (koşu başına) | %48 | %64 |
+| Dikkatli | %35 | **%53** |
+| Düşünmeden | %17 | **%30** |
+| Ortalama, spam, sağ, sol | %0 | %0 |
+
+| Bölge (dikkatli / düşünmeden) | Önce | Sonra |
+|---|---|---|
+| Taş | %39 / %22 | %65 / %42 |
+| Maden | %47 / %25 | %58 / %32 |
+| Kristal | %35 / %18 | %55 / %32 |
+| Kule | %23 / %7 | %36 / %16 |
+
+| Yalnız ateşböceği madalyası | Önce | Sonra |
+|---|---|---|
+| Ortalama | %46 | %55 |
+| Spam (Taş / Maden / Kristal / Kule) | %17 (25/19/17/11) | %23 (47/28/19/7) |
+
+Kusursuz, Akış ve geçme oranı aynı (dikkatli %84/%81/%84 → %83/%81/%83).
+
+**İkinci yolculuk 84–166, 2 deneme:**
+
+| Model | Önce | Sonra |
+|---|---|---|
+| Usta, en iyisi | %92 (7 yok) | %92 (7 yok) |
+| Usta (koşu başına) | %64 | %72 |
+| Dikkatli | %39 | %53 |
+| Düşünmeden | %22 | %32 |
+| Ortalama (FF) | %50 | %54 |
+| Spam (FF) | %7 | %12 |
+
+**43 düzeltmesi.** Tablo 43'te ilk ateşböceğini fırlatma halkasından hemen önceki halkaya (192, 4371) koyuyordu. O halkaya tutunan usta fırlatma yoluna kötü giriyor, kraliçeyi (fırlatma yolunda) kaçırıyordu: 12 koşuda üç madalya 8'den 2'ye düştü. Bu ateşböceği yerinde bırakıldı. Sonra 12 koşuda 8, dikkatli 4/12. İkinci taşıma (106, 2357 → 219, 1467) kaldı.
+
+### 9.4 Metinler
+
+| Bölüm | Önce | Sonra | Neden |
+|---|---|---|---|
+| 2 | 1. düğüm "Parlayan halkada ateşböceği var. İçinden geç ya da tutun.", 6. düğüm "Bırakınca hemen sıradakinin yanına bas." | İki yazı yer değiştirdi: 1. düğümde sönme yazısı, 6. düğümde ateşböceği yazısı | İlk ateşböceği artık 6. düğümün halkasında. Ateşböceği yazısı onun yanına düşer. Aralık aynı (5 düğüm), iki yazı yine aynı ekrana düşmez. Sönme yazısı ilk "aynı taraf"tan (5. ve 7. halka) önce kalır. |
+| 5 | "Ateşböceği uzaksa fırla, havadan tutun." (yazı ve ipucu) | "Havadayken ateşböceği hangi yandaysa o yana bas." | Ateşböceği artık uzakta değil, akış yolunda; biri çatalda. EN: "In the air, tap the side the firefly is on." |
+| 8 | "Ateşböceği halkaları bazen panelin karşısında." (yazı ve ipucu) | "Ateşböceği halkaları bazen panelin yanında." | Üç ateşböceği de panel düğümünün hemen önündeki ya da ardındaki yol halkasında. EN: "Firefly rings are sometimes right beside the panel." |
+
+Bölüm adı "Panelin Karşısı" değişmedi (§9.6).
+
+### 9.5 Ustanın bile tek koşuda üç madalya alamadığı bölümler
+
+İlk yolculuk (4 deneme):
+
+| Bölüm | Durum | Neden | Öneri |
+|---|---|---|---|
+| 34 Makara Rayı | Çözüldü | Önce: ateşböceği sapma istiyordu, rota 23 atış / par 20. Şimdi yolda. | – |
+| 52 Zincir Yolu | Çözüldü | Önce: rota 41 / par 40. Şimdi nişan ustası bir koşuda alıyor. | – |
+| 58 Kristal Çarkı | Çözüldü | Önce: fırlatma yolu ateşböceği kaçıyordu. | – |
+| 83 Fener | Çözüldü | Önce: halka ateşböcekleri kaçıyordu (sapma). | – |
+| 43 Hızlı Yol | Çözüldü (elle) | Yerleşim kaynaklı (§9.3). | – |
+| 72 Uzun Akış | Kaldı, yerleşimden değil | 12 koşunun hiçbiri, rota botu da iki zinciri birden tamamlamıyor (önce de). `tools/zincir-olcum.js`'te yalnız "akış geç" modeli tamamlıyor (1,5/2); erken, orta ve temkinli 0/2. İki zincirin ilk halkası fırlatma yolunun B2'siyle aynı yükseklikte (4715/4722, 2020/2042); muhtemel neden bu. | Zinciri B2'nin birkaç düğüm üstünden başlat ya da fırlatma yolu olmayan bölmeye al; `zincir-olcum` ile denetle. |
+
+İkinci yolculuk (2 deneme; önce de aynı 6'sı alınamıyordu, 47 çözüldü, 81 yeni ama gürültü):
+
+| Bölüm (oyunda +83) | Neden | Öneri |
+|---|---|---|
+| 52 Zincir Yolu | Rota 41 atış / par 40; nişanla zincir ya da fırlatma yolu kaçıyor | Par'ı ikinci yolculukta fırlatma yolu için +1 düşün |
+| 68 Kule Kestirmesi | Fırlatma yolu ateşböceği (rota da alamıyor) | Kule II'de (su 1 m yakın) fırlatma yolunu `bot.js` dal denemesiyle ikinci yolculuk için de denetle |
+| 72 Uzun Akış | Zincir (ilk yolculukla aynı) | 72 ile birlikte |
+| 74 Kısa mı, Uzun mu | Fırlatma yolu ateşböceği | 68 ile birlikte |
+| 76 İki Yol ve Akıntı | Rota 42 / par 41; nişanla bir koşu sönüyor, öbürü fırlatma yolunu kaçırıyor | Par +1 ya da akıntı ile fırlatma yolunu ayır |
+| 79 Fırtınanın Sonu | Zincir ya da fırlatma yolu | 72 ile birlikte |
+| 81 Pencere | 2 denemede biri fırlatma yolunu, biri halkayı kaçırıyor. 12 denemede usta 6/12 (önce 4/12): yerleşim kötüleştirmedi | – |
+
+### 9.6 Açık kalanlar
+
+1. **Uzun taşımalar.** 40 taşıma 1000 birimden uzun (§9.1). Ateşböceği bölümün başka kesimine geçiyor; bazı bölümlerde ilk kesim ateşböceksiz kalabilir. Ölçüm kötü bir etki göstermiyor, ama telefonda görülmeli (§89). İstenirse tabloyu "eski yerin ±600 birimi içinde" sınırıyla yeniden üretmek bir komut.
+2. **8. bölümün adı** "Panelin Karşısı". Yazı artık "panelin yanında" diyor. Ad değişsin mi?
+3. **72 zinciri** ve ikinci yolculukta fırlatma yolu ateşböcekleri (§9.5): yerleşimden değil, ayrı iş.
+4. **Usta-rota botu** 42, 43 ve 81'de bir ateşböceğini kaçırıyor (43'te kraliçe). Ölçüm aracının rotası (`dalliRota`) yeni `ffRoute` ile tam uyuşmuyor; oyunu etkilemez, `tools/bot.js` geçiyor.
+
+### 9.7 Görseller (gerçek üretici)
+
+Sol panel önce (v0.99.69), sağ panel sonra (oyunun `gen.createKisa` çıktısı, kraliçe oyundaki gibi). Renkler §4.6'daki gibi. Sarı noktalı çizgi ateşböceğinin eski yerinden yeni yerine. Pembe çizgi nişan ustasının bir koşusu.
+
+- [sonra-b2.svg](atesbocegi-yerlesim/sonra-b2.svg) · 2 Bırak ve Savrul
+- [sonra-b8.svg](atesbocegi-yerlesim/sonra-b8.svg) · 8 Panelin Karşısı
+- [sonra-b23.svg](atesbocegi-yerlesim/sonra-b23.svg) · 23 Tepede Süzül (kraliçe yerinde)
+- [sonra-b45.svg](atesbocegi-yerlesim/sonra-b45.svg) · 45 Su Seni İzliyor
+- [sonra-b66.svg](atesbocegi-yerlesim/sonra-b66.svg) · 66 Yaylar ve Geçit
+
+Yeniden çizmek için: `CIZ=2,8,23,45,66 CIZ_SONRA=1 SEV=S0 node tools/ff-yol-olcum.js 0`. Aşama 1'in `b*.svg` çizimleri (S0/S1/S2/S4 karşılaştırması) olduğu gibi duruyor.
+
+### 9.8 Regresyon
+
+`regres.sh` + ek araçlar (denge, makara-gunluk-test, makara-hikaye-test, oda-cekirdek-test, kontrol). Üç koşu dosya dosya karşılaştırıldı: taban5 (v0.99.59), v0.99.70 (`regres70`) ve aynı kod `FFYER=0` ile (eski yerleşim). 26 dosyanın 23'ü taban5 ile birebir.
+
+| Dosya | Fark | Neden | Beklenen mi |
+|---|---|---|---|
+| `ekonomi.txt` | Ortalama oyuncu günde ~152 → ~159 ateşböceği (yeni ~139 → ~143, avcı ~168 → ~170, akışla ~233 → ~246). 19–60 bölümlerinde toplanan ateşböceği 49 → 71 (ortalama). Dolap 85 → 81 gün. | Ateşböcekleri yolda: aynı koşuda daha çok toplanıyor. Toplam ateşböceği aynı (`odenen` yeniden ödemez); yalnız daha erken geliyor. | Evet. `FFYER=0` koşusu taban5 ile birebir. |
+| `kapisma.txt` | Su ayar satırında `deneme` alanı | v0.99.69 Sudan Kaç su denemesi (`?su=a`, `?su=a2`) | Evet, bu sürümden önce. `FFYER=0` ile de aynı fark. |
+| `kontrol.txt` | Sayfa bağlantısı 36 → 41, sürüm 0.99.58 → 0.99.70 | Ara sürümlerin yeni belgeleri, sürüm etiketi | Evet |
+
+Birebir aynı kalanlar: bot (çıkış 0; 12/12 not ateşböceği rotasıyla), nisan (kurala aykırı 0), oyuncu (tek taraf geçemiyor), spam, hata, geri, hikaye-olcum, sarkit, zincir (hiçbir modelin tamamlayamadığı 0), kisa-denge, ikinci-denge, denge, makara testleri, birim testleri (ekonomi, görev, hayalet, istatistik, online, geçiş, oda, oda çekirdek). Günlük, Haftalık, Kapışma ve Sarnıç çıktıları değişmedi.
+
+Not: hikaye-denge, hikaye-olcum ve zincir-olcum ateşböceği madalyasını ölçmüyor (geçiş, süre, zincir). Bu yüzden değişmediler. Ateşböceği madalyası `tools/ff-yol-olcum.js` ile ölçüldü (§9.3).
+
+Yeni taban: `taban6` (regres70'in kopyası).
