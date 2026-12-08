@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.81)
+## Son durum (v0.99.82)
+
+- **v0.99.82** (08/12/2026, Fable Görev 22, görsel dil Aşama 4a): oyun içi üst gösterge (madalya rozetleri ve akış tek satırda ince haplar, D çizgisi glifler, kazanılan madalya kor çerçeveli) ve duraklatma (panel kartı, sık madalya satırı, mavi Ana menü kalktı). `?eski=oyun` eski oyun içi. Oyun mantığı aynı. Sıradaki: sonuç kartları (v0.99.83), tanıtım ve sönme kartı (v0.99.84).
 
 - **v0.99.81** (08/12/2026, Fable, Törehan iPhone): Koleksiyon'da Çıra'ya dokununca kalan gri-yeşil daire düzeldi. Genel `button:hover` kuralı saydam düğmeyi boyuyordu, iOS'ta hover yapışıyordu. Bütün :hover kuralları yalnız fareli cihazda, genel kural sınıflı arka planı ezmiyor. Test `node tools/hover-test.js`. Ayrıca `?olcum_gonder=0` artık sunucu ayarı açıkken de o sayfada ölçüm gönderimini kesin kapatıyor (önceden yalnız yerel "aç" işaretini siliyordu; `online.js` → `olcumAcik`, test `online-test`).
 - **v0.99.80** (08/12/2026, Fable Görev 21 A): Koleksiyon sahnesinde kısa ekranda halka ile en uzun başlık arasında ip görünür (Çıra 360×640'ta r ~51); Market ürün sayfası önizlemesi Koleksiyon çizimiyle ve panele sığan en büyük boyda. Ekonomi aynı. Sıradaki: Aşama 4 (oyun içi) yaklaşım belgesi `docs/gorsel-dil/asama4/yaklasim.md`, Törehan'ın kararı bekleniyor.

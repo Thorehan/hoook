@@ -138,6 +138,14 @@
     kilit: function (b) { var k = kad(b); return halka(b) + asma('M24 11v2.5', b) + ciftCizgi('M16.5 25v-4.5a7.5 7.5 0 0 1 15 0V25', b) + dolu('M12 23.5h24q2.5 0 2.5 2.5v12.5q0 2.5-2.5 2.5H12q-2.5 0-2.5-2.5V26q0-2.5 2.5-2.5z', '#f2c14e', b) + '<circle cx="24" cy="30.5" r="' + (k === 24 ? 3.6 : 2.8) + '" fill="' + K + '"/><path d="M24 31v' + (k === 24 ? 5.5 : 5) + '" stroke="' + K + '" stroke-width="' + (k === 24 ? 3.6 : 3) + '" stroke-linecap="round"/>' + parla('M13.5 27.5v8', b); },
     video: function (b) { return halka(b) + asma('M24 11L13 18M24 11l11 7', b) + dolu('M9 18h30q3 0 3 3v15q0 3-3 3H9q-3 0-3-3V21q0-3 3-3z', '#5ec8ff', b) + dolu('M20 22.5v12q0 1.6 1.4.8l9.6-6q1.3-.8 0-1.6l-9.6-6q-1.4-.8-1.4.8z', KREM, b) + parla('M10 22.5v6', b); },
     saat: function (b) { return halka(b) + asma('M24 11v3', b) + dolu('M13 14h22v4.5H13z', '#a2693a', b) + dolu('M15.5 18.5h17q0 7.5-6 10.5 6 3 6 10.5h-17q0-7.5 6-10.5-6-3-6-10.5z', KREM, b) + ayrinti('<path d="M19.5 22h9q-1.5 3-4.5 4.5-3-1.5-4.5-4.5z" fill="#ffb03f"/>', b) + dolu('M19 39q1-4.5 5-6 4 1.5 5 6z', '#ffb03f', b) + dolu('M13 39h22v4.5H13z', '#a2693a', b); },
+    // v0.99.82 (Aşama 4, oyun içi): madalyalar ve yıldız. Kanca = Kusursuz, iki halka = Akış (HUD'da kazanılınca, sonuç kartında)
+    kanca: function (b) { return halka(b, true) + ciftCizgi('M24 11v20a7.5 7.5 0 1 1-15 0l4-4.5', b) + parla('M26.5 15v11', b); },
+    akis: function (b) { return halka(b) + asma('M24 11v6', b) + ciftCizgi('M27 30a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0', b, '#ffb03f') + ciftCizgi('M38 30a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0', b, KOR) + parla('M13.5 26.5q1.8-3 5-3.4', b); },
+    yildiz: function (b) {
+      var d = '', i, a, rr;
+      for (i = 0; i < 10; i++) { a = -Math.PI / 2 + i * Math.PI / 5; rr = i % 2 ? 7.4 : 16; d += (i ? 'L' : 'M') + (24 + rr * Math.cos(a)).toFixed(1) + ' ' + (27 + rr * Math.sin(a)).toFixed(1); }
+      return dolu(d + 'Z', '#ffd23f', b) + parla('M17.5 23.5l3.5-1', b);
+    },
     hediye: function (b) { return halka(b) + asma('M24 11v4.5', b) + dolu('M10 24.5q0-9 14-9t14 9z', '#c98a4b', b) + dolu('M10 24.5h28v14q0 2.5-2.5 2.5h-23Q10 41 10 38.5z', '#a2693a', b) + ayrinti('<path d="M10.5 31h27" stroke="' + K + '" stroke-width="2"/>', b) + dolu('M20.5 22.5h7v8h-7z', '#f2b33d', b) + parla('M13.5 21.5q2.5-3 6.5-4', b); }
   };
   // 24 kademesinde sığdırılmış viewBox (asma halkası kalkınca nesne kutuyu doldursun): tarayıcıda getBBox ile ölçüldü, sabit
@@ -157,7 +165,10 @@
     kilit: '6.9 9.9 34.2 34.2',
     video: '3.4 7.9 41.2 41.2',
     saat: '6.65 11.4 34.7 34.7',
-    hediye: '7.4 11.65 33.2 33.2'
+    hediye: '7.4 11.65 33.2 33.2',
+    kanca: '3.5 0 41 41',
+    akis: '4.5 9 39 39',
+    yildiz: '5.5 8.5 37 37'
   };
   var D = {
     oyna: { p: 'M13 17.5a4.5 4.5 0 0 1 4.5-4.5L36 24 17.5 35V21' },
@@ -171,10 +182,23 @@
     gunluk: { p: 'M7 33h8a9 9 0 0 1 18 0h8', nokta: [24, 14, 3] },
     haftalik: { p: 'M29 8.5A15.5 15.5 0 1 0 39.5 31 12 12 0 1 1 29 8.5z', nokta: [35.5, 15.5, 2.2] },
     gorev: { p: 'M6 37c10-2 20-6 22-12a6 6 0 1 0-8 0c2 6 12 10 22 12' },
-    pass: { p: 'M21 9.5a3 3 0 0 1 6 0V12h5l-2 4v17l2 4H16l2-4V16l-2-4h8', nokta: [24, 25.5, 3.4] }
+    pass: { p: 'M21 9.5a3 3 0 0 1 6 0V12h5l-2 4v17l2 4H16l2-4V16l-2-4h8', nokta: [24, 25.5, 3.4] },
+    // v0.99.82 (Aşama 4): oyun içi HUD ve duraklatma glifleri (16–24 px, tek kalınlık)
+    kanca: { p: 'M28 12v17a10 10 0 1 1-20 0l5-5', nokta: [28, 7.5, 3.6] },
+    akis: { p: 'M27 28a9 9 0 1 1-18 0 9 9 0 1 1 18 0M39 22a9 9 0 1 1-18 0 9 9 0 1 1 18 0' },
+    metre: { p: 'M24 42V9M13 20l11-11 11 11' },
+    hiz: { p: 'M12 25l12-12 12 12M12 38l12-12 12 12' },
+    sure: { p: 'M14 6h20M14 42h20M16.5 6c0 10 15 12 15 18s-15 8-15 18M31.5 6c0 10-15 12-15 18s15 8 15 18' },
+    su: { p: 'M6 19q4.5-4.5 9 0t9 0 9 0 9 0M6 32q4.5-4.5 9 0t9 0 9 0 9 0' },
+    alev: { p: 'M24 6c4 8 13 12 13 23a13 13 0 0 1-26 0c0-6 3-10 6-13 1 4 3 7 6 7-2-6-1-12 1-17' },
+    duraklat: { p: 'M17 10v28M31 10v28' },
+    bastan: { p: 'M37 26a13 13 0 1 1-4.5-10.5M35 7v9h-9' },
+    ev: { p: 'M7 23L24 9l17 14M12 19v20h24V19' },
+    geri: { p: 'M30 9L15 24l15 15' },
+    yildiz: { p: 'M24 7l5 11 12 1.4-9 8.2 2.6 11.9L24 33.4 13.4 39.5 16 27.6l-9-8.2L19 18z' }
   };
   function dCiz(ad, boy) {
-    var t = D[ad], k = boy <= 28 ? 3.4 : 2.75;
+    var t = D[ad], k = boy <= 18 ? 4.6 : boy <= 28 ? 3.4 : 2.75; // v0.99.82: 16 px HUD glifinde ~1,5 px çizgi
     var h = '<path d="' + t.p + '" fill="none" stroke="currentColor" stroke-width="' + k + '" stroke-linecap="round" stroke-linejoin="round"/>';
     if (t.nokta) h += '<circle cx="' + t.nokta[0] + '" cy="' + t.nokta[1] + '" r="' + (boy <= 28 ? t.nokta[2] * 1.15 : t.nokta[2]) + '" fill="currentColor"/>';
     return h;
@@ -231,9 +255,20 @@
       '<path d="M7 7.6L16 5.1l9 2.5V12H7z" fill="' + z.b + '" opacity=".6"/>' + amb + '</svg>';
   }
   window.KuyuIkon = { svg: svg, yildizlar: yildizlar, rozet: rozet, e: e, ADLAR: Object.keys(E), eski: ESKI };
+  // v0.99.82 (Aşama 4): oyun ekranındaki data-ik düğmeleri (duraklat, Devam et, Baştan başla, Ana menü, Geri) D çizgisiyle, ?eski=oyun eskisi
+  var OYUN4 = !(typeof window !== 'undefined' && window.KuyuGorunum && window.KuyuGorunum.oyunEski);
+  var OYUN_D = { duraklat: 'duraklat', oynat: 'oyna', bastan: 'bastan', ev: 'ev', geri: 'geri' };
+  function dataIk(el) {
+    var ad = el.getAttribute('data-ik');
+    if (OYUN4 && el.closest && el.closest('#oyunEkrani')) {
+      if (OYUN_D[ad]) return e(OYUN_D[ad], 24, { tur: 'd' });
+      if (ad === 'disli') return e('ayarlar', 32);
+    }
+    return svg(ad);
+  }
   if (typeof document !== 'undefined') {
     // Sayfadaki data-ik="ad" öğelerine ikon başa eklenir (düğme yazısı korunur)
-    document.querySelectorAll('[data-ik]').forEach(function (el) { el.insertAdjacentHTML('afterbegin', svg(el.getAttribute('data-ik'))); });
+    document.querySelectorAll('[data-ik]').forEach(function (el) { el.insertAdjacentHTML('afterbegin', dataIk(el)); });
     if (!ESKI) {
       // v0.99.73: index.html'deki satır içi eski SVG'ler (data-ike="ad") E ailesiyle değişir; ?eski=1'de eskisi kalır.
       // data-ike-boy kademeyi seçer (verilmezse 24). Sınıflar korunur (CSS boyutları aynı).

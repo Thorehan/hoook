@@ -495,6 +495,14 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 101. Oyun içi üst gösterge ve duraklatma (v0.99.82, Görev 22, 4 dk)
+Adres: https://thorehan.github.io/hoook/ (karşılaştırma: `?eski=oyun`; kare hızı: `?olcum=1`)
+- [ ] Bir Hikâye bölümü oyna: üstteki üç rozet (ateşböceği, atış, akış) tek satırda, okunuyor mu? Akış sürerken akış rozeti turuncu çerçeve alıyor mu? Madalyayı kazanınca rozet turuncu çerçeveli, dolu ikonlu mu?
+- [ ] 1–3. bölümde rozetlerin altında adları (ateşböceği, atış, akış) yazıyor mu?
+- [ ] Günlük ve Haftalık'ta süre/puan ortada üstte, rozetler altında; üst üste binmiyor mu?
+- [ ] Duraklat (sağ üst daire): panel kartı açılıyor mu, madalya satırı doğru mu? Bölüm başındaki "Yeni bölge" kâğıdı açıkken duraklatınca kâğıt kartın üstüne binmiyor mu? Devam et / Baştan başla / Ana menü çalışıyor mu? Dişli → Ayarlar → Geri? Android geri tuşu duraklatmayı kapatıyor mu?
+- [ ] `?olcum=1` ile 34. bölümde ve Günlük'te 1 dk oyna, şeride dokunup özeti gönder; `?eski=oyun&olcum=1` ile aynısını yap (kare hızı kötüleşmemeli).
+
 ## 100. Dokununca gri daire kalmıyor (v0.99.81, 3 dk)
 Adres: https://thorehan.github.io/hoook/ (iPhone Safari'de dene)
 - [ ] Koleksiyon'da Çıra'ya birkaç kez dokun: Çıra savruluyor mu, üstünde gri-yeşil daire kalıyor mu?

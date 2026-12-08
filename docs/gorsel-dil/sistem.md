@@ -360,3 +360,30 @@ Kaynak: 4. tur taslağı (`tur4/rapor.md`, `tur4/pano4.*`), Fable onayı: Market
 - **Koleksiyon sahnesi, kısa ekran:** `k3Olcu` r'yi ayrıca `(sahne yüksekliği − 30) / 3,48` ile sınırlar. Böylece en uzun başlığın tepesi (Çıra merkezinin ~2r üstü: silindir, bere ponponu) ile halkanın altı arasında en az ~16 px ip kalır. 360×640'ta r ~51 (önce ~56), 375×667'de ~58 (önce ~63), 390×844 ve 430×932'de 78 (aynı).
 - **Market ürün sayfası önizlemesi:** `urunOnizle3` Koleksiyon sahnesinin ortak çizimini (`asiliCira`: ışık parıltısı, iz, alev, ip, kanca, halka, Çıra) kullanır. Boy panelden: `r = min((h − 43) / 3,3, genişlik × 0,2)`; 150 px panelde r ~32, 180 px panelde ~42. Hafif salınım (uçuş izinde geniş salınım ve iz), büyüme yok, hareket azaltmada durur. `?eski=1` eski `onizlemeCiz`.
 - Görüntü: `asama3/g21-ip-onizleme-4boy.jpg` (360 TR, 375 EN, 390 TR, 430 EN; silindir, bere, ürün sayfası). Ölçülen r: Koleksiyon 51 / 58 / 78 / 78, ürün önizlemesi 32 / 32 / 42 / 42.
+
+## 15 · Uygulama durumu · Aşama 4 (Görev 22, 08/12/2026)
+
+Yaklaşım ve kararlar `asama4/yaklasim.md` (Törehan 08/12: sonuç kartı B, HUD A, tanıtım C, Kapışma sonucu Aşama 5, duraklatmada sık madalya satırı, bölge kâğıdı panele, 1–3. bölümde rozet adları kalır). Geri dönüş `geri-donus-v0.99.81`. Karşılaştırma `?eski=oyun` (yalnız oyun içi) ya da `?eski=1`: `js/gorunum.js` → `oyunEski`; yeni görünüş `html.oyun4` altında.
+
+### 15.1 · HUD ve duraklatma (v0.99.82)
+
+- **HUD:** bölüm adı 12 px etiket (kutusuz, koyu gölgeli). Rozetler ince hap: 32 px, `rgba(26,20,48,.86)` zemin, 2 px `--g-k` kontur, üst ışık; bulanık gölge ve `backdrop-filter` yok. İkon D çizgisi 16 px (soluk); kazanılan madalya kor çerçeve + E dolu ikon 20 px (`game.js` → `hudIk`). Sayı Figtree 800 15/20 tabular. Akış sürerken çerçeve yarı kor, glif kor. Kaçan Kusursuz soluk (.55). 1–3. bölümde rozet adı 12 px.
+- **Günlük, Haftalık, Kapışma:** puan ya da süre ortada üstte hap (Figtree 800 22/26 tabular); rozetler hapın altına iner (`.serit:has(> #puan:not([hidden]))`). Taslaktaki "süre rozet satırında" yerine bu yol seçildi: Haftalık'ta puan + üç rozet 360 px'e tek satırda sığmıyor; iki modda aynı düzen kalsın.
+- **Duraklat düğmesi:** 44 px daire, D duraklat glifi.
+- **Duraklatma:** panel kartı (r 20, ip ve eğik tabela yok; açılırken 18 px kayarak solar, büyüme yok; hareket azaltmada anlık). Başlık Baloo 2 24. Bilgi satırı 12 px (Hikâye'de bölüm · metre; Günlük/Haftalık'ta bugünkü satır). Hikâye'de sık madalya satırı (`madalyaSik`: ikon + değer, ad ekran okuyucuda; kazanılan kor çerçeveli, kaçan soluk). Devam et birincil (kor, 56), Baştan başla ikincil (krem, 48), Ana menü üçüncül (panel, 48; mavi kalktı). Dişli 44 px daire, açıkken kor. Ayarlar alt görünümü aynı işlevle, satırlar panel diline.
+- **İkonlar (`js/ikon.js`):** E `kanca`, `akis`, `yildiz`; D `kanca`, `akis`, `metre`, `hiz`, `sure`, `su`, `alev`, `duraklat`, `bastan`, `ev`, `geri`, `yildiz`. D çizgisi 18 px ve altında 4,6 birim (~1,5 px). Oyun ekranındaki `data-ik` düğmeleri D çizgisiyle (`dataIk`).
+- **Dokunulmayan:** canvas'taki güç göstergesi (`drawGucHud`) ve mini yazılar; Kapışma'nın "Maçtan çık?" panosu ve sonuç kartı (Aşama 5).
+- **Hikâye kâğıdı:** duraklatma açıkken "Yeni bölge" / "Günün kuralı" kâğıdı gizlenir (360×640'ta kartın başlığını örtüyordu); kâğıt v0.99.84'te panele taşınınca bu kural kalkar.
+- **Ayarlar anahtarları:** görünür boyut 58×34 aynı; görünmez `::before` ile dokunma alanı 66×48.
+- **Kare süresi (yerel, başsız Chrome 390×844; 600 kare `KuyuDebug.kare` ortalaması ve rozet satırını 1000 kez yeniden yazıp yerleşim; ms):**
+
+| Ölçüm | v0.99.81 | v0.99.82 |
+|---|---|---|
+| 34. bölüm kare (3 ölçüm) | 0,569 · 0,540 · 0,404 | 0,572 · 0,535 · 0,420 |
+| 34. bölüm HUD yazımı | 1,77 · 1,84 · 1,19 | 2,09 · 1,47 · 1,32 |
+| Günlük kare (2 ölçüm) | 0,324 · 0,378 | 0,336 · 0,383 |
+| Günlük HUD yazımı | 0,84 · 1,20 | 0,87 · 1,29 |
+
+Fark gürültü içinde. HUD yalnız değer değişince yazılır (`lastHud`), yani karede değil olayda. Telefonda ölçüm telefon testi §101'de.
+
+Gerçek oyun görüntüleri: [360×640 TR](asama4/uygulama-82-360x640_tr.jpg), [430×932 EN](asama4/uygulama-82-430x932_en.jpg) (2. bölüm, 34. bölüm akış, duraklatma, Günlük, Haftalık, Kapışma).

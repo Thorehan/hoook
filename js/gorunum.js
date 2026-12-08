@@ -20,5 +20,9 @@
     l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Lilita+One&display=swap';
     document.head.appendChild(l);
   }
-  window.KuyuGorunum = { eski: eski, afis: afis };
+  // v0.99.82 (Aşama 4, oyun içi): ?eski=oyun yalnız oyun içini (HUD, duraklatma, kartlar) eski gösterir, ?eski=1 hepsini.
+  // Yeni oyun içi görünüş <html class="oyun4"> altında (css/arayuz.css sonu), game.js ve ikon.js oyunEski'ye bakar.
+  var oyunEski = eski || /[?&]eski=oyun(&|$)/.test(location.search);
+  if (!oyunEski) document.documentElement.classList.add('oyun4');
+  window.KuyuGorunum = { eski: eski, afis: afis, oyunEski: oyunEski };
 })();

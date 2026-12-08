@@ -5,6 +5,7 @@
   function dl(s, v) { return window.KuyuDil ? window.KuyuDil.T(s, v) : (v ? s.replace(/\{(\w+)\}/g, function (m, k) { return v[k] != null ? v[k] : m; }) : s); }
   function dlYer() { return window.KuyuDil && window.KuyuDil.aktif() !== 'tr' ? 'en-US' : 'tr-TR'; }
   // v0.99.73 (görsel dil Aşama 1): canvas başlık yazısı Baloo 2 800 (?eski=1'de Lilita One; js/gorunum.js)
+  var O4 = !(window.KuyuGorunum && window.KuyuGorunum.oyunEski); // v0.99.82 görsel dil Aşama 4 (oyun içi), ?eski=oyun ya da ?eski=1 eski görünüş
   function afisYazi(px) { return window.KuyuGorunum ? window.KuyuGorunum.afis(px) : '800 ' + px + 'px "Baloo 2", system-ui, sans-serif'; }
   var E = window.KuyuEngine, HAND = window.KuyuLevels, GEN = window.KuyuGen, GOREV = window.KuyuGorev, EKO = window.KuyuEkonomi, IST = window.KuyuIstat, NOT = window.KuyuNotlar, HY = window.KuyuHayalet, ONLINE = window.KuyuOnline, CFG = E.CFG;
   var $ = function (id) { return document.getElementById(id); };
@@ -1096,7 +1097,22 @@
   // kaçan söner. İlk 3 bölümde ikonların altında adları yazar. Günlük ve Haftalık'ta puan ortada büyük; metre, akış ve çarpan rozet.
   function rozet(cls, ik, deger, ad, aria, ek) {
     var etiket = mode === 'level' && levelNo <= 3;
-    return '<span class="rozet ' + cls + '" role="img" aria-label="' + aria + '">' + IKS(ik) + '<b>' + deger + '</b>' + (ek || '') + (etiket ? '<small>' + ad + '</small>' : '') + '</span>';
+    return '<span class="rozet ' + cls + '" role="img" aria-label="' + aria + '">' + hudIk(ik, / tam/.test(cls)) + '<b>' + deger + '</b>' + (ek || '') + (etiket ? '<small>' + ad + '</small>' : '') + '</span>';
+  }
+  // v0.99.82 (Aşama 4, docs/gorsel-dil/asama4/yaklasim.md §3): HUD'da D çizgisi (16 px, soluk), kazanılan madalya E dolu ikon
+  var HUD_D = { atesbocegi: 'ates', kanca: 'kanca', akis: 'akis', metre: 'metre', hiz: 'hiz', su: 'su', alev: 'alev' };
+  var HUD_E = { atesbocegi: 'ates', kanca: 'kanca', akis: 'akis' };
+  function hudIk(ik, tam) {
+    var KI = window.KuyuIkon;
+    if (!O4 || !KI || !KI.e) return IKS(ik);
+    if (tam && HUD_E[ik]) return KI.e(HUD_E[ik], 20);
+    return HUD_D[ik] ? KI.e(HUD_D[ik], 16, { tur: 'd' }) : IKS(ik);
+  }
+  // Sık madalya satırı (duraklatma, v0.99.83'te sonuç kartı): [{ ik, deger, aria, var, kacti }]
+  function madalyaSik(L) {
+    return '<div class="msik">' + L.map(function (o) {
+      return '<span class="msik-o' + (o.var ? ' var' : '') + (o.kacti ? ' kacti' : '') + '" role="img" aria-label="' + o.aria + '">' + hudIk(o.ik, o.var) + '<b>' + o.deger + '</b></span>';
+    }).join('') + '</div>';
   }
   // Haftalık hedef sırası (v0.96, İstişare 7): koşu başında bir kez kurulur: alınmamış hafta yıldızları, haftanın en iyisi
   // (rekorun), üstteki ligler. Puan ölçüsü sonuçtaki puan (çarpanlı, E.finalScore). Geçilen hedef kutlanır, sıradaki görünür.
@@ -4828,15 +4844,27 @@
       $('bastanYazi').textContent = dl('Yeni koşu');
     } else {
       var depth = Math.max(0, Math.round(sim.p.y / 20));
-      $('duraklatBilgi').textContent = noYazi(levelNo) + '. ' + def.name + ' · ' + depth + ' m · ' + dl('atış {a}/{b}', { a: sim.shots - sim.misses, b: def.par }) +
-        ' · ' + dl('ateşböceği {a}/{b}', { a: E.fireflyCount(sim), b: sim.fireflies.length });
+      $('duraklatBilgi').textContent = noYazi(levelNo) + '. ' + def.name + ' · ' + depth + ' m' + (O4 ? '' : ' · ' + dl('atış {a}/{b}', { a: sim.shots - sim.misses, b: def.par }) +
+        ' · ' + dl('ateşböceği {a}/{b}', { a: E.fireflyCount(sim), b: sim.fireflies.length }));
       $('bastanYazi').textContent = 'Baştan başla';
     }
+    durMadalya();
     syncPauseToggles();
     durAyarGoster(false);
     $('duraklat').classList.remove('kapaniyor');
     $('duraklat').hidden = false;
     $('devamBtn').focus({ preventScroll: true });
+  }
+  // v0.99.82 (Aşama 4, karar 5): duraklatmada madalya durumu sık satırla (yalnız Hikâye, Günlük/Haftalık'ta bilgi satırı yeter)
+  function durMadalya() {
+    var el = $('durMadalya'); if (!el) return;
+    if (!O4 || mode !== 'level') { el.hidden = true; el.innerHTML = ''; return; }
+    var n = E.fireflyCount(sim), ffT = sim.fireflies.length, shots = sim.shots - sim.misses, kus = shots <= def.par && !sim.donus;
+    var L = [];
+    if (ffT) L.push({ ik: 'atesbocegi', deger: n + '/' + ffT, aria: dl('ateşböceği {a} / {b}', { a: n, b: ffT }), var: n >= ffT });
+    L.push({ ik: 'kanca', deger: shots + '/' + def.par, aria: dl('atış {a}/{b}', { a: shots, b: def.par }), kacti: !kus });
+    L.push({ ik: 'akis', deger: 'x' + sim.maxCombo + '/' + def.flow, aria: dl('akış x{n}, hedef x{h}', { n: sim.maxCombo, h: def.flow }), var: sim.maxCombo >= def.flow });
+    el.innerHTML = madalyaSik(L); el.hidden = false;
   }
   // v0.90: pano kapanırken yukarı çekilir (hareket azaltma açıksa hemen gizlenir); oyun beklemeden sürer
   var durKapaT = 0;
