@@ -407,6 +407,7 @@
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     canvas.style.width = viewW + 'px'; canvas.style.height = viewH + 'px';
     canvas.style.top = Math.max(0, Math.round((box.height - viewH) / 2)) + 'px';
+    ogOfs.x = Math.round((box.width - viewW) / 2); ogOfs.y = Math.max(0, Math.round((box.height - viewH) / 2)); // v0.99.67: el ve etiket tuvale göre
     canvas.width = Math.round(viewW * DPR); canvas.height = Math.round(viewH * DPR);
     K = viewW / CFG.W;
     buildBricks();
@@ -781,8 +782,10 @@
   var HALKA_GUNLUK = '2026-11-26', HALKA_HAFTALIK = '2026-11-30';
   // Giriş tamponu basılan tarafı saklar (v0.99.50, Fable 06/12): Günlük 07/12'den, Haftalık 07/12 haftasından; eski gün ve hafta eski davranışta
   var TAMPON_GUNLUK = '2026-12-07', TAMPON_HAFTALIK = '2026-12-07';
-  function newEndlessDef() {
-    var d = newEndlessDef0();
+  // u: endlessUretici() (aynı tohumla yeniden kurulabilir: koşu başı tanıtımının gölge taraması, js/tanitim.js)
+  var sonsuzUret = null;
+  function newEndlessDef(u) {
+    var d = (u || endlessUretici())();
     d.halkaUstalik = dailyKey ? dailyKey >= HALKA_GUNLUK : weekKey ? weekKey >= HALKA_HAFTALIK : meydan ? (meydan.tur === 'h' ? haftaKey() >= HALKA_HAFTALIK : todayKey() >= HALKA_GUNLUK) : true;
     if (!(dailyKey ? dailyKey >= TAMPON_GUNLUK : weekKey ? weekKey >= TAMPON_HAFTALIK : meydan ? (meydan.tur === 'h' ? haftaKey() >= TAMPON_HAFTALIK : todayKey() >= TAMPON_GUNLUK) : true)) d.tamponEski = true;
     // v0.96: Günlük Kuyu 28/11'den itibaren bitişli (500 m; js/ekonomi.js → GUN_BITIS); Günlük meydan okuması açıldığı güne göre
@@ -790,7 +793,14 @@
     if (gk && EKO.gunBitisli(gk)) d.bitisM = EKO.GUN_BITIS.metre;
     return d;
   }
-  function newEndlessDef0() { return meydan ? (meydan.tur === 'h' ? GEN.createHaftalik(meydan.seed, korAyar(haftaKey(), KOR_HAFTALIK, ZINCIR_HAFTALIK)) : GEN.createEndless(meydan.seed, null, korAyar(todayKey(), KOR_GUNLUK, ZINCIR_GUNLUK, MAKARA_GUNLUK))) : dailyKey ? GEN.createEndless(dailySeed(dailyKey), GEN.gunKurali(dailyKey), korAyar(dailyKey, KOR_GUNLUK, ZINCIR_GUNLUK, MAKARA_GUNLUK)) : weekKey ? GEN.createHaftalik(tohum('kuyu-haftalik-' + weekKey), korAyar(weekKey, KOR_HAFTALIK, ZINCIR_HAFTALIK)) : GEN.createEndless((Date.now() ^ (Math.random() * 1e9)) >>> 0, sarkitDeneme ? GEN.KURAL_SARKIT : null, { kor: true, cark: true, akinti: true, zincirHalka: true }); }
+  function endlessUretici() { // her çağrıda yeni ayar nesnesi (üretici ayarı değiştirse de gölge ve gerçek ayrı)
+    var md = meydan, dk = dailyKey, wk = weekKey;
+    if (md) return md.tur === 'h' ? function () { return GEN.createHaftalik(md.seed, korAyar(haftaKey(), KOR_HAFTALIK, ZINCIR_HAFTALIK)); } : function () { return GEN.createEndless(md.seed, null, korAyar(todayKey(), KOR_GUNLUK, ZINCIR_GUNLUK, MAKARA_GUNLUK)); };
+    if (dk) return function () { return GEN.createEndless(dailySeed(dk), GEN.gunKurali(dk), korAyar(dk, KOR_GUNLUK, ZINCIR_GUNLUK, MAKARA_GUNLUK)); };
+    if (wk) return function () { return GEN.createHaftalik(tohum('kuyu-haftalik-' + wk), korAyar(wk, KOR_HAFTALIK, ZINCIR_HAFTALIK)); };
+    var sd = (Date.now() ^ (Math.random() * 1e9)) >>> 0, kr = sarkitDeneme ? GEN.KURAL_SARKIT : null; // serbest koşu: tohum bir kez seçilir
+    return function () { return GEN.createEndless(sd, kr, { kor: true, cark: true, akinti: true, zincirHalka: true }); };
+  }
   function reset() {
     kapTemizle(); // v0.99.35: önceki maçın perdesi, zamanlayıcıları ve rayı
     dalgalar = []; ucanlar = []; hizIz = 0; alevBoy = 0; alevBasCombo = 0;
@@ -804,7 +814,7 @@
       persist();
     }
     istatBitir('terk'); // Baştan başla / Yeni koşu
-    if (mode === 'endless') def = newEndlessDef();
+    if (mode === 'endless') { sonsuzUret = endlessUretici(); def = newEndlessDef(sonsuzUret); } else sonsuzUret = null;
     if (mode === 'kapisma') kapKur(); else sim = E.createSim(def); // v0.99.31: Kapışma'da sim maçın oyuncu tarafı
     hisSifirla(); anlarSifirla();
     notKur();
@@ -813,7 +823,7 @@
     if (mode === 'endless' || mode === 'kapisma') MZ.sahne('tas');
     MZ.kis(false);
     devamKapat();
-    parts = []; floaters = []; trail = []; winT = null; deadT = null; finalT = null; bekleyen = null; resultShown = false; lastHud = ''; introOgeSayisi = 0;
+    parts = []; floaters = []; trail = []; winT = null; deadT = null; finalT = null; bekleyen = null; resultShown = false; lastHud = '';
     $('katman').hidden = true;
     closePause(); closeIntro(true);
     paused = false; acc = 0; lastT = 0;
@@ -824,6 +834,7 @@
     perde = reduceMotion ? 0.6 : 1;
     updateHud(true);
     notGoster(); // önceki denemede bulunup su yetişen notun metni
+    ogKosu(); kosuBasiBak(); // v0.99.67: adım adım el ve koşu başı tanıtım kartı (docs/ogretim-yaklasim.md)
   }
 
   // ---------- Hayalet (js/hayalet.js) ----------
@@ -1135,13 +1146,14 @@
       }
       else if (e.type === 'erken') { if (sim.combo >= 2) { floatText(e.x, e.y - 24, 'erken!', '#8fa09c', 13, 'mini'); burst(e.x, e.y, 5, 'rgba(143,160,156,0.8)', 60, 0.35, 40); } }
       else if (e.type === 'kilit') tone(180, 0.05, 'square', 0.025);
-      else if (e.type === 'missShot') { if (mode === 'level') sk.bos = sim.t; if (!sim.def.bosBirak && !sk.acik) wantIntro('bos'); tone(300, 0.08, 'triangle', 0.04, 200); floatText(sim.p.x + (aim.x < 0 ? -30 : 30), sim.p.y - 26, 'bu tarafta yok', '#8fa09c', 12, 'mini'); burst(sim.p.x + (aim.x < 0 ? -44 : 44), sim.p.y - 52, 7, 'rgba(143,160,156,0.85)', 80, 0.45, 90); }
+      else if (e.type === 'missShot') { if (mode === 'level') sk.bos = sim.t; ogYanlis('bos'); tone(300, 0.08, 'triangle', 0.04, 200); floatText(sim.p.x + (aim.x < 0 ? -30 : 30), sim.p.y - 26, 'bu tarafta yok', '#8fa09c', 12, 'mini'); burst(sim.p.x + (aim.x < 0 ? -44 : 44), sim.p.y - 52, 7, 'rgba(143,160,156,0.85)', 80, 0.45, 90); }
       else if (e.type === 'boost') { SFX.combo(8); buzz(15); burst(e.x, e.y + 8, 12, '#6fd3ff', 180, 0.45, 200); floatText(e.x, e.y - 30, 'HIZ!', '#6fd3ff', 18); hizIz = reduceMotion ? 0 : 0.6; dalga(e.x, e.y, 'rgba(111,211,255,0.9)', 12, 44, 0.35, 3); }
       else if (e.type === 'rescue') { SFX.fire(); buzz(25); floatText(sim.p.x, sim.p.y - 26, 'kurtarma kancası', COL.gok, 14); }
       else if (e.type === 'attach') {
         if (mode === 'level' && e.what !== 'box' && sim.def.dusus && sim.dusTop != null && e.y + CFG.MIN_LEN > sim.dusTop + SK_ASAGI_PAY) sk.asagi = sim.t; // v0.99.66: aşağıdakine tutundu
         if (e.what !== 'box' && kpMin < KP_ESIK && lastT - kpT > 3000 && sim.status === 'play') kilPayi(); // v0.99.7
         kpMin = Infinity;
+        if (e.what !== 'box') ogTutun(e); // v0.99.67: adım adım el
         SFX.attach(); shake = Math.max(shake, 3); buzz(e.what === 'box' ? TIT.kutu : TIT.tutun);
         burst(e.x, e.y, 8, e.what === 'wood' || e.what === 'box' ? COL.ahsap : COL.bakir, 140, 0.4);
         // tutunma vurgusu: halka parlar ve titrer, Çıra ipe doğru esner
@@ -1149,7 +1161,6 @@
         vurgu = { x: e.x, y: e.y, t0: lastT, rp: rp0, ahsap: e.what === 'wood' || e.what === 'box' };
         if (!reduceMotion) ezil = { t0: lastT, ang: Math.atan2(e.y - sim.p.y, e.x - sim.p.x) };
       } else if (e.type === 'combo') {
-        wantIntro('akis');
         SFX.combo(e.combo);
         if (I10 && mode === 'level' && def && def.flow && e.combo === def.flow && !sim._akisHedef) {
           // v0.99.19: akış hedefine varış (Akış madalyası bu koşuda kazanıldı): büyük yazı, rozet parlar, üç nota
@@ -1236,7 +1247,7 @@
         burst(e.x, e.y + 6, 10, 'rgb(' + COL_CARK + ')', 170, 0.45, 200);
         floatText(e.x, e.y - 26, 'ÇARK!', 'rgb(' + COL_CARK + ')', 15 + Math.round(e.guc / 100));
       }
-      else if (e.type === 'kor') { wantIntro('kor'); tone(240, 0.16, 'sawtooth', 0.025, 360); }
+      else if (e.type === 'kor') { tone(240, 0.16, 'sawtooth', 0.025, 360); }
       else if (e.type === 'korSondu') {
         // kor söndü: tıslayan ses, duman, kısa titreşim; ip bırakıldı
         tone(700, 0.35, 'sine', 0.03, 160); buzz(20);
@@ -1278,7 +1289,7 @@
         dalga(e.x, e.y, COL.atesbocegi, 14, 46, 0.35, 3);
       }
       else if (e.type === 'gateOpen') { SFX.gate(); buzz(35); shake = Math.max(shake, 5); }
-      else if (e.type === 'waterStart') { wantIntro('su'); if (!sim.def.suTakip) { floatText(sim.p.x, sim.p.y + 40, 'su yükseliyor', COL.suAcik, 14, 'mini'); tone(70, 0.7, 'sine', 0.05, 55); shake = Math.max(shake, 2); } }
+      else if (e.type === 'waterStart') { if (!sim.def.suTakip) { floatText(sim.p.x, sim.p.y + 40, 'su yükseliyor', COL.suAcik, 14, 'mini'); tone(70, 0.7, 'sine', 0.05, 55); shake = Math.max(shake, 2); } }
       else if (e.type === 'devam') { perde = Math.max(perde, 0.7); tone(523, 0.12, 'triangle', 0.06, 784); burst(e.x, e.y, 18, '#ffd36a', 180, 0.5, -40); floatText(e.x, e.y - 34, 'devam!', '#ffd36a', 16); }
       else if (e.type === 'dead') {
         sk.why = e.why; // v0.99.66: sönme kartı nedeni (düşüş sınırı)
@@ -1305,7 +1316,7 @@
     ctx.restore();
     ctx.save(); ctx.translate(0, cam - pc);
     for (var y2 = start; y2 < pc + vh + tileH; y2 += tileH) { var bi = bolgeY((y2 + tileH / 2) / pf); if (bi) drawDecor(bi, Math.round(y2 / tileH), y2, t); }
-    if (sim.def.yazilar) drawYazilar(vh, pf, pc);
+    if (sim.def.yazilar && ogMod() !== 1) drawYazilar(vh, pf, pc); // v0.99.67: rehber açıkken 1. bölümün duvar yazıları yok
     ctx.restore();
     drawKenarGolge(vh);
     // bölgenin ortam ışığı (taş kuyuda yok)
@@ -2528,42 +2539,7 @@
     ctx.beginPath(); ctx.moveTo(ax + dir * 6, y); ctx.lineTo(ax - dir * 3, y - 6); ctx.lineTo(ax - dir * 3, y + 6); ctx.closePath(); ctx.fill();
   }
 
-  // İlk bölümde ekranın iki yarısını gösteren ipucu; birkaç tutunmadan sonra kaybolur.
-  var hintAlpha = 0;
-  function drawTouchHint(dt) {
-    var want = mode === 'level' && levelNo === 1 && !(bestKayit()[1] && bestKayit()[1].done) && sim.hooks < 4 && sim.status === 'play';
-    hintAlpha += ((want ? 1 : 0) - hintAlpha) * Math.min(1, dt * 4);
-    if (hintAlpha < 0.02) return;
-    var w = viewW, h = viewH;
-    ctx.save();
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.globalAlpha = hintAlpha;
-    ctx.fillStyle = 'rgba(47,179,166,0.10)'; ctx.fillRect(0, h * 0.45, w / 2, h * 0.55);
-    ctx.fillStyle = 'rgba(242,178,58,0.10)'; ctx.fillRect(w / 2, h * 0.45, w / 2, h * 0.55);
-    ctx.strokeStyle = 'rgba(231,238,233,0.35)'; ctx.setLineDash([6, 6]); ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(w / 2, h * 0.47); ctx.lineTo(w / 2, h - 8); ctx.stroke(); ctx.setLineDash([]);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    var y = h * 0.8;
-    thumbIcon(w * 0.25, y - 40, COL_SOL); thumbIcon(w * 0.75, y - 40, COL_SAG);
-    ctx.font = '800 17px "Baloo 2", system-ui, sans-serif';
-    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(8,13,14,0.9)';
-    ctx.strokeText('\u25C0 Sola dokun', w * 0.25, y); ctx.fillStyle = COL_SOL; ctx.fillText('\u25C0 Sola dokun', w * 0.25, y);
-    ctx.strokeText(dl('Sağa dokun') + ' \u25B6', w * 0.75, y); ctx.fillStyle = COL_SAG; ctx.fillText(dl('Sağa dokun') + ' \u25B6', w * 0.75, y);
-    ctx.font = '600 13px "Figtree", system-ui, sans-serif';
-    ctx.strokeText(dl('Basılı tut: ipe sarıl · Bırak: savrul'), w / 2, y + 30);
-    ctx.fillStyle = 'rgba(231,238,233,0.9)'; ctx.fillText(dl('Basılı tut: ipe sarıl · Bırak: savrul'), w / 2, y + 30);
-    ctx.restore();
-  }
-  function thumbIcon(x, y, color) {
-    var bob = Math.sin(performance.now() / 300) * 3;
-    ctx.save();
-    ctx.globalAlpha *= 0.9;
-    ctx.fillStyle = color;
-    ctx.beginPath(); ctx.ellipse(x, y + bob, 11, 14, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    ctx.beginPath(); ctx.ellipse(x, y + bob - 6, 6, 5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
+  // v0.99.67: 1. bölümün iki yarı ipucu (drawTouchHint) kalktı; yerine adım adım el (ogCiz, docs/ogretim-yaklasim.md §1)
 
   function drawParticles(dt) {
     for (var i = parts.length - 1; i >= 0; i--) {
@@ -2734,7 +2710,8 @@
     drawKovaIsigi(t);
     drawUnvan(t);
     drawUcanlar(dt);
-    drawTouchHint(dt);
+    ogGuncelle(dt); ogCiz(dt); // v0.99.67: 1. bölüm adım adım el
+    drawEtiketIp();
     drawGucHud();
     if (finalT !== null) drawFinal();
     drawFlas(t);
@@ -3028,7 +3005,7 @@
     handleEvents();
     if (window.KuyuMuzik) window.KuyuMuzik.yogunluk(sim.status === 'play' && sim.combo >= 2 ? (sim.combo - 1) / 12 : 0);
     if (mode === 'endless' && sim.status === 'play') { var nb = bolgeY(sim.topY); if (nb !== sonsuzBolge) { /* en yüksek noktaya göre: sınırda inip çıkınca tekrar etmez */ sonsuzBolge = nb; MZ.sahne(BOLGELER[nb].id); floatText(sim.p.x, sim.p.y - 40, BOLGELER[nb].ad, 'rgb(' + BOLGELER[nb].isik + ')', 18); bolgeDuyur(nb, E.meters(sim) + ' m'); } }
-    if (sim.status === 'play' && !paused && mode !== 'kapisma') maybeIntro(); // maç tanıtım kartıyla durmaz
+    if (!paused && mode !== 'kapisma') etiketKare(); // v0.99.67: bölüm içinde kart yok, asılı etiket (maçta yok)
     kameraIlerlet(dt);
     render(t, dt);
     updateHud();
@@ -3742,6 +3719,8 @@
   };
   function kazanimHtml(r, ates, al) {
     var items = [];
+    // v0.99.67: ilk akışın açıklaması koşu bitince (bölüm içinde kart yok), bir kez
+    if (!save.seen.akis && sim && sim.maxCombo >= 2 && mode !== 'kapisma') { save.seen.akis = true; persist(); items.push('<li class="kz-akis">' + INTRO.akis.i + '<span><small>' + dl('Yeni: Akış!') + '</small>' + dl(INTRO.akis.m) + '</span></li>'); }
     // v0.99.35: altın satırı (Görev 2): +n ve bugünkü sayaç; tavan dolunca "yarın yine"
     if (al && al.n > 0) items.push('<li class="kz-altin">' + IKS('sikke') + '<span><small>' + (al.bugun >= al.tavan ? dl('Bugünkü altın tamam ({a}/{b}) · yarın yine', { a: al.bugun, b: al.tavan }) : dl('Bugün altın {a}/{b}', { a: al.bugun, b: al.tavan })) + '</small>' + dl('Altın') + '</span><em>+' + al.n + '</em></li>');
     else if (al && al.bugun >= al.tavan) items.push('<li class="kz-altin tamam">' + IKS('sikke') + '<span><small>' + dl('yarın yine') + '</small>' + dl('Bugünkü altın tamam ({a}/{b})', { a: al.bugun, b: al.tavan }) + '</span></li>');
@@ -4114,110 +4093,387 @@
   }
 
   // ---------- tanıtım kartları ----------
-  // Yeni bir şey ilk kez görüldüğünde oyun durur, kısa bir kart çıkar. Her kart bir kez (save.seen).
+  // Her kart bir kez (save.seen), tek cümle. v0.99.67'den beri yalnız koşu başında açılır (kosuBasiBak); bölüm içinde asılı etiket.
   var INTRO = {
-    ff: { t: 'Ateşböceği halkası', m: 'İçinde ateşböceği var. Bu halkaya tutun ya da içinden geç, ateşböceği senin. İstemezsen diğer tarafa git.',
+    ff: { t: 'Ateşböceği halkası', m: 'Tutun ya da içinden geç: ateşböceği senin.',
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#e8f27c" opacity=".18"/><circle cx="32" cy="32" r="13" fill="none" stroke="#e8f27c" stroke-width="4"/><circle cx="32" cy="32" r="4" fill="#fbffd8"/></svg>' },
-    hiz: { t: 'Hız halkası', m: 'Tutun ve bırak: yukarı fırlarsın. Çekilirken bırakırsan daha da hızlanırsın; hız bölüm ödülünü çarpar.',
+    hiz: { t: 'Hız halkası', m: 'Tutun, varmadan bırak: yukarı fırlarsın.',
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="40" r="13" fill="none" stroke="#6fd3ff" stroke-width="4"/><path d="M24 20l8-8 8 8M24 29l8-8 8 8" fill="none" stroke="#6fd3ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
-    ahsap: { t: 'Ahşap', m: 'Kanca ahşaba saplanır, taştan seker. Kahverengi panelin olduğu yana dokun, duvardan duvara tırman.',
+    ahsap: { t: 'Ahşap', m: 'Kanca ahşaba saplanır: panelin olduğu yana bas.',
       i: '<svg viewBox="0 0 64 64"><rect x="8" y="10" width="14" height="44" fill="#26312f"/><rect x="22" y="14" width="9" height="36" rx="2" fill="#a2693a" stroke="#6e4223" stroke-width="2"/><path d="M22 24h9M22 34h9M22 44h9" stroke="#6e4223" stroke-width="1.6"/><path d="M56 50L31 30" stroke="#eadfc4" stroke-width="2.5"/><circle cx="56" cy="50" r="6" fill="#f26a3a"/></svg>' },
-    kutu: { t: 'Kutu ve düğme', m: 'Kanca hafif şeyleri sana çeker. Kutuyu kendine çek ve düğmenin üstüne düşür; kapak açılır.',
+    kutu: { t: 'Kutu ve düğme', m: 'Kutuyu kendine çek, düğmeye düşür: kapak açılır.',
       i: '<svg viewBox="0 0 64 64"><rect x="20" y="14" width="24" height="24" rx="2" fill="#a2693a" stroke="#6e4223" stroke-width="2.5"/><path d="M22 16l20 20M42 16L22 36" stroke="#6e4223" stroke-width="2.5"/><rect x="14" y="48" width="36" height="5" rx="2" fill="#d08a45"/><rect x="10" y="53" width="44" height="5" fill="#7a4b22"/></svg>' },
-    su: { t: 'Su', m: 'Sonsuz Kuyu\'da su altında bekler; yalnız düşersen yakalar, uzun asılı kalırsan yavaşça yükselir. Bölümlerde su sürekli yükselir: asılı bekleme, tırman.',
+    su: { t: 'Su', m: 'Su altında bekler: düşersen yakalar.',
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="18" r="7" fill="#f26a3a"/><path d="M4 40c6-5 10-5 14 0s10 5 14 0 10-5 14 0 10 5 14 0V60H4z" fill="#1c6a72"/><path d="M4 40c6-5 10-5 14 0s10 5 14 0 10-5 14 0 10 5 14 0" fill="none" stroke="#5fc3c9" stroke-width="3"/><path d="M32 34v-6" stroke="#5fc3c9" stroke-width="3" stroke-linecap="round"/><path d="M28 31l4-4 4 4" fill="none" stroke="#5fc3c9" stroke-width="3" stroke-linecap="round"/></svg>' },
-    bolgeSu: { t: 'Su artık seni izliyor', m: 'Kuyu artık ciddileşir. Su, tutunduğun en yüksek halkanın altında bekler: acele etmene gerek yok, ama düşersen yakalar. Yanlış tarafa basarsan ip bırakılır. Önce işarete bak, sonra dokun.',
+    bolgeSu: { t: 'Su artık seni izliyor', m: 'Su en yüksek halkanın altında bekler: düşersen yakalar.',
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="14" r="7" fill="none" stroke="#d08a45" stroke-width="3.5"/><path d="M32 21v9" stroke="#eadfc4" stroke-width="2.5"/><circle cx="32" cy="34" r="6" fill="#f26a3a"/><path d="M32 42v6M28 45l4 4 4-4" stroke="#5fc3c9" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 54c6-5 10-5 14 0s10 5 14 0 10-5 14 0 10 5 14 0V64H4z" fill="#1c6a72"/><path d="M4 54c6-5 10-5 14 0s10 5 14 0 10-5 14 0 10 5 14 0" fill="none" stroke="#5fc3c9" stroke-width="3"/></svg>' },
-    akis: { t: 'Akış!', m: 'İpi halkaya varmak üzereyken bırakıp havadayken sıradakine tutundun. Zincir uzadıkça Akış madalyası ve puan gelir. Çok erken bırakmak, uzun asılı kalmak ve boş atış zinciri bitirir.',
+    akis: { t: 'Akış!', m: 'Varmadan bırak, havada sıradakine tutun: akış uzar.',
       i: '<svg viewBox="0 0 64 64"><path d="M6 40C14 22 22 22 30 40S46 58 58 30" fill="none" stroke="#e8f27c" stroke-width="5" stroke-linecap="round"/><text x="40" y="22" fill="#e8f27c" font-family="Baloo 2, sans-serif" font-weight="800" font-size="16">x2</text></svg>' },
-    guc_kalkan: { t: 'Kalkan', m: 'Mavi kalkanı topla: bir sonraki düşüşünü affeder. Suya değince son güvenli halkaya sıçrarsın. Bir tane taşınır.',
+    guc_kalkan: { t: 'Kalkan', m: 'Bir düşüşünü affeder: son güvenli halkaya sıçrarsın.',
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="rgba(127,214,255,.15)" stroke="#7fd6ff" stroke-width="3"/><path d="M32 16l12 4-1 13c-2 7-6 11-11 13-5-2-9-6-11-13l-1-13z" fill="rgba(127,214,255,.4)" stroke="#bfeaff" stroke-width="2.5" stroke-linejoin="round"/></svg>' },
-    guc_fener: { t: 'Fener', m: '8 saniye boyunca çevrendeki ateşböcekleri sana gelir. Zincir ve fırlatma yolunun ateşböcekleri hariç: onlar beceri ister.',
+    guc_fener: { t: 'Fener', m: '8 saniye boyunca çevrendeki ateşböcekleri sana gelir.',
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="none" stroke="#ffd36a" stroke-width="2" stroke-dasharray="4 6"/><rect x="25" y="22" width="14" height="20" fill="#2b2118"/><rect x="28" y="26" width="8" height="12" fill="#ffd36a"/><rect x="23" y="19" width="18" height="4" fill="#2b2118"/><rect x="23" y="41" width="18" height="4" fill="#2b2118"/></svg>' },
-    guc_kanat: { t: 'Kanat', m: '3 saniye boyunca kendiliğinden yükselirsin; kanca atılmaz. Kanat bitince yukarı fırlarken sıradaki halkaya dokun.',
+    guc_kanat: { t: 'Kanat', m: '3 saniye kendiliğinden yükselirsin, sonra sıradakine bas.',
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="36" r="9" fill="#f26a3a"/><path d="M24 34c-10-2-14-10-14-18 5 5 10 7 15 8z" fill="#dcf5ff"/><path d="M40 34c10-2 14-10 14-18-5 5-10 7-15 8z" fill="#dcf5ff"/><path d="M32 20v-10M26 14l6-6 6 6" stroke="#c8f0ff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>' },
-    zincir: { t: 'Ateşböceği zinciri', m: 'Parlak ateşböcekleri sıralıdır: 1, 2, 3. Hepsini akış kopmadan (ipi halkaya varmak üzereyken bırakıp havadayken tutunarak) alırsan +{n} ateşböceği kazanırsın; akış koparsa zincir söner.',
+    zincir: { t: 'Ateşböceği zinciri', m: '1, 2, 3\'ü akış kopmadan al: +{n} ateşböceği.',
       i: '<svg viewBox="0 0 64 64"><path d="M12 48L32 32L52 16" stroke="#ffd36a" stroke-width="2" stroke-dasharray="2 5" fill="none"/><circle cx="12" cy="48" r="6" fill="none" stroke="#ffd36a" stroke-width="2.5"/><circle cx="32" cy="32" r="6" fill="none" stroke="#ffd36a" stroke-width="2.5"/><circle cx="52" cy="16" r="6" fill="none" stroke="#ffd36a" stroke-width="2.5"/><circle cx="12" cy="48" r="2.5" fill="#fff3c4"/><circle cx="32" cy="32" r="2.5" fill="#fff3c4"/><circle cx="52" cy="16" r="2.5" fill="#fff3c4"/></svg>' },
-    firlat: { t: 'Fırlatma yolu', m: 'Turuncu oklu halka yukarıdaki bir ateşböceğine çıkar: tutun, ip halkaya varmak üzereyken bırak ve fırla; ateşböceği halkası ancak uçarken menzile girer ve yalnız akışla (sönük değilken) alınır. Asılı kalırsan ulaşamazsın, ana yoldan devam edersin.',
+    firlat: { t: 'Fırlatma yolu', m: 'Turuncu oklu halkadan akışla fırla, ateşböceğine uzan.',
       i: '<svg viewBox="0 0 64 64"><circle cx="22" cy="50" r="8" fill="none" stroke="#ff9a3c" stroke-width="4"/><path d="M15 36l7-6 7 6M15 28l7-6 7 6" fill="none" stroke="#ffaa50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 40C28 22 36 14 46 12" fill="none" stroke="#ffaa50" stroke-width="2" stroke-dasharray="3 4"/><circle cx="48" cy="12" r="7" fill="none" stroke="#d08a45" stroke-width="3.5"/></svg>' },
-    sarkac: { t: 'Sarkaç halka', m: 'Zincirde sağa sola sallanır. Hangi taraftaysa o tarafa dokun; işaret onu gösterir. Uzaksa biraz bekle. Tutununca seni de sallar, doğru anda bırakırsan savrulursun.',
+    sarkac: { t: 'Sarkaç halka', m: 'Sallanır: hangi yandaysa o yana bas.',
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="8" r="4" fill="#3a4743"/><path d="M32 10L44 40" stroke="#c9d1cf" stroke-width="2.5" stroke-dasharray="3 3"/><circle cx="46" cy="46" r="9" fill="none" stroke="#d08a45" stroke-width="4"/><path d="M14 50c4 6 10 8 16 8" fill="none" stroke="#c9d1cf" stroke-width="2" stroke-linecap="round" opacity=".5"/></svg>' },
-    gecit: { t: 'Geçit', m: 'Mor girdaplı halkaya tutun: yaklaşınca seni yukarıdaki mor çıkış halkasına taşır, orada asılı kalırsın. Kestirmedir; istemezsen normal yoldan devam et.',
+    gecit: { t: 'Geçit', m: 'Mor halkaya tutun: seni yukarıdaki mor çıkışa taşır.',
       i: '<svg viewBox="0 0 64 64"><circle cx="20" cy="46" r="10" fill="none" stroke="#c38bff" stroke-width="4"/><path d="M16 46a4 4 0 1 1 4 4" fill="none" stroke="#c38bff" stroke-width="2.5" stroke-linecap="round"/><circle cx="46" cy="16" r="10" fill="none" stroke="#c38bff" stroke-width="4"/><circle cx="46" cy="16" r="15" fill="none" stroke="#c38bff" stroke-width="2" opacity=".5"/><path d="M26 38L40 24" stroke="#c38bff" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round"/></svg>' },
-    yay: { t: 'Yay halkası', m: 'Bu halkaya tutun: ulaştığın an seni okun yönüne fırlatır, bırakmana gerek yok. Tepede kısa süzülürsün; o sırada sıradakine dokun, akış sürer.',
+    yay: { t: 'Yay halkası', m: 'Tutun: seni okun yönüne fırlatır.',
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="38" r="12" fill="none" stroke="#9be37a" stroke-width="4"/><path d="M26 54l12-3-12-3 12-3" fill="none" stroke="#9be37a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 18l8-8 8 8" fill="none" stroke="#9be37a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
-    kapi: { t: 'Rüzgâr şeridi', m: 'Akışın sürerken (x2 ve üstü) şeridin içinden yukarı geç: akış bir artar, puan gelir. Akış yoksa şerit söner; geçmek zorunda değilsin.',
+    kapi: { t: 'Rüzgâr şeridi', m: 'Akış sürerken içinden geç: akış bir artar.',
       i: '<svg viewBox="0 0 64 64"><path d="M8 40h48" stroke="#e8f27c" stroke-width="4" stroke-linecap="round"/><circle cx="8" cy="40" r="4" fill="#e8f27c"/><circle cx="56" cy="40" r="4" fill="#e8f27c"/><path d="M20 32v-10M32 30v-14M44 32v-10" stroke="#e8f27c" stroke-width="2.5" stroke-linecap="round" opacity=".75"/><circle cx="32" cy="52" r="6" fill="#f26a3a"/></svg>' },
-    bos: { t: 'Bu tarafta hedef yok', m: 'Kanca boşa gitti. Boş atış akışı bitirir ve kanca kısa süre kilitlenir. Taş Kuyu\'da ip kalır; Maden\'den sonra ve Sonsuz Kuyu\'da ip de bırakılır. Turkuaz (sol) ya da sarı (sağ) işaretin olduğu yana dokun.',
-      i: '<svg viewBox="0 0 64 64"><circle cx="20" cy="40" r="11" fill="none" stroke="#2fb3a6" stroke-width="3.5" stroke-dasharray="5 4"/><path d="M44 30l10 10M54 30L44 40" stroke="#f2b23a" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg>' },
-    kurtarma: { t: 'Kurtarma kancası', m: 'Menzilde hiç hedef kalmadı. Ekrana dokun: kanca en yakın yukarı halkaya kadar uzanır.',
+    bosBirak: { t: 'Boş yan ipi bırakır', m: 'Burada boş yana basarsan ip de bırakılır.',
+      i: '<svg viewBox="0 0 64 64"><circle cx="18" cy="14" r="8" fill="none" stroke="#d08a45" stroke-width="3.5"/><path d="M18 22L26 38" stroke="#eadfc4" stroke-width="2.5" stroke-dasharray="3 4"/><circle cx="28" cy="42" r="6" fill="#f26a3a"/><path d="M42 18l10 10M52 18L42 28" stroke="#f2b23a" stroke-width="4" stroke-linecap="round"/><path d="M28 50v8M24 54l4 4 4-4" stroke="#5fc3c9" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    kurtarma: { t: 'Kurtarma kancası', m: 'Dokun: kanca uzanır',
       i: '<svg viewBox="0 0 64 64"><circle cx="46" cy="12" r="8" fill="none" stroke="#d08a45" stroke-width="3.5"/><path d="M18 54L44 18" stroke="#bfe6ee" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/><circle cx="16" cy="56" r="6" fill="#f26a3a"/></svg>' },
-    akinti: { t: 'Akıntı sütunu', m: 'Mavi sütunda hava yukarı eser. Akış sürerken (x2 ve üstü) içinden ipsiz geçersen süzülerek yükselirsin: atılmadan birkaç halka geçebilirsin. Akış yokken sütun söner, etkisi olmaz. İstediğin an bir halkaya atılabilirsin.',
+    akinti: { t: 'Akıntı sütunu', m: 'Akış sürerken içinden ipsiz geç: süzülerek yükselirsin.',
       i: '<svg viewBox="0 0 64 64"><rect x="20" y="6" width="24" height="52" rx="6" fill="#96d2ff" opacity=".18"/><path d="M26 46v-12M32 52v-16M38 44v-12" stroke="#96d2ff" stroke-width="2.5" stroke-linecap="round"/><path d="M24 22l8-8 8 8" fill="none" stroke="#96d2ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="30" r="6" fill="#f26a3a"/></svg>' },
-    cark: { t: 'Döner çark', m: 'Çarkın üç halkası yavaşça döner. Yükselen halkaya tutun: seni yukarı taşır. Halka yükselirken bırakırsan çark seni fırlatır; parlayan halka doğru anı gösterir. Uzaktaysa bir an bekle, çark acele etmez.',
+    cark: { t: 'Döner çark', m: 'Yükselen halkaya tutun, yükselirken bırak: fırlarsın.',
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="none" stroke="#8fd3c7" stroke-width="2" stroke-dasharray="4 5" opacity=".6"/><path d="M32 32L32 12M32 32L49 42M32 32L15 42" stroke="#46504e" stroke-width="3"/><circle cx="32" cy="32" r="5" fill="#2a302f" stroke="#8fd3c7" stroke-width="2"/><circle cx="32" cy="12" r="6" fill="none" stroke="#d08a45" stroke-width="3.5"/><circle cx="49" cy="42" r="6" fill="none" stroke="#d08a45" stroke-width="3.5"/><circle cx="15" cy="42" r="6" fill="none" stroke="#d08a45" stroke-width="3.5"/><path d="M52 22a22 22 0 0 0-8-9" fill="none" stroke="#8fd3c7" stroke-width="2.5" stroke-linecap="round"/></svg>' },
-    kor: { t: 'Kor halka', m: 'Kızıl halka kordur: tutunabilirsin ama 1,5 saniye sonra söner ve seni bırakır. Çevresindeki yay kalan süreyi gösterir. Asılı bekleme, sıradakine atıl. Sönen kor bir an sonra yeniden kızarır.',
+    kor: { t: 'Kor halka', m: '1,5 saniye sonra söner: hemen sıradakine atıl.',
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="16" fill="#ff6a3a" opacity=".18"/><circle cx="32" cy="34" r="11" fill="none" stroke="#ff6a3a" stroke-width="4"/><path d="M32 15a19 19 0 0 1 18 13" fill="none" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/><path d="M28 56c0-4 4-5 4-9 2 3 4 5 4 9" fill="#ffb347" opacity=".8"/></svg>' },
-    sarkit: { t: 'Sarkıt', m: 'Bazı halkaların üstünde sarkıt var. Titremeye başlayınca o halkadan ayrıl: düşerken asılıysan ipi koparır. Yanmazsın, hemen başka halkaya tutun. Son anda ayrılmak ustalıktır.',
+    sarkit: { t: 'Sarkıt', m: 'Titremeye başlayınca o halkadan ayrıl.',
       i: '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="9" rx="14" ry="5" fill="#3a3f4a" stroke="#15112a" stroke-width="2.5"/><path d="M24 12h16l-6 22h-4z" fill="#9aa3ad" stroke="#15112a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="48" r="10" fill="none" stroke="#ff6a3c" stroke-width="4"/><circle cx="48" cy="38" r="7" fill="#ff6a3c" stroke="#15112a" stroke-width="2"/><path d="M48 34v5M48 41.5v.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>' },
-    yuzen: { t: 'Yüzen halka', m: 'Su gelince şamandıra yüzer ve tutunanı suyla birlikte taşır. Tavana varınca durur, su yükselmeye devam eder: tepeye varmadan sıradakine atıl. Su altında kalan halkaya tutunulmaz.',
+    yuzen: { t: 'Yüzen halka', m: 'Su gelince yüzer ve seni taşır: tepeye varmadan atıl.',
       i: '<svg viewBox="0 0 64 64"><path d="M32 6v40" stroke="#7cc4aa" stroke-width="2" stroke-dasharray="2 4" opacity=".6"/><path d="M20 6h24l-4 4H24z" fill="#2d3a36" stroke="#7cc4aa" stroke-width="2"/><circle cx="32" cy="20" r="7" fill="none" stroke="#5fd0b4" stroke-width="3.5"/><path d="M32 27v6" stroke="#1b1310" stroke-width="3"/><ellipse cx="32" cy="38" rx="11" ry="7" fill="#e9e2cf" stroke="#15112a" stroke-width="2"/><path d="M23 33v10M41 33v10" stroke="#e2503a" stroke-width="5"/><path d="M4 46c6-5 10-5 14 0s10 5 14 0 10-5 14 0 10 5 14 0V60H4z" fill="#1c6a72"/><path d="M4 46c6-5 10-5 14 0s10 5 14 0 10-5 14 0 10 5 14 0" fill="none" stroke="#5fc3c9" stroke-width="3"/><path d="M52 30v-10M48 24l4-4 4 4" stroke="#5fc3c9" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
-    makara: { t: 'Makara halkası', m: 'Tutun: makara seni rayında hızla yukarı taşır. Halka rayın altın parçasındayken bırakırsan fırlarsın. Erken bırakırsan yalnız taşınırsın; tepede kalırsan akış kopar.',
+    makara: { t: 'Makara halkası', m: 'Tutun, rayın altın parçasında bırak: fırlarsın.',
       i: '<svg viewBox="0 0 64 64"><path d="M18 6h28v6H18z" fill="#5b3f2a" stroke="#15112a" stroke-width="2"/><circle cx="32" cy="16" r="8" fill="#2a2426" stroke="#15112a" stroke-width="2"/><circle cx="32" cy="16" r="2.5" fill="#d9c3a0"/><path d="M27 16v42M37 16v42" stroke="#968476" stroke-width="2"/><path d="M27 24h10v16H27z" fill="#ffd36a" opacity=".35"/><path d="M26 24v16M38 24v16" stroke="#ffd36a" stroke-width="3"/><path d="M40 16v28" stroke="#2a2426" stroke-width="2.4" stroke-dasharray="4 3"/><circle cx="32" cy="46" r="7" fill="none" stroke="#d9a43a" stroke-width="3.5"/><path d="M50 40V26M45 31l5-5 5 5" stroke="#ffd36a" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
-    kayma: { t: 'El yorulur', m: 'Sonsuz Kuyu\'da asılı kaldıkça çevrendeki yay azalır; bitince elin kayar. Akışta kal, beklemeden tırman.',
+    kayma: { t: 'El yorulur', m: 'Asılı kaldıkça yay azalır, bitince elin kayar.',
       i: '<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="10" fill="#f26a3a"/><circle cx="32" cy="34" r="18" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="4"/><path d="M32 16a18 18 0 0 1 17 12" fill="none" stroke="#f26a3a" stroke-width="4" stroke-linecap="round"/></svg>' }
   };
-  var introOpen = false, introWant = [];
-  function wantIntro(key) { if (!save.seen[key] && introWant.indexOf(key) < 0) introWant.push(key); }
+  // v0.99.67 (Görev 9 Karar 2, docs/ogretim-yaklasim.md §2): bölüm içinde oyunu durduran kart yok. Kart yalnız koşu başında
+  // (ilk dokunuştan önce; Çıra çengelde ya da zeminde), en çok 2 satır: önce kurallar (su, su izliyor, boş yan, el yorulur), sonra
+  // nesneler ilk karşılaşma sırasıyla (Hikâye: bölüm taranır; Günlük/Haftalık: aynı tohumla gölge kuyu 300 m üretilir, js/tanitim.js).
+  // Kalan yeni nesneler bu koşuda "YENİ" rozetli asılı etiket alır, kartı sonraki koşuda. Kart görülen nesnenin etiketi en çok iki koşu.
+  var TAN = window.KuyuTanitim || null;
+  var introOpen = false, introAcT = 0, INTRO_KORUMA_MS = 600;
+  var OGE_KART = ['ff', 'hiz', 'ahsap', 'kutu', 'kapi', 'yay', 'gecit', 'sarkac', 'firlat', 'zincir', 'kor', 'cark', 'akinti', 'sarkit', 'yuzen', 'makara', 'guc_kalkan', 'guc_fener', 'guc_kanat'];
   function inView(y) { var vh = viewH / K; return y > cam + 30 && y < cam + vh - 40; }
-  // Yeni öğe kartları (halka türleri, ahşap, kutu): el yapımı 1–6. bölümler dışında bir koşuda en çok bir tane;
-  // kalanı sonraki bölümlerde gelir. 7. bölümde yay, sarkaç ve şerit birlikte ilk kez çıkıyordu (art arda 3 kart).
-  // Acil kartlar (boş atış, kurtarma, su, akış, el yorulması) sınırsız.
-  var OGE_KARTLARI = ['ff', 'hiz', 'ahsap', 'kutu', 'kapi', 'yay', 'gecit', 'sarkac', 'firlat', 'zincir', 'kor', 'cark', 'akinti', 'sarkit'], introOgeSayisi = 0;
-  function ogeSiniri() { return mode !== 'level' && introOgeSayisi >= 1; } // Hikâye bölümleri öğreticidir: kart sınırı yok
-  function maybeIntro() {
-    if (introOpen || pauseOpen || sim.t < 0.6) return;
-    // yüzen halka denemesi: kart her sayfa açılışında bir kez (kayda yazılmaz)
-    if (yuzDeneme && !yuzKart && sim.rings.some(function (r) { return r.yuzen && inView(r.y); })) { yuzKart = true; openIntro('yuzen'); return; }
-    if (yuzDeneme && !makKart && sim.rings.some(function (r) { return r.makara && inView(r.y); })) { makKart = true; openIntro('makara'); return; }
-    // ekranda ilk kez görünenler
-    if (!save.seen.ff && sim.rings.some(function (r) { return r.ff && !r.got && inView(r.y); })) wantIntro('ff');
-    if (!save.seen.hiz && sim.rings.some(function (r) { return r.hiz && inView(r.y); })) wantIntro('hiz');
-    if (!save.seen.kapi && sim.rings.some(function (r) { return r.kapi && !r.got && inView(r.y); })) wantIntro('kapi');
-    if (!save.seen.yay && sim.rings.some(function (r) { return r.yay != null && inView(r.y); })) wantIntro('yay');
-    if (!save.seen.gecit && sim.rings.some(function (r) { return r.gecit && inView(r.y); })) wantIntro('gecit');
-    if (!save.seen.sarkac && sim.rings.some(function (r) { return r.sw && inView(r.y); })) wantIntro('sarkac');
-    if (!save.seen.firlat && sim.rings.some(function (r) { return r.firlat && inView(r.y); })) wantIntro('firlat');
-    if (!yuzDeneme && !save.seen.makara && sim.rings.some(function (r) { return r.makara && inView(r.y); })) wantIntro('makara'); // v0.99.53: Sarnıç ve Günlük'te ilk makarada bir kez
-    if (!save.seen.kor && sim.rings.some(function (r) { return r.kor && inView(r.y); })) wantIntro('kor');
-    if (!save.seen.sarkit && sim.rings.some(function (r) { return r.sarkit && inView(r.y - 130); })) wantIntro('sarkit');
-    if (!save.seen.cark && sim.rings.some(function (r) { return r.cark && inView(r.y); })) wantIntro('cark');
-    if (!save.seen.akinti && sim.akintilar && sim.akintilar.some(function (a) { return inView(a.y + a.h - 60); })) wantIntro('akinti');
-    if (sim.gucler) ['kalkan', 'fener', 'kanat'].forEach(function (tr) { if (!save.seen['guc_' + tr] && sim.gucler.some(function (g) { return g.tur === tr && !g.got && inView(g.y); })) wantIntro('guc_' + tr); });
-    if (!save.seen.zincir && sim.fireflies.some(function (f) { return f.zincir != null && !f.got && inView(f.y); })) wantIntro('zincir');
-    if (!save.seen.ahsap && sim.rects.some(function (r) { return r.type === 'w' && inView(r.y + r.h / 2); })) wantIntro('ahsap');
-    if (!save.seen.kutu && sim.boxes.length && sim.boxes.some(function (b) { return inView(b.y); })) wantIntro('kutu');
-    if (!save.seen.kurtarma && !sim.rope && !sim.hook && E.aim(sim, 0.25).rescue) wantIntro('kurtarma');
-    if (!save.seen.kayma && mode === 'endless' && isFinite(sim.grip) && sim.hang > 0.3) wantIntro('kayma');
-    if (!save.seen.bolgeSu && mode === 'level' && sim.def.suTakip) wantIntro('bolgeSu');
-    if (ogeSiniri()) introWant = introWant.filter(function (k) { return OGE_KARTLARI.indexOf(k) < 0; });
-    if (yuzDeneme && denemeTur === 'yuzen') introWant = introWant.filter(function (k) { return k !== 'su' && k !== 'bolgeSu'; }); // "asılı bekleme" der: şamandırada beklemek doğru
-    var key = introWant.shift();
-    if (key && !save.seen[key]) { if (OGE_KARTLARI.indexOf(key) >= 0) introOgeSayisi++; openIntro(key); }
+  // deneme modlarının yüzen ve makara kartı kayda yazılmaz (sayfa açılışında bir kez)
+  function denemeKart(k) { return yuzDeneme && (k === 'yuzen' || k === 'makara'); }
+  function gorulmedi(k) { return denemeKart(k) ? !(k === 'yuzen' ? yuzKart : makKart) : !save.seen[k]; }
+  function kosuBasiBak() {
+    etiketKapat(true);
+    et = { keys: [], gor: {}, acik: null, bekle: 0, say: 0 };
+    if (!sim || mode === 'kapisma' || !TAN) return;
+    if (mode === 'level' && levelNo === 1) return; // 1. bölüm: yalnız adım adım el (§1)
+    var B = bestKayit(), kural = [], oge = [], tur;
+    if (mode === 'level' && sim.def.suTakip) kural.push('bolgeSu');
+    else if ((sim.water != null || sim.def.suFener > 0) && !(yuzDeneme && denemeTur === 'yuzen')) kural.push('su'); // yüzen denemesi "bekleme" demez
+    if (sim.def.bosBirak && !(B[19] && B[19].done)) kural.push('bosBirak');
+    if (mode === 'endless' && isFinite(sim.grip)) kural.push('kayma');
+    kural = kural.filter(gorulmedi);
+    try { tur = mode === 'endless' && sonsuzUret ? TAN.golge(function () { return newEndlessDef(sonsuzUret); }, E, 300) : TAN.tara(sim); } catch (e) { tur = []; }
+    tur.forEach(function (e) { if (INTRO[e.k] && gorulmedi(e.k) && oge.indexOf(e.k) < 0) oge.push(e.k); });
+    var kart = kural.concat(oge).slice(0, 2), EN = save.etiketN || (save.etiketN = {});
+    kart.forEach(function (k) {
+      if (denemeKart(k)) { if (k === 'yuzen') yuzKart = true; else makKart = true; }
+      else { save.seen[k] = true; if (OGE_KART.indexOf(k) >= 0) EN[k] = 0; }
+    });
+    // asılı etiket: kartın nesneleri, kartı ertelenenler (YENİ) ve kartı önceki koşuda görülenler
+    et.keys = OGE_KART.filter(function (k) { return kart.indexOf(k) >= 0 || gorulmedi(k) || (EN[k] != null && EN[k] < 2); });
+    if (!kart.length) return;
+    persist();
+    // kart açıkken döngü durur: açılış perdesi ve kamera süzülmesi atlanır, sahne kartın arkasında bir kez çizilir
+    perde = 0; cam = camTarget(); camV = 0;
+    try { render(performance.now(), 0); } catch (e) {}
+    kartAc(kart);
   }
-  function openIntro(key) {
-    var c = INTRO[key]; if (!c) return;
-    if (!(yuzDeneme && (key === 'yuzen' || key === 'makara'))) { save.seen[key] = true; persist(); } // deneme kartları kayda yazılmaz
-    introOpen = true; paused = true; active = null; // parmak kartta kalkarsa ip bırakılmasın
-    $('yeniIkon').innerHTML = c.i; $('yeniBaslik').textContent = dl(c.t); $('yeniMetin').textContent = dl(c.m, { n: CFG.ZINCIR_BONUS });
+  function kartAc(keys) {
+    var tek = keys.length === 1, kk = $('yeniKatman').querySelector('.yeni-kart');
+    introOpen = true; introAcT = performance.now(); paused = true; active = null; bekleyen = null; // parmak kartta kalkarsa ip bırakılmasın
+    $('yeniRozet').textContent = dl('YENİ') + (tek ? '' : ' · ' + keys.length);
+    $('yeniTek').hidden = !tek; $('yeniSatirlar').hidden = tek;
+    if (tek) {
+      var c = INTRO[keys[0]];
+      $('yeniIkon').innerHTML = c.i; $('yeniBaslik').textContent = dl(c.t); $('yeniMetin').textContent = dl(c.m, { n: CFG.ZINCIR_BONUS });
+      $('yeniKatman').setAttribute('aria-labelledby', 'yeniBaslik');
+    } else {
+      var sat = $('yeniSatirlar'); sat.textContent = '';
+      keys.forEach(function (k) {
+        var c = INTRO[k], d = document.createElement('div'), ik = document.createElement('div'), m = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span');
+        d.className = 'yeni-satir'; ik.className = 'yeni-ikon'; ik.setAttribute('aria-hidden', 'true'); ik.innerHTML = c.i;
+        b.textContent = dl(c.t); s.textContent = dl(c.m, { n: CFG.ZINCIR_BONUS });
+        m.appendChild(b); m.appendChild(s); d.appendChild(ik); d.appendChild(m); sat.appendChild(d);
+      });
+      $('yeniKatman').setAttribute('aria-labelledby', 'yeniRozet');
+    }
+    kk.classList.add('koruma'); setTimeout(function () { kk.classList.remove('koruma'); }, INTRO_KORUMA_MS);
     $('yeniKatman').hidden = false;
     $('yeniTamam').focus({ preventScroll: true });
   }
+  // Kapışma maç öncesi kartı (makara): aynı kart, tek cümle
+  function openIntro(key) {
+    if (!INTRO[key]) return;
+    if (!denemeKart(key)) { save.seen[key] = true; persist(); }
+    kartAc([key]);
+  }
+  // silent: koşu değişti, ana menü ya da duraklatma (kartın sıradaki hikâye etiketleri atılır)
   function closeIntro(silent) {
+    var HK = window.KuyuScreens;
     if (!introOpen) { $('yeniKatman').hidden = true; return; }
     introOpen = false; $('yeniKatman').hidden = true; $('yeniKatman').classList.remove('kap-ust');
     if (!silent && !pauseOpen) { paused = false; lastT = 0; acc = 0; }
+    if (HK && HK.hikayeBosalt) HK.hikayeBosalt(!!silent); // kart açıkken bekleyen bölge ve günün kuralı etiketi
     if (kapKartBekle) kapKartBekle(); // v0.99.57: Kapışma maç öncesi makara kartı kapandı: sayım başlar
+  }
+
+  // ---------- bölüm içi asılı etiket (v0.99.67, §2 "Bölüm içi asılı etiket") ----------
+  // Öğe o koşuda ekrana ilk girince bir kez, 2,5 sn; dünyaya bağlı (kamerayla kayar), oyunu durdurmaz, dokunuş almaz. Aynı anda bir
+  // etiket, ikincisi 0,5 sn arayla. O öğeye tutunulursa hemen çıkar. Kurtarma kancası (menzilde hedef yok): Çıra'nın yanında
+  // "Dokun: kanca uzanır", ilk dokunuşa ya da 3 sn'ye kadar, bir kez.
+  var et = { keys: [], gor: {}, acik: null, bekle: 0, say: 0 }, ET_SURE = 2500, ET_ARA = 500, ET_KURTAR = 3000;
+  function etiketKare() {
+    var now = performance.now();
+    if (et.acik) {
+      var a = et.acik, rp = sim.rope && sim.rope.kind === 'anchor' ? sim.rope : null;
+      var bitti = sim.status !== 'play' || now - a.t0 > (a.k === 'kurtarma' ? ET_KURTAR : ET_SURE) || (a.k === 'kurtarma' ? !!(sim.rope || sim.hook) : !!(rp && a.ref && rp.ref === a.ref));
+      if (bitti) etiketKapat(); else etiketYer();
+      return;
+    }
+    if (sim.status !== 'play' || now < et.bekle || (et.say++ % 6)) return;
+    if (!save.seen.kurtarma && !sim.rope && !sim.hook && E.aim(sim, 0.25).rescue) {
+      save.seen.kurtarma = true; persist();
+      etiketAc({ k: 'kurtarma', ref: null }, dl(INTRO.kurtarma.m), false); return;
+    }
+    if (!et.keys.length) return;
+    var vh = viewH / K;
+    for (var i = 0; i < et.keys.length; i++) {
+      var k = et.keys[i]; if (et.gor[k]) continue;
+      var o = TAN.bul(sim, k, cam + 110 / K, cam + vh - 60); // üst panelin (110 px) altına girince
+      if (!o) continue;
+      et.gor[k] = 1;
+      var yeniMi = gorulmedi(k), EN = save.etiketN || (save.etiketN = {});
+      if (!yeniMi && EN[k] != null) { EN[k]++; persist(); }
+      etiketAc(o, dl(INTRO[k].t), yeniMi);
+      return;
+    }
+  }
+  function etiketAc(o, metin, yeniMi) {
+    var e = $('ogEtiket'), c = INTRO[o.k];
+    $('ogEtIkon').innerHTML = c ? c.i : ''; $('ogEtMetin').textContent = metin; $('ogEtYeni').textContent = dl('YENİ'); $('ogEtYeni').hidden = !yeniMi;
+    e.classList.remove('cik'); e.hidden = false;
+    et.acik = { k: o.k, ref: o.ref, t0: performance.now(), w: e.offsetWidth || 120 };
+    etiketYer();
+  }
+  // öğenin ekran yeri (sarkaç ve çark kıpırdar: her kare yeniden)
+  function etiketNokta(a) {
+    var r = a.ref;
+    if (a.k === 'kurtarma' || !r) return { x: sim.p.x, y: sim.p.y + 6 };
+    if (a.k === 'cark' && r.cark) return { x: r.cark.cx, y: r.cark.cy };
+    if (a.k === 'akinti') return { x: r.x + r.w / 2, y: r.y + r.h - 60 };
+    if (a.k === 'ahsap') return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+    return { x: r.x, y: r.y };
+  }
+  function etiketYer() {
+    var a = et.acik, e = $('ogEtiket'), n = etiketNokta(a), sx = n.x * K, sy = (n.y - cam) * K, w = a.w;
+    // öğenin ekran ortasına bakan yanında; ekran kenarından 6 px içeride; öğe üstte (110 px) ise biraz aşağıda
+    var lx = sx > viewW / 2 ? sx - w / 2 - 14 : sx + w / 2 + 14;
+    lx = Math.max(w / 2 + 6, Math.min(viewW - w / 2 - 6, lx));
+    var ty = sy + (sy < 110 ? 18 : 2);
+    a.sx = sx; a.sy = sy; a.lx = lx; a.ty = ty;
+    e.style.left = Math.round(ogOfs.x + lx - w / 2) + 'px'; e.style.top = Math.round(ogOfs.y + ty) + 'px';
+  }
+  function etiketKapat(hemen) {
+    var e = $('ogEtiket'); if (!e) return;
+    et.acik = null; et.bekle = performance.now() + ET_ARA + 300;
+    if (e.hidden) return;
+    if (hemen || reduceMotion) { e.hidden = true; e.classList.remove('cik'); return; }
+    e.classList.add('cik'); setTimeout(function () { if (!et.acik) { e.hidden = true; e.classList.remove('cik'); } }, 300);
+  }
+  // etiketten öğeye ince kesik ip (tuvalde, ekran uzayında)
+  function drawEtiketIp() {
+    var a = et.acik; if (!a || a.sx == null || a.k === 'kurtarma') return;
+    ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.strokeStyle = '#efe2c4'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(a.sx, a.sy + 12); ctx.lineTo(a.lx, a.ty + 4); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ---------- adım adım el (v0.99.67, Görev 9 Karar 1; docs/ogretim-yaklasim.md §1) ----------
+  // Yalnız 1. bölüm (ilk yolculuk, geçilmemiş, save.seen.el yok): hangi an hangi yarıya basılacağını tek tek gösterir. Yalnız o yarı
+  // yanar, hedef halkadan basılacak yere bağ iner, parmak ve tek kelimelik çip (Bas, basılı tut / Bırak / Buraya / Basılı tut).
+  // Faz 1 (ilk 3 doğru tutunma) tam el; Faz 2 (4–5) yalnız ışık ve bağ. 5 doğru ve son ikisi hatasızsa biter (seen.el = 1);
+  // 10 tutunmada ya da bölüm bitince sessizce biter (seen.el = 2). Yanlış dokunuş sonuca göre: boş atış, aşağıdakine tutunma, kısa
+  // dokunuş. Mekanik, nişan kuralı ve hassas dokunuş aynı (halkaya isabetli dokunuş doğru sayılır). 2. bölümün ilk 2 tutunmasında
+  // Faz 2 görünüşü, 2–3. bölümde aynı tutunmada 2 yanlışta bir kez Faz 1 ("buraya" desteği); yalnız 1. bölümü bu rehberle geçenlere.
+  var OG_BIRAK = CFG.REEL * 0.35, OG_HALKA_R = 60, OG_BURAYA_MS = 1200, OG_TAVAN = 10, OG_HEDEF = 5;
+  var OG_RGB = { sol: '47,179,166', sag: '242,178,58' };
+  var og = { dogru: 0, seri: 0, tut: 0, hataBu: 0, zorla: 0, basladi: false, bitti: false, sure: 0, l2: 0, destekBu: false, sayac: {},
+    alfa: 0, buraya: 0, burayaDok: null, dok: null, kisa: false, kisaT: 0, sonY: null, son: null, gor: null, cz: null, domK: '' };
+  var ogOfs = { x: 0, y: 0 };
+  function ogMod() { // 1: 1. bölüm rehberi, 2: 2–3. bölüm hafif tekrar, 0: yok
+    if (mode !== 'level' || yuzDeneme || sarkitDeneme || !sim) return 0;
+    var B = bestKayit();
+    if (levelNo === 1) return !(B[1] && B[1].done) && !save.seen.el && !og.bitti ? 1 : 0;
+    if ((levelNo === 2 || levelNo === 3) && save.seen.el && !(B[levelNo] && B[levelNo].done)) return 2;
+    return 0;
+  }
+  function ogOlay(tur, bolum, sure, ilerleme) { if (ONLINE && ONLINE.olay) ONLINE.olay(tur, bolum, sure, ilerleme); }
+  function ogBitir(hatasiz) {
+    if (og.bitti) return;
+    og.bitti = true; og.gor = null;
+    save.seen.el = hatasiz ? 1 : 2; persist();
+    ogOlay('og_bitti', 1, og.sure, hatasiz ? 1 : 0);
+  }
+  // koşu başı (reset): bölüm baştan başlarsa rehber Faz 1'den, sayaç kaldığı yerden (oturumda; kayda yazılmaz)
+  function ogKosu() {
+    og.sonY = sim && sim.rope && sim.rope.kind === 'anchor' ? sim.rope.y : sim ? sim.p.y : null;
+    og.kisa = false; og.buraya = 0; og.burayaDok = null; og.dok = null; og.son = null; og.hataBu = 0; og.sayac = {}; og.destekBu = false;
+    og.gor = null; og.cz = null; og.alfa = 0; ogDom(null);
+    if (og.basladi && og.dogru > 0) og.zorla = Math.max(og.zorla, 1);
+  }
+  // rehberin halkası: Çıra'nın tutunduğu (ya da bıraktığı) yerin üstündeki, iki yarıdan birinin nişanının verdiği halka
+  function ogHedef() {
+    var rp = sim.rope && sim.rope.kind === 'anchor' ? sim.rope : null, refY = rp ? rp.y : sim.p.y;
+    function al(f) { var a = E.aim(sim, f); a = a.bekle || a; return a.kind && a.kind !== 'none' && a.kind !== 'box' && !a.miss && !a.rescue && a.y < refY - 20 ? a : null; }
+    var l = al(0.25), r = al(0.75), h, yan;
+    if (!l && !r) return null;
+    if (l && r && l.ref === r.ref) { h = l; yan = l.x < sim.p.x ? 'sol' : 'sag'; }
+    else if (l && r) {
+      var lf = !!(l.ref && l.ref.ff), rf = !!(r.ref && r.ref.ff);
+      h = lf !== rf ? (lf ? r : l) : (l.y >= r.y ? l : r); yan = h === l ? 'sol' : 'sag';
+    } else { h = l || r; yan = l ? 'sol' : 'sag'; }
+    return { x: h.x, y: h.y, ref: h.ref, yan: yan };
+  }
+  function ogGuncelle(dt) {
+    var m = ogMod(); og.gor = null;
+    if (!m) return;
+    if (m === 1 && sim.status === 'won') { ogBitir(false); return; }
+    if (sim.status !== 'play' || paused) return;
+    if (m === 1) { if (!og.basladi) { og.basladi = true; ogOlay('og_basla', 1); } og.sure += dt; }
+    var faz = m === 1 ? (og.dogru < 3 || og.zorla > 0 ? 1 : 2) : og.destekBu ? 1 : levelNo === 2 && og.l2 < 2 ? 2 : 0;
+    if (!faz) return;
+    var rp = sim.rope && sim.rope.kind === 'anchor' ? sim.rope : null, h, adim;
+    if (performance.now() < og.buraya) adim = 'buraya';
+    else if (sim.pressed) adim = rp && rp.len - CFG.MIN_LEN <= OG_BIRAK ? 'birak' : 'tut';
+    else if (og.kisa) adim = 'kisa';
+    else adim = 'bas';
+    // basılıyken (tut, bırak) bastığı hedef ve yarı kalır; öbür adımlarda sıradaki halka
+    if ((adim === 'tut' || adim === 'birak') && og.son) h = rp ? { x: rp.x, y: rp.y, ref: rp.ref, yan: og.son.yan } : og.son;
+    else { h = ogHedef(); if (!sim.pressed) og.son = h; }
+    if (!h) return;
+    og.gor = { yan: h.yan, x: h.x, y: h.y, adim: adim, faz: faz, koyu: og.hataBu >= 2 };
+  }
+  // pointerdown: dokunuşun dünya ve tuval yeri (yanlış dokunuşun izi ve "halkaya dokunuş" ölçümü için)
+  function ogDokun(w, sx, sy) { if (ogMod()) og.dok = { x: w.x, y: w.y, sx: sx, sy: sy }; }
+  function ogHalkaYakin(d) {
+    for (var i = 0; i < sim.rings.length; i++) { var r = sim.rings[i]; if (inView(r.y) && Math.hypot(d.x - r.x, d.y - r.y) < OG_HALKA_R) return true; }
+    return false;
+  }
+  // yanlış dokunuş: tur 'bos' (boş atış) | 'asagi' (aşağıdakine tutundu) | 'kisa' (kanca tutunmadan parmak kalktı)
+  function ogYanlis(tur) {
+    var m = ogMod(); if (!m || !og.dok) return;
+    og.hataBu++;
+    if (m === 1) {
+      var ad = tur === 'kisa' ? 'og_kisa' : ogHalkaYakin(og.dok) ? 'og_halka' : 'og_yanlis';
+      og.sayac[ad] = (og.sayac[ad] || 0) + 1;
+      if (og.sayac[ad] <= 3) ogOlay(ad, Math.min(OG_TAVAN, og.tut + 1)); // taşmayı önleme: tutunma başına türü en çok 3
+      if (og.dogru >= 3) og.zorla = 2; // Faz 2'de yanlış: bu ve sıradaki tutunma yeniden Faz 1
+    } else if (og.hataBu >= 2 && !og.destekBu) { og.destekBu = true; ogOlay('og_tekrar', levelNo); }
+    if (tur === 'kisa') { og.kisa = true; og.kisaT = performance.now(); }
+    else { og.buraya = performance.now() + OG_BURAYA_MS; og.burayaDok = og.dok; }
+  }
+  // parmak kalkarken: kanca hâlâ uçuyorsa kısa dokunuş (bas-çek boşa gider; engine.release kancayı geri çağırır)
+  function ogBirakti() {
+    if (!ogMod() || !sim || sim.status !== 'play') return;
+    if (sim.hook && sim.hook.state === 'fly' && !sim.hook.keep && !(sim.rope && sim.rope.kind === 'anchor')) ogYanlis('kisa');
+  }
+  function ogTutun(e) {
+    var m = ogMod(); if (!m) return;
+    var sonY = og.sonY, asagi = sonY != null && e.y > sonY + 20, yukari = sonY == null || e.y < sonY - 20;
+    og.sonY = e.y;
+    if (asagi) ogYanlis('asagi');
+    if (levelNo === 2) og.l2++;
+    og.kisa = false; og.destekBu = false; // og.son kalır: parmak basılıyken "Bırak" bastığı yarıda
+    if (m !== 1) { og.hataBu = 0; return; }
+    og.tut++;
+    if (og.zorla > 0) og.zorla--;
+    if (yukari) { og.seri = og.hataBu === 0 ? og.seri + 1 : 0; og.dogru++; if (og.dogru <= OG_HEDEF) ogOlay('og_adim', og.dogru); }
+    else if (asagi) og.seri = 0;
+    og.hataBu = 0; og.sayac = {};
+    if (og.dogru >= OG_HEDEF && og.seri >= 2) ogBitir(true);
+    else if (og.tut >= OG_TAVAN) ogBitir(false);
+  }
+  function ogYol(x, y, w, h, r) { ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  // tuvalde, ekran uzayında: yarı ışığı, öteki yarının karartması, hedef halkanın parıltısı, bağ, yanlış dokunuşun izi
+  function ogCiz(dt) {
+    var g = og.gor;
+    og.alfa += ((g ? 1 : 0) - og.alfa) * Math.min(1, dt * 6);
+    if (g) og.cz = g; else g = og.cz;
+    if (!g || og.alfa < 0.02) { og.cz = og.gor; if (!og.gor) og.alfa = 0; ogDom(null); return; }
+    var w = viewW, h = viewH, sol = g.yan === 'sol', renk = sol ? COL_SOL : COL_SAG, rgb = OG_RGB[g.yan];
+    var x0 = sol ? 0 : w / 2, xd = sol ? w / 2 : 0, yb = h * 0.56, yw = w / 2, px = x0 + yw / 2, py = h * 0.80, A = og.alfa, now = performance.now();
+    var hx = g.x * K, hy = (g.y - cam) * K;
+    ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (g.faz === 1) {
+      ctx.globalAlpha = A; ctx.fillStyle = 'rgba(10,8,24,0.30)'; ctx.fillRect(xd, 0, yw, h);
+      ctx.fillStyle = g.koyu ? 'rgba(10,8,24,0.50)' : 'rgba(10,8,24,0.30)'; ctx.fillRect(xd, yb, yw, h - yb);
+    }
+    ctx.beginPath(); ogYol(x0 + 6, yb, yw - 12, h - yb - 6, 18);
+    ctx.globalAlpha = A * 0.16; ctx.fillStyle = renk; ctx.fill();
+    ctx.globalAlpha = A; ctx.strokeStyle = renk; ctx.lineWidth = 3; ctx.setLineDash([8, 7]); ctx.stroke(); ctx.setLineDash([]);
+    if (g.adim !== 'birak' && hy > -20 && hy < h + 20) {
+      // bağ: halkadan basılacak yere; hedef halka parlar (yarıda görünen başka halkalardan baskın)
+      ctx.beginPath(); ctx.moveTo(hx, hy + 18); ctx.lineTo(px, py - 46);
+      ctx.globalAlpha = A * 0.55; ctx.strokeStyle = '#15112a'; ctx.lineWidth = 7; ctx.stroke();
+      ctx.globalAlpha = A; ctx.strokeStyle = renk; ctx.lineWidth = 3; ctx.setLineDash([2, 8]); ctx.stroke(); ctx.setLineDash([]);
+      var nab = reduceMotion ? 0.75 : 0.6 + 0.4 * Math.sin(now / 240);
+      var gr = ctx.createRadialGradient(hx, hy, 8, hx, hy, 40);
+      gr.addColorStop(0, 'rgba(' + rgb + ',' + (0.6 * nab).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+      ctx.globalAlpha = A; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(hx, hy, 40, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(hx, hy, 17, 0, Math.PI * 2);
+      ctx.globalAlpha = A * 0.6; ctx.strokeStyle = '#15112a'; ctx.lineWidth = 7; ctx.stroke();
+      ctx.globalAlpha = A; ctx.strokeStyle = renk; ctx.lineWidth = 3.5; ctx.stroke();
+    }
+    if (g.adim === 'buraya' && og.burayaDok) {
+      // yanlış dokunuşun izi: soluk kesik ×, izden doğru yarının başparmak bölgesine kavisli kesik ok
+      var d = og.burayaDok, sg = sol ? 1 : -1, mx = (d.sx + px) / 2 + sg * 30, my = Math.max(d.sy, py - 120) + 10;
+      ctx.globalAlpha = A; ctx.fillStyle = 'rgba(255,244,220,0.12)'; ctx.strokeStyle = 'rgba(255,244,220,0.55)'; ctx.lineWidth = 2.5; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(d.sx, d.sy, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(255,244,220,0.75)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(d.sx - 6, d.sy - 6); ctx.lineTo(d.sx + 6, d.sy + 6); ctx.moveTo(d.sx + 6, d.sy - 6); ctx.lineTo(d.sx - 6, d.sy + 6); ctx.stroke();
+      ctx.strokeStyle = '#fff4dc'; ctx.setLineDash([3, 6]);
+      ctx.beginPath(); ctx.moveTo(d.sx, d.sy + 20); ctx.quadraticCurveTo(mx, my, px + sg * 30, py - 20); ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (g.adim === 'kisa' && g.faz === 1) {
+      // basılı tutma halkası dolar (dolgu, büyüme yok)
+      var pr = reduceMotion ? 1 : ((now - og.kisaT) % 900) / 900;
+      ctx.globalAlpha = A * 0.6; ctx.strokeStyle = '#15112a'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(px, py, 22, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = A; ctx.strokeStyle = renk; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(px, py, 22, -Math.PI / 2, -Math.PI / 2 + pr * Math.PI * 2); ctx.stroke();
+    }
+    if (g.adim === 'birak' && g.faz === 2) {
+      // Faz 2'de "Bırak": Çıra'nın üstünde kısa yukarı ok
+      var cx = sim.p.x * K, cy = (sim.p.y - cam) * K - 30;
+      ctx.globalAlpha = A; ctx.beginPath(); ctx.moveTo(cx - 9, cy + 6); ctx.lineTo(cx, cy - 3); ctx.lineTo(cx + 9, cy + 6); ctx.moveTo(cx - 9, cy - 4); ctx.lineTo(cx, cy - 13); ctx.lineTo(cx + 9, cy - 4);
+      ctx.strokeStyle = '#15112a'; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = '#fff4dc'; ctx.lineWidth = 3.5; ctx.stroke();
+    }
+    ctx.restore();
+    ogDom(g.faz === 1 ? g : null, px, py, h);
+  }
+  // parmak ve çip DOM'da (CSS kayma animasyonu; hareket azaltmada durur). Yalnız durum değişince yazılır.
+  var OG_CIP = { bas: 'Bas, basılı tut', tut: 'Bas, basılı tut', birak: 'Bırak', buraya: 'Buraya', kisa: 'Basılı tut' };
+  function ogDom(g, px, py, h) {
+    var kat = $('ogKat'); if (!kat) return;
+    if (!g) { if (!kat.hidden) { kat.hidden = true; og.domK = ''; } return; }
+    var k = [g.adim, g.yan, Math.round(px), Math.round(py), ogOfs.x, ogOfs.y].join('|');
+    if (k !== og.domK) {
+      og.domK = k;
+      kat.className = 'og-kat og-' + g.adim + ' og-' + g.yan;
+      kat.style.left = ogOfs.x + 'px'; kat.style.top = ogOfs.y + 'px';
+      var el = $('ogEl'); el.style.left = px + 'px'; el.style.top = py + 'px';
+      var iz = $('ogIz'); iz.style.left = px + 'px'; iz.style.top = py + 'px';
+      var cip = $('ogCip'); cip.textContent = dl(OG_CIP[g.adim]); cip.style.left = px + 'px';
+      cip.style.top = (h - 48 < py + 70 ? py + 70 : h - 48) + 'px';
+      kat.hidden = false;
+    }
+    var o = og.alfa > 0.98 ? '' : og.alfa.toFixed(2);
+    if (kat.style.opacity !== o) kat.style.opacity = o;
   }
   var kapKartBekle = null;
 
@@ -4263,7 +4519,6 @@
     if (!skBolumu() || sk.why !== 'düşüş' || save.seen.sonme) return false;
     var n = skNeden(), M = SK_METIN[n];
     save.seen.sonme = true; save.skBolum = levelNo;
-    save.seen.bos = true; introWant = introWant.filter(function (k) { return k !== 'bos'; }); // "Bu tarafta hedef yok" kartı hemen ardından açılmasın
     persist();
     if (ONLINE && ONLINE.olay) ONLINE.olay('sk_' + n, levelNo);
     sk.acik = true; sk.acT = performance.now(); paused = true; active = null; bekleyen = null; MZ.kis(true); // müzik kısılır; ses ve titreşim yok
@@ -4287,6 +4542,7 @@
   // 3. sönmede hatırlatma: bölüm baştan başlarken, kart görülmüşse, bölüm geçilmemişse, bölüm başına bir kez
   function sonmeHatirBak(n, why) {
     if (!skBolumu() || why !== 'düşüş' || !save.seen.sonme || deaths < 3) return;
+    if (ogMod() === 1) return; // v0.99.67: 1. bölüm rehberi aynı şeyi gösteriyor; hatırlatma hakkı harcanmaz
     var b = bestKayit()[levelNo]; if (b && b.done) return;
     var H = save.seen.sonmeHatir || (save.seen.sonmeHatir = {});
     if (H[levelNo]) return;
@@ -4304,7 +4560,7 @@
   }
   // v0.99.57: maç öncesi makara kartı Kapışma perdesinin (VS) üstünde açılır; perde arkada soluk görünür
   function kapMakaraKart() { openIntro('makara'); $('yeniKatman').classList.add('kap-ust'); }
-  $('yeniKatman').addEventListener('click', function () { closeIntro(false); });
+  $('yeniKatman').addEventListener('click', function () { if (performance.now() - introAcT < INTRO_KORUMA_MS) return; closeIntro(false); }); // v0.99.67: 0,6 sn dokunma koruması
 
   // ---------- duraklatma ----------
   // Oyun ve su durur. Tutunduğun ip bırakılmaz: devam edince aynı yerden sürersin.
@@ -4317,6 +4573,7 @@
   function pauseGame() {
     if (mode === 'kapisma' && kap) { kapCikAc(); return; } // v0.99.35: maçta duraklat yok, "Maçtan çık?" sorulur
     if (introOpen) closeIntro(true);
+    ogDom(null);
     if (!sim || sim.status !== 'play' || pauseOpen) return;
     pauseOpen = true; paused = true;
     MZ.kis(true);
@@ -4409,6 +4666,7 @@
     ac();
     if (finalT !== null) { if (finalT > 1) finalBitir(); return; }
     sonmeHatirGizle(); // v0.99.66: ilk dokunuşta hatırlatma kayarak çıkar
+    if (et.acik && et.acik.k === 'kurtarma') etiketKapat(); // v0.99.67: kurtarma etiketi ilk dokunuşta çıkar
     if (!sim || paused || sim.status !== 'play' || (mode === 'kapisma' && kap && (kap.mac.bitti || kap.faz !== 'mac' || pauseOpen))) return; // maç öncesi dokunuş sayılmaz
     active = ev.pointerId;
     try { canvas.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -4416,6 +4674,7 @@
     // Hedefin tam üstüne basılırsa (tablet, fare) doğrudan o hedef alınır.
     var w = toWorld(ev), r = canvas.getBoundingClientRect();
     var f = (ev.clientX - r.left) / Math.max(1, r.width);
+    ogDokun(w, ev.clientX - r.left, ev.clientY - r.top);
     var tgt = E.aim(sim, f, w.x, w.y);
     // Tutunurken yukarıda hedef yoksa ip bırakılmaz ve aşağı atılmaz; parmak kalkınca yine bırakılır.
 
@@ -4442,7 +4701,7 @@
   function up(ev) {
     if (ev.pointerId !== active) return;
     active = null;
-    if (mode === 'kapisma' && kap) kap.mac.birak(); else E.release(sim);
+    if (mode === 'kapisma' && kap) kap.mac.birak(); else { ogBirakti(); E.release(sim); }
   }
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
@@ -4478,8 +4737,9 @@
     kare: function (n, t) {
       if (mode === 'kapisma' && kap && kap.faz === 'mac') { for (var j = 0; j < (n || 0) && !kap.mac.bitti; j++) kap.mac.adim(); kap.sonT = kap.mac.bitti ? 9 : 0; if (kap.mac.bitti && !resultShown) kapSonuc(); }
       else for (var i = 0; i < (n || 0) && sim.status === 'play'; i++) E.step(sim);
-      lastT = t || lastT; handleEvents(); kameraIlerlet(1 / 60); render(t || lastT, 1 / 60); updateHud(); },
+      lastT = t || lastT; handleEvents(); if (!paused && mode !== 'kapisma') etiketKare(); kameraIlerlet(1 / 60); render(t || lastT, 1 / 60); updateHud(); },
     kapisma: function () { return kap; },
+    og: function () { return og; }, // v0.99.67 test: adım adım elin durumu
     tanit: function (k) { openIntro(k); }, // v0.99.45 test: tanıtım kartını aç (yüzen halka kartı kayda yazılmaz)
     // v0.99.35 test: perde zamanlayıcılarını bekleme; 'mac' doğrudan maçı başlatır (ranked ücreti dahil)
     kapFaz: function (f) { if (!kap) return; kap.zam.forEach(clearTimeout); kap.zam = []; if (f === 'mac') kapBasla(); else kapPerde(f); } };
@@ -4646,6 +4906,7 @@
     toggleHaptics: function () { save.haptics = save.haptics === false; persist(); if (save.haptics) buzz(20); return save.haptics; },
     unlockAudio: function () { ac(); },
     pause: function () { pauseGame(); },
+    kosuKartAcik: function () { return introOpen; }, // v0.99.67: koşu başı kartı açıkken hikâye etiketi bekler (screens.js)
     resume: function () { resumeGame(); },
     // Android geri tuşu (v0.80): oyun ekranında Escape ile aynı sıra; işlendiyse true
     geri: function () {

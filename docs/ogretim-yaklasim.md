@@ -1,6 +1,6 @@
 # Görev 9 · Adım adım el ve oyunu durdurmayan tanıtım (YAKLAŞIM, 08/12/2026)
 
-Törehan kararı 08/12. Bu belge Aşama 1'dir: yalnız yaklaşım ve taslak. Oyun kodu, sürüm, mekanik, nişan kuralı, üretici ve rastgele sayı sırası değişmedi. Onaydan sonra Aşama 2'de uygulanır.
+Törehan kararı 08/12. Bu belge Aşama 1'dir: yalnız yaklaşım ve taslak. Oyun kodu, sürüm, mekanik, nişan kuralı, üretici ve rastgele sayı sırası değişmedi. Onaydan sonra Aşama 2'de uygulanır. **Törehan 08/12 onayladı; Aşama 2 v0.99.67'de uygulandı, ayrıntı §5.**
 
 - Taslak görüntüler `docs/ogretim/` altında; dört boyutta (360×640, 375×667, 390×844, 430×932) ve iki İngilizce örnek.
 - Taslak betiği `docs/ogretim/taslak.js`. Yerel önizlemede konsoldan yüklenir, canlı oyuncuya görünmez. Kullanım betiğin başında: `OgretimTaslak.el('bas' | 'birak' | 'buraya', 'sol' | 'sag')`, `.kart([...])`, `.etiket('hiz')`.
@@ -291,3 +291,28 @@ Başlıklar bugünkü kartlarla ve `en.js` çevirileriyle aynı. Yeni olan yaln�
 4. **Gölge üretim ufku:** 300 m önerdim. Ufkun ötesindeki ilk karşılaşmalar yalnız etiket alıyor. Başka bir ölçü (ör. oyuncunun o moddaki rekoru) istenir mi?
 5. **2. bölüm Faz 2 tekrarı** herkese mi (öneri), yoksa yalnız 1. bölüm rehberini tavandan (hatalı) bitirenlere mi?
 6. **Kart düğmesi "Başla"** mı, bugünkü "Anladım" mı? Koşu başında "Başla" daha doğru görünüyor.
+
+## 5 · Uygulama (v0.99.67, Aşama 2)
+
+Fable'ın yanıtları (08/12): (1) hassas dokunuş kalır, halkaya isabetli dokunuş doğru sayılır; (2) `bos` kartı kalkar, 19. bölüm başına `bosBirak` kuralı; (3) akış sonuç kartında bir satır, bir kez; (4) gölge ufku 300 m, gerçek koşunun rastgele sayısı testle kanıtlanır; (5) 2. bölüm Faz 2 tekrarı yalnız 1. bölümü yeni rehberle geçen kayıtlara (`save.seen.el`); (6) düğme "Başla". Kısa dokunuş kuralı aynı ("öğret ve ölç"): el "Bas, basılı tut" öğretir, kısa dokunuşta "Basılı tut" hatırlatır, `og_kisa` sayılır.
+
+- **Rehber** (`game.js` → `ogMod`, `ogGuncelle`, `ogCiz`, `ogDom`, `ogTutun`, `ogYanlis`): hedef `aim` sonucundan (iki yarının yukarı hedefi; ateşböceği olmayan önce, yoksa alçaktaki). Adımlar `bas` → `tut` → `birak` (ip `CFG.REEL × 0,35`'ten kısa) ; `buraya` 1,2 sn (boş atış ya da aşağıdakine tutunma), `kisa` (bas-çek). Hedef halka parlar (ışık halkası, iki halka), bölge yarım ekran, bağ kesikli. Parmak, iz ve çip DOM'da (`#ogKat`), `reduceMotion`'da animasyonsuz. Bitiş: 5 doğru ve son ikisi hatasız ya da 10 tutunma (`seen.el` 1 hatasız / 2 tavandan).
+- **Koşu başı kartı** (`kosuBasiBak`, `kartAc`): kurallar önce, en çok 2 satır, `#yeniSatirlar`. Hikâye'de `KuyuTanitim.tara(sim)` (salt okunur), Günlük/Haftalık'ta `KuyuTanitim.golge(...)` (ayrı `def`, 300 m). Sonsuz üretici `endlessUretici()` ile kapandı: gölge ve gerçek aynı tohumla ama ayrı rastgele sayı akışıyla kurulur. Kart açıkken bölüm notu (`hikaye`) kuyruğa girer, kart kapanınca gelir (`screens.js` → `hikayeBosalt`). Kapışma'da genel tarama yok; makara deneme kartı (Kapışma makara, `openIntro`) bugünkü gibi kaldı.
+- **Asılı etiket** (`etiketKare`, `etiketAc`, `etiketYer`, `drawEtiketIp`): her 6 karede bir bakılır, öğe göstergenin altına (üstten 110 px) girince açılır, 2,5 sn, aralarında 0,5 sn; öğe başına en çok 2 (`save.etiketN`). Kurtarma etiketi bir kez.
+- **Ölçüm** `og_basla` (1), `og_adim` (doğru tutunma no 1–5), `og_halka` (yanlış dokunuş halkanın üstündeydi) · `og_yanlis` (başka yerdeydi) · `og_kisa` (tutunma no, tutunma başına türü en çok 3), `og_bitti` (1, süre sn, 1 = hatasız), `og_tekrar` (2 ya da 3). Rapor `tools/olcum-rapor.js` → "Öğretim". **Worker dağıtımı gerekiyor.**
+- **Denetim:** `kontrol`, regresyon taban5 ile birebir, `node tools/tanitim-test.js` (10 sonsuz kuyu: gölge taraması gerçek koşuyu değiştirmiyor, türler aynı; Hikâye taraması salt okunur), `online-test` (og_* olayları), tarayıcıda doğru oynayan bot rehberi 5 tutunmada bitirdi.
+- **Gerçek uygulama görüntüleri** `docs/ogretim/uygulama/` (360×640, 375×667, 390×844, 430×932):
+
+| Görüntü | Dosya |
+|---|---|
+| (a) 1. bölüm: sola bas | `a-sola-bas-{360,375,390,430}.jpg`, `a-sola-bas-375-en.jpg` |
+| (b) sağa bas | `b-saga-bas-{…}.jpg` |
+| (c) yanlış yana: "Buraya" | `c-buraya-{…}.jpg` |
+| (d) "Bırak" | `d-birak-{…}.jpg` |
+| (e) kısa dokunuş: "Basılı tut" | `e-basili-tut-{…}.jpg` |
+| (f) koşu başı kartı, tek öğe (7. bölüm) | `f-kart-tek-{…}.jpg` |
+| (g) koşu başı kartı, iki satır (Günlük) | `g-kart-iki-{…}.jpg`, `g-kart-iki-375-en.jpg` |
+| (h) asılı etiket (10. bölüm, görülmüş) | `h-etiket-{…}.jpg` |
+| (i) asılı etiket "YENİ" (Günlük) | `i-etiket-yeni-{…}.jpg` |
+
+- **CLAUDE.md §3** bu görevde değiştirilmedi (Fable'ın önerdiği cümle Törehan'a iletildi; kural dosyası yalnız Törehan'ın onayıyla değişir).

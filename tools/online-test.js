@@ -117,10 +117,11 @@ O.gonder({}, H, 'A', 10, 5).then(() => ok(false, 'kapalıyken gönderilmemeli'),
   O.olay('b_gecis', 5, 30.4, 1); O.olay('b_olum', 5, 12, 0.5); O.olay('b_olum', 5, 8, 0.25); O.olay('acilis', 0);
   O.olay('yeni', 0); O.olay('b_ilk', 3, 21); O.olay('kc_bitti', 1, 31, 1); O.olay('kx_basla', 0); // v0.99.65: huni ve Kapışma türleri; kx tanımsız, sunucu atar
   O.olay('sk_asagi', 2); O.olay('sk_gecti', 2); O.olay('sk_yok', 2); // v0.99.66: sönme kartı türleri; sk_yok tanımsız, sunucu atar
-  ok(Object.keys(JSON.parse(localStorage.getItem('kuyu.olay'))).length === 10, 'olaylar cihazda sayaç olarak toplanır');
+  O.olay('og_adim', 3); O.olay('og_bitti', 1, 42, 1); O.olay('og_yok', 1); // v0.99.67: öğretim türleri; og_yok tanımsız, sunucu atar
+  ok(Object.keys(JSON.parse(localStorage.getItem('kuyu.olay'))).length === 13, 'olaylar cihazda sayaç olarak toplanır');
   ok(await O.olayGonder() === true && Object.keys(JSON.parse(localStorage.getItem('kuyu.olay') || '{}')).length === 0, 'tek istekte gider, cihazdaki sayaç düşer');
   const osat = KUR.db.prepare('SELECT tur, bolum, sayi, sure, ilerleme FROM olay_sayac').all(), bul = t => osat.find(r => r.tur === t) || {};
-  ok(osat.length === 8 && bul('sk_asagi').bolum === 2 && bul('sk_gecti').sayi === 1 && !bul('sk_yok').tur && bul('kc_bitti').ilerleme === 100 && bul('kc_bitti').bolum === 1 && bul('kc_bitti').sure === 31 && bul('b_ilk').bolum === 3 && bul('yeni').sayi === 1 && !bul('kx_basla').tur && bul('b_olum').sayi === 2 && bul('b_olum').ilerleme === 75 && bul('b_gecis').sure === 30 && bul('b_gecis').bolum === 5, 'sunucuda gün × olay × bölüm toplamları');
+  ok(osat.length === 10 && bul('og_adim').bolum === 3 && bul('og_bitti').sure === 42 && bul('og_bitti').ilerleme === 100 && !bul('og_yok').tur && bul('sk_asagi').bolum === 2 && bul('sk_gecti').sayi === 1 && !bul('sk_yok').tur && bul('kc_bitti').ilerleme === 100 && bul('kc_bitti').bolum === 1 && bul('kc_bitti').sure === 31 && bul('b_ilk').bolum === 3 && bul('yeni').sayi === 1 && !bul('kx_basla').tur && bul('b_olum').sayi === 2 && bul('b_olum').ilerleme === 75 && bul('b_gecis').sure === 30 && bul('b_gecis').bolum === 5, 'sunucuda gün × olay × bölüm toplamları');
   ok(KUR.db.prepare('SELECT COUNT(*) AS n FROM olay_oyuncu').get().n === 1, 'günlük etkin oyuncu (anonim kimlik)');
   let yo = await fetch(url + '/olay', { method: 'POST', body: JSON.stringify({ sayaclar: [['b_gecis', 1, 1, 0, 0]] }) });
   ok(yo.status === 401, 'kimliksiz ölçüm 401');

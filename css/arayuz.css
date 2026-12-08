@@ -2275,3 +2275,58 @@ li.yapay { opacity: .72; }
 @keyframes skCik { to { transform: translateX(-50%) translateY(-24px); opacity: 0; } }
 @keyframes skSal { 0%, 100% { transform: translateX(-50%) rotate(-2deg); } 50% { transform: translateX(-50%) rotate(2deg); } }
 @media (prefers-reduced-motion: reduce) { .sk-hatir, .sk-hatir.cik { animation: none; } }
+
+/* ---------- Öğretim (v0.99.67, Görev 9, docs/ogretim-yaklasim.md) ---------- */
+/* Koşu başı tanıtım kartı: tek cümle; iki öğede iki satır (solda 56 px çizim, sağda başlık + cümle), tek "Başla" */
+#oyunEkrani #yeniKatman .kart.yeni-kart { max-width: 340px; gap: 8px; padding: 20px 16px 14px; }
+#oyunEkrani #yeniKatman h2 { font-size: 24px; }
+#oyunEkrani #yeniKatman p { font-size: 15px; max-width: 28ch; }
+.yeni-tek { display: contents; }
+.yeni-tek[hidden], .yeni-satirlar[hidden] { display: none; }
+.yeni-satirlar { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.yeni-satir { display: flex; align-items: center; gap: 12px; text-align: left; padding: 8px 10px; border: 3px solid var(--s-cizgi); border-radius: 14px; background: rgba(255,244,220,.07); }
+#oyunEkrani .yeni-satir .yeni-ikon { width: 56px; height: 56px; flex: none; border-radius: 14px; }
+.yeni-satir .yeni-ikon svg { width: 44px; height: 44px; }
+.yeni-satir b { display: block; font: 400 18px/1.1 var(--font-afis); color: var(--s-krem); }
+.yeni-satir span { display: block; font-size: 14px; line-height: 1.3; margin-top: 2px; opacity: .85; text-wrap: pretty; }
+/* dokunma koruması: açıldıktan sonra 0,6 sn düğme soluk, dokunuş sayılmaz (game.js → INTRO_KORUMA_MS) */
+.yeni-kart.koruma #yeniTamam { opacity: .55; }
+/* adım adım el: parmak (krem, kalın çizgi) ve tek kelimelik çip; yarı ışığı ve bağ tuvalde (game.js → ogCiz) */
+.og-kat { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; pointer-events: none; }
+.og-kat[hidden] { display: none; }
+.og-el { position: absolute; width: 64px; height: 100px; margin: -12px 0 0 -30px; }
+.og-el svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.og-iz { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 3px solid var(--s-cizgi); box-sizing: border-box; }
+.og-sol .og-iz { background: rgba(47,179,166,.45); }
+.og-sag .og-iz { background: rgba(242,178,58,.45); }
+.og-kalk { display: none; }
+.og-birak .og-kalk { display: inline; }
+.og-birak .og-iz { display: none; }
+.og-bas .og-parmak { animation: ogBas 1.1s ease-in-out infinite; }
+.og-bas .og-iz { animation: ogIz 1.1s ease-in-out infinite; }
+.og-birak .og-parmak { animation: ogBirak 1.2s ease-in-out infinite; }
+.og-buraya .og-el { animation: ogSal .9s ease-in-out infinite; }
+.og-cip { position: absolute; transform: translateX(-50%); padding: 4px 10px; border: 3px solid var(--s-cizgi); border-radius: 12px; background: var(--s-krem); box-shadow: 0 3px 0 var(--s-cizgi);
+  font: 400 14px/1.1 var(--font-afis); color: var(--s-cizgi); white-space: nowrap; }
+@keyframes ogBas { 0%, 100% { transform: translateY(-10px); } 35%, 70% { transform: translateY(0); } }
+@keyframes ogIz { 0%, 25%, 100% { opacity: 0; } 40%, 70% { opacity: 1; } }
+@keyframes ogBirak { 0%, 30% { transform: translateY(0); } 65%, 100% { transform: translateY(-16px); } }
+@keyframes ogSal { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+/* bölüm içi asılı etiket: sönme hatırlatmasının dili, dünyada öğenin yanında (game.js → etiketYer) */
+.og-etiket { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; pointer-events: none; transform-origin: 50% 0;
+  animation: ogEtGir .3s cubic-bezier(.2, .9, .3, 1) both, ogEtSal 2.4s ease-in-out .3s infinite; }
+.og-etiket[hidden] { display: none; }
+.og-etiket.cik { animation: ogEtCik .3s ease-in both; }
+.og-etiket > i { display: block; width: 3px; height: 14px; background: var(--s-ip); box-shadow: 1px 0 0 rgba(21,17,42,.45); }
+.og-etiket > div { display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border: 3px solid var(--s-cizgi); border-radius: 12px; background: var(--s-krem); box-shadow: 0 3px 0 var(--s-cizgi);
+  font: 400 14px/1.1 var(--font-afis); color: var(--s-cizgi); white-space: nowrap; }
+.og-et-ikon { display: block; width: 24px; height: 24px; flex: none; border-radius: 7px; background: var(--s-gece); border: 2px solid var(--s-cizgi); overflow: hidden; }
+.og-et-ikon svg { display: block; width: 100%; height: 100%; }
+.og-etiket em { font-style: normal; font-size: 10px; background: var(--s-bocek); border: 2px solid var(--s-cizgi); border-radius: 6px; padding: 0 4px; margin-left: 2px; }
+.og-etiket em[hidden] { display: none; }
+@keyframes ogEtGir { from { transform: translateY(-16px); opacity: 0; } }
+@keyframes ogEtCik { to { transform: translateY(-16px); opacity: 0; } }
+@keyframes ogEtSal { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+/* sonuç kartı: ilk akışın açıklaması (bir kez) */
+#oyunEkrani .kazanimlar li.kz-akis svg { width: 22px; height: 22px; flex: none; }
+@media (prefers-reduced-motion: reduce) { .og-kat *, .og-etiket, .og-etiket.cik { animation: none !important; } }

@@ -87,6 +87,10 @@ Windows'ta rapor `npx`'i kabuk olmadan çağırır (v0.99.65; eskiden `shell: tr
 | `yeni` (v0.99.65) | bu cihazda ilk açılış (kayıt yok) | 0 | | |
 | `b_gecis` · `b_olum` · `b_terk` | Hikâye bölümü geçildi / söndü / bırakıldı | bölüm no | koşu sn | sönmede bölümün neresi (Çıra'nın o anki yeri) |
 | `b_ilk` (v0.99.65) | bölüm bu cihazda ilk kez geçildi (huni; eski kayıttan taşınanlar sayılmaz) | bölüm no | koşu sn | |
+| `og_basla` · `og_bitti` (v0.99.67) | 1. bölüm rehberi başladı / bitti | 1 | rehber sn (`bitti`) | 1 = hatasız bitti (`bitti`) |
+| `og_adim` (v0.99.67) | rehberde doğru tutunma | doğru tutunma no (1–5) | | |
+| `og_halka` · `og_yanlis` · `og_kisa` (v0.99.67) | rehberde yanlış dokunuş: halkaya dokundu ama boşa gitti ya da aşağıdakine tutundu / başka bir yere dokunup boşa gitti ya da aşağıdakine tutundu / kısa dokunuş, kanca tutunmadan parmak kalktı (tutunma başına türü en çok 3) | tutunma no (1–10) | | |
+| `og_tekrar` (v0.99.67) | 2. ya da 3. bölümde aynı tutunmada 2 hata, Faz 1 desteği | bölüm no | | |
 | `g_*` · `h_*` (`kosu`, `olum`, `terk`) | Günlük / Haftalık koşu | 0 | koşu sn | |
 | `pass_basamak` · `pass_odul` (v0.99.60) | pass basamağı geçildi / ödül alındı | basamak no | | |
 | `k_eslesme` · `k_bot` (v0.99.61) | canlı Sıradan: gerçek rakip / 15 sn'de bota düştü | mod no | bekleme sn | |

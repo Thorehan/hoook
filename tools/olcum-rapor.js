@@ -4,7 +4,7 @@
 //   node tools/olcum-rapor.js --dosya ornek.json   (wrangler çıktısı dosyadan; deneme için: [ {results: sayaçlar}, {results: oyuncular} ])
 // v0.99.65 (Görev 7): Windows'ta kabuk kullanılmaz (eskiden shell: true ile SQL tırnaksız gidiyor, ">=" yönlendirme sayılıp
 // sunucu/ altında başıboş dosya oluşuyordu): npx, Node ile doğrudan (npm'in npx-cli.js'i) çağrılır. Yalnız SELECT; yazma yok.
-// Yeni bölümler: yeni oyuncu hunisi (yeni → b_ilk 1, 3, 5, 10), sönme kartı (sk_*, v0.99.66), Kapışma (ks/kr/kc/ko), pass, canlı eşleşme, tür özeti.
+// Yeni bölümler: yeni oyuncu hunisi (yeni → b_ilk 1, 3, 5, 10), sönme kartı (sk_*, v0.99.66), öğretim (og_*, v0.99.67), Kapışma (ks/kr/kc/ko), pass, canlı eşleşme, tür özeti.
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -88,6 +88,29 @@ if (skSat.length) {
   console.log('\nSönme kartı (bölüm · boş yana · aşağıdakine · çok düştün · hatırlatma · geçti / gösterilen):');
   skSat.forEach(r => { const g = r.bos + r.asagi + r.genel;
     console.log(String(r.n).padStart(4) + ' · ' + [r.bos, r.asagi, r.genel, r.hatir, r.gecti].map(x => String(x).padStart(5)).join(' · ') + (g ? ' (' + yuzde(r.gecti / g).trim() + ')' : '')); });
+}
+
+// v0.99.67 (Görev 9) öğretim: 1. bölüm adım adım el. basla = rehber açıldı (oturumda bir kez), adim n = n. doğru tutunmaya varan (huni 1–5),
+// bitti: ilerleme 100 = hatasız bitti (5 doğru, son ikisi hatasız), 0 = tavandan (10 tutunma ya da bölüm bitti); sure = rehberde geçen sn.
+// halka / yanlis / kisa = tutunma no'ya göre yanlış dokunuş (halkaya 60 birim içinde / başka yere / kanca tutunmadan parmak kalktı;
+// tutunma başına türü en çok 3). tekrar = 2–3. bölümde "buraya" desteği. Yanında 1. bölümün b_ilk ve b_olum sayıları.
+const ogSat = (tur, b) => sayac.filter(r => r.tur === tur && (b == null || r.bolum === b));
+const ogTop = (tur, b, k) => ogSat(tur, b).reduce((t, r) => t + (r[k || 'n'] || 0), 0);
+const ogBasla = ogTop('og_basla'), ogBitti = ogTop('og_bitti');
+if (ogBasla || ogBitti) {
+  const hatasiz = Math.round(ogTop('og_bitti', null, 'il') / 100);
+  console.log('\nÖğretim (1. bölüm adım adım el):');
+  console.log('  başlayan ' + ogBasla + ' · biten ' + ogBitti + (ogBasla ? ' (' + yuzde(ogBitti / ogBasla).trim() + ')' : '') +
+    ' · hatasız biten ' + hatasiz + (ogBitti ? ' (' + yuzde(hatasiz / ogBitti).trim() + ')' : '') +
+    ' · ort. rehber süresi ' + (ogBitti ? (ogTop('og_bitti', null, 's') / ogBitti).toFixed(0) : '–') + ' sn');
+  console.log('  adım hunisi (doğru tutunma 1–5): ' + [1, 2, 3, 4, 5].map(n => n + ': ' + ogTop('og_adim', n)).join(' · '));
+  const tsat = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => ({ n, h: ogTop('og_halka', n), y: ogTop('og_yanlis', n), k: ogTop('og_kisa', n) })).filter(r => r.h + r.y + r.k);
+  if (tsat.length) {
+    console.log('  yanlış dokunuş (tutunma no · halkaya · başka yere · kısa dokunuş):');
+    tsat.forEach(r => console.log('  ' + String(r.n).padStart(4) + ' · ' + [r.h, r.y, r.k].map(x => String(x).padStart(5)).join(' · ')));
+  }
+  console.log('  2–3. bölüm desteği: 2. bölüm ' + ogTop('og_tekrar', 2) + ' · 3. bölüm ' + ogTop('og_tekrar', 3));
+  console.log('  1. bölüm yanında: ilk kez geçen (b_ilk) ' + say('b_ilk', 1) + ' · sönme (b_olum) ' + say('b_olum', 1));
 }
 
 ['g', 'h'].forEach(k => {

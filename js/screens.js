@@ -249,13 +249,16 @@
   }
 
   // Hikâye kartı: ekranın üstünde, oyunu durdurmaz; dokununca ya da birkaç saniye sonra kapanır.
-  var hikayeT = null;
+  // v0.99.67: koşu başı tanıtım kartı açıkken bekler, kart kapanınca gösterilir (game.js → closeIntro → hikayeBosalt)
+  var hikayeT = null, hikayeSira = [];
   function hikaye(baslik, metin, ms) {
+    if (G.kosuKartAcik && G.kosuKartAcik()) { hikayeSira.push([baslik, metin, ms]); return; }
     $('hkBaslik').textContent = tx(baslik); $('hkMetin').textContent = tx(metin);
     $('hikayeKart').hidden = false; $('hikayeKart').classList.remove('gizlen');
     clearTimeout(hikayeT);
     hikayeT = setTimeout(hikayeKapat, ms || 5200);
   }
+  function hikayeBosalt(at) { var q = hikayeSira; hikayeSira = []; if (!at) q.forEach(function (a) { hikaye(a[0], a[1], a[2]); }); }
   function hikayeKapat() { $('hikayeKart').classList.add('gizlen'); setTimeout(function () { $('hikayeKart').hidden = true; }, 300); }
   $('hikayeKart').addEventListener('click', function () { clearTimeout(hikayeT); hikayeKapat(); });
   var toastT = null;
@@ -2683,6 +2686,7 @@
     showGame: function () { show('oyun'); },
     toast: toast,
     hikaye: hikaye,
+    hikayeBosalt: hikayeBosalt,
     kapKapat: kapKapat, arkadasSayfa: arkadasSayfa, // v0.99.42 arkadaş odası
     // arkadaş maçı başlarken: ana ekranda açık kalan pencereler (günlük giriş kartı gibi) maçın üstünde kalmasın
     ustleriKapat: function () { document.querySelectorAll('.katman-ust').forEach(function (k) { if (!k.hidden && k.id) pencereKapat(k.id); }); },

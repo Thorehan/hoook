@@ -495,6 +495,20 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 86. Öğretim: 1. bölüm rehberi, koşu başı kartı, asılı etiket (v0.99.67, Görev 9, 10 dk)
+Yeni bir kayıtla dene (uygulama verisini sil ya da tarayıcıda gizli sekme).
+- [ ] 1. bölümde ekranın alt yarısında bir yan parlıyor, halkaya kesikli çizgi uzanıyor, parmak "Bas, basılı tut" diyor mu? Parmak başparmağının altında kalıp çipi kapatmıyor mu?
+- [ ] Parlayan yana basılı tutunca ip kısalırken "Bırak" çıkıyor mu? Bırakınca bölge sıradaki halkanın yanına geçiyor mu?
+- [ ] Öbür yana basınca doğru yanda "Buraya" ve ok çıkıyor mu? Çok kısa dokununca "Basılı tut" hatırlatması geliyor mu?
+- [ ] 3 doğru tutunmadan sonra parmak ve çizgi kayboluyor, yalnız soluk bölge ve ok kalıyor mu? Bir hata yapınca parmak geri geliyor mu? 5 doğru tutunmada rehber tamamen bitti mi?
+- [ ] 1. bölümde duvar yazısı ve sönme hatırlatması rehberle üst üste binmiyor mu? 2. bölümde ilk 2 tutunmada yalnız soluk bölge ve ok var mı?
+- [ ] 7. bölüme (Ahşap) girerken oyun başlamadan "YENİ" kartı çıkıyor mu, "Başla" ile başlıyor mu? Bölüm içinde oyun hiç durmuyor mu?
+- [ ] Ahşap ekrana girince yanında küçük "Ahşap · YENİ" etiketi 2–3 sn görünüp kayboluyor mu? Oyunu durdurmuyor mu, parmağın altında kalmıyor mu?
+- [ ] Günlük Kuyu'da ilk koşuda iki satırlı kart ("YENİ · 2") çıkıyor mu? Kart kapanınca bölüm notu (varsa) ardından geliyor mu?
+- [ ] Kapışma'da maç başında kart çıkmıyor, geri sayım gecikmiyor mu?
+- [ ] Akışı ilk kez yakalayınca sonuç kartında "Yeni: Akış!" satırı bir kez çıkıyor mu?
+- [ ] İngilizce seçiliyken "Tap and hold", "Let go", "Here", "Hold", "NEW", "Start" mı?
+
 ## 85. Sönme kartı ve hatırlatma (v0.99.66, Görev 8, 8 dk)
 Yeni bir kayıtla dene (uygulama verisini sil ya da tarayıcıda gizli sekme). 6. bölümü geçmiş kayıt kartı hiç görmez.
 - [ ] 1.–6. bölümde ilk kez düşerek sönünce, bölüm baştan başlamadan "SÖNDÜN" kartı çıktı mı? Çizim ve başlık yaptığın hatayla uyuşuyor mu (havada boş yana bastıysan "Boş yana bastın", aşağıdaki halkaya tutunup düştüysen "Aşağıdakine tutundun", hiç basmadan düştüysen "Çok düştün")?
