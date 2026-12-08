@@ -495,6 +495,15 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 102. Sonuç kartları (v0.99.83, Görev 22, 5 dk)
+Adres: https://thorehan.github.io/hoook/ (karşılaştırma: `?eski=oyun`; kare hızı: `?olcum=1`)
+- [ ] Bir Hikâye bölümünü bitir: kart alttan açılıyor mu? Çıra kartın sol üstündeki halkada asılı, kuşandığın takılarla mı, hafifçe salınıyor mu? Başlık ve yıldızlar okunuyor mu?
+- [ ] Madalya satırı: kazandığın madalya turuncu çerçeveli dolu ikon, kazanmadığın soluk çizgi mi? İlk kez kazanınca YENİ rozeti çıkıyor mu? Fenere dönünce "n kez fenere döndün" yazıyor mu?
+- [ ] Ödül satırı (ateşböceği + sayı) sayarak geliyor mu? Altındaki küçük hesap yazısına dokununca tamamı açılıyor mu?
+- [ ] Pass satırı: "+n PP", çubuk ve "3/150" gibi yazı taşmadan, çubuğun yanında mı? Basamak geçince satır turuncuya dönüyor mu?
+- [ ] Küçük telefonda (ya da büyük yazı açıkken) "Bölüm n ›", Tekrar ve Bölümler kaydırmadan görünüyor mu? Kart uzunsa içerik düğmelerin arkasından kayıyor mu?
+- [ ] Günlük ve Haftalık sonunda: puan, yıldızlar, skor tablosu (sen turuncu çerçeveli), "Bir daha dene", Hikâye/Meydan oku, Ana menü çalışıyor mu? Kapışma sonuç kartı eskisi gibi mi (bu sürümde değişmedi)?
+
 ## 101. Oyun içi üst gösterge ve duraklatma (v0.99.82, Görev 22, 4 dk)
 Adres: https://thorehan.github.io/hoook/ (karşılaştırma: `?eski=oyun`; kare hızı: `?olcum=1`)
 - [ ] Bir Hikâye bölümü oyna: üstteki üç rozet (ateşböceği, atış, akış) tek satırda, okunuyor mu? Akış sürerken akış rozeti turuncu çerçeve alıyor mu? Madalyayı kazanınca rozet turuncu çerçeveli, dolu ikonlu mu?

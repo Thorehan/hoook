@@ -354,6 +354,10 @@
   function passSatir() {
     if (!passKos || passKos.pp <= 0 || !passAcik()) return '';
     var o = passKos.once;
+    // v0.99.83: yeni görünüşte basamak yazısı çubuğun dışında (3/150 çubuğa sığmıyordu), kimlikler aynı (passOynat)
+    if (O4) return '<div class="pass-sonuc o4p" id="passSonuc" role="img" aria-label="' + dl('Sezon: +{n} PP, {b}. basamak', { n: passKos.pp, b: passKos.sonra.basamak }) + '">' + KAR_IK +
+      '<b class="ps-pp">' + dl('+{n} PP', { n: passKos.pp }) + '</b><span class="ps-cubuk"><i id="psDolu" style="width:' + (passOran(o) * 100).toFixed(1) + '%"></i></span><span class="ps-yazi" id="psYazi">' + passIcYazi(o) + '</span>' +
+      '<b class="ps-no" id="psNo">' + o.basamak + '</b></div>';
     return '<div class="pass-sonuc" id="passSonuc" role="img" aria-label="' + dl('Sezon: +{n} PP, {b}. basamak', { n: passKos.pp, b: passKos.sonra.basamak }) + '">' + KAR_IK +
       '<b class="ps-pp">' + dl('+{n} PP', { n: passKos.pp }) + '</b><span class="ps-cubuk"><i id="psDolu" style="width:' + (passOran(o) * 100).toFixed(1) + '%"></i><span id="psYazi">' + passIcYazi(o) + '</span></span>' +
       '<b class="ps-no" id="psNo">' + o.basamak + '</b></div>';
@@ -1102,17 +1106,55 @@
   // v0.99.82 (Aşama 4, docs/gorsel-dil/asama4/yaklasim.md §3): HUD'da D çizgisi (16 px, soluk), kazanılan madalya E dolu ikon
   var HUD_D = { atesbocegi: 'ates', kanca: 'kanca', akis: 'akis', metre: 'metre', hiz: 'hiz', su: 'su', alev: 'alev' };
   var HUD_E = { atesbocegi: 'ates', kanca: 'kanca', akis: 'akis' };
-  function hudIk(ik, tam) {
+  function hudIk(ik, tam, kart) { // kart: sonuç kartı boyu (E 28, D 24)
     var KI = window.KuyuIkon;
     if (!O4 || !KI || !KI.e) return IKS(ik);
-    if (tam && HUD_E[ik]) return KI.e(HUD_E[ik], 20);
-    return HUD_D[ik] ? KI.e(HUD_D[ik], 16, { tur: 'd' }) : IKS(ik);
+    if (tam && HUD_E[ik]) return KI.e(HUD_E[ik], kart ? 28 : 20);
+    return HUD_D[ik] ? KI.e(HUD_D[ik], kart ? 24 : 16, { tur: 'd' }) : IKS(ik);
   }
-  // Sık madalya satırı (duraklatma, v0.99.83'te sonuç kartı): [{ ik, deger, aria, var, kacti }]
-  function madalyaSik(L) {
-    return '<div class="msik">' + L.map(function (o) {
-      return '<span class="msik-o' + (o.var ? ' var' : '') + (o.kacti ? ' kacti' : '') + '" role="img" aria-label="' + o.aria + '">' + hudIk(o.ik, o.var) + '<b>' + o.deger + '</b></span>';
+  // Sık madalya satırı (duraklatma, sonuç kartı): [{ ik, deger, aria, var, kacti, yeni, alt }]
+  function madalyaSik(L, kart) {
+    return '<div class="msik' + (kart ? ' msik-kart' : '') + '">' + L.map(function (o, i) {
+      return '<span class="msik-o' + (o.var ? ' var' : '') + (o.kacti ? ' kacti' : '') + (o.yeni ? ' yeni' : '') + '" style="--i:' + i + '" role="img" aria-label="' + o.aria + (o.yeni ? ', ' + dl('YENİ') : '') + '">' +
+        (o.yeni ? '<em class="yeni-etiket" aria-hidden="true">' + dl('YENİ') + '</em>' : '') + hudIk(o.ik, o.var, kart) + '<b>' + o.deger + '</b>' + (o.alt ? '<small>' + o.alt + '</small>' : '') + '</span>';
     }).join('') + '</div>';
+  }
+  // v0.99.83 (Aşama 4, karar 1 B): sonuç kartı · Çıra kartın halkasında asılı (r 22, kuşandığı takılarla), E yıldızlar, düğmeler kartın altında
+  function sonucCira() { return O4 ? '<div class="sonuc-cira" aria-hidden="true"><canvas id="sonucCira"></canvas></div>' : ''; }
+  function yildizIk(on, b) { var KI = window.KuyuIkon; return KI && KI.e ? (on ? KI.e('yildiz', b) : KI.e('yildiz', b, { tur: 'd' })) : IKS('yildiz'); }
+  function yildizO4(n) {
+    var h = '<span class="o4y" role="img" aria-label="' + dl('{n} yıldız', { n: n }) + '">';
+    for (var i = 0; i < 3; i++) h += '<i class="' + (i < n ? 'dolu' : '') + '" style="--i:' + i + '">' + yildizIk(i < n, 24) + '</i>';
+    return h + '</span>';
+  }
+  function sonucDugme(html) { return O4 ? '<div class="sonuc-dugmeler">' + html + '</div>' : html; }
+  function sonucSinif() { return O4 ? ' o4s' : ''; }
+  // Kart açıkken Çıra halkada hafifçe salınır (hareket azaltmada durur), kart kapanınca ya da değişince döngü biter
+  function sonucCiraBasla() {
+    var c = $('sonucCira'); if (!c) return;
+    var t0 = performance.now(), L = look();
+    (function kare(now) {
+      if (!document.body.contains(c) || $('katman').hidden) return;
+      var t = (now - t0) / 1000, dpr = Math.min(3, window.devicePixelRatio || 1), W = c.clientWidth || 72, H = c.clientHeight || 92;
+      var pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+      if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }
+      var x = c.getContext('2d'), a = reduceMotion ? 0 : Math.sin(t * 1.9) * 0.06, hy = 7, gy = H - 30;
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+      x.save(); x.translate(W / 2, hy); x.rotate(-a);
+      x.lineCap = 'butt'; x.lineWidth = 2.5;
+      x.strokeStyle = 'rgba(11,7,20,.5)'; x.beginPath(); x.moveTo(1, 0); x.lineTo(1, gy - hy - 18); x.stroke();
+      x.strokeStyle = '#efe2c4'; x.beginPath(); x.moveTo(0, 0); x.lineTo(0, gy - hy - 18); x.stroke();
+      if (KK) KK.ciz(x, 0, gy - hy, 22, t, L, { x: 0.2 + Math.sin(a) * 0.6, y: -0.2 }); else { x.fillStyle = '#ff7a2f'; x.beginPath(); x.arc(0, gy - hy, 22, 0, 7); x.fill(); }
+      x.restore();
+      x.lineWidth = 5; x.strokeStyle = '#0b0714'; x.beginPath(); x.arc(W / 2, hy, 5, 0, 7); x.stroke();
+      x.lineWidth = 2.4; x.strokeStyle = '#cfc3ae'; x.stroke();
+      if (!reduceMotion) requestAnimationFrame(kare);
+    })(t0);
+  }
+  // Ödül/puan hesabı satırı tek satır, dokununca tamamı açılır (karar gerektirmez)
+  function sonucHesapBagla() {
+    var p = document.querySelector('#kart.o4s .odul-hesap'); if (!p) return;
+    p.onclick = function () { p.classList.toggle('acik'); };
   }
   // Haftalık hedef sırası (v0.96, İstişare 7): koşu başında bir kez kurulur: alınmamış hafta yıldızları, haftanın en iyisi
   // (rekorun), üstteki ligler. Puan ölçüsü sonuçtaki puan (çarpanlı, E.finalScore). Geçilen hedef kutlanır, sıradaki görünür.
@@ -3931,6 +3973,15 @@
     if (!b.flow) eksik.push('Akış');
     return dl('{y} için {e} kaldı', { y: '3' + IKS('yildiz'), e: eksik.map(function (x) { return dl(x); }).join(dl(' ve ')) });
   }
+  // v0.99.83 (Aşama 4, karar 1 B): bölüm sonu madalyaları sık satırda (E kazanılan, D kazanılmamış, ad ekran okuyucuda)
+  function madalyaSonuc(ff, ffT, shots, perfect, flow, newFF, newPerfect, newFlow) {
+    return madalyaSik([
+      { ik: 'atesbocegi', deger: ff + '/' + ffT, aria: dl('Ateşböceği') + ' ' + ff + '/' + ffT, var: ffT > 0 && ff >= ffT, yeni: newFF },
+      { ik: 'kanca', deger: shots + '/' + def.par, aria: dl('Kusursuz') + ', ' + (sim.donus ? dl('{n} kez fenere döndün', { n: sim.donus }) : dl('{a}/{b} atış', { a: shots, b: def.par })), var: perfect, yeni: newPerfect,
+        alt: sim.donus ? dl('{n} kez fenere döndün', { n: sim.donus }) : '' },
+      { ik: 'akis', deger: 'x' + sim.maxCombo + '/' + def.flow, aria: dl('Akış') + ', ' + dl('x{n} · hedef x{h}', { n: sim.maxCombo, h: def.flow }), var: flow, yeni: newFlow }
+    ], true);
+  }
   // Bölüm sonu madalyası; bu oyunda ilk kez kazanıldıysa "YENİ" etiketi ve küçük bir zıplama.
   function medal(ok, icon, title, sub, isNew, i) {
     return '<div class="madalya' + (ok ? ' var' : '') + (isNew ? ' yeni' : '') + '" style="--i:' + (i || 0) + '">' +
@@ -3986,7 +4037,7 @@
     r.ach.forEach(function (a) { items.push('<li class="kz-basarim t' + a.tier + '">' + KAZ_IK.basarim + '<span><small>' + a.kademe + '</small>' + a.ad + '</span>' + (a.ates ? '<em>+' + a.ates + '</em>' : '') + '</li>'); });
     if (!items.length) return '';
     // kısa ekranda (720 pikselden kısa) en çok 2 satır, yoksa 3; fazlası tek satırda
-    var max = window.innerHeight < 720 ? 2 : 3;
+    var max = O4 || window.innerHeight < 720 ? 2 : 3; // v0.99.83: yeni görünüşte en çok 2
     var more = items.length > max ? '<li class="kz-daha">' + dl('ve {n} tane daha · Görevler sekmesinde', { n: items.length - max }) + '</li>' : '';
     return '<ul class="kazanimlar" aria-label="' + dl('Kazanımlar') + '">' + items.slice(0, max).join('') + more + '</ul>';
   }
@@ -4067,18 +4118,18 @@
       '<span>' + dl('{n} bölüm · {a}/{b} yıldız', { n: bAr.b - bAr.a + 1, a: bYildiz, b: bTop }) + '</span>' +
       (bOd ? '<span class="bs-odul">' + dl('Ödül:') + ' <em>' + bOd.ad + '</em> · ' + dl('Koleksiyon\'da') + '</span>' : '') + '</div>' : '';
     if (bSonu && !reduceMotion) { setTimeout(function () { tone(523, 0.18, 'triangle', 0.05); setTimeout(function () { tone(659, 0.18, 'triangle', 0.05); }, 140); setTimeout(function () { tone(784, 0.18, 'triangle', 0.05); }, 280); setTimeout(function () { tone(1047, 0.32, 'sine', 0.05); }, 420); }, 300); buzz([20, 60, 20, 60, 40]); }
-    $('kart').className = 'kart sonuc' + (bSonu ? ' bolge-sonu-kart' : '');
+    $('kart').className = 'kart sonuc' + (bSonu ? ' bolge-sonu-kart' : '') + sonucSinif();
     $('kart').innerHTML =
-      '<div class="sonuc-bas"><div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2>' + yildizHtml(yYeni, 'sonuc-yildiz') +
+      '<div class="sonuc-bas">' + sonucCira() + '<div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2>' + (O4 ? yildizO4(yYeni) : yildizHtml(yYeni, 'sonuc-yildiz')) +
       (yYeni > yEski ? '<em class="yildiz-yeni">' + dl('YENİ') + '</em>' : '') + '</div><span>' + noYazi(levelNo) + '. ' + (sarnicMi(levelNo) ? dl(def.name) : def.name) + (def.ikinci ? ' · ' + dl('ikinci yolculuk') : '') + (first ? ' · ' + dl('ilk kez geçildi') : deaths ? ' · ' + dl('{n}. deneme', { n: deaths + 1 }) : '') + '</span></div>' +
-      '<div class="odul-satir"><i class="ikon-odul" aria-hidden="true"></i><b id="odulSayi">0</b>' + (recReward ? '<em class="rekor-etiket">REKOR</em>' : '') + '</div>' +
+      '<div class="odul-satir">' + (O4 && window.KuyuIkon ? window.KuyuIkon.e('ates', 32) : '<i class="ikon-odul" aria-hidden="true"></i>') + '<b id="odulSayi">0</b>' + (recReward ? '<em class="rekor-etiket">REKOR</em>' : '') + '</div>' +
       '<p class="odul-hesap">' + (mult > 1 ? dl('{b} × x{m} çarpan', { b: base, m: fmt(mult, 2) }) + (E.ustalikPay(sim) > 0 ? ' (' + dl('hız x{h} + ustalık {u}', { h: fmt(E.hizPay(sim), 2), u: fmt(E.ustalikPay(sim), 2) }) + (sim.halkaUsta ? ', ' + dl('{n} halka ustalığı', { n: sim.halkaUsta }) : '') + ')' : '') : dl('Bölüm ödülü · hızlanırsan, TAM bırakırsan ve özel halkaları kullanırsan çarpan artar')) + '</p>' +
       bolgeHtml +
-      '<div class="madalyalar">' +
+      (O4 ? madalyaSonuc(ff, ffT, shots, perfect, flow, newFF, newPerfect, newFlow) : '<div class="madalyalar">' +
       medal(ffT > 0 && ff >= ffT, ICON.ff, 'Ateşböceği', ff + '/' + ffT, newFF, 0) +
       medal(perfect, ICON.perfect, dl('Kusursuz'), sim.donus ? dl('{n} kez fenere döndün', { n: sim.donus }) : dl('{a}/{b} atış', { a: shots, b: def.par }), newPerfect, 1) +
       medal(flow, ICON.flow, dl('Akış'), dl('x{n} · hedef x{h}', { n: sim.maxCombo, h: def.flow }), newFlow, 2) +
-      '</div>' +
+      '</div>') +
       (yIpucu ? '<p class="yildiz-ipucu">' + yIpucu + '</p>' : '') +
       '<div class="istatistik">' +
       stat(SURE_IK, dl('{n} sn', { n: fmt(time, 1) }), dl('süre {n} saniye', { n: fmt(time, 1) }), recTime) +
@@ -4088,9 +4139,10 @@
       '</div>' + kazanimHtml(kaz, odenen, altinBilgi(altinOd)) + passSatir() +
       dolapKisaYol(cuzdanOnce) +
       (acilisSatirF ? acilisSatirF(levelNo) : '') + // v0.99.41 açılış yolu (b): sıradaki açılışa kalan bölüm
-      '<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (sonBolumMu() ? dl('Hikâye') + ' ›' : dl('Bölüm {n}', { n: sonrakiNo() }) + ' ›') + '</button>' +
-      '<div class="dur-iki"><button type="button" id="tekrarBtn">Tekrar</button><button type="button" id="bolumlerDonBtn">Bölümler</button></div>';
+      sonucDugme('<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (sonBolumMu() ? dl('Hikâye') + ' ›' : dl('Bölüm {n}', { n: sonrakiNo() }) + ' ›') + '</button>' +
+      '<div class="dur-iki"><button type="button" id="tekrarBtn">Tekrar</button><button type="button" id="bolumlerDonBtn">Bölümler</button></div>');
     showSheet();
+    sonucCiraBasla(); sonucHesapBagla();
     passOynat();
     countUp($('odulSayi'), reward);
     // madalyalar tek tek yanar (CSS) ve her biri bir nota çalar
@@ -4107,14 +4159,14 @@
     var perfect = shots <= def.par && !sim.donus, flow = sim.maxCombo >= def.flow;
     var imz = denemeTur === 'imza', mak = denemeTur === 'makara' || imz, NO = window.KuyuSarnic.imzaNo(), sayi = imz ? NO.length : mak ? window.KuyuSarnic.makaraSayi : window.KuyuSarnic.denemeSayi, harf = mak ? 'M' : 'D';
     var son = yuzDeneme >= sayi, binme = mak ? sim.makaraSure || 0 : sim.yuzenSure || 0, dogru = sim.makaraItis || 0, binis = sim.makaraSay || 0;
-    $('kart').className = 'kart sonuc';
+    $('kart').className = 'kart sonuc' + sonucSinif();
     $('kart').innerHTML =
-      '<div class="sonuc-bas"><div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2></div><span>' + noYazi(levelNo) + '. ' + dl(def.name) + ' · ' + dl(imz ? 'Sarnıç denemesi' : mak ? 'makara denemesi' : 'yüzen halka denemesi') + (deaths ? ' · ' + dl('{n}. deneme', { n: deaths + 1 }) : '') + '</span></div>' +
-      '<div class="madalyalar">' +
+      '<div class="sonuc-bas">' + sonucCira() + '<div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2></div><span>' + noYazi(levelNo) + '. ' + dl(def.name) + ' · ' + dl(imz ? 'Sarnıç denemesi' : mak ? 'makara denemesi' : 'yüzen halka denemesi') + (deaths ? ' · ' + dl('{n}. deneme', { n: deaths + 1 }) : '') + '</span></div>' +
+      (O4 ? madalyaSonuc(ff, ffT, shots, perfect, flow, false, false, false) : '<div class="madalyalar">' +
       medal(ffT > 0 && ff >= ffT, ICON.ff, 'Ateşböceği', ff + '/' + ffT, false, 0) +
       medal(perfect, ICON.perfect, dl('Kusursuz'), sim.donus ? dl('{n} kez fenere döndün', { n: sim.donus }) : dl('{a}/{b} atış', { a: shots, b: def.par }), false, 1) +
       medal(flow, ICON.flow, dl('Akış'), dl('x{n} · hedef x{h}', { n: sim.maxCombo, h: def.flow }), false, 2) +
-      '</div>' +
+      '</div>') +
       '<div class="istatistik">' +
       stat(SURE_IK, dl('{n} sn', { n: fmt(sim.t, 1) }), dl('süre {n} saniye', { n: fmt(sim.t, 1) }), false) +
       (mak ? stat(IK.tam, dl('doğru an {a}/{b}', { a: dogru, b: binis }), dl('makaradan {b} binişin {a} tanesinde doğru anda bıraktın', { a: dogru, b: binis }), false) +
@@ -4122,9 +4174,10 @@
         : stat(IK.metre, dl('şamandırada {n} sn', { n: fmt(binme, 1) }), dl('şamandırayla {n} saniye taşındın', { n: fmt(binme, 1) }), false)) +
       '</div>' +
       '<p class="odul-hesap">' + dl('Deneme: kayıt, ödül ve görev sayılmaz.') + '</p>' +
-      '<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (imz ? dl('{n}. bölüm', { n: NO[son ? 0 : yuzDeneme] }) : son ? dl('Baştan · {h}1', { h: harf }) : dl('Deneme {h}{n}', { h: harf, n: yuzDeneme + 1 })) + ' ›</button>' +
-      '<div class="dur-iki"><button type="button" id="tekrarBtn">Tekrar</button><button type="button" id="menuDonBtn">Ana menü</button></div>';
+      sonucDugme('<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (imz ? dl('{n}. bölüm', { n: NO[son ? 0 : yuzDeneme] }) : son ? dl('Baştan · {h}1', { h: harf }) : dl('Deneme {h}{n}', { h: harf, n: yuzDeneme + 1 })) + ' ›</button>' +
+      '<div class="dur-iki"><button type="button" id="tekrarBtn">Tekrar</button><button type="button" id="menuDonBtn">Ana menü</button></div>');
     showSheet();
+    sonucCiraBasla();
     [ffT > 0 && ff >= ffT, perfect, flow].forEach(function (ok, i) { if (ok) setTimeout(function () { tone([784, 988, 1175][i], 0.22, 'triangle', 0.05); }, 380 + i * 280); });
     $('tekrarBtn').onclick = function () { reset(); };
     $('sonrakiBtn').onclick = function () { startYuzDeneme(son ? 1 : yuzDeneme + 1, denemeTur); };
@@ -4211,8 +4264,8 @@
       if (!sarkitDeneme) passOlay('gunluk', { bitti: bitti, yeniYildiz: yz.yeni }); // v0.99.60: koşu 10/5/2, bitiş 12, yeni yıldız 4 PP
       EKO.gecmisYaz(save, 'gunluk', dailyKey, { puan: d.best, metre: d.meters, yildiz: yz.yildiz });
       var hedefYazi = hedef.bitis ? dl('Tepe {m} m · 2 yıldız {a} sn · 3 yıldız {b} sn', { m: hedef.metre, a: hedef.sure[0], b: hedef.sure[1] }) : dl('Günün hedefi {l} m', { l: hedef.esik.join(' · ') });
-      var yildizHtml = '<div class="gun-yildiz" aria-label="' + hedefYazi + ', ' + dl('{n} yıldız', { n: yz.yildiz }) + '"><span class="yildizlar">' +
-        [0, 1, 2].map(function (i) { return '<i class="' + (i < yz.yildiz ? 'var' : '') + '">' + IKS('yildiz') + '</i>'; }).join('') + '</span><small>' + hedefYazi +
+      var yildizHtml = '<div class="gun-yildiz" aria-label="' + hedefYazi + ', ' + dl('{n} yıldız', { n: yz.yildiz }) + '"><span class="' + (O4 ? 'o4y' : 'yildizlar') + '">' +
+        [0, 1, 2].map(function (i) { return '<i class="' + (i < yz.yildiz ? 'var' : '') + '">' + (O4 ? yildizIk(i < yz.yildiz, 32) : IKS('yildiz')) + '</i>'; }).join('') + '</span><small>' + hedefYazi +
         (yz.odul ? ' · ' + dl('+{n} ateşböceği', { n: yz.odul }) : '') + '</small></div>' +
         (seriOdul ? '<p class="seri-odul">' + dl('{n} günlük seri! +{o} ateşböceği', { n: st.count, o: seriOdul }) + '</p>' : '') +
         (donmaKul ? '<p class="seri-odul">' + dl('Dün kaçırdın ama donma hakkın seriyi korudu.') + '</p>' : '');
@@ -4233,8 +4286,8 @@
       // haftanın hedefi (v0.66): puanla 1–3 yıldız, her yıldız haftada bir kez ödül
       var hy = EKO.haftaYildizKaydet(save, weekKey, sc), hh = EKO.haftaHedef(weekKey);
       passOlay('haftalik', { yeniYildiz: hy.yeni }); // v0.99.60: günün ilk koşusu 10, sonrakiler 2, hafta yıldızı 8 PP
-      var haftaYildizHtml = '<div class="gun-yildiz" aria-label="' + dl('Haftanın hedefi {p} puan, {y} yıldız', { p: hh.puan, y: hy.yildiz }) + '"><span class="yildizlar">' +
-        [0, 1, 2].map(function (i) { return '<i class="' + (i < hy.yildiz ? 'var' : '') + '">' + IKS('yildiz') + '</i>'; }).join('') + '</span><small>' + dl('Haftanın hedefi {l} puan', { l: hh.esik.join(' · ') }) +
+      var haftaYildizHtml = '<div class="gun-yildiz" aria-label="' + dl('Haftanın hedefi {p} puan, {y} yıldız', { p: hh.puan, y: hy.yildiz }) + '"><span class="' + (O4 ? 'o4y' : 'yildizlar') + '">' +
+        [0, 1, 2].map(function (i) { return '<i class="' + (i < hy.yildiz ? 'var' : '') + '">' + (O4 ? yildizIk(i < hy.yildiz, 32) : IKS('yildiz')) + '</i>'; }).join('') + '</span><small>' + dl('Haftanın hedefi {l} puan', { l: hh.esik.join(' · ') }) +
         (hy.odul ? ' · ' + dl('+{n} ateşböceği', { n: hy.odul }) : '') + '</small></div>';
       isRecord = hk.rekor; recM = false;
       title = hk.ligAtladi ? dl('{lig} ligi!', { lig: dl(hd.ligAd) }) : dl(isRecord && hd.tries > 1 ? 'Haftanın rekoru!' : isRecord ? 'Haftanın ilk puanı' : 'Su yetişti');
@@ -4264,9 +4317,9 @@
       yildiz: dailyKey && yz ? yz.yildiz : 0 }); // v0.99.12: Günlük görevi yıldızla ölçülür
     // Online skor tablosu (v0.55): yalnız arka uç ayarlıysa ve ortak tohumlu modlarda (Haftalık, Günlük)
     var tahta = ONLINE && ONLINE.acik() && !meydan ? (weekKey ? 'h-' + weekKey : dailyKey ? 'g-' + dailyKey : null) : null;
-    $('kart').className = 'kart sonuc';
+    $('kart').className = 'kart sonuc' + sonucSinif();
     $('kart').innerHTML =
-      '<div class="sonuc-bas"><h2>' + title + '</h2><span>' + sub + '</span></div>' +
+      '<div class="sonuc-bas">' + sonucCira() + '<h2>' + title + '</h2><span>' + sub + '</span></div>' +
       '<div class="odul-satir"><b id="odulSayi">0</b><small>' + dl('puan') + '</small>' + (isRecord ? '<em class="rekor-etiket">' + dl('REKOR') + '</em>' : '') + '</div>' +
       '<p class="odul-hesap">' + (bitti ? dl('Tepeye {t} · puan 10000 − süre × 10', { t: sureYazi(sure) }) : bitisM ? dl('Tepeye {n} m kaldı · bitiremeyen metresi kadar puan alır', { n: bitisM - m })
         : dl('{m} m + {b} akış + {f} ateşböceği', { m: m, b: sim.bonus, f: sim.fireflyPts }) + (mult > 1 ? ' = ' + dl('{r} × x{k} hız', { r: raw, k: fmt(mult, 2) }) : '')) + '</p>' +
@@ -4283,11 +4336,12 @@
       '<p class="rekor-satir">' + recLine + '</p>' + kazanimHtml(kaz, odenen, altinBilgi(altinOd)) + passSatir() +
       dolapKisaYol(cuzdanOnce) +
       (tahta ? '<div class="skor-tablo" id="skorTablo" aria-live="polite"><small>' + dl('Skor tablosu yükleniyor…') + '</small></div>' : '') +
-      '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + yenidenYazi() + '</button>' +
+      sonucDugme('<button type="button" class="ana buyuk genis" id="yenidenBtn">' + yenidenYazi() + '</button>' +
       (dailyKey ? '<div class="dur-iki"><button type="button" id="hikayeDonBtn">' + dl('Hikâye · {n}. bölüm', { n: siradakiBolum() }) + '</button><button type="button" id="menuDonBtn">Ana menü</button></div>'
         : sarkitDeneme ? '<div class="dur-iki"><button type="button" id="menuDonBtn">Ana menü</button></div>'
-        : '<div class="dur-iki"><button type="button" id="meydanBtn">' + (meydan ? 'Karşılık ver' : 'Meydan oku') + '</button><button type="button" id="menuDonBtn">Ana menü</button></div>');
+        : '<div class="dur-iki"><button type="button" id="meydanBtn">' + (meydan ? 'Karşılık ver' : 'Meydan oku') + '</button><button type="button" id="menuDonBtn">Ana menü</button></div>'));
     showSheet();
+    sonucCiraBasla(); sonucHesapBagla();
     passOynat();
     countUp($('odulSayi'), sc);
     $('menuDonBtn').onclick = function () { goHome(); };

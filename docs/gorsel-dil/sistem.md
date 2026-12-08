@@ -387,3 +387,29 @@ Yaklaşım ve kararlar `asama4/yaklasim.md` (Törehan 08/12: sonuç kartı B, HU
 Fark gürültü içinde. HUD yalnız değer değişince yazılır (`lastHud`), yani karede değil olayda. Telefonda ölçüm telefon testi §101'de.
 
 Gerçek oyun görüntüleri: [360×640 TR](asama4/uygulama-82-360x640_tr.jpg), [430×932 EN](asama4/uygulama-82-430x932_en.jpg) (2. bölüm, 34. bölüm akış, duraklatma, Günlük, Haftalık, Kapışma).
+
+### 15.2 · Sonuç kartları (v0.99.83, karar 1 B)
+
+- **Kapsam:** Hikâye (`showLevelResult`), Günlük / Haftalık / Meydan / Sarkıt denemesi (`showEndlessResult`), Sarnıç denemesi (`yuzSonuc`); devam teklifi yalnız panel rengine. Kapışma sonuç kartı (`kap-sonuc`) Aşama 5'te: yeni kurallar yalnız `#kart.o4s` sınıfında, Kapışma kartı bu sınıfı almaz.
+- **Kart:** panel kartı (r 20, 2 px kontur, taban gölge), alttan kayarak açılır; ip, kanca ve krem tabela kalktı. Arkada sahne `rgba(11,7,20,.5)` ile kararır, bulanıklık yok.
+- **Çıra:** kartın sol üstünde, kartın kenarındaki halkada asılı (`sonucCira` + `sonucCiraBasla`: 72×92 canvas, `KuyuKarakter.ciz` r 22, kuşanılan görünüş). Yavaş salınır; hareket azaltmada durur; kart kapanınca ya da değişince döngü biter.
+- **Üst:** 12 px büyük harf üst satır (bölüm, mod, tarih, deneme), başlık Baloo 2 32/36 (yükseklik < 700'de 24/28) ve E yıldızlar (kazanılmamış D, `yildizO4`).
+- **Ödül / puan:** E ateşböceği 32 + Baloo 32 sayı (sayarak gelir) + REKOR kor hap. Hesap satırı 12 px tek satır; dokununca açılır (`sonucHesapBagla`). Ekran denetimi bunu "kesik" diye işaretler; bilerek.
+- **Madalyalar:** sık satır (`madalyaSonuc` → `madalyaSik(L, true)`): kazanılan E 28 + kor çerçeve, kazanılmamış D 24 soluk; ad ekran okuyucuda. İlk kez kazanılan madalyada YENİ kor rozeti; fenere dönüldüyse "n kez fenere döndün" 12 px. Madalya sesleri aynı.
+- **Satırlar:** bölge sonu, kazanımlar (en çok 2, fazlası "+n"), seri ödülü, pass, Market kısa yolu, açılış yolu, skor tablosu aynı panel satırı (44 px, `rgba(11,7,20,.35)`, 2 px kontur). Kor çerçeve yalnız öne çıkanlarda (bölge sonu, açılış, seri, "sen" satırı).
+- **Pass satırı:** çubuk 8 px kor; basamak yazısı (3/150) çubuğun dışında, taşma yok. Kimlikler (`psDolu`, `psYazi`, `psNo`) aynı, `passOynat` değişmedi.
+- **Düğmeler:** birincil kor 56 (kısa ekranda 52), iki üçüncül panel 48; `.sonuc-dugmeler` kartın altına yapışık (`position: sticky`). Kart ekrandan uzunsa içerik düğmelerin arkasından kayar, düğmeler hep görünür.
+- **Ölçü (kart yüksekliği, px; düğmelerin alt kenarı / ekran):**
+
+| Boy | Hikâye | Günlük | Haftalık | Uzun kart (4 ek satır) |
+|---|---|---|---|---|
+| 360×640 TR (v0.99.82) | 596, düğme 649/640 (kesik) | 578, 631/640 (kaydırma) | 549 | 798, 851/640 |
+| 360×640 TR (v0.99.83) | 528, 612/640 | 528, 612/640 | 528 | 686, kayar, düğme 614/640 |
+| 360×640 EN | 528 | 556 | 556 | 686, düğme 614/640 |
+| 375×667 TR / EN | 528 / 528 | 528 / 540 | 528 / 556 | 686, düğme 641/667 |
+| 390×844 TR / EN | 558 / 558 | 542 / 578 | 542 / 594 | 724, kaydırmasız |
+| 430×932 TR / EN | 558 / 558 | 526 / 578 | 542 / 594 | 724, kaydırmasız |
+
+- **Kare süresi:** sonuç kartı koşu bittikten sonra açılır; koşu sırasındaki kareye etkisi yok. Kart açıkken yalnız 72×92 Çıra canvas'ı çizilir (ana ekrandaki askı Çıra'sı gibi).
+
+Gerçek oyun görüntüleri: [360×640 TR](asama4/uygulama-83-360x640_tr.jpg), [430×932 EN](asama4/uygulama-83-430x932_en.jpg) (Hikâye ilk geçiş, bölge sonu, tekrar, Günlük, Haftalık, Sarnıç denemesi).
