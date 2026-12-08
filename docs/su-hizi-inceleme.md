@@ -1,6 +1,6 @@
 # Sudan Kaç · su hızı incelemesi (Görev 11, 08/12/2026)
 
-> **Durum: yalnız inceleme.** Oyun kodu ve kurallar değişmedi; sürüm artmadı. Ölçüm aracı `tools/su-olcum.js` (yeni) seçenekleri yalnız kendi sürecinde dener, `AYAR`'a dokunmaz.
+> **Durum:** §1–7 inceleme (v0.99.68, kod değişmedi). §8 deneme (v0.99.69): `?su=a` ve `?su=a2` yalnız bot maçlarında; parametresiz oyun aynı. Ölçüm aracı `tools/su-olcum.js` (yeni) seçenekleri yalnız kendi sürecinde dener, `AYAR`'a dokunmaz.
 > Birimler: 20 birim = 1 m, `DT` = 1/120 sn. "Ara" = suyun oyuncunun altındaki uzaklığı (m). 390×844 ekranda dünya genişliği 360 birim (18 m), görünen yükseklik ~39 m; oyuncunun altında kabaca 15–25 m görünür. Raporda **"ekranda" = ara ≤ 30 m** (cömert sınır).
 
 ## 1 · Bugünkü su kuralı
@@ -191,3 +191,69 @@ SECENEK=R ORAN=0.85 RAMPA=6 IKI=45 BAS=10 HIZLI=1 node tools/su-olcum.js 40
 ```
 
 Modeller: `K.GUCLER` botları (Acemi … Efsane) ve her birinin hatasız eşi (boş atış yok). Maçlar oyundaki `Mac` ile, iki taraf aynı model, su takvimi kademeyle eşit (Sıradan gibi). "Tehdit" ve "ekranda" iki tarafın yaşadığı her saniye örneklenir.
+
+## 8 · Deneme: ortak su, yalnız hızlanır (v0.99.69, Görev 11b)
+
+**Karar (Törehan 08/12):** ortak su kalır, yalnız hızlandırılır (§5'teki A yönü). B2 (kendi suyu) ve C (gösterge) seçilmedi. Telefonda karşılaştırmak için iki deneme takvimi eklendi.
+
+| Bağlantı | Ne |
+|---|---|
+| https://thorehan.github.io/hoook/?su=a | deneme a |
+| https://thorehan.github.io/hoook/?su=a2 | deneme a2 |
+| https://thorehan.github.io/hoook/?su=0 | denemeyi kapatır (bugünkü kural) |
+
+**Nasıl çalışır:**
+- Parametre `sessionStorage`'a yazılır, oturum boyunca kalır (ana ekrana dönünce, rövanşta kaybolmaz). Uygulama kapanınca biter.
+- Yalnız **bot maçlarında** (Sıradan ve Ranked bot) ve yalnız **Sudan Kaç**'ta uygulanır. Canlı ve arkadaş odası bugünkü kuralla oynar (`Mac` ağ maçında `suDeneme`'yi yok sayar). Protokol ve Worker değişmedi.
+- Maçta üst satırda küçük mavi bir işaret görünür: "deneme: su a2" (EN: "test: water a2").
+- **Ölçüm:** deneme maçının `ks_/kr_basla|bitti` olayları **gönderilmez** (`game.js` → `kapOlcum`). Böylece deneme maçları gerçek oyuncu sayılarına karışmaz. Altın, rank ve bot gücü bugünkü gibi işler.
+- Parametresiz oyun bugünküyle birebir aynı. Rampasız takvimde `suHizi` aynı işlemi yapar. `tools/kapisma-olcum.js 6` çıktısı, ayar satırı dışında v0.99.67 regresyonuyla aynı.
+- Kod: `js/kapisma.js` → `AYAR.su.deneme`, `suTakvim(kademe, deneme)`, `suHizi` (rampa), `Mac` (`o.suDeneme`). `js/game.js` → `SU_DENEME`.
+
+**İki takvim** (`[suBas, suHiz0, suIki]`, Acemi … Efsane):
+
+| | Takvim | Biçim |
+|---|---|---|
+| bugün | `[60,90,16]`, `[60,120,16]`, `[100,280,20]`, `[100,600,40]`, `[100,720,60]` | 3–5 m aşağıdan, tırmanışın %39–81'i, 16–60 sn'de iki kat |
+| **a** | `[200,160,30]`, `[200,175,30]`, `[200,420,30]`, `[200,540,30]`, `[200,580,30]` | 10 m aşağıdan, tırmanışın ~%65'i, 30 sn'de iki kat |
+| **a2** | `[160,192,50]`, `[160,216,50]`, `[160,528,50]`, `[160,672,50]`, `[160,720,50]`, **rampa 2 sn** | 8 m aşağıdan, ilk 2 sn hız 0'dan doğrusal artar, tırmanışın ~%80'i, 50 sn'de iki kat |
+
+a2 nasıl seçildi: üç ortak su adayı ölçüldü (oran / rampa / iki kat / başlangıç).
+- %80 / 1 sn / 60 sn / 10 m: maçlar 43–46 sn; Acemi ve İyi maçlarının %5'i 8 sn'den kısa (sınırda).
+- %85 / 1 sn / 60 sn / 10 m: Acemi %13 erken; reddedildi.
+- **%80 / 2 sn / 50 sn / 8 m:** en küçük en büyük ara, erken maç ≤ %3; a2 bu oldu.
+
+**Karşılaştırma** (40 tohum / kademe; maçlar eşit kademe bot–bot; ara ve hatasız oyuncu tek başına koşudan):
+
+| Ölçü | bugün | a | a2 |
+|---|---|---|---|
+| Eşit kademe süre medyan, A / O / İ / U / E (sn) | 40,9 / 35,1 / 42,9 / 41,1 / 43,7 | 34,0 / 38,3 / 34,0 / 39,3 / 39,3 | 34,9 / 37,6 / 31,1 / 39,2 / 39,4 |
+| Acemi ara 5 / 10 / 20 / 30 sn (m) | 36 / 71 / 111 / 110 | 30 / 47 / 60 / 48 | 31 / 45 / 51 / 44 |
+| Orta ara 5 / 10 / 20 / 30 sn (m) | 46 / 74 / 96 / 62 | 42 / 60 / 72 / 56 | 43 / 52 / 54 / 41 |
+| İyi ara 5 / 10 / 20 / 30 sn (m) | 120 / 194 / 289 / 272 | 97 / 137 / 169 / 110 | 101 / 119 / 121 / 59 |
+| En büyük ara, Acemi / Orta / İyi (m) | 126 / 105 / 313 | 73 / 82 / 189 | 65 / 64 / 152 |
+| Su ekranda 3–20 sn (ara ≤ 30 m), A / O / İ | %3 / %4 / 0 | %19 / %9 / %2 | **%26 / %15 / %3** |
+| 8 sn'den kısa maç, en kötü kademe | %3 (Acemi) | **%8 (Acemi)** | %3 (Acemi) |
+| Hatasız Orta yanma (sn) | 37,4 | 43,8 | 45,9 |
+| İlk Sıradan maçı, Acemi oyuncu kazanır | %53 | %55 | %57 |
+| Boş atıştan sonra 6 sn içinde yanma, Acemi / Orta | %12 / %0 | %26 / %7 | %18 / %10 |
+
+![Ara, a2](su-hizi/ara-a2.svg)
+
+**Okuma:**
+- İkisi de suyu yaklaştırıyor; a2 daha çok (Orta'da en büyük ara 105 → 64 m) ve erken yanmayı artırmıyor.
+- a'da Acemi maçlarının %8'i 8 sn'den kısa; Fable'ın a2 için koyduğu %5 sınırını aşıyor. Telefonda "erken yanma haksız mı" sorusuna en çok a'da bakılmalı.
+- **Ortak suyun sınırı:** Usta ve Efsane 40+ m/sn tırmanır; ilk saniyede 40 m açılırlar. Ortak ve yalnız saate bağlı suda bu kademelerde su ekrana ancak son saniyelerde gelir (a ve a2'de %0). Bunu ortak suyla değiştirmek, her duraklamada (0,7 sn) yanmak demek. Yakınlık asıl Acemi, Orta ve İyi'de (oyuncuların çoğu) kazanılır.
+- Hatasız oyuncu yine yanar (a2'de Orta 45,9 sn): ortak üstel suyun doğası; maç süresi 31–40 sn.
+
+**Canlıya geçiş (bu görevde yok):** Törehan telefonda bir takvim seçerse ayrı görev olur:
+- İki istemci aynı suyu hesapladığı için yeni takvim ancak iki oyuncu da aynı sürümdeyse açılmalı. Bunun için protokol 4 gerekir: odada ve canlı eşleşmede iki taraf p4 ise yeni takvim, değilse bugünkü. Bu, makara ve 30 Saniye ile aynı yol: `js/kapisma-ag.js` → `odaKural`, `sunucu/src/oda-cekirdek.js` → `basla`. Worker'a yalnız bayrak eklenir, su hesabı eklenmez; Fable dağıtır.
+- Aynı görevde "canlı hep Orta takvimi" bulgusu (§1) çözülmeli: ya bilinçli olarak tek takvim (Orta) kalır ya da `suKademe` iki oyuncudan zayıfın kademesiyle verilir. İkincisi gizli gücün sunucudan gelmesini ister.
+- Ranked sezonunun ortasında açılırsa süre ölçümleri karışır; `kc_/kr_bitti` olaylarına takvim sürümü eklenmeli.
+
+Ölçüm komutları:
+
+```
+SECENEK=a HIZLI=1 node tools/su-olcum.js 40 [svg klasörü]
+SECENEK=a2 HIZLI=1 node tools/su-olcum.js 40 [svg klasörü]
+```

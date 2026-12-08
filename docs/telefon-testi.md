@@ -495,6 +495,18 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 88. Sudan Kaç su denemesi (v0.99.69, Görev 11b, 15 dk)
+Aynı telefonda, sırayla. Her bağlantıda Kapışma → Sıradan → Sudan Kaç, **üçer maç** (bot). Bağlantı oturum boyunca kalır; sıradakine geçmeden uygulamayı/sekmeyi kapat ya da `?su=0` aç.
+1. https://thorehan.github.io/hoook/?su=0 (bugünkü kural; işaret yok)
+2. https://thorehan.github.io/hoook/?su=a (maçta üstte "deneme: su a")
+3. https://thorehan.github.io/hoook/?su=a2 ("deneme: su a2")
+- [ ] Her birinde su ilk 20 sn'de ekranda görünüyor ya da arkandan geldiği hissediliyor mu? Hangisinde en çok?
+- [ ] Erken yanma (ilk 8–10 sn) haksız geldi mi? Bir hata yapınca toparlanabildin mi?
+- [ ] Maç ne kadar sürdü, son saniyeler "birden yetişti" gibi mi geldi?
+- [ ] İşaret yazıyı ya da çipleri kapatmıyor mu? Ana ekrana dönüp yeni maç açınca işaret hâlâ var mı?
+- [ ] Arkadaşla odada ya da canlı maçta işaret ÇIKMIYOR mu (oralarda bugünkü kural)?
+- Sonuç: üçünden hangisi? (bugün / a / a2) Fable'a yaz.
+
 ## 87. "Rakip aranıyor" halatı (v0.99.68, Görev 10, 2 dk)
 - [ ] Kapışma → Sıradan → bir mod: "Rakip aranıyor" ekranında halat tepeden Çıra'ya kadar tek parça, düz bir çizgi olarak mı sallanıyor? Hiçbir anda kırık ya da katlanmış görünmüyor mu?
 - [ ] Çıra halatın ucunda kalıyor, halatla birlikte mi dönüyor? Tabela ve Vazgeç eskisiyle aynı yerde mi?

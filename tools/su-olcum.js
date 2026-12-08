@@ -3,7 +3,7 @@
      Bölümler: (1) su takvimi t = 0…60 sn (kademe başına hız ve yükseklik), (2) tek başına koşu: her bot modeli her takvimde
      ne zaman yanar, suyla arası zamanla nasıl değişir, (3) eşit kademe bot-bot maçları (oyundaki gibi havuz tohumları):
      süre dağılımı, suyun bitirdiği pay, ilk 10/20/30 sn'de tehdit payı, hatasız oyuncu, boş atıştan sonra toparlanma.
-     SECENEK=A|B|R|T1|T2: raporun seçeneklerini dener (oyundaki AYAR'a dokunmaz, yalnız bu süreçte):
+     SECENEK=a|a2: oyundaki deneme takvimleri (?su=a, ?su=a2; v0.99.69). SECENEK=A|B|R|T1|T2: raporun seçeneklerini dener (oyundaki AYAR'a dokunmaz, yalnız bu süreçte):
        A takvim (yalnız sayılar; TAKVIM_A='[[suBas,suHiz0,suIki],…]' ile başka sayılar), B lastik bant (su ARKADAKİ oyuncunun
        en çok LASTIK_M m altında, varsayılan 25; LASTIK_KENDI=1 her oyuncunun kendi suyu), T1 taban + üstel, T2 en büyüğü(taban, üstel) (denendi, raporda), R rampa (ORAN, RAMPA, IKI, BAS).
      HIZLI=1: tek başına koşuda yalnız kendi kademesindeki model (süre kısalır).
@@ -22,9 +22,11 @@ var SECENEK = {
   T1: { not: 'taban + üstel: hız = taban + bugünkü üstel (taban 6–9 m/sn)', taban: [120, 140, 160, 170, 180] },
   R: { not: 'rampa: hız = ORAN × kademenin tipik tırmanışı, ilk RAMPA sn doğrusal artar, IKI sn içinde ikiye katlanır; başta BAS m aşağıda (deterministik)',
     oran: +process.env.ORAN || 0.85, rampa: +process.env.RAMPA || 6, iki: +process.env.IKI || 45, bas: +process.env.BAS || 10, tirman: [12, 13.5, 33, 42, 45] },
+  a: { not: 'oyundaki deneme takvimi ?su=a (AYAR.su.deneme.a)' },
+  a2: { not: 'oyundaki deneme takvimi ?su=a2 (AYAR.su.deneme.a2, rampalı)' },
   T2: { not: 'alt sınır: hız = en büyüğü(taban, bugünkü üstel) (taban 6–9 m/sn)', taban: [120, 140, 160, 170, 180] }
 };
-if (SEC && !SECENEK[SEC]) throw new Error('SECENEK A, B, R, T1 ya da T2');
+if (SEC && !SECENEK[SEC]) throw new Error('SECENEK A, B, R, T1, T2, a ya da a2');
 var orjHizi = K.suHizi;
 function hiz(t, T, k) {
   if (SEC === 'T1') { var sec = t - GRACE; return sec <= 0 ? 0 : Math.min(T.suTavan, SECENEK.T1.taban[k] + T.suHiz0 * Math.pow(2, sec / T.suIki)); }
@@ -33,14 +35,15 @@ function hiz(t, T, k) {
   return orjHizi(t, T);
 }
 if (SEC === 'R') SECENEK.R.takvim = SECENEK.R.tirman.map(function (v) { return [SECENEK.R.bas * 20, Math.round(v * 20 * SECENEK.R.oran), SECENEK.R.iki]; });
-var TAKVIM = SEC === 'R' ? SECENEK.R.takvim : SEC === 'A' || (SEC === 'B' && process.env.TAKVIM_A) ? SECENEK.A.takvim : A.takvim; // B + TAKVIM_A: birleşik
+var DENEME = SEC === 'a' || SEC === 'a2' ? SEC : null; // v0.99.69: oyundaki deneme takvimi (kapisma.js → AYAR.su.deneme)
+var TAKVIM = DENEME ? A.deneme[DENEME].takvim : SEC === 'R' ? SECENEK.R.takvim : SEC === 'A' || (SEC === 'B' && process.env.TAKVIM_A) ? SECENEK.A.takvim : A.takvim; // B + TAKVIM_A: birleşik
 A.takvim = TAKVIM; // Mac de bu takvimi kullansın (yalnız bu süreçte)
-function takvim(k) { var r = TAKVIM[k]; return { suBas: r[0], suHiz0: r[1], suIki: r[2], suTavan: A.suTavan }; }
+function takvim(k) { if (DENEME) return K.suTakvim(k, DENEME); var r = TAKVIM[k]; return { suBas: r[0], suHiz0: r[1], suIki: r[2], suTavan: A.suTavan }; }
 // B lastik bant: suyun inebileceği en alt y (birim; büyük y aşağı). Döngü her adımdan önce yazar.
 var LASTIK_Y = null;
 // Taraf.suAdim bu takvim + seçenekle (kademe bilinsin diye Taraf'a k yazılır)
 K.Taraf.prototype.suAdim = function () {
-  this.suD += hiz(this.s.t, this.suT, this.k == null ? 1 : this.k) * DT;
+  this.suD += hiz(this.s.t, DENEME ? K.suTakvim(this.k == null ? 1 : this.k, DENEME) : this.suT, this.k == null ? 1 : this.k) * DT;
   var altY = SEC !== 'B' ? null : SECENEK.B.kendi ? (this.s.status === 'play' ? this.s.p.y + SECENEK.B.m * 20 : null) : LASTIK_Y;
   if (altY != null && this.su0 - this.suD > altY) this.suD = this.su0 - altY;
   this.s.water = this.su0 - this.suD;

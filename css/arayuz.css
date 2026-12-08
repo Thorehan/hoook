@@ -1831,6 +1831,7 @@ li.yapay { opacity: .72; }
 .kg-mini .ik { width: 14px; height: 14px; }
 .kg-mini.bozuk { opacity: .4; }
 .kg-mini.tamam { background: rgba(95,211,141,.3); animation: kgSal .7s ease-out 1; }
+.kg-mini.su-deneme { background: rgba(62,160,230,.35); } /* v0.99.69: su deneme takvimi işareti (yalnız ?su=a|a2) */
 @keyframes kgSal { 0% { transform: rotate(0); } 25% { transform: translateY(-2px) rotate(-6deg); } 55% { transform: rotate(4deg); } 80% { transform: rotate(-2deg); } 100% { transform: none; } }
 
 /* sonuç kartı: rank satırı */

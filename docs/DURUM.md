@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.68)
+## Son durum (v0.99.69)
+
+- **v0.99.69** (08/12/2026, Fable Görev 11b, Törehan: ortak su kalır, yalnız hızlanır): Sudan Kaç su deneme takvimleri `?su=a` ve `?su=a2` (oturum boyunca, yalnız bot maçlarında; canlı ve oda bugünkü kuralla, protokol ve Worker değişmedi; maçta "deneme: su …" işareti; deneme maçları ölçüme gönderilmez). a2: erken maç ≤ %3, ilk 20 sn su ekranda Acemi %26 / Orta %15 (bugün %3 / %4), Acemi ilk maç %57. Ölçüm `docs/su-hizi-inceleme.md` §8. Törehan telefonda seçer (telefon-testi §88); canlıya geçiş ayrı görev (protokol 4).
 
 - **v0.99.68** (08/12/2026, Fable Görev 10, Törehan): Kapışma "Rakip aranıyor" halatı burkulmuş sallanıyordu (üstte dik duran 28 px CSS ipi + altında sallanan tuval ipi). Halat artık tek tuvalde tepeden uca tek parça, Çıra ucunda onunla döner; düzen ve süre aynı. Arkadaş odası "Oda kuruluyor…" da düzeldi. Önce/sonra `docs/halat/`, telefon listesi §87.
 

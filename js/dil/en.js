@@ -1305,6 +1305,7 @@
     'suya {n} metre': '{n} m to the water',
     'söndü': 'out',
     'yanıyor': 'lit',
+    'deneme: su {s}': 'test: water {s}', // v0.99.69
     'rakip söndü': 'rival out',
     'rakip yanıyor': 'rival lit',
     'Maçtan çıktın: yenilmiş sayılırsın': 'You left the match: it counts as a loss',

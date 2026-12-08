@@ -21,11 +21,18 @@
     // İki oyuncuya yine aynı su, yine yalnız sim zamanına bağlı. Hedef: eşit güçte iki oyuncu ~30–45 sn, baskı ilk ~8 sn'de.
     // Eşit kademe maç süresi (ölçüm): Acemi ~41, Orta ~35, İyi ~43, Usta ~42, Efsane ~43 sn. Kademesiz (varsayılan) Orta'nınki.
     su: { suBas: 60, suHiz0: 120, suIki: 16, suTavan: 3000, enCok: 180,
-      takvim: [[60, 90, 16], [60, 120, 16], [100, 280, 20], [100, 600, 40], [100, 720, 60]] } // [suBas, suHiz0, suIki] Acemi … Efsane
+      takvim: [[60, 90, 16], [60, 120, 16], [100, 280, 20], [100, 600, 40], [100, 720, 60]], // [suBas, suHiz0, suIki] Acemi … Efsane
+      // v0.99.69 (Görev 11b, Törehan 08/12: ortak su kalır, yalnız hızlanır): telefonda karşılaştırma için deneme takvimleri, yalnız bot maçlarında
+      // (?su=a | ?su=a2; canlı ve oda bugünkü kuralla). rampa: ilk rampa sn hız doğrusal artar. Ölçüm: docs/su-hizi-inceleme.md §8, tools/su-olcum.js
+      deneme: { a: { takvim: [[200, 160, 30], [200, 175, 30], [200, 420, 30], [200, 540, 30], [200, 580, 30]] },
+        a2: { takvim: [[160, 192, 50], [160, 216, 50], [160, 528, 50], [160, 672, 50], [160, 720, 50]], rampa: 2 } } } // a2: 8 m aşağıdan, ilk 2 sn rampa, kademe tırmanışının ~%80'i, 50 sn'de iki kat
   };
   // Kademe (0–4, kesirli olabilir: en yakına yuvarlanır) için su takvimi; kademe yoksa varsayılan alanlar
-  function suTakvim(kademe) {
-    var A = AYAR.su, k = kademe == null || !A.takvim ? null : A.takvim[Math.max(0, Math.min(A.takvim.length - 1, Math.round(kademe)))];
+  // deneme ('a' | 'a2', v0.99.69): AYAR.su.deneme takvimi; kademe yoksa Orta (1) satırı
+  function suTakvim(kademe, deneme) {
+    var A = AYAR.su, D = deneme && A.deneme && A.deneme[deneme];
+    if (D) { var d = D.takvim[Math.max(0, Math.min(D.takvim.length - 1, Math.round(kademe == null ? 1 : kademe)))], T = { suBas: d[0], suHiz0: d[1], suIki: d[2], suTavan: A.suTavan, deneme: deneme }; if (D.rampa) T.rampa = D.rampa; return T; }
+    var k = kademe == null || !A.takvim ? null : A.takvim[Math.max(0, Math.min(A.takvim.length - 1, Math.round(kademe)))];
     return k ? { suBas: k[0], suHiz0: k[1], suIki: k[2], suTavan: A.suTavan } : { suBas: A.suBas, suHiz0: A.suHiz0, suIki: A.suIki, suTavan: A.suTavan };
   }
   // Parkurda yalnız oyuncunun Hikâye'de öğrendiği türler (gen ayarıyla açılanlar): kor 20., çark 50., akıntı 69. bölümde
@@ -82,7 +89,8 @@
     if (mod === 'su') { this.su0 = this.s.water; this.suD = 0; this.s.waterFrom = 0; } // su ilk kancayı beklemez: maç başında başlar
   }
   // Sudan Kaç suyu: WATER_GRACE sonra suHiz0'dan başlar, her suIki saniyede ikiye katlanır (suTavan'a dek)
-  function suHizi(t, T) { var A = T || suTakvim(), sec = t - C.WATER_GRACE; return sec <= 0 ? 0 : Math.min(A.suTavan, A.suHiz0 * Math.pow(2, sec / A.suIki)); }
+  // rampa (yalnız deneme a2): ilk rampa sn hız 0'dan doğrusal artar; rampasız takvimde hesap bugünküyle birebir aynı
+  function suHizi(t, T) { var A = T || suTakvim(), sec = t - C.WATER_GRACE; return sec <= 0 ? 0 : A.rampa ? Math.min(A.suTavan, A.suHiz0 * Math.min(1, sec / A.rampa) * Math.pow(2, sec / A.suIki)) : Math.min(A.suTavan, A.suHiz0 * Math.pow(2, sec / A.suIki)); }
   Taraf.prototype.suAdim = function () { this.suD += suHizi(this.s.t, this.suT) * DT; this.s.water = this.su0 - this.suD; };
   // Bir DT adımı: canlıysa motor adımı; Yarış ve 30 Saniye'de düşünce ~1 sn sonra son tutunduğu halkaya döner (sim zamanı akar)
   Taraf.prototype.adim = function () {
@@ -204,7 +212,9 @@
     this.mod = o.mod; this.tohum = o.tohum >>> 0; this.A = AYAR[o.mod]; this.t = 0; this.bitti = false; this.sonuc = null;
     // su takvimi: o.suKademe (canlıda zayıf olanın kademesi) ya da bot kademesi
     var k = o.suKademe != null ? o.suKademe : o.rakip && typeof o.rakip.guc === 'number' ? o.rakip.guc : null;
-    this.suKademe = k; this.suT = suTakvim(k);
+    // o.suDeneme (v0.99.69): yalnız bot maçında deneme takvimi; ağ maçında (canlı, oda) yok sayılır
+    this.suDeneme = !o.ag && o.suDeneme && AYAR.su.deneme && AYAR.su.deneme[o.suDeneme] ? o.suDeneme : null;
+    this.suKademe = k; this.suT = suTakvim(k, this.suDeneme);
     this.oy = new Taraf(o.mod, parkur(o.mod, this.tohum, o.acik, this.suT), this.suT);
     this.rakip = o.rakip; this.rakip.baslat(o.mod, this.tohum, o.acik, this.suT);
     if (this.rakip.ilkKonum) this.rakip.ilkKonum(this.oy.durum()); // ağ rakibi ilk örnek gelene dek başlangıçta durur
