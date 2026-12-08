@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hoook! · Kapışma harita şeridi taslağı</title>
+<!--
+  Taslak (08/12/2026, docs/harita-seridi.md). Oyun kodu değil: oyun ekranının üst kısmını, HUD çiplerini ve kuyuyu basitçe taklit eder.
+  Şerit ölçüleri gerçek CSS'ten: bugün css/arayuz.css:1739-1744 (#kapRay), konum js/game.js → kapRayKur / kapRay.
+  Parametreler: ?eksen=bugun|a|b  &durum=mac-basi|su-uzak|su-yakin|ust-uste|rakip-onde|sondu|yaris  &w=390&h=844
+                ?galeri=1 → bütün durumlar üç eksenle yan yana (390×844, yarım ölçek)
+  localStorage kullanmaz; ağ isteği yalnız Google Fonts.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Figtree:wght@400;600;800&family=Lilita+One&display=swap">
+<style>
+:root { --s-cizgi: #15112a; --s-krem: #fff4dc; --s-kor: #ff7a2f; --s-bocek: #ffe066; --rakip: #dff3f6; --su-yuz: #8fe6ea; --su: #5fc3c9;
+  --font-afis: "Lilita One", "Baloo 2", system-ui, sans-serif; --font-metin: "Figtree", "Segoe UI", system-ui, sans-serif; }
+html, body { margin: 0; background: #0b0f0f; }
+body.galeri { background: #222; color: #eee; font-family: var(--font-metin); padding: 12px; }
+#sahne { position: relative; overflow: hidden; width: var(--w); height: var(--h); background: #141c1b; color: #fff; font-family: var(--font-metin); }
+#kuyu { position: absolute; left: 0; top: 0; }
+
+/* ---- HUD taklidi (css/arayuz.css:959-973, 1291-1309, 1400) ---- */
+.serit { position: absolute; z-index: 3; left: 0; right: 0; top: 0; display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px 0 10px; pointer-events: none; }
+.bilgi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+#baslik { padding: 3px 9px 2px; border-radius: 10px; background: rgba(21,17,42,.55); border: 2px solid rgba(21,17,42,.75); color: var(--s-krem); font: 400 13px/1.15 var(--font-afis); letter-spacing: .3px; text-shadow: 0 1px 0 var(--s-cizgi); opacity: .92; }
+.cipler { display: flex; gap: 6px; }
+.rozet { display: inline-grid; grid-template-columns: auto auto; align-items: center; column-gap: 5px; padding: 4px 10px 4px 6px; border-radius: 13px; background: rgba(21,17,42,.66); border: 2px solid rgba(21,17,42,.9); color: #fff; }
+.rozet svg { width: 22px; height: 22px; display: block; }
+.rozet b { font: 400 16px/1 var(--font-afis); letter-spacing: .3px; text-shadow: 0 1.5px 0 var(--s-cizgi); white-space: nowrap; }
+.rozet.yakin { border-color: #5fc3c9; }
+.rozet.sondu { opacity: .55; }
+.hud-hedef { margin-top: -1px; font: 800 12px/1.1 var(--font-metin); color: var(--s-bocek); text-shadow: 0 1px 0 var(--s-cizgi), 0 0 3px var(--s-cizgi); letter-spacing: .2px; }
+.puan { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 3; white-space: nowrap; font: 400 30px/1 var(--font-afis); color: #fff; text-shadow: 0 3px 0 var(--s-cizgi), 0 0 3px var(--s-cizgi); }
+.puan small { margin-left: 4px; color: var(--s-krem); font: 800 10px var(--font-metin); text-shadow: 0 1px 0 var(--s-cizgi); }
+#menuBtn { position: relative; flex: none; width: 44px; height: 44px; box-sizing: border-box; border-radius: 14px; background: rgba(255,244,220,.92); border: 3px solid var(--s-cizgi); box-shadow: 0 3px 0 var(--s-cizgi); display: grid; place-items: center; }
+#menuBtn i { display: flex; gap: 4px; } #menuBtn i::before, #menuBtn i::after { content: ''; width: 5px; height: 16px; border-radius: 2px; background: var(--s-cizgi); }
+
+/* ---- BUGÜN: css/arayuz.css:1739-1744 birebir ---- */
+.kap-ray { position: absolute; z-index: 2; right: 5px; bottom: 96px; width: 6px; border-radius: 3px; background: rgba(255,244,220,.22); box-shadow: 0 0 0 1.5px rgba(21,17,42,.55); }
+.kap-ray i { position: absolute; left: 50%; width: 12px; height: 12px; margin: 0 0 -6px -6px; border-radius: 50%; box-sizing: content-box; }
+.kap-ray i { box-sizing: border-box; } /* oyunda * { box-sizing: border-box } (css/kuyu.css) */
+.kap-ray .kr-sen { z-index: 1; background: var(--s-kor); border: 2px solid var(--s-cizgi); }
+.kap-ray .kr-rakip { background: transparent; border: 2.5px solid #dff3f6; box-shadow: 0 0 0 1px rgba(21,17,42,.6); }
+.kap-ray .kr-rakip.sondu { opacity: .25; }
+
+/* ---- ÖNERİ (A ve B ortak): daha geniş, kontrastlı ray; su sütunu; biçimle ayrılan işaretler ---- */
+.ray2 { position: absolute; z-index: 2; right: 7px; width: 10px; pointer-events: none; }
+.ray2 .r-iz { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; background: rgba(21,17,42,.74);
+  box-shadow: 0 0 0 2px rgba(255,244,220,.72), 0 0 0 3.5px rgba(21,17,42,.55); }
+.ray2.cok-yakin .r-iz { box-shadow: 0 0 0 2px var(--su), 0 0 0 3.5px rgba(21,17,42,.55); }
+.ray2 .r-cizik { position: absolute; left: 0; width: 4px; height: 1.5px; margin-top: -.75px; background: rgba(255,244,220,.55); }
+.ray2 .r-su { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(to top, rgba(8,34,40,.97), rgba(28,112,120,.97)); }
+/* su yüzeyi: izin iki yanına taşan parlak çizgi; yakınken parlar ve dalga kayar (büyüme yok) */
+.ray2 .r-yuz { position: absolute; left: 50%; width: 18px; height: 6px; margin: -3px 0 0 -9px; z-index: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 3.2q2-2.4 4 0t4 0' fill='none' stroke='%238fe6ea' stroke-width='2.2'/%3E%3C/svg%3E") 0 0 / 8px 6px repeat-x;
+  filter: drop-shadow(0 0 1px rgba(21,17,42,.9)); }
+.ray2.yakin .r-yuz { animation: yuzKay .9s linear infinite, yuzParla .9s ease-in-out infinite alternate; }
+.ray2.cok-yakin .r-yuz { animation-duration: .5s, .45s; }
+@keyframes yuzKay { to { background-position-x: 8px; } }
+@keyframes yuzParla { from { filter: drop-shadow(0 0 1px rgba(21,17,42,.9)) drop-shadow(0 0 2px rgba(143,230,234,.5)); } to { filter: drop-shadow(0 0 1px rgba(21,17,42,.9)) drop-shadow(0 0 6px rgba(143,230,234,1)); } }
+.ray2 .r-dip { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: linear-gradient(to top, rgba(8,34,40,.97), rgba(28,112,120,.97)); border-top: 2px solid var(--su-yuz); }
+/* işaretler: sen = turuncu daire, rakip = açık eşkenar dörtgen (renk + biçim) */
+.ray2 .r-sen, .ray2 .r-rakip { position: absolute; left: 50%; box-sizing: border-box; }
+.ray2 .r-sen { z-index: 3; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--s-kor); border: 2.5px solid var(--s-cizgi); box-shadow: 0 2px 0 rgba(21,17,42,.55); }
+.ray2 .r-sen::after { content: ''; position: absolute; left: 3px; top: 2.5px; width: 4px; height: 4px; border-radius: 50%; background: rgba(255,244,220,.85); }
+.ray2 .r-rakip { z-index: 2; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 3px; background: var(--rakip); border: 2.5px solid var(--s-cizgi); transform: rotate(45deg); box-shadow: 1.5px 1.5px 0 rgba(21,17,42,.55); transition: transform .15s ease-out; }
+.ray2 .r-rakip.yan { transform: translateX(-15px) rotate(45deg); }  /* üst üste: rakip izin soluna kayar, eksen aynı kalır */
+.ray2 .r-rakip.sondu { background: #6d6790; }
+.ray2 .r-rakip.sondu::before, .ray2 .r-rakip.sondu::after { content: ''; position: absolute; left: 50%; top: 50%; background: var(--s-krem); border-radius: 1px; }
+.ray2 .r-rakip.sondu::before { width: 9px; height: 2px; margin: -1px 0 0 -4.5px; } .ray2 .r-rakip.sondu::after { width: 2px; height: 9px; margin: -4.5px 0 0 -1px; } /* döndürülmüş kare içinde "+" = "×" */
+/* mini sayılar (≤ 14 px): rakip farkı, B'de pencere dışındaki suyun uzaklığı */
+.ray2 small { position: absolute; right: calc(100% + 9px); transform: translateY(-50%); white-space: nowrap; font: 800 11px/1 var(--font-metin); font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 2px #15112a, 0 0 2px #15112a, 0 1px 0 #15112a, 0 0 4px rgba(21,17,42,.9); letter-spacing: .2px; }
+.ray2 .r-fark { color: var(--rakip); }
+.ray2 .r-fark.yanli { right: calc(100% + 22px); }
+.ray2 .r-fark.sondu { color: #b9b2dc; }
+.ray2 .r-sun { color: var(--su-yuz); }
+/* Yarış bitişi: izin tepesinde damalı çizgi + küçük bayrak */
+.ray2 .r-bitis { position: absolute; left: 50%; top: -2px; width: 16px; height: 5px; margin-left: -8px; border-radius: 1.5px; z-index: 1;
+  background: repeating-linear-gradient(90deg, var(--s-krem) 0 4px, var(--s-cizgi) 4px 8px); box-shadow: 0 0 0 1.5px var(--s-cizgi); }
+.ray2 .r-bayrak { position: absolute; right: calc(100% + 6px); top: -12px; width: 13px; height: 14px; }
+@media (prefers-reduced-motion: reduce) { .ray2 .r-yuz { animation: none !important; filter: drop-shadow(0 0 1px rgba(21,17,42,.9)) drop-shadow(0 0 4px rgba(143,230,234,.9)); } }
+.not-sadece-galeri { display: none; }
+.galeri h2 { font-size: 15px; margin: 18px 0 6px; } .galeri .sira { display: flex; gap: 10px; flex-wrap: wrap; }
+.galeri figure { margin: 0; } .galeri figcaption { font-size: 12px; margin-bottom: 4px; }
+.galeri iframe { width: 390px; height: 844px; border: 0; transform: scale(.5); transform-origin: 0 0; }
+.galeri .kutu { width: 195px; height: 422px; overflow: hidden; }
+</style>
+</head>
+<body>
+<div id="sahne">
+  <canvas id="kuyu"></canvas>
+  <div class="serit">
+    <div class="bilgi"><b id="baslik">Sudan Kaç</b><div class="cipler" id="cipler"></div><small class="hud-hedef" id="hudHedef">Rakip: Orta · yapay</small></div>
+    <button type="button" id="menuBtn" aria-label="Duraklat"><i></i></button>
+  </div>
+  <div class="puan" id="puan">0:00<small>süre</small></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  var DURUMLAR = {
+    // a, b: oyuncu ve rakibin anlık yüksekliği (m, başlangıca göre); su: su yüzeyinin yüksekliği (m); t: maç saati (sn)
+    // sayılar docs/su-hizi-inceleme.md §2 (Orta takvimi, bugün) ve gerçek oyundaki ölçüm koşusuna dayanır
+    'mac-basi':   { mod: 'su', t: 0.8, a: 4, b: 3, su: -3, rk: 'Orta' },
+    'su-uzak':    { mod: 'su', t: 20, a: 330, b: 300, su: 174, rk: 'Orta' },
+    'su-yakin':   { mod: 'su', t: 33, a: 430, b: 445, su: 408, rk: 'Orta' },
+    'ust-uste':   { mod: 'su', t: 14, a: 180, b: 181, su: 120, rk: 'Orta' },
+    'rakip-onde': { mod: 'su', t: 20, a: 260, b: 600, su: 174, rk: 'Usta' },
+    'sondu':      { mod: 'su', t: 36, a: 478, b: 452, su: 456, rk: 'Orta', sondu: true },
+    'yaris':      { mod: 'yaris', t: 25, a: 360, b: 410, rk: 'Orta' }
+  };
+  var EKSENLER = ['bugun', 'a', 'b'];
+
+  // ---------- galeri ----------
+  if (q.get('galeri')) {
+    document.body.className = 'galeri'; document.getElementById('sahne').remove();
+    var h = '<h1 style="font-size:18px">Harita şeridi taslağı · bugün / A sabit eksen / B kayan pencere (390×844, yarım ölçek)</h1>';
+    Object.keys(DURUMLAR).forEach(function (d) {
+      h += '<h2>' + d + '</h2><div class="sira">';
+      EKSENLER.forEach(function (e) { h += '<figure><figcaption>' + e + '</figcaption><div class="kutu"><iframe loading="lazy" src="?eksen=' + e + '&durum=' + d + '&w=390&h=844"></iframe></div></figure>'; });
+      h += '</div>';
+    });
+    document.body.innerHTML = h; return;
+  }
+
+  var W = +q.get('w') || innerWidth, H = +q.get('h') || innerHeight;
+  var eksen = EKSENLER.indexOf(q.get('eksen')) >= 0 ? q.get('eksen') : 'a';
+  var durumAd = DURUMLAR[q.get('durum')] ? q.get('durum') : 'su-yakin', D = DURUMLAR[durumAd];
+  var S = document.getElementById('sahne');
+  S.style.setProperty('--w', W + 'px'); S.style.setProperty('--h', H + 'px');
+
+  // ---------- kuyu (game.js layout: K = genişlik / 360; kamera oyuncuyu ekranın %58'ine koyar: camTarget) ----------
+  var K = Math.min(W, 480) / 360, M2PX = 20 * K, yOy = H * 0.58;
+  function ekranY(m) { return yOy - (m - D.a) * M2PX; }
+  var c = document.getElementById('kuyu'); c.width = W; c.height = H; var x = c.getContext('2d');
+  x.fillStyle = '#141c1b'; x.fillRect(0, 0, W, H);
+  var tasH = 22 * K, tasW = 44 * K, kay = (D.a * M2PX) % (tasH * 2);
+  for (var r = -2; r < H / tasH + 2; r++) {
+    var yy = r * tasH + kay, of = (r & 1) ? tasW / 2 : 0;
+    for (var cx = -tasW; cx < W + tasW; cx += tasW) {
+      var ton = 28 + ((r * 7 + Math.round(cx / tasW) * 13) % 5);
+      x.fillStyle = 'rgb(' + ton + ',' + (ton + 8) + ',' + (ton + 6) + ')';
+      x.fillRect(cx + of + 1.5, yy + 1.5, tasW - 3, tasH - 3);
+    }
+  }
+  var duvar = 16 * K;
+  [[0, duvar], [W - duvar, duvar]].forEach(function (d) { x.fillStyle = '#121a19'; x.fillRect(d[0], 0, d[1], H); x.fillStyle = '#26312f'; x.fillRect(d[0] === 0 ? duvar - 2 : W - duvar, 0, 2, H); });
+  // halkalar: dünya yüksekliğine bağlı sabit dizilim (kamera ile kayar)
+  function rnd(n) { var s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); }
+  var hal = [];
+  for (var k = Math.floor((D.a - 40) / 4.5); k < (D.a + 40) / 4.5; k++) {
+    var hm = k * 4.5, hx = 70 + rnd(k + 3) * 220;
+    hal.push({ x: hx * K, y: ekranY(hm), m: hm });
+  }
+  hal.forEach(function (h) { x.lineWidth = 3.4 * K; x.strokeStyle = '#c4702f'; x.beginPath(); x.arc(h.x, h.y, 8.5 * K, 0, 7); x.stroke(); x.lineWidth = 1.2; x.strokeStyle = 'rgba(21,17,42,.7)'; x.beginPath(); x.arc(h.x, h.y, 10.4 * K, 0, 7); x.stroke(); });
+  // su (kuyuda): ekranda görünüyorsa
+  var mod = D.mod, ara = mod === 'su' ? D.a - D.su : null;
+  if (mod === 'su') {
+    var wy = ekranY(D.su);
+    if (wy < H + 10) {
+      var g = x.createLinearGradient(0, wy, 0, wy + 300); g.addColorStop(0, 'rgba(28,106,114,0.92)'); g.addColorStop(1, 'rgba(8,30,34,0.98)');
+      x.fillStyle = g; x.beginPath(); x.moveTo(0, H + 5); for (var sx = 0; sx <= W; sx += 10) x.lineTo(sx, wy + Math.sin(sx / 26) * 3); x.lineTo(W, H + 5); x.fill();
+      x.strokeStyle = 'rgba(95,195,201,.85)'; x.lineWidth = 2; x.beginPath(); for (var sx2 = 0; sx2 <= W; sx2 += 10) x.lineTo(sx2, wy + Math.sin(sx2 / 26) * 3); x.stroke();
+    }
+  }
+  // rakip: silik hat (ekrandaysa), değilse kenarda ok + metre farkı (game.js drawRakip)
+  var bY = ekranY(D.b), bX = 215 * K, fark = Math.round(D.b - D.a), ust = H * 0.17, alt = H - 18 * K;
+  var rakipSondu = !!D.sondu;
+  if (bY > ust && bY < alt) {
+    if (!(rakipSondu && bY > ekranY(D.su))) { x.globalAlpha = rakipSondu ? 0.12 : 0.3; x.strokeStyle = '#dff3f6'; x.lineWidth = 2.2; x.beginPath(); x.arc(bX, bY, 10 * K, 0, 7); x.stroke(); x.globalAlpha = 1; }
+  } else if (!rakipSondu) {
+    var yuk = bY <= ust, ey = yuk ? ust : alt, ex = Math.max(16, Math.min(W - 24, bX));
+    x.globalAlpha = 0.7; x.fillStyle = '#dff3f6'; x.beginPath(); x.moveTo(ex, ey + (yuk ? -6 : 6)); x.lineTo(ex - 5, ey); x.lineTo(ex + 5, ey); x.fill();
+    x.font = '700 11px Figtree, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = yuk ? 'top' : 'bottom'; x.lineWidth = 3; x.strokeStyle = 'rgba(8,13,14,.8)';
+    var yz = (fark > 0 ? '+' : '') + fark + ' m'; x.strokeText(yz, ex, ey + (yuk ? 3 : -3)); x.fillText(yz, ex, ey + (yuk ? 3 : -3)); x.globalAlpha = 1;
+  }
+  // Çıra: ipte asılı (en yakın üst halka)
+  var pX = 150 * K, ip = null; hal.forEach(function (h) { if (h.m > D.a + 2 && h.m < D.a + 9 && (!ip || Math.abs(h.x - pX) < Math.abs(ip.x - pX))) ip = h; });
+  if (ip) { x.strokeStyle = '#efe2c4'; x.lineWidth = 2; x.beginPath(); x.moveTo(pX, yOy); x.lineTo(ip.x, ip.y); x.stroke(); }
+  x.fillStyle = '#ff7a2f'; x.strokeStyle = '#15112a'; x.lineWidth = 2.5; x.beginPath(); x.arc(pX, yOy, 10 * K, 0, 7); x.fill(); x.stroke();
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(pX + 3 * K, yOy - 2 * K, 3.4 * K, 0, 7); x.fill(); x.fillStyle = '#15112a'; x.beginPath(); x.arc(pX + 3.6 * K, yOy - 2 * K, 1.7 * K, 0, 7); x.fill();
+
+  // ---------- HUD ----------
+  var IK_SU = '<svg viewBox="0 0 24 24"><path d="M12 3v9m-3.5-3.5L12 12l3.5-3.5" fill="none" stroke="#fff4dc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 17q2.25-2.4 4.5 0t4.5 0 4.5 0 4.5 0" fill="none" stroke="#5fc3c9" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  var IK_ALEV = '<svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.4-3.7 2.3-5 .3 1.6 1 2.4 1.9 2.8C11 8.5 11 5.5 12 3z" fill="#ff7a2f" stroke="#15112a" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 13.5c.8 1 1.8 1.6 1.8 3a1.8 1.8 0 0 1-3.6 0c0-.9.6-1.5 1.8-3z" fill="#ffe066"/></svg>';
+  var IK_METRE = '<svg viewBox="0 0 24 24"><path d="M6 20V5m0 0l9 3-9 3" fill="#ffe066" stroke="#15112a" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 20V5" stroke="#fff4dc" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  var IK_RAKIP = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" fill="none" stroke="#dff3f6" stroke-width="2.6"/></svg>';
+  document.getElementById('puan').innerHTML = Math.floor(D.t / 60) + ':' + ('0' + Math.floor(D.t % 60)).slice(-2) + '<small>süre</small>';
+  document.getElementById('hudHedef').textContent = 'Rakip: ' + D.rk + ' · yapay';
+  if (mod === 'su') {
+    var suya = Math.max(0, Math.round(ara));
+    document.getElementById('cipler').innerHTML = '<span class="rozet' + (suya < 4 ? ' yakin' : '') + '">' + IK_SU + '<b>' + suya + ' m</b></span>' +
+      '<span class="rozet' + (rakipSondu ? ' sondu' : '') + '">' + IK_ALEV + '<b>' + (rakipSondu ? 'söndü' : 'yanıyor') + '</b></span>';
+  } else {
+    document.getElementById('baslik').textContent = 'Yarış';
+    document.getElementById('cipler').innerHTML = '<span class="rozet">' + IK_METRE + '<b>' + Math.min(D.a, 500) + '/500</b></span><span class="rozet">' + IK_RAKIP + '<b>' + D.b + ' m</b></span>';
+  }
+
+  // ---------- şerit ----------
+  var menuAlt = 8 + 44; // .serit üst boşluğu 8 px + düğme 44 px (güvenli alan 0)
+  function sinir(v) { return Math.max(0, Math.min(1, v)); }
+
+  if (eksen === 'bugun') {
+    // game.js kapRayKur: top = menuBtn.bottom + 10; kapRay: Yarış 0–500, diğerleri ikinizin çevresinde kayan pencere (en az 60 m)
+    var R = document.createElement('div'); R.className = 'kap-ray'; R.style.top = (menuAlt + 10) + 'px';
+    var pa, pb;
+    if (mod === 'yaris') { pa = D.a / 500; pb = D.b / 500; }
+    else { var orta = (D.a + D.b) / 2, gen = Math.max(60, Math.abs(D.a - D.b) * 1.5 + 20); pa = 0.5 + (D.a - orta) / gen; pb = 0.5 + (D.b - orta) / gen; }
+    R.innerHTML = '<i class="kr-sen" style="bottom:' + (sinir(pa) * 100).toFixed(1) + '%"></i><i class="kr-rakip' + (rakipSondu ? ' sondu' : '') + '" style="bottom:' + (sinir(pb) * 100).toFixed(1) + '%"></i>';
+    S.appendChild(R);
+    return;
+  }
+
+  // ÖNERİ: ray menü düğmesinin 16 px altından ekranın ortasına (alt yarı başparmak alanı, girmez)
+  var top = menuAlt + 16, bot = Math.round(H * 0.5), L = bot - top;
+  var R2 = document.createElement('div'); R2.className = 'ray2'; R2.style.top = top + 'px'; R2.style.height = L + 'px';
+  var alt0, ust0; // eksen: alt0 (m) → izin dibi, ust0 (m) → tepesi
+  if (mod === 'yaris') { alt0 = 0; ust0 = 500; }
+  else if (eksen === 'a') { alt0 = 0; ust0 = Math.max(60, Math.max(D.a, D.b, D.su) * 1.15); }  // sabit eksen: başlangıç → en yüksek + %15 pay
+  else { alt0 = D.a - 32; ust0 = D.a + 48; }                                                    // kayan pencere: 80 m, sen dipten %40'ta
+  function yPx(m) { return L - sinir((m - alt0) / (ust0 - alt0)) * L; }
+  function disarida(m) { return m < alt0 ? 'alt' : m > ust0 ? 'ust' : null; }
+  var h2 = '<div class="r-iz">';
+  // çizikler: A'da her 100 m (en az 14 px arayla), B'de her 10 m (pencereyle kayar), Yarış'ta her 100 m
+  var adim = mod === 'yaris' || eksen === 'a' ? 100 : 10;
+  if ((adim / (ust0 - alt0)) * L >= 14) for (var cm = Math.ceil(alt0 / adim) * adim; cm < ust0; cm += adim) if (cm > alt0) h2 += '<i class="r-cizik" style="top:' + yPx(cm).toFixed(1) + 'px"></i>';
+  var yakin = false, cokYakin = false;
+  if (mod === 'su') {
+    yakin = ara <= 30; cokYakin = ara <= 10;
+    if (eksen === 'a' || !disarida(D.su)) h2 += '<b class="r-su" style="height:' + Math.max(3, L - yPx(D.su)).toFixed(1) + 'px"></b>';  // A: dipte her zaman en az 3 px su
+    else h2 += '<b class="r-dip"></b>';
+  }
+  h2 += '</div>';
+  if (mod === 'su' && !(eksen === 'b' && disarida(D.su))) h2 += '<i class="r-yuz" style="top:' + Math.min(L - 1.5, yPx(D.su)).toFixed(1) + 'px"></i>';
+  if (mod === 'su' && eksen === 'b' && disarida(D.su)) h2 += '<small class="r-sun" style="top:' + (L - 5) + 'px">↓' + Math.round(ara) + ' m</small>';
+  if (mod === 'yaris') h2 += '<i class="r-bitis"></i><svg class="r-bayrak" viewBox="0 0 13 14"><path d="M2 13V1.5" stroke="#fff4dc" stroke-width="2" stroke-linecap="round"/><path d="M2.5 2h8.5l-2 2.7 2 2.8H2.5z" fill="#ffe066" stroke="#15112a" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  // işaretler
+  var yA = yPx(D.a), yB = yPx(D.b), dB = disarida(D.b);
+  var yan = Math.abs(yA - yB) < 17 && !dB;
+  h2 += '<i class="r-rakip' + (yan ? ' yan' : '') + (rakipSondu ? ' sondu' : '') + '" style="top:' + yB.toFixed(1) + 'px"></i>';
+  h2 += '<i class="r-sen" style="top:' + yA.toFixed(1) + 'px"></i>';
+  // pencere dışındaki rakip uçta durur, sayının önünde yön oku; dipte su sayısı da varsa rakip sayısı bir satır yukarı
+  var suDipte = mod === 'su' && eksen === 'b' && disarida(D.su), fY = suDipte && yB > L - 20 ? L - 21 : yB;
+  if (!rakipSondu && Math.abs(fark) >= 3) h2 += '<small class="r-fark' + (yan ? ' yanli' : '') + '" style="top:' + fY.toFixed(1) + 'px">' + (dB === 'ust' ? '↑' : dB === 'alt' ? '↓' : '') + (fark > 0 ? '+' : '−') + Math.abs(fark) + '</small>';
+  R2.innerHTML = h2;
+  if (yakin) R2.classList.add('yakin'); if (cokYakin) R2.classList.add('cok-yakin');
+  S.appendChild(R2);
+})();
+</script>
+</body>
+</html>
