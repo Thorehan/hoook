@@ -5093,7 +5093,7 @@
     // v0.99.84 test (görüntü için, kayda yazmaz): sönme kartı ya da hatırlatması, asılı etiket, ertelenen açıklama
     sonmeGoster: function (n, hatir) { if (hatir) { $('skHatirSahne').innerHTML = SK_SAHNE[n]; $('skHatir').hidden = false; return; } $('skSahne').innerHTML = SK_SAHNE[n]; $('skBaslik').textContent = dl(SK_METIN[n][0]); $('skMetin').textContent = dl(SK_METIN[n][1]); $('sonmeKatman').hidden = false; },
     etiket: function (k, yeni) { etiketAc({ k: k, ref: null }, dl(INTRO[k] ? (k === 'kurtarma' ? INTRO[k].m : INTRO[k].t) : k), !!yeni); },
-    ertele: function (b, m) { ertelenen.push([b, m, 4000]); }, // v0.99.45 test: tanıtım kartını aç (yüzen halka kartı kayda yazılmaz)
+    ertele: function (b, m) { ertelenen.push([b, m, 4000]); }, // v0.99.84 test: bekleyen açıklama ekle (sonuç kartında panel satırı olur, kayda yazılmaz)
     // v0.99.35 test: perde zamanlayıcılarını bekleme; 'mac' doğrudan maçı başlatır (ranked ücreti dahil)
     kapFaz: function (f) { if (!kap) return; kap.zam.forEach(clearTimeout); kap.zam = []; if (f === 'mac') kapBasla(); else kapPerde(f); } };
 
