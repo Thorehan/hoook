@@ -20,6 +20,7 @@
 //   SEV=S0,S2 node tools/ff-yol-olcum.js        yalnız bu yerleşimler (varsayılan S0,S1,S2,S3,S4)
 //   CIZ=45,66 CIZ_SEV=S4 SEV=S0,S1,S4 node tools/ff-yol-olcum.js 0   çizimin üçüncü paneli S4 (varsayılan S2)
 //   DY=80                                       S2 çatalının en çok yükseklik farkı
+//   FIRLAT=1|2 [AKIS_HEDEF=1.5] …               v0.99.72 fırlatma adayıyla (docs/firlatma-inceleme.md); akış hedefi çarpanıyla
 // v0.99.70'ten beri oyun S2 yerleşimini kullanır (bolumler.js → FF_YER, gen.js → ffYerUygula): betikteki S0 artık oyunun yerleşimi.
 //   FFYER=0 node tools/ff-yol-olcum.js …        eski (v0.99.69) yerleşim S0 olur; S1–S4 ve TABLO bunun üstünden kurulur
 //   SEV=S0 node tools/ff-yol-olcum.js 4         oyunun yerleşimini doğrula (IKINCI=1 ile 84–166)
@@ -45,7 +46,9 @@ const C = E.CFG;
 const IKINCI = process.env.IKINCI === '1', AYRINTI = process.env.AYRINTI === '1', TABLO = process.env.TABLO === '1';
 const CIZ = (process.env.CIZ || '').split(',').filter(Boolean).map(Number), CIZ_SONRA = process.env.CIZ_SONRA === '1';
 const N = process.argv[2] != null ? +process.argv[2] : 4, ILK = +process.argv[3] || 1, SON = +process.argv[4] || T.kisaSayi, MAXT = 200;
-const DY = +process.env.DY || 80; // S2 çatalı: öteki halka yukarıdakinden en çok bu kadar aşağıda ("eşit iki yol")
+const DY = +process.env.DY || 80;
+// v0.99.72 (Görev 15): FIRLAT=1|2 fırlatma adayıyla ölçülürken akış hedefi çarpanı (AKIS_HEDEF ya da adayın akisHedef'i; yoksa 1, çıktı aynı)
+const AKIS_K = +process.env.AKIS_HEDEF || (E.FIRLAT_ORTAM && E.FIRLAT_ORTAM.akisHedef) || 1; // S2 çatalı: öteki halka yukarıdakinden en çok bu kadar aşağıda ("eşit iki yol")
 function rng(seed) { let x = seed >>> 0 || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const key = (x, y) => Math.round(x) + ',' + Math.round(y);
 
@@ -257,7 +260,7 @@ function rotaOyna(def, rota) {
 }
 function sonuc(def, s) {
   const ffT = s.fireflies.length, ff = E.fireflyCount(s), shots = s.shots - s.misses, won = s.status === 'won';
-  const o = { won, ff: won && ffT > 0 && ff >= ffT, kus: won && shots <= def.par && !s.donus, akis: won && s.maxCombo >= def.flow, shots, combo: s.maxCombo, t: s.t, kop: s._kop || 0, ffGot: ff, ffT };
+  const o = { won, ff: won && ffT > 0 && ff >= ffT, kus: won && shots <= def.par && !s.donus, akis: won && s.maxCombo >= (AKIS_K === 1 ? def.flow : Math.round(def.flow * AKIS_K)), shots, combo: s.maxCombo, t: s.t, kop: s._kop || 0, ffGot: ff, ffT };
   o.uc = o.ff && o.kus && o.akis;
   o.eksik = !won ? 'kaldı' : [!o.ff && 'ff', !o.kus && 'atış', !o.akis && 'akış'].filter(Boolean).join('+') || '✓';
   o.kacan = s.fireflies.filter(f => !f.got).map(f => f.tamHalka ? 'TAM' : f.zincir != null ? 'zincir' : f.ring && f.ring.kralice ? 'kraliçe' : f.ring && f.ring.dal ? 'dal' : 'halka');

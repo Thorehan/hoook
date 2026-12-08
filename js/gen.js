@@ -210,7 +210,7 @@
   function ucusYolu(from, b1, kala) {
     var E = (typeof root !== 'undefined' && root.KuyuEngine) || (typeof require === 'function' ? require('./engine.js') : null);
     if (!E) return null;
-    var s = E.createSim({ start: [from.x, from.y], rects: [], rings: [[b1.x, b1.y]] });
+    var s = E.createSim({ start: [from.x, from.y], rects: [], rings: [[b1.x, b1.y]], firlat: null }); // v0.99.72: üretici denetimi fırlatma denemesini (FIRLAT) hiç kullanmaz
     s.p.px = s.p.x; s.p.py = s.p.y;
     E.press(s, b1.x, b1.y);
     for (var k = 0; k < 120 && !(s.rope && !s.hook); k++) E.step(s);
@@ -228,7 +228,7 @@
     if (!E) return false;
     var C = E.CFG, liste = rings.map(function (g) { return [g.x, g.y]; }).concat([[b1.x, b1.y, 'firlat'], [b2.x, b2.y]]);
     function sahne() {
-      var s = E.createSim({ start: [from.x, from.y], rects: [], rings: liste });
+      var s = E.createSim({ start: [from.x, from.y], rects: [], rings: liste, firlat: null });
       s.p.px = s.p.x; s.p.py = s.p.y;
       E.press(s, b1.x, b1.y);
       for (var k = 0; k < 120 && !(s.rope && !s.hook); k++) E.step(s);
@@ -495,13 +495,14 @@
       run(s, 0.6, function () { return s.rope || !s.hook; });
       return s.rope && s.rope.ref === halka(s, b1[0], b1[1]);
     }
-    var s = E.createSim(def);
+    var dsim = def.firlat === undefined ? Object.assign({}, def, { firlat: null }) : def; // v0.99.72: denetim fırlatma denemesiz
+    var s = E.createSim(dsim);
     if (!karara(s)) return false;
     var g2 = halka(s, b2[0], b2[1]);
     for (var t = 0; t < 240 && s.status === 'play'; t++) { E.step(s); if (s.rope && s.rope.len <= C.MIN_LEN + 0.5 && menzil(s, g2)) return false; }
     var kalalar = [50, 30, 70];
     for (var ki = 0; ki < kalalar.length; ki++) {
-      s = E.createSim(def);
+      s = E.createSim(dsim);
       if (!karara(s)) return false;
       run(s, 1.2, function () { return s.rope && s.rope.len <= C.MIN_LEN + kalalar[ki]; });
       E.release(s);

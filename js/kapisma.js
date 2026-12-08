@@ -64,12 +64,14 @@
   function karistir(a) { var h = 2166136261 >>> 0; for (var i = 0; i < a.length; i++) { h ^= a.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
 
   // ---------- parkur ----------
-  function parkur(mod, tohum, acik, suT) {
+  // firlat (v0.99.72, Görev 15 deneme; yalnız bot maçı): iki tarafın parkuruna aynı fırlatma adayı (adil: aynı fizik)
+  function parkur(mod, tohum, acik, suT, firlat) {
     var A = AYAR[mod];
     acik = acik || acikTurler();
     var kapali = {}; ['hiz', 'yay', 'kapi', 'sarkac', 'gecit', 'dal'].forEach(function (k) { kapali[k] = acik[k] === false; });
     var d = G.createEndless(tohum >>> 0, null, { kor: acik.kor, cark: acik.cark, akinti: acik.akinti, kapisma: true, kapali: kapali, makara: !!acik.makara && mod !== 'su', makaraAra: MAKARA.ara });
     d.kapisma = mod; d.id = 'kapisma';
+    if (firlat) d.firlat = firlat;
     if (mod === 'otuz' && acik.makara) d.itisTek = true; // makara itişi ile alev itişi toplanmaz
     d.suTakip = null; d.water = 0; d.waterSpeed = null; d.gucler = null;
     if (mod === 'yaris') { d.bitisM = A.bitisM; d.dusus = A.dusus; }
@@ -121,7 +123,7 @@
     var s = this.s, r = s.rope, h = s.hook;
     return { x: s.p.x, y: s.p.y, ip: r && r.kind === 'anchor' ? { x: r.x, y: r.y } : h ? { x: h.x, y: h.y } : null,
       t: s.t, m: E.meters(s), maxVy: this.maxVy, maxHizdan: this.maxHizdan, status: s.status, bitisT: s.bitisT, sondu: this.sondu, donus: this.donus,
-      akis: s.maxCombo || 0, tam: s.tam || 0, kanca: s.hooks || 0, bos: Math.max(0, (s.shots || 0) - (s.hooks || 0)) }; // v0.99.36: özel görev ölçüleri
+      akis: s.firlat && s.firlat.akisHedef ? Math.round((s.maxCombo || 0) / s.firlat.akisHedef) : s.maxCombo || 0, tam: s.tam || 0, kanca: s.hooks || 0, bos: Math.max(0, (s.shots || 0) - (s.hooks || 0)) }; // v0.99.36: özel görev ölçüleri (v0.99.72: fırlatma denemesinde akış, hedef çarpanıyla küçülür)
   };
 
   // ---------- bot ----------
@@ -198,8 +200,8 @@
   // Arayüz (ağ kaynağı da aynısını sağlayacak): baslat(mod, tohum, acik) · adim() bir DT · durum() → konum ve ölçüler ·
   // yapay (bot mu) · ad. Oyun rakibi yalnız durum()'dan çizer.
   function BotKaynagi(guc, tohum) { this.guc = guc; this.tohum = tohum >>> 0; this.yapay = true; this.ad = (typeof guc === 'object' ? guc : GUCLER[guc | 0]).ad; }
-  BotKaynagi.prototype.baslat = function (mod, tohum, acik, suT) {
-    this.T = new Taraf(mod, parkur(mod, tohum, acik, suT), suT);
+  BotKaynagi.prototype.baslat = function (mod, tohum, acik, suT, firlat) {
+    this.T = new Taraf(mod, parkur(mod, tohum, acik, suT, firlat), suT);
     this.bot = new Bot(this.guc, karistir('bot:' + this.tohum + ':' + tohum));
   };
   BotKaynagi.prototype.adim = function () { if (!this.T.bitti && this.T.s.status === 'play') this.bot.adim(this.T.s); this.T.adim(); };
@@ -215,8 +217,10 @@
     // o.suDeneme (v0.99.69): yalnız bot maçında deneme takvimi; ağ maçında (canlı, oda) yok sayılır
     this.suDeneme = !o.ag && o.suDeneme && AYAR.su.deneme && AYAR.su.deneme[o.suDeneme] ? o.suDeneme : null;
     this.suKademe = k; this.suT = suTakvim(k, this.suDeneme);
-    this.oy = new Taraf(o.mod, parkur(o.mod, this.tohum, o.acik, this.suT), this.suT);
-    this.rakip = o.rakip; this.rakip.baslat(o.mod, this.tohum, o.acik, this.suT);
+    // o.firlat (v0.99.72): yukarı fırlatma denemesi yalnız bot maçında, İKİ tarafa (oyuncu ve bot aynı fizikle); ağ maçında yok sayılır
+    this.firlat = !o.ag && o.firlat ? o.firlat : null;
+    this.oy = new Taraf(o.mod, parkur(o.mod, this.tohum, o.acik, this.suT, this.firlat), this.suT);
+    this.rakip = o.rakip; this.rakip.baslat(o.mod, this.tohum, o.acik, this.suT, this.firlat);
     if (this.rakip.ilkKonum) this.rakip.ilkKonum(this.oy.durum()); // ağ rakibi ilk örnek gelene dek başlangıçta durur
     this.oyuncuBot = o.oyuncuBot || null;
     this.ag = !!o.ag; this.oySon = false; // ağ: oyuncu kendi maçını bitirdi (sim durur), karar sunucudan beklenir

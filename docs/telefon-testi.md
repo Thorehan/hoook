@@ -495,6 +495,21 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 91. Yukarı fırlatma denemesi (v0.99.72, Görev 15 Aşama 1, 20 dk)
+Aynı telefonda, **sırayla**. Bağlantı oturum boyunca kalır (sekmeyi kapatana ya da `?firlat=0` açana dek). Her adımda Hikâye'de aynı iki bölüm: **13. TAM** ve **31. Alev** (ya da açık olan en yüksek bölüm), sonra Kapışma → Sıradan → Yarış, bir maç (bot). Ayrıntı ve ölçümler `docs/firlatma-inceleme.md`, önce/sonra kareleri `docs/firlatma/`.
+1. https://thorehan.github.io/hoook/?firlat=0 (bugünkü kural; işaret yok)
+2. https://thorehan.github.io/hoook/?firlat=his (yalnız his: fizik ve akış bugünkü gibi; üstte "deneme: fırlatma his")
+3. https://thorehan.github.io/hoook/?firlat=1 (his + hafif güç + TAM'dan sonraki tutunma akışı +2, akış hedefi ×1,3; "deneme: fırlatma 1")
+4. https://thorehan.github.io/hoook/?firlat=2 (his + daha güçlü + her ustalık fırlatması akışa +1, akış hedefi ×1,7; "deneme: fırlatma 2")
+- [ ] **his:** TAM bırakışta Çıra kısa çömelip yukarı uzuyor mu ("zıplama")? Bırakılan halka bir an titriyor, arkada altın hız çizgileri, kamera bir an yukarı bakıyor mu? Yükselen "vın" sesi ve titreşim (Android) geliyor mu? Bunlar abartılı ya da dikkat dağıtıcı mı?
+- [ ] **his:** ipi bırakıp hiçbir yere basmadan tepeye varınca kısa bir "süzülme" (hafif yayılma, ince tını, yavaş kıvılcım) hissediliyor mu? Fizik bugünkü gibi olmalı.
+- [ ] **1 ve 2:** TAM'dan sonra Çıra gözle görülür biçimde daha yükseğe mi fırlıyor (1: ~%15, 2: ~%30 daha yüksek tepe)? Hangisi "yukarı fırlatma"ya daha çok benziyor? Kontrol kaybı ya da halkaları ıskalama oluyor mu?
+- [ ] **1 ve 2:** TAM sonrası tutunmada akış sayısı 2 (aday 2'de alevliyken 3) atlıyor mu ("AKIŞ x7 (+2)")? Akış hedefi (üstteki x…/…) yükseldi; Akış madalyası TAM'la hâlâ alınabiliyor, TAM'sız zorlaşıyor mu?
+- [ ] Kapışma (bot) maçında işaret çıkıyor mu? Rakip bot da aynı fizikle oynuyor (adil); maç süresi farklı geldi mi?
+- [ ] Günlük ve Haftalık'ta işaret ÇIKMIYOR, fırlatma bugünkü gibi mi (deneme yalnız Hikâye ve bot maçında)?
+- [ ] Telefonda "hareketi azalt" açıkken: çömelme, kamera itmesi ve titreşim kapanıyor; ses ve ışık kalıyor mu?
+- Sonuç: his kalsın mı? Güç ve akış için bugün / 1 / 2? Fable'a yaz.
+
 ## 90. Harita şeridi (v0.99.71, Görev 11c, 10 dk)
 Kapışma → Sıradan: Sudan Kaç (2–3 maç), Yarış ve 30 Saniye (birer maç), bot. Görüntüler `docs/harita-seridi/uygulama/`.
 - [ ] Sağdaki şeride bakınca seni (turuncu daire) ve rakibi (açık dörtgen) hemen ayırabiliyor musun? Şerit oyunu kapatıyor ya da dikkatini dağıtıyor mu?

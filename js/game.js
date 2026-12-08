@@ -265,6 +265,20 @@
   // v0.99.23 (Törehan 01/12): tırmanırken okunacak yazı yok; her an kendi animasyonu, sesi ve titreşimiyle hissettirir.
   // Karşılaştırma için adrese ?yazi=1 eklenince eski yüzen yazılar ve tırmanış ortası kartlar geri gelir.
   var YAZI = /[?&]yazi=1(&|$)/.test(location.search);
+  // v0.99.72 (Görev 15 Aşama 1, docs/firlatma-inceleme.md): yukarı fırlatma denemesi ?firlat=his | 1 | 2 (?firlat=0 kapatır); oturum
+  // boyunca kalır (sessionStorage, ?su= gibi). Yalnız Hikâye bölümlerinde ve bot maçlarında (iki tarafa); Günlük, Haftalık, meydan
+  // okuma, canlı ve oda bugünkü kuralla. his: yalnız his (çömel-geril, ip şaklaması, halka titremesi, hız izi, kamera itmesi, "vın",
+  // titreşim, tepe süzülmesi); 1 ve 2: his + motor adayı (js/engine.js → FIRLAT). Deneme koşuları ve maçları ölçüme gönderilmez.
+  var FIRLAT_DENEME = (function () {
+    try { var m = /[?&]firlat=(his|1|2|0)(&|$)/.exec(location.search); if (m) { if (m[1] === '0') sessionStorage.removeItem('hoook.firlat'); else sessionStorage.setItem('hoook.firlat', m[1]); }
+      var v = sessionStorage.getItem('hoook.firlat'); return v === 'his' || v === '1' || v === '2' ? v : null; } catch (e) { return null; }
+  })();
+  var FIRLAT_ADAY = FIRLAT_DENEME && E.firlatAday ? E.firlatAday(FIRLAT_DENEME) : null;
+  // bu koşuda deneme açık mı (Hikâye ya da bot maçı); FH(): fırlatma hissi çizilsin mi
+  function firlatKosu() { return !!(FIRLAT_ADAY && sim && sim.firlat); }
+  function FH() { return firlatKosu() && sim.firlat.his; }
+  // deneme koşusunda görev ve başarıma giden akış, hedefle aynı çarpanla küçülür (ek akış görevleri kolaylaştırmasın)
+  function firlatAkisGorev(n) { return firlatKosu() && FIRLAT_ADAY.akisHedef ? Math.round(n / FIRLAT_ADAY.akisHedef) : n; }
   // v0.99.21: sarkıt denemesi. Adrese ?kural=sarkit eklenince Günlük Kuyu düğmesi "Sarkıt günü" kuralıyla bir deneme koşusu
   // açar: gerçek Günlük Kuyu, deneme hakkı, sıralama, ödül, görev ve ölçüm etkilenmez.
   var SARKIT_DENEME = I10 && /[?&]kural=sarkit(&|$)/.test(location.search), sarkitDeneme = false;
@@ -664,7 +678,7 @@
     if (tur === 'terk' && (sim.status !== 'play' || sim.t < 1)) return; // 1 sn'den kısa denemeler sayılmaz
     sim._istat = true;
     // v0.99.10: ölçüm (sunucuda açılana kadar kapalı; kişisel veri yok): deneme nasıl bitti, kaç sn, bölümün neresinde
-    if (ONLINE && ONLINE.olay) {
+    if (ONLINE && ONLINE.olay && !firlatKosu()) { // v0.99.72: fırlatma denemesi ölçüme gitmez
       var oTop = mode === 'level' && sim.goal ? sim.startY - sim.goal.y : 0;
       ONLINE.olay((mode === 'level' ? 'b_' : dailyKey ? 'g_' : 'h_') + tur, mode === 'level' ? levelNo : 0, sim.t,
         tur === 'gecis' ? 1 : oTop > 0 ? Math.max(0, Math.min(1, (sim.startY - sim.p.y) / oTop)) : 0);
@@ -825,7 +839,11 @@
     }
     istatBitir('terk'); // Baştan başla / Yeni koşu
     if (mode === 'endless') { sonsuzUret = endlessUretici(); def = newEndlessDef(sonsuzUret); } else sonsuzUret = null;
+    // v0.99.72: fırlatma denemesinde Hikâye akış hedefi adayın çarpanıyla (def'in kopyası; bölüm önbelleği ve harita aynı)
+    if (mode === 'level' && FIRLAT_ADAY && FIRLAT_ADAY.akisHedef && FIRLAT_ADAY.akisHedef !== 1 && def && def.flow && !def._firlatHedef) def = Object.assign({}, def, { flow: Math.round(def.flow * FIRLAT_ADAY.akisHedef), _firlatHedef: def.flow });
     if (mode === 'kapisma') kapKur(); else sim = E.createSim(def); // v0.99.31: Kapışma'da sim maçın oyuncu tarafı
+    if (mode === 'level' && FIRLAT_ADAY && sim) sim.firlat = FIRLAT_ADAY; // v0.99.72: fırlatma denemesi yalnız Hikâye (bot maçında kapKur → KAP.Mac)
+    firlatHisSifirla();
     hisSifirla(); anlarSifirla();
     notKur();
     hayaletKur();
@@ -1041,7 +1059,7 @@
         rozet('r-akis' + (combo >= 2 ? ' aktif' : ''), 'akis', 'x' + combo, dl('akış'), dl('akış x{n}', { n: combo }), alevPip(combo)) +
         rozet('r-hiz' + (mult > 1 ? ' aktif' : ''), 'hiz', 'x' + fmt(mult, 2), dl('çarpan'), dl('çarpan x{n} (hız ve ustalık)', { n: mult.toFixed(2) }));
     } else {
-      hudHedef('');
+      hudHedef(firlatKosu() ? '<span class="kg-mini su-deneme">' + dl('deneme: fırlatma {s}', { s: sim.firlat.ad }) + '</span>' : ''); // v0.99.72: fırlatma denemesi işareti (yoksa bugünkü gibi boş)
       var n = E.fireflyCount(sim), ffT = sim.fireflies.length, shots = sim.shots - sim.misses, kalan = def.par - shots;
       var kusursuz = kalan >= 0 && !sim.donus, akisTam = sim.maxCombo >= def.flow;
       var key2 = 'l' + n + '|' + combo + '|' + shots + '|' + sim.maxCombo + '|' + (sim.donus || 0) + '|' + sim.alevPuan + sim.alev;
@@ -1157,7 +1175,7 @@
       else if (e.type === 'erken') { if (sim.combo >= 2) { floatText(e.x, e.y - 24, 'erken!', '#8fa09c', 13, 'mini'); burst(e.x, e.y, 5, 'rgba(143,160,156,0.8)', 60, 0.35, 40); } }
       else if (e.type === 'kilit') tone(180, 0.05, 'square', 0.025);
       else if (e.type === 'missShot') { if (mode === 'level') sk.bos = sim.t; ogYanlis('bos'); tone(300, 0.08, 'triangle', 0.04, 200); floatText(sim.p.x + (aim.x < 0 ? -30 : 30), sim.p.y - 26, 'bu tarafta yok', '#8fa09c', 12, 'mini'); burst(sim.p.x + (aim.x < 0 ? -44 : 44), sim.p.y - 52, 7, 'rgba(143,160,156,0.85)', 80, 0.45, 90); }
-      else if (e.type === 'boost') { SFX.combo(8); buzz(15); burst(e.x, e.y + 8, 12, '#6fd3ff', 180, 0.45, 200); floatText(e.x, e.y - 30, 'HIZ!', '#6fd3ff', 18); hizIz = reduceMotion ? 0 : 0.6; dalga(e.x, e.y, 'rgba(111,211,255,0.9)', 12, 44, 0.35, 3); }
+      else if (e.type === 'boost') { SFX.combo(8); if (!firlatHisBas(e.x, e.y, 0.8, '111,211,255')) buzz(15); burst(e.x, e.y + 8, 12, '#6fd3ff', 180, 0.45, 200); floatText(e.x, e.y - 30, 'HIZ!', '#6fd3ff', 18); hizIz = reduceMotion ? 0 : 0.6; hizIzRenk = '111,211,255'; dalga(e.x, e.y, 'rgba(111,211,255,0.9)', 12, 44, 0.35, 3); }
       else if (e.type === 'rescue') { SFX.fire(); buzz(25); floatText(sim.p.x, sim.p.y - 26, 'kurtarma kancası', COL.gok, 14); }
       else if (e.type === 'attach') {
         if (mode === 'level' && e.what !== 'box' && sim.def.dusus && sim.dusTop != null && e.y + CFG.MIN_LEN > sim.dusTop + SK_ASAGI_PAY) sk.asagi = sim.t; // v0.99.66: aşağıdakine tutundu
@@ -1172,22 +1190,24 @@
         if (!reduceMotion) ezil = { t0: lastT, ang: Math.atan2(e.y - sim.p.y, e.x - sim.p.x) };
       } else if (e.type === 'combo') {
         SFX.combo(e.combo);
-        if (I10 && mode === 'level' && def && def.flow && e.combo === def.flow && !sim._akisHedef) {
+        var cOnce = e.combo - (e.ek || 1); // v0.99.72 deneme: ek akışla bir tutunmada birden çok basamak atlanabilir (ek yoksa combo − 1)
+        if (I10 && mode === 'level' && def && def.flow && e.combo >= def.flow && cOnce < def.flow && !sim._akisHedef) {
           // v0.99.19: akış hedefine varış (Akış madalyası bu koşuda kazanıldı): büyük yazı, rozet parlar, üç nota
           sim._akisHedef = true; akisParla = true;
           if (YAZI) anlar.unvan = { t0: lastT, m: (bestKayit()[levelNo] || {}).flow ? 'AKIŞ HEDEFİ!' : 'AKIŞ MADALYASI!', renk: '#ffe066' };
           else { ucur(e.x, e.y, '#cipler .r-akis', 'madalya', 0.05); dalga(sim.p.x, sim.p.y, 'rgba(255,224,102,0.95)', CFG.R + 4, CFG.R + 52, 0.5, 4); }
           [0, 1, 2].forEach(function (i) { setTimeout(function () { tone(akisNota(e.combo + 2 + i * 3) * 2, 0.18, 'triangle', 0.05); }, 80 + i * 90); });
           buzz([12, 30, 12, 30, 20]);
-        } else if (e.combo % 10 === 0 && e.combo <= 30) {
+        } else if (Math.floor(e.combo / 10) > Math.floor(cOnce / 10) && e.combo - e.combo % 10 <= 30) {
           if (!reduceMotion) { yavas = YAVAS_SURE; nefes = NEFES_SURE; } // uzun akış: kısa ağır çekim
-          if (YAZI) anlar.unvan = { t0: lastT, m: UNVAN[e.combo / 10 - 1] }; // kısa unvan yazısı (v0.99.23: yalnız ?yazi=1)
+          if (YAZI) anlar.unvan = { t0: lastT, m: UNVAN[Math.floor(e.combo / 10) - 1] }; // kısa unvan yazısı (v0.99.23: yalnız ?yazi=1)
           else dalga(sim.p.x, sim.p.y, 'rgba(255,170,80,0.9)', CFG.R + 4, CFG.R + 40 + e.combo, 0.5, 4);
           [0, 1, 2].forEach(function (i) { setTimeout(function () { tone(akisNota(e.combo + i * 2) * 2, 0.16, 'triangle', 0.045); }, 90 + i * 75); });
           buzz([10, 30, 10, 30, 25]);
         }
         var pts = Math.min(e.combo, CFG.COMBO_CAP) * CFG.COMBO_PTS;
-        floatText(e.x, e.y - 16, dl('AKIŞ x{n}', { n: e.combo }) + (mode === 'endless' ? '  +' + pts : ''), e.combo >= 8 ? COL.atesbocegi : COL.gok, 13 + Math.min(e.combo, 10), 'mini');
+        if (e.ek) { dalga(e.x, e.y, 'rgba(255,211,106,0.95)', CFG.RING_R + 2, CFG.RING_R + 22, 0.35, 3); tone(akisNota(e.combo) * 2, 0.12, 'sine', 0.03); } // v0.99.72 deneme: fırlatmayla gelen ek akış
+        floatText(e.x, e.y - 16, dl('AKIŞ x{n}', { n: e.combo }) + (e.ek ? ' (+' + e.ek + ')' : '') + (mode === 'endless' ? '  +' + pts : ''), e.combo >= 8 ? COL.atesbocegi : COL.gok, 13 + Math.min(e.combo, 10), 'mini');
         if (!YAZI) dalga(e.x, e.y, e.combo >= 8 ? COL.atesbocegi : COL.gok, CFG.RING_R, CFG.RING_R + 10 + Math.min(e.combo, 12) * 1.5, 0.3, 2);
       } else if (e.type === 'comboBreak') { if (e.combo >= 3) SFX.kopus(e.combo); floatText(sim.p.x, sim.p.y - 26, dl('akış bitti ({w})', { w: dl(e.why) }), '#8fa09c', 12, 'mini'); if (e.combo >= 2) rozetKopus(); }
       else if (e.type === 'basDus') { burst(e.x, e.y, 7, '#c9a27a', 90, 0.45, 260); } // başlangıç çengeli düştü (v0.83)
@@ -1195,7 +1215,7 @@
       else if (e.type === 'tam') {
         // Tam zamanında bırakma: altın ışıltı, iki notalı tını; sonsuzda puanı da yazar. Her 3. art arda TAM'da ek itiş.
         var seri3 = e.seri && e.seri % 3 === 0;
-        SFX.tam(seri3); buzz(TIT.tam);
+        SFX.tam(seri3); if (!firlatHisBas(e.x, e.y, seri3 ? 1.3 : 1)) buzz(TIT.tam); // v0.99.72 deneme: fırlatma hissi (kendi titreşimiyle)
         durak = seri3 ? 0.085 : 0.065; // kısa donma: bırakış anı "oturur"
         if (!reduceMotion) nefes = NEFES_SURE;
         burst(e.x, e.y, seri3 ? 18 : 10, '#ffd36a', 190, 0.35, -30);
@@ -1204,7 +1224,7 @@
       }
       else if (e.type === 'itis') {
         // bırakış itişi (TAM ya da alev): aşağı saçılan kıvılcımlar ve kısa bir hışırtı
-        tone(260 + e.guc * 0.4, 0.16, 'triangle', 0.04, 520 + e.guc * 0.8);
+        if (!(e.tam && FH())) tone(260 + e.guc * 0.4, 0.16, 'triangle', 0.04, 520 + e.guc * 0.8); // v0.99.72 deneme: TAM'da yerine "vın"
         burst(e.x, e.y + CFG.R, 6 + Math.round(e.guc / 50), e.alev ? alevRenk(e.alev) : '#ffd36a', 160, 0.4, 220);
         if (e.guc >= 300) buzz(10);
       }
@@ -1247,13 +1267,13 @@
       else if (e.type === 'makaraPencere') { tone(1320, 0.05, 'square', 0.025); buzz(6); }
       else if (e.type === 'makaraItis') {
         // makaradan doğru anda bırakış: makara gıcırtısı yerine yükselen ıslık, altın kıvılcım ve iki dalga
-        tone(420, 0.2, 'triangle', 0.05, 1260); tone(840, 0.14, 'sine', 0.02, 1680); buzz(16);
+        tone(420, 0.2, 'triangle', 0.05, 1260); tone(840, 0.14, 'sine', 0.02, 1680); if (!firlatHisBas(e.x, e.y, 0.8)) buzz(16);
         burst(e.x, e.y + 8, 14, '#ffd36a', 190, 0.45, 260);
         dalga(e.x, e.y, 'rgba(255,211,106,0.95)', 8, 40, 0.3, 3.5); dalga(e.x, e.y, 'rgba(255,240,190,0.7)', 6, 24, 0.4, 2);
       }
       else if (e.type === 'carkItis') {
         // çark fırlattı: yükselen ıslık, turkuaz kıvılcım
-        tone(300, 0.22, 'triangle', 0.05, 900); buzz(14);
+        tone(300, 0.22, 'triangle', 0.05, 900); if (!firlatHisBas(e.x, e.y, 0.8, COL_CARK)) buzz(14);
         burst(e.x, e.y + 6, 10, 'rgb(' + COL_CARK + ')', 170, 0.45, 200);
         floatText(e.x, e.y - 26, 'ÇARK!', 'rgb(' + COL_CARK + ')', 15 + Math.round(e.guc / 100));
       }
@@ -1972,8 +1992,15 @@
       }
     } else if (sim.hook) { tx = sim.hook.x; ty = sim.hook.y; }
     if (tx === null) return;
+    if (sim.rope && sim.rope.kind === 'anchor') ipSon = { x: tx, y: ty }; // v0.99.72: bırakılınca şaklama ve titreme buradan
     ctx.strokeStyle = ipBoya(ctx, look().ip, tx, ty, p.x, p.y - 2); ctx.lineWidth = 2; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(p.x, p.y - 2); ctx.lineTo(tx, ty); ctx.stroke();
+    var ipD = fh ? firlatIpDalga(lastT) : 0;
+    ctx.beginPath(); ctx.moveTo(p.x, p.y - 2);
+    if (ipD > 0) { // v0.99.72 deneme: ip şaklaması (sönen dalga)
+      var ddx = tx - p.x, ddy = ty - p.y + 2, dL = Math.hypot(ddx, ddy) || 1, nx = -ddy / dL, ny = ddx / dL;
+      for (var di = 1; di <= 12; di++) { var u = di / 12, w = Math.sin(u * Math.PI * 3 - (1 - ipD) * 9) * Math.sin(u * Math.PI) * 9 * ipD; ctx.lineTo(p.x + ddx * u + nx * w, p.y - 2 + ddy * u + ny * w); }
+    } else ctx.lineTo(tx, ty);
+    ctx.stroke();
     if (sim.hook) {
       var a = Math.atan2(sim.hook.dy, sim.hook.dx);
       ctx.save(); ctx.translate(tx, ty);
@@ -2479,6 +2506,7 @@
       else { var kz = Math.exp(-ee * 9) * Math.cos(ee * 26) * 0.26; ctx.rotate(ezil.ang); ctx.scale(1 + kz, 1 - kz * 0.75); ctx.rotate(-ezil.ang); }
     }
     if (yS !== 1) ctx.scale(yS, yS);
+    var fo = fh ? firlatOlcek(t) : null; if (fo) ctx.scale(fo[0], fo[1]); // v0.99.72 deneme: çömel-geril (gövde)
     if (KK) KK.ciz(ctx, 0, 0, CFG.R, t / 1000, look(), aim, 'govde');
     else korCiz(ctx, 0, 0, CFG.R, t / 1000, look().govde || COL.kahraman, look().govde2 || COL.kahramanKoyu);
     ctx.restore();
@@ -2564,7 +2592,7 @@
   // ---------- his efektleri (v0.99.23): yazı yerine ----------
   // dalga: dünyada genişleyen (ya da daralan) ince halka; ucan: Çıra'dan üst paneldeki rozete uçan küçük simge;
   // hizIz: hız halkasından sonra Çıra'nın arkasında kısa hız çizgileri.
-  var dalgalar = [], ucanlar = [], hizIz = 0, ertelenen = [];
+  var dalgalar = [], ucanlar = [], hizIz = 0, hizIzRenk = '111,211,255', ertelenen = []; // v0.99.72: fırlatma denemesinde iz altın
   function dalga(x, y, renk, r0, r1, sure, kalin) {
     if (reduceMotion) r1 = r0 + (r1 - r0) * 0.5;
     dalgalar.push({ x: x, y: y, renk: renk, r0: r0, r1: r1, sure: sure || 0.4, t: 0, kalin: kalin || 3 });
@@ -2583,13 +2611,63 @@
     if (hizIz <= 0 || !sim) return;
     hizIz = Math.max(0, hizIz - dt);
     var p = sim.p, vx = p.x - p.px, vy = p.y - p.py, v = Math.hypot(vx, vy) || 1, ux = vx / v, uy = vy / v, a = Math.min(1, hizIz / 0.3);
-    ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(111,211,255,' + (0.7 * a).toFixed(3) + ')';
+    ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(' + hizIzRenk + ',' + (0.7 * a).toFixed(3) + ')';
     for (var i = 0; i < 5; i++) {
       var off = (i - 2) * 7, ox = -uy * off, oy = ux * off, L = 22 + ((i * 13) % 17);
       ctx.lineWidth = 2.2 - Math.abs(i - 2) * 0.4;
       ctx.beginPath(); ctx.moveTo(p.x + ox - ux * (CFG.R + 4), p.y + oy - uy * (CFG.R + 4)); ctx.lineTo(p.x + ox - ux * (CFG.R + 4 + L), p.y + oy - uy * (CFG.R + 4 + L)); ctx.stroke();
     }
     ctx.restore();
+  }
+  // ---------- yukarı fırlatma hissi (v0.99.72, Görev 15 Aşama 1; yalnız ?firlat=… denemesinde, FH()) ----------
+  // Yalnız görüntü, ses ve titreşim: fizik, nişan, botlar aynı. Bırakış anında: Çıra kısa çömelir ve dikine gerilir (ölçülü
+  // deformasyon), bırakılan ip şaklar (sönen dalga), ayrıldığı halka titrer, arkasında altın hız izi, kamera bir an yukarı öne
+  // bakar (yakınlaşma yok), yükselen "vın" ve "çömel-fırla" titreşimi. Tepe noktasına ipsiz varılırsa kısa süzülme hissi: Çıra
+  // hafifçe yayılır, yavaş süzülen kıvılcımlar ve ince bir tını. Hareket azaltmada deformasyon, kamera itmesi ve titreşim kapanır
+  // (ses ve ışık kalır). k: güç (TAM 1; art arda 3. TAM 1,3; hız halkası, çark, makara 0,8).
+  var fh = null, ipSon = null, kamItis = 0;
+  function firlatHisSifirla() { fh = null; ipSon = null; kamItis = 0; }
+  function firlatHisBas(x, y, k, renk) {
+    if (!FH()) return false;
+    if (fh && lastT - fh.t0 < 40 && fh.k >= k) return true; // aynı bırakışta ikinci kez (TAM + hız halkası): güçlü olan kalır
+    var a = ipSon || { x: x, y: y - 60 };
+    fh = { t0: lastT, k: k, ax: a.x, ay: a.y, renk: renk || '255,211,106', tepe: null, vy0: sim.p.y - sim.p.py };
+    tone(196, 0.3, 'sine', 0.05, 784 + 196 * k); tone(392, 0.24, 'triangle', 0.016, 1568 + 200 * k); // yükselen "vın"
+    if (!reduceMotion) { buzz(k > 1 ? [8, 22, 30] : [6, 20, 22]); kamItis = Math.max(kamItis, 22 * k); }
+    hizIz = Math.max(hizIz, reduceMotion ? 0 : 0.5); hizIzRenk = fh.renk;
+    burst(x, y + CFG.R, 6, 'rgb(' + fh.renk + ')', 120, 0.3, 380); // ayak altından aşağı saçılan kıvılcım (itiş)
+    return true;
+  }
+  // Çömel-geril ölçeği (Çıra çiziminde; ekran eksenlerinde): ilk 0,06 sn dikine basılır, sonra dikine uzar ve yaylanarak oturur
+  function firlatOlcek(t) {
+    if (!fh || reduceMotion) return null;
+    var fe = (t - fh.t0) / 1000, q;
+    if (fe < 0) return null;
+    if (fe < 0.06) q = -0.2 * fh.k * Math.sin(Math.PI * fe / 0.12);
+    else if (fe < 0.5) q = 0.26 * fh.k * Math.exp(-(fe - 0.06) * 7) * Math.cos((fe - 0.06) * 13);
+    else q = 0;
+    if (fh.tepe != null) { var te = (t - fh.tepe) / 1000; if (te >= 0 && te < 0.35) q -= 0.07 * Math.sin(Math.PI * te / 0.35); } // tepede yayılma
+    return q ? [1 - q * 0.55, 1 + q] : null;
+  }
+  // İp şaklaması: bırakıştan sonra 0,18 sn ip (geri sarılan kanca ya da halka ile Çıra arası) sönen bir dalga çizer
+  function firlatIpDalga(t) { if (!fh || sim.rope) return 0; var fe = (t - fh.t0) / 1000; return fe >= 0 && fe < 0.18 ? (1 - fe / 0.18) : 0; }
+  function drawFirlatHis(t) {
+    if (!fh) return;
+    var fe = (t - fh.t0) / 1000, p = sim.p;
+    // tepe noktası: ipsiz yükseliş bitti (yalnız görüntü)
+    if (fh.tepe == null && fe > 0.12 && fe < 1.6 && !sim.rope && p.y - p.py >= 0) {
+      fh.tepe = t; tone(1568, 0.3, 'sine', 0.016, 1760);
+      if (!reduceMotion) for (var i = 0; i < 5; i++) parts.push({ x: p.x + (Math.random() - 0.5) * 18, y: p.y + 4, vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 25, g: -10, r: 1.2 + Math.random(), life: 0.7, max: 0.7, color: 'rgb(' + fh.renk + ')' });
+      dalga(p.x, p.y, 'rgba(' + fh.renk + ',0.55)', CFG.R + 2, CFG.R + 16, 0.45, 2);
+    }
+    if (sim.rope && fh.tepe == null && fe > 0.05) fh.tepe = -1; // yeni ipe tutundu: tepe hissi yok
+    // ayrılma noktasında halka titremesi (0,3 sn)
+    if (fe < 0.3) {
+      var j = reduceMotion ? 0 : 3.2 * fh.k * (1 - fe / 0.3) * Math.sin(fe * 95);
+      ctx.save(); ctx.strokeStyle = 'rgba(' + fh.renk + ',' + (0.9 * (1 - fe / 0.3)).toFixed(3) + ')'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(fh.ax + j, fh.ay, CFG.RING_R + 1.5, 0, 6.29); ctx.stroke(); ctx.restore();
+    }
+    if (fe > 1.8 && (fh.tepe == null || fh.tepe < 0 || t - fh.tepe > 600)) fh = null;
   }
   // Üst paneldeki rozet (ya da puan): tuval pikseline çevrilmiş merkez
   function rozetNokta(sec) {
@@ -2699,6 +2777,7 @@
     drawGucler(t);
     drawAimMarkers(t);
     drawRope();
+    drawFirlatHis(t);
     drawTamBolge(t);
     if (sim.status !== 'dead') {
       var tk = takla ? (t - takla.t0) / 550 : 1;
@@ -2759,6 +2838,7 @@
       camBak += (bak - camBak) * Math.min(1, dt * 2.2);
     } else camBak += -camBak * Math.min(1, dt * 2);
     var target = camTarget();
+    if (kamItis > 0) { target -= kamItis * Math.min(1, (lastT - (fh ? fh.t0 : 0)) / 60); kamItis = Math.max(0, kamItis - kamItis * Math.min(1, dt * 4) - dt * 2); } // v0.99.72 deneme: kısa yukarı itme (yakınlaşma yok)
     if (reduceMotion || sim.status === 'dead') { cam += (target - cam) * Math.min(1, dt * (sim.status === 'dead' ? 2 : 7)); camV = 0; return; }
     var w = 11; camV += ((target - cam) * w * w - 2 * w * camV) * dt; cam += camV * dt;
   }
@@ -3088,7 +3168,7 @@
     var rakip = AGK ? new KAP.AgKaynagi(AGK.ad) : new KAP.BotKaynagi(A.guc, (r() * 4294967296) >>> 0);
     var acikT = KAP.acikTurler(AGK ? AGK.enY : enYuksek);
     if (AGK && acikT.makara) acikT.makara = AGK.makara === true; // v0.99.57: odada makara yalnız iki taraf protokol 3 ise (sunucu basla.makara)
-    kap = { mod: mod, tohum: tohum, mac: new KAP.Mac({ mod: mod, tohum: tohum, rakip: rakip, acik: acikT, ag: !!AGK, suDeneme: AGK || mod !== 'su' ? null : SU_DENEME }), donus: 0, sonT: 0, makara: !!acikT.makara && mod !== 'su',
+    kap = { mod: mod, tohum: tohum, mac: new KAP.Mac({ mod: mod, tohum: tohum, rakip: rakip, acik: acikT, ag: !!AGK, suDeneme: AGK || mod !== 'su' ? null : SU_DENEME, firlat: AGK ? null : FIRLAT_ADAY }), donus: 0, sonT: 0, makara: !!acikT.makara && mod !== 'su',
       faz: 'hazir', zam: [], raf: 0, ucret: false, sonmeT: null, rekorVy: 0, ziplaT: 0, gizliT: null, r: r, gorev: gorev, yeniOyuncu: enYuksek < 3,
       ag: AGK, buf: [], ornekT: 0, paketT: -1, sonGitti: false, bekT: 0, benKopuk: false, rovans: null };
     sim = kap.mac.sim(); def = sim.def;
@@ -3259,7 +3339,7 @@
   function kapOlcum(son) {
     if (!kap || !kap.mac || !kapAyar || !ONLINE || !ONLINE.olay || !KAP) return;
     var ag = kap.ag, M = kap.mac, s = M.sonuc, bas = son === 'basla', k = bas ? '_olcB' : '_olcS';
-    if ((kapAyar.deneme && !ag) || M.suDeneme || M[k]) return; // v0.99.69: su deneme maçı ölçüme gönderilmez
+    if ((kapAyar.deneme && !ag) || M.suDeneme || M.firlat || M[k]) return; // v0.99.69: su deneme maçı ölçüme gönderilmez; v0.99.72: fırlatma denemesi de
     M[k] = true;
     var tip = ag ? (ag.canli ? 'kc' : 'ko') : kapAyar.ranked ? 'kr' : 'ks';
     var tur = bas ? 'basla' : s && s.neden === 'terk' && s.kazanan === 'rakip' ? 'terk' : 'bitti';
@@ -3504,6 +3584,7 @@
     var hh = kap.ag ? dl(kap.ag.canli ? 'Rakip: {ad} · oyuncu' : 'Rakip: {ad} · arkadaş', { ad: kapAdTemiz(M.rakip.ad) }) : dl('Rakip: {ad} · yapay', { ad: dl(M.rakip.ad) });
     if (kap.ag && (b.donuk || b.kopuk) && !M.bitti) hh += '<span class="kg-mini ag-bekle">' + dl('bağlantı bekleniyor') + '</span>'; // rakibin bağlantısı
     if (M.suDeneme) hh += '<span class="kg-mini su-deneme">' + dl('deneme: su {s}', { s: M.suDeneme }) + '</span>'; // v0.99.69: hangi su kuralı oynanıyor
+    if (M.firlat) hh += '<span class="kg-mini su-deneme">' + dl('deneme: fırlatma {s}', { s: M.firlat.ad }) + '</span>'; // v0.99.72: fırlatma denemesi
     if (kap.ag && kap.benKopuk && !M.bitti) hh += '<span class="kg-mini ag-kopuk" role="img" aria-label="' + dl('bağlantın koptu') + '">' + AG_KOPUK_IK + '</span>'; // senin bağlantın (yazısız)
     if (kap.gorev) { // görev mini sayacı (≤14 px): akış ve TAM "12/30"; diğerleri yalnız ikon, bozulunca soluk; tamamlanınca bir kez sallanır
       var gv = kap.gorev, gi = KAP.gorevIlerleme(gv, a), sayac = gv.id === 'akis' || gv.id === 'tam';
@@ -3849,8 +3930,8 @@
     var speed = E.speedMs(sim.maxSpeed);
     // bu oyunda kırılan rekorlar ve ilk kez kazanılan madalyalar
     var first = !b.done || !!b.tasindi; // taşınan (eski ilerlemeden) bölümde ilk gerçek geçiş
-    if (!b.done && save.skBolum === levelNo) { if (ONLINE && ONLINE.olay) ONLINE.olay('sk_gecti', levelNo); delete save.skBolum; } // v0.99.66: kartı gören oyuncu o bölümü geçti
-    if (!b.done && ONLINE && ONLINE.olay) ONLINE.olay('b_ilk', levelNo, time); // v0.99.65: bölüm bu cihazda ilk kez geçildi (huni; taşınan bölümler sayılmaz)
+    if (!b.done && save.skBolum === levelNo) { if (ONLINE && ONLINE.olay && !firlatKosu()) ONLINE.olay('sk_gecti', levelNo); delete save.skBolum; } // v0.99.66: kartı gören oyuncu o bölümü geçti
+    if (!b.done && ONLINE && ONLINE.olay && !firlatKosu()) ONLINE.olay('b_ilk', levelNo, time); // v0.99.65: bölüm bu cihazda ilk kez geçildi (huni; taşınan bölümler sayılmaz)
     var newFF = ff > (b.ff || 0) && ff >= ffT && ffT > 0, newPerfect = perfect && !b.perfect, newFlow = flow && !b.flow;
     var recTime = !first && time < (b.time || Infinity), recReward = !first && reward > (b.reward || 0), recSpeed = !first && speed > (b.speed || 0) + 0.05;
     if (HY && (first || recTime || !b.time)) HY.sakla(hayaletYeri(), hayaletKayit, time); // en kısa süreli koşu hayalet olur
@@ -3872,7 +3953,7 @@
     var altinOd = altinOdeKos(); if (altinOd) persist(); // v0.99.33: altın (v0.99.35: ranked açıkken)
     if (b.odenen) yeniKayit.odenen = b.odenen;
     passOlay('bolum', { yeni: first, madalya: (newFF ? 1 : 0) + (newPerfect ? 1 : 0) + (newFlow ? 1 : 0) }); // v0.99.60: yeni bölüm 6, yeni madalya 3 PP
-    var kaz = recordRun({ mode: 'level', won: true, ff: ff, boosts: sim.boosts, gates: sim.gates, maxCombo: sim.maxCombo, speed: speed, perfect: perfect });
+    var kaz = recordRun({ mode: 'level', won: true, ff: ff, boosts: sim.boosts, gates: sim.gates, maxCombo: firlatAkisGorev(sim.maxCombo), speed: speed, perfect: perfect });
     kaz.kralice = kraliceOd;
     // v0.99.5 (İstişare 8 P1·6): bölgenin son bölümü ilk kez geçildi → kutlama ve bölgeye özel, satılmayan görünüm
     var bAr = bolgeAraligi(levelNo), bOd = null, bSonu = levelNo === bAr.b;

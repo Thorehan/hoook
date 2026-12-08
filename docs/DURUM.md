@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.71)
+## Son durum (v0.99.72)
+
+- **v0.99.72** (08/12/2026, Fable Görev 15 Aşama 1, Törehan: yukarı fırlatmada akış, "zıplama" hissi, biraz güç): yalnız deneme, parametresiz oyun aynı (regresyon taban6 ile birebir; yalnız kontrol sürüm satırı). `?firlat=his` (yalnız his), `?firlat=1` (TAM itişi ×1,15 + yükselişte yerçekimi ×0,85, TAM sonrası akış +2, akış hedefi ×1,3), `?firlat=2` (×1,3 + ×0,75, her ustalık fırlatması akışa +1, hedef ×1,7); Hikâye ve bot maçları, oturum boyunca, ölçüme gitmez. Ölçüm: TAM tepesi 10,05 → 11,72 / 13,62 m; nişan 0 aykırı; geri %4,4 → %4,7 / %4,2; tek taraf 0/74; zincir 0; spam Akış madalyası %8 → %6 / %3; 30 Saniye'de tek taraf bota 1–2 maç alıyor (bugün 0). Öneri: his kalsın; güç ve akış telefonda 1 / 2 karşılaştırılsın, yayına alınacaksa güç yalnız akışlı TAM'a. Belge `docs/firlatma-inceleme.md`, telefon §91.
 
 - **v0.99.71** (08/12/2026, Fable Görev 11c Aşama 2, Törehan: "daha okunaklı fakat dikkat dağıtmayan"): Kapışma harita şeridi (`game.js` → `kapRayKur`, `kapRay`; `css/arayuz.css` `.kap-ray`; `index.html`). Yalnız su, sen (turuncu daire), rakip (açık dörtgen). Sudan Kaç'ta sabit eksen, su dipten dolar, işaretler anlık yükseklikte; uzun maçta dip yukarı kayar (en az 0,8 px/m, yumuşak). Su uzakken durgun, ≤ 30 m yavaş dalga, ≤ 10 m kenar su rengi; "suya" çipinin yakın rengi ≤ 10 m. Fark sayısı yalnız üst üste binince. Menünün altından ekran ortasına. Yarış 0–500 + bitiş; 30 Saniye ikinizin ortası. Yalnız görüntü. Belge `docs/harita-seridi.md` §11, görüntüler `docs/harita-seridi/uygulama/`, telefon listesi §90.
 

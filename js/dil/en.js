@@ -1308,6 +1308,7 @@
     'söndü': 'out',
     'yanıyor': 'lit',
     'deneme: su {s}': 'test: water {s}', // v0.99.69
+    'deneme: fırlatma {s}': 'test: launch {s}', // v0.99.72
     'rakip söndü': 'rival out',
     'rakip yanıyor': 'rival lit',
     'Maçtan çıktın: yenilmiş sayılırsın': 'You left the match: it counts as a loss',

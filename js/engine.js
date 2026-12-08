@@ -100,6 +100,25 @@
     COMBO_CAP: 12
   };
 
+  // Yukarı fırlatma denemesi (Görev 15 Aşama 1, v0.99.72; docs/firlatma-inceleme.md). Yalnız deneme: oyunda ?firlat=his|1|2
+  // (Hikâye ve bot maçları), Node'da FIRLAT=his|1|2 ortam değişkeni (ölçüm araçları). s.firlat yoksa (parametresiz) her şey bugünkü gibi.
+  //   guc: TAM bırakış itişinin (TAM_ITIS ve art arda 3. TAM'ın TAM_SERI_ITIS'i) çarpanı; uçuş ve ip sarma hızı (REEL) aynı
+  //   kaldir: TAM bırakıştan sonra yükseliş sürdükçe yerçekimi bu kadarı (makara fırlayışı MAKARA_KALDIR gibi). Neden: TAM
+  //           bırakışlarının yarısında (Hikâye 1–166 %53; alev 2'de %91) hız MAXV tavanına takılır, itişin çoğu boşa gider (ölçüm tools/firlat-olcum.js);
+  //           yerçekimi payı hız tavanını aşmadan tepe noktasını yükseltir. Yeni ipte ya da düşüş başlayınca biter.
+  //   akisTam: TAM bırakıştan sonraki akışlı tutunmada akışa eklenen ek (1: x+2)
+  //   akisUsta: her ustalık fırlatması (TAM, alevli itiş, hız halkası, çark, makara) bir sonraki akışlı tutunmaya bu kadar ek
+  //   akisHedef: Hikâye akış hedefinin çarpanı (oyun ve ölçüm araçları uygular; motor kullanmaz). Spam bugünden fazla Akış madalyası
+  //           almasın, akış modelleri bugünden az almasın diye en küçük çarpan (tools/firlat-olcum.js, docs/firlatma-inceleme.md §B)
+  //   his: yalnız his (game.js çizer); fizik ve akış aynı
+  var FIRLAT = {
+    his: { ad: 'his', his: true },
+    1: { ad: '1', his: true, guc: 1.15, kaldir: 0.85, akisTam: 1, akisHedef: 1.3 },
+    2: { ad: '2', his: true, guc: 1.3, kaldir: 0.75, akisUsta: 1, akisHedef: 1.7 }
+  };
+  function firlatAday(k) { return k == null || k === '' || k === '0' ? null : typeof k === 'object' ? k : FIRLAT[k] || null; }
+  var FIRLAT_ORTAM = typeof process !== 'undefined' && process.env ? firlatAday(process.env.FIRLAT) : null;
+
   // Sarkaç halka: (x, y) salınımın en alt noktası, pim onun SARKAC_L üstünde. Faz konumdan türetilir (deterministik).
   function makeSwing(o) {
     o.sw = { px: o.x, py: o.y - CFG.SARKAC_L, ph: ((o.x * 7 + o.y * 13) % 628) / 100 };
@@ -198,7 +217,8 @@
       hang: 0, air: 0, chain: false, combo: 0, maxCombo: 0, hooks: 0, shots: 0, slips: 0,
       startY: sy, topY: sy, bonus: 0, fireflyPts: 0, maxSpeed: 0, rescues: 0, misses: 0, boosts: 0, gates: 0, springs: 0, float: 0, portals: 0, swings: 0, ffGot: 0, tam: 0, tamSeri: 0, halkaUsta: 0, alev: 0, alevPuan: 0, itisler: 0,
       akintilar: (def.akintilar || []).map(function (a) { return { x: a[0], y: a[1], w: a[2], h: a[3] }; }), // akıntı sütunları (v0.71): sol, üst, genişlik, boy
-      gucler: (def.gucler || []).map(function (g) { return { x: g[0], y: g[1], tur: g[2], got: false }; }), guc: { fener: 0, kanat: 0, kalkan: false }, gucSay: 0
+      gucler: (def.gucler || []).map(function (g) { return { x: g[0], y: g[1], tur: g[2], got: false }; }), guc: { fener: 0, kanat: 0, kalkan: false }, gucSay: 0,
+      firlat: def.firlat !== undefined ? firlatAday(def.firlat) : FIRLAT_ORTAM, firlatEk: 0, firlatKalk: 0 // v0.99.72 deneme (yoksa null)
     };
     // Bölümlerde asılı başlangıç (v0.83, Törehan 24/11): bölüm kuyunun ortasından bir kesit; Çıra başlangıcın üstündeki
     // bir halkada asılı başlar. Sonsuz modlar (Günlük, Haftalık) dipten, zeminden başlar: su hep dipten yükselir.
@@ -356,7 +376,7 @@
   }
   function breakCombo(s, why) {
     if (s.combo >= 2) s.events.push({ type: 'comboBreak', combo: s.combo, why: why });
-    s.combo = 0; s.chain = false; s.alevPuan = 0;
+    s.combo = 0; s.chain = false; s.alevPuan = 0; s.firlatEk = 0;
     alevGuncelle(s);
   }
   // Alevlenme basamağı akış içindeki TAM bırakış sayısından gelir (kör ritim değil zamanlama); değişince olay yazılır
@@ -374,17 +394,36 @@
     s.halkaUsta = (s.halkaUsta || 0) + 1;
     s.events.push({ type: 'halkaUsta', tur: tur, x: x, y: y, n: s.halkaUsta });
   }
+  // v0.99.72 deneme (s.firlat): akışla bırakılan bir fırlatma, bir sonraki akışlı tutunmaya ek akış bırakır (s.firlatEk).
+  // akisTam: yalnız TAM bırakış; akisUsta: her ustalık fırlatması (TAM, alevli itiş, hız halkası, çark, makara; yay kendiliğinden fırlatır, saymaz).
+  // Akışsız bırakış (asılı kalıp ya da erken) ek bırakmaz; zincir koparsa ek silinir.
+  function firlatAkis(s, rp, why, tamOldu, alevI, carkOldu) {
+    var F = s.firlat, ek = 0;
+    s.firlatEk = 0;
+    if (!s.chain || (why !== 'release' && why !== 'repress')) return; // yay kendiliğinden fırlatır (zamanlama yok): ek vermez
+    if (F.akisTam && tamOldu) ek += F.akisTam;
+    if (F.akisUsta) {
+      if (tamOldu) ek += F.akisUsta;
+      if (alevI > 0) ek += F.akisUsta;
+      if (rp.ref && rp.ref.hiz) ek += F.akisUsta;
+      if (carkOldu) ek += F.akisUsta;
+      if (rp.ref && rp.ref.makara && s.makaraKalk) ek += F.akisUsta;
+    }
+    s.firlatEk = ek;
+  }
   // İpi bırak (parmak kalktı, yeni atış ya da el kaydı).
   function detach(s, why) {
     var rp = s.rope;
     if (!rp) return;
     if (rp.kind === 'anchor') {
       // Tam zamanında bırakma: ip halkaya varmadan hemen önce bırakılırsa küçük ödül (yalnızca geri bildirim + puan; fizik aynı)
-      var tamOldu = false, itis = 0;
+      var tamOldu = false, itis = 0, carkOldu = false;
       if ((why === 'release' || why === 'repress') && rp.len0 != null && rp.len > CFG.MIN_LEN + 0.5 && rp.len <= CFG.MIN_LEN + CFG.TAM_PENCERE && rp.len0 - rp.len >= CFG.TAM_SARIM) {
         tamOldu = true; s.tam++; s.tamSeri++; s.bonus += CFG.TAM_PTS; s.alevPuan++;
-        itis += CFG.TAM_ITIS;
-        if (s.tamSeri % 3 === 0) itis += CFG.TAM_SERI_ITIS;
+        var FG = s.firlat && s.firlat.guc ? s.firlat.guc : 0; // v0.99.72 deneme: TAM itişinin çarpanı (yoksa bugünkü değer)
+        itis += FG ? Math.round(CFG.TAM_ITIS * FG) : CFG.TAM_ITIS;
+        if (s.firlat && s.firlat.kaldir) s.firlatKalk = s.firlat.kaldir; // v0.99.72 deneme: yükseliş sürdükçe yerçekimi bu kadarı (hız tavanı MAXV aynı)
+        if (s.tamSeri % 3 === 0) itis += FG ? Math.round(CFG.TAM_SERI_ITIS * FG) : CFG.TAM_SERI_ITIS;
         s.events.push({ type: 'tam', x: s.p.x, y: s.p.y, seri: s.tamSeri });
       } else if (why !== 'repress') s.tamSeri = 0;
       s.sonTam = tamOldu;
@@ -403,7 +442,7 @@
       // Döner çark (v0.70): halka yükselirken bırakırsan çarkın hızı seni fırlatır (doğru an: halka en hızlı yükselirken)
       if (rp.ref && rp.ref.cark && (why === 'release' || why === 'repress')) {
         var cpay = -carkVy(rp.ref, s.t) / (CFG.CARK_R * Math.abs(rp.ref.cark.w));
-        if (cpay > 0.15) { var ci = Math.round(CFG.CARK_ITIS * cpay); itis += ci; s.carkItis = (s.carkItis || 0) + 1; s.events.push({ type: 'carkItis', x: s.p.x, y: s.p.y, guc: ci }); halkaUstalik(s, 'cark', s.p.x, s.p.y); }
+        if (cpay > 0.15) { var ci = Math.round(CFG.CARK_ITIS * cpay); itis += ci; carkOldu = true; s.carkItis = (s.carkItis || 0) + 1; s.events.push({ type: 'carkItis', x: s.p.x, y: s.p.y, guc: ci }); halkaUstalik(s, 'cark', s.p.x, s.p.y); }
       }
       // Makara (Sarnıç): halka doğru an parçasında taşırken bırakmak ek itiş verir; erken bırakan yalnız taşınır, geç kalan tepede asılı kalır
       if (rp.ref && rp.ref.makara && rp.ref.makara.pencere && (why === 'release' || why === 'repress')) {
@@ -423,6 +462,7 @@
         s.events.push({ type: 'boost', x: s.p.x, y: s.p.y });
         halkaUstalik(s, 'hiz', s.p.x, s.p.y);
       }
+      if (s.firlat) firlatAkis(s, rp, why, tamOldu, alevI, carkOldu);
     }
     s.events.push({ type: why === 'slip' ? 'slip' : 'release', box: rp.kind === 'box', chain: s.chain });
     s.rope = null;
@@ -434,13 +474,16 @@
     // bölme suyu fener bekliyorsa (def.suFener > 0) "su başladı" olayı fener yanınca verilir (suAcik)
     if (s.waterFrom == null) { s.waterFrom = s.t; if (s.water != null && !(s.def.suFener > 0)) s.events.push({ type: 'waterStart' }); }
     if (!(s.chain && s.combo > 0)) s.alevPuan = 0; // zincir koptuysa alev sayacı da sıfırlanır
-    s.combo = s.chain && s.combo > 0 ? s.combo + 1 : 1;
+    var fek = 0; // v0.99.72 deneme: fırlatmayla gelen akışlı tutunmada ek akış (s.firlat yoksa hep 0)
+    if (s.firlat) { fek = s.chain && s.combo > 0 ? s.firlatEk || 0 : 0; s.firlatEk = 0; }
+    s.combo = s.chain && s.combo > 0 ? s.combo + 1 + fek : 1;
     s.chain = false;
     s.hang = 0;
     if (s.combo > s.maxCombo) s.maxCombo = s.combo;
     if (s.combo >= 2) {
       s.bonus += Math.min(s.combo, CFG.COMBO_CAP) * CFG.COMBO_PTS;
-      s.events.push({ type: 'combo', combo: s.combo, x: x, y: y });
+      if (fek) { s.firlatAkisEk = (s.firlatAkisEk || 0) + fek; s.events.push({ type: 'combo', combo: s.combo, x: x, y: y, ek: fek + 1 }); }
+      else s.events.push({ type: 'combo', combo: s.combo, x: x, y: y });
     }
     alevGuncelle(s);
     // TAM kova: kovaya akış sürerken ve son bırakış TAM iken tutunmak
@@ -528,8 +571,9 @@
     if (vy > -CFG.BEKLE_VY) { var u0 = gecHedef(s, side, ignore, yakin); return u0 || r; }
     var list = candidates(s, CFG.HOOK_MAX + CFG.BEKLE_EK);
     // bekleme sonunda (ya da tepe noktasında) varılacak yer: yukarı hedef oradan menzile girecekse beklenir
-    var vx = (p.x - p.px) / CFG.DT, tb = Math.min(CFG.BEKLE_SN, -vy / CFG.G);
-    var bx = p.x + vx * tb, by = p.y + vy * tb + 0.5 * CFG.G * tb * tb;
+    var gB = s.firlatKalk ? CFG.G * s.firlatKalk : CFG.G; // v0.99.72 deneme: TAM fırlayışında yerçekimi payı (yoksa CFG.G)
+    var vx = (p.x - p.px) / CFG.DT, tb = Math.min(CFG.BEKLE_SN, -vy / gB);
+    var bx = p.x + vx * tb, by = p.y + vy * tb + 0.5 * gB * tb * tb;
     for (var i = 0; i < list.length; i++) {
       var c = list[i], dx = c.x - p.x;
       if (c.ref === ignore || c.d <= CFG.HOOK_MAX - 4) continue;                 // menzildeki zaten değerlendirildi
@@ -760,7 +804,8 @@
     }
 
     // oyuncu
-    if (s.makaraKalk) { integrate(p, dt, s.def.maxV, CFG.MAKARA_KALDIR); if (s.rope || p.y - p.py >= 0) s.makaraKalk = false; } // yükseliş bitince ya da yeni ipte biter
+    if (s.makaraKalk) { integrate(p, dt, s.def.maxV, CFG.MAKARA_KALDIR); if (s.rope || p.y - p.py >= 0) { s.makaraKalk = false; s.firlatKalk = 0; } } // yükseliş bitince ya da yeni ipte biter
+    else if (s.firlatKalk) { integrate(p, dt, s.def.maxV, s.firlatKalk); if (s.rope || p.y - p.py >= 0) s.firlatKalk = 0; } // v0.99.72 deneme: TAM fırlayışı (makara gibi)
     else integrate(p, dt, s.def.maxV);
     // kanat: kancasız, sabit hızla yukarı; yatayda kuyunun ortasına doğru süzül
     if (s.guc && s.guc.kanat > 0) {
@@ -1101,7 +1146,8 @@
     CFG: CFG, createSim: createSim, step: step, press: press, release: release,
     fireflyCount: fireflyCount, kilitli: kilitli, akista: akista, sarkitDurum: sarkitDurum, dirilt: dirilt, fenerDon: fenerDon, hookRay: hookRay, meters: meters, score: score, segRect: segRect, aim: aim,
     candidates: candidates, reachable: reachable, currentIgnore: currentIgnore, makeSwing: makeSwing,
-    speedMult: speedMult, hizPay: hizPay, ustalikPay: ustalikPay, speedMs: speedMs, finalScore: finalScore
+    speedMult: speedMult, hizPay: hizPay, ustalikPay: ustalikPay, speedMs: speedMs, finalScore: finalScore,
+    FIRLAT: FIRLAT, firlatAday: firlatAday, FIRLAT_ORTAM: FIRLAT_ORTAM
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuEngine = api;
