@@ -1032,8 +1032,8 @@
     var kalkan = el('div', 'e-kalkan'); kalkan.id = 'eKalkan'; kalkan.hidden = true; kalkan.setAttribute('aria-hidden', 'true'); A.appendChild(kalkan);
     kalkan.addEventListener('pointerdown', function (e) { e.preventDefault(); if (gB) G.gecisAtla(); }); // ikinci dokunuş geçişi bitirir
     kalkan.addEventListener('click', function (e) { e.stopPropagation(); });
-    dolap.addEventListener('click', function () { openKol(); });
-    cira.addEventListener('click', function () { openKol(); });
+    dolap.addEventListener('click', function () { kolGecis(1); }); // v0.99.78: G2 "Makara" geçişi
+    cira.addEventListener('click', function () { kolGecis(1); });
     pass.addEventListener('click', function () {
       if (!passAcik()) { toast(tx('{ad} {n}. bölümü geçince açılır', { ad: tx('Sezon'), n: acilisBul('gorev').n }), 1800); return; }
       openPass();
@@ -1127,13 +1127,14 @@
     var f = fitCanvas(sceneCanvas), ctx = f.ctx, w = f.w, h = f.h, t = now / 1000, u = Math.min(w, 460) / 360;
     ctx.clearRect(0, 0, w, h);
     var Y = eSahneYer(w, h); if (!Y) return;
-    var ang = reduceMotion ? 0 : Math.sin(t * 1.3) * 0.1, L = Y.ip + Y.r, cx = Y.hx + Math.sin(ang) * L, cy = Y.hy + Math.cos(ang) * L;
+    var kg = kgCira('ana', Y.hy + Y.ip + Y.r * 2.4, now); // v0.99.78: Koleksiyon geçişi (G2) sırasında ipiyle çekilir ya da iner
+    var ang = (reduceMotion ? 0 : Math.sin(t * 1.3) * 0.1) + kg.aci, L = Y.ip + Y.r, cx = Y.hx + Math.sin(ang) * L, cy = Y.hy + Math.cos(ang) * L;
     // ışık konisi yukarıdan Çıra'ya; arkasında sıcak parıltı
     ctx.fillStyle = 'rgba(255,236,200,.05)';
     ctx.beginPath(); ctx.moveTo(Y.hx - w * 0.16, 0); ctx.lineTo(Y.hx + w * 0.16, 0); ctx.lineTo(Y.hx + Y.r * 2.6, cy + Y.r); ctx.lineTo(Y.hx - Y.r * 2.6, cy + Y.r); ctx.closePath(); ctx.fill();
-    var pg = ctx.createRadialGradient(cx, cy, Y.r * 0.4, cx, cy, Y.r * 3.2);
+    var gy = cy + kg.dy, pg = ctx.createRadialGradient(cx, gy, Y.r * 0.4, cx, gy, Y.r * 3.2);
     pg.addColorStop(0, 'rgba(255,150,70,.30)'); pg.addColorStop(1, 'rgba(255,150,70,0)');
-    ctx.fillStyle = pg; ctx.fillRect(cx - Y.r * 3.2, cy - Y.r * 3.2, Y.r * 6.4, Y.r * 6.4);
+    ctx.fillStyle = pg; ctx.fillRect(cx - Y.r * 3.2, gy - Y.r * 3.2, Y.r * 6.4, Y.r * 6.4);
     // kuyunun ışığı (bugünkü gibi): seviyeyle sıcak parıltı, duvar fenerleri ve daha çok ateşböceği
     var sv = isikSv;
     if (sv > 0) {
@@ -1148,10 +1149,12 @@
       g.addColorStop(0, 'rgba(232,242,124,' + (a * 0.9) + ')'); g.addColorStop(1, 'rgba(232,242,124,0)');
       ctx.fillStyle = g; ctx.fillRect(x - 12 * u, y - 12 * u, 24 * u, 24 * u);
     });
+    ctx.save(); ctx.translate(0, kg.dy);
     eCengel(ctx, Y.hx, Y.hy, Y.cs);
     ctx.strokeStyle = G.renk(G.gorunum().ip); ctx.lineWidth = Math.max(2, Y.r * 0.06); ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(Y.hx, Y.hy + Y.cs * 0.6); ctx.lineTo(cx, cy - Y.r * 0.9); ctx.stroke();
     hero(ctx, cx, cy, Y.r, { x: Math.sin(t * 0.8) * 0.6, y: -0.4 });
+    ctx.restore();
     eYer = { x: cx, y: cy, r: Y.r, hx: Y.hx, hy: Y.hy, cs: Y.cs };
     var cb = $('eCira'), d = Math.round(Y.r * 2.3), k = Math.round(Y.hx - d / 2) + ',' + Math.round(Y.hy + L - d / 2) + ',' + d;
     if (cb && cb._k !== k) { cb._k = k; var sr = cb.parentNode.getBoundingClientRect(), ar = $('ekAna').getBoundingClientRect(); cb.style.left = (Y.hx - d / 2 - (sr.left - ar.left)) + 'px'; cb.style.top = (Y.hy + L - d / 2 - (sr.top - ar.top)) + 'px'; cb.style.width = cb.style.height = d + 'px'; }
@@ -1534,7 +1537,7 @@
     b.addEventListener('click', function () {
       var t = b.dataset.sekme;
       if (t === current && (t !== 'ekDolap' || b.dataset.mod === dolapMod)) return;
-      if (t === 'ekAna') home(); else if (t === 'ekBolumler') openLevels(); else if (t === 'ekGorevler') openTasks(); else if (t === 'ekDolap') openDolap(b.dataset.mod); else if (t === 'ekProfil') openProfile(); else if (t === 'ekYarisma') openYarisma(); else if (t === 'ekKoleksiyon') openKol(); else openSettings();
+      if (t === 'ekAna' && current === 'ekKoleksiyon' && YENI) kolGecis(-1); else if (t === 'ekAna') home(); else if (t === 'ekBolumler') openLevels(); else if (t === 'ekGorevler') openTasks(); else if (t === 'ekDolap') openDolap(b.dataset.mod); else if (t === 'ekProfil') openProfile(); else if (t === 'ekYarisma') openYarisma(); else if (t === 'ekKoleksiyon') openKol(); else openSettings();
     });
   });
 
@@ -2218,9 +2221,12 @@
   function openKol(tur, id) {
     if (tur) kolTur = tur;
     kolSecili = id || null;
+    if (YENI && id) kolGordu(id);
     renderKol(); show('ekKoleksiyon'); $('ekKoleksiyon').scrollTop = 0;
+    if (YENI) k3SecGor();
   }
   function renderKol() {
+    if (YENI) { k3Render(); return; } // v0.99.78: Koleksiyon A (eskisi ?eski=1)
     var EK = window.KuyuEkonomi, sv = save(), kus = sv.dolap.kusan, KAT = EK.KATALOG;
     var ozel = KAT.filter(function (it) { return it.fiyat !== 0; });
     $('kolSay').textContent = ozel.filter(function (it) { return sahipMi(it.id); }).length + ' / ' + ozel.length;
@@ -2258,6 +2264,7 @@
     if (!it.etkinlik && !it.isik && it.lig == null && it.fiyat > 0) { dolapTur = it.tur; openDolap(); urunAc(it.id); } // Market'te ürün kartıyla açılır
   });
   function kolBaslat() {
+    if (YENI) { k3Baslat(); return; }
     var cv = $('kolOnizleme'), dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 320, h = window.innerHeight <= 700 ? 150 : 170; // v0.84: ad şeridi altta, pano biraz kısaldı
     cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
     var c = cv.getContext('2d');
@@ -2273,9 +2280,9 @@
   }
   function kolDur() { cancelAnimationFrame(kolRaf); }
   // Çerçeve ve rozet önizlemesi: profil düğmesi gibi; çerçevenin içinde kahraman, rozet adın yanında
-  function susOnizle(c, w, h, now, it) {
+  function susOnizle(c, w, h, now, it, seffaf) {
     var t = now / 1000, KKr = window.KuyuKarakter, s = Math.min(h * 0.62, 110), x = w / 2 - s / 2, y = h * 0.14;
-    c.fillStyle = '#1c1838'; c.fillRect(0, 0, w, h);
+    if (!seffaf) { c.fillStyle = '#1c1838'; c.fillRect(0, 0, w, h); } // v0.99.78: Koleksiyon A sahnesinde zemin yok
     var L = G.gorunumIle(it ? (function () { var e = {}; e[it.tur] = it.id; return e; })() : {}), sus = it && it.renk;
     if (kolTur === 'cerceve') {
       c.save(); c.beginPath(); c.arc(w / 2, y + s / 2, s * 0.46, 0, 6.29); c.fillStyle = '#2a2350'; c.fill(); c.clip();
@@ -2289,6 +2296,244 @@
       c.fillStyle = '#fff4dc'; c.fillText(ad, bx + r * 2.4, h * 0.46);
     }
   }
+
+  // ---------- v0.99.78 · Görsel dil Aşama 3: Koleksiyon A (docs/gorsel-dil/tur4/rapor.md, sistem.md §14.2) ----------
+  // Büyük sahne: Çıra ana ekrandaki gibi ipte asılı (ışık konisi, ateşböcekleri), seçilen eşyayı üstünde dener. Altında bilgi satırı
+  // (nadirlik · tür, ad, Kuşan / Çıkar / Market'te · fiyat, kilit nedeni ya da kısa not), türler yapışık çipte, eşyalar yatay şeritte.
+  // İşlevler eski Koleksiyon'la aynı (G.kusan, openKol, openDolap + urunAc). ?eski=1: eski Koleksiyon.
+  // "Yeni" rozeti: sahip olunan ama Koleksiyon'da henüz seçilmemiş eşya (save.kolGor: bakılan kimlikler, ilk açılışta o anki sahip listesi).
+  var k3Yer = null, k3Ptr = null, k3Itki = null;
+  function kolGorListe() { var s = save(); if (!s.kolGor) { s.kolGor = s.dolap.sahip.slice(); G.persist(); } return s.kolGor; }
+  function kolYeniMi(id) { return sahipMi(id) && kolGorListe().indexOf(id) < 0; }
+  function kolGordu(id) { var g = kolGorListe(); if (id && sahipMi(id) && g.indexOf(id) < 0) { g.push(id); G.persist(); } }
+  function kolTurYeni(t) { var EK = window.KuyuEkonomi, g = kolGorListe(); return save().dolap.sahip.some(function (id) { var it = EK.item(id); return !!it && it.tur === t && g.indexOf(id) < 0; }); }
+  function k3KilitKisa(it) {
+    if (it.bolgeOdul) return tx('BÖLGE'); if (it.sezon) return tx('SEZON'); if (it.etkinlik) return tx('ETKİNLİK');
+    if (it.isik) return tx('IŞIK {n}', { n: it.isik }); if (it.lig != null) return tx('LİG');
+    return '';
+  }
+  function k3Kart(it) {
+    var EK = window.KuyuEkonomi, sv = save(), has = sahipMi(it.id), on = sv.dolap.kusan[it.tur] === it.id, n = ndOf(it), sec = it.id === kolSecili, satilir = EK.satilir(it), yeni = has && kolYeniMi(it.id);
+    var neden = has ? '' : satilir && !G.satista(it.id) ? tx('HAFTASINDA') : satilir ? ikE('ates', 16) + G.fiyat(it.id) : k3KilitKisa(it);
+    var aria = tx(it.ad) + ', ' + ndAd(it) + ', ' + (on ? tx('kuşanıldı') : has ? tx('sende') : tx('kilitli') + (neden ? ' ' + neden.replace(/<[^>]+>/g, '') : '')) + (yeni ? ', ' + tx('yeni') : '');
+    return '<button type="button" role="option" class="k3-kart' + (has ? '' : ' kilitli') + (on ? ' kusanili' : '') + '" data-kol-id="' + it.id + '" aria-selected="' + sec + '" aria-label="' + aria.replace(/"/g, '&quot;') + '">' +
+      '<span class="k3-nd nd-' + n + '" aria-hidden="true">' + ndSvg(n) + '</span>' +
+      (on ? '<span class="k3-isaret" aria-hidden="true">' + ikE('tik', 16) + '</span>' : !has ? '<span class="k3-isaret" aria-hidden="true">' + ikE('kilit', 16) + '</span>' : '') +
+      (yeni ? '<i class="g-rozet-nokta k3-yeni" aria-hidden="true"></i>' : '') +
+      '<span class="m3-res n-' + n + '"><img src="' + resim(it) + '" alt=""></span><span class="k3-ad">' + it.ad + '</span>' + (neden ? '<span class="k3-neden">' + neden + '</span>' : '') + '</button>';
+  }
+  // bilgi satırı: nadirlik · tür, ad, eylem. Altında her zaman bir açıklama kutusu (kilit nedeni ya da kısa not)
+  function k3Bilgi(it) {
+    var EK = window.KuyuEkonomi, sv = save(), has = sahipMi(it.id), on = sv.dolap.kusan[it.tur] === it.id, def = it.id === EK.VARSAYILAN[it.tur], satilir = EK.satilir(it);
+    var e = '', kil = '', alt = '', simge = ikE('kilit', 24), link = '';
+    if (on && !def) e = '<button type="button" class="g-dugme ikincil k3-eylem-d" data-eylem="cikar">' + tx('Çıkar') + '</button>';
+    else if (has && !on) e = '<button type="button" class="g-dugme k3-eylem-d" data-eylem="kusan">' + tx('Kuşan') + '</button>';
+    else if (!has && satilir && G.satista(it.id)) e = '<button type="button" class="g-dugme ikincil k3-eylem-d" data-eylem="market">' + tx("Market'te") + ' · ' + ikE('ates', 20) + G.fiyat(it.id) + '</button>';
+    if (!has) {
+      if (it.isik) {
+        var hedef = EK.ISIK[it.isik] || 1, top = (sv.cuzdan && sv.cuzdan.kazanilan) || 0;
+        kil = tx('Işık {n}. seviyede açılır', { n: it.isik });
+        alt = '<span class="k3-cubuk" aria-hidden="true"><i style="width:' + Math.min(100, Math.round(top / hedef * 100)) + '%"></i></span><span>' + tx('{a} / {b} ateşböceği toplandı', { a: Math.min(top, hedef), b: hedef }) + '</span>';
+      } else if (it.lig != null) {
+        kil = tx('Haftalık Kuyu\'da {lig} ligine ulaşınca açılır.', { lig: tx(EK.LIG[it.lig].ad) });
+        link = '<button type="button" class="k3-link" data-eylem="haftalik">' + tx('Haftalık') + '</button>';
+      } else if (it.sezon) {
+        kil = tx(it.pass === 'u' ? '{e} · ücretsiz şerit, {n}. basamak. Market\'te satılmaz.' : '{e} · sezon kartı, {n}. basamak. Market\'te satılmaz.', { e: tx(it.etkinlik), n: it.basamak });
+        link = '<button type="button" class="k3-link" data-eylem="sezon">' + tx('Sezona git') + '</button>'; simge = ikE('pass', 24);
+      } else if (it.etkinlik) kil = tx('{e} olarak açılır; Market\'te satılmaz.', { e: tx(it.etkinlik) });
+      else if (satilir && !G.satista(it.id)) kil = tx('Efsane: yalnız haftanın ürünü olduğu hafta satılır.');
+      else if (satilir) {
+        var f = G.fiyat(it.id), v = G.vitrin(), ates = G.cuzdan().ates;
+        kil = tx('Market\'te {n} ateşböceği.', { n: f }); simge = ikE('market', 24);
+        alt = '<span>' + (v && v.urunler.indexOf(it.id) >= 0 && v.indirimli === it.id && !G.vitrinIndirimde(it.id) ? tx('Bugün vitrinde, video ile %50') : ates >= f ? tx('Bakiyen yetiyor') : tx('{n} eksik', { n: f - ates })) + '</span>';
+      }
+    } else {
+      simge = ikE('tik', 24);
+      kil = def ? tx('Başlangıç görünümü.') : it.tur === 'karakter' ? tx('Aynı boyut ve hız, yalnız görünüş.') : it.tur === 'cerceve' || it.tur === 'rozet' ? tx('Profilinde ve Kapışma kartında görünür.') : tx('Kuşanınca oyunda da görünür.');
+    }
+    return '<div class="k3-ust-satir"><span class="m3-nd-satir">' + ndRozet(it) + '<span class="m3-tur">· ' + turAd(it.tur) + '</span></span><h3 class="k3-ad-b">' + it.ad + '</h3></div>' +
+      '<div class="k3-eylem">' + e + '</div>' +
+      '<div class="k3-kilit' + (has ? ' sende' : '') + '" aria-live="polite">' + simge + '<span class="k3-metin"><b>' + kil + '</b>' + alt + '</span>' + link + '</div>';
+  }
+  function k3Render() {
+    var EK = window.KuyuEkonomi, sv = save(), kus = sv.dolap.kusan, KAT = EK.KATALOG;
+    var ozel = KAT.filter(function (it) { return it.fiyat !== 0; });
+    $('kolSay').innerHTML = '<b>' + ozel.filter(function (it) { return sahipMi(it.id); }).length + '</b> / ' + ozel.length;
+    var liste = KAT.filter(function (it) { return it.tur === kolTur; }).sort(function (a, b) { return (NAD_SIRA[EK.nadirlik(a)] - NAD_SIRA[EK.nadirlik(b)]) || ((a.fiyat || 0) - (b.fiyat || 0)); });
+    if (!kolSecili || !EK.item(kolSecili) || EK.item(kolSecili).tur !== kolTur) kolSecili = kus[kolTur];
+    var sx = $('kolIzgara').scrollLeft, cx = $('kolSekmeler').scrollLeft;
+    $('kolSekmeler').innerHTML = Object.keys(EK.TURLER).map(function (t) {
+      var y = kolTurYeni(t);
+      return '<button type="button" class="m3-cip" role="tab" data-kol="' + t + '" aria-selected="' + (t === kolTur) + '"' + (y ? ' aria-label="' + tx('{t}, yeni eşya var', { t: turAd(t) }) + '"' : '') + '>' + turIk(t) + '<span>' + turAd(t) + '</span>' + (y ? '<i class="g-rozet-nokta" aria-hidden="true"></i>' : '') + '</button>';
+    }).join('');
+    $('kolIzgara').setAttribute('aria-label', turAd(kolTur));
+    var bos = (kolTur === 'cerceve' || kolTur === 'rozet') && !liste.some(function (x) { return x.fiyat !== 0 && sahipMi(x.id); }) ? '<p class="k3-bos">' + tx(kolTur === 'cerceve' ? 'Henüz çerçeven yok. Çerçeve ve rozetler sezon şeridinden gelir.' : 'Henüz rozetin yok. Çerçeve ve rozetler sezon şeridinden gelir.') + '</p>' : '';
+    $('kolIzgara').innerHTML = liste.map(k3Kart).join('') + bos;
+    $('kolIzgara').scrollLeft = sx; $('kolSekmeler').scrollLeft = cx;
+    var it = EK.item(kolSecili); if (it) $('k3Bilgi').innerHTML = k3Bilgi(it);
+    if (current === 'ekKoleksiyon') k3Olcu();
+  }
+  function k3SecGor() {
+    var s = document.querySelector('#kolIzgara [aria-selected="true"]'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    var c = document.querySelector('#kolSekmeler [aria-selected="true"]'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  // sahnenin yeri (ekran koordinatı): r 390×844'te ~78, kısa ekranda küçülür (en az 28)
+  function k3Olcu() {
+    var K = $('ekKoleksiyon'), S = $('k3Sahne'); if (!K || !S || K.hidden) return;
+    var kr = K.getBoundingClientRect(), sr = S.getBoundingClientRect(), kt = sr.top - kr.top, kh = sr.height;
+    if (kh < 10) return;
+    var r = Math.round(Math.max(28, Math.min(78, kh * 0.27, kr.width * 0.2))), cy = kt + kh - r * 1.32, ay = kt + 14;
+    k3Yer = { ax: kr.width / 2, ay: ay, ip: Math.max(r * 1.6, cy - ay), r: r, kt: kt, kh: kh };
+    var b = $('k3Cira'), d = Math.round(r * 2.6);
+    b.style.width = b.style.height = d + 'px'; b.style.left = (kr.width / 2 - d / 2) + 'px'; b.style.top = (k3Yer.ay + k3Yer.ip - d / 2 - kt) + 'px';
+  }
+  function k3Baslat() {
+    var cv = $('k3Cv'); cancelAnimationFrame(kolRaf);
+    k3Olcu();
+    (function tick(now) {
+      if (current !== 'ekKoleksiyon' && !(kG && kG.yon > 0)) { kolRaf = 0; return; }
+      k3Kare(cv, now);
+      kolRaf = requestAnimationFrame(tick);
+    })(performance.now());
+  }
+  function k3Kare(cv, now) {
+    var f = fitCanvas(cv), c = f.ctx, w = f.w, h = f.h, t = now / 1000, Y = k3Yer;
+    c.clearRect(0, 0, w, h);
+    if (!Y) return;
+    var EK = window.KuyuEkonomi, it = EK.item(kolSecili), ek = {}; if (it) ek[it.tur] = it.id;
+    var L = G.gorunumIle(ek), sus = kolTur === 'cerceve' || kolTur === 'rozet', boy = Y.ay + Y.ip + Y.r * 1.4, kg = kgCira('kol', boy, now);
+    var genlik = reduceMotion ? 0 : kolTur === 'iz' ? 0.42 : 0.035, it2 = k3Itki && now - k3Itki.t0 < 2200 ? k3Itki : null;
+    var aci = genlik * Math.sin(t * (kolTur === 'iz' ? 1.7 : 1.9)) + (it2 && !reduceMotion ? it2.a * Math.exp(-(now - it2.t0) / 450) * Math.sin((now - it2.t0) / 95) : 0) + kg.aci;
+    var cx = Y.ax + Math.sin(aci) * Y.ip, cy = Y.ay + Math.cos(aci) * Y.ip;
+    // ışık konisi yukarıdan Çıra'ya, arkasında sıcak parıltı, birkaç ateşböceği
+    c.fillStyle = 'rgba(255,222,170,.055)';
+    c.beginPath(); c.moveTo(Y.ax - w * 0.12, 0); c.lineTo(Y.ax + w * 0.12, 0); c.lineTo(Y.ax + w * 0.44, Y.kt + Y.kh); c.lineTo(Y.ax - w * 0.44, Y.kt + Y.kh); c.closePath(); c.fill();
+    for (var i = 0; i < 9; i++) {
+      var fx = (i * 97 % w) + (reduceMotion ? 0 : Math.sin(t * 0.4 + i) * 14), fy = 70 + (i * 131 % Math.max(60, Y.kt + Y.kh - 60)) + (reduceMotion ? 0 : Math.cos(t * 0.33 + i * 2) * 10), fa = 0.25 + 0.35 * Math.max(0, Math.sin(t * 1.3 + i * 1.7));
+      c.fillStyle = 'rgba(232,242,124,' + fa.toFixed(2) + ')'; c.beginPath(); c.arc(fx, fy, 2.2, 0, 6.29); c.fill();
+    }
+    c.save(); c.translate(0, kg.dy);
+    if (sus) {
+      var sh = Math.min(Y.kh, 220); c.translate(0, Y.kt + (Y.kh - sh) / 2); susOnizle(c, w, sh, now, it, true);
+    } else {
+      var pg = c.createRadialGradient(cx, cy, Y.r * 0.4, cx, cy, Y.r * 3);
+      pg.addColorStop(0, 'rgba(255,150,70,.26)'); pg.addColorStop(1, 'rgba(255,150,70,0)');
+      c.fillStyle = pg; c.fillRect(cx - Y.r * 3, cy - Y.r * 3, Y.r * 6, Y.r * 6);
+      if (kolTur === 'iz' && !reduceMotion) { // uçuş izi: sallanmanın son ~1 sn'lik yolu (açıdan hesaplanır, kare hızına bağlı değil)
+        c.strokeStyle = L.iz === 'atki' ? G.renk(L.atki, now) : G.renk(L.iz, now); c.lineCap = 'round';
+        var izN = 16, ox = cx, oy = cy;
+        for (var k = 1; k <= izN; k++) {
+          var ak = genlik * Math.sin((t - k * 0.06) * 1.7) + kg.aci, nx = Y.ax + Math.sin(ak) * Y.ip, ny = Y.ay + Math.cos(ak) * Y.ip;
+          c.globalAlpha = 0.9 * (1 - k / (izN + 1)); c.lineWidth = Y.r * 0.62 * (1 - k / (izN + 1));
+          c.beginPath(); c.moveTo(ox, oy); c.lineTo(nx, ny); c.stroke(); ox = nx; oy = ny;
+        }
+        c.globalAlpha = 1;
+      }
+      if (kolTur === 'alev') G.alevCiz(c, cx, cy, Y.r, now, 1 + Math.floor(t / 1.6) % 3, L.alev, L.alev2);
+      c.strokeStyle = G.renk(L.ip, now); c.lineWidth = Math.max(2.5, Y.r * 0.06); c.lineCap = 'round';
+      var cs = Math.max(6, Y.r * 0.16), ks = Math.max(1.7, Y.r / 26);
+      c.beginPath(); c.moveTo(Y.ax, Y.ay + cs * 0.6); c.lineTo(cx, cy - Y.r * 0.9); c.stroke();
+      c.save(); c.translate(Y.ax, Y.ay - cs * 1.2); c.scale(ks, ks); G.kancaCiz(c, L.kanca, null, -Math.PI / 2); c.restore();
+      ring(c, Y.ax, Y.ay, cs);
+      var bak = { x: Math.sin(t * 0.8) * 0.5, y: -0.3 };
+      if (k3Ptr && now - k3Ptr.t < 2500) bak = { x: Math.max(-1, Math.min(1, (k3Ptr.x - cx) / 120)), y: Math.max(-1, Math.min(1, (k3Ptr.y - cy) / 120)) };
+      hero(c, cx, cy, Y.r, bak, null, L);
+    }
+    c.restore();
+  }
+  function k3Kur() {
+    var K = $('ekKoleksiyon');
+    K.classList.remove('askida'); K.classList.add('e3');
+    K.innerHTML = '<canvas class="k3-cv" id="k3Cv" aria-hidden="true"></canvas>' +
+      '<div class="k3-ust"><h2>' + tx('Koleksiyon') + '</h2><span class="g3-hap k3-sayac" id="kolSay"></span></div>' +
+      '<div class="k3-sahne" id="k3Sahne"><button type="button" class="k3-cira" id="k3Cira" aria-label="' + tx('Çıra') + '"></button></div>' +
+      '<div class="k3-bilgi" id="k3Bilgi"></div>' +
+      '<div class="k3-sekme"><div class="m3-yatay" role="tablist" id="kolSekmeler" aria-label="' + tx('Koleksiyon türleri') + '"></div></div>' +
+      '<div class="k3-serit"><div class="m3-yatay" role="listbox" id="kolIzgara"></div></div>';
+    K.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-kol], [data-kol-id], [data-eylem], #k3Cira'); if (!b || !K.contains(b)) return;
+      var EK = window.KuyuEkonomi, it = EK.item(kolSecili);
+      if (b.dataset.kol) { kolTur = b.dataset.kol; kolSecili = null; renderKol(); $('kolIzgara').scrollLeft = 0; k3SecGor(); return; }
+      if (b.dataset.kolId) { kolSecili = b.dataset.kolId; kolGordu(kolSecili); renderKol(); k3Itki = { t0: performance.now(), a: 0.18 }; return; }
+      if (b.id === 'k3Cira') { k3Itki = { t0: performance.now(), a: 0.3 }; return; }
+      if (!it) return;
+      var ey = b.dataset.eylem;
+      if (ey === 'kusan' || ey === 'cikar') {
+        if (ey === 'kusan') { G.kusan(it.id); kolGordu(it.id); toast(tx('{ad} kuşanıldı', { ad: tx(it.ad) }), 1600); }
+        else { G.kusan(EK.VARSAYILAN[it.tur]); toast(tx('{ad} çıkarıldı', { ad: tx(it.ad) }), 1600); }
+        resimBellek = {}; if (G.sfx) G.sfx.won(); renderKol(); k3Itki = { t0: performance.now(), a: 0.3 }; bocekUcur($('k3Sahne'));
+        var yb = K.querySelector('.k3-eylem-d'); if (yb) yb.focus({ preventScroll: true });
+      } else if (ey === 'market') { dolapTur = it.tur; openDolap(); urunAc(it.id); }
+      else if (ey === 'haftalik') openYarisma('haftalik');
+      else if (ey === 'sezon') { if (!passAcik()) { toast(tx('{ad} {n}. bölümü geçince açılır', { ad: tx('Sezon'), n: acilisBul('gorev').n }), 1800); return; } openPass(); }
+    });
+    K.addEventListener('pointermove', function (e) { var r = K.getBoundingClientRect(); k3Ptr = { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; });
+    K.addEventListener('pointerdown', function (e) { var r = K.getBoundingClientRect(); k3Ptr = { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; });
+    window.addEventListener('resize', function () { if (current === 'ekKoleksiyon') k3Olcu(); });
+    try { kolGorListe(); } catch (e) {} // eski kayıtlarda o an sende olanlar "görülmüş" sayılır
+  }
+
+  // ---------- v0.99.78 · Çıra → Koleksiyon geçişi G2 "Makara" (tur4/rapor.md §5, sistem.md §14.2) ----------
+  // Ana ekranda Çıra'ya ya da Dolap madalyonuna dokununca ana ekrandaki Çıra ipiyle yukarı çekilir (0–290 ms), yan girişler yanlara,
+  // üst ve alt bloklar dışarı kayar. Koleksiyon'un büyük Çıra'sı yukarıdan ipiyle iner ve sönümlü salınımla oturur (300–680 ms).
+  // Hiçbir şey büyümez: boy farkı ekran dışında değişir. Koleksiyon'dan Oyna sekmesiyle dönüş aynı çizelge tersten.
+  // İkinci dokunuş geçişi bitirir, hareket azaltmada geçiş yok (anlık).
+  var KG_SURE = 680, kG = null;
+  function kgYay(z) { return 1 - Math.exp(-6 * z) * Math.cos(z * 9); }
+  function kgCik(x) { x = sinir(x); return 1 - Math.pow(1 - x, 3); }
+  function kgGir(x) { x = sinir(x); return x * x * x; }
+  // asılı Çıra'nın geçişteki kayması: boy = Çıra'nın tuvaldeki en alt noktası (ekran dışına çıkacak kadar çekilir)
+  function kgCira(kim, boy, now) {
+    if (!kG) return { dy: 0, aci: 0 };
+    var q = sinir((now - kG.t0) / KG_SURE), cikan = (kG.yon > 0) === (kim === 'ana');
+    if (cikan) return { dy: -(boy + 24) * kgGir(q / 0.42), aci: 0 };
+    var z = sinir((q - 0.45) / 0.55), yz = kG.yon > 0 ? kgYay(z) : kgCik(z);
+    return { dy: -(boy + 24) * (1 - yz), aci: kG.yon > 0 && !reduceMotion ? 0.2 * Math.exp(-4 * z) * Math.sin(z * 11) : 0 };
+  }
+  function kgStil(e, tf, op) { if (e) { e.style.transform = tf; e.style.opacity = op; } }
+  function kgUygula(p) {
+    var q = kG.yon > 0 ? p : 1 - p, u = kgCik(q / 0.45), w = kgCik((q - 0.42) / 0.45), A = $('ekAna'), K = $('ekKoleksiyon');
+    kgStil(A.querySelector('.ana-ust'), 'translateY(' + (-12 * u) + 'px)', 1 - u);
+    kgStil(A.querySelector('.e-baslik'), 'translateY(' + (-16 * u) + 'px)', 1 - u);
+    kgStil(A.querySelector('.e-sol'), 'translateX(' + (-48 * u) + 'px)', 1 - u);
+    kgStil(A.querySelector('.e-sag'), 'translateX(' + (48 * u) + 'px)', 1 - u);
+    kgStil(A.querySelector('.e-alt'), 'translateY(' + (40 * u) + 'px)', 1 - u);
+    kgStil(K.querySelector('.k3-ust'), '', w);
+    ['k3Bilgi'].map($).concat([K.querySelector('.k3-sekme'), K.querySelector('.k3-serit')]).forEach(function (e) { kgStil(e, 'translateY(' + (24 * (1 - w)) + 'px)', w); });
+  }
+  function kgTemizle() {
+    var A = $('ekAna'), K = $('ekKoleksiyon');
+    ['.ana-ust', '.e-baslik', '.e-sol', '.e-sag', '.e-alt'].forEach(function (s) { kgStil(A.querySelector(s), '', ''); });
+    ['.k3-ust', '#k3Bilgi', '.k3-sekme', '.k3-serit'].forEach(function (s) { kgStil(K.querySelector(s), '', ''); });
+  }
+  function kgGec() { // ekran değişimi (çizelgenin ortasında): sekme kayması yok
+    if (kG.gecti) return; kG.gecti = true;
+    gecisSessiz = true;
+    try { if (kG.yon > 0) openKol(); else home(); } finally { gecisSessiz = false; }
+  }
+  function kgBitir() {
+    if (!kG) return; var g = kG;
+    cancelAnimationFrame(g.raf); kgGec(); kG = null; kgTemizle();
+    document.removeEventListener('click', kgYut, true);
+  }
+  function kgYut(e) { e.preventDefault(); e.stopPropagation(); kgBitir(); } // ikinci dokunuş sona atlar
+  function kolGecis(yon) {
+    var uygun = YENI && !reduceMotion && !kG && !gB && !anyPencere() && (yon > 0 ? current === 'ekAna' : current === 'ekKoleksiyon');
+    if (!uygun) { if (yon > 0) openKol(); else home(); return; }
+    kG = { yon: yon, t0: performance.now(), raf: 0, gecti: false };
+    if (yon > 0) { kolSecili = null; renderKol(); }
+    kgUygula(0);
+    setTimeout(function () { if (kG) document.addEventListener('click', kgYut, true); }, 0);
+    (function kare(now) {
+      if (!kG) return;
+      var p = sinir((now - kG.t0) / KG_SURE);
+      if (p >= 0.45) kgGec();
+      if (p >= 1) { kgBitir(); return; }
+      kgUygula(p);
+      kG.raf = requestAnimationFrame(kare);
+    })(performance.now());
+  }
+  if (YENI) k3Kur();
 
   // ---------- bölümler ----------
   // Gruplar: 1–6 Öğrenme (el yapımı), sonra 10'arlı. Sıradaki bölüm = geçilmemiş ilk bölüm.

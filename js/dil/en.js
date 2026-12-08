@@ -1609,6 +1609,26 @@
     'Bakiyen {a}, aldıktan sonra {b}': 'Your balance {a}, after buying {b}',
     'Alındı ve kuşanıldı': 'Bought and equipped',
     'Video şu an yok': 'No video right now',
-    'Şu an reklam yok. Biraz sonra yine dene.': 'No ad right now. Try again in a bit.'
+    'Şu an reklam yok. Biraz sonra yine dene.': 'No ad right now. Try again in a bit.',
+    // v0.99.78 (görsel dil Aşama 3): Koleksiyon A
+    'LİG': 'LEAGUE',
+    "Market'te": 'In Shop',
+    "Koleksiyon'da gör": 'See in Collection', // v0.99.77'de eksik kalmıştı (Market başarı durumu)
+    'HAFTASINDA': 'ITS WEEK',
+    'Kuşan': 'Equip',
+    'Çıkar': 'Take off',
+    '{ad} çıkarıldı': '{ad} taken off',
+    'Işık {n}. seviyede açılır': 'Unlocks at light level {n}',
+    '{a} / {b} ateşböceği toplandı': '{a} / {b} fireflies earned',
+    'Sezona git': 'Go to season',
+    'Bugün vitrinde, video ile %50': "In today's picks, 50% off with a video",
+    'Bakiyen yetiyor': 'You can afford it',
+    'Başlangıç görünümü.': 'Starter look.',
+    'Profilinde ve Kapışma kartında görünür.': 'Shows on your profile and match card.',
+    'Kuşanınca oyunda da görünür.': 'Shows in the game when equipped.',
+    '{t}, yeni eşya var': '{t}, new item',
+    'Koleksiyon türleri': 'Collection types',
+    'Henüz çerçeven yok. Çerçeve ve rozetler sezon şeridinden gelir.': 'No frames yet. Frames and badges come from the season track.',
+    'Henüz rozetin yok. Çerçeve ve rozetler sezon şeridinden gelir.': 'No badges yet. Frames and badges come from the season track.'
   });
 })(typeof window !== 'undefined' ? window : this);
