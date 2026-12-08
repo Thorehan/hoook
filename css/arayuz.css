@@ -1736,14 +1736,42 @@ li.yapay { opacity: .72; }
 @media (max-height: 680px) { .kp-ic { gap: 10px; } .kp-oy canvas { width: 64px; height: 64px; } .kp-cark-aski .kp-cark { width: 210px; height: 210px; } }
 
 /* ---------- maç içi: ray, HUD ---------- */
-#oyunEkrani .kap-ray { position: absolute; z-index: 2; right: 5px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: 6px; border-radius: 3px; background: rgba(255,244,220,.22); box-shadow: 0 0 0 1.5px rgba(21,17,42,.55); pointer-events: none; }
+/* v0.99.71 (Görev 11c, docs/harita-seridi.md): harita şeridi, "sakin" ayar. Şeritte yalnız üç şey: su (Sudan Kaç, dipten dolar),
+   sen (turuncu daire), rakip (açık dörtgen: renk + biçim). Menü düğmesinin altından ekranın ortasına (alt yarı başparmak alanı);
+   üst ve boy game.js → kapRayKur. Su uzakken durgun; ≤ 30 m yüzeyde yavaş salınım, ≤ 10 m kenar su rengi. Büyüme, yanıp sönme yok.
+   Konumlar game.js → kapRay'den transform ile (yerleşim hesabı yok). */
+#oyunEkrani .kap-ray { position: absolute; z-index: 2; right: calc(7px + env(safe-area-inset-right, 0px)); top: 68px; height: 240px; width: 10px; pointer-events: none; }
 #oyunEkrani .kap-ray[hidden] { display: none; }
-#oyunEkrani .kap-ray i { position: absolute; left: 50%; width: 12px; height: 12px; margin: 0 0 -6px -6px; border-radius: 50%; transition: bottom .12s linear; }
-#oyunEkrani .kap-ray .kr-sen { z-index: 1; background: var(--s-kor); border: 2px solid var(--s-cizgi); }
-#oyunEkrani .kap-ray .kr-rakip { background: transparent; border: 2.5px solid #dff3f6; box-shadow: 0 0 0 1px rgba(21,17,42,.6); }
-#oyunEkrani .kap-ray .kr-rakip.sondu { opacity: .25; }
+#oyunEkrani .kap-ray .kr-iz { position: absolute; inset: 0; overflow: hidden; border-radius: 6px; background: rgba(21,17,42,.74);
+  box-shadow: 0 0 0 2px rgba(255,244,220,.72), 0 0 0 3.5px rgba(21,17,42,.55); transition: box-shadow .5s ease; }
+#oyunEkrani .kap-ray.cok-yakin .kr-iz { box-shadow: 0 0 0 2px #5fc3c9, 0 0 0 3.5px rgba(21,17,42,.55); }
+#oyunEkrani .kap-ray .kr-su { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform: translateY(100%);
+  background: linear-gradient(rgba(28,112,120,.97), rgba(8,34,40,.97) 60%); }
+#oyunEkrani .kap-ray .kr-yuz { position: absolute; left: 50%; top: 0; width: 16px; height: 6px; margin: -3px 0 0 -8px; border-radius: 1px;
+  background: linear-gradient(#8fe6ea, #8fe6ea) 0 2px / 100% 2px no-repeat; filter: drop-shadow(0 0 1px rgba(21,17,42,.9)); }
+#oyunEkrani .kap-ray.yakin .kr-yuz { opacity: .8; animation: haritaSuSal 2.6s linear infinite;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 3.2q2-2.2 4 0t4 0' fill='none' stroke='%238fe6ea' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 8px 6px repeat-x; }
+@keyframes haritaSuSal { to { background-position-x: 8px; } }
+#oyunEkrani .kap-ray:not(.m-su) .kr-su, #oyunEkrani .kap-ray:not(.m-su) .kr-yuz { display: none; }
+#oyunEkrani .kap-ray .kr-sen, #oyunEkrani .kap-ray .kr-rakip { position: absolute; left: 50%; top: 0; box-sizing: border-box; }
+#oyunEkrani .kap-ray .kr-sen { z-index: 3; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--s-kor); border: 2.5px solid var(--s-cizgi); box-shadow: 0 2px 0 rgba(21,17,42,.55); }
+#oyunEkrani .kap-ray .kr-sen::after { content: ''; position: absolute; left: 3px; top: 2.5px; width: 4px; height: 4px; border-radius: 50%; background: rgba(255,244,220,.85); }
+#oyunEkrani .kap-ray .kr-rakip { z-index: 2; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 3px; background: #dff3f6; border: 2.5px solid var(--s-cizgi);
+  box-shadow: 1.5px 1.5px 0 rgba(21,17,42,.55); transform: rotate(45deg); transition: translate .15s ease-out; }
+#oyunEkrani .kap-ray .kr-rakip.yan { translate: -15px 0; } /* üst üste: rakip izin soluna kayar, yükseklik ekseni aynı */
+#oyunEkrani .kap-ray .kr-rakip.sondu { background: #6d6790; }
+#oyunEkrani .kap-ray .kr-rakip.sondu::before, #oyunEkrani .kap-ray .kr-rakip.sondu::after { content: ''; position: absolute; left: 50%; top: 50%; border-radius: 1px; background: var(--s-krem); }
+#oyunEkrani .kap-ray .kr-rakip.sondu::before { width: 9px; height: 2px; margin: -1px 0 0 -4.5px; }
+#oyunEkrani .kap-ray .kr-rakip.sondu::after { width: 2px; height: 9px; margin: -4.5px 0 0 -1px; } /* döndürülmüş karede "+" = "×" */
+#oyunEkrani .kap-ray .kr-fark { position: absolute; right: calc(100% + 22px); top: -6px; white-space: nowrap; font: 800 11px/12px var(--font-metin); font-variant-numeric: tabular-nums; letter-spacing: .2px; color: #dff3f6;
+  text-shadow: 0 0 2px var(--s-cizgi), 0 0 2px var(--s-cizgi), 0 1px 0 var(--s-cizgi), 0 0 4px rgba(21,17,42,.9); }
+#oyunEkrani .kap-ray .kr-fark[hidden] { display: none; }
+#oyunEkrani .kap-ray .kr-bitis { position: absolute; left: 50%; top: -2px; z-index: 1; width: 16px; height: 5px; margin-left: -8px; border-radius: 1.5px;
+  background: repeating-linear-gradient(90deg, var(--s-krem) 0 4px, var(--s-cizgi) 4px 8px); box-shadow: 0 0 0 1.5px var(--s-cizgi); }
+#oyunEkrani .kap-ray .kr-bayrak { position: absolute; right: calc(100% + 6px); top: -12px; width: 13px; height: 14px; }
+#oyunEkrani .kap-ray:not(.m-yaris) .kr-bitis, #oyunEkrani .kap-ray:not(.m-yaris) .kr-bayrak { display: none; }
 #oyunEkrani .puan.son5 { color: #ff8f6b; }
-#oyunEkrani .rozet.r-su.yakin { border-color: #5fc3c9; }
+#oyunEkrani .rozet.r-su.yakin { border-color: #5fc3c9; } /* v0.99.71: suya ≤ 10 m (harita şeridiyle aynı eşik; önce < 4 m) */
 #oyunEkrani .rozet.r-rakip.sondu { opacity: .55; } #oyunEkrani .rozet.r-rakip.sondu .ik { filter: grayscale(1); }
 
 /* ---------- sonuç kartı ---------- */
@@ -1765,7 +1793,8 @@ li.yapay { opacity: .72; }
 
 @media (prefers-reduced-motion: reduce) {
   .kap-aski, .kap-mod-aski, .kp-tabela, .k-kap .kap-yeni, .kp-oy, .kp-sayim-aski.sal, .kap-gorunum.kay, #ekAna .altin-hap.salla, #oyunEkrani .kap-perde, #oyunEkrani .kap-perde.kalk { animation: none; }
-  #oyunEkrani .kap-ray i { transition: none; }
+  #oyunEkrani .kap-ray .kr-rakip, #oyunEkrani .kap-ray .kr-iz { transition: none; }
+  #oyunEkrani .kap-ray.yakin .kr-yuz { animation: none; } /* v0.99.71: dalga durur, yüzey yine dalgalı görünür */
 }
 
 /* v0.99.37 · Rank ve özel görev arayüzü (İstişare 11 Görev 3 §4, docs/istisare-11-rank.md; onay Törehan 06/12).

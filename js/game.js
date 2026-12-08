@@ -420,6 +420,7 @@
     canvas.width = Math.round(viewW * DPR); canvas.height = Math.round(viewH * DPR);
     K = viewW / CFG.W;
     buildBricks();
+    if (kap && kap.ray && mode === 'kapisma' && !$('kapRay').hidden) kapRayKur(true); // v0.99.71: ekran boyu değişince harita şeridinin boyu da
   }
 
   // ---------- bölgeler (4. aşama: görsellik) ----------
@@ -3414,20 +3415,61 @@
     ctx.restore();
     void t;
   }
-  // Mini yükseklik rayı: sağ kenarda, duraklat düğmesinin altından. Yarış'ta 0–500 m; diğer modlarda ikinizin çevresinde kayan pencere.
-  function kapRayKur() {
+  // Harita şeridi (v0.99.71, Görev 11c, docs/harita-seridi.md; önce v0.99.35 mini yükseklik rayı): sağ kenarda, duraklat düğmesinin
+  // 16 px altından ekranın ortasına (alt yarı başparmak alanı). Yalnız görüntü: kural, protokol, Worker aynı; bot, canlı ve odada aynı çizim.
+  //   Sudan Kaç: sabit eksen, dip 0 m, tepe en yüksek(sen, rakip, su) + görünen boyun %15'i (yalnız büyür); işaretler ANLIK yükseklikte (suya uzaklık
+  //     çipiyle aynı). Su dipten dolar (istemcinin kendi sim.water'ı; ?su=a|a2 denemesi de). Uzun maçta alt sınır yukarı kayar (RAY_PXM, RAY_PAY).
+  //   Yarış: 0–bitiş (tepede bitiş işareti). 30 Saniye: ikinizin ortası (v0.99.35 ekseni), su yok.
+  //   Üst üste (< RAY_YAN px): rakip sola kayar ve yalnız o zaman fark sayısı (≤ 14 px) görünür.
+  var RAY_YAN = 17, RAY_PXM = 0.8, RAY_PAY = 0.1;
+  function kapRayKur(yeniden) {
     var R = $('kapRay'), mb = $('menuBtn').getBoundingClientRect(), sb = $('sahne').getBoundingClientRect();
-    R.style.top = Math.round(mb.bottom - sb.top + 10) + 'px';
+    var ust = Math.round(mb.bottom - sb.top + 16);
+    R.style.top = ust + 'px';
+    R.style.height = Math.max(120, Math.round(sb.height * 0.5) - ust) + 'px';
+    if (!yeniden || !kap.ray) {
+      R.className = 'kap-ray m-' + kap.mod;
+      kap.ray = { sen: R.querySelector('.kr-sen'), rk: R.querySelector('.kr-rakip'), su: R.querySelector('.kr-su'), yuz: R.querySelector('.kr-yuz'), fark: R.querySelector('.kr-fark'),
+        alt: 0, ust: 60, altH: 0, ustH: 60, t: null, yan: false, sondu: false, ft: '', yk: 0 };
+      kap.ray.rk.className = 'kr-rakip'; kap.ray.fark.hidden = true; kap.ray.fark.textContent = '';
+    }
     R.hidden = false;
+    kap.ray.L = R.clientHeight;
   }
   function kapRay(a, b) {
-    var A = KAP.AYAR[kap.mod], pa, pb;
-    if (kap.mod === 'yaris') { pa = a.m / A.bitisM; pb = b.m / A.bitisM; }
-    else { var orta = (a.m + b.m) / 2, gen = Math.max(60, Math.abs(a.m - b.m) * 1.5 + 20); pa = 0.5 + (a.m - orta) / gen; pb = 0.5 + (b.m - orta) / gen; }
-    var R = $('kapRay'), sen = R.firstElementChild, rk = R.lastElementChild;
-    sen.style.bottom = (Math.max(0, Math.min(1, pa)) * 100).toFixed(1) + '%';
-    rk.style.bottom = (Math.max(0, Math.min(1, pb)) * 100).toFixed(1) + '%';
-    rk.classList.toggle('sondu', !!b.sondu);
+    var Y = kap.ray; if (!Y || !Y.L) return;
+    var L = Y.L, su = kap.mod === 'su', hA, hB, hS = 0, alt, ust;
+    if (su) {
+      hA = (sim.startY - sim.p.y) / 20; hB = (sim.startY - b.y) / 20; hS = (sim.startY - sim.water) / 20;
+      if (!b.sondu) hB = Math.max(hB, hS); // ağ: rakip ≥ 0,8 sn geriden çizilir; sönmemiş rakip suyun altına çizilmez
+      // hedef tepe: en yüksek + görünen boyun %15'i (dip 0 iken en yüksek × 1,15). Hedef dip (uzun maç): eksen L / RAY_PXM metreden uzunsa
+      // dip yukarı kayar (en az 0,8 px/m: 30 m ≥ 24 px); en alttaki yanan işaret dipten en az %10 yukarıda kalır. Su dibin altındaysa dipte
+      // ince su (maç başındaki gibi), yetişince dipten dolar. Hedefler yalnız büyür; çizilen dip ve tepe onlara yumuşakça kayar (τ 0,2 sn,
+      // sim saati): geçitten geçme ya da hızlı fırlama ekseni sıçratmaz.
+      var hU = Math.max(hA, hB, hS), boy = L / RAY_PXM;
+      Y.ustH = Math.max(Y.ustH, hU + 0.15 * Math.max(0, hU - Y.altH));
+      Y.altH = Math.max(Y.altH, Math.min(Y.ustH - boy, (b.sondu ? hA : Math.min(hA, hB)) - RAY_PAY * boy));
+      var t = kap.mac.t, k = Y.t == null ? 1 : 1 - Math.exp(-Math.max(0, t - Y.t) * 5); Y.t = t;
+      Y.ust += (Y.ustH - Y.ust) * k; Y.alt += (Y.altH - Y.alt) * k;
+      alt = Y.alt; ust = Y.ust;
+    } else if (kap.mod === 'yaris') { hA = a.m; hB = b.m; alt = 0; ust = KAP.AYAR.yaris.bitisM; }
+    else { var orta = (a.m + b.m) / 2, gen = Math.max(60, Math.abs(a.m - b.m) * 1.5 + 20); hA = a.m; hB = b.m; alt = orta - gen / 2; ust = orta + gen / 2; }
+    var yp = function (m) { return L - Math.max(0, Math.min(1, (m - alt) / (ust - alt))) * L; };
+    var yA = yp(hA), yB = yp(hB);
+    Y.sen.style.transform = 'translateY(' + yA.toFixed(1) + 'px)';
+    Y.rk.style.transform = 'translateY(' + yB.toFixed(1) + 'px) rotate(45deg)';
+    var yan = Math.abs(yA - yB) < RAY_YAN;
+    if (yan !== Y.yan) { Y.yan = yan; Y.rk.classList.toggle('yan', yan); }
+    if (!!b.sondu !== Y.sondu) { Y.sondu = !!b.sondu; Y.rk.classList.toggle('sondu', Y.sondu); }
+    var fk = yan && !b.sondu ? Math.round(hB - hA) : 0, ft = fk ? (fk > 0 ? '+' : '−') + Math.abs(fk) : '';
+    if (ft !== Y.ft) { Y.ft = ft; Y.fark.textContent = ft; Y.fark.hidden = !ft; }
+    if (ft) Y.fark.style.transform = 'translateY(' + yB.toFixed(1) + 'px)';
+    if (su) {
+      var yS = Math.min(L - 3, yp(hS)), ara = (sim.water - sim.p.y) / 20, yk = ara <= 10 ? 2 : ara <= 30 ? 1 : 0; // dipte her zaman en az 3 px su
+      Y.su.style.transform = 'translateY(' + yS.toFixed(1) + 'px)';
+      Y.yuz.style.transform = 'translateY(' + yS.toFixed(1) + 'px)';
+      if (yk !== Y.yk) { Y.yk = yk; var R = $('kapRay'); R.classList.toggle('yakin', yk > 0); R.classList.toggle('cok-yakin', yk === 2); }
+    }
   }
   function kapHud(force) {
     var M = kap.mac, a = M.oy.durum(), b = M.rakip.durum(), A = KAP.AYAR[kap.mod], m = a.m;
@@ -3452,7 +3494,7 @@
     } else {
       $('puan').innerHTML = sureYazi(M.t).replace(/,\d$/, '') + '<small>' + dl('süre') + '</small>';
       if (kap.mod === 'su') {
-        $('cipler').innerHTML = rozet('r-su' + (su < 4 ? ' yakin' : ''), 'su', su + ' m', dl('suya'), dl('suya {n} metre', { n: su })) +
+        $('cipler').innerHTML = rozet('r-su' + (su <= 10 ? ' yakin' : ''), 'su', su + ' m', dl('suya'), dl('suya {n} metre', { n: su })) +
           rozet('r-rakip' + (b.sondu ? ' sondu' : ''), 'alev', dl(b.sondu ? 'söndü' : 'yanıyor'), dl('rakip'), dl(b.sondu ? 'rakip söndü' : 'rakip yanıyor'));
       } else {
         $('cipler').innerHTML = rozet('r-metre', 'metre', Math.min(m, A.bitisM) + '/' + A.bitisM, dl('yükseklik'), dl('{n} metre', { n: m })) +

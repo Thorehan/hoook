@@ -1,6 +1,6 @@
 # Kapışma harita şeridi (`kapRay`) · su bildirimi ve okunaklılık (yaklaşım + taslak, 08/12/2026)
 
-> **Durum:** yalnız yaklaşım ve taslak. Oyun kodu değişmedi (inceleme v0.99.69–70 üzerinde; şerit kodu iki sürümde aynı). Onay gelirse uygulama ayrı görev.
+> **Durum:** Aşama 2 uygulandı, **v0.99.71** (08/12/2026): Eksen A, "sakin" ayar; ayrıntı ve görüntüler §11. §0–§10 Aşama 1 yaklaşımıdır (inceleme v0.99.69–70 üzerinde) ve değiştirilmeden bırakıldı.
 > **İstek (Törehan 08/12):** "sağdaki oyuncu ile karakteri gösteren haritaya da su bildirisi ekle, su dolmaya başlasın, ayrıca orası daha okunaklı olsun."
 > **Taslak:** `docs/harita-seridi/taslak.html` (`?eksen=bugun|a|b&durum=…&w=…&h=…`, `?galeri=1` hepsi yan yana). Görüntüler `docs/harita-seridi/` (§6).
 
@@ -194,3 +194,87 @@ docs/harita-seridi/taslak.html?eksen=bugun&durum=ust-uste&w=430&h=932
 ```
 
 Durum sayıları `taslak.html` → `DURUMLAR` (metre; su hızı incelemesindeki Orta takvimine dayanır). Taslak localStorage kullanmaz; ağ isteği yalnız Google Fonts.
+
+## 11 · Aşama 2 uygulandı (v0.99.71)
+
+**Karar (Fable, Törehan'ın ölçütüyle: "daha okunaklı fakat dikkat dağıtmayan; oyuncu baktığında neler olduğunu hemen anlayabilecek"):** Eksen A, "sakin" ayar. Yalnız görüntü: kural, `kapisma.js`, `engine.js`, `gen.js`, ağ protokolü ve Worker değişmedi. Yeni metin yok (`js/dil/en.js` değişmedi).
+
+### 11.1 Değişen dosyalar
+
+| Dosya | Ne değişti |
+|---|---|
+| `index.html` | `#kapRay` içeriği: `.kr-iz` > `.kr-su` (dolgu), `.kr-yuz` (su yüzeyi), `.kr-bitis` + `svg.kr-bayrak` (Yarış), `.kr-rakip`, `.kr-sen`, `small.kr-fark`; sürüm 0.99.71 |
+| `css/arayuz.css` | `.kap-ray` kuralları baştan (≈1738–1772); `@keyframes haritaSuSal`; su çipi `.rozet.r-su.yakin` eşiği yorumu; hareket azaltma bloğuna iki satır |
+| `js/game.js` | `kapRayKur` / `kapRay` baştan (≈3400–3480); `layout()` içinde boy değişince `kapRayKur(true)`; `kapHud` su çipi "yakın" eşiği `su <= 10` (önce `< 4`) |
+| `package.json`, `package-lock.json` | 0.99.71 |
+| Belgeler | `docs/telefon-testi.md` §90, `README.md`, `docs/DURUM.md`, `docs/gelistirme-sureci.md`, bu bölüm |
+
+### 11.2 Şeritte ne var
+
+- **Yalnız üç şey:** su (dipten dolan koyu camgöbeği dolgu + 16 px düz yüzey çizgisi), **sen** (turuncu daire 18 px), **rakip** (açık dörtgen 15 px, 45° döndürülmüş). Ölçek çentiği, etiket, süs yok. Yarış'ta ek olarak tepede damalı bitiş + küçük bayrak (taslaktaki gibi).
+- **İz:** 10 px, koyu zemin `rgba(21,17,42,.74)`, krem kenar 2 px + koyu dış hat (açık ve koyu duvarda da seçilir).
+- **Yer ve boy:** üst = menü düğmesinin alt kenarı + 16 px; alt = sahnenin ortası (en az 120 px). Ekran boyu değişince yeniden ölçülür. İz boyu L: 360×640 → 252 px, 375×667 → 266, 390×844 → 354, 430×932 → 398. Sağda `env(safe-area-inset-right)` + 7 px.
+- **Su uzakken (> 30 m) tamamen durgun:** dalga ve parıltı yok; dolgu yalnız yükselir.
+- **≤ 30 m:** yüzey çizgisi dalgalı biçime geçer ve 2,6 sn'lik yavaş yana kayma yapar (opaklık .8, düşük kontrast).
+- **≤ 10 m:** ek olarak izin kenarı su rengine döner (`#5fc3c9`, .5 sn yumuşak geçiş). Yanıp sönme, hızlı titreşim, büyüme, ses ve titreşim yok. Üstteki "suya N m" çipi aynı eşikte (≤ 10 m) su rengi kenar alır; çipin kendisi değişmedi.
+- **Sudan Kaç'ta işaretler anlık yükseklikle** (en yüksek nokta değil), böylece düşüş de görünür. Yarış ve 30 Saniye'de en yüksek nokta (`durum().m`), bugünkü gibi.
+- **Ağ maçı:** sönmemiş rakip suyun altına çizilmez (`hB = max(hB, hSu)`; rakip 0,8 sn geride çizildiği için su onu yakalamış gibi görünmesin). Sönen rakip gerçek yerinde kalır.
+- **Sönen rakip:** gri dörtgen, içinde krem ×.
+- **Üst üste (işaretler arası < 17 px):** rakip izin soluna 15 px kayar (yükseklik ekseni bozulmaz; kayma .15 sn).
+- **30 Saniye:** bugünkü "ikinizin ortası" ekseni kaldı (orta ± max(30, |fark| × 0,75 + 10) m), yeni işaretler ve üst üste ayrışmasıyla; su yok.
+- **Deneme suyu (`?su=a`, `?su=a2`):** şerit `sim.water`'dan çizildiği için deneme takvimini kendiliğinden doğru gösterir (`deneme-a2-*.jpg`). Not: deneme seçimi sekme boyunca `sessionStorage` (`hoook.suDeneme`) ile kalır; aynı sekmede normal suya dönmek için `?su=0`.
+
+### 11.3 Fark mini sayısı · karar: varsayılan kapalı (Fable'la aynı)
+
+Sayı yalnız işaretler üst üste bindiğinde (`yan`, |yA − yB| < 17 px) ve fark ≥ 1 m iken görünür: rakibin yanında, solda, 11 px ("+15" rakip önde, "−30" rakip geride; işaret rakibe göre). Ayrık durumda boşluğun kendisi kimin önde olduğunu söylüyor; ekran dışı rakip için tuvalde zaten "+N m" oku var. İkinci bir seçenek önermedim, bu yüzden karşılaştırma görüntüsü yok.
+
+### 11.4 Uzun maç: alt sınır kuralı
+
+Amaç: eksen uzadıkça su, sen ve rakip birbirine yapışmasın; dip yukarı çekilince dolgu "dipten dolu" kalsın, sıçrama olmasın.
+
+- **Kuram:** şerit en az **0,8 px/m** gösterir (30 m ≥ 24 px). Görünür pencere en çok `boy = L / 0,8` m (360 px'te 315 m, 430 px'te 497 m).
+- **Tepe hedefi:** `ustH = max(ustH, hU + 0,15 × max(0, hU − altH))`, hU = en yüksek (sen, rakip, su). Dip 0 iken bu "en yüksek + %15" olur. En az 60 m.
+- **Dip hedefi:** `altH = max(altH, min(ustH − boy, enAltCanli − 0,1 × boy))`; enAltCanli = sen ile sönmemiş rakibin alçak olanı (rakip söndüyse yalnız sen). Yani dip, pencere `boy`'u aşınca kalkar ve en alttaki canlı işaret dipten en az %10 yukarıda kalır.
+- **Yalnız büyür:** `ustH` ve `altH` hiç küçülmez (eksen geri sallanmaz).
+- **Yumuşak:** çizilen dip ve tepe hedefe maç zamanıyla üstel yaklaşır (τ = 0,2 sn, `k = 1 − e^(−5·dt)`); geçit ışınlanmasında bile eksen kaymaz, kayar.
+- **Su dibin altındaysa:** dolgu dipte 3 px'lik ince bir şerit olarak kalır ("su orada, aşağıda"), su yaklaşınca dipten yükselir.
+- **Ölçüm** (Node'da aynı formül, gerçek bot maçları, kare başına en büyük kayma):
+
+| Maç | L | son alt / üst (m) | su sıçraması (px/kare) | eksen kayması (px/kare) |
+|---|---|---|---|---|
+| Orta – Orta | 252 | 226 / 541 | 1,29 | 2,94 |
+| Usta – Usta, Orta suyu | 354 | 2863 / 3305 | 1,49 | 8,15 |
+| Efsane – Efsane, Acemi suyu, 85 sn | 354 | – | 1,56 | 3,65 |
+
+  Bütün koşularda eksen tekdüze (geri gitmiyor), en düşük ölçek 0,80 px/m. Taslaktaki "tepe = en yüksek × 1,15" uzun maçta yüzlerce metre boş tepe bırakıyordu; dip kalkınca pay görünür aralığın %15'i olur.
+
+### 11.5 Hareket azaltma
+
+`prefers-reduced-motion: reduce` altında yüzey dalgası durur (biçim dalgalı kalır), rakip kayması ve kenar rengi geçişi anlık. Gerçek uygulamada denetlendi: `animationName: none`, `transitionDuration: 0s` (`azalt-su-yakin-10-390.jpg`).
+
+### 11.6 Görüntüler (`docs/harita-seridi/uygulama/`, gerçek uygulama, headless Chrome)
+
+Her durum 360, 375, 390, 430 genişlikte (`<durum>-<genişlik>.jpg`, 44 dosya) + `azalt-su-yakin-10-390.jpg` + `_ozet-sag-seritler.jpg` (bütün şeritler yan yana: sütun durum, satır genişlik).
+
+| Durum | Ne gösteriyor |
+|---|---|
+| `mac-basi` | Maç başı, Sudan Kaç (su başta 3–8 m aşağıda, ≤ 10 m kenarı) |
+| `su-uzak` | Su > 200 m uzakta: durgun dolgu, sen tepede |
+| `su-yakin-30` | Su 18–28 m: yavaş dalgalı yüzey |
+| `su-yakin-10` | Su 4–9 m: kenar su renginde, çip de |
+| `ust-uste` | İşaretler < 17 px: rakip solda, fark sayısı |
+| `rakip-onde` | Rakip (Efsane bot) çok önde |
+| `uzun-mac` | 55. sn, ~2200 m: dip yukarıda, su dipte 3 px |
+| `rakip-sondu` | Rakip söndü (×), sen sürüyor |
+| `yaris` | Yarış: 0–500 m, bitiş + bayrak |
+| `otuz` | 30 Saniye: "ikinizin ortası", su yok |
+| `deneme-a2` | `?su=a2` deneme suyu (HUD'da "deneme: su a2") |
+
+Hepsi bot maçı (`?kapisma=…&bot=…`, oyuncu da botla sürüldü). Adres `&canli=0&olcum_gonder=0`; `*.workers.dev` ve Firebase tarayıcıda engelli.
+
+### 11.7 Bilinen eksikler
+
+- **Oda (ağ) maçı görüntüsü yok:** `?online=yerel` yerel Worker'ı 8767'de bekliyor, bu görevde 8766–8779 aralığı yasaktı. Ağ maçı kısıtı (sönmemiş rakip suyun altında çizilmez) yalnız kodla ve bot maçında denetlendi; telefonda §90 maddesiyle bakılmalı.
+- **Söndü görüntüsü yalnız bot maçından.** Ağda rakip 0,8 sn geride çizilir; söndü işareti o gecikmeyle gelir.
+- **Görüntüler anlık:** yavaş dalga ve kenar geçişi tek karede görünmez; telefonda bakılmalı (§90).
+- `tools/kapisma-olcum.js` çıkış 1 ("otuz: tek taraf 1 maç kazandı (Acemi)") bu görevden önce de vardı; araç `game.js`'i kullanmaz, bu görev onun girdilerine dokunmadı.

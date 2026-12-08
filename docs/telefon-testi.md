@@ -495,6 +495,20 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 90. Harita şeridi (v0.99.71, Görev 11c, 10 dk)
+Kapışma → Sıradan: Sudan Kaç (2–3 maç), Yarış ve 30 Saniye (birer maç), bot. Görüntüler `docs/harita-seridi/uygulama/`.
+- [ ] Sağdaki şeride bakınca seni (turuncu daire) ve rakibi (açık dörtgen) hemen ayırabiliyor musun? Şerit oyunu kapatıyor ya da dikkatini dağıtıyor mu?
+- [ ] Sudan Kaç: su şeridin dibinden doluyor mu? Su uzakken şerit tamamen durgun mu?
+- [ ] Su 30 m'ye yaklaşınca yüzeyde yavaş bir dalga başlıyor mu? 10 m'de şeridin kenarı ve üstteki "suya" çipinin çerçevesi su rengine dönüyor mu? Yanıp sönme ya da büyüme yok mu?
+- [ ] Rakiple aynı yükseklikteyken rakibin dörtgeni sola kayıyor ve yanında küçük "+3 / −2" çıkıyor mu? Ayrılınca sayı kayboluyor mu?
+- [ ] Rakip sönünce dörtgen gri × oluyor mu (bot maçında sonuç kartından önceki bir an)?
+- [ ] Şerit ekranın ortasında bitiyor mu, başparmağın onu örtmüyor mu? Çentikli ya da yuvarlak köşeli telefonda sağ kenara taşmıyor mu?
+- [ ] Yarış: tepede damalı çizgi ve küçük sarı bayrak var mı? 30 Saniye'de su yok mu?
+- [ ] Uzun bir Sudan Kaç maçında (50 sn ve üstü) su, sen ve rakip hâlâ ayırt ediliyor mu? Şerit sıçramadan kayıyor mu?
+- [ ] `?su=a2` ile bir maç: şeritteki su üstteki "suya" sayısıyla uyumlu yükseliyor mu?
+- [ ] Telefonda "hareketi azalt" açıkken su yakınken dalga duruyor mu?
+- [ ] Arkadaşla odada ya da canlı maçta şerit aynı görünüyor mu? Rakip suyun altına çizilmiyor mu?
+
 ## 89. Ateşböceği akış yolunda (v0.99.70, Görev 12, 15 dk)
 Hikâye'de 2, 8, 23, 45 ve 66. bölümler (görüntüler `docs/atesbocegi-yerlesim/sonra-b*.svg`). Karşılaştırmak için aynı bölümü `?ffyer=0` ile de oyna (eski yerleşim).
 - [ ] Akışla tırmanırken ateşböceklerinin çoğu yolunun üstünde mi? Ateşböceği için geri dönmek ya da asılıp beklemek gerekmiyor mu?
