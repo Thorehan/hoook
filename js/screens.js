@@ -1946,9 +1946,18 @@
       var it = urunId && window.KuyuEkonomi.item(urunId); if (!it) return;
       var ek = {}; ek[it.tur] = it.id;
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      onizlemeCiz(c, w, h, now, G.gorunumIle(ek), it.tur === 'alev', '#1c1838', 1.3);
+      if (YENI) urunOnizle3(c, w, h, now, G.gorunumIle(ek), it); else onizlemeCiz(c, w, h, now, G.gorunumIle(ek), it.tur === 'alev', '#1c1838', 1.3);
       urunRaf = requestAnimationFrame(tick);
     })(performance.now());
+  }
+  // v0.99.80: ürün sayfası önizlemesi Koleksiyon sahnesinin çizimiyle (asiliCira), panele sığan en büyük boyda. Büyüme animasyonu yok
+  function urunOnizle3(c, w, h, now, L, it) {
+    var t = now / 1000, iz = it.tur === 'iz', r = Math.max(18, Math.min((h - 43) / 3.3, w * 0.2));
+    var ay = 14, cy = h - 8 - r * 1.25, Y = { ax: w / 2, ay: ay, ip: Math.max(r * 1.4, cy - ay), r: r };
+    c.fillStyle = '#1c1838'; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(255,222,170,.055)'; c.beginPath(); c.moveTo(w * 0.4, 0); c.lineTo(w * 0.6, 0); c.lineTo(w * 0.85, h); c.lineTo(w * 0.15, h); c.closePath(); c.fill();
+    var genlik = reduceMotion ? 0 : iz ? 0.42 : 0.06, aci = genlik * Math.sin(t * (iz ? 1.7 : 1.9));
+    asiliCira(c, Y, aci, L, now, { iz: iz && !reduceMotion, genlik: genlik, izHiz: 1.7, alev: it.tur === 'alev', bak: { x: Math.sin(t * 0.8) * 0.5, y: -0.3 } });
   }
   // v0.99.77: çift dokunma koruması (ikinci dokunuş aynı alımı ya da kuşanmayı yeniden tetiklemez)
   var alKilit = 0;
@@ -2456,7 +2465,7 @@
     var K = $('ekKoleksiyon'), S = $('k3Sahne'); if (!K || !S || K.hidden) return;
     var kr = K.getBoundingClientRect(), sr = S.getBoundingClientRect(), kt = sr.top - kr.top, kh = sr.height;
     if (kh < 10) return;
-    var r = Math.round(Math.max(28, Math.min(78, kh * 0.27, kr.width * 0.2))), cy = kt + kh - r * 1.32, ay = kt + 14;
+    var r = Math.round(Math.max(28, Math.min(78, kh * 0.27, kr.width * 0.2, (kh - 30) / 3.48))), cy = kt + kh - r * 1.32, ay = kt + 14; // v0.99.80: en uzun başlık (silindir, bere) ile halka arasında görünür ip kalsın
     k3Yer = { ax: kr.width / 2, ay: ay, ip: Math.max(r * 1.6, cy - ay), r: r, kt: kt, kh: kh };
     var b = $('k3Cira'), d = Math.round(r * 2.6);
     b.style.width = b.style.height = d + 'px'; b.style.left = (kr.width / 2 - d / 2) + 'px'; b.style.top = (k3Yer.ay + k3Yer.ip - d / 2 - kt) + 'px';
@@ -2490,30 +2499,36 @@
     if (sus) {
       var sh = Math.min(Y.kh, 220); c.translate(0, Y.kt + (Y.kh - sh) / 2); susOnizle(c, w, sh, now, it, true);
     } else {
-      var pg = c.createRadialGradient(cx, cy, Y.r * 0.4, cx, cy, Y.r * 3);
-      pg.addColorStop(0, 'rgba(255,150,70,.26)'); pg.addColorStop(1, 'rgba(255,150,70,0)');
-      c.fillStyle = pg; c.fillRect(cx - Y.r * 3, cy - Y.r * 3, Y.r * 6, Y.r * 6);
-      if (kolTur === 'iz' && !reduceMotion) { // uçuş izi: sallanmanın son ~1 sn'lik yolu (açıdan hesaplanır, kare hızına bağlı değil)
-        c.strokeStyle = L.iz === 'atki' ? G.renk(L.atki, now) : G.renk(L.iz, now); c.lineCap = 'round';
-        var izN = 16, ox = cx, oy = cy;
-        for (var k = 1; k <= izN; k++) {
-          var ak = genlik * Math.sin((t - k * 0.06) * 1.7) + kg.aci, nx = Y.ax + Math.sin(ak) * Y.ip, ny = Y.ay + Math.cos(ak) * Y.ip;
-          c.globalAlpha = 0.9 * (1 - k / (izN + 1)); c.lineWidth = Y.r * 0.62 * (1 - k / (izN + 1));
-          c.beginPath(); c.moveTo(ox, oy); c.lineTo(nx, ny); c.stroke(); ox = nx; oy = ny;
-        }
-        c.globalAlpha = 1;
-      }
-      if (kolTur === 'alev') G.alevCiz(c, cx, cy, Y.r, now, 1 + Math.floor(t / 1.6) % 3, L.alev, L.alev2);
-      c.strokeStyle = G.renk(L.ip, now); c.lineWidth = Math.max(2.5, Y.r * 0.06); c.lineCap = 'round';
-      var cs = Math.max(6, Y.r * 0.16), ks = Math.max(1.7, Y.r / 26);
-      c.beginPath(); c.moveTo(Y.ax, Y.ay + cs * 0.6); c.lineTo(cx, cy - Y.r * 0.9); c.stroke();
-      c.save(); c.translate(Y.ax, Y.ay - cs * 1.2); c.scale(ks, ks); G.kancaCiz(c, L.kanca, null, -Math.PI / 2); c.restore();
-      ring(c, Y.ax, Y.ay, cs);
       var bak = { x: Math.sin(t * 0.8) * 0.5, y: -0.3 };
       if (k3Ptr && now - k3Ptr.t < 2500) bak = { x: Math.max(-1, Math.min(1, (k3Ptr.x - cx) / 120)), y: Math.max(-1, Math.min(1, (k3Ptr.y - cy) / 120)) };
-      hero(c, cx, cy, Y.r, bak, null, L);
+      asiliCira(c, Y, aci, L, now, { iz: kolTur === 'iz' && !reduceMotion, genlik: genlik, izHiz: 1.7, kgAci: kg.aci, alev: kolTur === 'alev', bak: bak });
     }
     c.restore();
+  }
+  // v0.99.80: Koleksiyon sahnesinin asılı Çıra'sı (ışık, iz, alev, ip, kanca, halka, Çıra), Market ürün sayfası önizlemesi de bunu kullanır
+  // Y: { ax, ay (halka), ip, r }, aci: ipin açısı, o: { iz, genlik, izHiz, kgAci, alev, bak }
+  function asiliCira(c, Y, aci, L, now, o) {
+    var t = now / 1000, cx = Y.ax + Math.sin(aci) * Y.ip, cy = Y.ay + Math.cos(aci) * Y.ip;
+    var pg = c.createRadialGradient(cx, cy, Y.r * 0.4, cx, cy, Y.r * 3);
+    pg.addColorStop(0, 'rgba(255,150,70,.26)'); pg.addColorStop(1, 'rgba(255,150,70,0)');
+    c.fillStyle = pg; c.fillRect(cx - Y.r * 3, cy - Y.r * 3, Y.r * 6, Y.r * 6);
+    if (o.iz) { // uçuş izi: sallanmanın son ~1 sn'lik yolu (açıdan hesaplanır, kare hızına bağlı değil)
+      c.strokeStyle = L.iz === 'atki' ? G.renk(L.atki, now) : G.renk(L.iz, now); c.lineCap = 'round';
+      var izN = 16, ox = cx, oy = cy;
+      for (var k = 1; k <= izN; k++) {
+        var ak = o.genlik * Math.sin((t - k * 0.06) * o.izHiz) + (o.kgAci || 0), nx = Y.ax + Math.sin(ak) * Y.ip, ny = Y.ay + Math.cos(ak) * Y.ip;
+        c.globalAlpha = 0.9 * (1 - k / (izN + 1)); c.lineWidth = Y.r * 0.62 * (1 - k / (izN + 1));
+        c.beginPath(); c.moveTo(ox, oy); c.lineTo(nx, ny); c.stroke(); ox = nx; oy = ny;
+      }
+      c.globalAlpha = 1;
+    }
+    if (o.alev) G.alevCiz(c, cx, cy, Y.r, now, 1 + Math.floor(t / 1.6) % 3, L.alev, L.alev2);
+    c.strokeStyle = G.renk(L.ip, now); c.lineWidth = Math.max(2.5, Y.r * 0.06); c.lineCap = 'round';
+    var cs = Math.max(6, Y.r * 0.16), ks = Math.max(1.7, Y.r / 26);
+    c.beginPath(); c.moveTo(Y.ax, Y.ay + cs * 0.6); c.lineTo(cx, cy - Y.r * 0.9); c.stroke();
+    c.save(); c.translate(Y.ax, Y.ay - cs * 1.2); c.scale(ks, ks); G.kancaCiz(c, L.kanca, null, -Math.PI / 2); c.restore();
+    ring(c, Y.ax, Y.ay, cs);
+    hero(c, cx, cy, Y.r, o.bak || { x: Math.sin(t * 0.8) * 0.5, y: -0.3 }, null, L);
   }
   function k3Kur() {
     var K = $('ekKoleksiyon');

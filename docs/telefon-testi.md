@@ -495,6 +495,12 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 99. Koleksiyon ipi ve ürün sayfası önizlemesi (v0.99.80, Görev 21 A, 3 dk)
+Adres: https://thorehan.github.io/hoook/ (karşılaştırma: `?eski=1`)
+- [ ] Kısa telefonda (≈360×640) Koleksiyon → Baş → Silindir şapka, Bere, Taç: şapkanın tepesi ile üstteki halka arasında ip görünüyor mu? Çıra bilgi satırına binmiyor mu?
+- [ ] Market'te bir ürüne dokun: üstteki önizlemede Çıra büyük ve ipte asılı mı (Koleksiyon'daki gibi)? Panelden taşmıyor mu? Uçuş izi ürününde iz, alev ürününde alev görünüyor mu?
+- [ ] Önizleme açılırken büyüyerek gelmiyor, yalnız hafifçe sallanıyor mu?
+
 ## 98. Yeni takı çizimleri ve küçük resimler (v0.99.79, Görev 20 Aşama 3, 6 dk)
 Adres: https://thorehan.github.io/hoook/ (karşılaştırma: `?eski=1` eski çizim)
 - [ ] Koleksiyon'da Baş, Yüz ve Sırt sekmelerinde her takıyı seç: büyük sahnede kontur ince mi, takı Çıra'ya oturuyor mu (bere, kask, silindir, kulaklık, taç; gözlük, bıyık, monokl, maske, kayak gözlüğü; atkı, pelerin, kanat)? Göz takının arkasında okunuyor mu?
