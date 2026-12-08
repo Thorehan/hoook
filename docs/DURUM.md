@@ -30,7 +30,7 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 
 ## Son durum (v0.99.85)
 
-- **v0.99.85** (09/12/2026, Fable Görev 23 A, küçük düzeltmeler): sonuç kartında Çıra'nın ipi görünür, 25 oyun nesnesi ikonu E dilinde, güç göstergesi yeni dilde ve rozetlerin altında. Sıradaki: Görev 23 B, Aşama 5 yaklaşım belgesi (`docs/gorsel-dil/asama5/`).
+- **v0.99.85** (09/12/2026, Fable Görev 23 A, küçük düzeltmeler): sonuç kartında Çıra'nın ipi görünür, 25 oyun nesnesi ikonu E dilinde, güç göstergesi yeni dilde ve rozetlerin altında. Görev 23 B (yalnız belge, sürüm artmadı): Aşama 5 yaklaşımı ve taslağı `docs/gorsel-dil/asama5/yaklasim.md`, `pano6.html`; 7 karar sorusu Törehan'da (öneriler: Yarışma B, Profil B, Pass A, perde B, geçiş A, Kapışma sonucu A, harita A).
 
 - **v0.99.84** (09/12/2026, Fable Görev 22, görsel dil Aşama 4c, Aşama 4'ün son ara sürümü): tanıtım kartı (karar 3 C: nesne ikon + cümle, dört kural sahneyle), sönme kartı ve hatırlatması, asılı etiketler, bölge ve günün kuralı kâğıdı panel kartı (karar 6); sonuç kartında bekleyen açıklamalar kartın içinde, HUD bilgileri kart açıkken gizli, üç noktalı satır yok. `?eski=oyun` eskisi. Sıradaki: Aşama 5 (Kapışma perdesi ve sonuç kartı).
 
