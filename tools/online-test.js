@@ -114,6 +114,8 @@ O.gonder({}, H, 'A', 10, 5).then(() => ok(false, 'kapalıyken gönderilmemeli'),
   O.olcumIzin(false); O.olay('b_gecis', 5, 30, 1); ok(!localStorage.getItem('kuyu.olay') && !O.olcumAcik(), 'oyuncu Ayarlardan kapatınca birikmez');
   O.olcumIzin(true); ok(O.olcumAcik(), 'yeniden açılır');
   localStorage.setItem('kuyu.online', JSON.stringify({ url, firebase: 'deneme', kimlikUrl: url, yenileUrl: url, olcum: true }));
+  globalThis.location = { search: '?olcum_gonder=0' }; ok(!O.olcumAcik(), '?olcum_gonder=0 sunucu ayarı açıkken de kapatır (v0.99.81)'); delete globalThis.location;
+  ok(O.olcumAcik(), 'parametre yokken sunucu ayarıyla açık');
   O.olay('b_gecis', 5, 30.4, 1); O.olay('b_olum', 5, 12, 0.5); O.olay('b_olum', 5, 8, 0.25); O.olay('acilis', 0);
   O.olay('yeni', 0); O.olay('b_ilk', 3, 21); O.olay('kc_bitti', 1, 31, 1); O.olay('kx_basla', 0); // v0.99.65: huni ve Kapışma türleri; kx tanımsız, sunucu atar
   O.olay('sk_asagi', 2); O.olay('sk_gecti', 2); O.olay('sk_yok', 2); // v0.99.66: sönme kartı türleri; sk_yok tanımsız, sunucu atar

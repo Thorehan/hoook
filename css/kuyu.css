@@ -69,11 +69,12 @@ button {
   min-width: 44px; min-height: 44px; padding: 0 12px;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
 }
-button:hover { background: var(--tas-acik); }
+/* v0.99.81: :hover yalnız fareli cihazda (iOS dokunuştan sonra :hover yapışık kalıyordu); genel kural :where ile sınıflı düğmelerin arka planını ezmez (Koleksiyon Çıra düğmesinde gri daire) */
+@media (hover: hover) { button:where(:hover) { background: var(--tas-acik); } }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--gok); outline-offset: 2px; }
 button svg { width: 20px; height: 20px; flex: none; }
 button.ana { background: var(--kahraman); border-color: #ff9a6e; color: #2a0f05; font-weight: 600; }
-button.ana:hover { background: #ff7c4d; }
+@media (hover: hover) { button.ana:hover { background: #ff7c4d; } }
 button.kucuk { min-width: 40px; padding: 0 10px; font-size: 14px; }
 
 /* oyun alanı */

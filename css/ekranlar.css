@@ -42,7 +42,7 @@ button.buyuk { min-height: 52px; font-size: 17px; border-radius: 14px; }
 .veya { display: flex; align-items: center; gap: 10px; color: #6c6d78; font-size: 13px; }
 .veya::before, .veya::after { content: ""; flex: 1; height: 1px; background: #30323b; }
 button.sosyal { background: #f4f4f6; color: #1b1b1f; border-color: #f4f4f6; border-radius: 14px; font-weight: 600; box-shadow: 0 4px 0 #b9bac2; }
-button.sosyal:hover { background: #fff; }
+@media (hover: hover) { button.sosyal:hover { background: #fff; } }
 
 /* ---------- tanıtım ---------- */
 .tanitim { padding: 0; background: var(--marka-bg); cursor: pointer; align-items: center; justify-content: center; }
@@ -95,7 +95,7 @@ button.oyna {
   background: var(--kahraman); border: none; color: #2a0f05; box-shadow: 0 6px 0 #a83b16;
   font-family: var(--font-oyun); font-weight: 800; font-size: 34px;
 }
-button.oyna:hover { background: #ff7c4d; }
+@media (hover: hover) { button.oyna:hover { background: #ff7c4d; } }
 button.oyna:active { transform: translateY(3px); box-shadow: 0 3px 0 #a83b16; }
 .bolum-rozet { display: flex; flex-direction: column; align-items: center; line-height: 1; background: rgba(255,255,255,.28); border-radius: 14px; padding: 6px 14px; }
 .bolum-rozet small { font-family: var(--font-metin); font-size: 11px; font-weight: 600; letter-spacing: .12em; }
@@ -196,7 +196,7 @@ button.oyna { padding: 10px 12px 10px 22px; min-height: 84px; }
   background: transparent; border: none; border-radius: 12px; color: var(--soluk); font-size: 11px; font-weight: 600;
 }
 .alt-menu button svg { width: 24px; height: 24px; }
-.alt-menu button:hover { background: rgba(38,49,47,.6); }
+@media (hover: hover) { .alt-menu button:hover { background: rgba(38,49,47,.6); } }
 .alt-menu button[aria-current="page"] { color: var(--gok); background: rgba(38,49,47,.75); }
 .alt-menu button[aria-current="page"] svg { color: var(--kahraman); }
 .ekran.sekmeli { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
@@ -452,7 +452,7 @@ button.ana {
   border-color: #ff9a6e; box-shadow: 0 3px 0 #9c3a17, 0 8px 18px rgba(242,106,58,.25);
   transition: transform .08s, box-shadow .08s, filter .15s;
 }
-button.ana:hover { background: linear-gradient(180deg, #ff9862 0%, #ff7c4d 55%, #e65f31 100%); }
+@media (hover: hover) { button.ana:hover { background: linear-gradient(180deg, #ff9862 0%, #ff7c4d 55%, #e65f31 100%); } }
 button.ana:active { transform: translateY(2px); box-shadow: 0 1px 0 #9c3a17, 0 4px 10px rgba(242,106,58,.2); }
 button:active { filter: brightness(.94); }
 .katman > .kart button:not(.ana):not(.anahtar):not(.metin-btn), .katman-ust > .kart button:not(.ana):not(.anahtar):not(.metin-btn) {

@@ -495,6 +495,12 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 100. Dokununca gri daire kalmıyor (v0.99.81, 3 dk)
+Adres: https://thorehan.github.io/hoook/ (iPhone Safari'de dene)
+- [ ] Koleksiyon'da Çıra'ya birkaç kez dokun: Çıra savruluyor mu, üstünde gri-yeşil daire kalıyor mu?
+- [ ] Market'te bir ürün kartına, bir tür çipine ve Koleksiyon'da bir eşya kartına dokun, geri gel: kart ya da çip gri kalıyor mu?
+- [ ] Ana ekranda Kapışma şeridine, Kış Işığı şeridine ve haritadaki düğmelere dokun: renkleri dokunuştan sonra değişik kalıyor mu?
+
 ## 99. Koleksiyon ipi ve ürün sayfası önizlemesi (v0.99.80, Görev 21 A, 3 dk)
 Adres: https://thorehan.github.io/hoook/ (karşılaştırma: `?eski=1`)
 - [ ] Kısa telefonda (≈360×640) Koleksiyon → Baş → Silindir şapka, Bere, Taç: şapkanın tepesi ile üstteki halka arasında ip görünüyor mu? Çıra bilgi satırına binmiyor mu?

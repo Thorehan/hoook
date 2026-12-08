@@ -164,7 +164,7 @@
   function olcumAcik() {
     if (!acik()) return false;
     try { if (localStorage.getItem('kuyu.olcum.kapali') === '1') return false; } catch (e) {} // oyuncu Ayarlar'dan kapattı
-    try { var q = (location.search.match(/[?&]olcum_gonder=([01])/) || [])[1]; if (q === '1') localStorage.setItem('kuyu.olcum.gonder', '1'); if (q === '0') localStorage.removeItem('kuyu.olcum.gonder'); } catch (e) {}
+    try { var q = (location.search.match(/[?&]olcum_gonder=([01])/) || [])[1]; if (q === '1') localStorage.setItem('kuyu.olcum.gonder', '1'); if (q === '0') { localStorage.removeItem('kuyu.olcum.gonder'); return false; } } catch (e) {} // v0.99.81: ?olcum_gonder=0 bu sayfada gönderimi kesin kapatır (sunucu ayarı açık olsa da)
     var a = ayar(); if (a.olcum === true || AYAR.olcum === true) return true;
     try { return localStorage.getItem('kuyu.olcum.gonder') === '1'; } catch (e) { return false; }
   }
