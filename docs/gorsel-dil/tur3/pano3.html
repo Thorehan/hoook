@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoook! · Görsel dil 3. tur · E düzeni + D disiplini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Taslak: yazı tipleri Google Fonts'tan (hepsi SIL OFL 1.1). Uygulamada pakete gömülür (docs/gorsel-dil/sistem.md §3). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Figtree:wght@500;700;800&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="pano3.css">
+</head>
+<body>
+<main class="pano">
+  <header>
+    <h1>Hoook! · Görsel dil 3. tur: E düzeni + D disiplini</h1>
+    <p>Görev 16. Seçilen yön: E "Çıra sahnede" düzeni, D'nin disipliniyle (4/8 ızgara, 4 yazı boyu, tek vurgu). Çıra küçüldü (iki aday), OYNA'ya basınca Çıra oynanış bölgesine taşınır (iki aday, canlı). Tasarım sistemi <a href="../sistem.md" style="color:#ffb380">sistem.md</a>, uygulama planı <a href="../plan.md" style="color:#ffb380">plan.md</a>.</p>
+    <nav class="denetim" aria-label="Pano">
+      <a href="pano3.html" id="dilTr">Türkçe</a><a href="pano3.html?dil=en" id="dilEn">English</a>
+      <a href="#cira-boy">Çıra boyu</a><a href="#sekme">Sekme çubuğu</a><a href="#boyutlar">Boyutlar</a><a href="#durumlar">Durumlar</a><a href="#gecis">OYNA geçişi</a><a href="#ikon">İkonlar</a><a href="#dugme">Düğme</a><a href="#yazi">Yazı</a>
+    </nav>
+    <p class="not-kucuk" id="kaynakNot">Yükleniyor…</p>
+  </header>
+  <div id="pano"></div>
+</main>
+<script src="../../../js/karakter.js"></script>
+<script src="ikon3.js"></script>
+<script src="sahne3.js"></script>
+<script src="pano3.js"></script>
+<script>
+  (function () { var en = /dil=en/.test(location.search); document.getElementById(en ? 'dilEn' : 'dilTr').setAttribute('aria-current', 'true'); if (en) document.documentElement.lang = 'en'; })();
+</script>
+</body>
+</html>
