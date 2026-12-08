@@ -1586,6 +1586,8 @@
     'Dolap': 'Wardrobe',
     'Çıra: görünüşünü değiştir': 'Ember: change your look',
     'Hikâye tamam': 'Story complete',
-    'Sezon': 'Season'
+    'Sezon': 'Season',
+    // v0.99.75: pass şeridindeki sıradaki ödül
+    'sıradaki ödül: {x}': 'next reward: {x}'
   });
 })(typeof window !== 'undefined' ? window : this);

@@ -495,6 +495,14 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 94. Ana ekran küçük düzeltmeler (v0.99.75, Görev 19 A, 5 dk)
+Adres: https://thorehan.github.io/hoook/
+- [ ] "Yeni: Kapışma!" balonu (Kapışma'yı hiç açmamış kayıtta) VS düğmesinin hemen üstünde mi? Kış Işığı şeridinin sayısını ya da çubuğunu örtüyor mu? VS'ye dokununca balon kalkıp OYNA eski yerine çıkıyor mu?
+- [ ] Kış Işığı şeridinin sağında küçük bir ödül çizimi var mı (ateşböceği, altın, kutu ya da eşya)? Sayısı okunuyor mu? Şeride dokununca pass ekranı açılıyor mu?
+- [ ] Basamak ödülü varken çizim kor halkayla salınıyor ve şeridin üstünde "Ödül hazır" etiketi duruyor mu? Etiket "Kış Işığı" yazısını ya da sayıyı örtüyor mu?
+- [ ] Ödülleri pass ekranında al, ana ekrana dön: çizim bir sonraki basamağın ödülüne geçti mi?
+- [ ] 360 px'lik küçük telefonda ve İngilizce seçiliyken balon ve etiketler bir yazıyı örtüyor mu?
+
 ## 93. Görsel dil Aşama 2: yeni ana ekran ve OYNA geçişi (v0.99.74, Görev 18, 15 dk)
 Adres: https://thorehan.github.io/hoook/ (yeni ana ekran). Karşılaştırma: `?eski=ana` (yalnız eski ana ekran ve eski kesme geçiş) ya da `?eski=1` (Aşama 1 dahil bütün eski görünüş). Kare süresi ölçümü: `?gecis_olc=1&olcum=1` (yavaş karede atlamaz).
 - [ ] Ana ekran: üstte profil, ateşböceği (+), altın, Ayarlar; ortada bölüm numarası ve adı, altında "bölge · n/m · noktalar · harita ›"; Çıra ipte asılı ve canlı (göz kırpma, sallanma), solda Günlük ve Bugün, sağda Haftalık ve Dolap; altta Kış Işığı şeridi, OYNA ve VS (Kapışma); en altta etiketli sekme çubuğu. Bir şey eksik ya da üst üste mi?

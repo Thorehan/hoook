@@ -457,6 +457,8 @@
   // Ana ekranda sağ sütunun alt etiketi (eski Sıralama kısayolunun yeri; Sıralama Yarışma sekmesinde). v0.99.38: ilk günden görünür,
   // Sıradan açık, Ranked 10. bölüme dek kilitli; 10'dan sonra Ranked açık, altın hapı üst şeritte, bir kez 30 altın hediye.
   // "Yeni: Kapışma!" baloncuğu ilk bölüm geçildikten sonraki ilk gün (oyuncu kontrolü öğrenmişken), dokunulana dek.
+  // v0.99.75: "Yeni: Kapışma!" balonu VS panelinin üstünde; balon görünürken OYNA sırası aşağı iner, balon pass şeridini örtmez
+  function kapYeniYer() { var a = document.querySelector('#ekAna .e-alt'); if (a) a.classList.toggle('kap-yeni-var', !$('kapYeni').hidden && !$('kapismaBtn').hidden); }
   function kapEtiket() {
     var s = save(), acik = ozAcik('kapisma'), rOk = ozAcik('ranked'), bugun = G.dailyInfo().key;
     $('kapismaBtn').hidden = !acik; $('kapSerit').hidden = !acik;
@@ -465,7 +467,7 @@
     $('kapSeritSiradan').textContent = sAd; $('kapSiradanAd').textContent = sAd;
     var yeni = acik && !s.kapGordu && (kademe() === 'hepsi' || nextLevel() - 1 >= 1) && (s.kapIlk == null || s.kapIlk === bugun); // "Yeni: Kapışma!" 
     if (yeni && s.kapIlk == null) { s.kapIlk = bugun; G.persist(); }
-    $('kapYeni').hidden = !yeni; $('kapNokta').hidden = !yeni;
+    $('kapYeni').hidden = !yeni; $('kapNokta').hidden = !yeni; kapYeniYer();
     $('kapismaBtn').setAttribute('aria-label', tx('Kapışma: bir rakiple aynı kuyuda') + ' · ' + (rOk ? tx('Sıradan ücretsiz, Ranked 10 altın') : tx('Sıradan ücretsiz, Ranked {n}. bölümden sonra', { n: acilisBul('ranked').n })));
     // v0.99.38: altın 10. bölümden toplanır; hap Ranked'i beklemez, ilk altın kazanılınca görünür (Günlük etiketindeki sayaç altın açılınca)
     var A = G.altin(), altinAc = !!(G.altinAcik && G.altinAcik()), hap = rOk || A.kazanilan > 0 || A.bakiye > 0;
@@ -644,7 +646,7 @@
   }
   function kapAc(gorunum) {
     if (!ozAcik('kapisma')) return;
-    var s = save(); if (!s.kapGordu) { s.kapGordu = true; G.persist(); $('kapYeni').hidden = true; $('kapNokta').hidden = true; }
+    var s = save(); if (!s.kapGordu) { s.kapGordu = true; G.persist(); $('kapYeni').hidden = true; $('kapNokta').hidden = true; kapYeniYer(); }
     kapDoldur();
     KAP_G.forEach(function (g) { $(g).hidden = true; });
     kapModAmac = 'siradan';
@@ -1020,7 +1022,8 @@
     sahne.appendChild(sol); sahne.appendChild(cira); sahne.appendChild(sag);
     var pass = dugme('ePass', 'e-pass'); pass.hidden = true; pass.dataset.ozAd = 'Sezon';
     pass.innerHTML = '<span class="ep-ik" aria-hidden="true">' + IK.e('pass', 48) + '</span><span class="ep-bilgi"><span class="ep-satir"><b id="ePassAd"></b><em id="ePassSay"></em></span>' +
-      '<span class="ep-cubuk" aria-hidden="true"><i id="ePassCubuk"></i></span><small id="ePassAlt"></small></span><span class="g-rozet-etiket ep-hazir" id="ePassHazir" hidden></span>';
+      '<span class="ep-cubuk" aria-hidden="true"><i id="ePassCubuk"></i></span><small id="ePassAlt"></small></span><span class="ep-odul" id="ePassOdul" aria-hidden="true"></span>' +
+      '<span class="g-rozet-etiket ep-hazir" id="ePassHazir" hidden></span>';
     $('dokunBtn').classList.add('e-oyna'); $('kapismaBtn').classList.add('e-vs');
     sira.appendChild($('dokunBtn')); sira.appendChild($('kapismaBtn'));
     alt.appendChild(pass); alt.appendChild(sira);
@@ -1056,8 +1059,37 @@
     $('ePassCubuk').style.width = Math.round(oran * 100) + '%';
     $('ePassAlt').textContent = acik ? '' : tx('{n}. bölümü geçince açılır', { n: acilisBul('gorev').n });
     var hz = $('ePassHazir'); hz.hidden = !(acik && d.hazir > 0); if (!hz.hidden) hz.textContent = tx('Ödül hazır');
+    var so = passSiradaki(d, acik), od = $('ePassOdul');
+    od.className = 'ep-odul' + (so ? ' ' + so.durum : '') + (so && so.son ? ' son' : '');
+    od.innerHTML = so ? passOdulCiz(so) : '';
     el.setAttribute('aria-label', tx(d.onSezon ? 'Ön sezon · {ad}' : 'Sezon · {ad}', { ad: tx(d.ad) }) + ', ' +
-      (acik ? tx('{b}. basamak', { b: d.basamak }) + (d.hazir ? ', ' + tx(d.hazir === 1 ? '1 ödül hazır' : '{n} ödül hazır', { n: d.hazir }) : '') : $('ePassAlt').textContent));
+      (acik ? tx('{b}. basamak', { b: d.basamak }) + (d.hazir ? ', ' + tx(d.hazir === 1 ? '1 ödül hazır' : '{n} ödül hazır', { n: d.hazir }) : '') : $('ePassAlt').textContent) +
+      (so && so.o ? ', ' + tx('sıradaki ödül: {x}', { x: odulYazi(so.o) }) : so && so.durum === 'tamam' ? ', ' + tx('Şerit tamam') : ''));
+  }
+  // v0.99.75 pass şeridinin sağındaki küçük ödül çizimi (js/pass.js → durum().adimlar). Döner { o, durum, son }:
+  // hazir: alınmamış ilk ödül · sonraki: bir sonraki basamağın ödülü · kilitli: pass açılmadı, 1. basamak soluk · tamam: şerit bitti
+  function passSiradaki(d, acik) {
+    var A = d.adimlar || []; if (!A.length) return null;
+    function sec(a, ucretli) { // görünüm (eşya) önce: şeridin en çekici ödülü; ücretli şerit yalnız pass alınmışsa
+      var L = (ucretli && a.p.length ? a.p : []).concat(a.u), g = L.filter(function (o) { return o.t === 'g'; })[0];
+      return g || L[0] || null;
+    }
+    if (!acik) return { o: sec(A[0], false), durum: 'kilitli', son: A.length === 1 };
+    if (d.hazir > 0) {
+      for (var i = 0; i < A.length && A[i].gecti; i++) {
+        var a = A[i], pOk = d.aktif && !d.onSezon && a.p.length && !a.pAlindi;
+        if (!a.uAlindi || pOk) return { o: !a.uAlindi ? sec({ u: a.u, p: pOk ? a.p : [] }, pOk) : sec({ u: [], p: a.p }, true), durum: 'hazir', son: a.no === d.adet };
+      }
+    }
+    if (d.tamam) return { o: null, durum: 'tamam', son: true };
+    var n = A[d.basamak]; return n ? { o: sec(n, d.aktif && !d.onSezon), durum: 'sonraki', son: n.no === d.adet } : null;
+  }
+  function passOdulCiz(so) {
+    var o = so.o;
+    if (!o) return IK.svg('tik');
+    if (o.t === 'g') { var it = o.id && window.KuyuEkonomi.item(o.id); return it ? '<img src="' + resim(it) + '" alt="">' : '<b class="eo-soru">?</b>'; }
+    var ik = o.t === 'a' ? IK.e('ates', 32) : o.t === 'al' ? IK.e('altin', 32) : IK.e('hediye', 32);
+    return ik + (o.t === 'kutu' ? '' : '<b class="eo-n">' + o.n + '</b>');
   }
   // arka plan: sıradaki bölümün geçişin ilk karesindeki görüntüsü; 1/4 çözünürlükte çizilir, 1/8'e indirilip büyütülür (bulanık), üstü karartılır
   var eArkaKey = '';
