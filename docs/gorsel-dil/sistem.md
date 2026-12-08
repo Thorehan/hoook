@@ -451,7 +451,7 @@ Ekran denetimi (küçük dokunma alanı, kesik yazı, taşma, üç nokta): 8 ko�
 | Haftalık / Sonsuz | korundu | puan hapı, metre, akış · çarpan, sıradaki hedef |
 | Kapışma | korundu | `kapHud` aynı, hap dili; `#kapRay` harita şeridi değişmedi (Aşama 5) |
 | Duraklat | korundu | `#menuBtn` 44 px daire, D glif; sonuç kartı açıkken de görünür |
-| Güç göstergesi | korundu, dokunulmadı | `drawGucHud` aynı (koyu kontur yoktu, yeniden boyanacak çizgi yok) |
+| Güç göstergesi | korundu | `drawGucHud` süre ve sıra aynı; v0.99.85'te hap dilinde ve rozetlerin altında (§15.5) |
 | Mini yazılar | korundu, dokunulmadı | `floatText(..., 'mini')` ≤ 14 px |
 | Değişince güncelleme | korundu | `lastHud` anahtarı aynı; tabular sayılar |
 
@@ -537,3 +537,10 @@ Ekran denetimi (küçük dokunma alanı, kesik yazı, taşma, üç nokta): 8 ko�
 | Müzik | korundu | kısılır, ses ve titreşim yok |
 
 Gerçek oyun görüntüleri: [360×640 TR](asama4/uygulama-84-360x640_tr.jpg), [375×667 EN](asama4/uygulama-84-375x667_en.jpg), [390×844 TR](asama4/uygulama-84-390x844_tr.jpg), [430×932 EN](asama4/uygulama-84-430x932_en.jpg) (bölge kâğıdı, tanıtım: nesne, kural + nesne, el yorulur, boş yan; sönme; asılı etiket ve hatırlatma; 1. bölüm rehberi; açıklama satırlı Hikâye sonucu, Günlük, Haftalık, Hikâye).
+
+### 15.5 · Küçük düzeltmeler (v0.99.85, Görev 23 A)
+
+- **Sonuç kartında Çıra:** canvas 72×106 (önce 72×92), `margin: -53px 0 -13px` (kısa ekranda alt -19); halka 7 px yukarı, Çıra 7 px aşağı, kartın yerleşim payı aynı. Halka ile alev ucu arasında ~25 px ip görünür.
+- **Oyun nesnesi ikonları (`js/ikon.js` → `n_*`, 25 ikon):** INTRO'daki bütün nesneler E dilinde: koyu kontur `#1a0f2e`, düz dolgu, 48'de parlama ve ayrıntı. Halka biçimli nesneler (ateşböceği, hız, yay, kor, sarkaç, geçit, zincir, fırlatma, yüzen, çark) halkanın kendisi, ötekiler (ahşap, kutu, su, kalkan, fener, kanat) halkaya asılı. Çıra küçük kor top + göz. 24 kademesi için `VB24` sınır kutusu tarayıcıda ölçüldü. Kullanım `game.js` → `introIk(k, boy)`: tanıtım kartı 52, iki satırlı kart 44, asılı etiket 24, Akış kazanımı 22; `?eski=oyun` eski INTRO çizimi. Asılı etiketteki ikon kutusu kalktı (ikonun kendi konturu var).
+- **Güç göstergesi (`gucHudO4`):** rozet satırının (Günlük'te "3 yıldız için" satırının) 24 px altında, solda 12 px pay; 32 px koyu daire (`rgba(26,20,48,.86)`), 2 px `#0b0714` kontur, soluk iz üstünde güç renginde kalan süre yayı (yuvarlak uç), aynı `gucSimge`. Konum güç ilk görününce bir kez ölçülür, güç bitince sıfırlanır. Süre, sıra ve mantık aynı.
+- **Kare süresi (390×844, 34. bölüm, üç güç açık, 600 kare ortalaması; ilk ısınma koşusu hariç 8 ölçüm, ms):** v0.99.84 ortanca 0,49 (0,42–0,55), v0.99.85 ortanca 0,48 (0,40–0,80, bir aykırı). Güçsüz kare her iki sürümde 0,35–0,62. Fark gürültü içinde.

@@ -495,6 +495,14 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 104. Çıra'nın ipi, nesne ikonları, güç göstergesi (v0.99.85, Görev 23 A, 4 dk)
+Adres: https://thorehan.github.io/hoook/ (karşılaştırma: `?eski=oyun`; kare hızı: `?olcum=1`).
+- [ ] Bölüm bitince sonuç kartında Çıra'nın halkası ile alevi arasında ip görünüyor mu? Halka ekranın üstünden taşmıyor mu?
+- [ ] Yeni öğe kartında (ör. hız halkası, kanat, makara) ikon koyu konturlu, dolu, diğer ikonlarla aynı ailede mi? Anlamı eskisi gibi anlaşılıyor mu?
+- [ ] Bölüm içindeki küçük "YENİ" etiketinde ikon okunuyor mu (24 px)?
+- [ ] Kanat, fener ya da kalkan alınca sol üstte rozetlerin altında koyu dairede ikon ve kalan süre yayı görünüyor mu? Rozetlerin ya da "3 yıldız için" satırının üstüne binmiyor mu?
+- [ ] Güç açıkken `?olcum=1` ile kare hızı öncekiyle aynı mı?
+
 ## 103. Tanıtım, sönme kartı, asılı etiketler, bölge kâğıdı (v0.99.84, Görev 22, 6 dk)
 Adres: https://thorehan.github.io/hoook/ (karşılaştırma: `?eski=oyun`; kare hızı: `?olcum=1`). Yeni oyuncu gibi denemek için gizli sekme.
 - [ ] Yeni bir öğenin ilk görüldüğü bölümde koşu başı kartı: alttan panel kart, solda üstte turuncu küçük "YENİ" (iki öğede "YENİ · 2"), ikon + başlık + cümle; "Başla" ilk 0,6 sn'de çalışmıyor, sonra çalışıyor mu?

@@ -2935,9 +2935,9 @@ html.oyun4 #oyunEkrani .katman.alt:has(> #kart.o4s) { padding: 44px 12px calc(12
 html.oyun4 #oyunEkrani .katman.alt > #kart.o4s { width: 100%; max-width: 400px; margin-top: auto; padding: 14px 16px 0; gap: 10px; overflow: visible; border-radius: var(--g-r-kart);
   background: var(--g-panel); border: var(--g-kontur) solid var(--g-k); box-shadow: var(--g-taban-panel), var(--g-isik-panel); color: var(--g-krem); text-align: left; animation: o4KartGir .28s var(--g-egri) both; }
 html.oyun4 #oyunEkrani .katman.alt > #kart.o4s::before, html.oyun4 #oyunEkrani .katman.alt > #kart.o4s::after { display: none; }
-/* üst: Çıra (72×92, 40 px kartın üstüne taşar) · küçük üst satır (bölüm, mod, deneme) · başlık + yıldızlar */
+/* üst: Çıra (72×106, 53 px kartın üstüne taşar) · küçük üst satır (bölüm, mod, deneme) · başlık + yıldızlar */
 html.oyun4 #oyunEkrani #kart.o4s .sonuc-bas { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "cira ust" "cira bas"; align-items: center; column-gap: 12px; row-gap: 0; }
-html.oyun4 #oyunEkrani #kart.o4s .sonuc-cira { grid-area: cira; position: relative; width: 72px; height: 92px; margin: -46px 0 -6px; }
+html.oyun4 #oyunEkrani #kart.o4s .sonuc-cira { grid-area: cira; position: relative; width: 72px; height: 106px; margin: -53px 0 -13px; } /* v0.99.85: ip uzadı (halka 7 px yukarı, Çıra 7 px aşağı), yerleşim payı aynı */
 html.oyun4 #oyunEkrani #kart.o4s .sonuc-cira canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 html.oyun4 #oyunEkrani #kart.o4s .sonuc-bas > span { grid-area: ust; align-self: end; color: var(--g-soluk); font: var(--g-yazi-etiket); letter-spacing: .1em; text-transform: uppercase; }
 html.oyun4 #oyunEkrani #kart.o4s .sonuc-baslik, html.oyun4 #oyunEkrani #kart.o4s .sonuc-bas > h2 { grid-area: bas; align-self: start; justify-content: flex-start; gap: 8px; }
@@ -3037,7 +3037,7 @@ html.oyun4 #oyunEkrani .kart.devam-kart h2 { color: var(--g-krem); font: var(--g
   html.oyun4 #oyunEkrani .katman.alt > #kart.o4s { gap: 8px; padding-top: 12px; }
   html.oyun4 #oyunEkrani #kart.o4s .sonuc-bas h2 { font: 800 24px/28px var(--g-font-baslik); }
   html.oyun4 #oyunEkrani #kart.o4s .o4y .ik { width: 22px; height: 22px; }
-  html.oyun4 #oyunEkrani #kart.o4s .sonuc-cira { margin-bottom: -12px; }
+  html.oyun4 #oyunEkrani #kart.o4s .sonuc-cira { margin-bottom: -19px; }
   html.oyun4 #oyunEkrani #kart.o4s .sonuc-dugmeler > button.ana { min-height: 52px; }
 }
 @media (max-width: 370px) { html.oyun4 #oyunEkrani #kart.o4s .sonuc-dugmeler .dur-iki > button { font-size: 15px; line-height: 18px; } }
@@ -3088,7 +3088,7 @@ html.oyun4.buyuk-yazi #oyunEkrani #yeniKatman p, html.oyun4.buyuk-yazi #oyunEkra
 html.oyun4 #oyunEkrani .og-etiket > div, html.oyun4 #oyunEkrani .sk-hatir > div, html.oyun4 #oyunEkrani .og-cip { gap: 6px; padding: 4px 10px 4px 4px; border: var(--g-kontur) solid var(--g-ik-kontur); border-radius: var(--g-r-hap);
   background: rgba(26,20,48,.94); box-shadow: 0 2px 0 var(--g-ik-kontur); color: var(--g-krem); font: 800 12px/16px var(--g-font-govde); letter-spacing: 0; }
 html.oyun4 #oyunEkrani .og-cip { padding: 4px 10px; }
-html.oyun4 #oyunEkrani .og-et-ikon { width: 24px; height: 24px; border-radius: 50%; background: rgba(11,7,20,.6); border: 0; }
+html.oyun4 #oyunEkrani .og-et-ikon { width: 24px; height: 24px; border-radius: 0; background: none; border: 0; overflow: visible; } /* v0.99.85: E ikonun kendi konturu var */
 html.oyun4 #oyunEkrani .og-etiket em { padding: 0 6px; border-radius: var(--g-r-hap); background: var(--g-kor); border: var(--g-kontur) solid var(--g-ik-kontur); color: var(--g-k); font: 800 10px/14px var(--g-font-govde); letter-spacing: .06em; }
 html.oyun4 #oyunEkrani .sk-hatir .sk-mini { border-radius: var(--g-r-hap); border: 0; background: rgba(11,7,20,.6); }
 html.oyun4 #oyunEkrani .og-etiket > i, html.oyun4 #oyunEkrani .sk-hatir > i b { width: 2px; background: #efe2c4; box-shadow: 1px 0 0 rgba(26,15,46,.5); }

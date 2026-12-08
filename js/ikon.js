@@ -148,6 +148,40 @@
     },
     hediye: function (b) { return halka(b) + asma('M24 11v4.5', b) + dolu('M10 24.5q0-9 14-9t14 9z', '#c98a4b', b) + dolu('M10 24.5h28v14q0 2.5-2.5 2.5h-23Q10 41 10 38.5z', '#a2693a', b) + ayrinti('<path d="M10.5 31h27" stroke="' + K + '" stroke-width="2"/>', b) + dolu('M20.5 22.5h7v8h-7z', '#f2b33d', b) + parla('M13.5 21.5q2.5-3 6.5-4', b); }
   };
+  // v0.99.85 (görsel dil, Aşama 4 sonrası): oyun nesneleri (tanıtım kartı, asılı etiket). E dili (koyu kontur, düz dolgu, üst parlama),
+  // halka biçimli nesneler halkanın kendisi, ötekiler halkaya asılı. Anlam eski INTRO çizimleriyle aynı (game.js → INTRO).
+  //   KuyuIkon.e('n_hiz', 48) · adlar INTRO anahtarlarıyla aynı, önünde n_
+  function yuz(cx, cy, r, renk, b) { var k = kad(b), w = k === 24 ? 5.4 : k === 32 ? 4.6 : 4.2, d = 'M' + (cx - r) + ' ' + cy + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0'; return '<path d="' + d + '" fill="none" stroke="' + K + '" stroke-width="' + (w + 3.2) + '"/><path d="' + d + '" fill="none" stroke="' + renk + '" stroke-width="' + w + '"/>'; }
+  function daire(cx, cy, r) { return 'M' + (cx - r) + ' ' + cy + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0z'; }
+  function ciraK(cx, cy, r, b) { return dolu(daire(cx, cy, r), KOR, b) + (kad(b) === 24 ? '' : '<circle cx="' + (cx + r * 0.15) + '" cy="' + (cy - r * 0.2) + '" r="' + (r * 0.42) + '" fill="#fff" stroke="' + K + '" stroke-width="1.4"/><circle cx="' + (cx + r * 0.28) + '" cy="' + (cy - r * 0.2) + '" r="' + (r * 0.2) + '" fill="' + K + '"/>'); }
+  var N = {
+    ff: function (b) { return yuz(24, 26, 13, '#e8f27c', b) + dolu(daire(24, 26, 5.5), '#fbffd8', b) + parla('M14.5 21q2-4.5 6-6', b); },
+    hiz: function (b) { return ciftCizgi('M16 13l8-7.5 8 7.5', b, '#6fd3ff') + ciftCizgi('M16 21l8-7.5 8 7.5', b, '#6fd3ff') + yuz(24, 34, 9.5, '#6fd3ff', b); },
+    ahsap: function (b) { return halka(b) + asma('M24 11v3', b) + dolu('M14 14h20v29H14z', '#a2693a', b) + ayrinti('<path d="M14.5 23.5h19M14.5 33h19" stroke="' + K + '" stroke-width="2"/>', b) + ciftCizgi('M43 41L30 30', b) + parla('M17.5 17v8', b); },
+    kutu: function (b) { return halka(b) + asma('M24 11v4', b) + dolu('M13 15h22v20H13z', '#a2693a', b) + ayrinti('<path d="M14 16l20 18M34 16L14 34" stroke="' + K + '" stroke-width="2"/>', b) + dolu('M9 39.5h30v5H9z', KOR, b); },
+    su: function (b) { return halka(b) + asma('M24 11v3', b) + dolu('M24 14c6 8.5 10 14 10 19a10 10 0 0 1-20 0c0-5 4-10.5 10-19z', '#5fc3c9', b) + parla('M18.5 32q0-4 2.5-7.5', b); },
+    bolgeSu: function (b) { var k = kad(b); return halka(b) + asma('M24 11v3', b) + dolu('M24 14c6 8.5 10 14 10 19a10 10 0 0 1-20 0c0-5 4-10.5 10-19z', '#5fc3c9', b) + '<circle cx="24" cy="33" r="' + (k === 24 ? 5.2 : 4.6) + '" fill="#fff" stroke="' + K + '" stroke-width="' + (k === 24 ? 2.6 : 1.8) + '"/><circle cx="24" cy="31" r="' + (k === 24 ? 2.6 : 2.2) + '" fill="' + K + '"/>'; },
+    akis: function (b) { return E.akis(b); },
+    guc_kalkan: function (b) { return halka(b) + asma('M24 11v3', b) + dolu('M24 14l12 4-1 12c-1.5 7-5.5 11-11 13.5C18.5 41 14.5 37 13 30l-1-12z', '#7fd6ff', b) + ayrinti('<path d="M24 19v19" stroke="' + K + '" stroke-width="2" stroke-opacity=".35"/>', b) + parla('M16.5 21l.5 7', b); },
+    guc_fener: function (b) { return halka(b) + asma('M24 11v3', b) + dolu('M16 14h16v4H16z', '#3a2f78', b) + dolu('M17.5 18h13v18h-13z', '#ffd36a', b) + ayrinti('<path d="M24 18v18" stroke="' + K + '" stroke-width="2"/>', b) + dolu('M15 36h18v5H15z', '#3a2f78', b) + parla('M20 21v8', b); },
+    guc_kanat: function (b) { return halka(b) + asma('M24 11v8', b) + dolu('M19 30c-9 1-14-5-15-13 5 4 10 5 15 5z', '#dcf5ff', b) + dolu('M29 30c9 1 14-5 15-13-5 4-10 5-15 5z', '#dcf5ff', b) + ciraK(24, 30, 7.5, b); },
+    zincir: function (b) { return ayrinti('<path d="M12 38L36 12" stroke="#ffd36a" stroke-width="2" stroke-dasharray="2 4"/>', b) + yuz(11, 38, 5.5, '#ffd36a', b) + yuz(24, 25, 5.5, '#ffd36a', b) + yuz(37, 12, 5.5, '#ffd36a', b); },
+    firlat: function (b) { return yuz(15, 35, 8.5, '#ff9a3c', b) + ciftCizgi('M22 27L37 12', b, '#ffaa50') + ciftCizgi('M29 11h8.5v8.5', b, '#ffaa50'); },
+    sarkac: function (b) { return halka(b, true) + cizgi('M24 11l9 17', b) + yuz(34.5, 34, 7.5, '#d08a45', b) + ayrinti('<path d="M10 36q3 5 9 6.5" fill="none" stroke="' + KREM + '" stroke-width="2" stroke-linecap="round" stroke-opacity=".5"/>', b); },
+    gecit: function (b) { return yuz(14, 35, 8, '#c38bff', b) + yuz(34, 14, 8, '#c38bff', b) + ayrinti('<path d="M20.5 29.5Q24 22 28 20" fill="none" stroke="#c38bff" stroke-width="2.4" stroke-dasharray="2.5 3.5" stroke-linecap="round"/>', b); },
+    yay: function (b) { return ciftCizgi('M17.5 11l6.5-6.5 6.5 6.5', b, '#9be37a') + yuz(24, 23, 8.5, '#9be37a', b) + ciftCizgi('M24 32.5l6 2-12 2.5 12 2.5-12 2.5 6 2', b, '#9be37a'); },
+    kapi: function (b) { return ciftCizgi('M17 23v-8M24 21v-12M31 23v-8', b, '#e8f27c') + ciftCizgi('M9 31h30', b, '#e8f27c') + dolu(daire(8, 31, 4), '#e8f27c', b) + dolu(daire(40, 31, 4), '#e8f27c', b) + ciraK(24, 41, 5, b); },
+    bosBirak: function (b) { return yuz(13, 11, 6, '#d08a45', b) + ayrinti('<path d="M16 17l5 9" stroke="' + KREM + '" stroke-width="2.4" stroke-dasharray="2.5 3.5" stroke-linecap="round"/>', b) + ciraK(24, 32, 7.5, b) + ciftCizgi('M33 9l9 9M42 9l-9 9', b, '#f2b23a'); },
+    kurtarma: function (b) { return yuz(36, 12, 7, '#d08a45', b) + cizgi('M17 35L31.5 17.5', b) + ciraK(14, 38, 7, b); },
+    akinti: function (b) { return dolu('M15 9q0-3 3-3h12q3 0 3 3v31q0 3-3 3H18q-3 0-3-3z', '#96d2ff', b) + ciftCizgi('M19 17l5-5 5 5', b, '#fff') + ciraK(24, 30, 6.5, b); },
+    cark: function (b) { return cizgi('M24 27V12M24 27l12.5 7.5M24 27l-12.5 7.5', b) + dolu(daire(24, 27, 4.5), '#8fd3c7', b) + yuz(24, 10, 5.5, '#d08a45', b) + yuz(37.5, 35, 5.5, '#d08a45', b) + yuz(10.5, 35, 5.5, '#d08a45', b); },
+    kor: function (b) { return yuz(24, 20, 10.5, '#ff6a3a', b) + dolu('M24 31c3 4 6 6 6 9.5a6 6 0 0 1-12 0c0-3.5 3-5.5 6-9.5z', '#ffb347', b); },
+    sarkit: function (b) { return dolu('M8 6h32v5H8z', '#7a8290', b) + dolu('M17 11h14l-5.5 17h-3z', '#c3cad3', b) + yuz(24, 38, 6.5, '#ff6a3c', b); },
+    yuzen: function (b) { return yuz(24, 12, 6.5, '#5fd0b4', b) + cizgi('M24 19v6', b) + dolu('M12 30q0-5 12-5t12 5-12 5-12-5z', '#e9e2cf', b) + ayrinti('<path d="M21 25.5v9M27 25.5v9" stroke="#ff6a3c" stroke-width="2.6"/>', b) + ciftCizgi('M6 41q4.5-4 9 0t9 0 9 0 9 0', b, '#5fc3c9'); },
+    makara: function (b) { return dolu('M9 6h30v5H9z', '#a2693a', b) + cizgi('M24 19v14', b) + dolu(daire(24, 15, 5.5), KEMIK, b) + '<circle cx="24" cy="15" r="1.8" fill="' + K + '"/>' + dolu('M20 23h8v8h-8z', '#ffd36a', b) + yuz(24, 38.5, 5.5, '#d08a45', b); },
+    kayma: function (b) { return '<path d="' + daire(24, 26, 15) + '" fill="none" stroke="' + K + '" stroke-opacity=".35" stroke-width="5"/>' + ciftCizgi('M24 11a15 15 0 0 1 14.3 10.5', b, KOR) + ciraK(24, 26, 9, b); }
+  };
+  Object.keys(N).forEach(function (k) { E['n_' + k] = N[k]; });
   // 24 kademesinde sığdırılmış viewBox (asma halkası kalkınca nesne kutuyu doldursun): tarayıcıda getBBox ile ölçüldü, sabit
   var VB24 = {
     oyna: '12.3 11.9 30.2 30.2',
@@ -168,7 +202,33 @@
     hediye: '7.4 11.65 33.2 33.2',
     kanca: '3.5 0 41 41',
     akis: '4.5 9 39 39',
-    yildiz: '5.5 8.5 37 37'
+    yildiz: '5.5 8.5 37 37',
+    // v0.99.85 oyun nesneleri (n_*), aynı yolla ölçüldü
+    n_ff: '8.4 10.4 31.2 31.2',
+    n_hiz: '2.4 2.9 43.2 43.2',
+    n_ahsap: '11.4 11.4 34.2 34.2',
+    n_kutu: '6.4 12.15 35.2 35.2',
+    n_su: '6.9 11.4 34.2 34.2',
+    n_bolgeSu: '6.9 11.4 34.2 34.2',
+    n_akis: '7.4 13.4 33.2 33.2',
+    n_guc_kalkan: '6.65 11.4 34.7 34.7',
+    n_guc_fener: '7.9 11.4 32.2 32.2',
+    n_guc_kanat: '1.4 4.65 45.2 45.2',
+    n_zincir: '2.9 3.9 42.2 42.2',
+    n_firlat: '3.15 8.4 37.7 37.7',
+    n_sarkac: '8.4 -0.1 44.2 44.2',
+    n_gecit: '2.9 3.4 42.2 42.2',
+    n_yay: '1.65 1.9 44.7 44.7',
+    n_kapi: '1.4 4.9 45.2 45.2',
+    n_bosBirak: '4.4 2.15 40.2 40.2',
+    n_kurtarma: '2.4 2.4 45.2 45.2',
+    n_akinti: '2.9 3.4 42.2 42.2',
+    n_cark: '2.4 0.9 43.2 43.2',
+    n_kor: '2.9 6.9 42.2 42.2',
+    n_sarkit: '2.15 3.4 43.7 43.7',
+    n_yuzen: '2.65 2.9 42.7 42.7',
+    n_makara: '2.4 3.4 43.2 43.2',
+    n_kayma: '6.4 8.4 35.2 35.2'
   };
   var D = {
     oyna: { p: 'M13 17.5a4.5 4.5 0 0 1 4.5-4.5L36 24 17.5 35V21' },

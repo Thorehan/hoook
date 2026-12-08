@@ -1135,7 +1135,7 @@
     var t0 = performance.now(), L = look();
     (function kare(now) {
       if (!document.body.contains(c) || $('katman').hidden) return;
-      var t = (now - t0) / 1000, dpr = Math.min(3, window.devicePixelRatio || 1), W = c.clientWidth || 72, H = c.clientHeight || 92;
+      var t = (now - t0) / 1000, dpr = Math.min(3, window.devicePixelRatio || 1), W = c.clientWidth || 72, H = c.clientHeight || 106;
       var pw = Math.round(W * dpr), ph = Math.round(H * dpr);
       if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }
       var x = c.getContext('2d'), a = reduceMotion ? 0 : Math.sin(t * 1.9) * 0.06, hy = 7, gy = H - 30;
@@ -2508,12 +2508,13 @@
   }
   // Etkin güçlendirmeler: oyun alanının sol üst köşesinde simge + kalan süre halkası (kalkan: dolu halka, taşınır)
   function drawGucHud() {
-    var gu = sim.guc; if (!gu || (!gu.kalkan && !(gu.fener > 0) && !(gu.kanat > 0))) return;
+    var gu = sim.guc; if (!gu || (!gu.kalkan && !(gu.fener > 0) && !(gu.kanat > 0))) { gucHudY = null; return; }
     var liste = [];
     if (gu.kanat > 0) liste.push(['kanat', gu.kanat / CFG.GUC_KANAT]);
     if (gu.fener > 0) liste.push(['fener', gu.fener / CFG.GUC_FENER]);
     if (gu.kalkan) liste.push(['kalkan', 1]);
     ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (O4) { gucHudO4(liste); ctx.restore(); return; }
     for (var i = 0; i < liste.length; i++) {
       var x = 22 + i * 34, y = 22, R = GUC[liste[i][0]].renk;
       ctx.fillStyle = 'rgba(14,20,22,.78)'; ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.fill();
@@ -2522,6 +2523,20 @@
       gucSimge(ctx, liste[i][0], x, y, 1.15);
     }
     ctx.restore();
+  }
+  // v0.99.85 (görsel dil, Aşama 4 sonrası): güç göstergesi HUD'un hap dilinde. Rozet satırının altında solda (eskisi rozetlerin
+  // üstüne biniyordu), 32 px koyu daire, 2 px koyu kontur, kalan süre güç renginde yay. Süre ve mantık aynı, yalnız çizim.
+  var gucHudY = null;
+  function gucHudO4(liste) {
+    if (gucHudY == null) { var cr = canvas.getBoundingClientRect(), rb = 0; ['cipler', 'hudHedef'].forEach(function (id) { var el = $(id); if (el && !el.hidden && el.offsetParent) rb = Math.max(rb, el.getBoundingClientRect().bottom); }); gucHudY = Math.max(56, Math.round(rb - cr.top) + 24); }
+    for (var i = 0; i < liste.length; i++) {
+      var x = 28 + i * 40, y = gucHudY, R = GUC[liste[i][0]].renk, o = liste[i][1];
+      ctx.fillStyle = 'rgba(26,20,48,.86)'; ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0b0714'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 17, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.arc(x, y, 12.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineCap = 'round'; ctx.strokeStyle = 'rgb(' + R + ')'; ctx.beginPath(); ctx.arc(x, y, 12.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.02, o)); ctx.stroke(); ctx.lineCap = 'butt';
+      gucSimge(ctx, liste[i][0], x, y, 1.05);
+    }
   }
   // Çıra'nın çevresinde etkin güçlendirmenin görüntüsü (gövdenin arkasında çizilir)
   function drawGucEtki(p, t) {
@@ -4033,7 +4048,7 @@
   function kazanimHtml(r, ates, al) {
     var items = [];
     // v0.99.67: ilk akışın açıklaması koşu bitince (bölüm içinde kart yok), bir kez
-    if (!save.seen.akis && sim && sim.maxCombo >= 2 && mode !== 'kapisma') { save.seen.akis = true; persist(); items.push('<li class="kz-akis">' + INTRO.akis.i + '<span><small>' + dl('Yeni: Akış!') + '</small>' + dl(INTRO.akis.m) + '</span></li>'); }
+    if (!save.seen.akis && sim && sim.maxCombo >= 2 && mode !== 'kapisma') { save.seen.akis = true; persist(); items.push('<li class="kz-akis">' + introIk('akis', 22) + '<span><small>' + dl('Yeni: Akış!') + '</small>' + dl(INTRO.akis.m) + '</span></li>'); }
     // v0.99.35: altın satırı (Görev 2): +n ve bugünkü sayaç; tavan dolunca "yarın yine"
     if (al && al.n > 0) items.push('<li class="kz-altin">' + IKS('sikke') + '<span><small>' + (al.bugun >= al.tavan ? dl('Bugünkü altın tamam ({a}/{b}) · yarın yine', { a: al.bugun, b: al.tavan }) : dl('Bugün altın {a}/{b}', { a: al.bugun, b: al.tavan })) + '</small>' + dl('Altın') + '</span><em>+' + al.n + '</em></li>');
     else if (al && al.bugun >= al.tavan) items.push('<li class="kz-altin tamam">' + IKS('sikke') + '<span><small>' + dl('yarın yine') + '</small>' + dl('Bugünkü altın tamam ({a}/{b})', { a: al.bugun, b: al.tavan }) + '</span></li>');
@@ -4471,6 +4486,8 @@
   // nesneler ilk karşılaşma sırasıyla (Hikâye: bölüm taranır; Günlük/Haftalık: aynı tohumla gölge kuyu 300 m üretilir, js/tanitim.js).
   // Kalan yeni nesneler bu koşuda "YENİ" rozetli asılı etiket alır, kartı sonraki koşuda. Kart görülen nesnenin etiketi en çok iki koşu.
   var TAN = window.KuyuTanitim || null;
+  // v0.99.85: yeni görünüşte nesne ikonu E dilinde (js/ikon.js → n_*), eski görünüşte INTRO çizimi
+  function introIk(k, boy) { var KI = window.KuyuIkon, h = O4 && KI && KI.e ? KI.e('n_' + k, boy) : ''; return h || (INTRO[k] ? INTRO[k].i : ''); }
   var introOpen = false, introAcT = 0, INTRO_KORUMA_MS = 600;
   var OGE_KART = ['ff', 'hiz', 'ahsap', 'kutu', 'kapi', 'yay', 'gecit', 'sarkac', 'firlat', 'zincir', 'kor', 'cark', 'akinti', 'sarkit', 'yuzen', 'makara', 'guc_kalkan', 'guc_fener', 'guc_kanat'];
   function inView(y) { var vh = viewH / K; return y > cam + 30 && y < cam + vh - 40; }
@@ -4515,13 +4532,13 @@
     $('yeniIkon').hidden = !!(tek && sahne);
     if (tek) {
       var c = INTRO[keys[0]];
-      $('yeniIkon').innerHTML = c.i; $('yeniBaslik').textContent = dl(c.t); $('yeniMetin').textContent = dl(c.m, { n: CFG.ZINCIR_BONUS });
+      $('yeniIkon').innerHTML = introIk(keys[0], 52); $('yeniBaslik').textContent = dl(c.t); $('yeniMetin').textContent = dl(c.m, { n: CFG.ZINCIR_BONUS });
       $('yeniKatman').setAttribute('aria-labelledby', 'yeniBaslik');
     } else {
       var sat = $('yeniSatirlar'); sat.textContent = '';
       keys.forEach(function (k) {
         var c = INTRO[k], d = document.createElement('div'), ik = document.createElement('div'), m = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span');
-        d.className = 'yeni-satir'; ik.className = 'yeni-ikon'; ik.setAttribute('aria-hidden', 'true'); ik.innerHTML = c.i;
+        d.className = 'yeni-satir'; ik.className = 'yeni-ikon'; ik.setAttribute('aria-hidden', 'true'); ik.innerHTML = introIk(k, 44);
         b.textContent = dl(c.t); s.textContent = dl(c.m, { n: CFG.ZINCIR_BONUS });
         m.appendChild(b); m.appendChild(s); d.appendChild(ik); d.appendChild(m); sat.appendChild(d);
       });
@@ -4580,7 +4597,7 @@
   }
   function etiketAc(o, metin, yeniMi) {
     var e = $('ogEtiket'), c = INTRO[o.k];
-    $('ogEtIkon').innerHTML = c ? c.i : ''; $('ogEtMetin').textContent = metin; $('ogEtYeni').textContent = dl('YENİ'); $('ogEtYeni').hidden = !yeniMi;
+    $('ogEtIkon').innerHTML = c ? introIk(o.k, 24) : ''; $('ogEtMetin').textContent = metin; $('ogEtYeni').textContent = dl('YENİ'); $('ogEtYeni').hidden = !yeniMi;
     e.classList.remove('cik'); e.hidden = false;
     et.acik = { k: o.k, ref: o.ref, t0: performance.now(), w: e.offsetWidth || 120 };
     etiketYer();

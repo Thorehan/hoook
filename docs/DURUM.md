@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.84)
+## Son durum (v0.99.85)
+
+- **v0.99.85** (09/12/2026, Fable Görev 23 A, küçük düzeltmeler): sonuç kartında Çıra'nın ipi görünür, 25 oyun nesnesi ikonu E dilinde, güç göstergesi yeni dilde ve rozetlerin altında. Sıradaki: Görev 23 B, Aşama 5 yaklaşım belgesi (`docs/gorsel-dil/asama5/`).
 
 - **v0.99.84** (09/12/2026, Fable Görev 22, görsel dil Aşama 4c, Aşama 4'ün son ara sürümü): tanıtım kartı (karar 3 C: nesne ikon + cümle, dört kural sahneyle), sönme kartı ve hatırlatması, asılı etiketler, bölge ve günün kuralı kâğıdı panel kartı (karar 6); sonuç kartında bekleyen açıklamalar kartın içinde, HUD bilgileri kart açıkken gizli, üç noktalı satır yok. `?eski=oyun` eskisi. Sıradaki: Aşama 5 (Kapışma perdesi ve sonuç kartı).
 
