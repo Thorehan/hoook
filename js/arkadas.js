@@ -103,8 +103,8 @@
     var b = ben(), kuran = b === 'kuran', R = rakip(), K = D[b] || bilgi(), dolu = !!R;
     var kart = function (kim, o, sen) {
       return '<div class="oda-kart ' + (sen ? 'oda-sen' : 'oda-o') + (o && !o.bagli ? ' kopuk' : '') + '"><i class="kp-civi" aria-hidden="true"></i>' +
-        '<canvas id="odaKart' + kim + '" width="96" height="96" aria-hidden="true"></canvas><b>' + (sen ? tx('Sen') : esc(o.ad)) + '</b>' +
-        '<small>' + (sen ? esc(o.ad) : o.bagli ? tx('arkadaş') : tx('Bağlantı bekleniyor…')) + '</small>' +
+        '<canvas id="odaKart' + kim + '" width="96" height="96" aria-hidden="true"></canvas><b>' + (sen ? tx('Sen') : '<bdi data-dil-yok>' + esc(o.ad === 'Tırmanıcı' ? tx(o.ad) : o.ad) + '</bdi>') + '</b>' +
+        '<small>' + (sen ? '<bdi data-dil-yok>' + esc(o.ad === 'Tırmanıcı' ? tx(o.ad) : o.ad) + '</bdi>' : o.bagli ? tx('arkadaş') : tx('Bağlantı bekleniyor…')) + '</small>' +
         ((sen ? kuran : !kuran) ? '<em class="oda-taci" title="' + tx('odayı kuran') + '" aria-label="' + tx('odayı kuran') + '">' + TAC + '</em>' : '') + '</div>';
     };
     var bos = '<div class="oda-kart oda-bos" aria-label="' + tx('Bekleniyor…') + '"><canvas id="odaBosC" width="96" height="96" aria-hidden="true"></canvas><small>' + tx('Bekleniyor…') + '</small></div>';
@@ -119,7 +119,7 @@
       : '<p class="oda-bilgi">' + tx('{ad} başlatacak', { ad: esc(D.kuran && D.kuran.ad) }) + '</p>';
     $('odaIc').innerHTML =
       '<div class="kp-aski"><i class="kp-ip" aria-hidden="true"></i><div class="kp-tabela oda-tabela"><h2 id="odaBaslik">' + tx('Arkadaş odası') + '</h2>' +
-        '<button type="button" class="oda-kod" id="odaKodTab" aria-label="' + tx('Kodu kopyala: {kod}', { kod: A.kod }) + '">' + A.kod + '</button></div></div>' +
+        '<button type="button" class="oda-kod" id="odaKodTab" aria-label="' + tx('Kodu kopyala: {kod}', { kod: A.kod }) + '"><bdi data-dil-yok>' + A.kod + '</bdi></button></div></div>' +
       '<div class="oda-kartlar' + (A.yeniGeldi ? ' geldi' : '') + '">' + kart('Sen', K, true) + (dolu ? kart('O', R, false) : bos) + '</div>' +
       '<div class="oda-modlar" role="radiogroup" aria-label="' + tx('Mod') + '">' + modlar + '</div>' +
       (kuran ? '' : '<p class="oda-bilgi kucuk">' + tx('Modu {ad} seçer', { ad: esc(D.kuran && D.kuran.ad) }) + '</p>') +

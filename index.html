@@ -19,10 +19,10 @@
 <link rel="preload" href="fonts/baloo2-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/kuyu.css?v=0.99.75">
-<link rel="stylesheet" href="css/ekranlar.css?v=0.99.75">
-<link rel="stylesheet" href="css/arayuz.css?v=0.99.75">
-<script src="js/gorunum.js?v=0.99.75"></script>
+<link rel="stylesheet" href="css/kuyu.css?v=0.99.76">
+<link rel="stylesheet" href="css/ekranlar.css?v=0.99.76">
+<link rel="stylesheet" href="css/arayuz.css?v=0.99.76">
+<script src="js/gorunum.js?v=0.99.76"></script>
 </head>
 <body>
 <!-- v0.90: oyun alanı tam ekran; bölüm adı, göstergeler ve duraklat düğmesi oyunun içinde, saydam çıkartmalar.
@@ -113,7 +113,7 @@
   <img id="acilisLogo" class="marka-logo" src="assets/funday-morning-logo.webp" alt="Funday Morning Games">
   <div class="yukleme" aria-hidden="true"><div id="yuklemeDolgu"></div></div>
   <div class="yukleme-not" id="yuklemeNot">Yükleniyor…</div>
-  <div class="ek-surum">Hoook v0.99.75</div>
+  <div class="ek-surum">Hoook v0.99.76</div>
 </section>
 
 <!-- Giriş: yalnızca ilk açılışta -->
@@ -160,7 +160,7 @@
   <canvas id="anaSahne" aria-hidden="true"></canvas>
   <div class="kiris" aria-hidden="true"></div>
   <div class="ana-ust">
-    <button type="button" class="selam" id="profilBtn" aria-label="Profil"><span class="avatar" aria-hidden="true"></span><span class="selam-yazi"><b id="selamAd">Tırmanıcı</b></span></button>
+    <button type="button" class="selam" id="profilBtn" aria-label="Profil"><span class="avatar" aria-hidden="true"></span><span class="selam-yazi"><b id="selamAd" data-dil-yok>Tırmanıcı</b></span></button>
     <button type="button" class="para-hap" id="paraBtn" aria-label="Ateşböceği bakiyesi, Market'i aç"><i class="ikon-ates" aria-hidden="true"></i><b id="toplamAtes">0</b><span class="arti" aria-hidden="true">+</span></button>
     <button type="button" class="para-hap altin-hap" id="altinBtn" hidden aria-label="Altın bakiyesi: ne işe yarar"><i class="ikon-altin" aria-hidden="true"><svg data-ike="altin" class="ik ik-sikke" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.6" r="8.6" fill="#15112a"/><circle cx="12" cy="11.6" r="8.2" fill="#e8961c" stroke="#15112a" stroke-width="2.2"/><circle cx="12" cy="11.6" r="5.2" fill="#ffd24a"/><path d="M10.4 8.6v6M13.6 8.6v6" stroke="#e8961c" stroke-width="1.6" stroke-linecap="round"/><rect x="8.2" y="7.4" width="2" height="2" fill="#fff6c8"/></svg></i><b id="toplamAltin">0</b></button>
     <button type="button" class="cark-btn" id="ayarBtn" aria-label="Ayarlar"><svg data-ike="ayarlar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.38 10.19L22.46 10.31L22.46 13.69L19.38 13.81A7.6 7.6 0 0 1 18.50 15.94L20.59 18.21L18.21 20.59L15.94 18.50A7.6 7.6 0 0 1 13.81 19.38L13.69 22.46L10.31 22.46L10.19 19.38A7.6 7.6 0 0 1 8.06 18.50L5.79 20.59L3.41 18.21L5.50 15.94A7.6 7.6 0 0 1 4.62 13.81L1.54 13.69L1.54 10.31L4.62 10.19A7.6 7.6 0 0 1 5.50 8.06L3.41 5.79L5.79 3.41L8.06 5.50A7.6 7.6 0 0 1 10.19 4.62L10.31 1.54L13.69 1.54L13.81 4.62A7.6 7.6 0 0 1 15.94 5.50L18.21 3.41L20.59 5.79L18.50 8.06A7.6 7.6 0 0 1 19.38 10.19Z" fill="#fff4dc" stroke="#1a0f2e" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.4" fill="#9b6bff" stroke="#1a0f2e" stroke-width="1.8"/></svg></button>
@@ -326,7 +326,7 @@
       <canvas id="prCira" aria-hidden="true"></canvas>
       <div class="pr-kimlik">
         <span class="avatar pr-avatar" id="prAvatar" aria-hidden="true"></span>
-        <div class="pr-ad"><span class="pr-ad-satir"><img class="pr-rozet-ik" id="prRozet" alt="" hidden><b id="pAd">Tırmanıcı</b></span><span id="pHesap">Misafir · bu cihaz</span></div>
+        <div class="pr-ad"><span class="pr-ad-satir"><img class="pr-rozet-ik" id="prRozet" alt="" hidden><b id="pAd" data-dil-yok>Tırmanıcı</b></span><span id="pHesap">Misafir · bu cihaz</span></div>
         <button type="button" class="pr-duzenle" id="prAdBtn" aria-label="Adını değiştir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#ffe066" stroke="#15112a" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="#15112a" stroke-width="2.2"/></svg></button>
       </div>
       <div class="pr-rozetler"><span class="pr-rozet" id="prLig">Lig yok</span><span class="pr-rozet seri" id="prSeri">Seri 0 gün</span></div>
@@ -429,7 +429,7 @@
     <button type="button" class="ay-git" id="ipucuSifirBtn">Tanıtım kartlarını yeniden göster</button>
     <a class="ay-git" id="gizlilikBtn" href="privacy.html" target="_blank" rel="noopener">Gizlilik politikası</a>
     </div>
-    <p class="surum">Hoook v0.99.75 · prototip · Funday Morning Games</p>
+    <p class="surum">Hoook v0.99.76 · prototip · Funday Morning Games</p>
   </div>
 </section>
 
@@ -630,35 +630,35 @@
 <div class="oda-perde" id="odaPerde" hidden role="dialog" aria-modal="true" aria-labelledby="odaBaslik"><div class="kp-ic oda-ic" id="odaIc"></div></div>
 <div class="bildirim" id="bildirim" role="status" hidden></div>
 
-<script src="js/dil/en.js?v=0.99.75"></script>
-<script src="js/dil.js?v=0.99.75"></script>
-<script src="js/engine.js?v=0.99.75"></script>
-<script src="js/levels.js?v=0.99.75"></script>
-<script src="js/bolumler.js?v=0.99.75"></script>
-<script src="js/gen.js?v=0.99.75"></script>
-<script src="js/sarnic.js?v=0.99.75"></script>
-<script src="js/kapisma-ag.js?v=0.99.75"></script>
-<script src="js/kapisma.js?v=0.99.75"></script>
-<script src="js/rank.js?v=0.99.75"></script>
-<script src="js/gorevler.js?v=0.99.75"></script>
-<script src="js/ekonomi.js?v=0.99.75"></script>
-<script src="js/pass.js?v=0.99.75"></script>
-<script src="js/istatistik.js?v=0.99.75"></script>
-<script src="js/muzik.js?v=0.99.75"></script>
-<script src="js/notlar.js?v=0.99.75"></script>
-<script src="js/hayalet.js?v=0.99.75"></script>
-<script src="js/online.js?v=0.99.75"></script>
-<script src="js/oda.js?v=0.99.75"></script>
-<script src="js/karakter.js?v=0.99.75"></script>
-<script src="js/gecis.js?v=0.99.75"></script>
-<script src="js/ikon.js?v=0.99.75"></script>
-<script src="js/reklam.js?v=0.99.75"></script>
-<script src="js/paket.js?v=0.99.75"></script>
-<script src="js/tanitim.js?v=0.99.75"></script>
-<script src="js/game.js?v=0.99.75"></script>
-<script src="js/screens.js?v=0.99.75"></script>
-<script src="js/arkadas.js?v=0.99.75"></script>
-<script src="js/canli.js?v=0.99.75"></script>
-<script src="js/olcum.js?v=0.99.75"></script>
+<script src="js/dil/en.js?v=0.99.76"></script>
+<script src="js/dil.js?v=0.99.76"></script>
+<script src="js/engine.js?v=0.99.76"></script>
+<script src="js/levels.js?v=0.99.76"></script>
+<script src="js/bolumler.js?v=0.99.76"></script>
+<script src="js/gen.js?v=0.99.76"></script>
+<script src="js/sarnic.js?v=0.99.76"></script>
+<script src="js/kapisma-ag.js?v=0.99.76"></script>
+<script src="js/kapisma.js?v=0.99.76"></script>
+<script src="js/rank.js?v=0.99.76"></script>
+<script src="js/gorevler.js?v=0.99.76"></script>
+<script src="js/ekonomi.js?v=0.99.76"></script>
+<script src="js/pass.js?v=0.99.76"></script>
+<script src="js/istatistik.js?v=0.99.76"></script>
+<script src="js/muzik.js?v=0.99.76"></script>
+<script src="js/notlar.js?v=0.99.76"></script>
+<script src="js/hayalet.js?v=0.99.76"></script>
+<script src="js/online.js?v=0.99.76"></script>
+<script src="js/oda.js?v=0.99.76"></script>
+<script src="js/karakter.js?v=0.99.76"></script>
+<script src="js/gecis.js?v=0.99.76"></script>
+<script src="js/ikon.js?v=0.99.76"></script>
+<script src="js/reklam.js?v=0.99.76"></script>
+<script src="js/paket.js?v=0.99.76"></script>
+<script src="js/tanitim.js?v=0.99.76"></script>
+<script src="js/game.js?v=0.99.76"></script>
+<script src="js/screens.js?v=0.99.76"></script>
+<script src="js/arkadas.js?v=0.99.76"></script>
+<script src="js/canli.js?v=0.99.76"></script>
+<script src="js/olcum.js?v=0.99.76"></script>
 </body>
 </html>

@@ -393,7 +393,7 @@
   // yalnizDoldur === true: yalnız kartları ve sayıları tazele, ekran değişmez (Yarışma sekmesi kullanır)
   function home(yalnizDoldur) {
     var s = save();
-    $('selamAd').textContent = (s.profile && s.profile.name) || 'Tırmanıcı';
+    $('selamAd').textContent = adYazi((s.profile && s.profile.name) || 'Tırmanıcı');
     // dokun ve başla (v0.64): Hikâye'de sıradaki bölüm (geçilmemiş ilk bölüm); bölge ve bölgedeki ilerleme yazar
     // v0.99.51 iki yol: etkin yolun sıradaki bölümü (Sarnıç'ta OYNA turkuaz, bölüm çipinde kısım adı)
     var cur = G.siradakiOyna ? G.siradakiOyna() : G.siradaki(), bitti = G.hikayeBitti(), curDef = G.levelDef(cur), cb = (s.best || {})[cur] || {};
@@ -1291,6 +1291,9 @@
   var tabloTur = 'haftalik', tabloIstek = 0, tabloBen = null;
   var KANCA_SVG = '<svg viewBox="0 0 40 64" aria-hidden="true"><path d="M20 2v30a10 10 0 1 1-10 10" fill="none" stroke="#15112a" stroke-width="9" stroke-linecap="round"/><path d="M20 2v30a10 10 0 1 1-10 10" fill="none" stroke="#d9dde0" stroke-width="4.5" stroke-linecap="round"/><path d="M10 42l-4-5" stroke="#15112a" stroke-width="9" stroke-linecap="round"/><path d="M10 42l-4-5" stroke="#d9dde0" stroke-width="4.5" stroke-linecap="round"/></svg>';
   function sayi(n) { return (+n || 0).toLocaleString('tr-TR'); }
+  // v0.99.76: kullanıcı girdisi (oyuncu adı) sözlük çevirisinden geçmez (dil.js → data-dil-yok); "Deneme" adı İngilizcede "Tries" olmasın
+  function adEl(ad) { var e = document.createElement('bdi'); e.setAttribute('data-dil-yok', ''); e.textContent = adYazi(ad); return e; }
+  function adYazi(ad) { ad = ad == null ? '' : String(ad); return ad === 'Tırmanıcı' ? tx(ad) : ad; } // varsayılan ad (boş bırakılınca) dile göre yazılır
   function yeniEl(tag, cls, yazi) { var e = document.createElement(tag); if (cls) e.className = cls; if (yazi != null) e.textContent = yazi; return e; }
   function oynaTur(tur) { if (tur === 'gunluk') G.startDaily(); else G.startWeekly(); }
   // v0.96: bitişli Günlük'te puan süreden gelir (10000 − süre × 10); listede süre yazılır, bitiremeyen metresiyle
@@ -1300,7 +1303,7 @@
   function tabloSatir(sira, r, ben, tur) {
     var li = yeniEl('li', ben ? 'ben' : '');
     li.appendChild(yeniEl('b', 'sr-halka', sira));
-    var ad = yeniEl('span', 'sr-ad', r.ad); if (ben) ad.appendChild(yeniEl('i', 'sr-sen', 'sen')); if (r.yapay) { ad.appendChild(yeniEl('i', 'sr-yapay', 'yapay')); li.classList.add('yapay'); }
+    var ad = yeniEl('span', 'sr-ad'); ad.appendChild(adEl(r.ad)); if (ben) ad.appendChild(yeniEl('i', 'sr-sen', 'sen')); if (r.yapay) { ad.appendChild(yeniEl('i', 'sr-yapay', 'yapay')); li.classList.add('yapay'); }
     li.appendChild(ad);
     li.appendChild(yeniEl('small', '', r.metre ? sayi(r.metre) + ' m' : ''));
     li.appendChild(yeniEl('em', '', puanYazi(tur, r.puan)));
@@ -1309,7 +1312,7 @@
   function podyumEtiket(sira, r, ben, tur) {
     var li = yeniEl('li', 'sr-p p' + sira + (ben ? ' ben' : ''));
     li.appendChild(yeniEl('b', 'sr-madalya', sira));
-    var ad = yeniEl('span', 'sr-ad', r.ad); li.appendChild(ad);
+    var ad = yeniEl('span', 'sr-ad'); ad.appendChild(adEl(r.ad)); li.appendChild(ad);
     li.appendChild(yeniEl('em', '', puanYazi(tur, r.puan)));
     li.appendChild(yeniEl('small', '', ben ? 'sen' : r.yapay ? 'yapay' : r.metre ? sayi(r.metre) + ' m' : ''));
     if (r.yapay) li.classList.add('yapay');
@@ -1462,7 +1465,7 @@
     var done = keys.filter(function (k) { return best[k].done; }).map(Number);
     var ff = 0, perfect = 0, flow = 0, total = 0;
     keys.forEach(function (k) { var b = best[k]; ff += b.ff || 0; if (b.perfect) perfect++; if (b.flow) flow++; total += b.reward || 0; });
-    $('pAd').textContent = (s.profile && s.profile.name) || 'Tırmanıcı';
+    $('pAd').textContent = adYazi((s.profile && s.profile.name) || 'Tırmanıcı');
     susUygula(); // v0.99.60: çerçeve ve rozet
     $('pHesap').textContent = 'Misafir · ilerleme bu cihazda';
     $('pHiz').textContent = tx('{n} m/sn', { n: fmt(st.maxSpeed, 1) });

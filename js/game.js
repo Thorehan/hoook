@@ -3358,10 +3358,12 @@
   function kapRakipKart(A, M) {
     var SUS = A.ag && A.ag.canli ? profilSus(A.ag.gor || {}) : { cerceve: null, rozet: null };
     return '<div class="kp-oy kp-rakip"><i class="kp-civi" aria-hidden="true"></i><span class="kp-cv"><canvas id="kpRakipC" width="96" height="96" aria-hidden="true"></canvas>' + (SUS.cerceve ? '<img class="kp-cerceve" src="' + SUS.cerceve + '" alt="">' : '') + '</span>' +
-      '<b>' + (SUS.rozet ? '<img class="kp-rozet" src="' + SUS.rozet + '" alt="">' : '') + (A.ag ? kapAdTemiz(M.rakip.ad) : dl(M.rakip.ad)) + '</b><small class="' + kapEtiketSinif(A.ag) + '">' + dl(kapEtiket(A.ag)) + '</small></div>';
+      '<b>' + (SUS.rozet ? '<img class="kp-rozet" src="' + SUS.rozet + '" alt="">' : '') + (A.ag ? adBdi(kapAdTemiz(M.rakip.ad)) : dl(M.rakip.ad)) + '</b><small class="' + kapEtiketSinif(A.ag) + '">' + dl(kapEtiket(A.ag)) + '</small></div>';
   }
   function kapGorevYazi(g) { return dl(g.metin, { n: g.n % 1 ? fmt(g.n, 1) : g.n }); }
   function kapAdTemiz(s) { return String(s || '').replace(/[<>&"]/g, '').slice(0, 16); }
+  // v0.99.76: oyuncu adı çeviriden muaf (dil.js → data-dil-yok); yalnız varsayılan ad 'Tırmanıcı' dile göre yazılır
+  function adBdi(s) { var a = String(s == null ? '' : s); return '<bdi data-dil-yok>' + (a === 'Tırmanıcı' ? dl(a) : a) + '</bdi>'; }
   // geri sayım bitti: ranked ücreti kesilir (vazgeçilirse ya da rakip bulunmazsa kesilmez), perde yukarı kayar, maç başlar
   function kapBasla() {
     if (!kap || kap.faz === 'mac') return;
@@ -3725,7 +3727,7 @@
     $('kart').className = 'kart sonuc kap-sonuc' + (ben ? ' kazandi' : '');
     $('kart').innerHTML =
       '<div class="sonuc-bas"><h2>' + title + '</h2><span>' + dl(KAP_AD[kap.mod]) + (R ? ' · ' + dl('Ranked') : '') + ' · ' + dl(KAP_NEDEN[s.neden] || '') + '</span></div>' +
-      '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, ben) + satir('rakip', dl(M.rakip.ad), ' <small class="kp-yapay">' + dl('yapay') + '</small>', b, s.kazanan === 'rakip') + '</div>' +
+      '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, ben) + satir('rakip', M.ag ? adBdi(kapAdTemiz(M.rakip.ad)) : dl(M.rakip.ad), ' <small class="kp-yapay">' + dl('yapay') + '</small>', b, s.kazanan === 'rakip') + '</div>' +
       altinHtml + kapRankHtml(rankSonuc) + passSatir() +
       (R ? '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeni maç') + '</button>' +
         '<div class="dur-iki"><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>'
@@ -3768,7 +3770,7 @@
       var neden = kap.mod === 'yaris' && a.status === 'won' ? 'Tepeye vardın' : a.sondu ? 'Söndün' : 'Süre doldu';
       $('kart').className = 'kart sonuc kap-sonuc ag-bekliyor';
       $('kart').innerHTML = '<div class="sonuc-bas"><span class="ag-kanca" aria-hidden="true"><i></i></span><span>' + dl(neden) + ' · ' + dl('{ad} bekleniyor', { ad: ad }) + '</span></div>' +
-        '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, false) + satir('rakip', ad, arkEk, null, false) + '</div>';
+        '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, false) + satir('rakip', adBdi(ad), arkEk, null, false) + '</div>';
       showSheet();
       return;
     }
@@ -3779,7 +3781,7 @@
     $('kart').className = 'kart sonuc kap-sonuc' + (ben ? ' kazandi' : '');
     $('kart').innerHTML =
       '<div class="sonuc-bas"><h2>' + dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin') + '</h2><span>' + dl(KAP_AD[kap.mod]) + ' · ' + dl(canli ? 'Sıradan' : 'Arkadaş odası') + ' · ' + nd + '</span></div>' +
-      '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, ben) + satir('rakip', ad, arkEk, s.rakip, s.kazanan === 'rakip') + '</div>' +
+      '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, ben) + satir('rakip', adBdi(ad), arkEk, s.rakip, s.kazanan === 'rakip') + '</div>' +
       passSatir() + '<p class="ag-rovans" id="agRovans" aria-live="polite"></p>' +
       '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Rövanş') + '</button>' +
       '<div class="dur-iki"><button type="button" id="kapOdayaBtn">' + dl(canli ? 'Yeni rakip' : 'Odaya dön') + '</button><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>';
@@ -4299,7 +4301,7 @@
     ONLINE.gonder(save, tahta, ad, puan, metre).then(function () { persist(); return ONLINE.tablo(tahta, 100); }).then(function (rows) {
       var oz = ONLINE.ozet(rows, ONLINE.kimlik(save), 5);
       yaz('<b>' + dl('Skor tablosu') + ' · ' + (oz.sira ? dl('{s}. sıradasın ({n} oyuncu)', { s: oz.sira, n: oz.toplam }) : dl('ilk 100 dışındasın')) + '</b><ol>' +
-        oz.liste.map(function (r) { return '<li class="' + (r.ben ? 'ben' : '') + '"><span>' + r.sira + '. ' + r.ad + '</span><em>' + r.puan + '</em></li>'; }).join('') + '</ol>' +
+        oz.liste.map(function (r) { return '<li class="' + (r.ben ? 'ben' : '') + '"><span>' + r.sira + '. ' + adBdi(r.ad) + '</span><em>' + r.puan + '</em></li>'; }).join('') + '</ol>' +
         '<button type="button" class="metin-btn tablo-tam" id="tamTabloBtn">Tam tablo ›</button>');
       // v0.89: tam tablo Sıralama sekmesinde; oyundan çıkarken döngü durur (Market kısayolu gibi)
       var tb = $('tamTabloBtn'); if (tb) tb.onclick = function () {

@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.75)
+## Son durum (v0.99.76)
 
+- **v0.99.76** (08/12/2026, Fable Görev 20): oyuncu adı çeviriden muaf. Oyuncunun yazdığı adlar, rakip adları, skor tablosu adları ve oda kodu sözlükten geçmez ("Deneme" artık İngilizcede "Tries" olmuyor); varsayılan ad "Tırmanıcı" dile göre yazılır. Test `node tools/ad-dil-test.js`. Sıradaki: Görev 20 Aşama 3 (Market B + Koleksiyon A).
 - **v0.99.75** (08/12/2026, Fable Görev 19 A): "Yeni: Kapışma!" balonu VS'nin üstünde, hiçbir "Yeni" balonu yazı, sayı ya da çubuk örtmüyor (dört boy, TR+EN ölçüldü); Kış Işığı şeridinin sağında sıradaki ödülün küçük çizimi (`js/pass.js` verisi; hazır, son basamak, tamam, kilitli, sezon arası). "Başlamak için dokun" geri gelmeyecek (Törehan). Sıradaki: telefon testi §93–§94; Görev 19 B (Aşama 3 taslağı) Fable'dan.
 - **v0.99.74** (08/12/2026, Fable Görev 18, görsel dil Aşama 2; Törehan: E düzeni + D, Çıra %22 ipte asılı, geçiş B; Fable: sekme hep etiketli, Dolap, Ödül pass şeridinde): yeni ana ekran (Çıra ortada, yan madalyonlar Günlük · Bugün | Haftalık · Dolap, Kış Işığı şeridi, OYNA + VS Kapışma; arka planda sıradaki bölümün bulanık sahnesi), 60 px etiketli sekme çubuğu, OYNA geçişi B ve ters geçiş (Hikâye, Günlük, Haftalık; Kapışma eski kesme). `?eski=ana` eski ana ekran, `?eski=1` bütün eski görünüş. Mekanik aynı. Sıradaki: Törehan'ın telefon testi §93 (geçiş akıcılığı, ucuz Android'de kare süresi `?gecis_olc=1&olcum=1`), sonra Aşama 3 (Market ve Koleksiyon; `docs/gorsel-dil/plan.md`).
 

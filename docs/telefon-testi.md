@@ -495,6 +495,12 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 95. Oyuncu adı çevrilmiyor (v0.99.76, Görev 20, 3 dk)
+Adres: https://thorehan.github.io/hoook/
+- [ ] Ayarlar'dan İngilizceyi seç. Adın ana ekranda ve Profil'de yazdığın gibi mi duruyor (ör. "Deneme" → "Tries" olmamalı)?
+- [ ] Haftalık Kuyu skor tablosunda ve podyumda adlar yazıldığı gibi mi? Adı boş bırakılmış oyuncular İngilizcede "Climber" mı görünüyor?
+- [ ] Arkadaşla Kapışma odasında iki oyuncunun adı ve oda kodu değişmeden mi görünüyor? Maç sonunda rakip adı doğru mu?
+
 ## 94. Ana ekran küçük düzeltmeler (v0.99.75, Görev 19 A, 5 dk)
 Adres: https://thorehan.github.io/hoook/
 - [ ] "Yeni: Kapışma!" balonu (Kapışma'yı hiç açmamış kayıtta) VS düğmesinin hemen üstünde mi? Kış Işığı şeridinin sayısını ya da çubuğunu örtüyor mu? VS'ye dokununca balon kalkıp OYNA eski yerine çıkıyor mu?
