@@ -326,7 +326,7 @@ if (!only && G.createBolum) {
       const ikinci = sn > T.kisaSayi, no = ikinci ? sn - T.kisaSayi : sn;
       const def = ikinci ? G.createKisaIkinci(no) : G.createKisa(no);
       const a = play(def, 'rahat'), b = play(def, 'akis'), c = play(def, 'rahat', def.ffRoute);
-      const ff = c.s.fireflies.filter(f => f.got && f.zincir == null).length, akisli = (def.dalSay || 0), ffT = c.s.fireflies.filter(f => f.zincir == null).length;
+      const ff = c.s.fireflies.filter(f => f.got && f.zincir == null).length, akisli = (def.dalSay || 0) + (def.ustaFF || 0), ffT = c.s.fireflies.filter(f => f.zincir == null).length;
       let akisYedek = '';
       if (!b.ok) { const y = akisNisanla(def); akisYedek = y.won && y.max >= def.flow ? ` (nişanla akış: GEÇTİ x${y.max})` : ' (nişanla akış da KALDI)'; if (!(y.won && y.max >= def.flow)) allOk = false; }
       const neden = [!a.ok && 'rahat kaldı', !c.ok && 'ateşböceği rotası kaldı (' + c.why + ')', ff < ffT - akisli && 'ateşböceği ' + ff + '/' + ffT + ' (' + akisli + ' akışla)', ffT < 1 && 'ateşböceği yok', def.fenerler.length && !def.fenerli && 'fener var'].filter(Boolean);

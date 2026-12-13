@@ -3128,3 +3128,33 @@ html.oyun4.buyuk-yazi .hikaye-kart span { font-size: 16px; line-height: 22px; }
   color: var(--g-k); font: 800 16px/20px var(--g-font-baslik); }
 @keyframes denemeNotGir { from { opacity: 0; transform: translate(-50%, -12px); } }
 @media (prefers-reduced-motion: reduce) { #oyunEkrani #soruKatman > .kart.soru-kart, .deneme-not { animation: none; } }
+
+/* ---------- ilk bölge pilotu (v0.99.92, Görev 26; ?pilot=1, docs/pilot-bolge1.md) ---------- */
+/* haritada yıldız kapısı: kilitli halkanın altında küçük asılı hap "n yıldız daha" (büyüme yok) */
+.hr-halka .hr-kapi { position: absolute; z-index: 2; top: 50%; display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px 3px 6px; border-radius: var(--g-r-hap); background: var(--g-panel); border: var(--g-kontur) solid var(--g-k); box-shadow: var(--g-taban-panel);
+  color: var(--g-krem); font: var(--g-yazi-etiket); white-space: nowrap; pointer-events: none; }
+.hr-halka .hr-kapi.sag { left: calc(100% + 8px); transform: translateY(-50%) rotate(-2deg); }
+.hr-halka .hr-kapi.sol { right: calc(100% + 8px); transform: translateY(-50%) rotate(2deg); }
+.hr-halka .hr-kapi .hr-kapi-y svg { width: 13px; height: 13px; }
+.hr-halka .hr-kapi .hr-kapi-y svg + svg { display: none; }
+.hr-halka .hr-kapi .hr-kapi-y svg.dolu path { fill: var(--g-ates); stroke: var(--g-k); }
+.hr-halka.kapi .hr-yildiz { display: none; }
+/* bölüm sayfası: kapı paneli ve yıldızı eksik bölümler (her satır dokunulur, ≥ 48 px) */
+#hrKatman .pilot-kapi { margin: 4px 0 2px; padding: var(--g-b3) var(--g-b4); text-align: left; }
+#hrKatman .pilot-kapi .pk-bas { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font: 800 20px/24px var(--g-font-baslik); color: var(--g-krem); }
+#hrKatman .pilot-kapi .pk-bas .ik { width: 22px; height: 22px; flex: none; }
+#hrKatman .pilot-kapi .pk-alt { margin: 6px 0 0; font: var(--g-yazi-govde); color: var(--g-soluk); }
+#hrKatman .pk-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+#hrKatman .pk-liste li { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+#hrKatman .pk-bolum { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: 52px; margin: 0; padding: 4px 2px;
+  border-radius: 12px; background: var(--g-panel2); border: var(--g-kontur) solid var(--g-k); box-shadow: none; color: var(--g-krem); cursor: pointer; }
+#hrKatman .pk-bolum:active { transform: translateY(2px); }
+#hrKatman .pk-no { font: 800 17px/1 var(--g-font-baslik); color: var(--g-krem); }
+#hrKatman .pk-y svg { width: 11px; height: 11px; }
+#hrKatman .pk-y svg.dolu path { fill: var(--g-ates); stroke: var(--g-k); }
+@media (hover: hover) { #hrKatman .pk-bolum:hover { background: var(--g-panel); } }
+/* sonuç kartı: sıradaki yenilik ve pilot notu (küçük, sakin) */
+.pilot-satir { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 6px auto 8px; max-width: 100%; text-align: center; font: var(--g-yazi-etiket); color: var(--g-krem); }
+.pilot-satir span { opacity: .9; }
+.pilot-satir small { font: 700 11px/14px var(--g-font-govde); color: var(--g-soluk); }

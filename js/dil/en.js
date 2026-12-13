@@ -1645,6 +1645,32 @@
     'Biraz': 'A bit',
     'Hayır': 'No',
     'Tam kararında': 'Just right',
-    'Belki': 'Maybe'
+    'Belki': 'Maybe',
+    // v0.99.92 (Görev 26): ilk bölge pilotu
+    'Uzan': 'Reach',
+    'Mavi Halka': 'Blue Ring',
+    'Su Geliyor': 'Water Rising',
+    'Kısa Yol': 'Shortcut',
+    'Parlayan halkada ateşböceği var. Yol öbür yanda da sürer: ateşböceği için onun yanına bas.': 'The glowing ring holds a firefly. The path goes on the other side too: tap its side to get the firefly.',
+    'Mavi oklu halkaya tutun ve bırak: yukarı fırlarsın. Havadaki ateşböcekleri uçarken alınır.': 'Grab the blue arrow ring and let go: you shoot up. Fireflies in the air are caught while you fly.',
+    'Su aşağıdan yükseliyor. Asılı bekleme: ipi halkaya varmadan bırak, havadayken sıradakine bas.': 'Water rises from below. Don\'t hang around: let go before you reach the ring and tap the next one in the air.',
+    'Halkalar uzun yoldan da çıkar. Varmadan bırakıp havadan uzaktakine tutunursan iki halka atlarsın: Kusursuz için kısa yol.': 'The long way gets you out too. Let go before you arrive and grab the far ring in the air to skip two rings: the shortcut for Flawless.',
+    'İp halkaya varmadan hemen önce bırak: TAM! Seni daha yükseğe iter: yukarıdaki parlayan halkaya yetişirsen iki halka atlarsın.': 'Let go just before the rope reaches the ring: PERFECT! It pushes you higher: reach the glowing ring above to skip two rings.',
+    'Parlayan halka yanda: o yana bas, ateşböceği senin.': 'Glowing ring to the side: tap that side, the firefly is yours.',
+    'Mavi halka: tutun, bırak, uç!': 'Blue ring: grab, let go, fly!',
+    'Su yükseliyor. Asılı bekleme.': 'Water is rising. Don\'t hang around.',
+    'Varmadan bırak, havada sıradakine bas: akış!': 'Let go before you arrive, tap the next in the air: flow!',
+    'Kısa yol': 'Shortcut',
+    'Kutu ve kapak': 'Box and lid',
+    'Bölge sonu': 'Region end',
+    'Sıradaki bölümde: {s}': 'Next level: {s}',
+    '{n} bölüm sonra: {s}': 'In {n} levels: {s}',
+    '{b}. bölüm için {n} yıldız daha': '{n} more stars for level {b}',
+    'Pilot: ateşböceği, görev ve pass sayılmaz.': 'Pilot: fireflies, tasks and pass don\'t count.',
+    'deneme: ilk bölge pilotu': 'test: first region pilot',
+    'Pilot: skor tabloya gönderilmedi.': 'Pilot: score not sent to the leaderboard.',
+    '{n} yıldız daha': '{n} more stars',
+    'Bu bölüm {a}–{b}. bölümlerden {y} yıldızla açılır. Şimdi {s} yıldızın var.': 'This level opens with {y} stars from levels {a}–{b}. You have {s} stars now.',
+    'Yıldızı eksik bölümler:': 'Levels missing stars:'
   });
 })(typeof window !== 'undefined' ? window : this);

@@ -8,6 +8,7 @@
   var O4 = !(window.KuyuGorunum && window.KuyuGorunum.oyunEski); // v0.99.82 görsel dil Aşama 4 (oyun içi), ?eski=oyun ya da ?eski=1 eski görünüş
   function afisYazi(px) { return window.KuyuGorunum ? window.KuyuGorunum.afis(px) : '800 ' + px + 'px "Baloo 2", system-ui, sans-serif'; }
   var E = window.KuyuEngine, HAND = window.KuyuLevels, GEN = window.KuyuGen, GOREV = window.KuyuGorev, EKO = window.KuyuEkonomi, IST = window.KuyuIstat, NOT = window.KuyuNotlar, HY = window.KuyuHayalet, ONLINE = window.KuyuOnline, CFG = E.CFG;
+  if (window.KuyuPilot && window.KuyuPilot.ACIK) HY = null; // v0.99.92: pilotta bölüm hayaleti yok (gerçek 'kuyu.hayalet' kaydına yazılmaz)
   var $ = function (id) { return document.getElementById(id); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -19,8 +20,12 @@
   };
 
   // ---------- kayıt ----------
-  var KEY = 'kuyu.v2';
+  // v0.99.92 (Görev 26): ilk bölge pilotu (?pilot=1, js/pilot.js). Pilot kendi kaydında ('kuyu.pilot') yeni bir oyuncu gibi başlar;
+  // gerçek kayda ('kuyu.v2'), hayalete ve cüzdana dokunmaz. Kayıt taşımaları pilotta çalışmaz (hikayeV en günceliyle başlar).
+  var PILOT = window.KuyuPilot && window.KuyuPilot.ACIK ? window.KuyuPilot : null;
+  var KEY = PILOT ? PILOT.ANAHTAR : 'kuyu.v2';
   var save = { best: {}, last: 1, mute: false, haptics: true, endless: { score: 0, meters: 0, combo: 0 }, maxLevel: 1, profile: null, stats: { maxSpeed: 0, bestReward: 0 }, seen: {} };
+  if (PILOT && window.KuyuGecis) save.hikayeV = window.KuyuGecis.SURUM_MAKARA;
   try { var raw = localStorage.getItem(KEY); if (raw) save = Object.assign(save, JSON.parse(raw)); } catch (e) {}
   var YENI_KAYIT = !raw; // v0.99.65 (Görev 7): bu cihazda ilk açılış (ölçüm hunisinin başı)
   if (!save.stats) save.stats = { maxSpeed: 0, bestReward: 0 };
@@ -636,6 +641,7 @@
   function acikMi(n) {
     n = Math.floor(n) || 1; if (n <= 1) return true; var b = save.best || {};
     if (sarnicMi(n)) return sarnicAcik() && (n === SARNIC_ILK || !!(b[n] && b[n].done) || !!(b[n - 1] && b[n - 1].done)); // v0.99.51: Sarnıç kendi içinde sıralı, 83'ten sonra
+    if (PILOT && !(b[n] && b[n].done) && pilotKapiEksik(n) > 0) return false; // v0.99.92: pilotun yıldız kapısı (sıralı ilerlemeye ek)
     return !!(b[n] && b[n].done) || !!(b[n - 1] && b[n - 1].done);
   }
   // ---------- İki yol: Kuyu ve Sarnıç (v0.99.51, Aşama 2, Fable onayı 06/12; docs/sarnic/iki-yol.md) ----------
@@ -774,6 +780,7 @@
   }
 
   function startLevel(n) {
+    if (PILOT && !acikMi(Math.floor(n) || 1) && pilotKapiEksik(Math.floor(n) || 1) > 0) { goLevels(); return; } // v0.99.92: kapı kapalıysa harita (kilit ve eksik yıldız orada)
     istatBitir('terk');
     dailyKey = null; weekKey = null; meydan = null; yuzDeneme = 0;
     mode = 'level'; yeni = true;
@@ -826,7 +833,7 @@
   // v0.94: sıradaki bölüme haritadan geçilir: Çıra bir üst halkaya atlar, bölüm kendiliğinden başlar (screens.js → ileri)
   function sonrakiBolum() {
     var b = sonrakiNo();
-    if (!b) { goLevels(); return; }
+    if (!b || (PILOT && !acikMi(b))) { goLevels(); return; } // v0.99.92: pilotun kapısı kapalıysa haritaya
     if (!(window.KuyuScreens && window.KuyuScreens.ileri)) { startLevel(b); return; }
     istatBitir('terk'); closePause(); paused = true; if (sim) E.release(sim);
     window.KuyuScreens.ileri(levelNo, b);
@@ -1268,7 +1275,7 @@
         rozet('r-akis' + (combo >= 2 ? ' aktif' : ''), 'akis', 'x' + combo, dl('akış'), dl('akış x{n}', { n: combo }), alevPip(combo)) +
         rozet('r-hiz' + (mult > 1 ? ' aktif' : ''), 'hiz', 'x' + fmt(mult, 2), dl('çarpan'), dl('çarpan x{n} (hız ve ustalık)', { n: mult.toFixed(2) }));
     } else {
-      hudHedef(firlatKosu() ? '<span class="kg-mini su-deneme">' + dl('deneme: fırlatma {s}', { s: sim.firlat.ad }) + '</span>' : ''); // v0.99.72: fırlatma denemesi işareti (yoksa bugünkü gibi boş)
+      hudHedef((PILOT ? '<span class="kg-mini su-deneme">' + dl('deneme: ilk bölge pilotu') + '</span>' : '') + (firlatKosu() ? '<span class="kg-mini su-deneme">' + dl('deneme: fırlatma {s}', { s: sim.firlat.ad }) + '</span>' : '')); // v0.99.72: fırlatma denemesi işareti (yoksa bugünkü gibi boş); v0.99.92: ilk bölge pilotu işareti
       var n = E.fireflyCount(sim), ffT = sim.fireflies.length, shots = sim.shots - sim.misses, kalan = def.par - shots;
       var kusursuz = kalan >= 0 && !sim.donus, akisTam = sim.maxCombo >= def.flow;
       var key2 = 'l' + n + '|' + combo + '|' + shots + '|' + sim.maxCombo + '|' + (sim.donus || 0) + '|' + sim.alevPuan + sim.alev;
@@ -4133,6 +4140,29 @@
     var m = (ffT > 0 && (b.ff || 0) >= ffT ? 1 : 0) + (b.perfect ? 1 : 0) + (b.flow ? 1 : 0);
     return m >= 3 ? 3 : m >= 1 ? 2 : 1;
   }
+  // bölümün ateşböceği madalyası için gereken sayı (harita, bölüm sayfası, bölge sonu): halkalar + Sarnıç ve pilotta serbest ateşböcekleri
+  function ffToplam(d) { return (d.rings || []).filter(function (r) { return r[2] === 'ff'; }).length + (d.sarnic || d.pilot ? (d.fireflies || []).length : 0); }
+  // ---------- ilk bölge pilotu (v0.99.92, Görev 26; js/pilot.js) ----------
+  // Yıldız kapısı: KAPI.bolum, sıralı ilerlemeye ek olarak KAPI.ilk–KAPI.son bölümlerinden KAPI.yildiz yıldız ister.
+  function pilotYildiz() {
+    if (!PILOT) return 0; var K = PILOT.KAPI, t = 0;
+    for (var n = K.ilk; n <= K.son; n++) t += yildiz(bestKayit()[n], ffToplam(levelDef(n)));
+    return t;
+  }
+  function pilotKapiEksik(n) { return PILOT && n === PILOT.KAPI.bolum ? Math.max(0, PILOT.KAPI.yildiz - pilotYildiz()) : 0; }
+  // yıldızı eksik bölümler (bölüm sayfası): [{ n, y }] (y: bugünkü yıldız, 3'ten az)
+  function pilotEksikler() {
+    var K = PILOT ? PILOT.KAPI : null, o = []; if (!K) return o;
+    for (var n = K.ilk; n <= K.son; n++) { var y = yildiz(bestKayit()[n], ffToplam(levelDef(n))); if (y < 3) o.push({ n: n, y: y }); }
+    return o;
+  }
+  // sonuç kartı: "2 bölüm sonra: Yay" gibi küçük, sakin bir satır + pilot notu
+  function pilotSatir(n) {
+    var y = PILOT.yenilikSonra(n), k = y ? y.no - n : 0;
+    var yz = !y ? '' : k <= 1 ? dl('Sıradaki bölümde: {s}', { s: dl(y.ad) }) : dl('{n} bölüm sonra: {s}', { n: k, s: dl(y.ad) });
+    var e = pilotKapiEksik(PILOT.KAPI.bolum), kapi = n < PILOT.KAPI.bolum && e > 0 && n >= PILOT.KAPI.bolum - 6 ? dl('{b}. bölüm için {n} yıldız daha', { b: PILOT.KAPI.bolum, n: e }) : '';
+    return '<p class="pilot-satir">' + (yz ? '<span>' + yz + '</span>' : '') + (kapi ? '<span>' + kapi + '</span>' : '') + '<small>' + dl('Pilot: ateşböceği, görev ve pass sayılmaz.') + '</small></p>';
+  }
   var YILDIZ_YOL = 'M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z';
   function yildizHtml(n, cls) {
     var h = '<span class="yildizlar' + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + (window.KuyuDil ? window.KuyuDil.T('{n} yıldız', { n: n }) : n + ' yıldız') + '">';
@@ -4277,24 +4307,24 @@
       reward: Math.max(b.reward || 0, reward), speed: Math.max(b.speed || 0, speed)
     };
     if (b.kralice || sim.kralice) yeniKayit.kralice = true;
-    var kraliceOd = sim.kralice && !b.kralice ? EKO.kazan(save, EKO.KRALICE_ATES) : 0; // v0.99.19: bir kez
+    var kraliceOd = sim.kralice && !b.kralice && !PILOT ? EKO.kazan(save, EKO.KRALICE_ATES) : 0; // v0.99.19: bir kez (v0.99.92: pilotta ödül yok)
     var yYeni = yildiz(yeniKayit, ffT), yIpucu = yildizIpucu(yeniKayit, ffT);
     noteStats(speed, reward);
     if (levelNo < BOLUM_SAYI && levelNo + 1 > save.maxLevel) save.maxLevel = levelNo + 1;
     if (levelNo === SARNIC_KAPI && first && SARNIC_YAYIN) { save.yol = 'sarnic'; save.sarnicDuyuru = true; } // v0.99.51 (Fable S1): 83 ilk kez geçilince etkin yol Sarnıç; açılış kartı gerekmez (sonuç kartı duyurur)
     persist();
     // yalnızca ilk kez alınan ateşböcekleri (v0.92: kısa bölüme taşınan uzun bölümde toplananlar odenen'de, ikinci kez ödenmez)
-    var onceOd = Math.max(b.ff || 0, b.odenen || 0), odenen = EKO.bolumOde(save, onceOd, Math.max(onceOd, ff));
-    var altinOd = altinOdeKos(); if (altinOd) persist(); // v0.99.33: altın (v0.99.35: ranked açıkken)
+    var onceOd = Math.max(b.ff || 0, b.odenen || 0), odenen = PILOT ? 0 : EKO.bolumOde(save, onceOd, Math.max(onceOd, ff)); // v0.99.92: pilot koşusu ateşböceği, altın, görev ve PP vermez
+    var altinOd = PILOT ? 0 : altinOdeKos(); if (altinOd) persist(); // v0.99.33: altın (v0.99.35: ranked açıkken)
     if (b.odenen) yeniKayit.odenen = b.odenen;
-    passOlay('bolum', { yeni: first, madalya: (newFF ? 1 : 0) + (newPerfect ? 1 : 0) + (newFlow ? 1 : 0) }); // v0.99.60: yeni bölüm 6, yeni madalya 3 PP
-    var kaz = recordRun({ mode: 'level', won: true, ff: ff, boosts: sim.boosts, gates: sim.gates, maxCombo: firlatAkisGorev(sim.maxCombo), speed: speed, perfect: perfect });
+    if (!PILOT) passOlay('bolum', { yeni: first, madalya: (newFF ? 1 : 0) + (newPerfect ? 1 : 0) + (newFlow ? 1 : 0) }); // v0.99.60: yeni bölüm 6, yeni madalya 3 PP
+    var kaz = PILOT ? { missions: [], ach: [] } : recordRun({ mode: 'level', won: true, ff: ff, boosts: sim.boosts, gates: sim.gates, maxCombo: firlatAkisGorev(sim.maxCombo), speed: speed, perfect: perfect });
     kaz.kralice = kraliceOd;
     // v0.99.5 (İstişare 8 P1·6): bölgenin son bölümü ilk kez geçildi → kutlama ve bölgeye özel, satılmayan görünüm
     var bAr = bolgeAraligi(levelNo), bOd = null, bSonu = levelNo === bAr.b;
-    if (bSonu) { bOd = EKO.bolgeOdul(save, EKO.bolgeOdulAnahtar(bAr.bi, bAr.ikinci)); if (bOd) persist(); } // v0.99.54: Sarnıç sonu da (sarnic1)
+    if (bSonu && !PILOT) { bOd = EKO.bolgeOdul(save, EKO.bolgeOdulAnahtar(bAr.bi, bAr.ikinci)); if (bOd) persist(); } // v0.99.54: Sarnıç sonu da (sarnic1); v0.99.92: pilotta Koleksiyon'a yazılmaz
     var bYildiz = 0, bTop = 0;
-    if (bSonu) for (var bm = bAr.a; bm <= bAr.b; bm++) { var bdef = levelDef(bm), bk = bestKayit()[bm] || {}; bYildiz += yildiz(bk, (bdef.rings || []).filter(function (r) { return r[2] === 'ff'; }).length); bTop += 3; }
+    if (bSonu) for (var bm = bAr.a; bm <= bAr.b; bm++) { var bdef = levelDef(bm), bk = bestKayit()[bm] || {}; bYildiz += yildiz(bk, ffToplam(bdef)); bTop += 3; }
     var bolgeHtml = bSonu ? '<div class="bolge-sonu' + (bOd ? ' odullu' : '') + '"><b>' + dl('{b} tamam!', { b: dl(BOLGELER[bAr.bi] ? BOLGELER[bAr.bi].ad : 'Bölge') + (bAr.ikinci ? ' · ' + dl('ikinci yolculuk') : '') }) + '</b>' +
       '<span>' + dl('{n} bölüm · {a}/{b} yıldız', { n: bAr.b - bAr.a + 1, a: bYildiz, b: bTop }) + '</span>' +
       (bOd ? '<span class="bs-odul">' + dl('Ödül:') + ' <em>' + bOd.ad + '</em> · ' + dl('Koleksiyon\'da') + '</span>' : '') + '</div>' : '';
@@ -4303,8 +4333,9 @@
     $('kart').innerHTML =
       '<div class="sonuc-bas">' + sonucCira() + '<div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2>' + (O4 ? yildizO4(yYeni) : yildizHtml(yYeni, 'sonuc-yildiz')) +
       (yYeni > yEski ? '<em class="yildiz-yeni">' + dl('YENİ') + '</em>' : '') + '</div><span>' + noYazi(levelNo) + '. ' + (sarnicMi(levelNo) ? dl(def.name) : def.name) + (def.ikinci ? ' · ' + dl('ikinci yolculuk') : '') + (first ? ' · ' + dl('ilk kez geçildi') : deaths ? ' · ' + dl('{n}. deneme', { n: deaths + 1 }) : '') + '</span></div>' +
+      (PILOT ? '' : // v0.99.92: pilotta ödül sayısı ve açıklaması yok (pilot koşusu ödül vermez, alttaki pilot satırı söyler)
       '<div class="odul-satir">' + (O4 && window.KuyuIkon ? window.KuyuIkon.e('ates', 32) : '<i class="ikon-odul" aria-hidden="true"></i>') + '<b id="odulSayi">0</b>' + (recReward ? '<em class="rekor-etiket">REKOR</em>' : '') + '</div>' +
-      '<p class="odul-hesap">' + (mult > 1 ? dl('{b} × x{m} çarpan', { b: base, m: fmt(mult, 2) }) + (E.ustalikPay(sim) > 0 ? ' (' + dl('hız x{h} + ustalık {u}', { h: fmt(E.hizPay(sim), 2), u: fmt(E.ustalikPay(sim), 2) }) + (sim.halkaUsta ? ', ' + dl('{n} halka ustalığı', { n: sim.halkaUsta }) : '') + ')' : '') : dl('Bölüm ödülü · hızlanırsan, TAM bırakırsan ve özel halkaları kullanırsan çarpan artar')) + '</p>' +
+      '<p class="odul-hesap">' + (mult > 1 ? dl('{b} × x{m} çarpan', { b: base, m: fmt(mult, 2) }) + (E.ustalikPay(sim) > 0 ? ' (' + dl('hız x{h} + ustalık {u}', { h: fmt(E.hizPay(sim), 2), u: fmt(E.ustalikPay(sim), 2) }) + (sim.halkaUsta ? ', ' + dl('{n} halka ustalığı', { n: sim.halkaUsta }) : '') + ')' : '') : dl('Bölüm ödülü · hızlanırsan, TAM bırakırsan ve özel halkaları kullanırsan çarpan artar')) + '</p>') +
       bolgeHtml +
       (O4 ? madalyaSonuc(ff, ffT, shots, perfect, flow, newFF, newPerfect, newFlow) : '<div class="madalyalar">' +
       medal(ffT > 0 && ff >= ffT, ICON.ff, 'Ateşböceği', ff + '/' + ffT, newFF, 0) +
@@ -4316,16 +4347,17 @@
       stat(SURE_IK, dl('{n} sn', { n: fmt(time, 1) }), dl('süre {n} saniye', { n: fmt(time, 1) }), recTime) +
       stat(IK.hiz, dl('{n} m/sn', { n: fmt(speed, 0) }), dl('en yüksek hız {n} metre/saniye', { n: fmt(speed, 1) }), recSpeed) +
       (sim.tam ? stat(IK.tam, dl('{n} tam', { n: sim.tam }), dl('{n} kez tam zamanında bıraktın', { n: sim.tam }), false) : '') +
-      (sim.tamKova ? stat(IK.tam, dl('TAM kova +50'), dl('kovaya akışla ve TAM bırakışla girdin, ödüle 50 eklendi'), false) : '') +
-      '</div>' + kazanimHtml(kaz, odenen, altinBilgi(altinOd)) + passSatir() +
-      dolapKisaYol(cuzdanOnce) +
+      (sim.tamKova && !PILOT ? stat(IK.tam, dl('TAM kova +50'), dl('kovaya akışla ve TAM bırakışla girdin, ödüle 50 eklendi'), false) : '') +
+      '</div>' + kazanimHtml(kaz, odenen, altinBilgi(altinOd)) + (PILOT ? '' : passSatir()) +
+      (PILOT ? pilotSatir(levelNo) : '') + // v0.99.92: pilotun sıradaki yenilik satırı ve "ödül sayılmaz" notu
+      (PILOT ? '' : dolapKisaYol(cuzdanOnce)) +
       (acilisSatirF ? acilisSatirF(levelNo) : '') + // v0.99.41 açılış yolu (b): sıradaki açılışa kalan bölüm
-      sonucDugme('<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (sonBolumMu() ? dl('Hikâye') + ' ›' : dl('Bölüm {n}', { n: sonrakiNo() }) + ' ›') + '</button>' +
+      sonucDugme('<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (sonBolumMu() || (PILOT && !acikMi(sonrakiNo())) ? dl('Hikâye') + ' ›' : dl('Bölüm {n}', { n: sonrakiNo() }) + ' ›') + '</button>' +
       '<div class="dur-iki"><button type="button" id="tekrarBtn">Tekrar</button><button type="button" id="bolumlerDonBtn">Bölümler</button></div>');
     showSheet();
     sonucCiraBasla();
     passOynat();
-    countUp($('odulSayi'), reward);
+    if ($('odulSayi')) countUp($('odulSayi'), reward);
     // madalyalar tek tek yanar (CSS) ve her biri bir nota çalar
     [ffT > 0 && ff >= ffT, perfect, flow].forEach(function (ok, i) { if (ok) setTimeout(function () { tone([784, 988, 1175][i], 0.22, 'triangle', 0.05); tone([1568, 1976, 2349][i], 0.12, 'sine', 0.015); }, 380 + i * 280); });
     $('tekrarBtn').onclick = function () { soruAraya(reset); }; // v0.99.86: kapalı denemede soru kartı önce (yoksa hemen)
@@ -4549,6 +4581,7 @@
     var kosu = sim, ad = (save.profile && save.profile.name) || 'Tırmanıcı';
     function yaz(html) { var el = $('skorTablo'); if (el && sim === kosu) el.innerHTML = html; }
     if (MAKARA_DENEME) { yaz('<b>' + dl('Makara denemesi: skor tabloya gönderilmedi.') + '</b>'); return; } // v0.99.57: varsayılandan farklı makara ayarıyla (v0.99.59: ?makara=0) koşu tabloyu karıştırmasın
+    if (PILOT) { yaz('<b>' + dl('Pilot: skor tabloya gönderilmedi.') + '</b>'); return; } // v0.99.92: pilot kaydı gerçek tabloya gitmez
     ONLINE.gonder(save, tahta, ad, puan, metre).then(function () { persist(); return ONLINE.tablo(tahta, 100); }).then(function (rows) {
       var oz = ONLINE.ozet(rows, ONLINE.kimlik(save), 5);
       yaz('<b>' + dl('Skor tablosu') + ' · ' + (oz.sira ? dl('{s}. sıradasın ({n} oyuncu)', { s: oz.sira, n: oz.toplam }) : dl('ilk 100 dışındasın')) + '</b><ol>' +
@@ -5359,6 +5392,8 @@
     startYuzDeneme: function (i, tur) { ac(); startYuzDeneme(i, tur); }, // v0.99.45: ?deneme=yuzen (Sarnıç Aşama 1); v0.99.46: tur 'makara' → ?deneme=tasiyici
     startHikaye: function (n) { ac(); startHikaye(acikMi(n) ? n : siradakiBolum()); },
     acikMi: acikMi,
+    pilot: function () { return PILOT ? { kapi: PILOT.KAPI, eksik: pilotKapiEksik(PILOT.KAPI.bolum), yildiz: pilotYildiz(), eksikler: pilotEksikler() } : null; }, // v0.99.92: ilk bölge pilotu (harita kilidi, bölüm sayfası)
+    ffToplam: ffToplam,
     startEndless: function () { ac(); startEndless(true); }, // v0.64: serbest Sonsuz kalktı; eski bağlantılar Günlük Kuyu'ya
     siradaki: siradakiBolum, hikayeBitti: hikayeBitti,
     // v0.99.51 iki yol (Kuyu ve Sarnıç)

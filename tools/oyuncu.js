@@ -61,6 +61,22 @@ function line(name, r) {
 }
 let bad = 0;
 const STYLES = ['isaret', 'ates', 'hiz', 'akis', 'sadeceSag', 'sadeceSol'];
+// v0.99.92: PILOT=1 node tools/oyuncu.js → yalnız ilk bölge pilotunun 1–6. bölümleri (js/pilot.js); tek taraf 0/6 olmalı. Olağan çıktı değişmez.
+if (process.env.PILOT === '1') {
+  let tek = 0;
+  console.log('== İlk bölge pilotu 1–6 ==');
+  for (let n = 1; n <= 6; n++) {
+    const def = G.createKisa(n);
+    for (const st of STYLES) {
+      const r = play(def, st, st.startsWith('sadece') ? 40 : 120);
+      if (st.startsWith('sadece') && r.s.status === 'won') tek++;
+      if (!st.startsWith('sadece') && r.s.status !== 'won') bad++;
+      console.log(line(`${n}. ${def.name} [${st}]`, r));
+    }
+  }
+  console.log(`Özet: tek taraf geçen ${tek}/12, öbür modellerde geçemeyen ${bad}`);
+  process.exit(tek ? 1 : 0);
+}
 console.log('== El yapımı bölümler ==');
 for (const def of LEVELS) for (const st of STYLES) {
   const r = play(def, st, st.startsWith('sadece') ? 40 : 60);

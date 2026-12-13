@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.91)
+## Son durum (v0.99.92)
+
+- **v0.99.92** (13/12/2026, Fable Görev 26 ilk parça, push edilmedi): ilk bölge pilotu `?pilot=1` (bugünkü oyun aynı; parametresiz çıktılar birebir aynı). Pilot 1–6 yeni tarifler (`js/pilot.js`), 7–17 bugünkü; 18 ve Maden yıldız kapısı (geçici 34), harita kilidi, kapı sayfası, sonuç kartında "sıradaki yenilik". Ayrı kayıt `kuyu.pilot`; ekonomi, görev, pass, skor, canlı yok; ölçüm yalnız grupta `d1p`. Ölçüm ve kapı sayısı önerisi `docs/pilot-bolge1.md`, telefon testi §111. Açık soru: yıldız kuralıyla kapı gerilimi (akışsız oyuncunun 1–17 tavanı 34). Sıradaki: Görev 26 ikinci parça (7–18).
 
 - **v0.99.91** (13/12/2026, Fable Görev 28, push edilmedi): nişan çizgisi herkese ve her modda varsayılan açık (ince + b degradesi; Törehan 13/12). Ayarlar → Oyun → "Nişan çizgisi" (`save.nisan`), `?nisan=0` oturumluk kapatır. Yalnız çizim; motor, nişan kuralı, protokol 3 aynı, rakibin çizgisi çizilmez. Deneme işareti ve ölçüm dışlamaları kalktı; kapalı deneme grubu çizgi açık oynar. 1. bölüm elinde çizgi gizli/soluk. Telefon testi §110. Sıradaki: Görev 26 (pilot).
 

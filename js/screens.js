@@ -423,7 +423,7 @@
     yolCipi();
     sarnicDuyur();
     // bu bölümün hedefleri: ateşböceği noktaları + kusursuz + akış (Sarnıç'ta serbest ateşböcekleri de sayılır: sonuç kartıyla aynı)
-    var ffN = (curDef.rings || []).filter(function (r) { return r[2] === 'ff'; }).length + (sar ? (curDef.fireflies || []).length : 0);
+    var ffN = (curDef.rings || []).filter(function (r) { return r[2] === 'ff'; }).length + (sar || curDef.pilot ? (curDef.fireflies || []).length : 0);
     var hd = '';
     for (var k = 0; k < ffN; k++) hd += '<i class="' + (k < (cb.ff || 0) ? 'var' : '') + '"></i>';
     hd += '<i class="m' + (cb.perfect ? ' var' : '') + '"></i><i class="m' + (cb.flow ? ' var' : '') + '"></i>';
@@ -2640,7 +2640,7 @@
   function groupOf(n) { if (G.sarnicMi && G.sarnicMi(n)) { var q = G.sarnicKisim(n); return { a: q.a, b: q.b, ad: q.ad }; } var r = G.bolgeAraligi(n); return { a: r.a, b: r.b, ad: G.bolgeAdi(r.a) }; }
   function adOf(d) { return d.sarnic ? tx(d.name) : d.name; } // Sarnıç bölüm adları sözlükten (v0.99.51)
   function goalsOf(n) {
-    var d = G.levelDef(n), ff = (d.rings || []).filter(function (r) { return r[2] === 'ff'; }).length + (d.sarnic ? (d.fireflies || []).length : 0); // Sarnıç: serbest ateşböcekleri de (sonuç kartıyla aynı)
+    var d = G.levelDef(n), ff = (d.rings || []).filter(function (r) { return r[2] === 'ff'; }).length + (d.sarnic || d.pilot ? (d.fireflies || []).length : 0); // Sarnıç ve pilot (v0.99.92): serbest ateşböcekleri de (sonuç kartıyla aynı)
     var b = (save().best || {})[n] || {};
     var got = Math.min(ff, b.ff || 0) + (b.perfect ? 1 : 0) + (b.flow ? 1 : 0);
     return { d: d, b: b, ff: ff, total: ff + 2, got: got, y: G.yildiz ? G.yildiz(b, ff) : 0 };
@@ -2707,6 +2707,8 @@
   }
   $('liste').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-n]'); if (!b) return;
+    var PKl = G.pilot ? G.pilot() : null; // v0.99.92: pilotun yıldız kapısı
+    if (PKl && +b.dataset.n === PKl.kapi.bolum && PKl.eksik > 0 && !G.acikMi(+b.dataset.n) && G.acikMi(+b.dataset.n - 1) && (save().best[+b.dataset.n - 1] || {}).done) { toast(tx('{n} yıldız daha', { n: PKl.eksik }), 1800); return; }
     if (!G.acikMi(+b.dataset.n)) { toast(tx('Önce {n}. bölümü geç', { n: +b.dataset.n - 1 }), 1800); return; } // v0.94: sıralı ilerleme
     G.startLevel(+b.dataset.n);
   });
@@ -2784,13 +2786,15 @@
       if (i < sira) yolG += d; else yolS += d;
     }
     h += '<svg class="hr-ipler" width="' + W + '" height="' + hrH + '" aria-hidden="true"><path class="golge" d="' + yolG + '"/><path class="gecti" d="' + yolG + '"/><path class="sonra" d="' + yolS + '"/></svg>';
-    var T = window.KuyuBolumler;
+    var T = window.KuyuBolumler, PK = !sy && G.pilot ? G.pilot() : null; // v0.99.92: pilotun yıldız kapısı (kilit ve "n yıldız daha")
     for (var r = I; r <= S; r++) {
-      var g = gs[r], done = !!g.b.done, durum = done ? 'gecildi' : r === sira ? 'siradaki' : G.acikMi(r) ? 'bekliyor' : 'bekliyor kilitli', final = hrBuyuk(r), tf = T && r <= G.kisaSayi ? T.kisaBul(r) : null;
-      h += '<button type="button" class="hr-halka ' + durum + (final ? ' final' : '') + (r > G.kisaSayi && !sy ? ' ikinci' : '') + (G.i10 && done && g.y >= 3 ? ' tam3' : '') + '" data-n="' + r + '" style="left:' + hrKonum[r].x + 'px;top:' + hrUstten(hrKonum[r].y) + 'px"' +
-        (durum === 'siradaki' ? ' aria-current="step"' : '') + ' aria-label="' + tx('Bölüm {n}, {ad}', { n: r, ad: adOf(g.d) }) + (done ? ', ' + tx('{n} yıldız', { n: g.y }) : durum === 'siradaki' ? ', ' + tx('sıradaki') : !G.acikMi(r) ? ', ' + tx('kilitli') : '') + '">' +
+      var g = gs[r], done = !!g.b.done, kapi = !!(PK && r === PK.kapi.bolum && !done && PK.eksik > 0);
+      var durum = done ? 'gecildi' : kapi ? 'bekliyor kilitli' : r === sira ? 'siradaki' : G.acikMi(r) ? 'bekliyor' : 'bekliyor kilitli', final = hrBuyuk(r), tf = T && r <= G.kisaSayi ? T.kisaBul(r) : null;
+      h += '<button type="button" class="hr-halka ' + durum + (kapi ? ' kapi' : '') + (final ? ' final' : '') + (r > G.kisaSayi && !sy ? ' ikinci' : '') + (G.i10 && done && g.y >= 3 ? ' tam3' : '') + '" data-n="' + r + '" style="left:' + hrKonum[r].x + 'px;top:' + hrUstten(hrKonum[r].y) + 'px"' +
+        (durum === 'siradaki' ? ' aria-current="step"' : '') + ' aria-label="' + tx('Bölüm {n}, {ad}', { n: r, ad: adOf(g.d) }) + (done ? ', ' + tx('{n} yıldız', { n: g.y }) : durum === 'siradaki' ? ', ' + tx('sıradaki') : !G.acikMi(r) ? ', ' + tx('kilitli') + (kapi ? ', ' + tx('{n} yıldız daha', { n: PK.eksik }) : '') : '') + '">' +
         '<i class="h" aria-hidden="true"></i><span class="no" aria-hidden="true">' + r + '</span>' +
         (durum === 'bekliyor kilitli' ? '<span class="hr-kilit" aria-hidden="true">' + IK.svg('kilit') + '</span>' : '') +
+        (kapi ? '<span class="hr-kapi ' + (hrKonum[r].x > W / 2 ? 'sol' : 'sag') + '" aria-hidden="true">' + G.yildizHtml(1, 'hr-kapi-y') + tx('{n} yıldız daha', { n: PK.eksik }) + '</span>' : '') +
         (final ? HR_IK.gunes : tf && tf.not && r <= G.kisaSayi ? HR_IK.kagit : !sy && G.kraliceBolum && G.kraliceBolum(r) ? (g.b.kralice ? HR_IK.tacDolu : HR_IK.tac) : '') +
         (done ? G.yildizHtml(g.y, 'hr-yildiz') : '') +
         (durum === 'siradaki' ? '<span class="hr-sira" aria-hidden="true">Sıradaki</span>' : '') + '</button>';
@@ -3028,6 +3032,8 @@
   }
   // bölüm sayfası
   function hrAc(n) {
+    var PK = G.pilot ? G.pilot() : null, kb = save().best || {};
+    if (PK && n === PK.kapi.bolum && !(kb[n] && kb[n].done) && PK.eksik > 0 && kb[n - 1] && kb[n - 1].done) { hrKapiAc(n, PK); return; } // v0.99.92: pilotun yıldız kapısı
     if (!G.acikMi(n)) { toast(tx('Önce {n}. bölümü geç', { n: n - 1 }), 1800); return; } // v0.94: sıralı ilerleme
     var g = goalsOf(n), b = g.b, d = g.d, ffT = g.ff, done = !!b.done, IK = G.madalyaIkon || {};
     var ffVar = done && ffT > 0 && (b.ff || 0) >= ffT, pVar = done && !!b.perfect, aVar = done && !!b.flow, ip = G.yildizIpucu ? G.yildizIpucu(b, ffT) : '';
@@ -3056,6 +3062,28 @@
     $('hrOyna').onclick = function () { hrKapat(true); G.startLevel(n); };
     $('hrVazgec').onclick = function () { hrKapat(); };
     $('hrOyna').focus({ preventScroll: true });
+  }
+  // v0.99.92 (Görev 26, ilk bölge pilotu): yıldız kapısının sayfası. Kaç yıldız eksik, hangi bölümlerde yıldız eksik (dokununca o
+  // bölümün sayfası). Panel dili: g-kart, g-dugme (css/arayuz.css §6). Oyna yok: kapı yıldızla açılır.
+  function hrKapiAc(n, PK) {
+    var g = goalsOf(n), d = g.d, K = PK.kapi, liste = PK.eksikler.map(function (e) {
+      return '<li><button type="button" class="pk-bolum" data-n="' + e.n + '" aria-label="' + tx('Bölüm {n}, {ad}', { n: e.n, ad: adOf(goalsOf(e.n).d) }) + ', ' + tx('{n} yıldız', { n: e.y }) + '">' +
+        '<span class="pk-no" aria-hidden="true">' + e.n + '</span>' + G.yildizHtml(e.y, 'pk-y') + '</button></li>';
+    }).join('');
+    $('hrSayfa').innerHTML =
+      '<div class="hr-s-ust"><span class="hr-s-no" aria-hidden="true">' + n + '</span>' +
+      '<div class="hr-s-ad"><small>' + bolgeAd(n) + '</small><h2 id="hrAd">' + adOf(d) + '</h2></div>' + G.yildizHtml(0, 'hr-s-yildiz') + '</div>' +
+      '<div class="pilot-kapi g-kart"><p class="pk-bas">' + IK.svg('kilit') + '<b>' + tx('{n} yıldız daha', { n: PK.eksik }) + '</b></p>' +
+      '<p class="pk-alt">' + tx('Bu bölüm {a}–{b}. bölümlerden {y} yıldızla açılır. Şimdi {s} yıldızın var.', { a: K.ilk, b: K.son, y: K.yildiz, s: PK.yildiz }) + '</p>' +
+      (liste ? '<p class="pk-alt">' + tx('Yıldızı eksik bölümler:') + '</p><ul class="pk-liste">' + liste + '</ul>' : '') + '</div>' +
+      '<button type="button" class="metin-btn" id="hrVazgec">Vazgeç</button>';
+    hrAcikN = n;
+    var k = $('hrKatman'); clearTimeout(hrKapT); k.classList.remove('kapaniyor');
+    $('hrSayfa').style.transition = ''; $('hrSayfa').style.transform = '';
+    k.hidden = false;
+    Array.prototype.forEach.call($('hrSayfa').querySelectorAll('.pk-bolum'), function (b) { b.onclick = function () { hrAc(+b.dataset.n); }; });
+    $('hrVazgec').onclick = function () { hrKapat(); };
+    $('hrVazgec').focus({ preventScroll: true });
   }
   var hrKapT = 0;
   function hrKapat(hemen) {

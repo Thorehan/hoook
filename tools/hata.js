@@ -5,6 +5,10 @@ const E = require('../js/engine.js');
 const G = require('../js/gen.js');
 const C = E.CFG;
 const TOHUM = +process.argv[2] || 8, MAXT = 360;
+// v0.99.92: PILOT=1 node tools/hata.js → ilk bölge pilotunun sulu bölümleri (4–6, js/pilot.js) tohum sırasıyla dönüşümlü; bölüm bitince
+// koşu biter ("yandı" = suya düştü). Hatasız oyuncu hiç yanmamalı. Olağan çıktı değişmez.
+const PILOT = process.env.PILOT === '1';
+const kuyu = seed => PILOT ? G.createKisa(4 + (seed - 1) % 3) : G.createEndless(seed);
 function rng(seed) { let x = seed >>> 0 || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const step = (s, sec, u) => { for (let i = 0; i < Math.round(sec / C.DT) && s.status === 'play'; i++) { E.step(s); if (u && u()) return; } };
 // oyundaki gibi: işaret "bekle" diyorsa kanca kısa süre bekler
@@ -12,7 +16,7 @@ function bekle(s, f, a) { if (!a.bekle) return a; const son = s.t + C.BEKLE_SN; 
 // iki işaretten yukarıdakinin tarafı (oyuncunun gördüğü)
 function iyiTaraf(s) { const L = E.aim(s, 0.25), R = E.aim(s, 0.75), y = a => (a.bekle || a).y, ok = a => (a.kind !== 'none' && !a.miss) || a.bekle; return ok(L) && ok(R) ? (y(L) <= y(R) ? 0.25 : 0.75) : ok(L) ? 0.25 : ok(R) ? 0.75 : null; }
 function oyna(seed, tarz, p) {
-  const s = E.createSim(G.createEndless(seed)), r = rng(seed * 977 + Math.round(p * 1000)); let hata = 0, k = 0;
+  const s = E.createSim(kuyu(seed)), r = rng(seed * 977 + Math.round(p * 1000)); let hata = 0, k = 0;
   while (s.status === 'play' && s.t < MAXT) {
     if (tarz === 'spam') {
       const f = k++ % 2 ? 0.75 : 0.25, a = bekle(s, f, E.aim(s, f));
@@ -43,7 +47,8 @@ const sat = (ad, tarz, p) => {
 };
 const ayar = process.env.SU ? JSON.parse(process.env.SU) : null;
 if (ayar) { const eski = G.createEndless; G.createEndless = (sd, k) => { const d = eski(sd, k); Object.assign(d.suTakip, ayar); return d; }; }
-console.log('Su: ' + JSON.stringify(G.createEndless(1).suTakip));
+if (PILOT) console.log('Pilot 4–6, su (birim/sn): ' + [4, 5, 6].map(n => n + ': ' + G.createKisa(n).water).join(', '));
+else console.log('Su: ' + JSON.stringify(G.createEndless(1).suTakip));
 for (const p of [0, 0.05, 0.1]) sat('temkinli, hata %' + Math.round(p * 100), 'temkinli', p);
 for (const p of [0, 0.05, 0.1, 0.2]) sat('akış, hata %' + Math.round(p * 100), 'akis', p);
 sat('spam (sıralı sol-sağ)', 'spam', 0);

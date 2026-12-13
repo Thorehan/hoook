@@ -495,6 +495,19 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 111. İlk bölge pilotu 1–6 (v0.99.92, Görev 26, 10 dk)
+Adres: https://thorehan.github.io/hoook/?pilot=1 (kapatmak için `?pilot=0`). Pilot ayrı kayıtta başlar; gerçek ilerlemen ve ateşböceğin değişmez.
+- [ ] Üstte "deneme: ilk bölge pilotu" işareti var mı? Hikâye 1. bölümden mi başlıyor?
+- [ ] 1–6'nın adı ve bölüm sayfasındaki ipucu, o bölümde ne yapacağını söylüyor mu? (1 İlk Halka, 2 Uzan, 3 Mavi Halka, 4 Su Geliyor, 5 Kısa Yol, 6 TAM)
+- [ ] 3: mavi halkadan fırlarken havadaki ateşböceklerini alabiliyor musun? "Vay" anı hissediliyor mu?
+- [ ] 4: su ilk kez geliyor; su tanıtım kartı açıldı mı? Su seni acele ettiriyor ama bunaltmıyor mu?
+- [ ] 5: varmadan bırakıp uzaktaki halkaya tutunarak kısa yolu bulabildin mi? Kusursuz yalnız kısa yolla mı geliyor?
+- [ ] 6: TAM bırakınca yukarıdaki parlayan halkaya yetişiyor musun, TAM'sız yetişemiyor musun?
+- [ ] Sonuç kartında "Sıradaki bölümde: …" satırı ve "Pilot: ateşböceği, görev ve pass sayılmaz." notu küçük ve okunur mu?
+- [ ] Haritada 18'in yanında kilit ve "n yıldız daha" etiketi; 18'e dokununca yıldızı eksik bölümler listesi açılıyor mu, numaralara dokununca o bölüm açılıyor mu?
+- [ ] 1–6 bugünkü 1–6'dan daha mantıklı ve daha istek uyandırıcı mı? İleriki bölümlere ulaşma isteği oluştu mu?
+- [ ] `?pilot=0` ile dönünce gerçek ilerlemen, ateşböceğin ve görevlerin aynı mı?
+
 ## 110. Nişan çizgisi herkese açık (v0.99.91, Görev 28, 6 dk)
 Adres: https://thorehan.github.io/hoook/ (parametresiz). Karşılaştırma için `?nisan=0` (bu oturumda kapatır; sekmeyi kapatınca biter).
 - [ ] Hikâye, Günlük, Haftalık ve Kapışma'da (bot, canlı, arkadaş odası) Çıra'dan hedefe ince çizgi var mı? Çıra'nın yanında görünmez, halkaya doğru belirginleşiyor mu? Üstte "deneme" işareti yok mu?

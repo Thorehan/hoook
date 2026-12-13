@@ -88,6 +88,7 @@
   // tahta: 'h-2026-11-09' (Haftalık Kuyu, pazartesi tarihi) ya da 'g-2026-11-11' (Günlük Kuyu).
   // Sunucu kabul ederse true (puan eskisinden kötüyse yazılmaz ama yine true), reddederse false; ağ hatasında reddedilir.
   function gonder(save, tahta, ad, puan, metre) {
+    if (pilotAcik()) return Promise.reject(new Error('pilot')); // v0.99.92: pilot kaydı skor tablosuna gitmez
     return oturum().then(function (o) {
       return getir(adres('/skor'), {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + o.belge },
@@ -168,6 +169,18 @@
   // Yalnız toplam sayaç: kimlik, cihaz ya da kişi bazında kayıt yok. Etiketsiz cihazda hiçbir şey değişmez.
   var DENEME = 'kuyu.deneme', OLAY_D = 'kuyu.olay.d', D_ANAHTAR_EN = 200, D_SAYI_EN = 500; // D_SAYI_EN: sunucu satır başına en çok 500 kabul eder
   var D_GELISTIRME = ['yuzen', 'tasiyici', 'sarnic']; // ?deneme=yuzen|tasiyici|sarnic geliştirme denemeleri (screens.js deepLink), grup sayılmaz
+  // İlk bölge pilotu (v0.99.92, Görev 26; js/pilot.js, ?pilot=1): pilot sayfasında grupsuz cihaz hiçbir olay biriktirmez; gruplu
+  // cihazın olayları ayrı kuyrukta ('kuyu.olay.p') toplanır ve grup + 'p' etiketiyle gider (d1 → d1p). Genel sayaçlar ve grubun
+  // kendi kuyruğu pilot sayfasında gönderilmez (cihazda kalır; pilotsuz açılışta gider). Pilotsuz sayfada bekleyen pilot kuyruğu,
+  // grubun kendi kuyruğu boşsa gönderilir. Pilot durumu (bölüm hunisi) 'kuyu.deneme' içinde ayrı alanda (d.p).
+  var OLAY_P = 'kuyu.olay.p';
+  function pilotMod() {
+    var P = root && root.KuyuPilot;
+    if (!P && typeof window === 'undefined' && typeof require === 'function') { try { P = require('./pilot.js'); } catch (e) { P = null; } }
+    return P || null;
+  }
+  function pilotAcik() { var P = pilotMod(); return !!(P && P.acik()); }
+  function pilotGrup(g) { var P = pilotMod(); return g && P ? P.grup(g) : null; }
   function denemeEtiket(ham) {
     var e = String(ham == null ? '' : ham).toLowerCase();
     return /^[a-z0-9]{1,8}$/.test(e) && D_GELISTIRME.indexOf(e) < 0 ? e : null;
@@ -203,6 +216,7 @@
   function olay(tur, bolum, sure, ilerleme) {
     if (!olcumAcik()) return;
     var dg = denemeGrup(), Q = dg ? OLAY_D : OLAY;
+    if (pilotAcik()) { if (!dg) return; Q = OLAY_P; } // v0.99.92: pilot sayfası: yalnız gruplu cihaz, ayrı kuyruk
     var q = oku(Q) || {}, k = tur + ':' + (bolum || 0), o = q[k];
     if (!o) { if (dg && Object.keys(q).length >= D_ANAHTAR_EN) return; o = q[k] = [0, 0, 0]; }
     if (dg && o[0] >= D_SAYI_EN) return;
@@ -220,23 +234,24 @@
   }
   function olayGonder() {
     if (!olcumAcik()) return Promise.resolve(false);
-    var q = oku(OLAY) || {}, ks = Object.keys(q).slice(0, 60);
-    var dg = denemeGrup(), dq = dg && denemeGonderilir() ? oku(OLAY_D) || {} : {}, dks = Object.keys(dq).slice(0, 60);
+    var pl = pilotAcik(), q = pl ? {} : oku(OLAY) || {}, ks = Object.keys(q).slice(0, 60);
+    var dg = denemeGrup(), DQ = pl ? OLAY_P : OLAY_D, dq = dg && denemeGonderilir() ? oku(DQ) || {} : {}, dks = Object.keys(dq).slice(0, 60), gg = pl ? pilotGrup(dg) : dg;
+    if (!pl && dg && !dks.length && denemeGonderilir()) { dq = oku(OLAY_P) || {}; dks = Object.keys(dq).slice(0, 60); if (dks.length) { DQ = OLAY_P; gg = pilotGrup(dg); } } // pilotsuz sayfada kalan pilot sayaçları
     if ((!ks.length && !dks.length) || Date.now() - olaySon < 20000) return Promise.resolve(false);
     olaySon = Date.now();
     var gonderilen = {}, dGonderilen = {};
     ks.forEach(function (k) { gonderilen[k] = q[k].slice(); });
     dks.forEach(function (k) { dGonderilen[k] = dq[k].slice(); });
     var govde = { sayaclar: satirlar(q, ks) };
-    if (dks.length) govde.deneme = { grup: dg, sayaclar: satirlar(dq, dks) }; // etiketsiz cihazda gövde eskisiyle birebir aynı
+    if (dks.length) govde.deneme = { grup: gg, sayaclar: satirlar(dq, dks) }; // etiketsiz cihazda gövde eskisiyle birebir aynı
     return oturum().then(function (o) {
       return getir(adres('/olay'), { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + o.belge }, body: JSON.stringify(govde) });
     }).then(function (y) {
       // 200: hepsi düşülür (eski Worker grup alanını okumaz: grup sayaçları kaybolur ama birikmez).
       // 400 ve deneme alanı vardı: eski Worker boş "sayaclar"ı, yeni Worker ayrılmış etiketi reddeder; yeniden denemek işe
       // yaramaz, deneme sayaçları düşülür. Etiketsiz sayaçlar 400'de eskisi gibi cihazda kalır. 401/429/5xx/ağ: hepsi kalır.
-      if (y.kod === 200) { if (ks.length) dus(OLAY, gonderilen); if (dks.length) dus(OLAY_D, dGonderilen); return true; }
-      if (y.kod === 400 && dks.length) dus(OLAY_D, dGonderilen);
+      if (y.kod === 200) { if (ks.length) dus(OLAY, gonderilen); if (dks.length) dus(DQ, dGonderilen); return true; }
+      if (y.kod === 400 && dks.length) dus(DQ, dGonderilen);
       return false;
     }, function () { return false; });
   }
@@ -244,7 +259,7 @@
 
   // Ayarlar'daki "Anonim istatistik" anahtarı: kapatınca hiçbir şey gönderilmez, cihazda biriken sayaçlar silinir
   function olcumIzin(ac) {
-    try { if (ac) localStorage.removeItem('kuyu.olcum.kapali'); else { localStorage.setItem('kuyu.olcum.kapali', '1'); yaz(OLAY, null); yaz(OLAY_D, null); } } catch (e) {}
+    try { if (ac) localStorage.removeItem('kuyu.olcum.kapali'); else { localStorage.setItem('kuyu.olcum.kapali', '1'); yaz(OLAY, null); yaz(OLAY_D, null); yaz(OLAY_P, null); } } catch (e) {}
     return olcumAcik();
   }
   function olcumIzinli() { try { return localStorage.getItem('kuyu.olcum.kapali') !== '1'; } catch (e) { return true; } }
@@ -254,6 +269,7 @@
   // bir kez d_donus (bolum = ilk günden kaç gün sonra, en çok 60; 1 = ertesi gün). Tarih ve kimlik gönderilmez.
   function denemeOturum() {
     var d = denemeDurum(); if (!d) return null;
+    if (pilotAcik()) { var p = d.p || (d.p = {}); p.n = (p.n || 0) + 1; yaz(DENEME, d); denemeOlay('d_oturum', Math.min(99, p.n)); return d; } // pilot oturumu: grubun oturum ve dönüş sayısına girmez
     var bugun = yerelGun();
     d.n = (d.n || 0) + 1;
     if (bugun !== d.son && bugun !== d.ilk) { var f = gunFark(d.ilk, bugun); if (f > 0) { d.son = bugun; yaz(DENEME, d); denemeOlay('d_donus', Math.min(60, f)); } }
@@ -264,7 +280,8 @@
   // Hikâye denemesi başladı: d_basla her denemede; d_ilk bölüme bu cihazda ilk başlayışta; ilk geçişe kadar deneme sayılır
   function denemeBolum(n) {
     var d = denemeDurum(); if (!d || !(n > 0)) return;
-    var b = d.bas || (d.bas = []), dn = d.dn || (d.dn = {}), yeni = b.indexOf(n) < 0;
+    var h = pilotAcik() ? d.p || (d.p = {}) : d; // pilotun hunisi ayrı (d.p.bas, d.p.dn)
+    var b = h.bas || (h.bas = []), dn = h.dn || (h.dn = {}), yeni = b.indexOf(n) < 0;
     if (yeni) { b.push(n); if (b.length > 400) b.shift(); }
     if (yeni || dn[n] != null) dn[n] = (dn[n] || 0) + 1;
     yaz(DENEME, d);
@@ -274,7 +291,7 @@
   // bölüm bu cihazda ilk kez geçildi: d_ilkgec, sure = ilk geçişe kadar deneme sayısı (geçen deneme dahil)
   function denemeGecti(n) {
     var d = denemeDurum(); if (!d) return;
-    var dn = d.dn || {}, k = dn[n] || 1;
+    var h = pilotAcik() ? d.p || (d.p = {}) : d, dn = h.dn || {}, k = dn[n] || 1;
     delete dn[n]; yaz(DENEME, d);
     denemeOlay('d_ilkgec', n, k);
   }
@@ -286,7 +303,7 @@
   ];
   // geçilen bölümden sonra sorulacak ilk soru (yoksa null). İstatistik kapalıysa soru yok (yanıt gidemez).
   function denemeSoru(bolum) {
-    var d = denemeDurum(); if (!d || !olcumIzinli()) return null;
+    var d = denemeDurum(); if (!d || !olcumIzinli() || pilotAcik()) return null; // pilotta soru kartı yok (sorular grubun kendi oyununda)
     var s = d.s || {};
     for (var i = 0; i < SORULAR.length; i++) if (!s[SORULAR[i].k] && SORULAR[i].uygun(bolum || 0, d)) return SORULAR[i];
     return null;
@@ -307,6 +324,6 @@
     gonder: gonder, tablo: tablo, ozet: ozet, tamTablo: tamTablo, benim: benim, meydanKodla: meydanKodla, meydanCoz: meydanCoz, meydanBaglanti: meydanBaglanti,
     denemeEtiket: denemeEtiket, denemeKur: denemeKur, denemeGrup: denemeGrup, denemeDurum: denemeDurum, denemeGonderilir: denemeGonderilir, denemeOlay: denemeOlay,
     denemeOturum: denemeOturum, denemeBolum: denemeBolum, denemeGecti: denemeGecti, denemeSoru: denemeSoru, denemeYanit: denemeYanit, SORULAR: SORULAR,
-    denemeBildirim: denemeBildirim, denemeBildirimKapat: denemeBildirimKapat, yerelGun: yerelGun };
+    denemeBildirim: denemeBildirim, denemeBildirimKapat: denemeBildirimKapat, yerelGun: yerelGun, pilotAcik: pilotAcik, pilotGrup: pilotGrup, OLAY_P: OLAY_P };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KuyuOnline = api;
 })(typeof window !== 'undefined' ? window : this);
