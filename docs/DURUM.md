@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.92)
+## Son durum (v0.99.93)
+
+- **v0.99.93** (13/12/2026, Fable): yerel kökende (localhost, 127.0.0.1, ::1) gerçek sunucu varsayılan kapalı: ölçüm, skor, Firebase girişi, oda ve canlı eşleşme parametresiz açılışta hiç başlamaz (`online.js` → `yerelKilit`); `?olcum_gonder=1` o sekme için açar (sessionStorage `hoook.yerelGercek`), `?olcum_gonder=0` kapatır; yerel sahte sunucu (`?online=yerel`) serbest; yayındaki adreste etkisiz. Not: CLAUDE.md §3 "yerelde denerken olaylar gerçek sunucuya gider" cümlesi artık eski (CLAUDE.md değiştirilmedi, Törehan onayı gerek). Sıradaki: Görev 26 7–18.
 
 - **v0.99.92** (13/12/2026, Fable Görev 26 ilk parça, push edilmedi): ilk bölge pilotu `?pilot=1` (bugünkü oyun aynı; parametresiz çıktılar birebir aynı). Pilot 1–6 yeni tarifler (`js/pilot.js`), 7–17 bugünkü; 18 ve Maden yıldız kapısı (geçici 34), harita kilidi, kapı sayfası, sonuç kartında "sıradaki yenilik". Ayrı kayıt `kuyu.pilot`; ekonomi, görev, pass, skor, canlı yok; ölçüm yalnız grupta `d1p`. Ölçüm ve kapı sayısı önerisi `docs/pilot-bolge1.md`, telefon testi §111. Açık soru: yıldız kuralıyla kapı gerilimi (akışsız oyuncunun 1–17 tavanı 34). Sıradaki: Görev 26 ikinci parça (7–18).
 

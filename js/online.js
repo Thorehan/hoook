@@ -27,7 +27,22 @@
     if (deger === 'yerel') { yaz(DEPO, YEREL); yaz(OTURUM, null); yaz(SEN_DEPO, null); }
     else if (deger === 'kapat') { yaz(DEPO, null); yaz(OTURUM, null); yaz(SEN_DEPO, null); }
   }
-  function acik() { var a = ayar(); return !!(a.url && a.firebase); }
+  // v0.99.93 (Fable, 13/12): yerel kökende (localhost, 127.0.0.1, ::1) gerçek sunucu varsayılan KAPALI: ölçüm, skor, Firebase girişi,
+  // oda ve canlı eşleşme hiç başlamaz (önizleme paneli parametresiz açılınca gerçek sunucuya yazıyordu). Yalnız ?olcum_gonder=1 bu sekme
+  // için açar (sessionStorage), ?olcum_gonder=0 geri kapatır. Ayar yerel sahte sunucuysa (?online=yerel) serbest. Yayındaki adreste etkisiz.
+  var YEREL_GERCEK = 'hoook.yerelGercek';
+  function yerelKilit() {
+    var h = typeof location !== 'undefined' && location ? String(location.hostname || '') : '';
+    if (!yerelAdres(h)) return false;
+    try { if (yerelAdres(new URL(ayar().url).hostname)) return false; } catch (e) {}
+    try {
+      var q = (String(location.search || '').match(/[?&]olcum_gonder=([01])/) || [])[1];
+      if (q === '1') sessionStorage.setItem(YEREL_GERCEK, '1');
+      if (q === '0') sessionStorage.removeItem(YEREL_GERCEK);
+      return sessionStorage.getItem(YEREL_GERCEK) !== '1';
+    } catch (e) { return true; }
+  }
+  function acik() { var a = ayar(); return !!(a.url && a.firebase) && !yerelKilit(); }
 
   function uuid() {
     var c = typeof crypto !== 'undefined' ? crypto : null;
@@ -320,7 +335,7 @@
   function denemeBildirimKapat() { var d = denemeDurum(); if (d) { d.not = 1; yaz(DENEME, d); } }
   if (typeof location !== 'undefined' && location && typeof location.search === 'string') denemeKur(location.search);
 
-  var api = { olcumIzin: olcumIzin, olcumIzinli: olcumIzinli, olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
+  var api = { olcumIzin: olcumIzin, olcumIzinli: olcumIzinli, olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, yerelKilit: yerelKilit, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
     gonder: gonder, tablo: tablo, ozet: ozet, tamTablo: tamTablo, benim: benim, meydanKodla: meydanKodla, meydanCoz: meydanCoz, meydanBaglanti: meydanBaglanti,
     denemeEtiket: denemeEtiket, denemeKur: denemeKur, denemeGrup: denemeGrup, denemeDurum: denemeDurum, denemeGonderilir: denemeGonderilir, denemeOlay: denemeOlay,
     denemeOturum: denemeOturum, denemeBolum: denemeBolum, denemeGecti: denemeGecti, denemeSoru: denemeSoru, denemeYanit: denemeYanit, SORULAR: SORULAR,

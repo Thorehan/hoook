@@ -495,6 +495,9 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 112. Yayında online aynı (v0.99.93, 2 dk)
+- [ ] Yayındaki adreste Günlük koşusu bitince skor tablosu açılıyor; Kapışma eşleşmesi ve arkadaş odası eskisi gibi. (Değişiklik yalnız bilgisayardaki yerel denemeyi etkiler.)
+
 ## 111. İlk bölge pilotu 1–6 (v0.99.92, Görev 26, 10 dk)
 Adres: https://thorehan.github.io/hoook/?pilot=1 (kapatmak için `?pilot=0`). Pilot ayrı kayıtta başlar; gerçek ilerlemen ve ateşböceğin değişmez.
 - [ ] Üstte "deneme: ilk bölge pilotu" işareti var mı? Hikâye 1. bölümden mi başlıyor?

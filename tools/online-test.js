@@ -99,7 +99,17 @@ async function denemeTesti(url) {
   globalThis.location = { search: '', hostname: 'localhost' };
   localStorage.setItem('kuyu.online', JSON.stringify(Object.assign({}, yerelAyar, { url: 'https://hoook-ornek.example.workers.dev' })));
   son = null; O.denemeOlay('d_basla', 5); ileri();
-  ok(!O.denemeGonderilir() && await O.olayGonder() === false && son === null && kuyruk(OD)['d_basla:5'], 'localhost sayfasında etiketli olay gerçek sunucuya gitmez (istek yok, kuyrukta kalır)');
+  ok(!O.denemeGonderilir() && await O.olayGonder() === false && son === null && !kuyruk(OD)['d_basla:5'], 'localhost sayfasında etiketli olay gerçek sunucuya gitmez (v0.99.93: yerel kilit, toplanmaz da)');
+  // v0.99.93: yerel kökende gerçek sunucu varsayılan kapalı (ölçüm, skor, Firebase girişi, oda, eşleşme); ?olcum_gonder=1 sekmeye açar
+  const ssDepo = {}; globalThis.sessionStorage = { getItem: k => (k in ssDepo ? ssDepo[k] : null), setItem: (k, v) => { ssDepo[k] = String(v); }, removeItem: k => { delete ssDepo[k]; } };
+  ok(O.yerelKilit() && !O.acik() && !O.olcumAcik(), 'localhost + gerçek sunucu: parametresiz açılışta online kapalı');
+  son = null; O.olay('acilis', 0); ileri(); ok(await O.olayGonder() === false && son === null, 'localhost parametresiz: açılış sayacı gönderilmez, istek yok');
+  globalThis.location = { search: '?olcum_gonder=1', hostname: 'localhost' }; ok(!O.yerelKilit() && O.acik(), '?olcum_gonder=1 yerel sekmede gerçek sunucuyu açar');
+  globalThis.location = { search: '', hostname: 'localhost' }; ok(O.acik(), 'açma sekme boyunca kalır (sessionStorage)');
+  globalThis.location = { search: '?olcum_gonder=0', hostname: 'localhost' }; ok(O.yerelKilit() && !O.acik(), '?olcum_gonder=0 geri kapatır');
+  globalThis.location = { search: '', hostname: '127.0.0.1' }; ok(!O.acik(), '127.0.0.1 de kilitli');
+  globalThis.location = { search: '', hostname: 'thorehan.github.io' }; ok(!O.yerelKilit() && O.acik(), 'yayındaki adreste kilit yok');
+  globalThis.location = { search: '', hostname: 'localhost' };
   globalThis.location = { search: '', hostname: '127.0.0.1' }; ok(!O.denemeGonderilir(), '127.0.0.1 de yerel');
   globalThis.location = { search: '', hostname: '[::1]' }; ok(!O.denemeGonderilir(), '[::1] de yerel');
   localStorage.setItem('kuyu.online', JSON.stringify(yerelAyar));

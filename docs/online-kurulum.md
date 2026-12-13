@@ -49,6 +49,8 @@ Hesaplar stüdyonun Google hesabıyla açılır (hesap sahibi açar; e-posta ve 
 
 Ücretsiz sınırlar: Workers günde 100 bin istek, istek başına 10 ms işlemci; D1 günde 5 milyon satır okuma, 100 bin yazma; Firebase anonim giriş ücretsiz. Bir tablo açılışı (100 satır) ~100 satır okuma sayılır.
 
+**Yerelde deneme (v0.99.93):** yerel kökende (localhost, 127.0.0.1, ::1) gerçek sunucu varsayılan kapalı: ölçüm, skor, Firebase girişi, oda ve canlı eşleşme parametresiz açılışta hiç başlamaz (`online.js` → `yerelKilit`); `?olcum_gonder=1` o sekme için açar (sessionStorage `hoook.yerelGercek`), `?olcum_gonder=0` kapatır; yerel sahte sunucu (`?online=yerel`) serbest; yayındaki adreste etkisiz.
+
 ## Ne gönderilir
 Firebase kimlik belgesi (anonim hesap; e-posta yok), oyuncu adı, puan, metre ve tahta adı (`h-2026-11-23` gibi). Oturum cihazda ayrı anahtarda (`kuyu.oturum`) durur; kayda ve yedek koduna girmez. Mağazaya çıkmadan önce gizlilik metnine bu satır eklenmeli.
 
