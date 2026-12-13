@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.90)
+## Son durum (v0.99.91)
+
+- **v0.99.91** (13/12/2026, Fable Görev 28, push edilmedi): nişan çizgisi herkese ve her modda varsayılan açık (ince + b degradesi; Törehan 13/12). Ayarlar → Oyun → "Nişan çizgisi" (`save.nisan`), `?nisan=0` oturumluk kapatır. Yalnız çizim; motor, nişan kuralı, protokol 3 aynı, rakibin çizgisi çizilmez. Deneme işareti ve ölçüm dışlamaları kalktı; kapalı deneme grubu çizgi açık oynar. 1. bölüm elinde çizgi gizli/soluk. Telefon testi §110. Sıradaki: Görev 26 (pilot).
 
 - **v0.99.90** (13/12/2026, Fable Görev 27): sunucu stüdyo Cloudflare hesabında. `js/online.js` → `AYAR.url` = `https://hoook-skor.fundaymorninggames.workers.dev` (skor, ölçüm, kapalı deneme, oda ve genel eşleşme WebSocket'i bu adresten türer). `sunucu/wrangler.toml` → `account_id` (stüdyo) ve yeni `database_id`; dağıtım bu dosyayla yapılır. Eski Worker (`…torehan-anbarli.workers.dev`) geçiş dönemi boyunca açık; geçiş sonunda Törehan onayıyla Fable siler. Sıradaki: Görev 26 (pilot).
 

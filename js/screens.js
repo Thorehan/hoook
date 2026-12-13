@@ -3156,6 +3156,7 @@
     $('muzikAnahtar').setAttribute('aria-checked', G.muzikAcik() ? 'true' : 'false');
     $('yaziAnahtar').setAttribute('aria-checked', s.buyukYazi ? 'true' : 'false');
     $('hayaletAnahtar').setAttribute('aria-checked', G.hayaletAcik() ? 'true' : 'false');
+    $('nisanAnahtar').setAttribute('aria-checked', G.nisanAyar() ? 'true' : 'false'); // v0.99.91
     if (window.KuyuOnline && window.KuyuOnline.olcumIzinli) $('istatGonderAnahtar').setAttribute('aria-checked', window.KuyuOnline.olcumIzinli() ? 'true' : 'false'); // v0.99.11
     adHakYaz();
     $('adDegis').value = (s.profile && s.profile.name) || '';
@@ -3180,6 +3181,10 @@
   $('hayaletAnahtar').addEventListener('click', function () {
     var on = G.toggleHayalet();
     $('hayaletAnahtar').setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+  $('nisanAnahtar').addEventListener('click', function () { // v0.99.91: nişan çizgisi (varsayılan açık, oyunda hemen geçerli)
+    var on = G.toggleNisan();
+    $('nisanAnahtar').setAttribute('aria-checked', on ? 'true' : 'false');
   });
   $('istatGonderAnahtar').addEventListener('click', function () { // v0.99.11: anonim istatistik izni
     var O = window.KuyuOnline; if (!O || !O.olcumIzin) return;

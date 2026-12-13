@@ -16,6 +16,10 @@ https://thorehan.github.io/hoook/?deneme=d1
 
 **7 gün** (Fable kararı, etiket `d1`). 2. gün dönüşü ve 3. oturum sorusu ancak birkaç gün sonra anlam kazanır. 5–8 kişilik bir grupta sayılar küçük kalır; oranlar yön gösterir, kesin sonuç değildir.
 
+## Nişan çizgisi (v0.99.91)
+
+Kapalı deneme grubu nişan çizgisi açık oynar: v0.99.91'den beri çizgi herkese ve her modda varsayılan açık (Görev 28, `docs/nisan-cizgisi.md`). Artık deneme değil; `d_*`, `ns_*`, `nk_*` ve olağan ölçüm olayları (`b_*`, `b_ilk`, `sk_gecti`, Kapışma `ks_`/`kr_`) çizgili koşularda normal sayılır. Ayarlar'dan kapatan denekler de sayılır (hangisinin açık olduğu kaydedilmez). v0.99.91 yayına çıkmadan önce gelen d1 verisi çizgisizdir (v0.99.90 ve öncesi); rapor iki dönemi ayırmaz, karşılaştırma gerekirse yayın günü not edilir.
+
 ## Rapor nasıl alınır
 
 Cloudflare girişi gerekir (bir kez, `sunucu/` klasöründe `npx wrangler@4 login`). Sonra proje klasöründe:

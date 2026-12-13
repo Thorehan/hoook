@@ -124,6 +124,8 @@
     'Oyun': 'Game',
     'Büyük yazı': 'Large text',
     'Menülerdeki küçük yazılar, açıklamalar ve ipuçları büyür': 'Small menu text, descriptions and tips get bigger',
+    'Nişan çizgisi': 'Aim line', // v0.99.91
+    'Çıra\'dan kancanın gideceği halkaya ince bir çizgi; aşağıdaki halkaya giden çizgi kesikli': 'A thin line from Ember to the ring your hook will go to; dashed when that ring is below you',
     'Hayalet ve rekor': 'Ghost and record',
     'En iyi koşun başta kısa görünür, sonra yalnız yakınındayken belirir; Günlük ve Haftalık Kuyu\'da en iyine yaklaşınca ince bir rekor çizgisi':
       'Your best run shows briefly at the start, then only when close; in the Daily and Weekly Well a thin record line appears near your best',
@@ -1309,7 +1311,6 @@
     'yanıyor': 'lit',
     'deneme: su {s}': 'test: water {s}', // v0.99.69
     'deneme: fırlatma {s}': 'test: launch {s}', // v0.99.72
-    'deneme: nişan çizgisi {s}': 'test: aim line {s}', // v0.99.87
     'deneme: fark {s}': 'test: catch-up {s}', // v0.99.88
     'rakip söndü': 'rival out',
     'rakip yanıyor': 'rival lit',

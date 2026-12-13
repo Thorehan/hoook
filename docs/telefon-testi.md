@@ -495,6 +495,16 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 110. Nişan çizgisi herkese açık (v0.99.91, Görev 28, 6 dk)
+Adres: https://thorehan.github.io/hoook/ (parametresiz). Karşılaştırma için `?nisan=0` (bu oturumda kapatır; sekmeyi kapatınca biter).
+- [ ] Hikâye, Günlük, Haftalık ve Kapışma'da (bot, canlı, arkadaş odası) Çıra'dan hedefe ince çizgi var mı? Çıra'nın yanında görünmez, halkaya doğru belirginleşiyor mu? Üstte "deneme" işareti yok mu?
+- [ ] Canlı maçta ya da arkadaş odasında rakibin çizgisi görünmüyor mu (yalnız kendi çizgin)? Kanca eskisi gibi aynı hedefe mi gidiyor?
+- [ ] Ayarlar → Oyun → "Nişan çizgisi" anahtarı açık mı? Kapatınca oyunda çizgi hemen kalkıyor mu, uygulamayı kapatıp açınca kapalı kalıyor mu? İngilizcede "Aim line" mı, yazı kesiliyor mu?
+- [ ] Yeni kayıtla 1. bölüm: el (parmak, "Bas, basılı tut") görünürken çizgi yok mu? El bitince ya da 2. bölümün ilk tutunmalarında çizgi soluk mu geliyor, el ile karışıyor mu?
+- [ ] Aşağıdaki halkaya giden kesikli çizgi "bu aşağı atış" diye okunuyor mu? Karanlık bölümde (ör. 103) çizgi görünüyor mu?
+- [ ] Telefonda hareket azaltma açıkken (Android: Erişilebilirlik → Animasyonları kaldır; iPhone: Hareketi Azalt) çizgi kaymadan doğrudan hedefe çiziliyor ve kalıyor mu?
+- [ ] `?olcum=1` ile Günlük ve Kapışma'da kare hızı çizgi açık/kapalı (Ayarlar) aynı mı? Göz yoruyor mu?
+
 ## 109. Sunucu yeni adreste (v0.99.90, Görev 27, 3 dk)
 - [ ] Günlük ya da Haftalık koşusu bitince skor tablosu açılıyor, puanın listede görünüyor.
 - [ ] Kapışma → Sıradan: eşleşme ya da bota düşme eskisi gibi çalışıyor.

@@ -1,10 +1,42 @@
-# Nişan çizgisi denemesi (v0.99.87, Fable Görev 25 A; v0.99.89 sakinleştirme)
+# Nişan çizgisi (v0.99.87 deneme, Fable Görev 25 A; v0.99.89 sakinleştirme; v0.99.91 herkese açık, Görev 28)
 
 ## Neden
 
 Kapalı denemede (13/12) denekler "neden buraya kanca attı?" diyor; hızlı oyunda istenmeyen aşağı halka seçiliyor. Karar (Törehan 13/12): geriye/aşağıya kanca atma kalır, nişan kuralı değişmez, hedef kilidi yapılmaz. Bu deneme yalnız kancanın nereye gideceğini **önceden göstermeyi** dener.
 
-## Nasıl açılır
+## Karar ve v0.99.91 (Törehan 13/12, Fable Görev 28)
+
+Törehan (13/12): "b ayarı olsun", "her yerde açık". v0.99.91'den beri çizgi **herkese ve her modda varsayılan açık**; artık deneme değil.
+
+- **Görünüş:** ince çizgi (1,6 px, saydamlık 0,45) + b degradesi: Çıra'nın yanında saydam, hedefe doğru belirginleşir. Kesikli aşağı/geri çizgi ve bekleyen hedef de aynı geçişle. 100 ms kayma ve belirme/sönme aynı. a ayarı (`ncSakin`) ve `nc` parametresi kalktı.
+- **Her yerde:** Hikâye (karanlık bölümler dahil), Günlük, Haftalık, meydan okuma, Kapışma (bot, canlı, oda; Sıradan ve Ranked). Yalnız çizim: `drawAimMarkers`'ın `E.aim` sonucu; motor, nişan kuralı, Kapışma protokol 3 ve tekrar/hayalet kayıtları aynı. Kapışma'da rakip silüet olarak çizilir (`drawRakip`); rakibin çizgisi hiç çizilmez, her taraf yalnız kendi çizgisini kendi ekranında görür.
+- **Ayarlar → Oyun → "Nişan çizgisi"** (anahtar, varsayılan açık; İngilizce "Aim line"). Kayıt öteki ayarlar gibi `kuyu.v2` içinde: `save.nisan` (yalnız kapatınca `false` yazılır; yedek kodu da taşır). Oyunda hemen geçerli. Anahtar Ayarlar'daki öteki anahtarlarla aynı (58×34, dokunma alanı 66×48 px).
+- **Hareket azaltma:** cihazda `prefers-reduced-motion` açıksa (oyunun öteki hareket azaltmaları gibi) 100 ms kayma ve solma yok; çizgi doğrudan o anki hedefe çizilir, kalır.
+- **`?nisan=0`:** karşılaştırma için bu oturumda kapatır (sessionStorage `hoook.nisan = '0'`; sekme kapanınca biter, Ayarlar'daki seçimi değiştirmez). Eski `?nisan=cizgi` / `?nisan=cizgi2` adresleri zararsız: çizgiyi açık bırakır (oturumluk kapatmayı siler). Eski oturum kaydı `hoook.nc` açılışta silinir.
+- **Deneme işareti** ("deneme: nişan çizgisi 1/1a/1b") kalktı (sözlükteki metin de).
+- **Ölçüm:** v0.99.87'de eklenen `nisanKosu()` dışlamaları kaldırıldı: `b_*`, `b_ilk`, `sk_gecti`, Kapışma `ks_*`/`kr_*`, kapalı deneme `d_*` (`d_tanitim` dahil), `ns_*`, `nk_*` çizgili koşularda normal sayılır. Kapalı deneme grubu çizgi açık oynar (`docs/kapali-deneme.md`).
+- **1. bölüm eli (v0.99.67, `og_*`):** el görünürken çizgi eli bastırmasın diye (`ncOgKat`): tam elde (Faz 1: parmak, çip, öbür yarı karartılı) çizgi gizli; Faz 2'de (yalnız yarı ışığı ve bağ) ve 2–3. bölümün hafif tekrarında yarı soluk. Geçiş elin kendi solmasıyla (`og.alfa`) birlikte; el bitince çizgi yumuşakça gelir. Neden: el hedef halkayı zaten parlatıp bağla basılacak yere bağlıyor; Çıra'dan aynı halkaya ikinci bir çizgi aynı bilgiyi iki kez verir ve Faz 1'de karartılan öbür yarıdaki çizgi "buraya da basılır" gibi okunabilir. İlke: şüphede daha soluk.
+- **Kesikli hedef çemberleri:** çizgi halkanın 25 px önünde biter (çember yarıçapı en çok ~18,4 px), ok işareti halkanın dış yanında; çakışma yok. Sıradaki hedefin ötesi önizlemesi (soluk kesikli çember) çizgisizdir.
+
+Kod: `js/game.js` → `NISAN_KAPALI`, `nisanAcik()`, `nisanCizgi`, `ncHedef`, `ncGuncelle`, `ncKonum`, `ncOgKat`, `ncEgim`; Ayarlar `index.html` → `#nisanAnahtar`, `js/screens.js`, `KuyuGame.toggleNisan` / `nisanAyar`.
+
+### Kare süresi (v0.99.91)
+
+Masaüstü Chrome (başsız, geçici profil, Intel HD 630 GPU), 390×844, DPR 2, aynı oyun anı; çizgi Ayarlar anahtarıyla aynı sayfada açılıp kapatıldı, tur tur sırayla (açık, kapalı × 3). İki yöntem:
+
+- **Oyun döngüsü:** oyunun kendi `requestAnimationFrame` geri çağrısının süresi (motor + çizim + gösterge), 4 sn × 3 tur (~470 kare/tur).
+- **Yalnız çizim:** v0.99.87 yöntemi, `KuyuDebug.kare(0)` 2000 çizim × 3 tur; kırpılmış ortalama (%10–90) ve ortanca.
+
+| | çizgi sayısı | döngü ort. açık / kapalı (ms) | tur farkları (ms) | döngü p95 açık / kapalı (ms) | kare hızı açık / kapalı | çizim kırpılmış açık / kapalı (ms) |
+|---|---|---|---|---|---|---|
+| Günlük | 2 | 1,16 / 1,00 | +0,12, +0,21, +0,13 | 1,77 / 1,53 | 119 / 118 | 0,55 / 0,49 |
+| Kapışma bot (Yarış) | 2 | 1,73 / 1,59 | +0,37, −0,17, +0,23 | 2,90 / 2,80 | 105 / 110 | 0,67 / 0,70 |
+| Hikâye 8 | 1 | 1,54 / 1,39 | +0,18, −0,38, +0,63 | 2,80 / 2,50 | 120 / 119 | 0,63 / 0,64 |
+
+Okuma: degradeli çizgi kareye en çok ~0,1–0,15 ms ekler (Günlük'te tutarlı; Kapışma ve Hikâye'de fark tur gürültüsünün içinde, işareti bile değişiyor). 60 fps'te kare bütçesi 16,7 ms, yani <%1. Kare hızı değişmedi (başsız tarayıcıda dikey eşitleme yok, ~120; Kapışma'daki 105–110 iki durumda da var, botun motor adımı). v0.99.87'deki degradesiz çizgi ~0,01 ms'ydi; fark çizgi başına her karede bir `createLinearGradient`. Ucuz telefonda kontrol telefon testi §110 (`?olcum=1`).
+
+## Nasıl açılırdı (v0.99.87–v0.99.90, tarihçe)
+
 
 - `?nisan=cizgi`: ince ve soluk çizgi (1,6 px, saydamlık 0,45).
 - ~~`?nisan=cizgi2`~~: kalın çeşit v0.99.89'da kaldırıldı (Törehan 13/12: "çok fazla göz yoruyor"). Adres eski bağlantıyla gelirse ince çeşit açılır.
@@ -80,10 +112,10 @@ Hikâye 8'de aynı tohum ve aynı girdilerle üç ayrı koşu, 2,4 sn, 0,2 sn ar
 
 ### Öneri
 
-Varsayılan olarak **b**. Hızlı oyunda sürekli etkili, kural yok, zamana bağlı değil (yanıp sönme hissi vermez). a + b birlikte denenebilir ama a'nın hızlı oyunda katkısı küçük. Karar telefonda (telefon testi §108). Hiçbiri herkese açılmadı.
+Varsayılan olarak **b**. Hızlı oyunda sürekli etkili, kural yok, zamana bağlı değil (yanıp sönme hissi vermez). a + b birlikte denenebilir ama a'nın hızlı oyunda katkısı küçük. Karar telefonda (telefon testi §108). v0.99.91'e kadar hiçbiri herkese açılmadı; karar b (yukarıda).
 
 ## Karar için sorular (Törehan)
 
-1. ~~Hangisi: `cizgi` (ince) mi, `cizgi2` (belirgin) mi, hiçbiri mi?~~ Karar verildi: ince. Şimdi: bugünkü ince mi, a mı, b mi?
-2. Aşağı hedefin kesikli ve soluk görünüşü "bu aşağı atış" diye okunuyor mu?
-3. Açılırsa nerede: yalnız ilk bölümler mi, her yerde mi, Ayarlar'da seçenek mi? (Yarışma modlarında ve canlı maçta açmak ayrı karar.)
+1. ~~Hangisi: `cizgi` (ince) mi, `cizgi2` (belirgin) mi, hiçbiri mi?~~ Karar verildi: ince. ~~Şimdi: bugünkü ince mi, a mı, b mi?~~ Karar (13/12): b (v0.99.91).
+2. Aşağı hedefin kesikli ve soluk görünüşü "bu aşağı atış" diye okunuyor mu? (Açık; telefon testi §110.)
+3. ~~Açılırsa nerede: yalnız ilk bölümler mi, her yerde mi, Ayarlar'da seçenek mi? (Yarışma modlarında ve canlı maçta açmak ayrı karar.)~~ Karar (13/12): her yerde açık, yarışma modları ve canlı maç dahil; Ayarlar'da kapatılabilir (v0.99.91).
