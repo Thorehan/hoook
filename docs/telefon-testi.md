@@ -495,6 +495,12 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 109. Sunucu yeni adreste (v0.99.90, Görev 27, 3 dk)
+- [ ] Günlük ya da Haftalık koşusu bitince skor tablosu açılıyor, puanın listede görünüyor.
+- [ ] Kapışma → Sıradan: eşleşme ya da bota düşme eskisi gibi çalışıyor.
+- [ ] Arkadaş odası: oda kodu alınıyor, ikinci telefon katılabiliyor.
+- [ ] Not: önbellekte eski sürüm varsa sayfayı bir kez yenile; sürüm etiketi v0.99.90 olmalı.
+
 ## 108. Nişan çizgisi sakinleştirme (v0.99.89, 5 dk)
 Adresler: https://thorehan.github.io/hoook/?nisan=cizgi&nc=0 (bugünkü ince), https://thorehan.github.io/hoook/?nisan=cizgi&nc=a ve https://thorehan.github.io/hoook/?nisan=cizgi&nc=b. Kapatmak için `?nisan=0&nc=0`.
 - [ ] Üstteki işaret "deneme: nişan çizgisi 1", "1a" ya da "1b" mi? Eski `?nisan=cizgi2` adresi de ince çizgiyi ("1") mi açıyor?

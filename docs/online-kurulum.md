@@ -44,6 +44,7 @@ Hesaplar stüdyonun Google hesabıyla açılır (hesap sahibi açar; e-posta ve 
    npx wrangler@4 deploy
    ```
    Çıkan adres `https://hoook-skor.<hesap>.workers.dev` olur.
+   **Bugünkü kurulum (v0.99.90, 13/12):** Worker ve D1 stüdyo Cloudflare hesabında; adres `https://hoook-skor.fundaymorninggames.workers.dev`. `sunucu/wrangler.toml` içinde `account_id` (stüdyo hesabı) ve `database_id` sabit; bu bilgisayarda oturum iki hesabı da gördüğü için dağıtım (`npx wrangler@4 deploy`, `d1 execute`) hep bu dosyayla, `sunucu/` klasöründen yapılır. Eski Worker (`hoook-skor.torehan-anbarli.workers.dev`, Törehan'ın kişisel hesabı) geçiş döneminde açık kalır, çünkü önbellekte eski sürüm olan istemciler oraya yazar; geçiş sonunda Törehan'ın onayıyla silinir.
 4. `js/online.js` → `AYAR = { url: '<Worker adresi>', firebase: '<apiKey>' }`. Sürümü artır, commit ve push. Canlıda Haftalık Kuyu'yu oyna; sonuç kartında tablo görünmeli.
 
 Ücretsiz sınırlar: Workers günde 100 bin istek, istek başına 10 ms işlemci; D1 günde 5 milyon satır okuma, 100 bin yazma; Firebase anonim giriş ücretsiz. Bir tablo açılışı (100 satır) ~100 satır okuma sayılır.

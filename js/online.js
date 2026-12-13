@@ -13,7 +13,7 @@
   'use strict';
   // Hesaplar açılınca doldurulur. url: Worker adresi; firebase: Firebase web apiKey (herkese açık olacak şekilde
   // tasarlanmıştır, gizli anahtar değildir). Boşken online kapalıdır.
-  var AYAR = { url: 'https://hoook-skor.torehan-anbarli.workers.dev', firebase: 'AIzaSyB4PlqU2y8fzorDA8cDaGJt0_C0MboReJM', olcum: true }; // olcum: v0.99.11 açıldı (30/11)
+  var AYAR = { url: 'https://hoook-skor.fundaymorninggames.workers.dev', firebase: 'AIzaSyB4PlqU2y8fzorDA8cDaGJt0_C0MboReJM', olcum: true }; // olcum: v0.99.11 açıldı (30/11); url: v0.99.90 stüdyo Cloudflare hesabı (Görev 27, 13/12)
   var YEREL = { url: 'http://localhost:8767', firebase: 'yerel-deneme', kimlikUrl: 'http://localhost:8767', yenileUrl: 'http://localhost:8767' };
   var KIMLIK_URL = 'https://identitytoolkit.googleapis.com', YENILE_URL = 'https://securetoken.googleapis.com';
   var DEPO = 'kuyu.online', OTURUM = 'kuyu.oturum', SEN_DEPO = 'kuyu.online.sen'; // SEN_DEPO: tahta başına son gönderimin sırası ve puanı (v0.73)

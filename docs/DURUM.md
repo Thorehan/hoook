@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.89)
+## Son durum (v0.99.90)
+
+- **v0.99.90** (13/12/2026, Fable Görev 27): sunucu stüdyo Cloudflare hesabında. `js/online.js` → `AYAR.url` = `https://hoook-skor.fundaymorninggames.workers.dev` (skor, ölçüm, kapalı deneme, oda ve genel eşleşme WebSocket'i bu adresten türer). `sunucu/wrangler.toml` → `account_id` (stüdyo) ve yeni `database_id`; dağıtım bu dosyayla yapılır. Eski Worker (`…torehan-anbarli.workers.dev`) geçiş dönemi boyunca açık; geçiş sonunda Törehan onayıyla Fable siler. Sıradaki: Görev 26 (pilot).
 
 - **v0.99.89** (13/12/2026, Törehan'ın nişan çizgisi kararı, push edilmedi): `cizgi2` kaldırıldı (gelirse ince). Sakinleştirme denemesi `?nisan=cizgi&nc=a|b` (a: ipte soluk; b: Çıra'dan hedefe saydamdan tama). Kalıcı değil, herkese açık değil. Kare dizileri oturum klasöründe. Hızlı oyunda a'nın soluk kaldığı süre %7–8, yavaş oyunda %35–37; öneri b (`docs/nisan-cizgisi.md`, telefon testi §108). Sıradaki: Görev 26.
 
@@ -224,7 +226,7 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 
 - ✅ 18/11: Törehan v0.52–v0.55 kararlarını gözden geçirdi, hepsi kalıyor (bölge suyu, ekonomi, Haftalık + lig, Supabase istemcisi kapalı).
 1. **Telefonda deneme**, özellikle bölge suyu mesafeleri ve Haftalık Kuyu.
-2. **Skor tablosu açık (v0.72, 23/11):** Firebase (proje `hoook-6fed5`, stüdyo Google hesabı) + Cloudflare Worker `hoook-skor.torehan-anbarli.workers.dev` ve D1 `hoook-skor` (Cloudflare hesabı Törehan'ın). ✅ Tam tablo ekranı (v0.74). Sıradaki: Aşama 2 puan doğrulama (Workers Paid 5 $/ay); Aşama 3 Google/Apple bağlama.
+2. **Skor tablosu açık (v0.72, 23/11):** Firebase (proje `hoook-6fed5`, stüdyo Google hesabı) + Cloudflare Worker `hoook-skor.fundaymorninggames.workers.dev` ve D1 `hoook-skor` (v0.99.90'dan beri stüdyo Cloudflare hesabında; eskisi `hoook-skor.torehan-anbarli.workers.dev`, Törehan'ın kişisel hesabı, geçiş sonunda silinecek). ✅ Tam tablo ekranı (v0.74). Sıradaki: Aşama 2 puan doğrulama (Workers Paid 5 $/ay); Aşama 3 Google/Apple bağlama.
 3. İstişare 2'nin kalanı: ✅ görsel akıcılık (v0.56) → **24 uzun bölüm: plan hazır (18/11), `docs/hikaye-bolumleri-plan.md`**. Tarifli üretim, fener kontrol noktası, ikinci yolculuk, bölgeye göre taşıma. Aşama 1 ✅ (v0.59): bölüm 1–3 oynanır (deneme kartları), fener ve fenerden devam, duvar ipuçları. Telefonda onaylandı (19/11). Aşama 2 ✅ (v0.60): bölüm 4–12. Aşama 3 ✅ (v0.61): bölüm 13–24. Aşama 4 ✅ (v0.62): geçiş. Aşama 5 ✅ (v0.63): denge (`tools/hikaye-denge.js`). **Plan tamam.** Sıradaki: telefon geri bildirimiyle ince ayar (süre, su, fener sıklığı, ikinci yolculuğun zorluğu); sonra açık sorular (Supabase, analitik, bekçinin adı, müzik).
 
 - **İstişare 3 (23/11): oynanış hissiyatı.** Plan `docs/istisare-3-his.md`: A his (vuruş, ses, titreşim, görsel ipuçları) → B tatmin anları (kova, fener, uzun akış, düşüş-dönüş) → C yeni mekanikler (kor halka, döner çark, akıntı sütunu). Kontrol değişmiyor. ✅ A (v0.67, telefonda denendi). ✅ B (v0.68, telefonda denendi). C: mevcut bölümlere bölme, sıra kor → çark → akıntı, sonra Günlük/Haftalık. ✅ Kor halka (v0.69). ✅ Döner çark (v0.70). ✅ Akıntı sütunu (v0.71). **İstişare 3 tamam** ve telefonda onaylandı (23/11: kor, çark, akıntı, bölüm süreleri, su, fener, his efektleri ve kontrol iyi; ince ayar gerekmedi). Sıradaki: açık sorular.
