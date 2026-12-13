@@ -85,7 +85,7 @@ Faz planı:
 - **Aşağıdaki halkaya tutunma** (Görev 8'in `asagi` ölçütü), ya da
 - **Kısa dokunuş:** bastı, kanca tutunmadan parmak kalktı.
 
-Ölçüm için bir de **"halkaya dokunuş"** ayrılır: dokunuş noktası görünür bir halkanın 60 birim içindeyse ve sonuç yukarıdakilerden biriyse.
+Ölçüm için bir de **"halkaya dokunuş"** ayrılır: dokunuş noktası görünür bir halkanın 60 birim içindeyse ve sonuç yukarıdakilerden biriyse. (v0.99.95, Görev 30: dokunmatikte hassas dokunuş kapalı. `og_halka` adı ve hesabı aynı; anlamı artık "halkaya dokunarak seçmeye çalıştı, yan kuralı başka hedef aldı": dokunuş yanlışın nedeni değil, oyuncunun halkaya dokunma alışkanlığının izi. Fare ve kalemde eski anlamı da taşır.)
 
 **Ne olur** (oyun durmaz; kural değişmez):
 

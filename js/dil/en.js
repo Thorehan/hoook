@@ -925,7 +925,7 @@
     'Havadayken yukarıdaki halkanın yanına bas. Aşağıdaki halka seni suya çeker.': 'In the air, tap the side of the ring above. A lower ring pulls you down to the water.',
     'Çok düştün': 'Fell too far',
     'Su, tutunduğun en yüksek yerin altında bekler. Bırakınca hemen sıradakine bas.': 'Water waits below your highest grab. After you let go, tap the next ring right away.',
-    'Havada: halkanın olduğu yana': "In the air: tap the ring's side",
+    'Havada: halkanın olduğu yana': 'In the air: tap the side with a ring',
     'Bırakınca hemen sıradakinin yanına bas.': "After you let go, tap the next ring's side.",
     'Çok düşersen su yetişir.': 'Fall too far and the water catches you.',
     'Kanca boşa gitti. Boş atış akışı bitirir ve kanca kısa süre kilitlenir. Taş Kuyu\'da ip kalır; Maden\'den sonra ve Sonsuz Kuyu\'da ip de bırakılır. Turkuaz (sol) ya da sarı (sağ) işaretin olduğu yana dokun.': 'The hook missed. A missed shot ends your flow and locks the hook briefly. In the Stone Well you keep the rope; from the Mine on and in the Endless Well you also let go. Tap the side with the turquoise (left) or yellow (right) marker.',

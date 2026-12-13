@@ -2814,10 +2814,21 @@
     if (mode !== 'level' || !og.cz || og.alfa < 0.02) return 1;
     return Math.max(0, 1 - og.alfa * (og.cz.faz === 1 ? 1 : 0.5));
   }
+  // v0.99.95 (Görev 30): basış hemen atmayacaksa çizgi geri çekilir. Kanatla uçarken (motor kanca atmaz) hiç görünmez; boş atışın
+  // kilidinde (basış tampona girer, kilit bitince yeniden nişan alınır) çok soluk. Yanıp sönmesin diye alfa doğrusal geçer
+  // (hareket azaltmada doğrudan). Aynı karede ikinci çağrı (drawKaranlik) değeri değiştirmez.
+  var NC_KILIT_MS = 150, NC_KILIT_SOLUK = 0.18, ncKilit = { k: 1, t: null };
+  function ncKilitKat(t) {
+    var hedef = sim.guc && sim.guc.kanat > 0 ? 0 : E.kilitli(sim) ? NC_KILIT_SOLUK : 1;
+    if (reduceMotion || ncKilit.t == null || t < ncKilit.t) ncKilit.k = hedef;
+    else { var d = (t - ncKilit.t) / NC_KILIT_MS; ncKilit.k = hedef > ncKilit.k ? Math.min(hedef, ncKilit.k + d) : Math.max(hedef, ncKilit.k - d); } // doğrusal: tam geçiş NC_KILIT_MS
+    ncKilit.t = t;
+    return ncKilit.k;
+  }
   function nisanCizgi(L, R, t) {
     var rescue = L.rescue || R.rescue, hl = rescue ? null : ncHedef(L), hr = rescue ? null : ncHedef(R);
     if (hl && hr && Math.hypot(hl.x - hr.x, hl.y - hr.y) < 4) hr = null; // iki yan aynı hedef: tek çizgi (işaretteki gibi sol renk)
-    var ok = ncOgKat();
+    var ok = ncOgKat() * ncKilitKat(t);
     if (reduceMotion) { ncYan[0] = ncYan[1] = null; }
     else { ncGuncelle(0, hl, t); ncGuncelle(1, hr, t); }
     if (ok <= 0.01) return;
@@ -5264,7 +5275,11 @@
     var w = toWorld(ev), r = canvas.getBoundingClientRect();
     var f = (ev.clientX - r.left) / Math.max(1, r.width);
     ogDokun(w, ev.clientX - r.left, ev.clientY - r.top);
-    var tgt = E.aim(sim, f, w.x, w.y);
+    // v0.99.95 (Görev 30, Törehan 13/12 "telefonda kapat"): dokunmatikte hassas dokunuş yok, yalnız yarı (f) seçer; başparmak
+    // Çıra'nın altındaki halkaya değince kanca aşağı ya da öbür yana gitmesin, çizginin gösterdiğine gitsin. Fare ve kalemde hedefin
+    // üstüne basmak bugünkü gibi o hedefi alır. pointerType boş ya da bilinmeyen: dokunmatik. Motor aynı (E.aim dokunuş yerisiz).
+    var hassas = ev.pointerType === 'mouse' || ev.pointerType === 'pen';
+    var tgt = hassas ? E.aim(sim, f, w.x, w.y) : E.aim(sim, f);
     dnmBasis(f); // v0.99.86: kapalı deneme nişan sayacı (atış, 200 ms'de hedef değişti)
     // Tutunurken yukarıda hedef yoksa ip bırakılmaz ve aşağı atılmaz; parmak kalkınca yine bırakılır.
 

@@ -5,15 +5,16 @@
    pointerdown gibi E.aim(sim, f, dünyaX, dünyaY) (hassas dokunuş dahil), bekle → bekleyen, yoksa E.press (kilitliyse giriş tamponu).
    Oyuncu modeli karar anında ekrandaki çizgilere bakar (yukarıdaki hedefin yanı), insan gecikmesi (80–250 ms) sonra basar.
    Her atışta: karar karesindeki ve basıştan önceki son karedeki o yanın çizgi hedefi (ref) ile kancanın gerçekten tutunduğu ref.
-     node tools/nisan-cizgi-olcum.js   [ortam: BOY=390x844 · DOKUN=bolge|hedef|yok|hepsi · MOD=hikaye,gunluk,kapisma · SEYREK=n (her n. parkur)
+     node tools/nisan-cizgi-olcum.js   [ortam: BOY=390x844 · DOKUN=bolge|hedef|fare|yok|hepsi · ESKI=1 · MOD=hikaye,gunluk,kapisma · SEYREK=n (her n. parkur)
                                         · ORNEK=1 ya da ORNEK=<neden> örnek satırları]  ~4 dk / dokunuş modeli
-   Dokunuş modelleri: bolge (başparmak ekranın alt %55–90'ında, bastığı yarıda; gerçek telefon), hedef (çizginin gösterdiği halkanın
-   üstüne ±18 px), yok (dokunuş koordinatı verilmez, yalnız yarı: botlar gibi).
+   Dokunuş modelleri (v0.99.95: dokunmatikte dokunuş yeri E.aim'e verilmez; ESKI=1 v0.99.94 gibi her dokunuşta verir): bolge
+   (dokunmatik, başparmak ekranın alt %55–90'ında, bastığı yarıda; gerçek telefon), hedef (dokunmatik, çizginin gösterdiği halkanın
+   üstüne ±18 px), fare (aynı yer, hassas açık: fare ve kalem), yok (dokunuş koordinatı yok, yalnız yarı: botlar gibi).
    Oyuncu tarzları: temkinli (ip sarılınca karar, bırak + bas), akis (ip ≤ 70'te bırakmadan bas), hava (ip ≤ 70'te bırak, havada
    karar), gec (bırak, tepe noktasını geçip düşerken karar). Durum = karar anındaki durum (ipte / yükselirken / düşerken).
    Neden sırası (ilk tutan): gecikme (yalnız karar tablosunda: çizgi karar ile basış arasında değişti, son kare doğruydu) · hassas (dokunuş halkanın 40 px yakınında, çizgisiz hedef seçildi) · bekle (çizgi bekleyen yukarı hedefi
    gösteriyordu, kanca başkasına) · tampon (kilitliyken basıldı, sonra yeniden nişan) · yolda (kanca hedefe atıldı, yolda başka şeye
-   takıldı, ya da tutunmadan döndü) · kanat (kanatla uçarken basıldı: motor kancayı atmaz, çizgi yine görünür) · cizgiYok (çizgi yoktu, kanca bir şeye tutundu) · bos (çizgi vardı, kanca boşa gitti) · diger. */
+   takıldı, ya da tutunmadan döndü) · kanat (kanatla uçarken basıldı: motor kancayı atmaz; v0.99.94'te çizgi görünürdü, v0.99.95'ten beri çizgi yok, basış eşleşmiş sayılır) · cizgiYok (çizgi yoktu, kanca bir şeye tutundu) · bos (çizgi vardı, kanca boşa gitti) · diger. */
 'use strict';
 const E = require('../js/engine.js');
 const G = require('../js/gen.js');
@@ -22,6 +23,7 @@ const C = E.CFG;
 
 const BOY = (process.env.BOY || '390x844').split('x').map(Number);
 const ORNEK = !!process.env.ORNEK;
+const ESKI = process.env.ESKI === '1'; // v0.99.94 davranışı: dokunmatikte de hassas dokunuş
 function rng(seed) { let x = seed >>> 0 || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
 // ---------- ekran (js/game.js → layout, camTarget, kameraIlerlet) ----------
@@ -68,11 +70,13 @@ Cizgi.prototype.konum = function (y, t) {
 };
 // nisanCizgi: iki yan aynı hedefse sağ çizgi çizilmez (sol renk tek çizgi)
 Cizgi.prototype.kare = function (s, L, R, t) {
-  const rescue = L.rescue || R.rescue; let hl = rescue ? null : ncHedef(s, L), hr = rescue ? null : ncHedef(s, R);
+  // v0.99.95: kanatla uçarken çizgi yok; boş atış kilidinde çok soluk (kayıtta 'soluk')
+  const kanat = !ESKI && s.guc && s.guc.kanat > 0, soluk = !ESKI && E.kilitli(s);
+  const rescue = L.rescue || R.rescue || kanat; let hl = rescue ? null : ncHedef(s, L), hr = rescue ? null : ncHedef(s, R);
   const ayniHedef = hl && hr && Math.hypot(hl.x - hr.x, hl.y - hr.y) < 4;
   this.guncelle(0, hl, t); this.guncelle(1, ayniHedef ? null : hr, t);
   // kayıt: o yanın gösterdiği hedef (aynı hedefse sağ yan da sol çizgiyi görür)
-  const kay = i => { const y = this.yan[i]; if (!y || !y.h) return null; const kay = !!y.from && t - y.t0 < NC_GECIS; return { ref: y.h.ref, x: y.h.x, y: y.h.y, bekle: y.h.bekle, asagi: y.h.asagi, kayma: kay, onceki: kay ? y.onceki : null }; };
+  const kay = i => { const y = this.yan[i]; if (!y || !y.h) return null; const kay = !!y.from && t - y.t0 < NC_GECIS; return { ref: y.h.ref, x: y.h.x, y: y.h.y, bekle: y.h.bekle, asagi: y.h.asagi, soluk, kayma: kay, onceki: kay ? y.onceki : null }; };
   const l = kay(0); let r = kay(1); if (!r && ayniHedef) r = l;
   return [l, r];
 };
@@ -109,9 +113,12 @@ function kostur(pk, tarz, dokun, ek, seed, top) {
   const fr = () => Math.round((0.08 + r() * 0.17) * 60); // 80–250 ms
   const tKare = () => frame * 1000 / 60;
   function bas(f, tap) { // js/game.js → pointerdown
-    const base = E.aim(s, f), tgt = tap ? E.aim(s, f, tap.x, tap.y) : base;
+    // js/game.js → pointerdown (v0.99.95): dokunmatikte dokunuş yeri E.aim'e verilmez, yalnız fare ve kalemde (ESKI=1: v0.99.94, her dokunuşta)
+    const hassasAcik = !!tap && (tap.fare || ESKI);
+    const base = E.aim(s, f), tgt = hassasAcik ? E.aim(s, f, tap.x, tap.y) : base;
     const bb = base.bekle || base, tb = tgt.bekle || tgt;
-    kayit.hassas = !!tap && (Math.hypot(bb.x - tb.x, bb.y - tb.y) > 1 || !!base.bekle !== !!tgt.bekle);
+    kayit.halkaDokun = !!tap && E.candidates(s).some(c => c.kind === 'ring' && Math.hypot(tap.x - c.x, tap.y - c.y) < 40);
+    kayit.hassas = hassasAcik && (Math.hypot(bb.x - tb.x, bb.y - tb.y) > 1 || !!base.bekle !== !!tgt.bekle);
     kayit.kanat = !!(s.guc && s.guc.kanat > 0); kayit.kilitli = E.kilitli(s); kayit.aimBekle = !!tgt.bekle; kayit.ilkHedef = { x: tb.x, y: tb.y, kind: tb.kind, miss: !!tgt.miss };
     if (tgt.bekle) { bekleyen = { f, son: s.t + C.BEKLE_SN }; return; }
     bekleyen = null; kayit.atilan = { x: tgt.x, y: tgt.y, miss: !!tgt.miss, gec: !!tgt.gec, ref: tgt.ref }; E.press(s, tgt.x, tgt.y, { rescue: !!tgt.rescue, keep: !!tgt.miss, f: tgt.f }); kayit.yakin = s.hook && s.hook.yakin;
@@ -125,10 +132,10 @@ function kostur(pk, tarz, dokun, ek, seed, top) {
   function dokunus(f, hedefCizgi) {
     if (dokun === 'yok') return null;
     const K = ek.K;
-    if (dokun === 'hedef' && hedefCizgi) { // çizginin gösterdiği halkanın üstüne (karar anındaki ekran yeri), ±18 px
+    if ((dokun === 'hedef' || dokun === 'fare') && hedefCizgi) { // çizginin gösterdiği halkanın üstüne (karar anındaki ekran yeri), ±18 px
       const g = () => (r() + r() + r() - 1.5) * 18 * 1.15;
       const sx = hedefCizgi.x * K + g(), sy = (hedefCizgi.y - hedefCizgi.cam) * K + g();
-      return { x: sx / K, y: kam.cam + sy / K, sx, sy };
+      return { x: sx / K, y: kam.cam + sy / K, sx, sy, fare: dokun === 'fare' };
     }
     // başparmak bölgesi: bastığı yarıda, ekranın alt %55–90'ı
     const sx = (f < 0.5 ? 0.06 + r() * 0.38 : 0.56 + r() * 0.38) * ek.viewW, sy = (0.55 + r() * 0.35) * ek.viewH;
@@ -142,7 +149,7 @@ function kostur(pk, tarz, dokun, ek, seed, top) {
       const cz = cizRef ? cizRef.ref : null;
       if (cz === at) return 'eslesti';
       if (kim === 'karar' && k.cizSon && k.cizSon.ref === at) return 'gecikme'; // çizgi karar ile basış arasında değişti; son kare doğru
-      if (k.kanat) return 'kanat'; // kanatla uçarken kanca atılmaz (motor), çizgi yine çizilir
+      if (k.kanat) return 'kanat'; // kanatla uçarken kanca atılmaz (motor); ESKI=1'de çizgi yine çizilir
       if (k.hassas) return 'hassas';
       if (k.aimBekle && k.bekleSonra) return 'bekle';
       if (k.kilitli) return 'tampon';
@@ -154,7 +161,7 @@ function kostur(pk, tarz, dokun, ek, seed, top) {
     const nS = sonuc(k.cizSon, 'son'), nK = sonuc(k.cizKarar, 'karar');
     const kk = k.cizKarar, kr = kk && at && k.rx != null ? { uzak: Math.hypot(k.rx - k.px, k.ry - k.py) > Math.hypot(kk.x - k.px, kk.y - k.py) + 20, yukari: k.ry < kk.y - 20, asagi: k.ry > kk.y + 20, kararHedefAltta: kk.y > k.py + 5 } : null;
     top.push({ kr, pk: pk.ad, tarz, durum: k.durum, son: nS, karar: nK, kayma: !!(k.cizSon && k.cizSon.kayma), kaymaOnceki: k.cizSon && k.cizSon.kayma ? k.cizSon.onceki === at : false,
-      asagi: k.asagi, uzak: k.uzak, tTur: k.tTur, yakinda: k.yakinda, yoldaTur: k.atilan ? (k.atilan.ref === at ? 'atilanTutuldu' : k.atilan.gec ? 'gec' : (k.atilan.ref && (k.atilan.ref.sw || k.atilan.ref.cark || k.atilan.ref.makara || k.atilan.ref.yuzen)) ? 'hareketli' : 'baska') : 'yok', hassas: k.hassas, cizAsagi: !!(k.cizSon && k.cizSon.asagi), cizBekle: !!(k.cizSon && k.cizSon.bekle), at: at != null, ornek: k.ornek });
+      halkaDokun: k.halkaDokun, asagi: k.asagi, uzak: k.uzak, tTur: k.tTur, yakinda: k.yakinda, yoldaTur: k.atilan ? (k.atilan.ref === at ? 'atilanTutuldu' : k.atilan.gec ? 'gec' : (k.atilan.ref && (k.atilan.ref.sw || k.atilan.ref.cark || k.atilan.ref.makara || k.atilan.ref.yuzen)) ? 'hareketli' : 'baska') : 'yok', hassas: k.hassas, cizAsagi: !!(k.cizSon && k.cizSon.asagi), cizBekle: !!(k.cizSon && k.cizSon.bekle), cizSoluk: !!(k.cizSon && k.cizSon.soluk), at: at != null, ornek: k.ornek });
   }
   while (s.status === 'play' && s.t < pk.maxT) {
     // ---- motor ----
@@ -226,14 +233,15 @@ function kostur(pk, tarz, dokun, ek, seed, top) {
 // ---------- çalıştır ----------
 const MODLAR = (process.env.MOD || 'hikaye,gunluk,kapisma').split(',');
 const SEYREK = +process.env.SEYREK || 1; // her n. parkur (hızlı deneme)
-const DOKUNLAR = process.env.DOKUN === 'hepsi' ? ['yok', 'bolge', 'hedef'] : [process.env.DOKUN || 'bolge'];
+const DOKUNLAR = process.env.DOKUN === 'hepsi' ? ['yok', 'bolge', 'hedef', 'fare'] : [process.env.DOKUN || 'bolge'];
 const ek = ekran(BOY[0], BOY[1]);
 console.log(`Ekran ${BOY.join('×')}: tuval ${ek.viewW}×${ek.viewH}, K ${ek.K.toFixed(3)} (40 dünya px = ${(40 * ek.K).toFixed(0)} ekran px)`);
 const NEDEN = ['gecikme', 'kanat', 'hassas', 'bekle', 'tampon', 'yolda', 'cizgiYok', 'bos', 'diger'];
 for (const dokun of DOKUNLAR) {
   const top = [];
   MODLAR.forEach(mod => parkurlar(mod).filter((_, i) => i % SEYREK === 0).forEach((pk, i) => TARZ.forEach((tz, j) => { const n0 = top.length; kostur(pk, tz, dokun, ek, 1 + i * 31 + j * 7, top); for (let q = n0; q < top.length; q++) top[q].mod = mod; })));
-  console.log(`\n=== dokunuş: ${dokun} (${dokun === 'yok' ? 'yalnız yarı, botlar gibi' : dokun === 'bolge' ? 'başparmak bölgesi, alt %55–90' : 'çizginin gösterdiği halkanın üstü ±18 px'}) · ${top.length} atış ===`);
+  console.log(`\n=== dokunuş: ${dokun} (${dokun === 'yok' ? 'yalnız yarı, botlar gibi' : dokun === 'bolge' ? 'başparmak bölgesi, alt %55–90, dokunmatik' : dokun === 'hedef' ? 'çizginin gösterdiği halkanın üstü ±18 px, dokunmatik' : 'fare: çizginin gösterdiği halkanın üstü ±18 px, hassas açık'}${ESKI ? ', ESKİ: dokunmatikte de hassas (v0.99.94)' : ''}) · ${top.length} atış ===`);
+  console.log(`Dokunuş bir halkanın 40 birim yakınındaydı: ${top.filter(x => x.halkaDokun).length}`);
   const tablo = (baslik, alan) => {
     console.log(`\n-- ${baslik} --`);
     console.log('mod      durum        atış  uyuşmaz  %     ' + NEDEN.map(n => n.padStart(8)).join(''));
@@ -259,6 +267,7 @@ for (const dokun of DOKUNLAR) {
   console.log(`Hassas dokunuş devreye girdi: ${ha.length} (%${(100 * ha.length / top.length).toFixed(1)}); bunların aşağı tutunması ${ha.filter(x => x.asagi).length}, çizgi hedefinden uzağa ${ha.filter(x => x.uzak).length}`);
   const uz = top.filter(x => x.son !== 'eslesti' && x.at);
   console.log(`Uyuşmazlıkta tutunulan: aşağı (Çıra'nın altında) ${uz.filter(x => x.asagi).length}, çizginin hedefinden ≥20 px uzak ${uz.filter(x => x.uzak).length} / ${uz.length}`);
+  console.log(`Çizgi soluk (kilit) iken basılan: ${top.filter(x => x.cizSoluk).length}, bunlarda son kare uyuşmaz ${top.filter(x => x.cizSoluk && x.son !== 'eslesti').length}`);
   console.log(`Çizgi kesikli (aşağı hedef) gösterirken basılan: ${top.filter(x => x.cizAsagi).length}; bekleyen (yarı saydam) gösterirken: ${top.filter(x => x.cizBekle).length}`);
   const yo = top.filter(x => x.son === 'yolda'), yt = {}; yo.forEach(x => { yt[x.yoldaTur] = (yt[x.yoldaTur] || 0) + 1; });
   const yt2 = {}; yo.forEach(x => { const k2 = String(x.tTur).replace(/:d=.*$/, '') + (x.yakinda ? '+atışta Çıra değiyordu' : ''); yt2[k2] = (yt2[k2] || 0) + 1; });

@@ -495,6 +495,17 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 114. Dokunmatikte hassas dokunuş kapalı (v0.99.95, Görev 30, 10 dk)
+Telefonda, ince nişan çizgisi açık (varsayılan). Hikâye 1–10, bir Günlük, bir Kapışma botla.
+- [ ] Çıra'nın altındaki ya da öbür yandaki bir halkanın tam üstüne başparmakla bas: kanca o halkaya değil, bastığın yarının çizgisinin gösterdiğine mi gidiyor?
+- [ ] Asılıyken ekranın alt yarısına hızlı hızlı basarken kanca artık aşağıya atılmıyor mu?
+- [ ] Çizgi bir halkayı gösterirken bastığında kanca o halkaya mı gidiyor? "Neden oraya gitti?" anı azaldı mı?
+- [ ] Kanatla uçarken çizgi yok mu, kanat bitince yumuşakça geri geliyor mu?
+- [ ] Boş atıştan hemen sonra (kanca dönerken) çizgi çok soluk mu, yanıp sönmeden mi geçiyor?
+- [ ] 1. bölüm eli (yeni kayıtla): parmak ve "Bas, basılı tut" ekranın altındaki yarıyı mı gösteriyor? Halkaya dokunmayı öğreten bir şey kaldı mı?
+- [ ] Bilgisayarda (fare) bir halkanın üstüne tıklayınca kanca hâlâ o halkaya mı gidiyor?
+- [ ] Yükselirken basınca çizgi az önce başka halkayı gösteriyordu da kanca öbürüne mi gitti (karar gecikmesi, bu sürümde çözülmedi)? Ne sıklıkta?
+
 ## 113. İlk bölge pilotu 7–18 (v0.99.94, Görev 26, 15 dk)
 Adres: https://thorehan.github.io/hoook/?pilot=1 (kapatmak için `?pilot=0`). Pilot ayrı kayıtta; gerçek ilerlemen değişmez.
 - [ ] Ana ekranda OYNA'nın yanında Kapışma kısayolu ve Kapışma şeridi yok mu? (`?pilot=0` ile dönünce yine var mı?)

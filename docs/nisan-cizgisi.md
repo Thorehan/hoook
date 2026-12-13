@@ -1,4 +1,4 @@
-# Nişan çizgisi (v0.99.87 deneme, Fable Görev 25 A; v0.99.89 sakinleştirme; v0.99.91 herkese açık, Görev 28)
+# Nişan çizgisi (v0.99.87 deneme, Fable Görev 25 A; v0.99.89 sakinleştirme; v0.99.91 herkese açık, Görev 28; v0.99.95 dokunmatikte hassas dokunuş kapalı, Görev 30)
 
 ## Neden
 
@@ -56,6 +56,25 @@ Okuma: degradeli çizgi kareye en çok ~0,1–0,15 ms ekler (Günlük'te tutarl�
 - Çizgi Çıra'dan 16 px uzakta başlar, halkanın 25 px önünde biter (kesikli hedef çemberine değmez).
 - **Titreme yok:** hedef değişince çizginin ucu 100 ms'de yumuşakça yeni hedefe kayar; beliren çizgi 100 ms'de solarak gelir, kaybolan 100 ms'de söner. Geçiş saate bağlı; karanlık bölümde aynı karede iki kez çizilmesi durumu değiştirmez.
 - Karanlıkta işaretler gibi karanlığın üstüne yeniden çizilir.
+- **Basış hemen atmayacaksa (v0.99.95, Görev 30):** kanatla uçarken (motor kanca atmaz) çizgi yok; boş atışın kilidinde (basış tampona girer, kilit bitince yeniden nişan alınır) çok soluk (normalin %18'i). Geçiş doğrusal 150 ms, yanıp sönmez; hareket azaltmada doğrudan (`ncKilitKat`).
+
+## Dokunmatikte hassas dokunuş kapalı (v0.99.95, Görev 30, Törehan 13/12: "Telefonda kapat")
+
+Görev 29'un bulgusu: başparmak bölgesinde (ekranın alt yarısı) basan oyuncu çoğu zaman Çıra'nın altındaki ya da öbür yandaki bir halkanın 40 birim yakınına değiyordu; motorun hassas dokunuşu (`aimTemel`, dokunulan yere 40 birimden yakın erişilebilir halka) o halkayı alıyor, yan kuralını, yukarı önceliğini ve "tutunurken aşağı yok" kuralını atlıyordu. Çizgi bir halkayı, kanca başkasını gösteriyordu.
+
+- `game.js` → `pointerdown`: `pointerType` `mouse` ya da `pen` ise `E.aim(sim, f, dünyaX, dünyaY)` (bugünkü gibi hassas); `touch`, boş ya da bilinmeyen ise `E.aim(sim, f)` (yalnız yarı). `engine.js` aynı; botlar zaten dokunuş yerisiz.
+- Kapışma günlüğü değişmedi: `[t, 'b', x, y, taraf]` zaten `E.aim`'in verdiği **hedefi** yazar, dokunuş yerini değil; dokunmatikte yazılan hedef de yerel olarak `E.press`'e gidenle aynı. Günlük sunucuya gitmez (sonuçta yalnız sayısı); protokol 3 ve `makul` yalnız özet ve konum örneklerine bakar. Hayalet yalnız konum örnekleri kaydeder.
+- Nişan kuralı, bekleme, tampon, kurtarma ve seçim belleği aynı. Karar gecikmesi (yükselirken hedef 117 ms'de bir değişir) bu işte çözülmedi.
+
+Ölçüm `node tools/nisan-cizgi-olcum.js` (390×844, basıştan önceki son karedeki çizgi ↔ tutunulan; `ESKI=1` v0.99.94 davranışı, `DOKUN=fare` fare/kalem):
+
+| mod | ipte (önce → sonra) | yükselirken | düşerken |
+|---|---|---|---|
+| Hikâye | %5,3 → %0,4 | %20,8 → %12,4 | %19,9 → %14,6 |
+| Günlük | %11,1 → %0,4 | %32,1 → %8,1 | %19,7 → %12,3 |
+| Kapışma | %11,4 → %0,5 | %19,6 → %11,4 | %19,8 → %12,4 |
+
+Uyuşmayan tutunmada aşağıya gidilen: 1870 / 2521 → 18 / 177. Kalan son kare uyuşmazlığının çoğu (1517 / 1749) boş atış kilidinde basılanlar; o anda çizgi artık çok soluk. Karar anındaki çizgiye göre kalan uyuşmazlığın ~%70'i karar gecikmesi (Hikâye %57, Günlük %72, Kapışma %70; yükselirken %72–79).
 
 ## Kod
 

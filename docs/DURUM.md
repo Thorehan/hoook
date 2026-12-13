@@ -28,7 +28,10 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.94)
+## Son durum (v0.99.95)
+
+- **v0.99.95** (13/12/2026, Fable Görev 30, Törehan 13/12 "Telefonda kapat", push edilmedi): dokunmatikte hassas dokunuş kapalı. `game.js` → `pointerdown`: `pointerType` `mouse`/`pen` ise `E.aim` dokunuş yeriyle (bugünkü gibi), `touch`/boş/bilinmeyen ise yalnız yarıyla. Çizgi kanatla uçarken yok, boş atış kilidinde çok soluk (`ncKilitKat`, doğrusal 150 ms). `engine.js`, nişan kuralı, Kapışma günlüğü biçimi, protokol 3 aynı; bot, nisan, spam, oyuncu, kapisma-olcum, oda-test çıktıları birebir aynı. Başparmak bölgesinde çizgi ↔ tutunulan uyuşmazlığı ipte %5–11 → %0,4–0,5, yükselirken %20–32 → %8–12; uyuşmayan tutunmada aşağı 1870 → 18. Ölçüm `tools/nisan-cizgi-olcum.js` (Görev 29), `docs/nisan-cizgisi.md`. Telefon testi §114.
+- **Yan bulgu (Görev 29, karar bekliyor, motor işi ayrı karar):** `engine.js` → `step`, kanca uçuşunda hareketli halka yakalaması (sarkaç, çark, yüzen, makara; `RING_R + 12/8`) `hk.ignore`'u dışarıda bırakıyor ama `hk.yakin`'i (Çıra'nın değdiği halkalar) bırakmıyor: Çıra'nın içinden geçtiği hareketli halka, atış anında kancayı kendine çekebiliyor. Ölçümde atışların ~%0,1–0,2'si (390×844, 28–29 bin atışta 35–52). Bu görevde dokunulmadı.
 
 - **v0.99.94** (13/12/2026, Fable Görev 26 ikinci parça, push edilmedi): ilk bölge pilotu 7–18 (`?pilot=1`; bugünkü oyun aynı, parametresiz çıktılar birebir aynı). `js/pilot.js` → 7–18 tarifleri, ahşap panel (10 × 60) ve kutu kalıbı, TAM ateşböceği koruması; 4–6 su 20/55/56; kapı 34 (ölçümle). Pilotta Kapışma gizli (`screens.js` → `pilotMu`). Araçlar 1–18'e genişledi; `pilot-olcum.js --su` ve bocalayan modeli. Telefon testi §113. Ayrıntı `docs/pilot-bolge1.md`.
 
