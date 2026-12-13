@@ -28,11 +28,13 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.88)
+## Son durum (v0.99.89)
 
-- **v0.99.88** (13/12/2026, Fable Görev 25 B, push edilmedi): Kapışma fark kapanması denemesi `?fark=1|2` (yalnız Sıradan bot maçı, Yarış ve Sudan Kaç), ölçüm `tools/fark-olcum.js`, öneri tavan %15 F 100 m, 30 Saniye'de kapalı; canlı için protokol 4 gereksinimleri `docs/fark-kapanmasi.md`. Taban (bot, nisan, spam, oyuncu, kapisma-olcum, oda-test) birebir aynı. Sıradaki: nişan çizgisi sakinleştirme (cizgi2 kalkar, `nc=a|b`).
+- **v0.99.89** (13/12/2026, Törehan'ın nişan çizgisi kararı, push edilmedi): `cizgi2` kaldırıldı (gelirse ince). Sakinleştirme denemesi `?nisan=cizgi&nc=a|b` (a: ipte soluk; b: Çıra'dan hedefe saydamdan tama). Kalıcı değil, herkese açık değil. Kare dizileri oturum klasöründe. Hızlı oyunda a'nın soluk kaldığı süre %7–8, yavaş oyunda %35–37; öneri b (`docs/nisan-cizgisi.md`, telefon testi §108). Sıradaki: Görev 26.
 
-- **v0.99.87** (13/12/2026, Fable Görev 25 A, push edilmedi): nişan çizgisi denemesi `?nisan=cizgi|cizgi2` (yalnız çizim, nişan kuralı aynı; `docs/nisan-cizgisi.md`, telefon testi §106; karar Törehan'da: hangisi, nerede). Kapalı deneme raporu oturum/dönüşü yalnız toplu gösterir. Kapalı deneme d1 başladı (13/12, 7 gün; Worker ve göç 001 dağıtıldı). Sıradaki: Görev 25 B (Kapışma fark kapanması, yalnız ölçüm).
+- **v0.99.88** (13/12/2026, Fable Görev 25 B, push edilmedi): Kapışma fark kapanması denemesi `?fark=1|2` (yalnız Sıradan bot maçı, Yarış ve Sudan Kaç), ölçüm `tools/fark-olcum.js`, öneri tavan %15 F 100 m, 30 Saniye'de kapalı; canlı için protokol 4 gereksinimleri `docs/fark-kapanmasi.md`. Taban (bot, nisan, spam, oyuncu, kapisma-olcum, oda-test) birebir aynı. Sonraki: v0.99.89.
+
+- **v0.99.87** (13/12/2026, Fable Görev 25 A, push edilmedi): nişan çizgisi denemesi `?nisan=cizgi|cizgi2` (cizgi2 v0.99.89'da kalktı; yalnız çizim, nişan kuralı aynı; `docs/nisan-cizgisi.md`, telefon testi §106; karar Törehan'da: hangisi, nerede). Kapalı deneme raporu oturum/dönüşü yalnız toplu gösterir. Kapalı deneme d1 başladı (13/12, 7 gün; Worker ve göç 001 dağıtıldı). Sıradaki: Görev 25 B (Kapışma fark kapanması, yalnız ölçüm).
 
 - **v0.99.86** (13/12/2026, Fable Görev 24, kapalı deneme altyapısı; push edilmedi, Worker dağıtılmadı): `?deneme=d1` bağlantısı, grup sayaçları (`olay_grup`), bölüm hunisi, sönme nedeni, nişan sayaçları (Hikâye 1–20 ve Kapışma), üç kısa soru, ilk açılış bildirimi; rapor `node tools/olcum-rapor.js --grup d1`. Kılavuz `docs/kapali-deneme.md`. Dağıtım (Fable): `sunucu/goc/001-olay-grup.sql`, sonra `wrangler deploy`; istemci eski Worker ile de çalışır. Telefon testi §105.
 

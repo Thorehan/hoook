@@ -495,6 +495,14 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 108. Nişan çizgisi sakinleştirme (v0.99.89, 5 dk)
+Adresler: https://thorehan.github.io/hoook/?nisan=cizgi&nc=0 (bugünkü ince), https://thorehan.github.io/hoook/?nisan=cizgi&nc=a ve https://thorehan.github.io/hoook/?nisan=cizgi&nc=b. Kapatmak için `?nisan=0&nc=0`.
+- [ ] Üstteki işaret "deneme: nişan çizgisi 1", "1a" ya da "1b" mi? Eski `?nisan=cizgi2` adresi de ince çizgiyi ("1") mi açıyor?
+- [ ] b: çizgi Çıra'nın yanında görünmez, halkaya doğru belirginleşiyor mu? Yön yine anlaşılıyor mu?
+- [ ] a: uçarken çizgi tam, ipte uzun sallanırken soluk mu? Solup belirmesi yanıp sönme gibi göz yoruyor mu?
+- [ ] Hızlı oynarken (art arda kanca) göz halkayı mı izliyor, çizgiyi mi? Üçü arasında en sakin hangisi?
+- [ ] Karanlık bölümde (ör. 103) b'nin saydam ucu kayboluyor mu? Kapışma bot maçında da aynı mı?
+
 ## 107. Kapışma fark kapanması denemesi (v0.99.88, Görev 25 B, 8 dk)
 Adres: https://thorehan.github.io/hoook/?fark=1 (öneri) ve https://thorehan.github.io/hoook/?fark=2 (güçlü); kapatmak için `?fark=0`. Kapışma → Sıradan → Yarış ya da Sudan Kaç (bot maçı).
 - [ ] Maçta üstte "deneme: fark 1" (ya da 2) işareti var mı? (30 Saniye'de, Ranked'te ve arkadaş/canlı maçta kural ve işaret yok.)
@@ -504,15 +512,15 @@ Adres: https://thorehan.github.io/hoook/?fark=1 (öneri) ve https://thorehan.git
 - [ ] `?fark=1` ile `?fark=2` arasında fark hissediliyor mu? Hangisi adil?
 
 ## 106. Nişan çizgisi denemesi (v0.99.87, Görev 25 A, 6 dk)
-Adres: https://thorehan.github.io/hoook/?nisan=cizgi (ince) ve https://thorehan.github.io/hoook/?nisan=cizgi2 (belirgin); kapatmak için `?nisan=0`. Kare hızı için sona `&olcum=1`.
+Adres: https://thorehan.github.io/hoook/?nisan=cizgi (ince; `cizgi2` v0.99.89'da kaldırıldı, gelirse ince açılır); kapatmak için `?nisan=0`. Kare hızı için sona `&olcum=1`.
 - [ ] Hikâye'de üstte "deneme: nişan çizgisi 1" (ya da 2) işareti var mı? Çıra'dan sol hedefe turkuaz, sağ hedefe sarı ince çizgi görünüyor mu? Hedef olmayan yanda çizgi yok mu?
 - [ ] Hızlı uçuşta çizgi titriyor mu, yoksa hedef değişince yumuşakça mı kayıyor? Dikkat dağıtıyor mu?
 - [ ] Aşağıdaki (geri) halkaya giden çizgi kesikli ve soluk mu? Basmadan önce "bu aşağı atış" diye anlaşılıyor mu?
 - [ ] Çizginin ucu halkanın kesikli çemberine değmeden bitiyor mu?
 - [ ] Karanlık bölümde (ör. 103) çizgi karanlığın üstünde görünüyor mu?
 - [ ] Kapışma'da bot maçında çizgi var mı? Kanca eskisi gibi aynı hedefe mi gidiyor?
-- [ ] `?olcum=1` ile kare hızı parametresiz, `cizgi` ve `cizgi2` arasında aynı mı?
-- [ ] Hangisi daha iyi: ince mi, belirgin mi, hiçbiri mi? (Not al: Törehan'ın kararı)
+- [ ] `?olcum=1` ile kare hızı parametresiz ve `cizgi` arasında aynı mı?
+- [x] Hangisi daha iyi: ince mi, belirgin mi, hiçbiri mi? Karar (13/12): belirgin elendi, ince olabilir; sakinleştirme §108'de.
 
 ## 105. Kapalı deneme bağlantısı, üç soru, nişan sayaçları (v0.99.86, Görev 24, 6 dk)
 Adres: https://thorehan.github.io/hoook/?deneme=d1 (gizli sekme ya da yeni kayıt; Worker dağıtılmadıysa grup verisi sunucuya yazılmaz, oyun yine çalışır).
