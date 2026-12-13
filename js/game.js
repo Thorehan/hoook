@@ -3416,6 +3416,12 @@
     try { var m = /[?&]su=(a2|a|0)(&|$)/.exec(location.search); if (m) { if (m[1] === '0') sessionStorage.removeItem('hoook.suDeneme'); else sessionStorage.setItem('hoook.suDeneme', m[1]); }
       var v = sessionStorage.getItem('hoook.suDeneme'); return v === 'a' || v === 'a2' ? v : null; } catch (e) { return null; }
   })();
+  // v0.99.88 (Görev 25 B, docs/fark-kapanmasi.md): fark kapanması denemesi ?fark=1 | 2 (?fark=0 kapatır); oturum boyunca kalır,
+  // yalnız Sıradan bot maçında (ranked, canlı ve oda bugünkü kuralla; js/kapisma.js → FARK). Deneme maçları ölçüme gönderilmez.
+  var FARK_DENEME = (function () {
+    try { var m = /[?&]fark=(1|2|0)(&|$)/.exec(location.search); if (m) { if (m[1] === '0') sessionStorage.removeItem('hoook.fark'); else sessionStorage.setItem('hoook.fark', m[1]); }
+      var v = sessionStorage.getItem('hoook.fark'); return v === '1' || v === '2' ? +v : null; } catch (e) { return null; }
+  })();
   function kapKayit() { if (!save.kapisma) save.kapisma = { son: null, guc: 0, mac: 0, galip: 0 }; return save.kapisma; }
   // o: { deneme (adres: ücret ve kayıt yok), ara: false (rövanş: arama atlanır) }
   function startKapisma(mod, guc, tohum, o) {
@@ -3458,7 +3464,7 @@
     var rakip = AGK ? new KAP.AgKaynagi(AGK.ad) : new KAP.BotKaynagi(A.guc, (r() * 4294967296) >>> 0);
     var acikT = KAP.acikTurler(AGK ? AGK.enY : enYuksek);
     if (AGK && acikT.makara) acikT.makara = AGK.makara === true; // v0.99.57: odada makara yalnız iki taraf protokol 3 ise (sunucu basla.makara)
-    kap = { mod: mod, tohum: tohum, mac: new KAP.Mac({ mod: mod, tohum: tohum, rakip: rakip, acik: acikT, ag: !!AGK, suDeneme: AGK || mod !== 'su' ? null : SU_DENEME, firlat: AGK ? null : FIRLAT_ADAY }), donus: 0, sonT: 0, makara: !!acikT.makara && mod !== 'su',
+    kap = { mod: mod, tohum: tohum, mac: new KAP.Mac({ mod: mod, tohum: tohum, rakip: rakip, acik: acikT, ag: !!AGK, suDeneme: AGK || mod !== 'su' ? null : SU_DENEME, firlat: AGK ? null : FIRLAT_ADAY, fark: AGK || A.ranked ? null : FARK_DENEME }), donus: 0, sonT: 0, makara: !!acikT.makara && mod !== 'su',
       faz: 'hazir', zam: [], raf: 0, ucret: false, sonmeT: null, rekorVy: 0, ziplaT: 0, gizliT: null, r: r, gorev: gorev, yeniOyuncu: enYuksek < 3,
       ag: AGK, buf: [], ornekT: 0, paketT: -1, sonGitti: false, bekT: 0, benKopuk: false, rovans: null };
     sim = kap.mac.sim(); def = sim.def;
@@ -3631,7 +3637,7 @@
   function kapOlcum(son) {
     if (!kap || !kap.mac || !kapAyar || !ONLINE || !ONLINE.olay || !KAP) return;
     var ag = kap.ag, M = kap.mac, s = M.sonuc, bas = son === 'basla', k = bas ? '_olcB' : '_olcS';
-    if ((kapAyar.deneme && !ag) || M.suDeneme || M.firlat || (NISAN_DENEME && !ag) || M[k]) return; // v0.99.69: su deneme maçı ölçüme gönderilmez; v0.99.72: fırlatma denemesi de; v0.99.87: nişan çizgisi de
+    if ((kapAyar.deneme && !ag) || M.suDeneme || M.firlat || M.fark || (NISAN_DENEME && !ag) || M[k]) return; // v0.99.69: su deneme maçı ölçüme gönderilmez; v0.99.72: fırlatma denemesi de; v0.99.87: nişan çizgisi de
     M[k] = true;
     var tip = ag ? (ag.canli ? 'kc' : 'ko') : kapAyar.ranked ? 'kr' : 'ks';
     var tur = bas ? 'basla' : s && s.neden === 'terk' && s.kazanan === 'rakip' ? 'terk' : 'bitti';
@@ -3878,6 +3884,7 @@
     if (M.suDeneme) hh += '<span class="kg-mini su-deneme">' + dl('deneme: su {s}', { s: M.suDeneme }) + '</span>'; // v0.99.69: hangi su kuralı oynanıyor
     if (M.firlat) hh += '<span class="kg-mini su-deneme">' + dl('deneme: fırlatma {s}', { s: M.firlat.ad }) + '</span>'; // v0.99.72: fırlatma denemesi
     if (nisanKosu()) hh += '<span class="kg-mini su-deneme">' + dl('deneme: nişan çizgisi {s}', { s: NISAN_DENEME === 'cizgi2' ? '2' : '1' }) + '</span>'; // v0.99.87: nişan çizgisi denemesi
+    if (M.fark) hh += '<span class="kg-mini su-deneme">' + dl('deneme: fark {s}', { s: FARK_DENEME || '' }) + '</span>'; // v0.99.88: fark kapanması denemesi
     if (kap.ag && kap.benKopuk && !M.bitti) hh += '<span class="kg-mini ag-kopuk" role="img" aria-label="' + dl('bağlantın koptu') + '">' + AG_KOPUK_IK + '</span>'; // senin bağlantın (yazısız)
     if (kap.gorev) { // görev mini sayacı (≤14 px): akış ve TAM "12/30"; diğerleri yalnız ikon, bozulunca soluk; tamamlanınca bir kez sallanır
       var gv = kap.gorev, gi = KAP.gorevIlerleme(gv, a), sayac = gv.id === 'akis' || gv.id === 'tam';

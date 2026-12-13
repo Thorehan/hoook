@@ -49,6 +49,15 @@
   // Puan eşitse yüksek hız, o da eşitse berabere.
   var OTUZ = { acik: true, bol: 3 };
   function otuzPuan(d) { return Math.round((d.maxVy || 0) / 20 + (d.m || 0) / OTUZ.bol); }
+  // v0.99.88 (Görev 25 B, docs/fark-kapanmasi.md): fark kapanması DENEMESİ, yalnız çevrimdışı bot maçlarında (?fark=1|2, Sıradan).
+  // Gerideki tarafın ustalık itişleri (TAM, alev, çark, makara itişi: motorun 'itis' olayı; hız halkası 'boost'; yay) çarpanla
+  // güçlenir: 1 + min(tavan, fark / F). Fark yoksa (öndeyse ya da eşitse) etkisiz; ustalık yapmayan hiçbir şey kazanmaz.
+  // İp çekme hızı (CFG.REEL) ve hız tavanı (MAXV, 30 Saniye'de def.maxV) aynı: ek itiş tavana takılırsa boşa gider.
+  // Fark: Yarış ve Sudan Kaç'ta yükseklik (m), 30 Saniye'de puan × OTUZ.bol (m karşılığı). Motor (engine.js) değişmedi: ek hız
+  // olaydan sonraki adımda bu dosyada eklenir. Rastgele sayı çekmez. Ağ maçlarında (canlı, oda) Mac bunu yok sayar.
+  // modlar: önerildiği modlar (30 Saniye'de etkisi ölçülemedi); ölçüm aracının verdiği nesnede modlar yoksa her mod
+  var FARK = { 1: { tavan: 0.15, F: 100, modlar: ['yaris', 'su'] }, 2: { tavan: 0.22, F: 100, modlar: ['yaris', 'su'] } }; // öneri 1 (tools/fark-olcum.js; docs/fark-kapanmasi.md)
+  function farkCarpan(P, geri) { return P && geri > 0 ? 1 + Math.min(P.tavan, geri / P.F) : 1; }
   function acikTurler(enYuksek) { var n = enYuksek == null ? 999 : enYuksek, o = {}; for (var k in OGRENME) o[k] = n >= OGRENME[k]; if (MAKARA.acik) o.makara = n >= MAKARA.bolum; return o; }
 
   // Botla önceden elenmiş tohum havuzu (tools/kapisma-olcum.js HAVUZ=1 ile üretilir). Boşsa tohum serbest.
@@ -95,9 +104,22 @@
   function suHizi(t, T) { var A = T || suTakvim(), sec = t - C.WATER_GRACE; return sec <= 0 ? 0 : A.rampa ? Math.min(A.suTavan, A.suHiz0 * Math.min(1, sec / A.rampa) * Math.pow(2, sec / A.suIki)) : Math.min(A.suTavan, A.suHiz0 * Math.pow(2, sec / A.suIki)); }
   Taraf.prototype.suAdim = function () { this.suD += suHizi(this.s.t, this.suT) * DT; this.s.water = this.su0 - this.suD; };
   // Bir DT adımı: canlıysa motor adımı; Yarış ve 30 Saniye'de düşünce ~1 sn sonra son tutunduğu halkaya döner (sim zamanı akar)
+  // Fark kapanması denemesi (yalnız farkK > 1 iken; yoksa hiçbir şey yapmaz): son adımdan beri gelen ustalık itişlerine ek hız.
+  // 'itis' ve 'boost' yukarı (motordaki gibi py'ye), yay okun yönüne (o anki hız ölçeklenir). Sayaç: farkEk (ölçüm).
+  Taraf.prototype.farkItis = function () {
+    var s = this.s, ev = s.events, p = s.p, k = this.farkK - 1;
+    if (this.fki == null || ev.length < this.fki) this.fki = ev.length;
+    for (; this.fki < ev.length; this.fki++) {
+      var e = ev[this.fki];
+      if (e.type === 'itis') { p.py += e.guc * k * DT; this.farkEk = (this.farkEk || 0) + 1; }
+      else if (e.type === 'boost') { p.py += C.BOOST * k * DT; this.farkEk = (this.farkEk || 0) + 1; }
+      else if (e.type === 'yay') { p.px -= (p.x - p.px) * k; p.py -= (p.y - p.py) * k; this.farkEk = (this.farkEk || 0) + 1; }
+    }
+  };
   Taraf.prototype.adim = function () {
     var s = this.s, A = AYAR[this.mod];
     if (this.bitti) return;
+    if (this.farkK != null) { if (this.farkK > 1 && s.status === 'play') this.farkItis(); else this.fki = s.events.length; } // v0.99.88 deneme
     if (s.status === 'play') {
       if (this.mod === 'su') this.suAdim();
       E.step(s);
@@ -219,6 +241,9 @@
     this.suKademe = k; this.suT = suTakvim(k, this.suDeneme);
     // o.firlat (v0.99.72): yukarı fırlatma denemesi yalnız bot maçında, İKİ tarafa (oyuncu ve bot aynı fizikle); ağ maçında yok sayılır
     this.firlat = !o.ag && o.firlat ? o.firlat : null;
+    // o.fark (v0.99.88): fark kapanması denemesi yalnız bot maçında (1 | 2 ya da { tavan, F }); ağ maçında yok sayılır
+    this.fark = !o.ag && o.fark ? (typeof o.fark === 'object' ? o.fark : FARK[o.fark] || null) : null;
+    if (this.fark && this.fark.modlar && this.fark.modlar.indexOf(o.mod) < 0) this.fark = null;
     this.oy = new Taraf(o.mod, parkur(o.mod, this.tohum, o.acik, this.suT, this.firlat), this.suT);
     this.rakip = o.rakip; this.rakip.baslat(o.mod, this.tohum, o.acik, this.suT, this.firlat);
     if (this.rakip.ilkKonum) this.rakip.ilkKonum(this.oy.durum()); // ağ rakibi ilk örnek gelene dek başlangıçta durur
@@ -233,6 +258,7 @@
   // Bir DT: iki taraf aynı sim zamanında ilerler, sonra mod kuralı bakılır
   Mac.prototype.adim = function () {
     if (this.bitti) return;
+    if (this.fark && this.rakip.T) this.farkAyarla(); // v0.99.88 deneme: iki tarafın çarpanı (gerideki güçlenir)
     if (!this.oySon) {
       if (this.oyuncuBot && this.oy.s.status === 'play') this.oyuncuBot.adim(this.oy.s);
       this.oy.adim();
@@ -240,6 +266,13 @@
     this.rakip.adim(); this.t += DT;
     if (this.ag) { if (!this.oySon && AG.sonMu(this.mod, this.ozet())) this.oySon = true; return; }
     this.karar();
+  };
+  // Fark kapanması denemesi: Yarış ve Sudan Kaç'ta yükseklik farkı, 30 Saniye'de puan farkı (m karşılığı); iki tarafa aynı kural
+  Mac.prototype.farkAyarla = function () {
+    var a = this.oy, b = this.rakip.T, m = this.mod;
+    function olc(T) { var ma = E.meters(T.s); return m === 'otuz' ? otuzPuan({ maxVy: T.maxVy, m: ma }) * OTUZ.bol : ma; }
+    var fa = olc(a), fb = olc(b);
+    a.farkK = farkCarpan(this.fark, fb - fa); b.farkK = farkCarpan(this.fark, fa - fb);
   };
   // Ağ özeti (kapisma-ag.js ozet): sunucuya giden
   Mac.prototype.ozet = function () { return AG.ozet(this.oy.durum()); };
@@ -326,7 +359,7 @@
   }
 
   var api = { MODLAR: MODLAR, CARK_IKI: CARK_IKI, AYAR: AYAR, OGRENME: OGRENME, HAVUZ: HAVUZ, GUCLER: GUCLER, TEST_TARZ: TEST_TARZ,
-    acikTurler: acikTurler, MAKARA: MAKARA, OTUZ: OTUZ, otuzPuan: otuzPuan, AgKaynagi: AG && AG.AgKaynagi, suHizi: suHizi, suTakvim: suTakvim, parkur: parkur, Taraf: Taraf, Bot: Bot, BotKaynagi: BotKaynagi, Mac: Mac, cark: cark, havuzTohum: havuzTohum, rng: rng,
+    acikTurler: acikTurler, MAKARA: MAKARA, OTUZ: OTUZ, FARK: FARK, farkCarpan: farkCarpan, otuzPuan: otuzPuan, AgKaynagi: AG && AG.AgKaynagi, suHizi: suHizi, suTakvim: suTakvim, parkur: parkur, Taraf: Taraf, Bot: Bot, BotKaynagi: BotKaynagi, Mac: Mac, cark: cark, havuzTohum: havuzTohum, rng: rng,
     GOREVLER: GOREVLER, gorevSec: gorevSec, gorevBak: gorevBak, gorevIlerleme: gorevIlerleme };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuKapisma = api;

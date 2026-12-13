@@ -1310,6 +1310,7 @@
     'deneme: su {s}': 'test: water {s}', // v0.99.69
     'deneme: fırlatma {s}': 'test: launch {s}', // v0.99.72
     'deneme: nişan çizgisi {s}': 'test: aim line {s}', // v0.99.87
+    'deneme: fark {s}': 'test: catch-up {s}', // v0.99.88
     'rakip söndü': 'rival out',
     'rakip yanıyor': 'rival lit',
     'Maçtan çıktın: yenilmiş sayılırsın': 'You left the match: it counts as a loss',
