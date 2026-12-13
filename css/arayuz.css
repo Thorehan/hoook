@@ -3101,3 +3101,30 @@ html.oyun4 .hikaye-kart b { color: var(--g-kor); font: var(--g-yazi-etiket); let
 html.oyun4 .hikaye-kart span { color: var(--g-krem); font: 600 14px/19px var(--g-font-govde); }
 html.oyun4.buyuk-yazi .hikaye-kart span { font-size: 16px; line-height: 22px; }
 @media (prefers-reduced-motion: reduce) { html.oyun4 #oyunEkrani #yeniKatman > .kart.yeni-kart, html.oyun4 #oyunEkrani #sonmeKatman > .kart.sonme-kart { animation: none; } }
+/* ---------- v0.99.86 · Kapalı deneme (Görev 24, docs/kapali-deneme.md): soru kartı ve ilk açılış bildirimi ----------
+   Yalnız ?deneme= etiketli cihazda görünür. Soru kartı tanıtım/sönme kartının panel dilinde (alttan panel kartı, 12 px kor üst
+   etiket, Baloo 24 başlık); üç seçenek eşit genişlikte krem düğme (≥56 px), Atla metin düğmesi (≥44 px). Bildirim üstte ince panel. */
+#oyunEkrani #soruKatman { z-index: 6; cursor: default; padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); background: rgba(11,7,20,.5); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#oyunEkrani #soruKatman > .kart.soru-kart { width: 100%; max-width: 400px; gap: 12px; padding: 16px; align-items: stretch; text-align: left; border-radius: var(--g-r-kart); background: var(--g-panel);
+  border: var(--g-kontur) solid var(--g-k); box-shadow: var(--g-taban-panel), var(--g-isik-panel); color: var(--g-krem); animation: o4KartGir .28s var(--g-egri) both; }
+#oyunEkrani #soruKatman > .kart.soru-kart::before { display: none; }
+#oyunEkrani .soru-kart .soru-rozet { color: var(--g-kor); font: var(--g-yazi-etiket); letter-spacing: .12em; text-transform: uppercase; }
+#oyunEkrani .soru-kart h2 { margin: 0; color: var(--g-krem); font: var(--g-yazi-dugme); letter-spacing: 0; text-shadow: none; text-align: left; }
+#oyunEkrani .soru-secenek { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#oyunEkrani #soruKatman .soru-secenek button { min-height: 56px; margin: 0; padding: 6px 4px; border-radius: var(--g-r-panel); background: var(--g-krem); border: var(--g-kontur) solid var(--g-k);
+  box-shadow: var(--g-taban-dugme), var(--g-isik-dugme); color: var(--g-k); font: 800 17px/20px var(--g-font-baslik); letter-spacing: 0; text-shadow: none; white-space: normal; overflow-wrap: anywhere; }
+#oyunEkrani #soruKatman .soru-secenek button:active { transform: translateY(3px); box-shadow: var(--g-taban-bas); }
+@media (hover: hover) { #oyunEkrani #soruKatman .soru-secenek button:hover { background: #fff; } }
+#oyunEkrani #soruKatman .soru-atla { align-self: center; min-height: 44px; min-width: 120px; margin: -4px 0 0; background: none; border: 0; color: var(--g-soluk); font: 800 15px/20px var(--g-font-govde); }
+#oyunEkrani .soru-kart .soru-not { margin-top: -6px; color: var(--g-soluk); font: 600 12px/16px var(--g-font-govde); text-align: center; }
+#oyunEkrani #soruKatman .soru-kart.koruma button { opacity: .55; }
+.buyuk-yazi #oyunEkrani .soru-kart .soru-not { font-size: 14px; line-height: 19px; }
+.deneme-not { position: fixed; z-index: 55; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 8px); transform: translateX(-50%); width: min(100% - 16px, 420px); display: flex; align-items: center; gap: 10px;
+  padding: 6px 6px 6px 14px; border-radius: var(--g-r-panel); background: var(--g-panel); border: var(--g-kontur) solid var(--g-k); box-shadow: var(--g-taban-panel), var(--g-isik-panel); color: var(--g-krem);
+  animation: denemeNotGir .28s var(--g-egri) both; }
+.deneme-not[hidden] { display: none; }
+.deneme-not p { flex: 1; min-width: 0; margin: 0; font: 700 14px/19px var(--g-font-govde); }
+.deneme-not button { flex: none; min-height: 44px; min-width: 64px; padding: 0 14px; border-radius: var(--g-r-hap); background: var(--g-kor); border: var(--g-kontur) solid var(--g-k); box-shadow: var(--g-taban-panel);
+  color: var(--g-k); font: 800 16px/20px var(--g-font-baslik); }
+@keyframes denemeNotGir { from { opacity: 0; transform: translate(-50%, -12px); } }
+@media (prefers-reduced-motion: reduce) { #oyunEkrani #soruKatman > .kart.soru-kart, .deneme-not { animation: none; } }

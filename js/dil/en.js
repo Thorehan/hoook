@@ -1629,6 +1629,19 @@
     '{t}, yeni eşya var': '{t}, new item',
     'Koleksiyon türleri': 'Collection types',
     'Henüz çerçeven yok. Çerçeve ve rozetler sezon şeridinden gelir.': 'No frames yet. Frames and badges come from the season track.',
-    'Henüz rozetin yok. Çerçeve ve rozetler sezon şeridinden gelir.': 'No badges yet. Frames and badges come from the season track.'
+    'Henüz rozetin yok. Çerçeve ve rozetler sezon şeridinden gelir.': 'No badges yet. Frames and badges come from the season track.',
+    // v0.99.86 (Görev 24): kapalı deneme bildirimi ve üç kısa soru ('Kolay' ve 'Zor' yukarıda: Easy, Hard)
+    'Bu bir deneme sürümü; anonim oynanış sayıları toplanır': 'This is a test version; anonymous gameplay counts are collected',
+    'Kısa soru': 'Quick question',
+    'Atla': 'Skip',
+    'Deneme sürümü · yanıtın yalnız toplam sayıya eklenir': 'Test version · your answer only adds to a total count',
+    'Nasıl oynandığı anlaşıldı mı?': 'Was it clear how to play?',
+    'Zorluk nasıl?': 'How is the difficulty?',
+    'Oynamaya devam eder misin?': 'Would you keep playing?',
+    'Evet': 'Yes',
+    'Biraz': 'A bit',
+    'Hayır': 'No',
+    'Tam kararında': 'Just right',
+    'Belki': 'Maybe'
   });
 })(typeof window !== 'undefined' ? window : this);

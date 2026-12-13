@@ -102,9 +102,10 @@ function wsYukselt(req, soket, kafa) {
   return o;
 }
 
-// saat: () => ms (testler için sahte saat); verilmezse gerçek saat
+// saat: () => ms (testler için sahte saat); verilmezse gerçek saat. worker: başka bir Worker modülü (v0.99.86: eski sürüm uyum testi)
 function kur(secenek) {
   secenek = secenek || {};
+  const WK = secenek.worker || W;
   const db = new DatabaseSync(':memory:');
   db.exec(fs.readFileSync(path.join(__dirname, '../sunucu/schema.sql'), 'utf8'));
   // --koken <adres>: başka bir yerel sayfaya da izin (ör. ayrı çalışma ağacı http://localhost:8768)
@@ -135,7 +136,7 @@ function kur(secenek) {
         return yanit(res, 404, {});
       }
       const istek = new Request('http://localhost' + req.url, { method: req.method, headers: req.headers, body: req.method === 'POST' ? govde : undefined });
-      const r = await W.isle(istek, env, { dogrula, simdi: saat() });
+      const r = await WK.isle(istek, env, { dogrula, simdi: saat() });
       const baslik = {}; r.headers.forEach((v, k) => { baslik[k] = v; });
       res.writeHead(r.status, baslik); res.end(await r.text());
     });
@@ -152,7 +153,7 @@ function kur(secenek) {
     const koken = req.headers.origin;
     if (koken && !env.KOKENLER.split(',').includes(koken)) return reddet(403);
     if (m) {
-      const engel = await W.odaKapi(new Request('http://localhost' + req.url, { headers: { 'CF-Connecting-IP': req.socket.remoteAddress || 'yerel' } }), env, m[1], saat());
+      const engel = await WK.odaKapi(new Request('http://localhost' + req.url, { headers: { 'CF-Connecting-IP': req.socket.remoteAddress || 'yerel' } }), env, m[1], saat());
       if (engel) return reddet(engel.status);
     }
     const tel = wsYukselt(req, soket, kafa); if (!tel) return;

@@ -36,6 +36,19 @@ CREATE TABLE IF NOT EXISTS olay_oyuncu (
   PRIMARY KEY (gun, uid)
 );
 
+-- Kapalı deneme grubu (v0.99.86, Görev 24; göç sunucu/goc/001-olay-grup.sql): grup × olay × bölüm toplamları, gün sütunu yok.
+-- Yalnız ?deneme=<etiket> bağlantısıyla gelen cihazların sayaçları; kimlik, cihaz ya da kişi bazında satır yok.
+-- Worker tabloyu ilk grup satırında kendisi de kurar (CREATE IF NOT EXISTS).
+CREATE TABLE IF NOT EXISTS olay_grup (
+  grup     TEXT    NOT NULL,              -- [a-z0-9]{1,8}, ör. d1
+  tur      TEXT    NOT NULL,
+  bolum    INTEGER NOT NULL,
+  sayi     INTEGER NOT NULL,
+  sure     INTEGER NOT NULL DEFAULT 0,
+  ilerleme INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (grup, tur, bolum)
+);
+
 -- Arkadaş odası (Görev 5a). Worker bu tabloları ilk istekte kendisi de kurar (CREATE IF NOT EXISTS).
 -- Etkin oda kodları (çakışma ve "var mı" denetimi; oda 2 saat sonra biter, satır sonra silinir)
 CREATE TABLE IF NOT EXISTS oda (

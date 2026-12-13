@@ -161,6 +161,36 @@
   // tek istekte gönderilir; gönderilemezse cihazda kalır. Kişisel veri yok. KAPALI başlar: sunucuda tablo kurulunca
   // AYAR.olcum = true yapılır (ya da denemede ?olcum_gonder=1). Online kapalıysa hiçbir şey birikmez.
   var OLAY = 'kuyu.olay', olaySon = 0, olayT = 0;
+  // ---------- kapalı deneme (v0.99.86, Fable Görev 24; docs/kapali-deneme.md) ----------
+  // ?deneme=<etiket> (harf/rakam, en çok 8, küçük harf) ilk açılışta 'kuyu.deneme' anahtarına yazılır ve kalır (PWA'da da: aynı
+  // köken, aynı depo; manifest start_url değişmez). Etiketli cihazın bütün olayları ayrı kuyrukta ('kuyu.olay.d') toplanır ve
+  // istekte ayrı alanla gider: { sayaclar: [etiketsiz], deneme: { grup, sayaclar } }. Eski Worker 'deneme' alanını okumaz.
+  // Yalnız toplam sayaç: kimlik, cihaz ya da kişi bazında kayıt yok. Etiketsiz cihazda hiçbir şey değişmez.
+  var DENEME = 'kuyu.deneme', OLAY_D = 'kuyu.olay.d', D_ANAHTAR_EN = 200, D_SAYI_EN = 500; // D_SAYI_EN: sunucu satır başına en çok 500 kabul eder
+  var D_GELISTIRME = ['yuzen', 'tasiyici', 'sarnic']; // ?deneme=yuzen|tasiyici|sarnic geliştirme denemeleri (screens.js deepLink), grup sayılmaz
+  function denemeEtiket(ham) {
+    var e = String(ham == null ? '' : ham).toLowerCase();
+    return /^[a-z0-9]{1,8}$/.test(e) && D_GELISTIRME.indexOf(e) < 0 ? e : null;
+  }
+  function yerelGun(t) { var d = new Date(t == null ? Date.now() : t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function gunFark(a, b) { var p = function (s) { var x = s.split('-'); return Date.UTC(+x[0], +x[1] - 1, +x[2]); }; return Math.round((p(b) - p(a)) / 864e5); }
+  function denemeDurum() { var d = oku(DENEME); return d && denemeEtiket(d.g) ? d : null; }
+  function denemeGrup() { var d = denemeDurum(); return d ? d.g : null; }
+  // sayfa açılışında: geçerli etiket varsa ve cihazda henüz etiket yoksa yazılır (sonraki etiketler yok sayılır)
+  function denemeKur(arama) {
+    var m = /[?&]deneme=([^&#]*)/.exec(String(arama || '')), e = null;
+    if (m) { try { e = denemeEtiket(decodeURIComponent(m[1])); } catch (x) { e = null; } }
+    var d = denemeDurum();
+    if (e && !d) { d = { g: e, ilk: yerelGun(), son: yerelGun(), n: 0, bas: [], dn: {}, s: {}, not: 0 }; yaz(DENEME, d); }
+    return d;
+  }
+  // geliştirme ortamı: sayfa localhost'taysa etiketli olaylar gerçek sunucuya gitmez (yalnız ?online=yerel sahte sunucuya)
+  function yerelAdres(h) { return h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]'; }
+  function denemeGonderilir() {
+    var h = typeof location !== 'undefined' && location ? String(location.hostname || '') : '';
+    if (!yerelAdres(h)) return true;
+    try { return yerelAdres(new URL(ayar().url).hostname); } catch (e) { return false; }
+  }
   function olcumAcik() {
     if (!acik()) return false;
     try { if (localStorage.getItem('kuyu.olcum.kapali') === '1') return false; } catch (e) {} // oyuncu Ayarlar'dan kapattı
@@ -168,38 +198,115 @@
     var a = ayar(); if (a.olcum === true || AYAR.olcum === true) return true;
     try { return localStorage.getItem('kuyu.olcum.gonder') === '1'; } catch (e) { return false; }
   }
+  // Etiketli cihazda olaylar ayrı kuyruğa (OLAY_D) gider; kuyruk en çok D_ANAHTAR_EN satır, satır başına en çok D_SAYI_EN (eski
+  // sunucuda grup alanı yok sayılır ve gönderilenler düşülür: kuyruk sınırsız büyümez).
   function olay(tur, bolum, sure, ilerleme) {
     if (!olcumAcik()) return;
-    var q = oku(OLAY) || {}, k = tur + ':' + (bolum || 0), o = q[k] || (q[k] = [0, 0, 0]);
+    var dg = denemeGrup(), Q = dg ? OLAY_D : OLAY;
+    var q = oku(Q) || {}, k = tur + ':' + (bolum || 0), o = q[k];
+    if (!o) { if (dg && Object.keys(q).length >= D_ANAHTAR_EN) return; o = q[k] = [0, 0, 0]; }
+    if (dg && o[0] >= D_SAYI_EN) return;
     o[0]++; o[1] += Math.max(0, Math.round(sure || 0)); o[2] += Math.max(0, Math.min(100, Math.round((ilerleme || 0) * 100)));
-    yaz(OLAY, q);
+    yaz(Q, q);
     clearTimeout(olayT); olayT = setTimeout(olayGonder, Math.max(1500, 20000 - (Date.now() - olaySon))); if (olayT && olayT.unref) olayT.unref();
+  }
+  // yalnız deneme oyuncusunda sayılan olaylar (d_*, ds_*, dm_*, dq_*, n?_*); etiketsiz cihazda hiçbir şey yapmaz
+  function denemeOlay(tur, bolum, sure, ilerleme) { if (denemeGrup()) olay(tur, bolum, sure, ilerleme); }
+  function satirlar(q, ks) { return ks.map(function (k) { var i = k.lastIndexOf(':'); return [k.slice(0, i), +k.slice(i + 1), q[k][0], q[k][1], q[k][2]]; }); }
+  function dus(Q, gonderilen) {
+    var g = oku(Q) || {}; // gönderilenleri düş (bu arada yenileri eklenmiş olabilir)
+    Object.keys(gonderilen).forEach(function (k) { var a = g[k], b = gonderilen[k]; if (!a) return; a[0] -= b[0]; a[1] -= b[1]; a[2] -= b[2]; if (a[0] <= 0) delete g[k]; });
+    yaz(Q, g);
   }
   function olayGonder() {
     if (!olcumAcik()) return Promise.resolve(false);
     var q = oku(OLAY) || {}, ks = Object.keys(q).slice(0, 60);
-    if (!ks.length || Date.now() - olaySon < 20000) return Promise.resolve(false);
+    var dg = denemeGrup(), dq = dg && denemeGonderilir() ? oku(OLAY_D) || {} : {}, dks = Object.keys(dq).slice(0, 60);
+    if ((!ks.length && !dks.length) || Date.now() - olaySon < 20000) return Promise.resolve(false);
     olaySon = Date.now();
-    var gonderilen = {}; ks.forEach(function (k) { gonderilen[k] = q[k]; });
-    var sayaclar = ks.map(function (k) { var i = k.lastIndexOf(':'); return [k.slice(0, i), +k.slice(i + 1), q[k][0], q[k][1], q[k][2]]; });
+    var gonderilen = {}, dGonderilen = {};
+    ks.forEach(function (k) { gonderilen[k] = q[k].slice(); });
+    dks.forEach(function (k) { dGonderilen[k] = dq[k].slice(); });
+    var govde = { sayaclar: satirlar(q, ks) };
+    if (dks.length) govde.deneme = { grup: dg, sayaclar: satirlar(dq, dks) }; // etiketsiz cihazda gövde eskisiyle birebir aynı
     return oturum().then(function (o) {
-      return getir(adres('/olay'), { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + o.belge }, body: JSON.stringify({ sayaclar: sayaclar }) });
+      return getir(adres('/olay'), { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + o.belge }, body: JSON.stringify(govde) });
     }).then(function (y) {
-      if (y.kod !== 200) return false;
-      var g = oku(OLAY) || {}; // gönderilenleri düş (bu arada yenileri eklenmiş olabilir)
-      Object.keys(gonderilen).forEach(function (k) { var a = g[k], b = gonderilen[k]; if (!a) return; a[0] -= b[0]; a[1] -= b[1]; a[2] -= b[2]; if (a[0] <= 0) delete g[k]; });
-      yaz(OLAY, g); return true;
+      // 200: hepsi düşülür (eski Worker grup alanını okumaz: grup sayaçları kaybolur ama birikmez).
+      // 400 ve deneme alanı vardı: eski Worker boş "sayaclar"ı, yeni Worker ayrılmış etiketi reddeder; yeniden denemek işe
+      // yaramaz, deneme sayaçları düşülür. Etiketsiz sayaçlar 400'de eskisi gibi cihazda kalır. 401/429/5xx/ağ: hepsi kalır.
+      if (y.kod === 200) { if (ks.length) dus(OLAY, gonderilen); if (dks.length) dus(OLAY_D, dGonderilen); return true; }
+      if (y.kod === 400 && dks.length) dus(OLAY_D, dGonderilen);
+      return false;
     }, function () { return false; });
   }
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', function () { if (document.hidden) olayGonder(); });
 
   // Ayarlar'daki "Anonim istatistik" anahtarı: kapatınca hiçbir şey gönderilmez, cihazda biriken sayaçlar silinir
   function olcumIzin(ac) {
-    try { if (ac) localStorage.removeItem('kuyu.olcum.kapali'); else { localStorage.setItem('kuyu.olcum.kapali', '1'); yaz(OLAY, null); } } catch (e) {}
+    try { if (ac) localStorage.removeItem('kuyu.olcum.kapali'); else { localStorage.setItem('kuyu.olcum.kapali', '1'); yaz(OLAY, null); yaz(OLAY_D, null); } } catch (e) {}
     return olcumAcik();
   }
   function olcumIzinli() { try { return localStorage.getItem('kuyu.olcum.kapali') !== '1'; } catch (e) { return true; } }
+
+  // ---------- kapalı deneme: oturum, 2. gün, bölüm hunisi, üç soru (yalnız etiketli cihazda; durum 'kuyu.deneme'de) ----------
+  // Oturum: her sayfa açılışı (d_oturum, bolum = kaçıncı oturum, en çok 99). Dönüş: ilk açılış gününden sonraki her yerel günde
+  // bir kez d_donus (bolum = ilk günden kaç gün sonra, en çok 60; 1 = ertesi gün). Tarih ve kimlik gönderilmez.
+  function denemeOturum() {
+    var d = denemeDurum(); if (!d) return null;
+    var bugun = yerelGun();
+    d.n = (d.n || 0) + 1;
+    if (bugun !== d.son && bugun !== d.ilk) { var f = gunFark(d.ilk, bugun); if (f > 0) { d.son = bugun; yaz(DENEME, d); denemeOlay('d_donus', Math.min(60, f)); } }
+    yaz(DENEME, d);
+    denemeOlay('d_oturum', Math.min(99, d.n));
+    return d;
+  }
+  // Hikâye denemesi başladı: d_basla her denemede; d_ilk bölüme bu cihazda ilk başlayışta; ilk geçişe kadar deneme sayılır
+  function denemeBolum(n) {
+    var d = denemeDurum(); if (!d || !(n > 0)) return;
+    var b = d.bas || (d.bas = []), dn = d.dn || (d.dn = {}), yeni = b.indexOf(n) < 0;
+    if (yeni) { b.push(n); if (b.length > 400) b.shift(); }
+    if (yeni || dn[n] != null) dn[n] = (dn[n] || 0) + 1;
+    yaz(DENEME, d);
+    denemeOlay('d_basla', n);
+    if (yeni) denemeOlay('d_ilk', n);
+  }
+  // bölüm bu cihazda ilk kez geçildi: d_ilkgec, sure = ilk geçişe kadar deneme sayısı (geçen deneme dahil)
+  function denemeGecti(n) {
+    var d = denemeDurum(); if (!d) return;
+    var dn = d.dn || {}, k = dn[n] || 1;
+    delete dn[n]; yaz(DENEME, d);
+    denemeOlay('d_ilkgec', n, k);
+  }
+  // Üç kısa soru (Törehan, Görev 24): bir kez sorulur, atlanabilir. Sıra anla → zor → devam.
+  var SORULAR = [
+    { k: 'anla', s: 'Nasıl oynandığı anlaşıldı mı?', c: [['evet', 'Evet'], ['biraz', 'Biraz'], ['hayir', 'Hayır']], uygun: function (b) { return b >= 5; } },
+    { k: 'zor', s: 'Zorluk nasıl?', c: [['kolay', 'Kolay'], ['tam', 'Tam kararında'], ['zor', 'Zor']], uygun: function (b) { return b >= 20; } },
+    { k: 'devam', s: 'Oynamaya devam eder misin?', c: [['evet', 'Evet'], ['belki', 'Belki'], ['hayir', 'Hayır']], uygun: function (b, d) { return b >= 20 || (d.n || 0) >= 3; } }
+  ];
+  // geçilen bölümden sonra sorulacak ilk soru (yoksa null). İstatistik kapalıysa soru yok (yanıt gidemez).
+  function denemeSoru(bolum) {
+    var d = denemeDurum(); if (!d || !olcumIzinli()) return null;
+    var s = d.s || {};
+    for (var i = 0; i < SORULAR.length; i++) if (!s[SORULAR[i].k] && SORULAR[i].uygun(bolum || 0, d)) return SORULAR[i];
+    return null;
+  }
+  function denemeYanit(k, cevap, bolum) {
+    var d = denemeDurum(); if (!d) return;
+    var q = SORULAR.filter(function (x) { return x.k === k; })[0]; if (!q) return;
+    var c = cevap === 'atla' || q.c.some(function (x) { return x[0] === cevap; }) ? cevap : 'atla';
+    (d.s || (d.s = {}))[k] = c; yaz(DENEME, d);
+    denemeOlay('dq_' + k + '_' + c, Math.max(0, Math.min(5000, bolum | 0)));
+  }
+  // ilk açılış bildirimi ("Bu bir deneme sürümü; anonim oynanış sayıları toplanır"): kapatılana kadar menü ekranlarında
+  function denemeBildirim() { var d = denemeDurum(); return !!(d && !d.not); }
+  function denemeBildirimKapat() { var d = denemeDurum(); if (d) { d.not = 1; yaz(DENEME, d); } }
+  if (typeof location !== 'undefined' && location && typeof location.search === 'string') denemeKur(location.search);
+
   var api = { olcumIzin: olcumIzin, olcumIzinli: olcumIzinli, olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
-    gonder: gonder, tablo: tablo, ozet: ozet, tamTablo: tamTablo, benim: benim, meydanKodla: meydanKodla, meydanCoz: meydanCoz, meydanBaglanti: meydanBaglanti };
+    gonder: gonder, tablo: tablo, ozet: ozet, tamTablo: tamTablo, benim: benim, meydanKodla: meydanKodla, meydanCoz: meydanCoz, meydanBaglanti: meydanBaglanti,
+    denemeEtiket: denemeEtiket, denemeKur: denemeKur, denemeGrup: denemeGrup, denemeDurum: denemeDurum, denemeGonderilir: denemeGonderilir, denemeOlay: denemeOlay,
+    denemeOturum: denemeOturum, denemeBolum: denemeBolum, denemeGecti: denemeGecti, denemeSoru: denemeSoru, denemeYanit: denemeYanit, SORULAR: SORULAR,
+    denemeBildirim: denemeBildirim, denemeBildirimKapat: denemeBildirimKapat, yerelGun: yerelGun };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KuyuOnline = api;
 })(typeof window !== 'undefined' ? window : this);

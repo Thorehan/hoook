@@ -247,7 +247,15 @@
     if (SEKMELER.indexOf(id) >= 0) { $('gorevNokta').hidden = !G.gorevBekleyen(); marketNoktaYaz(id); } // Market: bugünün vitrini görülmedi
     if (SEKMELER.indexOf(id) >= 0) kilitleriUygula(); // v0.99.4: kademeli açılış
     if (id === 'ekAna') acilisDuyur();
+    denemeNotBak(id); // v0.99.86: kapalı deneme bildirimi
   }
+  // v0.99.86 (Fable Görev 24, docs/kapali-deneme.md): ?deneme= ile gelen cihazda tek cümlelik bildirim. Menü ekranlarında, "Tamam"a
+  // basılana kadar; açılış, dil seçimi, tanıtım ve oyun ekranında gizli (koşuyu durdurmaz, dokunuş almaz).
+  function denemeNotBak(id) {
+    var O = window.KuyuOnline, el = $('denemeNot'); if (!el) return;
+    el.hidden = !(O && O.denemeBildirim && O.denemeBildirim() && ['ekAcilis', 'ekDil', 'ekTanitim', 'oyun'].indexOf(id) < 0);
+  }
+  if ($('denemeNotKapat')) $('denemeNotKapat').onclick = function () { if (window.KuyuOnline && window.KuyuOnline.denemeBildirimKapat) window.KuyuOnline.denemeBildirimKapat(); $('denemeNot').hidden = true; };
 
   // Hikâye kartı: ekranın üstünde, oyunu durdurmaz; dokununca ya da birkaç saniye sonra kapanır.
   // v0.99.67: koşu başı tanıtım kartı açıkken bekler, kart kapanınca gösterilir (game.js → closeIntro → hikayeBosalt)
@@ -1250,6 +1258,7 @@
       if (!sessiz && !(G.kosuKartAcik && G.kosuKartAcik())) hikayeBosalt(false);
     } else if (!sessiz) { gecisSessiz = true; try { show('ekAna'); } finally { gecisSessiz = false; } homeSonra(); }
     else if (current === 'oyun') { $('ekAna').hidden = true; $('altMenu').hidden = true; }
+    denemeNotBak(current); // v0.99.86: oyundan geçişle dönülünce deneme bildirimi yeniden bakılır
   }
   // ---------- pencereler (v0.90, İstişare 5 Aşama 3): yukarıdan iki iple inen pano; kapanınca yukarı çekilir ----------
   function pencereAc(id) { var k = $(id); clearTimeout(k._kapaT); k.classList.remove('kapaniyor'); k.hidden = false; }

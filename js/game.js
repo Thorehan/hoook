@@ -99,6 +99,10 @@
   EKO.ensure(save);
   if (ONLINE && ONLINE.olay) ONLINE.olay('acilis', 0); // v0.99.10: ölçüm (kapalıysa hiçbir şey yapmaz)
   if (ONLINE && ONLINE.olay && YENI_KAYIT) ONLINE.olay('yeni', 0); // v0.99.65: ilk açılış (huni: yeni → b_ilk 1, 3, 5, 10)
+  // v0.99.86 (Görev 24, kapalı deneme): ?deneme=<etiket> ile gelen cihaz (js/online.js → denemeKur). Etiketsizse DNM null ve aşağıdaki
+  // deneme çağrılarının hiçbiri çalışmaz. Yalnız ölçüm ve koşu dışı soru kartı; oyun mantığı aynı.
+  var DNM = ONLINE && ONLINE.denemeGrup && ONLINE.denemeGrup() ? ONLINE : null;
+  if (DNM) DNM.denemeOturum(); // d_oturum, d_donus
   // v0.99.5: bölge sonu ödülleri geriye dönük (bölgenin son bölümü geçilmişse; sessiz, Koleksiyon'da görünür)
   var bolgeOdulGeri = 0;
   IST.ensure(save);
@@ -703,6 +707,61 @@
     persist();
   }
 
+
+  // ---------- kapalı deneme ölçümü (v0.99.86, Fable Görev 24; docs/kapali-deneme.md) ----------
+  // Yalnız etiketli cihazda (DNM). Hepsi olay çağrısı: mekanik, nişan, üretici ve rastgele sayılar aynı. Deneme koşuları
+  // (sarkıt, yüzen/makara, fırlatma) sayılmaz. Bölüm numarası olarak Hikâye bölümü; Kapışma'da mod no.
+  function dnmBolum() { return !!(DNM && mode === 'level' && !yuzDeneme && !sarkitDeneme && !firlatKosu() && levelNo >= 1); }
+  function dnmIlerleme() { var top = sim && sim.goal ? sim.startY - sim.goal.y : 0; return top > 0 ? Math.max(0, Math.min(1, (sim.startY - sim.p.y) / top)) : 0; }
+  // sönme nedeni: su (motor 'su'); düşüşte son anın nedeni: boş yana basış (1,5 sn), kor söndü (3 sn), aşağıdakine tutunma (3 sn),
+  // hangisi en son olduysa; yoksa diğer. Sönme kartıyla aynı izler (sk.bos, sk.asagi) + kor (sk.kor). Fener dönüşleri de sayılır.
+  function dnmSonme(why) {
+    if (!dnmBolum()) return;
+    var t = sim.t, n = 'diger', en = -1;
+    if (why === 'su') n = 'su';
+    else if (why === 'düşüş') [['bos', sk.bos, SK_BOS_SN], ['kor', sk.kor, 3], ['asagi', sk.asagi, SK_ASAGI_SN]].forEach(function (a) { if (t - a[1] < a[2] && a[1] > en) { en = a[1]; n = a[0]; } });
+    DNM.denemeOlay('ds_' + n, levelNo, t, dnmIlerleme());
+  }
+  // kısa dokunuş (ilk 5 bölüm): kanca tutunmadan parmak kalktı (1. bölüm rehberinin og_kisa tanımı)
+  function dnmKisa() {
+    if (!dnmBolum() || levelNo > 5 || !sim || sim.status !== 'play') return;
+    if (sim.hook && sim.hook.state === 'fly' && !sim.hook.keep && !(sim.rope && sim.rope.kind === 'anchor')) DNM.denemeOlay('d_kisa', levelNo);
+  }
+  // Nişan sayaçları (Görev 24 eki, Törehan 13/12: "neden buraya kanca attı?"). Hikâye 1–20 (ns_*, bolum = bölüm) ve Kapışma (nk_*,
+  // bolum = mod no) ayrı. atis: her basış; asagi: atılan hedef Çıra'nın altında (tools/nisan.js → asagiDenetle tanımı: havada,
+  // boş atış/kurtarma değil, hedef y > Çıra y + 5); degis: basıştan önceki 200 ms'de o yanın gösterilen hedefi değişmişti.
+  // Hedef geçmişi yalnız çizimden (drawAimMarkers'ın zaten hesapladığı E.aim sonucu); motora yeni çağrı yok.
+  var dnmIz = [], DNM_IZ_MS = 200;
+  function dnmNisanTur() {
+    if (!DNM || !sim) return null;
+    if (mode === 'kapisma') return kap ? 'nk_' : null;
+    return dnmBolum() && levelNo <= 20 ? 'ns_' : null;
+  }
+  function dnmNisanNo() { return mode === 'kapisma' ? Math.max(0, KAP ? KAP.MODLAR.indexOf(kap.mod) : 0) : levelNo; }
+  function dnmHedef(a) { return a.rescue ? 'k' : a.kind === 'none' || a.miss ? null : a.ref || null; }
+  function dnmIzle(L, R) {
+    if (!dnmNisanTur()) return;
+    var now = performance.now();
+    dnmIz.push([now, dnmHedef(L), dnmHedef(R)]);
+    while (dnmIz.length && now - dnmIz[0][0] > DNM_IZ_MS + 100) dnmIz.shift();
+  }
+  function dnmBasis(f) {
+    var on = dnmNisanTur(); if (!on) return;
+    var now = performance.now(), j = f < 0.5 ? 1 : 2, son = null, degis = false, ilk = true;
+    for (var i = dnmIz.length - 1; i >= 0; i--) {
+      var e = dnmIz[i]; if (now - e[0] > DNM_IZ_MS) break;
+      if (ilk) { son = e[j]; ilk = false; } else if (e[j] !== son) { degis = true; break; }
+    }
+    var no = dnmNisanNo();
+    DNM.denemeOlay(on + 'atis', no);
+    if (degis) DNM.denemeOlay(on + 'degis', no);
+  }
+  function dnmAtis(a) {
+    var on = dnmNisanTur(); if (!on || !a) return;
+    if (a.miss || a.rescue || a.kind === 'none' || (sim.rope && sim.rope.kind === 'anchor')) return;
+    if (a.y > sim.p.y + 5) DNM.denemeOlay(on + 'asagi', dnmNisanNo());
+  }
+
   function startLevel(n) {
     istatBitir('terk');
     dailyKey = null; weekKey = null; meydan = null; yuzDeneme = 0;
@@ -916,6 +975,7 @@
     dalgalar = []; ucanlar = []; hizIz = 0; alevBoy = 0; alevBasCombo = 0;
     kpMin = Infinity; takla = null; dusSuY = null; sonmeDalga = null; flas = null; // v0.99.7: kıl payı · v0.99.9: su ve sönme
     if (typeof sk === 'object' && sk) { skIzSifirla(); if (sk.acik) sonmeKartGizle(); sonmeHatirGizle(true); } // v0.99.66: sönme kartı
+    if (typeof soru === 'object' && soru && soru.acik) soruGizle(); // v0.99.86: kapalı deneme soru kartı
     // Günlük ve Haftalık Kuyu (v0.64): her koşu bir deneme hakkı harcar (Yeniden dene ve Baştan başla dahil). Hak yoksa
     // koşu başlamaz; hak penceresi açılır (video ile yenileme ya da Hikâye'ye devam). Meydan okuma hak harcamaz.
     if (mode === 'endless' && !meydan && (dailyKey || weekKey)) {
@@ -931,6 +991,7 @@
     if (mode === 'level' && FIRLAT_ADAY && FIRLAT_ADAY.akisHedef && FIRLAT_ADAY.akisHedef !== 1 && def && def.flow && !def._firlatHedef) def = Object.assign({}, def, { flow: Math.round(def.flow * FIRLAT_ADAY.akisHedef), _firlatHedef: def.flow });
     if (mode === 'kapisma') kapKur(); else sim = E.createSim(def); // v0.99.31: Kapışma'da sim maçın oyuncu tarafı
     if (mode === 'level' && FIRLAT_ADAY && sim) sim.firlat = FIRLAT_ADAY; // v0.99.72: fırlatma denemesi yalnız Hikâye (bot maçında kapKur → KAP.Mac)
+    if (dnmBolum()) DNM.denemeBolum(levelNo); // v0.99.86: d_basla (her deneme), d_ilk (bölüme ilk başlayış)
     firlatHisSifirla();
     hisSifirla(); anlarSifirla();
     notKur();
@@ -1416,6 +1477,7 @@
       }
       else if (e.type === 'kor') { tone(240, 0.16, 'sawtooth', 0.025, 360); }
       else if (e.type === 'korSondu') {
+        if (mode === 'level') sk.kor = sim.t; // v0.99.86: kapalı deneme sönme nedeni (kor söndü)
         // kor söndü: tıslayan ses, duman, kısa titreşim; ip bırakıldı
         tone(700, 0.35, 'sine', 0.03, 160); buzz(20);
         burst(e.x, e.y, 8, 'rgba(150,140,130,0.8)', 70, 0.6, -60);
@@ -1460,6 +1522,7 @@
       else if (e.type === 'devam') { perde = Math.max(perde, 0.7); tone(523, 0.12, 'triangle', 0.06, 784); burst(e.x, e.y, 18, '#ffd36a', 180, 0.5, -40); floatText(e.x, e.y - 34, 'devam!', '#ffd36a', 16); }
       else if (e.type === 'dead') {
         sk.why = e.why; // v0.99.66: sönme kartı nedeni (düşüş sınırı)
+        dnmSonme(e.why); // v0.99.86: kapalı deneme, sönme nedeni
         var suya = e.why === 'su' || (e.why === 'düşüş' && dusSuY != null); // v0.99.9: düşüş sınırı da su
         // düşüş: kor yumuşakça söner (suda buhar), ceza gibi değil
         if (suya) { tone(420, 0.5, 'triangle', 0.045, 110); tone(1800, 0.35, 'sine', 0.012, 600); } else SFX.dead();
@@ -2682,6 +2745,7 @@
   function drawAimMarkers(t) {
     if (sim.status !== 'play') return;
     var L = E.aim(sim, 0.25), R = E.aim(sim, 0.75);
+    if (DNM) dnmIzle(L.bekle || L, R.bekle || R); // v0.99.86: gösterilen hedefin geçmişi (kapalı deneme nişan sayacı)
     if (L.rescue || R.rescue) { drawRescueMarker(L.rescue ? L : R, t); return; }
     // bekleme koşulu sağlanıyorsa işaret, kancanın bekleyip atılacağı yukarı hedefi soluk gösterir (hemen değil, az sonra)
     var bL = !!L.bekle, bR = !!R.bekle;
@@ -4108,6 +4172,10 @@
     if (!b.done && save.skBolum === levelNo) { if (ONLINE && ONLINE.olay && !firlatKosu()) ONLINE.olay('sk_gecti', levelNo); delete save.skBolum; } // v0.99.66: kartı gören oyuncu o bölümü geçti
     if (!b.done && ONLINE && ONLINE.olay && !firlatKosu()) ONLINE.olay('b_ilk', levelNo, time); // v0.99.65: bölüm bu cihazda ilk kez geçildi (huni; taşınan bölümler sayılmaz)
     var newFF = ff > (b.ff || 0) && ff >= ffT && ffT > 0, newPerfect = perfect && !b.perfect, newFlow = flow && !b.flow;
+    if (dnmBolum()) { // v0.99.86: kapalı deneme, ilk geçişe kadar deneme sayısı ve bu cihazda ilk kez alınan madalyalar
+      if (!b.done) DNM.denemeGecti(levelNo);
+      if (newFF) DNM.denemeOlay('dm_ates', levelNo); if (newPerfect) DNM.denemeOlay('dm_kusur', levelNo); if (newFlow) DNM.denemeOlay('dm_akis', levelNo);
+    }
     var recTime = !first && time < (b.time || Infinity), recReward = !first && reward > (b.reward || 0), recSpeed = !first && speed > (b.speed || 0) + 0.05;
     if (HY && (first || recTime || !b.time)) HY.sakla(hayaletYeri(), hayaletKayit, time); // en kısa süreli koşu hayalet olur
     var yEski = yildiz(b, ffT);
@@ -4168,10 +4236,10 @@
     countUp($('odulSayi'), reward);
     // madalyalar tek tek yanar (CSS) ve her biri bir nota çalar
     [ffT > 0 && ff >= ffT, perfect, flow].forEach(function (ok, i) { if (ok) setTimeout(function () { tone([784, 988, 1175][i], 0.22, 'triangle', 0.05); tone([1568, 1976, 2349][i], 0.12, 'sine', 0.015); }, 380 + i * 280); });
-    $('tekrarBtn').onclick = function () { reset(); };
-    $('sonrakiBtn').onclick = function () { sonrakiBolum(); };
+    $('tekrarBtn').onclick = function () { soruAraya(reset); }; // v0.99.86: kapalı denemede soru kartı önce (yoksa hemen)
+    $('sonrakiBtn').onclick = function () { soruAraya(sonrakiBolum); };
     dolapKisaBagla();
-    $('bolumlerDonBtn').onclick = function () { goLevels(); };
+    $('bolumlerDonBtn').onclick = function () { soruAraya(goLevels); };
     $('sonrakiBtn').focus({ preventScroll: true });
   }
   // Yüzen halka denemesinin sonuç kartı (v0.99.45): madalyalar gösterilir ama kayda yazılmaz; ödül yok
@@ -4417,6 +4485,7 @@
     var don = !gecis && mode !== 'kapisma' && !reduceMotion && !!sim && !$('oyunEkrani').hidden && !!(window.KuyuScreens && window.KuyuScreens.donusIste && window.KuyuScreens.donusIste());
     istatBitir('terk');
     sonmeKartGizle(); sonmeHatirGizle(true); // v0.99.66
+    if (typeof soru === 'object' && soru && soru.acik) soruGizle(); // v0.99.86
     if (kap && kap.ag && kap.ag.canli && window.KuyuCanli) window.KuyuCanli.birak(); // v0.99.61: canlı eşleşme odasından çıkılır (rakibe "ayrıldı")
     if (gecis) gecisBitir(true);
     kapTemizle();
@@ -4558,6 +4627,7 @@
   function closeIntro(silent) {
     var HK = window.KuyuScreens;
     if (!introOpen) { $('yeniKatman').hidden = true; return; }
+    if (!silent && DNM && mode !== 'kapisma') DNM.denemeOlay('d_tanitim', mode === 'level' ? levelNo : 0, Math.min(3600, Math.round((performance.now() - introAcT) / 100))); // v0.99.86: kart açılışından Başla'ya, onda bir sn; en çok 360 sn (sunucu satır başına sure ≤ 3600)
     introOpen = false; $('yeniKatman').hidden = true; $('yeniKatman').classList.remove('kap-ust');
     if (!silent && !pauseOpen) { paused = false; lastT = 0; acc = 0; }
     if (HK && HK.hikayeBosalt) HK.hikayeBosalt(!!silent); // kart açıkken bekleyen bölge ve günün kuralı etiketi
@@ -4818,13 +4888,42 @@
   }
   var kapKartBekle = null;
 
+  // ---------- kapalı deneme soru kartı (v0.99.86, Fable Görev 24; docs/kapali-deneme.md) ----------
+  // Yalnız etiketli cihazda (DNM), Hikâye sonuç kartından çıkarken (Bölüm ›, Tekrar, Bölümler, menü, geri tuşu): sorulacak soru
+  // varsa sonuç kartı kapanır, soru kartı açılır; yanıt ya da Atla'dan sonra asıl eylem. Sıradaki soru da hazırsa art arda
+  // (20. bölümde zorluk + devam). Koşu dışında: bölüm bitti (sim 'won'), oyun durmaz, girdi yok. Soru ve sıra js/online.js → SORULAR.
+  var soru = { acik: false, q: null, sonra: null, bolum: 0, acT: 0 }, SORU_KORUMA_MS = 400;
+  function soruAraya(fn) {
+    var q = DNM && mode === 'level' && !yuzDeneme && !sarkitDeneme && resultShown ? DNM.denemeSoru(levelNo) : null;
+    if (!q) { fn(); return; }
+    soru.q = q; soru.sonra = fn; soru.bolum = levelNo; soru.acik = true; soru.acT = performance.now();
+    $('katman').hidden = true;
+    $('soruBaslik').textContent = dl(q.s);
+    var kutu = $('soruSecenek'); kutu.textContent = '';
+    q.c.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.dataset.cevap = c[0]; b.textContent = dl(c[1]); kutu.appendChild(b); });
+    var kart = $('soruKatman').querySelector('.soru-kart'); kart.classList.add('koruma');
+    setTimeout(function () { kart.classList.remove('koruma'); }, SORU_KORUMA_MS);
+    $('soruKatman').hidden = false;
+    kutu.firstChild.focus({ preventScroll: true });
+  }
+  // zorla: geri tuşu ve Esc (Atla); dokunuş 0,4 sn korumalı (sonuç kartındaki dokunuş art arda düşmesin)
+  function soruYanit(c, zorla) {
+    if (!soru.acik || (!zorla && performance.now() - soru.acT < SORU_KORUMA_MS)) return;
+    DNM.denemeYanit(soru.q.k, c, soru.bolum);
+    var fn = soru.sonra; soruGizle();
+    soruAraya(fn);
+  }
+  function soruGizle() { soru.acik = false; soru.q = null; soru.sonra = null; $('soruKatman').hidden = true; }
+  $('soruSecenek').addEventListener('click', function (e) { var b = e.target.closest('button[data-cevap]'); if (b) soruYanit(b.dataset.cevap, false); });
+  $('soruAtla').onclick = function () { soruYanit('atla', false); };
+
   // ---------- sönme kartı (v0.99.66, Görev 8, Törehan onayı 08/12; docs/sonme-karti.md) ----------
   // Hikâye 1–6'da (ilk yolculuk) ilk düşüş sönmesinde, bölüm baştan başlamadan önce bir kez nedenini çizerek söyler.
   // Neden motorun olaylarından (rastgele sayı ve mekanik yok): son 1,5 sn'de boş atış → 'bos'; son 3 sn'de en yüksek tutunmanın
   // 3 m'den fazla altındaki halkaya tutunma → 'asagi'; ikisi de varsa sonuncusu; yoksa 'genel'. 6. bölümü geçmiş kayıt görmez.
   // Aynı bölümde 3. sönmede oyunu durdurmayan asılı etiket (bölüm başına en çok bir kez). Ölçüm sk_bos/asagi/genel, sk_hatir, sk_gecti.
   var SK_SON = 6, SK_BOS_SN = 1.5, SK_ASAGI_SN = 3, SK_ASAGI_PAY = 60, SK_KORUMA_MS = 600;
-  var sk = { bos: -9, asagi: -9, why: null, acik: false, acT: 0, hatirZ: null };
+  var sk = { bos: -9, asagi: -9, kor: -9, why: null, acik: false, acT: 0, hatirZ: null };
   var SK_METIN = {
     bos: ['Boş yana bastın', 'Havadayken halkanın olduğu yana bas. Boş yana basınca kanca döner, düşersin.'],
     asagi: ['Aşağıdakine tutundun', 'Havadayken yukarıdaki halkanın yanına bas. Aşağıdaki halka seni suya çeker.'],
@@ -4860,7 +4959,7 @@
     };
   })();
   function skBolumu() { return mode === 'level' && !yuzDeneme && !sarkitDeneme && levelNo >= 1 && levelNo <= SK_SON && !(bestKayit()[SK_SON] && bestKayit()[SK_SON].done); }
-  function skIzSifirla() { sk.bos = -9; sk.asagi = -9; sk.why = null; }
+  function skIzSifirla() { sk.bos = -9; sk.asagi = -9; sk.kor = -9; sk.why = null; }
   function skNeden() {
     var t = sim.t, kb = t - sk.bos < SK_BOS_SN, ka = t - sk.asagi < SK_ASAGI_SN;
     return kb && ka ? (sk.bos > sk.asagi ? 'bos' : 'asagi') : kb ? 'bos' : ka ? 'asagi' : 'genel';
@@ -4991,11 +5090,12 @@
     if (devamDurum) { devamBitir(false); return; } // teklif açıkken: geç (koşu kaydedilir)
     if (mode === 'kapisma' && kap) { if (resultShown) goHome(); else if (kap.mac.bitti) kapSonuc(); else if (kap.faz === 'mac') kapCikAc(); else kapVazgec(); return; }
     if (sim && sim.status === 'won' && !resultShown) { if (mode === 'kapisma') kapSonuc(); else if (mode === 'endless') showEndlessResult(); else if (finalT !== null) finalBitir(); else showLevelResult(); return; }
-    if (sim && sim.status === 'play' && !paused) pauseGame(); else goHome();
+    if (soru.acik) { soruYanit('atla', true); return; } // v0.99.86: soru kartı açıkken Atla
+    if (sim && sim.status === 'play' && !paused) pauseGame(); else if (resultShown && mode === 'level') soruAraya(goHome); else goHome();
   };
   $('devamBtn').onclick = resumeGame;
   $('bastanBtn').onclick = function () { closePause(); reset(); };
-  $('anaMenuBtn').onclick = function () { goHome(); };
+  $('anaMenuBtn').onclick = function () { if (dnmBolum() && sim && sim.status === 'play') DNM.denemeOlay('d_cik', levelNo, sim.t, dnmIlerleme()); goHome(); }; // v0.99.86: duraklat → ana menü
   $('dSesBtn').onclick = function () { save.mute = !save.mute; persist(); setMuteIcon(); syncPauseToggles(); };
   $('dMuzikBtn').onclick = function () { muzikDegis(); syncPauseToggles(); };
   $('dTitresimBtn').onclick = function () { save.haptics = save.haptics === false; persist(); syncPauseToggles(); };
@@ -5040,6 +5140,7 @@
     var f = (ev.clientX - r.left) / Math.max(1, r.width);
     ogDokun(w, ev.clientX - r.left, ev.clientY - r.top);
     var tgt = E.aim(sim, f, w.x, w.y);
+    dnmBasis(f); // v0.99.86: kapalı deneme nişan sayacı (atış, 200 ms'de hedef değişti)
     // Tutunurken yukarıda hedef yoksa ip bırakılmaz ve aşağı atılmaz; parmak kalkınca yine bırakılır.
 
     var hd = tgt.bekle || tgt, dx = hd.x - sim.p.x, dy = hd.y - sim.p.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
@@ -5047,6 +5148,7 @@
     // Yükselirken yukarıdaki hedef menzilin hemen ötesindeyse kanca kısa süre bekler (nişan kuralı: yukarısı öncelikli)
     if (tgt.bekle) { bekleyen = { f: f, son: sim.t + CFG.BEKLE_SN }; return; }
     bekleyen = null;
+    dnmAtis(tgt); // v0.99.86: aşağı atış sayacı
     basK(tgt.x, tgt.y, { rescue: !!tgt.rescue, keep: !!tgt.miss, f: tgt.f });
   });
   // Bekleyen atış: yukarı hedef menzile girince ona; süre biter ya da düşmeye başlarsan o taraftaki hedefe (aşağıdaki)
@@ -5058,6 +5160,7 @@
     bekleyen = null;
     var dx = a.x - sim.p.x, dy = a.y - sim.p.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
     aim = { x: dx / d, y: dy / d };
+    dnmAtis(a); // v0.99.86: aşağı atış sayacı (bekleyen atış)
     basK(a.x, a.y, { rescue: !!a.rescue, keep: !!a.miss, f: a.f });
   }
   // Kapışma'da kanca ve bırakış maçın dokunuş günlüğüne yazılarak gider (Görev 5: sunucu doğrulaması)
@@ -5065,7 +5168,7 @@
   function up(ev) {
     if (ev.pointerId !== active) return;
     active = null;
-    if (mode === 'kapisma' && kap) kap.mac.birak(); else { ogBirakti(); E.release(sim); }
+    if (mode === 'kapisma' && kap) kap.mac.birak(); else { ogBirakti(); dnmKisa(); E.release(sim); }
   }
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
@@ -5075,6 +5178,7 @@
     if (gecis) { if (!/^(Shift|Control|Alt|Meta)$/.test(e.key)) { e.preventDefault(); gecisBitir(false); } return; } // v0.99.74: geçişte tuş geçişi bitirir, kanca atmaz
     if (sk.acik) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); sonmeKartKapat(true); } return; } // v0.99.66
     if (introOpen) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); closeIntro(false); } return; }
+    if (soru.acik) { if (e.key === 'Escape') { e.preventDefault(); soruYanit('atla', true); } return; } // v0.99.86: seçenekler Tab ve Enter ile
     if (pauseOpen) {
       if (!$('durAyar').hidden) { if (e.key === 'Escape') { e.preventDefault(); durAyarGoster(false); } return; }
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); resumeGame(); }
@@ -5087,9 +5191,9 @@
       else if (e.key === 'Enter' && resultShown && $('yenidenBtn')) { e.preventDefault(); $('yenidenBtn').click(); }
       return;
     }
-    if (e.key === 'r' || e.key === 'R') reset();
-    else if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { if (sim && sim.status === 'play') pauseGame(); else goHome(); }
-    else if (e.key === 'Enter' && !$('katman').hidden) { if (mode === 'level') sonrakiBolum(); else reset(); }
+    if (e.key === 'r' || e.key === 'R') { if (resultShown && mode === 'level') soruAraya(reset); else reset(); }
+    else if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { if (sim && sim.status === 'play') pauseGame(); else if (resultShown && mode === 'level') soruAraya(goHome); else goHome(); }
+    else if (e.key === 'Enter' && !$('katman').hidden) { if (mode === 'level') soruAraya(sonrakiBolum); else reset(); }
   });
   var rt = null;
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 80); });
@@ -5287,9 +5391,11 @@
       if ($('oyunEkrani').hidden) return false;
       if (sk.acik) { sonmeKartKapat(true); return true; } // v0.99.66: geri tuşu kartı kapatır, bölüm baştan
       if (introOpen) { closeIntro(false); return true; }
+      if (soru.acik) { soruYanit('atla', true); return true; } // v0.99.86: geri tuşu Atla
       if (pauseOpen) { if (!$('durAyar').hidden) durAyarGoster(false); else resumeGame(); return true; }
       if (mode === 'kapisma' && kap && !resultShown) { $('menuBtn').onclick(); return true; } // v0.99.35: maç öncesi vazgeç, maçta çık sorusu
       if (sim && sim.status === 'play' && !paused && $('katman').hidden) { pauseGame(); return true; }
+      if (resultShown && mode === 'level') { soruAraya(goHome); return true; } // v0.99.86: sonuç kartından çıkarken soru
       goHome(); return true;
     },
     sfx: SFX

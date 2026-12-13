@@ -1,6 +1,7 @@
 // Online testi: meydan okuma bağlantısı, skor tablosu istemcisi ve skor sunucusu (gerçek Worker kodu, SQLite, sahte Firebase).
 //   node tools/online-test.js
 const { kur } = require('./sahte-sunucu.js');
+const fs = require('fs'), os = require('os'), path = require('path'), { pathToFileURL } = require('url'), { execFileSync } = require('child_process');
 const W = require('../sunucu/src/index.js');
 let bad = 0;
 const ok = (c, m) => { if (!c) { bad++; console.log('HATA:', m); } };
@@ -48,10 +49,102 @@ async function belgeTesti() {
   ok(await W.belgeDogrula('bozuk', 'kuyu-p', [jwk], simdi) === null && await W.belgeDogrula(b, '', [jwk], simdi) === null, 'bozuk belge ve boş proje reddedilir');
 }
 
+// ---- v0.99.86 (Görev 24) kapalı deneme: etiket, grup alanı, yerelde gönderilmeme, ?olcum_gonder=0, eski Worker uyumu ----
+// Eski Worker: şu an dağıtılmış sürümün kaynağı (Görev 24'ten önceki commit), git'ten okunur; içe aktarmalar bugünkü dosyalara bağlanır
+// (ad.js, oda.js, kuyruk*.js ve js/kapisma-ag.js Görev 24'te değişmedi). git yoksa bu adım atlanır (uyarıyla).
+const ESKI_WORKER = 'bacb024';
+async function eskiWorker() {
+  let kod; try { kod = execFileSync('git', ['show', ESKI_WORKER + ':sunucu/src/index.js'], { cwd: path.join(__dirname, '..'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; }
+  const src = path.join(__dirname, '../sunucu/src/'), js = path.join(__dirname, '../js/');
+  kod = kod.replace(/from '\.\/([\w-]+\.js)'/g, (m, f) => `from '${pathToFileURL(src + f).href}'`).replace(/from '\.\.\/\.\.\/js\/([\w-]+\.js)'/g, (m, f) => `from '${pathToFileURL(js + f).href}'`);
+  const dosya = path.join(os.tmpdir(), 'hoook-eski-worker-' + process.pid + '.mjs');
+  fs.writeFileSync(dosya, kod);
+  try { return await import(pathToFileURL(dosya).href); } finally { try { fs.unlinkSync(dosya); } catch (e) {} }
+}
+const gercekSimdi = Date.now; let saatEk = 0; // istemcinin 20 sn gönderim aralığı için saat ileri alınır
+const ileri = () => { saatEk += 21000; saat += 21000; Date.now = () => gercekSimdi() + saatEk; }; // sunucunun saati de (20 sn olay aralığı)
+const kuyruk = k => JSON.parse(localStorage.getItem(k) || '{}');
+async function denemeTesti(url) {
+  const oturumOnce = kasa['kuyu.oturum']; // sonraki testler A oyuncusunun oturumunu bekler
+  const D = 'kuyu.deneme', OD = 'kuyu.olay.d', yerelAyar = { url, firebase: 'deneme', kimlikUrl: url, yenileUrl: url, olcum: true };
+  localStorage.setItem('kuyu.online', JSON.stringify(yerelAyar));
+  ok(O.denemeKur('?deneme=') === null && O.denemeKur('?deneme=d1x23456789') === null && O.denemeKur('?deneme=d%C4%B1') === null && O.denemeKur('?deneme=d-1') === null && O.denemeKur('?deneme=sarnic') === null && !localStorage.getItem(D), 'geçersiz etiket yok sayılır (boş, 8+ karakter, Türkçe harf, işaret, geliştirme denemesi)');
+  ok(O.denemeGrup() === null, 'etiketsiz cihazda grup yok');
+  O.olay('b_gecis', 7, 10, 1); O.denemeOlay('d_basla', 7);
+  ok(kuyruk('kuyu.olay')['b_gecis:7'] && !kuyruk('kuyu.olay')['d_basla:7'] && !localStorage.getItem(OD), 'etiketsizde olay eski kuyrukta, deneme olayı hiç yazılmaz');
+  ileri(); const g0 = O.olayGonder(); ok(await g0 === true, 'etiketsiz gönderim eskisi gibi');
+  const d = O.denemeKur('?x=1&deneme=D1');
+  ok(d && d.g === 'd1' && O.denemeGrup() === 'd1' && JSON.parse(localStorage.getItem(D)).ilk === O.yerelGun(), 'etiket küçük harfle kayda yazılır (ilk gün yerel)');
+  ok(O.denemeKur('?deneme=d2').g === 'd1' && O.denemeKur('').g === 'd1', 'sonraki açılışlarda parametre gerekmez, başka etiket ilkini değiştirmez');
+  O.olay('b_gecis', 3, 20, 1); O.olay('acilis', 0); O.denemeOlay('d_basla', 3); O.denemeOlay('d_basla', 3); O.denemeOlay('ds_bos', 3, 4, 0.5); O.denemeOlay('og_yok', 1);
+  ok(!kuyruk('kuyu.olay')['b_gecis:3'] && kuyruk(OD)['b_gecis:3'][0] === 1 && kuyruk(OD)['d_basla:3'][0] === 2, 'etiketli cihazın olayları ayrı kuyrukta');
+  // sahte fetch sayacı: gönderilen gövde görülür
+  const gf = global.fetch; let son = null; global.fetch = (u, o) => { if (/\/olay$/.test(u)) son = JSON.parse(o.body); return gf(u, o); };
+  ileri(); ok(await O.olayGonder() === true && Object.keys(kuyruk(OD)).length === 0, 'grup sayaçları yeni Worker\'a gider, cihazdan düşer');
+  ok(son && Array.isArray(son.sayaclar) && son.sayaclar.length === 0 && son.deneme && son.deneme.grup === 'd1' && son.deneme.sayaclar.length === 5, 'grup ayrı alanda: { sayaclar: [], deneme: { grup, sayaclar } }');
+  const gs = KURd().prepare("SELECT tur, bolum, sayi, sure, ilerleme FROM olay_grup WHERE grup = 'd1'").all(), gb = t => gs.find(r => r.tur === t) || {};
+  ok(gs.length === 4 && gb('d_basla').sayi === 2 && gb('ds_bos').ilerleme === 50 && gb('acilis').sayi === 1 && !gb('og_yok').tur, 'sunucuda grup × olay × bölüm (gün yok); tanımsız tür atlanır');
+  ok(!KURd().prepare("SELECT * FROM olay_sayac WHERE tur = 'd_basla' OR (tur = 'b_gecis' AND bolum = 3)").all().length, 'grup olayları genel sayaçlara karışmaz');
+  const oyuncuOnce = KURd().prepare('SELECT COUNT(*) AS n FROM olay_oyuncu').get().n;
+  ok(oyuncuOnce === 1, 'yalnız grup satırı gelen istek günlük etkin oyuncuya yazılmaz');
+  // sunucu: ayrılmış ve bozuk etiket
+  ok(W.grupGecerli('d1') && !W.grupGecerli('test') && !W.grupGecerli('test1') && !W.grupGecerli('yerel') && !W.grupGecerli('D1') && !W.grupGecerli('abcdefghi') && !W.grupGecerli('a b') && !W.grupGecerli(5), 'sunucu grubu doğrular: [a-z0-9]{1,8}, test* ve ayrılmışlar red');
+  saat += 21000;
+  let y = await gf(url + '/olay', { method: 'POST', headers: { Authorization: 'Bearer ' + (await O.oturum()).belge }, body: JSON.stringify({ sayaclar: [], deneme: { grup: 'test1', sayaclar: [['d_basla', 1, 1, 0, 0]] } }) });
+  ok(y.status === 400 && !KURd().prepare("SELECT * FROM olay_grup WHERE grup = 'test1'").all().length, '"test" ile başlayan etiket reddedilir (400, yazılmaz)');
+  // istemci: 400'de deneme sayaçları düşer (kuyruk büyümez); yerelde (localhost) gerçek sunucuya gitmez
+  localStorage.setItem(D, JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(D)), { g: 'test1' })));
+  O.denemeOlay('d_basla', 4); ileri(); ok(await O.olayGonder() === false && Object.keys(kuyruk(OD)).length === 0, 'reddedilen grup: istemci deneme sayaçlarını düşer');
+  localStorage.setItem(D, JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(D)), { g: 'd1' })));
+  globalThis.location = { search: '', hostname: 'localhost' };
+  localStorage.setItem('kuyu.online', JSON.stringify(Object.assign({}, yerelAyar, { url: 'https://hoook-ornek.example.workers.dev' })));
+  son = null; O.denemeOlay('d_basla', 5); ileri();
+  ok(!O.denemeGonderilir() && await O.olayGonder() === false && son === null && kuyruk(OD)['d_basla:5'], 'localhost sayfasında etiketli olay gerçek sunucuya gitmez (istek yok, kuyrukta kalır)');
+  globalThis.location = { search: '', hostname: '127.0.0.1' }; ok(!O.denemeGonderilir(), '127.0.0.1 de yerel');
+  globalThis.location = { search: '', hostname: '[::1]' }; ok(!O.denemeGonderilir(), '[::1] de yerel');
+  localStorage.setItem('kuyu.online', JSON.stringify(yerelAyar));
+  globalThis.location = { search: '', hostname: 'localhost' }; ok(O.denemeGonderilir(), 'yerel sayfa + yerel sahte sunucu (?online=yerel): gönderilir');
+  globalThis.location = { search: '?olcum_gonder=0', hostname: 'thorehan.github.io' };
+  O.denemeOlay('d_basla', 6); ileri();
+  ok(!O.olcumAcik() && !kuyruk(OD)['d_basla:6'] && await O.olayGonder() === false, '?olcum_gonder=0 deneme cihazında da toplamaz ve göndermez');
+  globalThis.location = { search: '', hostname: 'thorehan.github.io' }; ok(O.denemeGonderilir(), 'yayındaki adreste gönderilir');
+  ileri(); await O.olayGonder(); delete globalThis.location;
+  // kuyruk sınırı: en çok 200 satır, satır başına en çok 500
+  for (let i = 0; i < 260; i++) O.denemeOlay('d_basla', 1000 + i);
+  for (let i = 0; i < 520; i++) O.denemeOlay('d_kisa', 1);
+  ok(Object.keys(kuyruk(OD)).length === 200 && !kuyruk(OD)['d_kisa:1'], 'deneme kuyruğu 200 satırda durur');
+  localStorage.setItem(OD, '{}'); for (let i = 0; i < 520; i++) O.denemeOlay('d_kisa', 1);
+  ok(kuyruk(OD)['d_kisa:1'][0] === 500, 'satır başına en çok 500 (sunucu sınırı)');
+  // Ayarlar'dan kapatınca deneme kuyruğu da silinir
+  O.olcumIzin(false); ok(!localStorage.getItem(OD) && !O.olcumAcik(), 'Anonim istatistik kapatılınca deneme sayaçları silinir'); O.olcumIzin(true);
+  // ---- eski (dağıtılmış) Worker ile ----
+  const WE = await eskiWorker();
+  if (!WE) { console.log('  uyarı: git yok, eski Worker uyum testi atlandı'); } else {
+    const K2 = kur({ worker: WE, saat: () => (saat += 21000) }); await new Promise(r => K2.sunucu.listen(0, r));
+    const u2 = 'http://localhost:' + K2.sunucu.address().port;
+    localStorage.setItem('kuyu.online', JSON.stringify({ url: u2, firebase: 'deneme', kimlikUrl: u2, yenileUrl: u2, olcum: true })); delete kasa['kuyu.oturum'];
+    localStorage.setItem(OD, '{}');
+    O.denemeOlay('d_basla', 2); O.olay('b_olum', 2, 5, 0.3); ileri();
+    ok(await O.olayGonder() === false && Object.keys(kuyruk(OD)).length === 0, 'eski Worker: yalnız grup satırı → 400, istemci deneme sayaçlarını düşer (kuyruk büyümez)');
+    localStorage.setItem(D, JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(D)), { g: null })));
+    O.olay('b_gecis', 9, 30, 1); O.olay('acilis', 0); ileri();
+    ok(O.denemeGrup() === null && await O.olayGonder() === true && !Object.keys(kuyruk('kuyu.olay')).length, 'eski Worker: etiketsiz sayaçlar eskisi gibi gider');
+    localStorage.setItem('kuyu.olay', JSON.stringify({ 'b_terk:9': [1, 4, 20] }));
+    localStorage.setItem(D, JSON.stringify(Object.assign(JSON.parse(localStorage.getItem(D)), { g: 'd1' }))); O.denemeOlay('d_cik', 9); ileri();
+    ok(await O.olayGonder() === true && !Object.keys(kuyruk('kuyu.olay')).length && !Object.keys(kuyruk(OD)).length, 'eski Worker: karışık istekte etiketsizler yazılır, grup alanı yok sayılır, ikisi de düşer');
+    const es = K2.db.prepare('SELECT tur, bolum, sayi FROM olay_sayac').all();
+    ok(es.length === 3 && es.some(r => r.tur === 'b_gecis' && r.bolum === 9) && es.some(r => r.tur === 'b_terk') && !es.some(r => r.tur === 'd_cik' || r.tur === 'd_basla' || r.tur === 'b_olum'), 'eski Worker: grup olayları genel sayaçlara karışmaz (kaybolur)');
+    K2.sunucu.close();
+    localStorage.setItem('kuyu.online', JSON.stringify(yerelAyar)); delete kasa['kuyu.oturum'];
+  }
+  global.fetch = gf; Date.now = gercekSimdi; saatEk = 0;
+  localStorage.removeItem(D); localStorage.removeItem(OD); kasa['kuyu.oturum'] = oturumOnce;
+}
+
 // ---- istemci + sunucu uçtan uca ----
 let saat = Date.UTC(2026, 10, 25, 9, 0), adim = 6000; // 25/11/2026 çarşamba 12:00 (Türkiye); her istekte saat ilerler
 const H = 'h-2026-11-23', G = 'g-2026-11-25';
-const KUR = kur({ saat: () => (saat += adim) }), { sunucu } = KUR;
+const KUR = kur({ saat: () => (saat += adim) }), { sunucu } = KUR, KURd = () => KUR.db;
 const OTURUM = 'kuyu.oturum';
 const oyuncu = o => { if (o) kasa[OTURUM] = o; else delete kasa[OTURUM]; };
 
@@ -127,6 +220,7 @@ O.gonder({}, H, 'A', 10, 5).then(() => ok(false, 'kapalıyken gönderilmemeli'),
   ok(KUR.db.prepare('SELECT COUNT(*) AS n FROM olay_oyuncu').get().n === 1, 'günlük etkin oyuncu (anonim kimlik)');
   let yo = await fetch(url + '/olay', { method: 'POST', body: JSON.stringify({ sayaclar: [['b_gecis', 1, 1, 0, 0]] }) });
   ok(yo.status === 401, 'kimliksiz ölçüm 401');
+  await denemeTesti(url);
   localStorage.setItem('kuyu.online', JSON.stringify({ url, firebase: 'deneme', kimlikUrl: url, yenileUrl: url }));
   // oturum yenileme
   kasa[OTURUM] = JSON.stringify(Object.assign(JSON.parse(kasa[OTURUM]), { bitis: 0 }));
@@ -139,6 +233,6 @@ O.gonder({}, H, 'A', 10, 5).then(() => ok(false, 'kapalıyken gönderilmemeli'),
   O.ayarBaglanti('yerel'); ok(O.ayar().url === O.YEREL.url, '?online=yerel ile yerel sunucu');
 }).catch(e => { bad++; console.log('HATA:', e.stack || e.message); }).then(() => {
   sunucu.close();
-  console.log(bad ? bad + ' hata' : 'Tamam: meydan okuma bağlantısı, skor tablosu istemcisi, skor sunucusu (Worker + D1 kuralları, Firebase belgesi), ölçüm');
+  console.log(bad ? bad + ' hata' : 'Tamam: meydan okuma bağlantısı, skor tablosu istemcisi, skor sunucusu (Worker + D1 kuralları, Firebase belgesi), ölçüm, kapalı deneme (etiket, grup alanı, yerelde gönderilmeme, eski Worker uyumu)');
   process.exit(bad ? 1 : 0);
 });

@@ -5,6 +5,9 @@
 // v0.99.65 (Görev 7): Windows'ta kabuk kullanılmaz (eskiden shell: true ile SQL tırnaksız gidiyor, ">=" yönlendirme sayılıp
 // sunucu/ altında başıboş dosya oluşuyordu): npx, Node ile doğrudan (npm'in npx-cli.js'i) çağrılır. Yalnız SELECT; yazma yok.
 // Yeni bölümler: yeni oyuncu hunisi (yeni → b_ilk 1, 3, 5, 10), sönme kartı (sk_*, v0.99.66), öğretim (og_*, v0.99.67), Kapışma (ks/kr/kc/ko), pass, canlı eşleşme, tür özeti.
+// v0.99.86 (Görev 24): kapalı deneme grubu huni raporu (olay_grup tablosu, gün yok; docs/kapali-deneme.md):
+//   node tools/olcum-rapor.js --grup d1
+//   node tools/olcum-rapor.js --grup d1 --dosya ornek.json   (deneme için: [ {results: grup sayaçları} ]; tools/deneme-test.js)
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -27,6 +30,15 @@ function sorgu(sql) {
   try { out = wrangler(['d1', 'execute', 'hoook-skor', '--remote', '--json', '--command', sql]); }
   catch (e) { console.error('wrangler hatası:\n' + String(e.stderr || e.message).split('\n').slice(0, 12).join('\n')); process.exit(1); }
   return JSON.parse(out.slice(out.indexOf('[')))[0].results;
+}
+
+// --grup: yalnız o grubun huni raporu (etiket istemci ve sunucudaki gibi doğrulanır; SQL'e yalnız [a-z0-9]{1,8} girer)
+const grupI = process.argv.indexOf('--grup');
+if (grupI > 0) {
+  const g = String(process.argv[grupI + 1] || '');
+  if (!/^[a-z0-9]{1,8}$/.test(g)) { console.error('grup etiketi yalnız harf ve rakam, en çok 8 (ör. --grup d1)'); process.exit(1); }
+  grupRapor(g, sorgu(`SELECT tur, bolum, SUM(sayi) AS n, SUM(sure) AS s, SUM(ilerleme) AS il FROM olay_grup WHERE grup = '${g}' GROUP BY tur, bolum`));
+  process.exit(0);
 }
 
 const sayac = sorgu(`SELECT tur, bolum, SUM(sayi) AS n, SUM(sure) AS s, SUM(ilerleme) AS il FROM olay_sayac WHERE gun >= date('now', '-${GUN} days') GROUP BY tur, bolum`);
@@ -157,3 +169,65 @@ if (Object.keys(ke).length || Object.keys(kb).length) {
 // tür özeti: hangi olay türlerinden kaç satır geldi (eksik ölçümü görmek için)
 const turTop = {}; sayac.forEach(r => { turTop[r.tur] = (turTop[r.tur] || 0) + r.n; });
 console.log('\nOlay türleri (toplam): ' + Object.keys(turTop).sort().map(t => t + ' ' + turTop[t]).join(', '));
+
+// ---------- v0.99.86 kapalı deneme grubu raporu (Görev 24) ----------
+// Küçük grup (5–8 kişi): her oranın yanında ham sayı. "kişi" sayıları cihaz başına bir kez sayılan olaylardan (d_ilk, d_ilkgec,
+// yeni, d_donus, dq_*), kimlikten değil. Olay anlamları docs/kapali-deneme.md.
+function grupRapor(g, satir) {
+  const T = {}; satir.forEach(r => { const k = r.tur + ':' + r.bolum, o = T[k] || (T[k] = { n: 0, s: 0, il: 0 }); o.n += +r.n || 0; o.s += +r.s || 0; o.il += +r.il || 0; });
+  const v = (tur, b, a) => (T[tur + ':' + (b || 0)] || { n: 0, s: 0, il: 0 })[a || 'n'];
+  const top = (on, a) => Object.keys(T).filter(k => k.slice(0, k.lastIndexOf(':')) === on).reduce((t, k) => t + T[k][a || 'n'], 0);
+  const bolumler = on => [...new Set(Object.keys(T).filter(k => k.slice(0, k.lastIndexOf(':')) === on).map(k => +k.slice(k.lastIndexOf(':') + 1)))].sort((a, b) => a - b);
+  const oran = (a, b) => b ? `%${Math.round(a / b * 100)} (${a}/${b})` : `– (${a}/0)`;
+  const sn = (s, n) => n ? (s / n).toFixed(0) + ' sn' : '–';
+  if (!satir.length) { console.log(`Grup ${g}: kayıt yok (bağlantı açılmadı, Worker/göç dağıtılmadı ya da veriler henüz gönderilmedi)`); return; }
+  console.log(`Hoook kapalı deneme · grup ${g} · yalnız toplam sayaç (kişi, cihaz, kimlik yok)`);
+  // oturum ve dönüş
+  const yeni = v('yeni', 0), o1 = v('d_oturum', 1), oN = k => v('d_oturum', k); // bolum k: k. oturumunu açan cihaz sayısı
+  console.log(`\nKişi (ilk oturumu sayılan cihaz) ${o1} · ilk açılış (yeni) ${yeni} · açılış ${top('acilis')} · oturum ${top('d_oturum')}`);
+  console.log(`  en az 2 oturum ${oran(oN(2), o1)} · en az 3 oturum ${oran(oN(3), o1)} · en az 5 oturum ${oran(oN(5), o1)}`);
+  console.log(`  2. gün dönüş (ilk günden 1 gün sonra) ${oran(v('d_donus', 1), o1)} · dönüş günleri: ` + (bolumler('d_donus').map(n => n + '. gün ' + v('d_donus', n)).join(', ') || 'yok'));
+  // bölüm hunisi
+  const B = [...new Set([].concat(bolumler('d_ilk'), bolumler('d_basla'), bolumler('d_ilkgec'), bolumler('b_gecis'), bolumler('b_olum')))].filter(n => n > 0).sort((a, b) => a - b);
+  console.log('\nBölüm · başlayan kişi → ilk kez geçen (oran) · deneme · ort. deneme (ilk geçişe kadar) · deneme geçme oranı · ort. deneme süresi · sönme · çıkış (duraklat → menü)');
+  const R = B.map(n => {
+    const bas = v('d_ilk', n), gec = v('d_ilkgec', n), den = v('d_basla', n), dg = v('d_ilkgec', n, 's'), bg = v('b_gecis', n);
+    const biten = bg + v('b_olum', n) + v('b_terk', n), sure = v('b_gecis', n, 's') + v('b_olum', n, 's') + v('b_terk', n, 's');
+    const son = ['su', 'bos', 'kor', 'asagi', 'diger'].reduce((t, k) => t + v('ds_' + k, n), 0), cik = v('d_cik', n);
+    console.log(String(n).padStart(4) + ' · ' + String(bas).padStart(3) + ' → ' + String(gec).padStart(3) + ' ' + oran(gec, bas).padEnd(13) + ' · ' + String(den).padStart(4) +
+      ' · ' + (gec ? (dg / gec).toFixed(1) : '–').padStart(4) + ' · ' + oran(bg, den).padEnd(14) + ' · ' + sn(sure, biten).padStart(6) + ' · ' + String(son).padStart(4) + ' · ' + String(cik).padStart(3));
+    return { n, bas, gec, cik, kalan: Math.max(0, bas - gec) };
+  });
+  // sönme nedeni
+  const SN = [['su', 'su'], ['bos', 'boş yana bastı'], ['kor', 'kor söndü'], ['asagi', 'aşağıdakine tutundu'], ['diger', 'diğer (çok düştü)']], sTop = SN.reduce((t, k) => t + top('ds_' + k[0]), 0);
+  console.log('\nSönme nedeni (fener dönüşleri dahil): ' + (sTop ? SN.map(k => k[1] + ' ' + oran(top('ds_' + k[0]), sTop)).join(' · ') : 'kayıt yok'));
+  const sB = bolumler('ds_su').concat(bolumler('ds_bos'), bolumler('ds_kor'), bolumler('ds_asagi'), bolumler('ds_diger')).filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => a - b);
+  sB.forEach(n => console.log('  ' + String(n).padStart(4) + ': ' + SN.map(k => k[0] + ' ' + v('ds_' + k[0], n)).join(' · ')));
+  // en çok bırakılan
+  const bir = R.filter(r => r.kalan || r.cik).sort((a, b) => b.kalan - a.kalan || b.cik - a.cik || a.n - b.n).slice(0, 5);
+  console.log('\nEn çok bırakılan 5 bölüm (başlayıp henüz geçemeyen kişi · çıkış): ' + (bir.length ? bir.map(r => r.n + ' (' + r.kalan + '/' + r.bas + ' · çıkış ' + r.cik + ')').join(', ') : 'yok'));
+  const durdu = R.filter(r => r.gec).map(r => { const s2 = R.find(x => x.n === r.n + 1); return { n: r.n, k: r.gec - (s2 ? s2.bas : 0) }; }).filter(r => r.k > 0).sort((a, b) => b.k - a.k || a.n - b.n).slice(0, 5); // ilerleme sıralı: n'yi geçip n+1'e başlamayan
+  if (durdu.length) console.log('Geçip sonrakine başlamayan: ' + durdu.map(r => r.n + ' (' + r.k + ')').join(', '));
+  // öğretim
+  const ogB = top('og_basla'), ogBi = top('og_bitti'), ogH = Math.round(top('og_bitti', 'il') / 100);
+  console.log(`\nÖğretim (1. bölüm rehberi): başlayan ${ogB} · biten ${oran(ogBi, ogB)} · hatasız biten ${oran(ogH, ogBi)} · ort. rehber ${sn(top('og_bitti', 's'), ogBi)}`);
+  console.log('  adım hunisi (doğru tutunma): ' + [1, 2, 3, 4, 5].map(n => n + ': ' + v('og_adim', n)).join(' · ') + ' · yanlış: halkaya ' + top('og_halka') + ', başka yere ' + top('og_yanlis') + ', kısa ' + top('og_kisa') + ' · 2–3. bölüm desteği ' + (v('og_tekrar', 2) + v('og_tekrar', 3)));
+  // kısa dokunuş, tanıtım, madalya
+  console.log('\nKısa dokunuş (ilk 5 bölüm; kanca tutunmadan parmak kalktı) · deneme başına: ' + [1, 2, 3, 4, 5].map(n => n + ': ' + v('d_kisa', n) + ' (' + (v('d_basla', n) ? (v('d_kisa', n) / v('d_basla', n)).toFixed(1) : '–') + ')').join(' · '));
+  const tB = bolumler('d_tanitim');
+  console.log('Tanıtım kartı, açılıştan "Başla"ya: ' + (tB.length ? tB.map(n => (n ? n + '. bölüm' : 'Günlük/Haftalık') + ' ' + (v('d_tanitim', n, 's') / 10 / v('d_tanitim', n)).toFixed(1) + ' sn (' + v('d_tanitim', n) + ')').join(' · ') : 'kayıt yok'));
+  console.log('Yeni madalya (bu cihazda ilk kez): ateşböceği ' + top('dm_ates') + ' · kusursuz ' + top('dm_kusur') + ' · akış ' + top('dm_akis') + (B.length ? ' · bölüm başına: ' + B.filter(n => v('dm_ates', n) + v('dm_kusur', n) + v('dm_akis', n)).map(n => n + ' ' + [v('dm_ates', n), v('dm_kusur', n), v('dm_akis', n)].join('/')).join(', ') : ''));
+  // üç soru
+  const SQ = [['anla', 'Nasıl oynandığı anlaşıldı mı?', ['evet', 'biraz', 'hayir']], ['zor', 'Zorluk nasıl?', ['kolay', 'tam', 'zor']], ['devam', 'Oynamaya devam eder misin?', ['evet', 'belki', 'hayir']]];
+  console.log('\nÜç soru (her kişiye bir kez; atla dahil):');
+  SQ.forEach(q => { const t = q[2].concat('atla').reduce((a, c) => a + top('dq_' + q[0] + '_' + c), 0);
+    console.log('  ' + q[1].padEnd(28) + ' ' + q[2].concat('atla').map(c => c + ' ' + oran(top('dq_' + q[0] + '_' + c), t)).join(' · ')); });
+  // nişan (Görev 24 eki)
+  const nis = (on, ad, no) => { const a = top(on + 'atis'); console.log(`  ${ad.padEnd(14)} atış ${a} · aşağı/geri atış ${oran(top(on + 'asagi'), a)} · 200 ms içinde hedefi değişmiş ${oran(top(on + 'degis'), a)}`);
+    bolumler(on + 'atis').forEach(n => console.log('    ' + no(n).padEnd(12) + ' atış ' + String(v(on + 'atis', n)).padStart(4) + ' · aşağı ' + oran(v(on + 'asagi', n), v(on + 'atis', n)).padEnd(14) + ' · değişmiş ' + oran(v(on + 'degis', n), v(on + 'atis', n)))); };
+  console.log('\nNişan (basış başına; motor kuralı aynı, yalnız ölçüm):');
+  nis('ns_', 'Hikâye 1–20', n => n + '. bölüm');
+  nis('nk_', 'Kapışma', n => ['Yarış', '30 Saniye', 'Sudan Kaç'][n] || 'mod ' + n);
+  const turTop = {}; satir.forEach(r => { turTop[r.tur] = (turTop[r.tur] || 0) + (+r.n || 0); });
+  console.log('\nOlay türleri (toplam): ' + Object.keys(turTop).sort().map(t => t + ' ' + turTop[t]).join(', '));
+}

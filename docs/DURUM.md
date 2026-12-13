@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.85)
+## Son durum (v0.99.86)
+
+- **v0.99.86** (13/12/2026, Fable Görev 24, kapalı deneme altyapısı; push edilmedi, Worker dağıtılmadı): `?deneme=d1` bağlantısı, grup sayaçları (`olay_grup`), bölüm hunisi, sönme nedeni, nişan sayaçları (Hikâye 1–20 ve Kapışma), üç kısa soru, ilk açılış bildirimi; rapor `node tools/olcum-rapor.js --grup d1`. Kılavuz `docs/kapali-deneme.md`. Dağıtım (Fable): `sunucu/goc/001-olay-grup.sql`, sonra `wrangler deploy`; istemci eski Worker ile de çalışır. Telefon testi §105.
 
 - **v0.99.85** (09/12/2026, Fable Görev 23 A, küçük düzeltmeler): sonuç kartında Çıra'nın ipi görünür, 25 oyun nesnesi ikonu E dilinde, güç göstergesi yeni dilde ve rozetlerin altında. Görev 23 B (yalnız belge, sürüm artmadı): Aşama 5 yaklaşımı ve taslağı `docs/gorsel-dil/asama5/yaklasim.md`, `pano6.html`; 7 karar sorusu Törehan'da (öneriler: Yarışma B, Profil B, Pass A, perde B, geçiş A, Kapışma sonucu A, harita A).
 

@@ -495,6 +495,17 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 105. Kapalı deneme bağlantısı, üç soru, nişan sayaçları (v0.99.86, Görev 24, 6 dk)
+Adres: https://thorehan.github.io/hoook/?deneme=d1 (gizli sekme ya da yeni kayıt; Worker dağıtılmadıysa grup verisi sunucuya yazılmaz, oyun yine çalışır).
+- [ ] İlk açılışta üstte küçük "Bu bir deneme sürümü; anonim oynanış sayıları toplanır" bildirimi ve "Tamam" düğmesi var mı? Koşuyu durdurmuyor, oyun ekranında görünmüyor mu? "Tamam"dan sonra bir daha çıkmıyor mu?
+- [ ] Sayfayı adresi etiketsiz (https://thorehan.github.io/hoook/) açınca ve ana ekrandaki simgeden açınca da deneme sürüyor mu (Ayarlar → "Anonim istatistik" açık)?
+- [ ] 5. bölümü geçip sonuç kartında bir düğmeye basınca "Kısa soru · Nasıl oynandığı anlaşıldı mı?" kartı çıkıyor mu? Üç düğme ve "Atla" başparmakla rahat basılıyor mu? Yanıttan sonra basılan düğmenin işi (sonraki bölüm, tekrar, harita) yapılıyor mu?
+- [ ] Android geri tuşu soru kartında "Atla" gibi davranıyor mu? Aynı soru ikinci kez sorulmuyor mu?
+- [ ] 20. bölümden sonra "Zorluk nasıl?" ve ardından "Oynamaya devam eder misin?" art arda geliyor mu? (3. açılışta ise 20. bölümden önce de herhangi bir Hikâye sonuç kartından sonra yalnız "Oynamaya devam eder misin?" çıkar.)
+- [ ] İngilizce seçiliyken bildirim ve sorular İngilizce mi?
+- [ ] Nişan sayaçları oyunu etkilemiyor: 1–20. bölümlerde ve Kapışma'da kanca eskisi gibi aynı hedefe gidiyor mu, kare hızı (`?olcum=1`) aynı mı?
+- [ ] Etiketsiz bir cihazda (deneme bağlantısı hiç açılmamış) bildirim ya da soru hiç çıkmıyor mu?
+
 ## 104. Çıra'nın ipi, nesne ikonları, güç göstergesi (v0.99.85, Görev 23 A, 4 dk)
 Adres: https://thorehan.github.io/hoook/ (karşılaştırma: `?eski=oyun`; kare hızı: `?olcum=1`).
 - [ ] Bölüm bitince sonuç kartında Çıra'nın halkası ile alevi arasında ip görünüyor mu? Halka ekranın üstünden taşmıyor mu?

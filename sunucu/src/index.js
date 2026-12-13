@@ -112,33 +112,61 @@ async function skor(istek, env, dogrula, simdi) {
 // ---------- ölçüm (v0.99.10) ----------
 // Oyun deneme sonuçlarını cihazda toplayıp tek istekte gönderir; burada gün × olay × bölüm sayaçlarına eklenir.
 // Kişisel veri tutulmaz; olay_oyuncu yalnız (gün, anonim kimlik) çifti: günlük etkin oyuncu ve ertesi gün dönüş için.
-const OLAY_TUR = /^(acilis|yeni|[bgh]_(gecis|olum|terk|kosu)|b_ilk|sk_(bos|asagi|genel|hatir|gecti)|pass_(basamak|odul)|k_(eslesme|bot)|k[srco]_(basla|bitti|terk)|og_(basla|adim|halka|yanlis|kisa|bitti|tekrar))$/, // v0.99.65 (Görev 7): yeni (ilk açılış), b_ilk (bölüm ilk kez geçildi; huni), Kapışma ks/kr/kc/ko_basla|bitti|terk (bolum = mod no, sure = maç sn, ilerleme = kazandı). v0.99.66 (Görev 8): sk_bos|asagi|genel (sönme kartı nedeni), sk_hatir (3. sönme etiketi), sk_gecti (kartı gören bölümü geçti); bolum = Hikâye bölümü. v0.99.67 (Görev 9): og_* 1. bölüm adım adım el (basla, adim = doğru tutunma no, halka|yanlis|kisa = tutunma no, bitti: sure = sn, ilerleme = hatasız; tekrar = 2–3. bölüm desteği).
+const OLAY_TUR = /^(acilis|yeni|[bgh]_(gecis|olum|terk|kosu)|b_ilk|sk_(bos|asagi|genel|hatir|gecti)|pass_(basamak|odul)|k_(eslesme|bot)|k[srco]_(basla|bitti|terk)|og_(basla|adim|halka|yanlis|kisa|bitti|tekrar)|d_(basla|ilk|ilkgec|cik|kisa|tanitim|oturum|donus)|ds_(su|bos|kor|asagi|diger)|dm_(ates|kusur|akis)|dq_(anla|zor|devam)_(evet|biraz|hayir|kolay|tam|zor|belki|atla)|n[sk]_(atis|asagi|degis))$/, // v0.99.65 (Görev 7): yeni (ilk açılış), b_ilk (bölüm ilk kez geçildi; huni), Kapışma ks/kr/kc/ko_basla|bitti|terk (bolum = mod no, sure = maç sn, ilerleme = kazandı). v0.99.66 (Görev 8): sk_bos|asagi|genel (sönme kartı nedeni), sk_hatir (3. sönme etiketi), sk_gecti (kartı gören bölümü geçti); bolum = Hikâye bölümü. v0.99.67 (Görev 9): og_* 1. bölüm adım adım el (basla, adim = doğru tutunma no, halka|yanlis|kisa = tutunma no, bitti: sure = sn, ilerleme = hatasız; tekrar = 2–3. bölüm desteği).
   // v0.99.60: pass_basamak (basamağa varış), pass_odul (ücretsiz ödül alındı); bolum = basamak no. v0.99.61: k_eslesme / k_bot (canlı eşleşme; bolum = mod no, sure = bekleme sn)
+  // v0.99.86 (Görev 24, kapalı deneme; yalnız etiketli istemci gönderir, olay_grup tablosuna): d_* bölüm hunisi, oturum, dönüş, kısa dokunuş,
+  // tanıtım süresi; ds_* sönme nedeni; dm_* yeni madalya; dq_* üç soru; ns_*/nk_* nişan sayaçları (Hikâye 1–20 / Kapışma). Anlamları docs/kapali-deneme.md.
   OLAY_ARALIK = 20000, OLAY_EN = 60;
+// v0.99.86 (Görev 24) kapalı deneme grubu: gövdede ayrı alan { deneme: { grup, sayaclar } }; satırlar olay_grup'a (grup × olay × bölüm,
+// gün yok) yazılır. Grup yalnız [a-z0-9]{1,8}; "test" ile başlayan ve ayrılmış etiketler reddedilir (yerel denemeler gerçek veriye
+// karışmasın). Eski istemci bu alanı göndermez: davranışı aynı. Yalnız grup satırı gelen istek günlük etkin oyuncuya (olay_oyuncu) yazılmaz.
+const GRUP = /^[a-z0-9]{1,8}$/, GRUP_AYRILMIS = /^(test|yerel|local|dev|ornek|yuzen|tasiyici|sarnic)/;
+export function grupGecerli(g) { return typeof g === 'string' && GRUP.test(g) && !GRUP_AYRILMIS.test(g); }
+function olaySatir(r) {
+  if (!Array.isArray(r)) return null;
+  const tur = String(r[0] || ''), bolum = Math.floor(+r[1] || 0), sayi = Math.floor(+r[2] || 0), sure = Math.floor(+r[3] || 0), il = Math.floor(+r[4] || 0);
+  if (!OLAY_TUR.test(tur) || !(bolum >= 0 && bolum <= 5000) || !(sayi >= 1 && sayi <= 500) || !(sure >= 0 && sure <= sayi * 3600) || !(il >= 0 && il <= sayi * 100)) return null;
+  return [tur, bolum, sayi, sure, il];
+}
+let grupTablo = false;
+async function grupTabloKur(env) {
+  if (grupTablo) return;
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS olay_grup (grup TEXT NOT NULL, tur TEXT NOT NULL, bolum INTEGER NOT NULL, sayi INTEGER NOT NULL, sure INTEGER NOT NULL DEFAULT 0, ilerleme INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (grup, tur, bolum))').run();
+  grupTablo = true;
+}
 async function olay(istek, env, dogrula, simdi) {
   const belge = (istek.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   const uid = belge ? await dogrula(belge) : null;
   if (!uid) return json({ hata: 'kimlik' }, 401);
   let b; try { b = await istek.json(); } catch (e) { return json({ hata: 'gövde' }, 400); }
-  const s = Array.isArray(b && b.sayaclar) ? b.sayaclar.slice(0, OLAY_EN) : null;
-  if (!s || !s.length) return json({ hata: 'değer' }, 400);
+  const s = Array.isArray(b && b.sayaclar) ? b.sayaclar.slice(0, OLAY_EN) : [];
+  const d = b && b.deneme && typeof b.deneme === 'object' ? b.deneme : null, grup = d ? d.grup : null;
+  const ds = d && grupGecerli(grup) && Array.isArray(d.sayaclar) ? d.sayaclar.slice(0, OLAY_EN) : [];
+  if (!s.length && !ds.length) return json({ hata: d ? 'grup' : 'değer' }, 400);
   const anahtar = 'olay:' + uid;
   const son = await env.DB.prepare('SELECT zaman FROM gonderim WHERE uid = ?').bind(anahtar).first();
   if (son && simdi - son.zaman < OLAY_ARALIK) return json({ hata: 'çok sık' }, 429);
   await env.DB.prepare('INSERT INTO gonderim (uid, zaman) VALUES (?, ?) ON CONFLICT(uid) DO UPDATE SET zaman = excluded.zaman').bind(anahtar, simdi).run();
   const gun = gunKey(simdi);
-  let yazilan = 0;
+  let yazilan = 0, grupYazilan = 0;
   for (const r of s) {
-    if (!Array.isArray(r)) continue;
-    const tur = String(r[0] || ''), bolum = Math.floor(+r[1] || 0), sayi = Math.floor(+r[2] || 0), sure = Math.floor(+r[3] || 0), il = Math.floor(+r[4] || 0);
-    if (!OLAY_TUR.test(tur) || !(bolum >= 0 && bolum <= 5000) || !(sayi >= 1 && sayi <= 500) || !(sure >= 0 && sure <= sayi * 3600) || !(il >= 0 && il <= sayi * 100)) continue;
+    const x = olaySatir(r); if (!x) continue;
     await env.DB.prepare('INSERT INTO olay_sayac (gun, tur, bolum, sayi, sure, ilerleme) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(gun, tur, bolum) DO UPDATE SET sayi = sayi + excluded.sayi, sure = sure + excluded.sure, ilerleme = ilerleme + excluded.ilerleme')
-      .bind(gun, tur, bolum, sayi, sure, il).run();
+      .bind(gun, x[0], x[1], x[2], x[3], x[4]).run();
     yazilan++;
   }
-  await env.DB.prepare('INSERT OR IGNORE INTO olay_oyuncu (gun, uid) VALUES (?, ?)').bind(gun, uid).run();
+  if (ds.length) {
+    await grupTabloKur(env);
+    for (const r of ds) {
+      const x = olaySatir(r); if (!x) continue;
+      await env.DB.prepare('INSERT INTO olay_grup (grup, tur, bolum, sayi, sure, ilerleme) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(grup, tur, bolum) DO UPDATE SET sayi = sayi + excluded.sayi, sure = sure + excluded.sure, ilerleme = ilerleme + excluded.ilerleme')
+        .bind(grup, x[0], x[1], x[2], x[3], x[4]).run();
+      grupYazilan++;
+    }
+  }
+  if (s.length) await env.DB.prepare('INSERT OR IGNORE INTO olay_oyuncu (gun, uid) VALUES (?, ?)').bind(gun, uid).run();
   await temizle(env, simdi);
-  return json({ ok: true, yazilan });
+  return json(d ? { ok: true, yazilan, grup: grupYazilan, grupRed: !ds.length } : { ok: true, yazilan });
 }
 // Saklama süresi (v0.99.26, gizlilik politikası): 60 günden eski günlük oyuncu kimlikleri, sıralama satırları ve hız
 // sınırı kayıtları silinir. Günde en çok bir kez çalışır (gonderim tablosunda 'temizlik' satırı).
