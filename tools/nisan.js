@@ -90,20 +90,20 @@ function play(def, where, maxT, style) {
 // v0.99.46: MAKARA=1 node tools/nisan.js → yalnız makara denemesi (M1–M4)
 const SARNIC = process.env.YUZEN || process.env.MAKARA === '1' ? require('../js/sarnic.js') : null;
 const DENEME = SARNIC ? (process.env.MAKARA === '1' ? { denemeSayi: SARNIC.makaraSayi, deneme: SARNIC.makara, harf: 'M' } : { denemeSayi: SARNIC.denemeSayi, deneme: SARNIC.deneme, harf: 'D' }) : null;
-// v0.99.92: PILOT=1 node tools/nisan.js → yalnız ilk bölge pilotunun 1–6. bölümleri (js/pilot.js); olağan çıktı değişmez
+// v0.99.92: PILOT=1 node tools/nisan.js → yalnız ilk bölge pilotunun bölümleri (js/pilot.js; v0.99.94'ten beri 1–18); olağan çıktı değişmez
 const PILOT = process.env.PILOT === '1';
 for (const style of ['isaret', 'akis', 'hava']) {
   found.length = 0; checks = 0; asagiAtis = 0; asagiIhlal = 0; asagiOrnek.length = 0;
   let won = 0, total = 0, meters = 0;
   if (DENEME) for (let i = 1; i <= DENEME.denemeSayi; i++) { total++; if (play(DENEME.deneme(i), `${DENEME.harf}${i}`, 120, style).status === 'won') won++; }
-  else if (PILOT) for (let n = 1; n <= 6; n++) { total++; if (play(G.createKisa(n), `P${n}`, 120, style).status === 'won') won++; }
+  else if (PILOT) for (let n = 1; n <= 18; n++) { total++; if (play(G.createKisa(n), `P${n}`, 120, style).status === 'won') won++; }
   else {
   for (const def of LEVELS) { total++; if (play(def, `B${def.id}`, 60, style).status === 'won') won++; }
   for (let n = 7; n <= 80; n++) { total++; if (play(G.createLevel(n), `B${n}`, 60, style).status === 'won') won++; }
   for (let seed = 1; seed <= 5; seed++) meters += E.meters(play(G.createEndless(seed), `S${seed}`, 60, style));
   }
   if (process.argv.includes('-v')) found.slice(0, 8).forEach(l => console.log('  ' + l));
-  console.log(`${style.padEnd(7)} ${checks} işaret, yan seçim ${found.length} (%${(found.length / checks * 100).toFixed(1)}); aşağı atış ${asagiAtis}, kurala aykırı ${asagiIhlal}; bölüm ${won}/${total}; ${PILOT ? 'pilot 1–6' : `sonsuz ort. ${Math.round(meters / 5)} m (60 sn)`}`);
+  console.log(`${style.padEnd(7)} ${checks} işaret, yan seçim ${found.length} (%${(found.length / checks * 100).toFixed(1)}); aşağı atış ${asagiAtis}, kurala aykırı ${asagiIhlal}; bölüm ${won}/${total}; ${PILOT ? 'pilot 1–18' : `sonsuz ort. ${Math.round(meters / 5)} m (60 sn)`}`);
   asagiOrnek.forEach(l => console.log('  ! ' + l));
   if (asagiIhlal) process.exitCode = 1;
 }

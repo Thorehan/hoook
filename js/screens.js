@@ -466,9 +466,10 @@
   // Sıradan açık, Ranked 10. bölüme dek kilitli; 10'dan sonra Ranked açık, altın hapı üst şeritte, bir kez 30 altın hediye.
   // "Yeni: Kapışma!" baloncuğu ilk bölüm geçildikten sonraki ilk gün (oyuncu kontrolü öğrenmişken), dokunulana dek.
   // v0.99.75: "Yeni: Kapışma!" balonu VS panelinin üstünde; balon görünürken OYNA sırası aşağı iner, balon pass şeridini örtmez
+  function pilotMu() { return !!(window.KuyuPilot && window.KuyuPilot.ACIK); } // ilk bölge pilotu (js/pilot.js, ?pilot=1)
   function kapYeniYer() { var a = document.querySelector('#ekAna .e-alt'); if (a) a.classList.toggle('kap-yeni-var', !$('kapYeni').hidden && !$('kapismaBtn').hidden); }
   function kapEtiket() {
-    var s = save(), acik = ozAcik('kapisma'), rOk = ozAcik('ranked'), bugun = G.dailyInfo().key;
+    var s = save(), acik = ozAcik('kapisma') && !pilotMu(), rOk = ozAcik('ranked'), bugun = G.dailyInfo().key; // v0.99.94: pilotta Kapışma yok (deneme yalnız Hikâye 1–18)
     $('kapismaBtn').hidden = !acik; $('kapSerit').hidden = !acik;
     // "Sıradan" sözlükte nadirlik adı (Common); kapışmada "Casual": ayrı anahtar, öğeler data-dil-yok
     var sAd = tx('kap.siradan'); if (sAd === 'kap.siradan') sAd = 'Sıradan';
@@ -516,7 +517,7 @@
   }
   // Profil'de Kapışma kartı (gizli güç gösterilmez)
   function rankProfil() {
-    var R = G.rankDurum ? G.rankDurum() : null;
+    var R = G.rankDurum && !pilotMu() ? G.rankDurum() : null;
     $('kapProfil').hidden = !R; if (!R) return;
     $('kprSezon').textContent = sezonYazi(R);
     $('kprRozet').innerHTML = IK.rozet(R.k);

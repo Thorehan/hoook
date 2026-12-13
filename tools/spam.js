@@ -39,12 +39,12 @@ function oyna(def, tarz, seed, maxT) {
 }
 
 const ad = Object.keys(TARZ);
-// v0.99.92: PILOT=1 node tools/spam.js → yalnız ilk bölge pilotunun 1–6. bölümleri (js/pilot.js); olağan çıktı değişmez
+// v0.99.92: PILOT=1 node tools/spam.js → yalnız ilk bölge pilotunun bölümleri (js/pilot.js; v0.99.94'ten beri 1–18); olağan çıktı değişmez
 if (process.env.PILOT === '1') {
-  console.log('== İlk bölge pilotu 1–6 (90 sn içinde, 4 tohum) ==');
+  console.log('== İlk bölge pilotu 1–18 (90 sn içinde, 4 tohum) ==');
   for (const t of ad) {
     let gecti = 0, sure = 0, ff = 0, ffT = 0, bos = 0, dok = 0, k = 0;
-    for (let n = 1; n <= 6; n++) for (let sd = 1; sd <= 4; sd++) {
+    for (let n = 1; n <= 18; n++) for (let sd = 1; sd <= 4; sd++) {
       const o = oyna(G.createKisa(n), t, n * 31 + sd, 90); k++;
       if (o.s.status === 'won') { gecti++; sure += o.s.t; }
       ff += E.fireflyCount(o.s); ffT += o.s.fireflies.length; bos += o.bos; dok += o.dok;

@@ -980,8 +980,8 @@
     d.ffRoute = R; d.ffYer = true;
     return d;
   }
-  // v0.99.92 (Görev 26): ilk bölge pilotu (js/pilot.js; ?pilot=1, Node'da PILOT=1). Kapalıyken hiçbir şey değişmez; açıkken 1–6 pilot
-  // tarifinden ve kendi tohumuyla kurulur (bu dosyanın rastgele sayı sırasına dokunmaz), 7–83 bugünkü gibi.
+  // v0.99.92 (Görev 26): ilk bölge pilotu (js/pilot.js; ?pilot=1, Node'da PILOT=1). Kapalıyken hiçbir şey değişmez; açıkken 1–18 pilot
+  // tarifinden ve kendi tohumuyla kurulur (bu dosyanın rastgele sayı sırasına dokunmaz), 19–83 bugünkü gibi (v0.99.94: 7–18 de pilotta).
   function pilotModul() {
     var P = (typeof root !== 'undefined' && root && root.KuyuPilot) || null;
     if (!P && typeof window === 'undefined' && typeof require === 'function') { try { P = require('./pilot.js'); } catch (e) { P = null; } }

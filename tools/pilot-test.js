@@ -1,4 +1,4 @@
-// İlk bölge pilotu testi (v0.99.92, Görev 26; docs/pilot-bolge1.md): pilot kapalıyken üretici bugünkü gibi; açıkken 1–6 pilot
+// İlk bölge pilotu testi (v0.99.92, Görev 26; docs/pilot-bolge1.md): pilot kapalıyken üretici bugünkü gibi; açıkken 1–18 pilot
 // tarifinden (geometri sınırları, ulaşılabilirlik, su, soru kalıpları); grup etiketi; ölçüm ayrımı (grupsuz cihaz hiçbir şey
 // biriktirmez, gruplu cihaz 'kuyu.olay.p' kuyruğuna, genel ve grup kuyruğuna dokunulmaz); skor gönderimi kapalı.
 // Ağ yok (online kapalı ayar). node tools/pilot-test.js
@@ -20,14 +20,14 @@ const once = [];
 for (let n = 1; n <= 18; n++) once.push(JSON.stringify(G.createKisa(n)));
 ok(!JSON.parse(once[0]).pilot && JSON.parse(once[0]).name === 'İlk Halka', 'kapalıyken 1. bölüm bugünkü tarif');
 
-// ---- açık: 1–6 pilot, 7–18 bugünkü ----
+// ---- açık: 1–18 pilot (v0.99.94), 19 bugünkü ----
 P.ACIK = true;
 for (let n = 1; n <= 18; n++) {
   const d = G.createKisa(n), t = P.tarif(n);
   if (!t) { ok(JSON.stringify(d) === once[n - 1], n + '. bölüm pilotta bugünkü tarifle aynı'); continue; }
   ok(d.pilot && d.kisa === n && d.name === t.ad && d.hint === t.ipucu && d.bag === t.bag, n + '. bölüm pilot tarifinden (ad, ipucu, soru bağı)');
   ok(JSON.stringify(G.createKisa(n)) === JSON.stringify(d), n + '. bölüm iki kurulumda aynı (kendi tohumu)');
-  ok((n <= 3 ? !d.water : d.water > 0 && d.water <= 50), n + '. bölüm suyu: 1–3 yok, 4–6 yavaş (' + d.water + ')');
+  ok((n <= 3 ? !d.water : d.water > 0 && d.water <= 70), n + '. bölüm suyu: 1–3 yok, 4–6 yükselen, en çok 70 (' + d.water + ')');
   ok(d.yazilar.length <= 3, n + '. bölümde en çok 3 yazı');
   const halka = d.rings.map(r => ({ x: r[0], y: r[1], t: r[2] }));
   ok(halka.every(r => r.x >= 40 && r.x <= 320 && r.y > 0 && r.y < d.H), n + '. bölüm halkaları kuyunun içinde');

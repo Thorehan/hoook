@@ -1671,6 +1671,27 @@
     'Pilot: skor tabloya gönderilmedi.': 'Pilot: score not sent to the leaderboard.',
     '{n} yıldız daha': '{n} more stars',
     'Bu bölüm {a}–{b}. bölümlerden {y} yıldızla açılır. Şimdi {s} yıldızın var.': 'This level opens with {y} stars from levels {a}–{b}. You have {s} stars now.',
-    'Yıldızı eksik bölümler:': 'Levels missing stars:'
+    'Yıldızı eksik bölümler:': 'Levels missing stars:',
+    // v0.99.94 (Görev 26): ilk bölge pilotu 7–18
+    'Ahşap ve Su': 'Wood and Water',
+    'Mavi ve Ahşap': 'Blue and Wood',
+    'Kısa Yol ve Su': 'Shortcut and Water',
+    'TAM ve Ahşap': 'Perfect and Wood',
+    'Mavi Kısa Yol': 'Blue Shortcut',
+    'Kısa Yol ve Ahşap': 'Shortcut and Wood',
+    'Mavi ve TAM': 'Blue and Perfect',
+    'Kutu ve Su': 'Box and Water',
+    'Kanca ahşaba saplanır, taştan seker. Halka yoksa kahverengi panelin olduğu yana bas.': 'The hook sticks in wood and bounces off stone. If there is no ring, tap the side with the brown panel.',
+    'Su yükseliyor, yol ahşaptan geçiyor. Panelde de asılı bekleme: varmadan bırak, havada sıradakine bas.': 'Water is rising and the path runs over wood. Don\'t hang on the panels either: let go before you arrive, tap the next one in the air.',
+    'Mavi halkadan fırla, havadaki ateşböceklerini al. Panellerin arasındaki parlayan halkayı da kaçırma; yukarıda halka yoksa panelin yanına bas.': 'Shoot up from the blue ring and catch the fireflies in the air. Don\'t miss the glowing ring between the panels; if there is no ring above, tap the panel\'s side.',
+    'Su arkanda. Varmadan bırakıp havadan uzaktaki parlayan halkaya tutun: iki halka atlarsın, su geride kalır.': 'The water is behind you. Let go before you arrive and grab the far glowing ring in the air: you skip two rings and leave the water behind.',
+    'Yol ahşaptan geçiyor; tepedeki parlayan halkaya yalnız TAM bırakınca yetişirsin: iki halka atlarsın.': 'The path runs over wood; you only reach the glowing ring above with a PERFECT release: you skip two rings.',
+    'Mavi halkadan fırla, sonra varmadan bırakıp havadan uzaktaki parlayan halkaya tutun: kısa yol.': 'Shoot up from the blue ring, then let go before you arrive and grab the far glowing ring in the air: a shortcut.',
+    'Asılı kalmadan zincirle: akış uzadıkça su geride kalır. Zincir koparsa dert değil, yeniden başla.': 'Chain without hanging: the longer the flow, the further behind the water stays. If the chain breaks, no problem, start again.',
+    'Paneller arasında da kısa yol var: varmadan bırak, havadan uzaktaki parlayan halkaya tutun.': 'There are shortcuts between the panels too: let go before you arrive and grab the far glowing ring in the air.',
+    'Mavi halkadan fırla, havadaki ateşböceklerini al; tepedeki parlayan halkaya TAM bırakınca yetişirsin.': 'Shoot up from the blue ring and catch the fireflies in the air; a PERFECT release gets you to the glowing ring above.',
+    'Kanca hafif şeyleri sana çeker. Halkaya çık, sağa bas: kanca raftaki kutuyu çeker, kutu düğmeye düşer, kapak açılır.': 'The hook pulls light things to you. Climb to the ring, tap right: the hook pulls the box off the shelf, the box drops on the button, the lid opens.',
+    'Su kutuyu beklemez: halkaya çık, kutuyu hemen çek, kapak açılınca ahşaptan yukarı tırman.': 'The water won\'t wait for the box: climb to the ring, pull the box right away, and when the lid opens climb up over the wood.',
+    'Taş Kuyu\'nun sonu. Ahşap, mavi halka, kısa yol ve TAM: hepsini kullanırsan gün ışığına çabuk çıkarsın.': 'The end of the Stone Well. Wood, blue ring, shortcut and PERFECT: use them all and you reach daylight fast.'
   });
 })(typeof window !== 'undefined' ? window : this);

@@ -5,10 +5,10 @@ const E = require('../js/engine.js');
 const G = require('../js/gen.js');
 const C = E.CFG;
 const TOHUM = +process.argv[2] || 8, MAXT = 360;
-// v0.99.92: PILOT=1 node tools/hata.js → ilk bölge pilotunun sulu bölümleri (4–6, js/pilot.js) tohum sırasıyla dönüşümlü; bölüm bitince
+// v0.99.92: PILOT=1 node tools/hata.js → ilk bölge pilotunun sulu bölümleri (v0.99.94'ten beri 4–18, js/pilot.js) tohum sırasıyla dönüşümlü; bölüm bitince
 // koşu biter ("yandı" = suya düştü). Hatasız oyuncu hiç yanmamalı. Olağan çıktı değişmez.
 const PILOT = process.env.PILOT === '1';
-const kuyu = seed => PILOT ? G.createKisa(4 + (seed - 1) % 3) : G.createEndless(seed);
+const kuyu = seed => PILOT ? G.createKisa(4 + (seed - 1) % 15) : G.createEndless(seed);
 function rng(seed) { let x = seed >>> 0 || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const step = (s, sec, u) => { for (let i = 0; i < Math.round(sec / C.DT) && s.status === 'play'; i++) { E.step(s); if (u && u()) return; } };
 // oyundaki gibi: işaret "bekle" diyorsa kanca kısa süre bekler
@@ -47,7 +47,7 @@ const sat = (ad, tarz, p) => {
 };
 const ayar = process.env.SU ? JSON.parse(process.env.SU) : null;
 if (ayar) { const eski = G.createEndless; G.createEndless = (sd, k) => { const d = eski(sd, k); Object.assign(d.suTakip, ayar); return d; }; }
-if (PILOT) console.log('Pilot 4–6, su (birim/sn): ' + [4, 5, 6].map(n => n + ': ' + G.createKisa(n).water).join(', '));
+if (PILOT) console.log('Pilot 4–18, su (birim/sn): ' + [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].map(n => n + ': ' + G.createKisa(n).water).join(', '));
 else console.log('Su: ' + JSON.stringify(G.createEndless(1).suTakip));
 for (const p of [0, 0.05, 0.1]) sat('temkinli, hata %' + Math.round(p * 100), 'temkinli', p);
 for (const p of [0, 0.05, 0.1, 0.2]) sat('akış, hata %' + Math.round(p * 100), 'akis', p);

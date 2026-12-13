@@ -10,6 +10,8 @@ const P = require('../js/pilot.js');
 const C = E.CFG;
 // SU_KAT=1.3: pilot sularını bu katla dener (yalnız ölçüm; oyunu değiştirmez)
 if (process.env.SU_KAT) P.TARIF.forEach(t => { if (t.su) t.su = Math.round(t.su * +process.env.SU_KAT); });
+// SU=4:40,5:46,6:52 → o bölümlerin suyunu bu değerlerle dener (yalnız ölçüm)
+if (process.env.SU) process.env.SU.split(',').forEach(x => { const [no, v] = x.split(':').map(Number); const t = P.tarif(no); if (t) t.su = v; });
 const N = +process.argv[2] || 4, ILK = +process.argv[3] || 1, SON = +process.argv[4] || 17, MAXT = 300;
 const AYRINTI = process.argv.includes('-v');
 function rng(seed) { let x = seed >>> 0 || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -47,6 +49,8 @@ function kosu(def, tarz, p, r, ara, birak) {
       step(s, 1.6, () => s.rope && s.rope.len <= C.MIN_LEN + 0.01 && Math.hypot(s.p.x - s.p.px, s.p.y - s.p.py) / C.DT < 120);
       continue;
     }
+    // bocalayan: asılıyken %30 önce bırakır, havada 0,1–0,4 sn geç basar (düşer)
+    if (tarz === 'bocala' && s.rope && s.rope.kind === 'anchor' && r() < 0.3) { E.release(s); step(s, 0.1 + r() * 0.3); }
     let f = iyiTaraf(s, ara);
     if (f == null) { step(s, 0.1); continue; }
     const havada = !s.rope;
@@ -66,6 +70,7 @@ function kosu(def, tarz, p, r, ara, birak) {
     if (process.env.IZ && ara && s.rope.ref && s.rope.ref.hiz) console.log('hiz asili', Math.round(s.p.x), Math.round(s.p.y), s.rope.ref.x, s.rope.ref.y, !!ustAtes(s, 150));
     if (ara && s.rope.ref && s.rope.ref.hiz && ustAtes(s, 150)) { step(s, 1.6, () => Math.hypot(s.p.x - s.p.px, s.p.y - s.p.py) / C.DT < 8); const vx0 = (s.p.x - s.p.px) / C.DT, y0 = s.p.y; E.release(s); step(s, 0.02); tepe(s); if (process.env.IZ) console.log('  tepe', Math.round(s.p.x), Math.round(y0 - s.p.y), 'vx', Math.round(vx0), s.fireflies.map(q => q.got ? 1 : 0).join('')); continue; }
     step(s, 0.35); if (tarz === 'yavas' && s.rope) step(s, 1.35);
+    if (tarz === 'bocala' && s.rope) { const q = r(); if (q < 0.15) step(s, 2 + r() * 1.5); else if (q < 0.6) step(s, 0.3 + r() * 1.2); } // bocalayan: halkaların %45'inde 0,3–1,5 sn, %15'inde 2–3,5 sn duraksar
   }
   return s;
 }
@@ -90,8 +95,43 @@ function ilkGecis(def, tarz, p, seed, ara, birak) {
 const MOD = [
   ['acemi', 'temkinli', 0.2, false, 0], ['dikkatli', 'temkinli', 0.05, true, 0], ['hatasız', 'temkinli', 0, false, 0],
   ['yavaş', 'yavas', 0.05, false, 0], ['akış', 'akis', 0.05, false, 60], ['usta', 'akis', 0, true, 55],
-  ['spam', 'spam', 0, false, 0], ['sağ', 'sag', 0, false, 0], ['sol', 'sol', 0, false, 0]
+  ['bocalayan', 'bocala', 0.12, false, 0], ['spam', 'spam', 0, false, 0], ['sağ', 'sag', 0, false, 0], ['sol', 'sol', 0, false, 0]
 ];
+// --su [ilk] [son] [tohum]: su ayarı. Her model her tohumda bölümü ilk kez dener; ilk denemede sönme (her türlü kalış) ve
+// sönenin ikinci denemesinde geçme oranı. Bocalayan: hata %12 (yanlış yan ya da havada 0,9 sn gecikme), asılıyken %30 önce bırakıp
+// havada 0,1–0,4 sn geç basar, halkaların %45'inde 0,3–1,5 sn ve %15'inde 2–3,5 sn duraksar.
+// ilk deneme × T tohum: kalan, suda sönen, kalanın 2. denemede geçtiği
+function suOran(def, [, tarz, p, ara, birak], T, no) {
+  let kal = 0, su = 0, ikinci = 0;
+  for (let k = 1; k <= T; k++) {
+    const rr = rng(no * 7919 + k * 104729 + Math.round(p * 1000));
+    const s1 = kosu(def, tarz, p, rr, ara, birak);
+    if (s1.status === 'won') continue;
+    kal++; if ((s1.events.filter(e => e.type === 'dead').pop() || {}).why === 'su') su++;
+    const s2 = kosu(def, tarz, p, rr, ara, birak); if (s2.status === 'won') ikinci++;
+  }
+  return { kal: Math.round(100 * kal / T), su, ikinci: kal ? Math.round(100 * ikinci / kal) : null };
+}
+const SM = [['dikkatli', 'temkinli', 0.05, true, 0], ['hatasız', 'temkinli', 0, false, 0], ['yavaş', 'yavas', 0.05, false, 0], ['bocalayan', 'bocala', 0.12, false, 0], ['acemi', 'temkinli', 0.2, false, 0], ['spam', 'spam', 0, false, 0], ['akış', 'akis', 0.05, false, 60]];
+if (process.argv[2] === '--su') {
+  const a = +process.argv[3] || 4, b = +process.argv[4] || 6, T = +process.argv[5] || 24;
+  console.log(`Su ayarı (PILOT=1), bölüm ${a}–${b}, ${T} tohum; hücre: ilk denemede kalan % (su ile) · kalanın 2. denemede geçtiği %`);
+  console.log('eşik: yavaş modelin ilk denemede %10 ve üstü kaldığı en düşük su (5 adımla); pay = (eşik − seçilen) / eşik; taban: bocalayan susuz');
+  for (let no = a; no <= b; no++) {
+    const def = G.createKisa(no), v0 = def.water;
+    if (process.env.SUPAY) { const G0 = +process.env.SUPAY, v = def.water, K = +process.env.SUK || 2; def.waterSpeed = s => v + Math.max(0, s.water - s.p.y - G0) * K; } // deneme: su Çıra'dan SUPAY birimden uzaktaysa yetişir
+    const h = SM.map(m => { const o = suOran(def, m, T, no); return `${m[0]} ${o.kal}%${o.kal ? ' (su ' + o.su + ') 2.→' + o.ikinci + '%' : ''}`; });
+    let esik = '-', pay = '-', taban = '-';
+    if (v0 > 0 && !process.argv.includes('--hizli')) {
+      const yv = SM[2];
+      for (let v = Math.max(20, Math.round(v0 / 5) * 5); v <= 200; v += 5) { def.water = v; if (suOran(def, yv, 12, no).kal >= 10) { esik = v; break; } }
+      def.water = 0; taban = suOran(def, SM[3], T, no).kal + '%'; def.water = v0;
+      if (esik !== '-') pay = Math.round(100 * (esik - v0) / esik) + '%';
+    } else if (!v0) taban = h[3].split(' ')[1];
+    console.log(`${String(no).padStart(2)} su ${v0} eşik ${esik} pay ${pay} taban(bocalayan, susuz) ${taban} · ${def.name.padEnd(11)} ${h.join(' · ')}`);
+  }
+  process.exit(0);
+}
 const top = {}; MOD.forEach(m => { top[m[0]] = { y: 0, n: 0, bolum: 0 }; });
 const ozet = { tekGecen: 0, hatasizYanan: 0, kilitli: 0 };
 console.log(`Pilot ölçümü (PILOT=1), bölüm ${ILK}–${SON}, model başına ${N} deneme; hücre: geçen · ortanca deneme · su sönmesi · ilk geçiş yıldız ortalaması · soru madalyası`);

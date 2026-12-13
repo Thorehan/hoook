@@ -495,6 +495,20 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 113. İlk bölge pilotu 7–18 (v0.99.94, Görev 26, 15 dk)
+Adres: https://thorehan.github.io/hoook/?pilot=1 (kapatmak için `?pilot=0`). Pilot ayrı kayıtta; gerçek ilerlemen değişmez.
+- [ ] Ana ekranda OYNA'nın yanında Kapışma kısayolu ve Kapışma şeridi yok mu? (`?pilot=0` ile dönünce yine var mı?)
+- [ ] 4: su görünüyor ama seni neredeyse hiç yakalamıyor mu? 5 ve 6'da su daha çok acele ettiriyor mu?
+- [ ] 7 Ahşap: ahşap tanıtım kartı açıldı mı? Halka olmayan yerde panelin olduğu yana basınca kanca panele saplanıyor mu?
+- [ ] 8–15: her bölümün adı ve ipucu tek bir şeyi soruyor mu (ahşap, mavi halka, kısa yol, TAM, su)? Bölümler kısa mı (10–20 sn)?
+- [ ] 11 ve 15: TAM bırakmadan yukarıdaki parlayan halkaya yetişemiyor musun?
+- [ ] 16 Kutu ve Kapak: kutu tanıtım kartı açıldı mı? Halkadan sağa basınca kutu sana geliyor, düğmeye düşüp kapağı açıyor mu? Yazı kapağın üstüne binmiyor mu?
+- [ ] 17: su gelirken kutuyu çekmek acele ettiriyor ama bunaltmıyor mu?
+- [ ] 1–17'yi bir kez geçince 18'in kapısında kaç yıldız eksik? 2–3 bölümü yeniden oynayınca kapı açılıyor mu?
+- [ ] 18 Gün Işığı: yeni bir şey yok, öğrendiklerinin hepsi; sınav gibi mi hissettiriyor?
+- [ ] Sonuç kartında ödül sayısı yok, "Pilot: ateşböceği, görev ve pass sayılmaz." notu var mı?
+- [ ] Bir bölümde kalınca "bir daha" isteği oluşuyor mu, yoksa bunaltıyor mu?
+
 ## 112. Yayında online aynı (v0.99.93, 2 dk)
 - [ ] Yayındaki adreste Günlük koşusu bitince skor tablosu açılıyor; Kapışma eşleşmesi ve arkadaş odası eskisi gibi. (Değişiklik yalnız bilgisayardaki yerel denemeyi etkiler.)
 

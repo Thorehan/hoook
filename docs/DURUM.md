@@ -28,7 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.93)
+## Son durum (v0.99.94)
+
+- **v0.99.94** (13/12/2026, Fable Görev 26 ikinci parça, push edilmedi): ilk bölge pilotu 7–18 (`?pilot=1`; bugünkü oyun aynı, parametresiz çıktılar birebir aynı). `js/pilot.js` → 7–18 tarifleri, ahşap panel (10 × 60) ve kutu kalıbı, TAM ateşböceği koruması; 4–6 su 20/55/56; kapı 34 (ölçümle). Pilotta Kapışma gizli (`screens.js` → `pilotMu`). Araçlar 1–18'e genişledi; `pilot-olcum.js --su` ve bocalayan modeli. Telefon testi §113. Ayrıntı `docs/pilot-bolge1.md`.
 
 - **v0.99.93** (13/12/2026, Fable): yerel kökende (localhost, 127.0.0.1, ::1) gerçek sunucu varsayılan kapalı: ölçüm, skor, Firebase girişi, oda ve canlı eşleşme parametresiz açılışta hiç başlamaz (`online.js` → `yerelKilit`); `?olcum_gonder=1` o sekme için açar (sessionStorage `hoook.yerelGercek`), `?olcum_gonder=0` kapatır; yerel sahte sunucu (`?online=yerel`) serbest; yayındaki adreste etkisiz. Not: CLAUDE.md §3 "yerelde denerken olaylar gerçek sunucuya gider" cümlesi artık eski (CLAUDE.md değiştirilmedi, Törehan onayı gerek). Sıradaki: Görev 26 7–18.
 
