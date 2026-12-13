@@ -71,6 +71,7 @@ function play(def, where, maxT, style) {
     else if (!R.miss && !R.bekle && R.tier === 0) { pick = R; pf = 0.75; }
     else if (ok(L) && ok(R)) { pick = yy(L) <= yy(R) ? L : R; pf = pick === L ? 0.25 : 0.75; }
     else if (ok(L)) pick = L; else if (ok(R)) { pick = R; pf = 0.75; }
+    if (style === 'akis' && process.env.PILOT === '1' && pick && pick.kind === 'box' && s.gatesOpen) pick = null; // v0.99.96, yalnız pilot: kapak açıkken kutuya yeniden atmaz, halkada yukarısını bekler
     if (!pick) { runFor(s, 0.3); continue; }
     pick = bekleyerek(s, pf, pick);
     asagiDenetle(s, pf, pick, where);
@@ -79,6 +80,8 @@ function play(def, where, maxT, style) {
     E.press(s, pick.x, pick.y, { f: pick.f, rescue: !!pick.rescue });
     runFor(s, 0.8, () => (s.rope && !s.hook) || !s.hook);
     if (s.status !== 'play') break;
+    // v0.99.96, yalnız pilot: akış oyuncusu kutuya tutununca bırakmadan zincirliyordu (kutu sürüklenir, düğmeye düşmez); şimdi çeker ve bırakır
+    if (style === 'akis' && process.env.PILOT === '1' && s.rope && s.rope.kind === 'box') { runFor(s, 1.2); E.release(s); runFor(s, 1.0); continue; }
     if (style === 'akis') runFor(s, 1.2, () => s.rope && s.rope.len <= 70);
     else if (style === 'hava') { runFor(s, 1.2, () => s.rope && s.rope.len <= 70); E.release(s); runFor(s, 0.12); }
     else runFor(s, 1.6, () => (s.rope && s.rope.len <= C.MIN_LEN + 0.01 && speed(s.p) < 120) || springApex(s));

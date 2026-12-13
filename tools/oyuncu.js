@@ -42,12 +42,15 @@ function play(def, style, maxT) {
       else if (ok(L)) pick = L;
       else if (ok(R)) pick = R;
     }
+    if (style === 'akis' && process.env.PILOT === '1' && pick && pick.kind === 'box' && s.gatesOpen) pick = null; // v0.99.96, yalnız pilot: kapak açıkken kutuya yeniden atmaz, halkada yukarısını bekler
     if (!pick) { runFor(s, 0.3); continue; } // iki tarafta da hedef yok: tutunmaya devam
     if (style !== 'akis' && !pick.miss) E.release(s);
     E.press(s, pick.x, pick.y, { f: pick.f, rescue: !!pick.rescue, keep: !!pick.miss });
     taps++;
     runFor(s, 0.8, () => (s.rope && !s.hook) || !s.hook);
     if (s.status !== 'play') break;
+    // v0.99.96, yalnız pilot: akış oyuncusu kutuya tutununca bırakmadan zincirliyordu (kutu sürüklenir, düğmeye düşmez); şimdi çeker ve bırakır
+    if (style === 'akis' && process.env.PILOT === '1' && s.rope && s.rope.kind === 'box') { runFor(s, 1.2); E.release(s); runFor(s, 1.0); continue; }
     if (pick.miss) { runFor(s, 0.3); continue; }
     if (style === 'akis') runFor(s, 1.2, () => s.rope && s.rope.len <= 70);
     else runFor(s, 1.6, () => (s.rope && s.rope.len <= C.MIN_LEN + 0.01 && speed(s.p) < 120) || springApex(s));

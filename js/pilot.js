@@ -56,7 +56,7 @@
       parcalar: [{ d: 5, dy: [160, 185], zz: true }, { d: 9, dy: [160, 185], zz: true }, { d: 4, dy: [160, 185], zz: true }], ff: [3, 15], // ilk su: aralıklar 1–2 kadar kısa (düşüş az)
       yazilar: [[0, 'Su yükseliyor. Asılı bekleme.'], [5, 'Varmadan bırak, havada sıradakine bas: akış!']] },
     { no: 5, ad: 'Kısa Yol', soru: 'Havadan kısa yol mu, uzun ve güvenli yol mu?', bag: 'kusursuz', akis: 7, su: 55,
-      ipucu: 'Halkalar uzun yoldan da çıkar. Varmadan bırakıp havadan uzaktakine tutunursan iki halka atlarsın: Kusursuz için kısa yol.',
+      ipucu: 'Halkalar uzun yoldan da çıkar. Kısa yol: varmadan bırak, havadan uzaktaki parlayan halkaya tutun. İki halka atlarsın, Kusursuz gelir.',
       parcalar: [{ d: 4, dy: [175, 205], zz: true }, { k: 'kisa' }, { d: 3, dy: [175, 205], zz: true }, { k: 'kisa' }, { d: 3, dy: [175, 205], zz: true }], ff: [2, 11], parEk: -2,
       yazilar: [] },
     { no: 6, ad: 'TAM', soru: 'TAM bırakmazsan yetişir misin?', bag: 'kusursuz', akis: 8, su: 56, not: 1,
@@ -75,21 +75,21 @@
       ipucu: 'Mavi halkadan fırla, havadaki ateşböceklerini al. Panellerin arasındaki parlayan halkayı da kaçırma; yukarıda halka yoksa panelin yanına bas.',
       parcalar: [{ d: 4, dy: [165, 195], panel: 0.35 }, { k: 'hiz' }, { d: 4, dy: [165, 195], panel: 0.35 }, { k: 'hiz' }, { d: 4, dy: [165, 195], panel: 0.35 }], ff: [7], yazilar: [] },
     { no: 10, ad: 'Kısa Yol ve Su', soru: 'Su yükselirken kısa yolu bulur musun?', bag: 'kusursuz', akis: 8, su: 50,
-      ipucu: 'Su arkanda. Varmadan bırakıp havadan uzaktaki parlayan halkaya tutun: iki halka atlarsın, su geride kalır.',
+      ipucu: 'Su arkanda. Kısa yol: varmadan bırak, havadan uzaktaki parlayan halkaya tutun. İki halka atlarsın, su geride kalır.',
       parcalar: [{ d: 4, dy: [170, 200], zz: true }, { k: 'kisa' }, { d: 3, dy: [170, 200], zz: true }, { k: 'kisa' }, { d: 4, dy: [170, 200], zz: true }], ff: [2], parEk: -2, yazilar: [] },
-    { no: 11, ad: 'TAM ve Ahşap', soru: 'Panelden sonra TAM bırakabilir misin?', bag: 'kusursuz', akis: 8, su: 50,
+    { no: 11, ad: 'TAM ve Ahşap', soru: 'Panelden sonra TAM bırakabilir misin?', bag: 'kusursuz', akis: 8, su: 45,
       ipucu: 'Yol ahşaptan geçiyor; tepedeki parlayan halkaya yalnız TAM bırakınca yetişirsin: iki halka atlarsın.',
       parcalar: [{ d: 3, dy: [165, 195], panel: 0.4 }, { k: 'tam' }, { d: 3, dy: [165, 195], panel: 0.4 }, { k: 'tam' }, { d: 3, dy: [165, 195], panel: 0.4 }], ff: [1], parEk: -3, yazilar: [] }, // -3: dolguda bir atlama payı var (panelden), Kusursuz yine iki TAM ister
-    { no: 12, ad: 'Mavi Kısa Yol', soru: 'Mavi halkadan sonra kısa yolu seçer misin?', bag: 'kusursuz', akis: 9, su: 50, not: 2,
-      ipucu: 'Mavi halkadan fırla, sonra varmadan bırakıp havadan uzaktaki parlayan halkaya tutun: kısa yol.',
-      parcalar: [{ d: 1, dy: [170, 200], zz: true }, { k: 'hiz' }, { d: 2, dy: [170, 200], zz: true }, { k: 'kisa' }, { d: 2, dy: [170, 200], zz: true }, { k: 'hiz' }, { d: 1, dy: [170, 200], zz: true }, { k: 'kisa' }, { d: 2, dy: [170, 200], zz: true }], ff: [18], parEk: -2, yazilar: [] }, // 18: en üst ateşböceği halkası dolguda (bekçinin notu 2)
-    { no: 13, ad: 'Uzun Akış', soru: 'Su yükselirken akışı kesmeden çıkar mısın?', bag: 'akis', akis: 10, su: 45,
+    { no: 12, ad: 'Mavi Kısa Yol', soru: 'Mavi halkadan sonra kısa yolu seçer misin?', bag: 'kusursuz', akis: 9, su: 45, not: 2,
+      ipucu: 'Mavi halkadan fırla. Sonra kısa yol: varmadan bırak, havadan uzaktaki parlayan halkaya tutun. İki halka atlarsın.',
+      parcalar: [{ d: 1, dy: [160, 185], zz: true }, { k: 'hiz' }, { d: 2, dy: [160, 185], zz: true }, { k: 'kisa' }, { d: 2, dy: [160, 185], zz: true }, { k: 'hiz' }, { d: 1, dy: [160, 185], zz: true }, { k: 'kisa' }, { d: 2, dy: [160, 185], zz: true }], ff: [18], parEk: -2, yazilar: [] }, // 18: en üst ateşböceği halkası dolguda (bekçinin notu 2)
+    { no: 13, ad: 'Uzun Akış', soru: 'Su yükselirken akışı kesmeden çıkar mısın?', bag: 'akis', akis: 10, su: 45, suBas: 450,
       ipucu: 'Asılı kalmadan zincirle: akış uzadıkça su geride kalır. Zincir koparsa dert değil, yeniden başla.',
       parcalar: [{ d: 19, dy: [170, 200], zz: true }], ff: [6, 14], yazilar: [] },
     { no: 14, ad: 'Kısa Yol ve Ahşap', soru: 'Ahşaptan sonra havadan kısa yolu bulur musun?', bag: 'kusursuz', akis: 9, su: 50,
-      ipucu: 'Paneller arasında da kısa yol var: varmadan bırak, havadan uzaktaki parlayan halkaya tutun.',
+      ipucu: 'Paneller arasında da kısa yol var: varmadan bırak, havadan uzaktaki parlayan halkaya tutun. İki halka atlarsın.',
       parcalar: [{ d: 3, dy: [165, 195], panel: 0.4 }, { k: 'kisa' }, { d: 3, dy: [165, 195], panel: 0.4 }, { k: 'kisa' }, { d: 3, dy: [165, 195], panel: 0.4 }], ff: [], parEk: -3, yazilar: [] },
-    { no: 15, ad: 'Mavi ve TAM', soru: 'Mavi halka mı, TAM mı: ikisini de kullanır mısın?', bag: 'ates', akis: 10, su: 55,
+    { no: 15, ad: 'Mavi ve TAM', soru: 'Mavi halka mı, TAM mı: ikisini de kullanır mısın?', bag: 'ates', akis: 10, su: 45,
       ipucu: 'Mavi halkadan fırla, havadaki ateşböceklerini al; tepedeki parlayan halkaya TAM bırakınca yetişirsin.',
       parcalar: [{ d: 3, dy: [170, 200], zz: true }, { k: 'hiz' }, { d: 2, dy: [170, 200], zz: true }, { k: 'tam' }, { d: 2, dy: [170, 200], zz: true }, { k: 'hiz' }, { d: 2, dy: [170, 200], zz: true }, { k: 'tam' }, { d: 2, dy: [170, 200], zz: true }], ff: [], yazilar: [] },
     { no: 16, ad: 'Kutu ve Kapak', soru: 'Kapak kapalı: kutuyu çekip açar mısın?', bag: 'ates', akis: 7, su: 30, suBas: 500, // suBas: su başlangıçta bu kadar aşağıda (kutu dipte zaman alır)
@@ -98,8 +98,8 @@
       yazilar: [[0, 'Önce halkaya çık.'], [1, 'Kapak kapalı. Kutu sağda: sağa bas, kanca onu sana çeker. Düğmeye düşünce kapak açılır.']] },
     { no: 17, ad: 'Kutu ve Su', soru: 'Su gelirken kutuyu çabuk çeker misin?', bag: 'akis', akis: 8, su: 45, suBas: 450,
       ipucu: 'Su kutuyu beklemez: halkaya çık, kutuyu hemen çek, kapak açılınca ahşaptan yukarı tırman.',
-      parcalar: [{ k: 'kutu' }, { d: 15, dy: [165, 195], panel: 0.3 }], ff: [4, 10], yazilar: [] },
-    { no: 18, ad: 'Gün Işığı', soru: 'Taş Kuyu\'da öğrendiklerinin hepsi: gün ışığına çıkar mısın?', bag: 'kusursuz', akis: 10, su: 55, not: 3,
+      parcalar: [{ k: 'kutu' }, { d: 15, dy: [155, 180], panel: 0.3 }], ff: [4, 10], yazilar: [] },
+    { no: 18, ad: 'Gün Işığı', soru: 'Taş Kuyu\'da öğrendiklerinin hepsi: gün ışığına çıkar mısın?', bag: 'kusursuz', akis: 10, su: 55, suBas: 80, not: 3,
       ipucu: 'Taş Kuyu\'nun sonu. Ahşap, mavi halka, kısa yol ve TAM: hepsini kullanırsan gün ışığına çabuk çıkarsın.',
       parcalar: [{ d: 3, dy: [170, 200], panel: 0.3 }, { k: 'hiz' }, { d: 2, dy: [170, 200], panel: 0.3 }, { k: 'kisa' }, { d: 2, dy: [170, 200], panel: 0.3 }, { k: 'tam' }, { d: 2, dy: [170, 200], panel: 0.3 }, { k: 'kisa' }, { d: 2, dy: [170, 200], zz: true }], ff: [1, 22], parEk: -3, // 22: bekçinin notu 3
       yazilar: [['kova', 'Gün ışığı yukarıda.']] }
@@ -182,7 +182,7 @@
   // GEN: js/gen.js api (rng, ffAlternative). Çıktı gen.createKisa ile aynı biçimde (oyun, botlar ve ölçüm araçları aynı yolu kullanır).
   function kur(no, GEN) {
     var t = tarif(no); if (!t || !GEN) return null;
-    var r = GEN.rng(5300011 + no * 7907);
+    var r = GEN.rng(5300011 + no * 7907 + (t.tohum || 0) * 104729); // tohum: dolguyu yeniden çeker (v0.99.96, bocalayan ayarı)
     var nodes = [], hp = { x: 180, y: 0 }, ek = [], usta = 0, kisalar = [], kutu = null, tamFf = null;
     t.parcalar.forEach(function (P) {
       if (P.d) {

@@ -495,6 +495,13 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 115. Pilot düzeltmeleri (v0.99.96, 5 dk)
+Adres: https://thorehan.github.io/hoook/?pilot=1
+- [ ] 13 Uzun Akış: su eskisinden daha geç mi geliyor? Akışı kesince hâlâ acele ettiriyor ama bunaltmıyor mu?
+- [ ] 5, 10 ve 14'ün ipucu aynı cümleyi kullanıyor mu ("varmadan bırak, havadan uzaktaki parlayan halkaya tutun")? Üçünde de kısa yol halkası asılı olduğun halkanın dik üstünde parlıyor mu?
+- [ ] 18: su başta daha yakın mı? 18 bölgenin en zoru gibi mi hissettiriyor?
+- [ ] İngilizce seçiliyken bu ipuçları "Shortcut: let go before you arrive …" diye mi başlıyor?
+
 ## 114. Dokunmatikte hassas dokunuş kapalı (v0.99.95, Görev 30, 10 dk)
 Telefonda, ince nişan çizgisi açık (varsayılan). Hikâye 1–10, bir Günlük, bir Kapışma botla.
 - [ ] Çıra'nın altındaki ya da öbür yandaki bir halkanın tam üstüne başparmakla bas: kanca o halkaya değil, bastığın yarının çizgisinin gösterdiğine mi gidiyor?

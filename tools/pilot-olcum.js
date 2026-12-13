@@ -12,6 +12,8 @@ const C = E.CFG;
 if (process.env.SU_KAT) P.TARIF.forEach(t => { if (t.su) t.su = Math.round(t.su * +process.env.SU_KAT); });
 // SU=4:40,5:46,6:52 → o bölümlerin suyunu bu değerlerle dener (yalnız ölçüm)
 if (process.env.SU) process.env.SU.split(',').forEach(x => { const [no, v] = x.split(':').map(Number); const t = P.tarif(no); if (t) t.su = v; });
+// TOHUM=13:2 → o bölümün dolgusunu başka tohumla dener (yalnız ölçüm)
+if (process.env.TOHUM) process.env.TOHUM.split(',').forEach(x => { const [no, v] = x.split(':').map(Number); const t = P.tarif(no); if (t) t.tohum = v; });
 const N = +process.argv[2] || 4, ILK = +process.argv[3] || 1, SON = +process.argv[4] || 17, MAXT = 300;
 const AYRINTI = process.argv.includes('-v');
 function rng(seed) { let x = seed >>> 0 || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -112,7 +114,10 @@ function suOran(def, [, tarz, p, ara, birak], T, no) {
   }
   return { kal: Math.round(100 * kal / T), su, ikinci: kal ? Math.round(100 * ikinci / kal) : null };
 }
-const SM = [['dikkatli', 'temkinli', 0.05, true, 0], ['hatasız', 'temkinli', 0, false, 0], ['yavaş', 'yavas', 0.05, false, 0], ['bocalayan', 'bocala', 0.12, false, 0], ['acemi', 'temkinli', 0.2, false, 0], ['spam', 'spam', 0, false, 0], ['akış', 'akis', 0.05, false, 60]];
+const SM0 = [['dikkatli', 'temkinli', 0.05, true, 0], ['hatasız', 'temkinli', 0, false, 0], ['yavaş', 'yavas', 0.05, false, 0], ['bocalayan', 'bocala', 0.12, false, 0], ['acemi', 'temkinli', 0.2, false, 0], ['spam', 'spam', 0, false, 0], ['akış', 'akis', 0.05, false, 60]];
+const SM = SM0.slice(), YAVAS = SM0[2], BOCA = SM0[3];
+// SUMOD=bocalayan: --su yalnız bu modeli ölçer (hızlı ayar; eşik ve taban yine hesaplanır)
+if (process.env.SUMOD) SM.splice(0, SM.length, ...SM.filter(m => m[0] === process.env.SUMOD));
 if (process.argv[2] === '--su') {
   const a = +process.argv[3] || 4, b = +process.argv[4] || 6, T = +process.argv[5] || 24;
   console.log(`Su ayarı (PILOT=1), bölüm ${a}–${b}, ${T} tohum; hücre: ilk denemede kalan % (su ile) · kalanın 2. denemede geçtiği %`);
@@ -123,11 +128,11 @@ if (process.argv[2] === '--su') {
     const h = SM.map(m => { const o = suOran(def, m, T, no); return `${m[0]} ${o.kal}%${o.kal ? ' (su ' + o.su + ') 2.→' + o.ikinci + '%' : ''}`; });
     let esik = '-', pay = '-', taban = '-';
     if (v0 > 0 && !process.argv.includes('--hizli')) {
-      const yv = SM[2];
+      const yv = YAVAS;
       for (let v = Math.max(20, Math.round(v0 / 5) * 5); v <= 200; v += 5) { def.water = v; if (suOran(def, yv, 12, no).kal >= 10) { esik = v; break; } }
-      def.water = 0; taban = suOran(def, SM[3], T, no).kal + '%'; def.water = v0;
+      def.water = 0; taban = suOran(def, BOCA, T, no).kal + '%'; def.water = v0;
       if (esik !== '-') pay = Math.round(100 * (esik - v0) / esik) + '%';
-    } else if (!v0) taban = h[3].split(' ')[1];
+    } else if (!v0) { def.water = 0; taban = suOran(def, BOCA, T, no).kal + '%'; }
     console.log(`${String(no).padStart(2)} su ${v0} eşik ${esik} pay ${pay} taban(bocalayan, susuz) ${taban} · ${def.name.padEnd(11)} ${h.join(' · ')}`);
   }
   process.exit(0);

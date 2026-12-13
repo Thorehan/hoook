@@ -1,4 +1,4 @@
-# İlk bölge pilotu: Taş Kuyu 1–18 (Fable Görev 26; v0.99.92 1–6, v0.99.94 7–18)
+# İlk bölge pilotu: Taş Kuyu 1–18 (Fable Görev 26; v0.99.92 1–6, v0.99.94 7–18, v0.99.96 düzeltmeler)
 
 Törehan (13/12): "Levellerin bir mantığı yok, bölümler zor değil, daha ileriki bölümlere ulaşma isteği yok." Karar: Taş Kuyu (1–18) pilot olur; zorluk kaynağı yıldız kapısı ve erken su. Bugünkü oyun **değişmedi**; her şey `?pilot=1` arkasında. İlk parça (v0.99.92): pilot altyapısı, 1–6, kapı mantığı ve görünümü, sonuç kartı satırı. İkinci parça (v0.99.94): 7–18 yeni tarifler, 4–6 su ayarı, kapı ölçümle 34, pilotta Kapışma gizli. Maden (19) kapıyla açılır.
 
@@ -99,7 +99,7 @@ hiz (3)            kisa (5)                 tam (6)
 
 **Taban:** parametresiz çıktılar birebir aynı: bot, ekonomi-olcum, geri, hata, hikaye-denge (kısa ve uzun), kapisma, nisan, oda, oyuncu, spam, zincir (kapisma tabanı zaten exit 1: "otuz: tek taraf 1 maç kazandı (Acemi)", değişiklikten önce de).
 
-## 6. Bölümler 7–18 (v0.99.94)
+## 6. Bölümler 7–18 (v0.99.94; su ve aralıklar v0.99.96)
 
 Kural: her bölüm ya bir yeni şey (7 ahşap, 16 kutu ve kapak) ya da bilinen iki şeyin birleşimi; art arda iki yeni şey yok. 18 sınav: yeni şey yok, öğrenilenlerin hepsi. Uzunluk 7–17: 14–21 sn (temkinli %5 ortancası, 10–21 bandında); 18: 23 sn.
 
@@ -109,14 +109,14 @@ Kural: her bölüm ya bir yeni şey (7 ahşap, 16 kutu ve kapak) ya da bilinen i
 | 8 | Ahşap ve Su | Su gelirken panelde beklemeden çıkar mısın? | 45 | Akış 8 | 17 dolgu, panel %35 |
 | 9 | Mavi ve Ahşap | Mavi halkadan fırlayınca ahşaba tutunur musun? | 45 | Ateşböceği (hız + panellerin arasında 1 halka), Akış 8 | 4 · HIZ · 4 · HIZ · 4 (panelli) |
 | 10 | Kısa Yol ve Su | Su yükselirken kısa yolu bulur musun? | 50 | Kusursuz (par −2), Akış 8 | 4 · KISA · 3 · KISA · 4 |
-| 11 | TAM ve Ahşap | Panelden sonra TAM bırakabilir misin? | 50 | Kusursuz (par −3), Akış 8 | 3 · TAM · 3 · TAM · 3 (panelli) |
-| 12 | Mavi Kısa Yol | Mavi halkadan sonra kısa yolu seçer misin? | 50 | Kusursuz (par −2), Akış 9; bekçinin notu 2 | 1 · HIZ · 2 · KISA · 2 · HIZ · 1 · KISA · 2 |
-| 13 | Uzun Akış | Su yükselirken akışı kesmeden çıkar mısın? | 45 | Akış 10 | 19 zikzak |
+| 11 | TAM ve Ahşap | Panelden sonra TAM bırakabilir misin? | 45 | Kusursuz (par −3), Akış 8 | 3 · TAM · 3 · TAM · 3 (panelli) |
+| 12 | Mavi Kısa Yol | Mavi halkadan sonra kısa yolu seçer misin? | 45 | Kusursuz (par −2), Akış 9; bekçinin notu 2 | 1 · HIZ · 2 · KISA · 2 · HIZ · 1 · KISA · 2 (aralık 160–185) |
+| 13 | Uzun Akış | Su yükselirken akışı kesmeden çıkar mısın? | 45 (başlangıç payı 450) | Akış 10 | 19 zikzak |
 | 14 | Kısa Yol ve Ahşap | Ahşaptan sonra havadan kısa yolu bulur musun? | 50 | Kusursuz (par −3), Akış 9 | 3 · KISA · 3 · KISA · 3 (panelli) |
-| 15 | Mavi ve TAM | Mavi halka mı, TAM mı: ikisini de kullanır mısın? | 55 | Ateşböceği (hız + TAM halkaları), Akış 10 | 3 · HIZ · 2 · TAM · 2 · HIZ · 2 · TAM · 2 |
+| 15 | Mavi ve TAM | Mavi halka mı, TAM mı: ikisini de kullanır mısın? | 45 | Ateşböceği (hız + TAM halkaları), Akış 10 | 3 · HIZ · 2 · TAM · 2 · HIZ · 2 · TAM · 2 |
 | 16 | Kutu ve Kapak | Kapak kapalı: kutuyu çekip açar mısın? | 30 (başlangıç payı 500) | Ateşböceği (2 halka), Akış 7 | KUTU · 12 zikzak · yazı 2 |
-| 17 | Kutu ve Su | Su gelirken kutuyu çabuk çeker misin? | 45 (başlangıç payı 450) | Akış 8 | KUTU · 15 dolgu, panel %30 |
-| 18 | Gün Işığı | Taş Kuyu'da öğrendiklerinin hepsi: gün ışığına çıkar mısın? | 55 | Kusursuz (par −3), Akış 10; bekçinin notu 3 | 3 · HIZ · 2 · KISA · 2 · TAM · 2 · KISA · 2 (panelli) |
+| 17 | Kutu ve Su | Su gelirken kutuyu çabuk çeker misin? | 45 (başlangıç payı 450) | Akış 8 | KUTU · 15 dolgu, panel %30 (aralık 155–180) |
+| 18 | Gün Işığı | Taş Kuyu'da öğrendiklerinin hepsi: gün ışığına çıkar mısın? | 55 (başlangıç payı 80) | Kusursuz (par −3), Akış 10; bekçinin notu 3 | 3 · HIZ · 2 · KISA · 2 · TAM · 2 · KISA · 2 (panelli) |
 
 Bölge sonu ödülü pilotta yalnız gösterilir (yazılmaz).
 
@@ -131,9 +131,9 @@ Bölge sonu ödülü pilotta yalnız gösterilir (yazılmaz).
 | Araç | Sonuç |
 |---|---|
 | `tools/bot.js` | exit 0; 7–18 rahat 9–16 sn, akış 3–7 sn; bekçinin notları 12/12 |
-| `tools/nisan.js` | kurala aykırı 0 (işaret, akış, hava); bölüm işaret 18/18, hava 18/18, akış 16/18 (16 ve 17: basit akış oyuncusu kutuyu çekmiyor) |
-| `tools/oyuncu.js` | tek taraf geçen 0/36; öbür modellerde geçemeyen 2 (aynı neden: akış tarzı 16 ve 17'de kutuyu çekmiyor) |
-| `tools/hata.js 15` (4–18) | temkinli %0 ve %5 yandı 0/15, %10 1/15; akış %0–5 0/15, %10 1/15, %20 2/15; spam 6/15 |
+| `tools/nisan.js` | kurala aykırı 0 (işaret, akış, hava); bölüm 18/18 üçünde de (v0.99.96; v0.99.94'te akış 16/18 ve 86 aşağı atış, hepsi kutudan: 16'da 48, 17'de 38; şimdi akış aşağı atış 0) |
+| `tools/oyuncu.js` | tek taraf geçen 0/36; öbür modellerde geçemeyen 0 (v0.99.96; v0.99.94'te 2: akış tarzı 16 ve 17'de kutuyu çekmiyordu) |
+| `tools/hata.js 15` (4–18) | temkinli %0 ve %5 yandı 0/15, %10 1/15; akış %0–5 0/15, %10 1/15, %20 2/15; spam 5/15 (v0.99.96) |
 | `tools/spam.js` (1–18 × 4) | sıralı 40/72, rastgele 33/72, sıralı uzun 36/72, düşünerek 72/72 |
 | `tools/hikaye-denge.js 4 1 18` (KISA) | tek taraf 0; temkinli %5 bitiremediği 0; spam 18/18 geçer (ilk denemede değil, bkz. §8) |
 | `tools/zincir-olcum.js` | değişmedi (pilotta zincir yok) |
@@ -160,7 +160,7 @@ Soru madalyası, ilk geçiş (`pilot-olcum.js 6 1 17` ve `6 18 18`; cevaplayan m
 
 İlk geçiş yıldız toplamı (1–17, en çok 51): acemi 28, dikkatli 31, hatasız 28, yavaş 28, akış 36, usta 39, bocalayan 26, spam 27. Kapı 34'e eksik: acemi 6, dikkatli 3, hatasız 6, yavaş 6, akış 0, usta 0, bocalayan 8, spam 7. Hatasız oyuncunun yandığı bölüm 0, tek taraf geçen 0, hiç geçilemeyen (model × bölüm) 0.
 
-## 8. Su ayarı: eşik, pay, bocalayan (v0.99.94)
+## 8. Su ayarı: eşik, pay, bocalayan (v0.99.94, v0.99.96)
 
 **Bocalayan modeli** (`tools/pilot-olcum.js`, `bocala`): temkinli oyuncu gibi asılı kalıp yukarıdaki yana basar, ama
 - asılıyken basışların %30'unda önce bırakır ve 0,1–0,4 sn geç basar (havada geç kalır, bazen düşer);
@@ -168,32 +168,34 @@ Soru madalyası, ilk geçiş (`pilot-olcum.js 6 1 17` ve `6 18 18`; cevaplayan m
 - %12 yanlış yana basar (hata).
 Soruyu bilmez. Susuz taban: aynı model su kapalıyken (`water = 0`) kalma oranı; su payı = sudan gelen ek kalış.
 
-**Eşik:** yavaş-ama-doğru modelin (her halkada 1,35 sn bekleyen, hatasız) 12 tohumda ilk denemede %10 ve üstü kaldığı en düşük su hızı (5'er artırarak). **Pay** = (eşik − seçilen) / eşik. `node tools/pilot-olcum.js --su 4 18 24` (24 tohum; ilk deneme kalış %, kalanın ikinci denemede geçtiği %).
+**Eşik:** yavaş-ama-doğru modelin (her halkada 1,35 sn bekleyen, hatasız) 12 tohumda ilk denemede %10 ve üstü kaldığı en düşük su hızı (5'er artırarak). **Pay** = (eşik − seçilen) / eşik. `node tools/pilot-olcum.js --su 4 18 48` (v0.99.96: 48 tohum; ilk deneme kalış %, kalanın ikinci denemede geçtiği %). Hızlı ayar: `SUMOD=bocalayan` yalnız bocalayanı ölçer; `SU=13:40` ve `TOHUM=13:2` o bölümün suyunu ya da dolgu tohumunu dener (yalnız ölçüm).
 
 | No | Su | Eşik | Pay | Bocalayan susuz | Bocalayan 1. deneme → 2. | Spam 1. → 2. | Dikkatli / yavaş 1. |
 |---|---|---|---|---|---|---|---|
-| 4 | 20 | 70 | %71 | %29 | %33 → %63 | %42 → %70 | %0 / %0 |
-| 5 | 55 | 75 | %27 | %21 | %33 → %75 | %25 → %100 | %0 / %0 |
-| 6 | 56 | 85 | %34 | %33 | %42 → %50 | %63 → %73 | %0 / %0 |
-| 7 | 30 | 80 | %63 | %4 | %4 → %100 | %33 → %88 | %0 / %0 |
-| 8 | 45 | 75 | %40 | %21 | %25 → %67 | %46 → %73 | %0 / %0 |
-| 9 | 45 | 80 | %44 | %17 | %17 → %75 | %29 → %71 | %0 / %0 |
-| 10 | 50 | 70 | %29 | %29 | %42 → %50 | %50 → %42 | %0 / %0 |
-| 11 | 50 | 85 | %41 | %25 | %38 → %56 | %38 → %67 | %0 / %0 |
-| 12 | 50 | 75 | %33 | %46 | %46 → %45 | %79 → %32 | %8 / %0 |
-| 13 | 45 | 70 | %36 | %33 | %63 → %47 | %17 → %75 | %0 / %0 |
-| 14 | 50 | 75 | %33 | %38 | %38 → %56 | %42 → %80 | %0 / %0 |
-| 15 | 55 | 85 | %35 | %46 | %50 → %58 | %83 → %25 | %4 / %0 |
-| 16 | 30 | 70 | %57 | %33 | %33 → %100 | %25 → %50 | %0 / %0 |
-| 17 | 45 | 70 | %36 | %42 | %42 → %80 | %46 → %45 | %0 / %0 |
-| 18 | 55 | 75 | %27 | %29 | %29 → %43 | %42 → %70 | %0 / %0 |
+| 4 | 20 | 70 | %71 | %25 | %27 → %77 | %42 → %70 | %0 / %0 |
+| 5 | 55 | 75 | %27 | %23 | %38 → %67 | %23 → %82 | %0 / %0 |
+| 6 | 56 | 85 | %34 | %27 | %40 → %58 | %69 → %61 | %0 / %0 |
+| 7 | 30 | 80 | %63 | %10 | %10 → %100 | %25 → %75 | %0 / %0 |
+| 8 | 45 | 75 | %40 | %21 | %27 → %69 | %38 → %67 | %0 / %0 |
+| 9 | 45 | 80 | %44 | %13 | %21 → %80 | %23 → %73 | %0 / %0 |
+| 10 | 50 | 70 | %29 | %25 | %38 → %67 | %52 → %52 | %0 / %0 |
+| 11 | 45 | 85 | %47 | %25 | %35 → %47 | %38 → %67 | %0 / %0 |
+| 12 | 45 | 75 | %40 | %38 | %40 → %58 | %71 → %32 | %6 / %0 |
+| 13 | 45 (payı 450) | 80 | %44 | %29 | %33 → %56 | %25 → %75 | %0 / %0 |
+| 14 | 50 | 75 | %33 | %31 | %35 → %65 | %40 → %79 | %0 / %0 |
+| 15 | 45 | 85 | %47 | %40 | %40 → %53 | %75 → %25 | %4 / %0 |
+| 16 | 30 (payı 500) | 70 | %57 | %27 | %29 → %93 | %35 → %53 | %0 / %0 |
+| 17 | 45 (payı 450) | 70 | %36 | %33 | %35 → %71 | %50 → %58 | %0 / %0 |
+| 18 | 55 (payı 80) | 75 | %27 | %35 | %40 → %42 | %50 → %63 | %0 / %0 |
 
-48 tohumla 4–6 (su sırası 4 < 5 ≤ 6): bocalayan 4'te %27 (suyla gelen 2/48), 5'te %38, 6'da %40. 4'te su görünür (başlangıçta 178 birim altta; ekranda Çıra'nın 243–296 birim altı görünür) ama neredeyse hiç yakalamaz. Payı %20'nin altına düşen bölüm yok (en düşük %27: 5 ve 18). Sabit hızlı su modele göre uçurum gibi davranır (eşiğin altında yavaş-ama-doğru hiç kalmaz, üstünde hızla çoğu kalır); bocalayanın kalışının çoğu düşüşten (susuz taban), su payı bölüm başına 0–30 puan.
+**v0.99.96 (Fable):** 13 yumuşadı (bocalayan %50 → %33; sınır %45): su hızı aynı (45, Akış madalyası değişmedi), başlangıç payı 450. Bölgede hiçbir bölüm 6'dan (%40) ve 18'den (%40) sert değil: 11 su 50 → 45, 12 su 50 → 45 ve aralık 160–185, 15 su 55 → 45, 17 aralık 155–180; 18'in suyu daha erken başlıyor (başlangıç payı 80) ve 6 ile birlikte en sert. 12 ve 15'te kalışın çoğu düşüşten (susuz taban %38 / %40; dolgu tohumu değiştirmek %42–52 verdi): hız + kısa yol / TAM kalıbı bocalayana sert; bu ikisi 6 ile eşit tutuldu. Spam 4–6 değişmedi. Payı %20'nin altına düşen bölüm yok (en düşük %27: 5 ve 18). Soru madalyası oranları, yıldız toplamları ve kapı eksikleri v0.99.94 ile aynı (§7, §4). 4'te su görünür (başlangıçta 178 birim altta; ekranda Çıra'nın 243–296 birim altı görünür) ama neredeyse hiç yakalamaz. Sabit hızlı su modele göre uçurum gibi davranır; bocalayanın kalışının çoğu düşüşten (susuz taban).
+
+## 8b. Kısa yol dili (v0.99.96)
+
+5, 10, 12 ve 14'te kısa yol aynı kalıp (`kisa`) ve aynı işaretle görünür: A'da asılıyken uzun yolun sıradaki halkası (B) sarı işaretli, duvar yanında soluk ✕ (o yanda hedef yok), kısa yol halkası F A'nın dik üstünde **parlayan halka** (ateşböceği halkası), menzil dışında; havadan bırakınca menzile girer. Görüntüler: `soru-5/10/12/14-390x844.jpg` (depo dışında). Tutarsızlık metindeydi: 5 "uzaktakine" diyordu, 10/12/14 "uzaktaki parlayan halkaya"; 14 kaç halka atlandığını söylemiyordu. Şimdi dördü aynı cümleyi kullanır: "Kısa yol: varmadan bırak, havadan uzaktaki parlayan halkaya tutun. İki halka atlarsın." (EN: "Shortcut: let go before you arrive and grab the far glowing ring in the air. You skip two rings."). İşaret değişmedi. Madalya oranları kapalı deneme verisini (`d1p`) bekler.
 
 ## 9. Açık sorular
 
-- 4–6'da bocalayan 1. denemede %27 / %38 / %40 (hedef %30–50 bandının altı 4'te, istenen bu). Spam 4–6'da bant dışı (%42 / %25 / %63); karar gereği geometri ayarlanmadı. 13'te bocalayan %63 (en sert); uzun akış bölümü, pay %36: kalsın mı?
-- Kısa yol soruları (5, 10, 14) yalnız havadan bırakan oyuncuda madalya veriyor; dikkatli modelin ilk geçişteki 3 eksiği tam bu üç bölüm. Gerçek oyuncu ipucuyla yeniden oynayınca alıyor mu? Kapalı denemede `d1p` ile bakılmalı.
-- 8, 13, 17 Akış bağlı; akışsız oyuncu bu üçünde 2 yıldızı başka madalyayla alıyor (Kusursuz). Akış madalyası kapı için gerekmez.
-- 17'nin sorusu "kutuyu çabuk çeker misin" Akış'a bağlandı (çabukluk = beklemeden zincir); doğru eşleme mi, yoksa ayrı bir süre madalyası mı istenir (yeni madalya türü yok kuralı)?
-- Basit akış oyuncusu (`oyuncu.js`, `nisan.js`) 16–17'de kutuyu çekmediği için kalıyor; araç modeli, oyun değil. Araçlara kutu adımı eklensin mi?
+- Kısa yol madalyası (5, 10, 14): oranlar kapalı deneme (`d1p`) verisini bekliyor.
+- 12 ve 15 6 ile eşit sertlikte (%40) ve kalışın çoğu düşüşten; daha yumuşak isteniyorsa kalıp aralıkları (hız + kısa yol / TAM) küçültülmeli, bu soru anını da değiştirir.
+- 8, 13, 17 Akış bağlı; akışsız oyuncu bu üçünde 2 yıldızı başka madalyayla alıyor. Akış madalyası kapı için gerekmez.
