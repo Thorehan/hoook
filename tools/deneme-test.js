@@ -95,7 +95,8 @@ fs.writeFileSync(dosya, JSON.stringify([{ results: R }]));
 let cikti = '';
 try { cikti = execFileSync(process.execPath, [path.join(__dirname, 'olcum-rapor.js'), '--grup', 'd1', '--dosya', dosya], { encoding: 'utf8' }); } catch (e) { bad++; console.log('HATA: rapor çalışmadı', e.message); }
 fs.unlinkSync(dosya);
-ok(/grup d1/.test(cikti) && /2\. gün dönüş .*%50 \(3\/6\)/.test(cikti), 'rapor: 2. gün dönüşü oran + ham sayı');
+ok(/grup d1/.test(cikti) && /oturum toplam 22 · kişi başına ortalama 3\.7 · dönüş \(sonraki günlerde açılış\) toplam 4 · 2\. gün dönen var/.test(cikti), 'rapor: oturum ve dönüş yalnız toplu');
+ok(!/en az \d oturum|dönüş günleri|\d\. gün \d/.test(cikti), 'rapor: gün gün ya da oturum oturum dağılım yok (v0.99.87)');
 ok(/^ {3}3 · {3}6 → {3}5 %83 \(5\/6\)/m.test(cikti), 'rapor: bölüm 3 başlayan → geçen %83 (5/6)');
 ok(/En çok bırakılan 5 bölüm.*8 \(2\/2/.test(cikti), 'rapor: en çok bırakılan bölümler');
 ok(/Sönme nedeni.*boş yana bastı %\d+ \(\d+\/\d+\)/.test(cikti) && /kor söndü/.test(cikti), 'rapor: sönme nedeni dağılımı');

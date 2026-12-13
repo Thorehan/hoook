@@ -286,6 +286,15 @@
   function FH() { return firlatKosu() && sim.firlat.his; }
   // deneme koşusunda görev ve başarıma giden akış, hedefle aynı çarpanla küçülür (ek akış görevleri kolaylaştırmasın)
   function firlatAkisGorev(n) { return firlatKosu() && FIRLAT_ADAY.akisHedef ? Math.round(n / FIRLAT_ADAY.akisHedef) : n; }
+  // v0.99.87 (Görev 25 A, docs/nisan-cizgisi.md): nişan çizgisi denemesi ?nisan=cizgi | cizgi2 (?nisan=0 kapatır); oturum boyunca
+  // kalır (sessionStorage, ?firlat= gibi). Çıra'dan iki yanın hedefine ince çizgi; yalnız çizim: hedef drawAimMarkers'ın zaten
+  // hesapladığı E.aim sonucu, nişan seçimi ve motor aynı. Yalnız Hikâye bölümlerinde ve bot maçlarında; Günlük, Haftalık, meydan
+  // okuma, canlı ve oda bugünkü gibi. Deneme koşuları ve maçları ölçüme gönderilmez (fırlatma denemesi gibi).
+  var NISAN_DENEME = (function () {
+    try { var m = /[?&]nisan=(cizgi|cizgi2|0)(&|$)/.exec(location.search); if (m) { if (m[1] === '0') sessionStorage.removeItem('hoook.nisan'); else sessionStorage.setItem('hoook.nisan', m[1]); }
+      var v = sessionStorage.getItem('hoook.nisan'); return v === 'cizgi' || v === 'cizgi2' ? v : null; } catch (e) { return null; }
+  })();
+  function nisanKosu() { return !!(NISAN_DENEME && sim && (mode === 'level' || (mode === 'kapisma' && kap && !kap.ag))); }
   // v0.99.21: sarkıt denemesi. Adrese ?kural=sarkit eklenince Günlük Kuyu düğmesi "Sarkıt günü" kuralıyla bir deneme koşusu
   // açar: gerçek Günlük Kuyu, deneme hakkı, sıralama, ödül, görev ve ölçüm etkilenmez.
   var SARKIT_DENEME = I10 && /[?&]kural=sarkit(&|$)/.test(location.search), sarkitDeneme = false;
@@ -689,7 +698,7 @@
     if (tur === 'terk' && (sim.status !== 'play' || sim.t < 1)) return; // 1 sn'den kısa denemeler sayılmaz
     sim._istat = true;
     // v0.99.10: ölçüm (sunucuda açılana kadar kapalı; kişisel veri yok): deneme nasıl bitti, kaç sn, bölümün neresinde
-    if (ONLINE && ONLINE.olay && !firlatKosu()) { // v0.99.72: fırlatma denemesi ölçüme gitmez
+    if (ONLINE && ONLINE.olay && !firlatKosu() && !nisanKosu()) { // v0.99.72: fırlatma denemesi ölçüme gitmez; v0.99.87: nişan çizgisi de
       var oTop = mode === 'level' && sim.goal ? sim.startY - sim.goal.y : 0;
       ONLINE.olay((mode === 'level' ? 'b_' : dailyKey ? 'g_' : 'h_') + tur, mode === 'level' ? levelNo : 0, sim.t,
         tur === 'gecis' ? 1 : oTop > 0 ? Math.max(0, Math.min(1, (sim.startY - sim.p.y) / oTop)) : 0);
@@ -711,7 +720,7 @@
   // ---------- kapalı deneme ölçümü (v0.99.86, Fable Görev 24; docs/kapali-deneme.md) ----------
   // Yalnız etiketli cihazda (DNM). Hepsi olay çağrısı: mekanik, nişan, üretici ve rastgele sayılar aynı. Deneme koşuları
   // (sarkıt, yüzen/makara, fırlatma) sayılmaz. Bölüm numarası olarak Hikâye bölümü; Kapışma'da mod no.
-  function dnmBolum() { return !!(DNM && mode === 'level' && !yuzDeneme && !sarkitDeneme && !firlatKosu() && levelNo >= 1); }
+  function dnmBolum() { return !!(DNM && mode === 'level' && !yuzDeneme && !sarkitDeneme && !firlatKosu() && !nisanKosu() && levelNo >= 1); }
   function dnmIlerleme() { var top = sim && sim.goal ? sim.startY - sim.goal.y : 0; return top > 0 ? Math.max(0, Math.min(1, (sim.startY - sim.p.y) / top)) : 0; }
   // sönme nedeni: su (motor 'su'); düşüşte son anın nedeni: boş yana basış (1,5 sn), kor söndü (3 sn), aşağıdakine tutunma (3 sn),
   // hangisi en son olduysa; yoksa diğer. Sönme kartıyla aynı izler (sk.bos, sk.asagi) + kor (sk.kor). Fener dönüşleri de sayılır.
@@ -734,7 +743,7 @@
   var dnmIz = [], DNM_IZ_MS = 200;
   function dnmNisanTur() {
     if (!DNM || !sim) return null;
-    if (mode === 'kapisma') return kap ? 'nk_' : null;
+    if (mode === 'kapisma') return kap && !nisanKosu() ? 'nk_' : null;
     return dnmBolum() && levelNo <= 20 ? 'ns_' : null;
   }
   function dnmNisanNo() { return mode === 'kapisma' ? Math.max(0, KAP ? KAP.MODLAR.indexOf(kap.mod) : 0) : levelNo; }
@@ -1257,7 +1266,7 @@
         rozet('r-akis' + (combo >= 2 ? ' aktif' : ''), 'akis', 'x' + combo, dl('akış'), dl('akış x{n}', { n: combo }), alevPip(combo)) +
         rozet('r-hiz' + (mult > 1 ? ' aktif' : ''), 'hiz', 'x' + fmt(mult, 2), dl('çarpan'), dl('çarpan x{n} (hız ve ustalık)', { n: mult.toFixed(2) }));
     } else {
-      hudHedef(firlatKosu() ? '<span class="kg-mini su-deneme">' + dl('deneme: fırlatma {s}', { s: sim.firlat.ad }) + '</span>' : ''); // v0.99.72: fırlatma denemesi işareti (yoksa bugünkü gibi boş)
+      hudHedef((firlatKosu() ? '<span class="kg-mini su-deneme">' + dl('deneme: fırlatma {s}', { s: sim.firlat.ad }) + '</span>' : '') + (nisanKosu() ? '<span class="kg-mini su-deneme">' + dl('deneme: nişan çizgisi {s}', { s: NISAN_DENEME === 'cizgi2' ? '2' : '1' }) + '</span>' : '')); // v0.99.72: fırlatma denemesi işareti (yoksa bugünkü gibi boş); v0.99.87: nişan çizgisi
       var n = E.fireflyCount(sim), ffT = sim.fireflies.length, shots = sim.shots - sim.misses, kalan = def.par - shots;
       var kusursuz = kalan >= 0 && !sim.donus, akisTam = sim.maxCombo >= def.flow;
       var key2 = 'l' + n + '|' + combo + '|' + shots + '|' + sim.maxCombo + '|' + (sim.donus || 0) + '|' + sim.alevPuan + sim.alev;
@@ -2746,6 +2755,7 @@
     if (sim.status !== 'play') return;
     var L = E.aim(sim, 0.25), R = E.aim(sim, 0.75);
     if (DNM) dnmIzle(L.bekle || L, R.bekle || R); // v0.99.86: gösterilen hedefin geçmişi (kapalı deneme nişan sayacı)
+    if (nisanKosu()) nisanCizgi(L, R, t); // v0.99.87: nişan çizgisi denemesi (işaretlerin altında)
     if (L.rescue || R.rescue) { drawRescueMarker(L.rescue ? L : R, t); return; }
     // bekleme koşulu sağlanıyorsa işaret, kancanın bekleyip atılacağı yukarı hedefi soluk gösterir (hemen değil, az sonra)
     var bL = !!L.bekle, bR = !!R.bekle;
@@ -2755,6 +2765,58 @@
     if (R.kind !== 'none' && !same) { if (bR) ctx.globalAlpha = 0.5; marker(R, COL_SAG, 1, t); ctx.globalAlpha = 1; } else if (R.kind === 'none') emptySide(1);
     if (same) arrow(R.x, R.y, COL_SAG, 1);
     drawOnizleme(L, R);
+  }
+  // v0.99.87 nişan çizgisi denemesi: Çıra'dan o yanın hedefine ince çizgi (sol turkuaz, sağ sarı); hedef yoksa çizgi yok.
+  // Hedef değişince uç NC_GECIS ms'de yumuşakça kayar (hızlı uçuşta titremesin); çıkan çizgi solar. Uç halkaya değmeden biter.
+  // Aşağı/geri hedef (tools/nisan.js → asagiDenetle: boş atış, kurtarma, ilk çengel değil; hedef Çıra'nın 5 px altında) kesikli ve
+  // soluk. Bekleyen yukarı hedef (L.bekle) yarı saydam, işaret gibi. Karanlıkta drawKaranlik işaretlerle birlikte yeniden çizer
+  // (aynı karede durum değişmez: geçiş zamana bağlı). cizgi: ince ve soluk; cizgi2: kalın ve belirgin.
+  var NC_GECIS = 100, NC_BAS = 16, NC_UC = 25, ncYan = [null, null];
+  function ncHedef(a) {
+    if (!a || a.rescue || a.miss || a.kind === 'none') return null;
+    var b = a.bekle || a;
+    return { x: b.x, y: b.y, ref: b.ref || (Math.round(b.x) + ',' + Math.round(b.y)), bekle: !!a.bekle,
+      asagi: !a.bekle && !(sim.rope && sim.rope.kind === 'anchor') && b.y > sim.p.y + 5 };
+  }
+  function ncGuncelle(i, h, t) {
+    var y = ncYan[i];
+    if (!h) { if (y && y.h) { y.cik = ncKonum(y, t); y.cikT = t; y.h = null; } return; }
+    if (!y || !y.h) {
+      ncYan[i] = { h: h, ref: h.ref, from: null, t0: t, cik: null, cikT: 0 };
+      if (y && y.cik && t - y.cikT < NC_GECIS) { ncYan[i].from = y.cik; ncYan[i].t0 = t; }
+      return;
+    }
+    if (h.ref !== y.ref) { y.from = ncKonum(y, t); y.t0 = t; y.ref = h.ref; }
+    y.h = h;
+  }
+  function ncKonum(y, t) {
+    var h = y.h; if (!h) return y.cik;
+    if (!y.from) return { x: h.x, y: h.y };
+    var k = Math.min(1, (t - y.t0) / NC_GECIS), e = 1 - Math.pow(1 - k, 3);
+    var q = { x: y.from.x + (h.x - y.from.x) * e, y: y.from.y + (h.y - y.from.y) * e };
+    if (k >= 1) y.from = null;
+    return q;
+  }
+  function nisanCizgi(L, R, t) {
+    var rescue = L.rescue || R.rescue, hl = rescue ? null : ncHedef(L), hr = rescue ? null : ncHedef(R);
+    if (hl && hr && Math.hypot(hl.x - hr.x, hl.y - hr.y) < 4) hr = null; // iki yan aynı hedef: tek çizgi (işaretteki gibi sol renk)
+    ncGuncelle(0, hl, t); ncGuncelle(1, hr, t);
+    var kalin = NISAN_DENEME === 'cizgi2' ? 2.6 : 1.6, opak = NISAN_DENEME === 'cizgi2' ? 0.72 : 0.45;
+    ctx.save(); ctx.lineCap = 'round';
+    for (var i = 0; i < 2; i++) {
+      var y = ncYan[i]; if (!y) continue;
+      var a = 1, h = y.h, q;
+      if (h) { q = ncKonum(y, t); a = y.from || t - y.t0 >= NC_GECIS ? 1 : Math.max(0, (t - y.t0) / NC_GECIS); } // yeni beliren çizgi solarak gelir
+      else { if (!y.cik || t - y.cikT >= NC_GECIS) { ncYan[i] = null; continue; } q = y.cik; a = 1 - (t - y.cikT) / NC_GECIS; }
+      var dx = q.x - sim.p.x, dy = q.y - sim.p.y, d = Math.hypot(dx, dy);
+      if (d < NC_BAS + NC_UC + 6) continue;
+      var ux = dx / d, uy = dy / d, asagi = h ? h.asagi : false;
+      ctx.globalAlpha = opak * a * (h && h.bekle ? 0.5 : 1) * (asagi ? 0.6 : 1);
+      ctx.strokeStyle = i === 0 ? COL_SOL : COL_SAG; ctx.lineWidth = kalin;
+      ctx.setLineDash(asagi ? [3, 6] : []);
+      ctx.beginPath(); ctx.moveTo(sim.p.x + ux * NC_BAS, sim.p.y + uy * NC_BAS); ctx.lineTo(q.x - ux * NC_UC, q.y - uy * NC_UC); ctx.stroke();
+    }
+    ctx.restore();
   }
   // Bu tarafta hedef yok: oyuncunun o yanında soluk bir ×; o yana basmak kancayı boşa atar.
   function emptySide(dir) {
@@ -3569,7 +3631,7 @@
   function kapOlcum(son) {
     if (!kap || !kap.mac || !kapAyar || !ONLINE || !ONLINE.olay || !KAP) return;
     var ag = kap.ag, M = kap.mac, s = M.sonuc, bas = son === 'basla', k = bas ? '_olcB' : '_olcS';
-    if ((kapAyar.deneme && !ag) || M.suDeneme || M.firlat || M[k]) return; // v0.99.69: su deneme maçı ölçüme gönderilmez; v0.99.72: fırlatma denemesi de
+    if ((kapAyar.deneme && !ag) || M.suDeneme || M.firlat || (NISAN_DENEME && !ag) || M[k]) return; // v0.99.69: su deneme maçı ölçüme gönderilmez; v0.99.72: fırlatma denemesi de; v0.99.87: nişan çizgisi de
     M[k] = true;
     var tip = ag ? (ag.canli ? 'kc' : 'ko') : kapAyar.ranked ? 'kr' : 'ks';
     var tur = bas ? 'basla' : s && s.neden === 'terk' && s.kazanan === 'rakip' ? 'terk' : 'bitti';
@@ -3815,6 +3877,7 @@
     if (kap.ag && (b.donuk || b.kopuk) && !M.bitti) hh += '<span class="kg-mini ag-bekle">' + dl('bağlantı bekleniyor') + '</span>'; // rakibin bağlantısı
     if (M.suDeneme) hh += '<span class="kg-mini su-deneme">' + dl('deneme: su {s}', { s: M.suDeneme }) + '</span>'; // v0.99.69: hangi su kuralı oynanıyor
     if (M.firlat) hh += '<span class="kg-mini su-deneme">' + dl('deneme: fırlatma {s}', { s: M.firlat.ad }) + '</span>'; // v0.99.72: fırlatma denemesi
+    if (nisanKosu()) hh += '<span class="kg-mini su-deneme">' + dl('deneme: nişan çizgisi {s}', { s: NISAN_DENEME === 'cizgi2' ? '2' : '1' }) + '</span>'; // v0.99.87: nişan çizgisi denemesi
     if (kap.ag && kap.benKopuk && !M.bitti) hh += '<span class="kg-mini ag-kopuk" role="img" aria-label="' + dl('bağlantın koptu') + '">' + AG_KOPUK_IK + '</span>'; // senin bağlantın (yazısız)
     if (kap.gorev) { // görev mini sayacı (≤14 px): akış ve TAM "12/30"; diğerleri yalnız ikon, bozulunca soluk; tamamlanınca bir kez sallanır
       var gv = kap.gorev, gi = KAP.gorevIlerleme(gv, a), sayac = gv.id === 'akis' || gv.id === 'tam';
@@ -4169,8 +4232,8 @@
     var speed = E.speedMs(sim.maxSpeed);
     // bu oyunda kırılan rekorlar ve ilk kez kazanılan madalyalar
     var first = !b.done || !!b.tasindi; // taşınan (eski ilerlemeden) bölümde ilk gerçek geçiş
-    if (!b.done && save.skBolum === levelNo) { if (ONLINE && ONLINE.olay && !firlatKosu()) ONLINE.olay('sk_gecti', levelNo); delete save.skBolum; } // v0.99.66: kartı gören oyuncu o bölümü geçti
-    if (!b.done && ONLINE && ONLINE.olay && !firlatKosu()) ONLINE.olay('b_ilk', levelNo, time); // v0.99.65: bölüm bu cihazda ilk kez geçildi (huni; taşınan bölümler sayılmaz)
+    if (!b.done && save.skBolum === levelNo) { if (ONLINE && ONLINE.olay && !firlatKosu() && !nisanKosu()) ONLINE.olay('sk_gecti', levelNo); delete save.skBolum; } // v0.99.66: kartı gören oyuncu o bölümü geçti
+    if (!b.done && ONLINE && ONLINE.olay && !firlatKosu() && !nisanKosu()) ONLINE.olay('b_ilk', levelNo, time); // v0.99.65: bölüm bu cihazda ilk kez geçildi (huni; taşınan bölümler sayılmaz)
     var newFF = ff > (b.ff || 0) && ff >= ffT && ffT > 0, newPerfect = perfect && !b.perfect, newFlow = flow && !b.flow;
     if (dnmBolum()) { // v0.99.86: kapalı deneme, ilk geçişe kadar deneme sayısı ve bu cihazda ilk kez alınan madalyalar
       if (!b.done) DNM.denemeGecti(levelNo);
@@ -4627,7 +4690,7 @@
   function closeIntro(silent) {
     var HK = window.KuyuScreens;
     if (!introOpen) { $('yeniKatman').hidden = true; return; }
-    if (!silent && DNM && mode !== 'kapisma') DNM.denemeOlay('d_tanitim', mode === 'level' ? levelNo : 0, Math.min(3600, Math.round((performance.now() - introAcT) / 100))); // v0.99.86: kart açılışından Başla'ya, onda bir sn; en çok 360 sn (sunucu satır başına sure ≤ 3600)
+    if (!silent && DNM && mode !== 'kapisma' && !nisanKosu()) DNM.denemeOlay('d_tanitim', mode === 'level' ? levelNo : 0, Math.min(3600, Math.round((performance.now() - introAcT) / 100))); // v0.99.86: kart açılışından Başla'ya, onda bir sn; en çok 360 sn (sunucu satır başına sure ≤ 3600)
     introOpen = false; $('yeniKatman').hidden = true; $('yeniKatman').classList.remove('kap-ust');
     if (!silent && !pauseOpen) { paused = false; lastT = 0; acc = 0; }
     if (HK && HK.hikayeBosalt) HK.hikayeBosalt(!!silent); // kart açıkken bekleyen bölge ve günün kuralı etiketi

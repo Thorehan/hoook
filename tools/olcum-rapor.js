@@ -183,10 +183,10 @@ function grupRapor(g, satir) {
   if (!satir.length) { console.log(`Grup ${g}: kayıt yok (bağlantı açılmadı, Worker/göç dağıtılmadı ya da veriler henüz gönderilmedi)`); return; }
   console.log(`Hoook kapalı deneme · grup ${g} · yalnız toplam sayaç (kişi, cihaz, kimlik yok)`);
   // oturum ve dönüş
-  const yeni = v('yeni', 0), o1 = v('d_oturum', 1), oN = k => v('d_oturum', k); // bolum k: k. oturumunu açan cihaz sayısı
-  console.log(`\nKişi (ilk oturumu sayılan cihaz) ${o1} · ilk açılış (yeni) ${yeni} · açılış ${top('acilis')} · oturum ${top('d_oturum')}`);
-  console.log(`  en az 2 oturum ${oran(oN(2), o1)} · en az 3 oturum ${oran(oN(3), o1)} · en az 5 oturum ${oran(oN(5), o1)}`);
-  console.log(`  2. gün dönüş (ilk günden 1 gün sonra) ${oran(v('d_donus', 1), o1)} · dönüş günleri: ` + (bolumler('d_donus').map(n => n + '. gün ' + v('d_donus', n)).join(', ') || 'yok'));
+  // v0.99.87 (Fable kararı): oturum ve dönüş yalnız toplu; gün gün ya da oturum oturum dağılım gösterilmez (küçük grupta kişi seçilmesin)
+  const yeni = v('yeni', 0), o1 = v('d_oturum', 1), oTop = top('d_oturum'), dTop = top('d_donus'); // d_oturum bolum 1: ilk oturumu sayılan cihaz
+  console.log(`\nKişi (ilk oturumu sayılan cihaz) ${o1} · ilk açılış (yeni) ${yeni} · açılış ${top('acilis')}`);
+  console.log(`  oturum toplam ${oTop} · kişi başına ortalama ${o1 ? (oTop / o1).toFixed(1) : '-'} · dönüş (sonraki günlerde açılış) toplam ${dTop} · 2. gün dönen ${v('d_donus', 1) > 0 ? 'var' : 'yok'}`);
   // bölüm hunisi
   const B = [...new Set([].concat(bolumler('d_ilk'), bolumler('d_basla'), bolumler('d_ilkgec'), bolumler('b_gecis'), bolumler('b_olum')))].filter(n => n > 0).sort((a, b) => a - b);
   console.log('\nBölüm · başlayan kişi → ilk kez geçen (oran) · deneme · ort. deneme (ilk geçişe kadar) · deneme geçme oranı · ort. deneme süresi · sönme · çıkış (duraklat → menü)');

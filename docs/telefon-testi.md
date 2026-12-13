@@ -495,6 +495,17 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 106. Nişan çizgisi denemesi (v0.99.87, Görev 25 A, 6 dk)
+Adres: https://thorehan.github.io/hoook/?nisan=cizgi (ince) ve https://thorehan.github.io/hoook/?nisan=cizgi2 (belirgin); kapatmak için `?nisan=0`. Kare hızı için sona `&olcum=1`.
+- [ ] Hikâye'de üstte "deneme: nişan çizgisi 1" (ya da 2) işareti var mı? Çıra'dan sol hedefe turkuaz, sağ hedefe sarı ince çizgi görünüyor mu? Hedef olmayan yanda çizgi yok mu?
+- [ ] Hızlı uçuşta çizgi titriyor mu, yoksa hedef değişince yumuşakça mı kayıyor? Dikkat dağıtıyor mu?
+- [ ] Aşağıdaki (geri) halkaya giden çizgi kesikli ve soluk mu? Basmadan önce "bu aşağı atış" diye anlaşılıyor mu?
+- [ ] Çizginin ucu halkanın kesikli çemberine değmeden bitiyor mu?
+- [ ] Karanlık bölümde (ör. 103) çizgi karanlığın üstünde görünüyor mu?
+- [ ] Kapışma'da bot maçında çizgi var mı? Kanca eskisi gibi aynı hedefe mi gidiyor?
+- [ ] `?olcum=1` ile kare hızı parametresiz, `cizgi` ve `cizgi2` arasında aynı mı?
+- [ ] Hangisi daha iyi: ince mi, belirgin mi, hiçbiri mi? (Not al: Törehan'ın kararı)
+
 ## 105. Kapalı deneme bağlantısı, üç soru, nişan sayaçları (v0.99.86, Görev 24, 6 dk)
 Adres: https://thorehan.github.io/hoook/?deneme=d1 (gizli sekme ya da yeni kayıt; Worker dağıtılmadıysa grup verisi sunucuya yazılmaz, oyun yine çalışır).
 - [ ] İlk açılışta üstte küçük "Bu bir deneme sürümü; anonim oynanış sayıları toplanır" bildirimi ve "Tamam" düğmesi var mı? Koşuyu durdurmuyor, oyun ekranında görünmüyor mu? "Tamam"dan sonra bir daha çıkmıyor mu?

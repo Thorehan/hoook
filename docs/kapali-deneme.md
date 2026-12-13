@@ -14,7 +14,7 @@ https://thorehan.github.io/hoook/?deneme=d1
 
 ## Ne kadar sürer
 
-Öneri: **7 gün** (en az 3). 2. gün dönüşü ve 3. oturum sorusu ancak birkaç gün sonra anlam kazanır. 5–8 kişilik bir grupta sayılar küçük kalır; oranlar yön gösterir, kesin sonuç değildir.
+**7 gün** (Fable kararı, etiket `d1`). 2. gün dönüşü ve 3. oturum sorusu ancak birkaç gün sonra anlam kazanır. 5–8 kişilik bir grupta sayılar küçük kalır; oranlar yön gösterir, kesin sonuç değildir.
 
 ## Rapor nasıl alınır
 
@@ -24,7 +24,7 @@ Cloudflare girişi gerekir (bir kez, `sunucu/` klasöründe `npx wrangler@4 logi
 node tools/olcum-rapor.js --grup d1
 ```
 
-Rapor yalnız okur (SELECT). Fable'a "d1 raporunu çıkar" demen de yeter. Sunucu tarafı dağıtılmadıysa (Worker + `olay_grup` tablosu, bkz. aşağı) grup verisi hiç toplanmaz; etiketsiz ölçüm her iki durumda da eskisi gibi çalışır.
+Rapor yalnız okur (SELECT). Fable'a "d1 raporunu çıkar" demen de yeter. Oturum ve dönüş raporda yalnız toplu görünür (v0.99.87, Fable kararı): toplam oturum, kişi başına ortalama, toplam dönüş ve "2. gün dönen var / yok"; gün gün ya da oturum oturum dağılım gösterilmez. Sunucu tarafı 13/12'de dağıtıldı (Worker + `olay_grup` tablosu); dağıtılmamış olsaydı grup verisi toplanmazdı, etiketsiz ölçüm iki durumda da eskisi gibi çalışır.
 
 ## Ölçülenler (yalnız grup toplamı; kişi, cihaz ya da kimlik başına kayıt yok)
 
@@ -32,8 +32,8 @@ Etiketli cihazın bütün ölçüm olayları (mevcut `b_*`, `sk_*`, `og_*`, Kap�
 
 | Olay | Anlamı | bolum | sure | ilerleme |
 |---|---|---|---|---|
-| `d_oturum` | oyun açıldı (oturum) | kaçıncı oturum (en çok 99) | | |
-| `d_donus` | ilk açılış gününden sonraki bir yerel günde açıldı (günde bir kez) | ilk günden kaç gün sonra (1 = ertesi gün, en çok 60) | | |
+| `d_oturum` | oyun açıldı (oturum) | kaçıncı oturum (en çok 99; raporda yalnız toplam ve ortalama) | | |
+| `d_donus` | ilk açılış gününden sonraki bir yerel günde açıldı (günde bir kez) | ilk günden kaç gün sonra (1 = ertesi gün, en çok 60; raporda yalnız toplam ve 2. gün var/yok) | | |
 | `d_basla` | Hikâye bölümüne başlandı (her deneme) | bölüm | | |
 | `d_ilk` | bölüme bu cihazda ilk kez başlandı | bölüm | | |
 | `d_ilkgec` | bölüm bu cihazda ilk kez geçildi | bölüm | ilk geçişe kadar deneme sayısı | |
