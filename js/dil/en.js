@@ -791,6 +791,8 @@
     'akış x{n}, hedef x{h}': 'flow x{n}, target x{h}',
     '{y} için bir madalya kazan': 'Earn a medal for {y}',
     '{y} için {e} kaldı': '{e} left for {y}',
+    '{y}: üç madalyayı aynı koşuda al': '{y}: get all three medals in one run', // v0.99.97 (Görev 31)
+    'en iyi: {y}': 'best: {y}',
     ' ve ': ' and ',
     'cüzdana eklendi': 'added to your wallet',
     'Görev · Görevler\'den al': 'Mission · claim in Missions',

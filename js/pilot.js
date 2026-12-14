@@ -23,7 +23,8 @@
   var ANAHTAR = 'kuyu.pilot';
   // Yıldız kapısı: 18 (Taş Kuyu'nun sonu) ancak 1–17'den bu kadar yıldızla açılır (Törehan 13/12, Öneri A: dikkatli oyuncu ilk
   // geçişte 3–4 yıldız eksik kalır, akış madalyası gerekmez, akışsız tavanın, 34'ün, üstüne çıkmaz). Değer tools/pilot-olcum.js
-  // ölçümüyle (docs/pilot-bolge1.md §4). Node'da PILOT_KAPI ile denenir.
+  // ölçümüyle (docs/pilot-bolge1.md §4). Node'da PILOT_KAPI ile denenir. v0.99.97 (Görev 31, yıldız tek koşuda): 34 hiç 3★ istemez
+  // (bölüm başına 2★), 1★ → 2★ için tek madalya yeter; yeni kuralla aynı kalır (tools/yildiz-olcum.js, docs/pilot-bolge1.md §4).
   var KAPI = { bolum: 18, ilk: 1, son: 17, yildiz: 34 };
   if (typeof process !== 'undefined' && process.env && process.env.PILOT_KAPI) KAPI.yildiz = +process.env.PILOT_KAPI;
   // Sonuç kartının "sıradaki yenilik" satırı: bölümde ilk kez görülen şey (yalnız pilotta)

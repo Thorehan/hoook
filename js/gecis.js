@@ -13,7 +13,7 @@
    Kayıt nesnesi üzerinde çalışır, DOM bilmez; Node'da da yüklenir (tools/gecis-test.js). */
 (function (root) {
   'use strict';
-  var KISA_DENEME = 100, IKINCI_FARK = 59, SURUM = 3, SURUM_IKINCI = 4, SURUM_FAZ2 = 5, SURUM_AYNA = 6, SURUM_MAKARA = 7;
+  var KISA_DENEME = 100, IKINCI_FARK = 59, SURUM = 3, SURUM_IKINCI = 4, SURUM_FAZ2 = 5, SURUM_AYNA = 6, SURUM_MAKARA = 7, SURUM_YILDIZ = 8;
 
   // eski bölüm numarası → yeni numara (null: artık yok)
   function esle(eski, kisaSayi) {
@@ -106,7 +106,23 @@
     return true;
   }
 
-  var api = { makaraSifirla: makaraSifirla, SURUM_MAKARA: SURUM_MAKARA, aynaSifirla: aynaSifirla, SURUM_AYNA: SURUM_AYNA, kisaGecis: kisaGecis, ikinciGecis: ikinciGecis, faz2Sifirla: faz2Sifirla, esle: esle, SURUM: SURUM, SURUM_IKINCI: SURUM_IKINCI, SURUM_FAZ2: SURUM_FAZ2, IKINCI_FARK: IKINCI_FARK };
+  // v0.99.97 (Görev 31, Törehan 14/12): yıldız tek koşuda kazanılır. Bölümün yıldızı kayıtta b.yz (en iyi tek koşu, düşmez).
+  // Geçiş (save.hikayeV 8): b.yz'si olmayan geçilmiş bölüme bir kez bugünkü kuralın yıldızı yazılır (birikmiş madalyalardan),
+  // kimsenin yıldızı düşmez. ffSay(n): bölümün ateşböceği sayısı. Madalyalar (ff, perfect, flow) aynen kalır.
+  function yildizEski(b, ffT) {
+    if (!b || !b.done) return 0;
+    var m = (ffT > 0 && (b.ff || 0) >= ffT ? 1 : 0) + (b.perfect ? 1 : 0) + (b.flow ? 1 : 0);
+    return m >= 3 ? 3 : m >= 1 ? 2 : 1;
+  }
+  function yildizGecis(save, ffSay) {
+    if ((save.hikayeV || 0) !== SURUM_MAKARA) return false;
+    var best = save.best || {};
+    Object.keys(best).forEach(function (k) { var b = best[k]; if (b && b.done && b.yz == null) { var f = ffSay(+k); if (f != null) b.yz = yildizEski(b, f); } });
+    save.hikayeV = SURUM_YILDIZ;
+    return true;
+  }
+
+  var api = { yildizGecis: yildizGecis, yildizEski: yildizEski, SURUM_YILDIZ: SURUM_YILDIZ, makaraSifirla: makaraSifirla, SURUM_MAKARA: SURUM_MAKARA, aynaSifirla: aynaSifirla, SURUM_AYNA: SURUM_AYNA, kisaGecis: kisaGecis, ikinciGecis: ikinciGecis, faz2Sifirla: faz2Sifirla, esle: esle, SURUM: SURUM, SURUM_IKINCI: SURUM_IKINCI, SURUM_FAZ2: SURUM_FAZ2, IKINCI_FARK: IKINCI_FARK };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuGecis = api;
 })(typeof window !== 'undefined' ? window : this);

@@ -25,7 +25,7 @@
   var PILOT = window.KuyuPilot && window.KuyuPilot.ACIK ? window.KuyuPilot : null;
   var KEY = PILOT ? PILOT.ANAHTAR : 'kuyu.v2';
   var save = { best: {}, last: 1, mute: false, haptics: true, endless: { score: 0, meters: 0, combo: 0 }, maxLevel: 1, profile: null, stats: { maxSpeed: 0, bestReward: 0 }, seen: {} };
-  if (PILOT && window.KuyuGecis) save.hikayeV = window.KuyuGecis.SURUM_MAKARA;
+  if (PILOT && window.KuyuGecis) save.hikayeV = window.KuyuGecis.SURUM_YILDIZ || window.KuyuGecis.SURUM_MAKARA; // v0.99.97: yeni pilot kaydı yıldız geçişini gerektirmez
   try { var raw = localStorage.getItem(KEY); if (raw) save = Object.assign(save, JSON.parse(raw)); } catch (e) {}
   var YENI_KAYIT = !raw; // v0.99.65 (Görev 7): bu cihazda ilk açılış (ölçüm hunisinin başı)
   if (!save.stats) save.stats = { maxSpeed: 0, bestReward: 0 };
@@ -4144,10 +4144,13 @@
   // ---------- sonuçlar ----------
   // v0.94: madalya ikonları üst paneldekilerle aynı (js/ikon.js: ateşböceği, kanca, akış)
   var ICON = { ff: IKS('atesbocegi'), perfect: IKS('kanca'), flow: IKS('akis') };
-  // Yıldızlar (v0.86, İstişare 6 A3, docs/kisa-bolumler-plan.md §3): kayıttaki en iyi madalyalardan; ödülsüz, düşmez.
-  // 1★ geçiş · 2★ en az bir madalya · 3★ üç madalya. ffT: bölümdeki ateşböceği sayısı.
+  // Yıldızlar (v0.86, İstişare 6 A3; ödülsüz, düşmez). v0.99.97 (Görev 31, Törehan 14/12): yıldız tek koşuda kazanılır.
+  // Bir koşu: 1★ geçiş · 2★ o koşuda en az bir madalya · 3★ o koşuda üç madalya. Kayıtta b.yz en iyi tek koşunun yıldızı; madalyalar
+  // (ff, perfect, flow) ayrı birikir ama yıldız onlardan türemez. b.yz yoksa (geçişten önceki kayıt) eski kural (js/gecis.js → yildizEski).
+  function yildizKosu(ffOk, perfect, flow) { var m = (ffOk ? 1 : 0) + (perfect ? 1 : 0) + (flow ? 1 : 0); return m >= 3 ? 3 : m >= 1 ? 2 : 1; }
   function yildiz(b, ffT) {
     if (!b || !b.done) return 0;
+    if (typeof b.yz === 'number') return b.yz;
     var m = (ffT > 0 && (b.ff || 0) >= ffT ? 1 : 0) + (b.perfect ? 1 : 0) + (b.flow ? 1 : 0);
     return m >= 3 ? 3 : m >= 1 ? 2 : 1;
   }
@@ -4180,16 +4183,12 @@
     for (var i = 0; i < 3; i++) h += '<svg viewBox="0 0 24 24" class="' + (i < n ? 'dolu' : '') + '" style="--i:' + i + '" aria-hidden="true"><path d="' + YILDIZ_YOL + '"/></svg>';
     return h + '</span>';
   }
-  // Bir sonraki yıldız için ipucu (3★ ise boş).
+  // Bir sonraki yıldız için ipucu (3★ ise boş). v0.99.97: 3★ yalnız üç madalya aynı koşuda alınınca (eksik madalya listesi kalktı).
   function yildizIpucu(b, ffT) {
     var n = yildiz(b, ffT);
     if (n >= 3 || n < 1) return '';
     if (n === 1) return dl('{y} için bir madalya kazan', { y: '2' + IKS('yildiz') });
-    var eksik = [];
-    if (!(ffT > 0 && (b.ff || 0) >= ffT)) eksik.push('Ateşböceği');
-    if (!b.perfect) eksik.push('Kusursuz');
-    if (!b.flow) eksik.push('Akış');
-    return dl('{y} için {e} kaldı', { y: '3' + IKS('yildiz'), e: eksik.map(function (x) { return dl(x); }).join(dl(' ve ')) });
+    return dl('{y}: üç madalyayı aynı koşuda al', { y: '3' + IKS('yildiz') });
   }
   // v0.99.83 (Aşama 4, karar 1 B): bölüm sonu madalyaları sık satırda (E kazanılan, D kazanılmamış, ad ekran okuyucuda)
   function madalyaSonuc(ff, ffT, shots, perfect, flow, newFF, newPerfect, newFlow) {
@@ -4311,15 +4310,17 @@
     }
     var recTime = !first && time < (b.time || Infinity), recReward = !first && reward > (b.reward || 0), recSpeed = !first && speed > (b.speed || 0) + 0.05;
     if (HY && (first || recTime || !b.time)) HY.sakla(hayaletYeri(), hayaletKayit, time); // en kısa süreli koşu hayalet olur
-    var yEski = yildiz(b, ffT);
+    var yEski = yildiz(b, ffT), yKosu = yildizKosu(ffT > 0 && ff >= ffT, perfect, flow); // v0.99.97: bu koşunun yıldızı
     var yeniKayit = bestKayit()[levelNo] = {
       ff: Math.max(b.ff || 0, ff), time: b.time ? Math.min(b.time, time) : time,
       perfect: !!(b.perfect || perfect), flow: !!(b.flow || flow), done: true,
-      reward: Math.max(b.reward || 0, reward), speed: Math.max(b.speed || 0, speed)
+      reward: Math.max(b.reward || 0, reward), speed: Math.max(b.speed || 0, speed), yz: Math.max(yEski, yKosu)
     };
     if (b.kralice || sim.kralice) yeniKayit.kralice = true;
     var kraliceOd = sim.kralice && !b.kralice && !PILOT ? EKO.kazan(save, EKO.KRALICE_ATES) : 0; // v0.99.19: bir kez (v0.99.92: pilotta ödül yok)
     var yYeni = yildiz(yeniKayit, ffT), yIpucu = yildizIpucu(yeniKayit, ffT);
+    // sonuç kartı bu koşunun yıldızını gösterir; rekor değilse küçük satırda en iyi tek koşu (v0.99.97)
+    var yEniyi = yKosu > yEski ? '' : dl('en iyi: {y}', { y: yYeni + IKS('yildiz') });
     noteStats(speed, reward);
     if (levelNo < BOLUM_SAYI && levelNo + 1 > save.maxLevel) save.maxLevel = levelNo + 1;
     if (levelNo === SARNIC_KAPI && first && SARNIC_YAYIN) { save.yol = 'sarnic'; save.sarnicDuyuru = true; } // v0.99.51 (Fable S1): 83 ilk kez geçilince etkin yol Sarnıç; açılış kartı gerekmez (sonuç kartı duyurur)
@@ -4342,8 +4343,8 @@
     if (bSonu && !reduceMotion) { setTimeout(function () { tone(523, 0.18, 'triangle', 0.05); setTimeout(function () { tone(659, 0.18, 'triangle', 0.05); }, 140); setTimeout(function () { tone(784, 0.18, 'triangle', 0.05); }, 280); setTimeout(function () { tone(1047, 0.32, 'sine', 0.05); }, 420); }, 300); buzz([20, 60, 20, 60, 40]); }
     $('kart').className = 'kart sonuc' + (bSonu ? ' bolge-sonu-kart' : '') + sonucSinif();
     $('kart').innerHTML =
-      '<div class="sonuc-bas">' + sonucCira() + '<div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2>' + (O4 ? yildizO4(yYeni) : yildizHtml(yYeni, 'sonuc-yildiz')) +
-      (yYeni > yEski ? '<em class="yildiz-yeni">' + dl('YENİ') + '</em>' : '') + '</div><span>' + noYazi(levelNo) + '. ' + (sarnicMi(levelNo) ? dl(def.name) : def.name) + (def.ikinci ? ' · ' + dl('ikinci yolculuk') : '') + (first ? ' · ' + dl('ilk kez geçildi') : deaths ? ' · ' + dl('{n}. deneme', { n: deaths + 1 }) : '') + '</span></div>' +
+      '<div class="sonuc-bas">' + sonucCira() + '<div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2>' + (O4 ? yildizO4(yKosu) : yildizHtml(yKosu, 'sonuc-yildiz')) +
+      (yKosu > yEski ? '<em class="yildiz-yeni">' + dl('YENİ') + '</em>' : '') + '</div><span>' + noYazi(levelNo) + '. ' + (sarnicMi(levelNo) ? dl(def.name) : def.name) + (def.ikinci ? ' · ' + dl('ikinci yolculuk') : '') + (first ? ' · ' + dl('ilk kez geçildi') : deaths ? ' · ' + dl('{n}. deneme', { n: deaths + 1 }) : '') + '</span></div>' +
       (PILOT ? '' : // v0.99.92: pilotta ödül sayısı ve açıklaması yok (pilot koşusu ödül vermez, alttaki pilot satırı söyler)
       '<div class="odul-satir">' + (O4 && window.KuyuIkon ? window.KuyuIkon.e('ates', 32) : '<i class="ikon-odul" aria-hidden="true"></i>') + '<b id="odulSayi">0</b>' + (recReward ? '<em class="rekor-etiket">REKOR</em>' : '') + '</div>' +
       '<p class="odul-hesap">' + (mult > 1 ? dl('{b} × x{m} çarpan', { b: base, m: fmt(mult, 2) }) + (E.ustalikPay(sim) > 0 ? ' (' + dl('hız x{h} + ustalık {u}', { h: fmt(E.hizPay(sim), 2), u: fmt(E.ustalikPay(sim), 2) }) + (sim.halkaUsta ? ', ' + dl('{n} halka ustalığı', { n: sim.halkaUsta }) : '') + ')' : '') : dl('Bölüm ödülü · hızlanırsan, TAM bırakırsan ve özel halkaları kullanırsan çarpan artar')) + '</p>') +
@@ -4353,7 +4354,7 @@
       medal(perfect, ICON.perfect, dl('Kusursuz'), sim.donus ? dl('{n} kez fenere döndün', { n: sim.donus }) : dl('{a}/{b} atış', { a: shots, b: def.par }), newPerfect, 1) +
       medal(flow, ICON.flow, dl('Akış'), dl('x{n} · hedef x{h}', { n: sim.maxCombo, h: def.flow }), newFlow, 2) +
       '</div>') +
-      (yIpucu ? '<p class="yildiz-ipucu">' + yIpucu + '</p>' : '') +
+      (yEniyi || yIpucu ? '<p class="yildiz-ipucu">' + [yEniyi, yIpucu].filter(Boolean).join(' · ') + '</p>' : '') +
       '<div class="istatistik">' +
       stat(SURE_IK, dl('{n} sn', { n: fmt(time, 1) }), dl('süre {n} saniye', { n: fmt(time, 1) }), recTime) +
       stat(IK.hiz, dl('{n} m/sn', { n: fmt(speed, 0) }), dl('en yüksek hız {n} metre/saniye', { n: fmt(speed, 1) }), recSpeed) +
@@ -5359,6 +5360,13 @@
     kapFaz: function (f) { if (!kap) return; kap.zam.forEach(clearTimeout); kap.zam = []; if (f === 'mac') kapBasla(); else kapPerde(f); } };
 
   // Ekran yöneticisinin kullandığı arayüz
+  // v0.99.97 (Görev 31): yıldız tek koşuda; eski kayıtlara bir kez bugünkü kuralın yıldızı b.yz olarak yazılır (save.hikayeV 8, js/gecis.js).
+  // Bölüm tanımları burada hazır (levelDef, kraliçe); gerçek kayıt, yedekten gelen kayıt (yükleyip yeniler) ve pilot kaydı aynı yoldan geçer.
+  (function yildizGecisi() {
+    var GC = window.KuyuGecis;
+    if (!GC || !GC.yildizGecis) return;
+    if (GC.yildizGecis(save, function (n) { return (n >= 1 && n <= BOLUM_SAYI) || sarnicMi(n) ? ffToplam(levelDef(n)) : null; })) persist();
+  })();
   window.KuyuGame = {
     startKapisma: function (mod, guc, tohum, o) { ac(); startKapisma(mod, guc, tohum, o); }, // v0.99.35: ana ekrandaki Kapışma etiketinden (guc null: bot gücü kayıttan)
     kapSon: function () { return kapKayit().son; },

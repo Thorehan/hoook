@@ -495,6 +495,18 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 116. Yıldız tek koşuda (v0.99.97, Görev 31, 10 dk)
+Hikâye'de daha önce geçtiğin bir bölüm (yıldızların güncellemeden önceki gibi mi duruyor?) ve yeni bir bölüm.
+- [ ] Güncellemeden sonra haritadaki ve listedeki yıldızlar, bölge tabelası ve üst sayaç eskisiyle aynı mı (hiçbiri düşmedi mi)?
+- [ ] Bir bölümü madalyasız geç: sonuç kartında 1 yıldız ve altında küçük "en iyi: n★" satırı var mı? Haritada yıldız düşmedi mi?
+- [ ] 2 yıldızlı bir bölümde yalnız eksik madalyayı al (ör. yalnız Akış): kart 2★ ve "3★: üç madalyayı aynı koşuda al" diyor mu? Haritada hâlâ 2★ mı?
+- [ ] Aynı bölümde üç madalyayı tek koşuda al: 3★ ve "YENİ" geliyor mu, haritada 3★ oldu mu?
+- [ ] Bölüm sayfası: üç madalyası ayrı koşularda alınmış 2★ bölümde "3★: üç madalyayı aynı koşuda al" yazıyor mu, satır kesilmeden sığıyor mu?
+- [ ] Üstteki üç madalya rozeti koşu boyunca yalnız bu koşuyu sayıyor mu (önceki koşuların madalyaları rozeti doldurmuyor mu)?
+- [ ] İngilizce: "best: n★" ve "3★: get all three medals in one run" mi?
+- [ ] Ayarlar → Yedek kodu al, başka tarayıcıda yükle: yıldızlar aynı mı?
+- [ ] `?pilot=1`: 18'in kapısındaki "n yıldız daha" sayısı güncellemeden önceki gibi mi?
+
 ## 115. Pilot düzeltmeleri (v0.99.96, 5 dk)
 Adres: https://thorehan.github.io/hoook/?pilot=1
 - [ ] 13 Uzun Akış: su eskisinden daha geç mi geliyor? Akışı kesince hâlâ acele ettiriyor ama bunaltmıyor mu?
