@@ -1899,8 +1899,9 @@
     $('urunKatman').hidden = false;
     if (YENI) urunAc3(it, d, has, on);
     urunOnizle();
-    (al.disabled ? $('urunKapat') : al).focus({ preventScroll: true });
+    urunBasOdak(); // v0.99.104 (Görev 33, Fable): odak ürün adında (tabindex −1), hiçbir düğme seçili görünmez; Tab ile ilk düğme gelir
   }
+  function urunBasOdak() { var h = $('urunAd'); if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   // v0.84: alttan açılan sayfa aşağı kayarak kapanır (hemen = true: animasyonsuz, ör. sekme değişince)
   var urunKapTimer = 0;
   function urunKapat(hemen) {
@@ -2222,7 +2223,7 @@
     $('urunBasari').hidden = false; $('urunBasari').innerHTML = ikE('tik', 28) + tx('Alındı ve kuşanıldı');
     $('urunKolGit').hidden = false; $('urunKapat').textContent = tx('Tamam');
     bocekUcur($('urunSayfa'));
-    $('urunKolGit').focus({ preventScroll: true });
+    urunBasOdak(); // v0.99.104: başarıda da odak başlıkta ("Koleksiyon'da gör" çerçevesiz; Tab ile ilk gelir)
   }
   if (YENI) m3Kur();
   // ---------- Koleksiyon (v0.76, İstişare 4 Aşama 2) ----------

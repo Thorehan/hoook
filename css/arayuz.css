@@ -3162,3 +3162,5 @@ html.oyun4.buyuk-yazi .hikaye-kart span { font-size: 16px; line-height: 22px; }
 .pilot-satir small { font: 700 11px/14px var(--g-font-govde); color: var(--g-soluk); }
 /* v0.99.102 (Görev 33): Kapışma alt sayfası açılınca odak sayfanın başlığında (screens.js → kapGorunum, tabindex −1); başlık çerçevesiz, kart seçili görünmez */
 #kapKatman .kap-gorunum h2[tabindex="-1"]:focus { outline: none; }
+/* v0.99.104 (Görev 33, Fable): ürün sayfası açılınca odak ürün adında (screens.js → urunBasOdak, tabindex −1); başlık çerçevesiz, düğme seçili görünmez */
+#urunKatman #urunAd[tabindex="-1"]:focus { outline: none; }

@@ -495,6 +495,23 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 123. Fener ışığı Dilim 5, Yarışma (v0.99.104, Görev 33, 15 dk)
+Öntanımlı görünüş yine bugünkü gibi; Yarışma yalnız anahtarla yeni (https://thorehan.github.io/hoook/?cila=1, bir kez açmak yeter).
+- [ ] Yarışma sekmesini aç: üstte ahşap kiriş ve eğik krem "Sıralama" tabelası yok; koyu şerit, düz başlık, sağda koyu yenile düğmesi. Yenile çalışıyor mu?
+- [ ] Kapışma şeridi: koyu şerit, solunda kırmızı VS; Sıradan yeşil ışıklı, Ranked kırmızı ışıklı (Kapışma sayfasındaki kartlarla aynı tonlar mı?). Ranked düğmesindeki rank rozeti bugünkü gibi mi, kademen renginden tanınıyor mu? Altındaki rank çubuğu ve "… · Sezon · n gün kaldı" okunuyor mu? İkisine dokununca Kapışma açılıyor mu?
+- [ ] Haftalık ve Günlük arasında geç: seçili sekme ışıklı ve altında kor çizgi mi? Liste hemen geliyor mu?
+- [ ] Lig kartı: koyu kart, kenarı ve sol üstteki ışık ligin renginde (Bronz turuncu, Gümüş açık gri, Altın sarı, Elmas mavi, Fener sarı ve hafif hâleli). Kalkan rozet ligin renginde bir diskin üstünde mi? Lig adı, "… ligine n puan" satırı ve "Lig ödülü" okunuyor mu? Günlük'te gün kartı mavi, yıldızlar amber mi?
+- [ ] İlk üç: ip, ray ve sallanma yok; 1. ortada ve en ışıklı (altın), 2. gümüş, 3. bronz madalya diski. Bir bakışta 1-2-3 ayrılıyor mu?
+- [ ] Listedeki satırlar loş, senin satırın ışıkta (kor ışık, sıcak kenar, altta kor çizgi, kor sıra dairesi, "sen" etiketi): kendini hemen buluyor musun? İlk üçteysen etiketinin altında kor çizgi var mı?
+- [ ] Alttaki kendi satırına dokun: listede yerine kayıp kısa bir ışıkla yanıyor mu (eğilme yok)? İlk 50'nin dışındaysan "n. sıradasın" bildirimi geliyor mu? Puanın yoksa satır loş ve "Oyna ›" amber; dokununca Haftalık/Günlük Kuyu açılıyor mu?
+- [ ] Az oyunculu haftada "yapay" satırlar kesik çizgili ve daha loş mu, gerçek oyuncudan ayrılıyor mu?
+- [ ] İnterneti kapatıp Yarışma'yı aç: "Sıralamaya ulaşılamadı" altında kanca sallanmıyor, ince ışık çizgisi kopuk; "Yeniden dene" kor düğme. İnterneti açıp Yeniden dene: liste geliyor mu? Yüklenirken kanca yavaşça nefes alıyor mu (göz yormuyor mu)?
+- [ ] Günlük'te kimse yokken (gün başında) "İlk sen ol!" ve "Günlük Kuyu'yu oyna" düğmesi okunuyor mu? Alttaki "Meydan oku" notu koyu kutuda okunuyor mu?
+- [ ] Listeyi uzun uzun aşağı yukarı kaydır (özellikle ucuz telefonda): takılma var mı? Üst çubuk yerinde kalıyor mu, kendi satırın altta yapışık mı?
+- [ ] Büyük yazı ve İngilizce ile Yarışma: kesik ya da taşan yazı var mı? Hareket azaltma açıkken nefes ve ışık yok mu?
+- [ ] Fable kararları (anahtar açık): Koleksiyon'da başlangıç eşyalarının sol üstündeki boş halka (Başlangıç) artık görünüyor mu? Bir ürün sayfası aç: hiçbir düğmenin çevresinde turuncu odak çerçevesi yok mu (anahtar kapalıyken de)? Satın alınca "Koleksiyon'da gör" çerçevesiz mi?
+- [ ] Anahtarı kapat (https://thorehan.github.io/hoook/?cila=0): Yarışma bugünkü görünüşe döndü mü?
+
 ## 122. Fener ışığı Dilim 4, Market ve Koleksiyon (v0.99.103, Görev 33, 15 dk)
 Öntanımlı görünüş yine bugünkü gibi; Market ve Koleksiyon yalnız anahtarla yeni (https://thorehan.github.io/hoook/?cila=1, bir kez açmak yeter).
 - [ ] Market'i aç: mor zemin ve krem fiyat hapları yok; koyu sayfa, koyu kartlar, ince sıcak çizgi. Haftanın ürünü kartı ekranın en ışıklı yeri mi (sol üstten sıcak ışık, üst kenarda ince çizgi)? "HAFTANIN ÜRÜNÜ" ve "GÜNLÜK VİTRİN" başlıkları amber mi?
