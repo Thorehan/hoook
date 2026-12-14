@@ -711,3 +711,152 @@ html.cila.buyuk-yazi #ekBolumler .bkart .etiket { font-size: 12.5px; }
   html.cila .hr-halka.siradaki::before, html.cila .hr-btabela.tutusuyor, html.cila .acl-tabela.salla .acl-tk, html.cila .acl-hap.salla { animation: none; }
   html.cila .hr-ust-tabela, html.cila .hr-don, html.cila #ekHarita .hr-liste, html.cila #ekBolumler .bkart { transition: none; }
 }
+
+/* =====================================================================
+   v0.99.103 · Dilim 4: Market ve Koleksiyon (docs/gorsel-dil/asama6/dilim4.md). Market (#ekDolap.e3: haftanın ürünü, günlük vitrin,
+   video kartları, olasılık, raf çipleri, ürün kartları), ürün sayfasının içi (#urunKatman.e3) ve Koleksiyon (#ekKoleksiyon.e3: sayaç,
+   bilgi satırı, açıklama kutusu, tür çipleri, eşya şeridi). Mor zemin, kalın koyu kontur ve krem haplar yerine koyu mat yüzey, 1 px sıcak
+   çizgi; seçilen ve haftanın ürünü ışık kaynağı. Nadirlik renkle ayrılmaya devam eder: resmin çevresinde kendi renginde ince kenar ve
+   üstten ışık, rozet yazısı açık tonu (biçim ve yazı aynı). Küçük resimler, Çıra ve tuvaller (önizleme, haftanın ürünü, sahne) aynı.
+   ===================================================================== */
+
+/* ---------- ortak: iki ekranda --g-* belirteçleri C'ye döner ---------- */
+html.cila #ekDolap.e3, html.cila #ekKoleksiyon.e3 {
+  --g-k: #09070d; --g-panel: #1b1522; --g-panel2: #120e17; --g-krem: #f3e7d3; --g-soluk: #ada1b9; --g-kor-bas: #e0601a; --g-kapali: #17121c; --g-kapali-yazi: #8f839c;
+  --g-yazi-baslik: 700 32px/36px var(--g-font-baslik); --g-yazi-dugme: 700 24px/28px var(--g-font-baslik);
+  --g-taban-panel: 0 2px 0 #09070d; --g-taban-dugme: 0 2px 0 #09070d; --g-taban-bas: 0 0 0 #09070d;
+  --g-isik-panel: inset 0 1px 0 rgba(255, 220, 180, .07); --g-isik-dugme: inset 0 1px 0 rgba(255, 240, 220, .45);
+  --g-sure-dokun: 140ms; --g-egri: cubic-bezier(.25, .7, .3, 1);
+  background: radial-gradient(120% 46% at 50% 0%, rgba(255, 150, 70, .08) 0%, rgba(255, 150, 70, 0) 70%), #0a080e; }
+/* nadirlik ışığı (renk 0–255 üçlüsü): kenar, üstten ışık, rozet yazısı. Sıradan ve başlangıç nötr (ışık yok) */
+html.cila .n-sira, html.cila .n-baslangic, html.cila .nd-sira, html.cila .nd-baslangic { --c-nd: 183, 175, 201; --c-nd-yazi: #c3bad3; --c-nd-a: .1; }
+html.cila .n-nadir, html.cila .nd-nadir { --c-nd: 79, 179, 255; --c-nd-yazi: #93d1ff; --c-nd-a: .26; }
+html.cila .n-destansi, html.cila .nd-destansi { --c-nd: 176, 124, 255; --c-nd-yazi: #cfb4ff; --c-nd-a: .28; }
+html.cila .n-efsane, html.cila .nd-efsane { --c-nd: 255, 207, 63; --c-nd-yazi: #ffd980; --c-nd-a: .3; }
+html.cila .n-bolge, html.cila .nd-bolge { --c-nd: 159, 214, 122; --c-nd-yazi: #bfe6a4; --c-nd-a: .26; }
+
+/* üst satır: düz başlık (700), loş haplar */
+html.cila #ekDolap.e3 .m3-ust h2, html.cila #ekKoleksiyon.e3 .k3-ust h2 { font-weight: 700; color: var(--c-yazi); }
+html.cila #ekDolap.e3 .g3-hap, html.cila #ekKoleksiyon.e3 .g3-hap { background: rgba(26, 20, 33, .88); border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); color: var(--c-yazi); }
+html.cila #ekKoleksiyon.e3 .k3-sayac { color: var(--c-soluk); }
+html.cila #ekKoleksiyon.e3 .k3-sayac b { color: var(--c-yazi); }
+
+/* küçük resim kutusu: nadirlik renginde 1 px kenar ve üstten ışık; Efsane'de dışta hafif hâle (tek ışıklı nadirlik) */
+html.cila #ekDolap.e3 .m3-res, html.cila #ekKoleksiyon.e3 .m3-res { border: 1px solid rgba(var(--c-nd, 183, 175, 201), .42);
+  background: radial-gradient(120% 95% at 50% 0%, rgba(var(--c-nd, 183, 175, 201), var(--c-nd-a, .1)) 0%, rgba(var(--c-nd, 183, 175, 201), 0) 72%), #15101b; }
+html.cila #ekDolap.e3 .m3-res.n-sira, html.cila #ekDolap.e3 .m3-res.n-baslangic, html.cila #ekKoleksiyon.e3 .m3-res.n-sira, html.cila #ekKoleksiyon.e3 .m3-res.n-baslangic { border-color: rgba(255, 214, 170, .16); }
+html.cila #ekDolap.e3 .m3-res.n-efsane, html.cila #ekKoleksiyon.e3 .m3-res.n-efsane { border-color: rgba(255, 214, 110, .62); box-shadow: 0 0 14px -5px rgba(255, 196, 70, .7); }
+/* nadirlik rozeti: biçim aynı renkte, yazı açık tonu; resmin üstündeki hap koyu, kenarı nadirlik renginde */
+html.cila #ekDolap.e3 .nd, html.cila #ekKoleksiyon.e3 .nd, html.cila #urunKatman.e3 .nd { color: var(--c-nd-yazi, var(--c-yazi)); }
+html.cila #ekDolap.e3 .nd .nds, html.cila #ekKoleksiyon.e3 .nd .nds, html.cila #urunKatman.e3 .nd .nds, html.cila #ekKoleksiyon.e3 .k3-nd .nds { stroke: #09070d; }
+html.cila #ekDolap.e3 .nd.hap-ic { background: rgba(9, 7, 13, .84); border: 1px solid rgba(var(--c-nd, 183, 175, 201), .5); }
+html.cila #ekDolap.e3 .m3-tur, html.cila #ekKoleksiyon.e3 .m3-tur, html.cila #urunKatman.e3 .m3-tur { color: var(--c-soluk); }
+
+/* fiyat hapı: çukur zemin, krem sayı, ince sıcak çizgi (vurgu değil: tek vurgu ürün sayfasındaki AL) */
+html.cila #ekDolap.e3 .fy { background: var(--c-cukur); color: var(--c-yazi); border: 1px solid rgba(255, 214, 170, .24); box-shadow: inset 0 1px 0 rgba(255, 220, 180, .06); font-weight: 700; }
+html.cila #ekDolap.e3 .fy s { color: var(--c-soluk); opacity: 1; }
+html.cila #ekDolap.e3 .fy.yetmez { background: var(--c-kapali); color: #8f839c; border-color: rgba(255, 214, 170, .08); box-shadow: none; }
+html.cila #ekDolap.e3 .fy.yetmez svg { opacity: .55; }
+html.cila #ekDolap.e3 .fy.kilit { background: var(--c-kapali); color: #8f839c; border-color: rgba(255, 214, 170, .08); box-shadow: none; }
+html.cila #ekDolap.e3 .fy.kilit svg { opacity: .7; }
+/* sende: çerçevesiz soluk yazı · kuşanıldı: amber yazı, sıcak kenar ve içte hafif ışık (bir bakışta) */
+html.cila #ekDolap.e3 .fy.sende { background: transparent; color: var(--c-soluk); border: 1px dashed rgba(255, 214, 170, .22); box-shadow: none; }
+html.cila #ekDolap.e3 .fy.sende:has(svg) { background: radial-gradient(120% 140% at 50% 0%, rgba(255, 170, 90, .2), rgba(255, 150, 70, 0) 70%), var(--c-cukur); color: #ffd59c; border: 1px solid rgba(255, 196, 128, .55); }
+
+/* ürün kartı ve vitrin: kart Dilim 1'in koyu mat kartı; sende olan sönük, kilitli loş çukur */
+html.cila #ekDolap.e3 .m3-urun .m3-ad { font-weight: 700; color: var(--c-yazi); }
+html.cila #ekDolap.e3 .m3-urun.kilitli { background: var(--c-cukur); border-color: rgba(255, 214, 170, .07); box-shadow: none; }
+html.cila #ekDolap.e3 .m3-urun.kilitli .m3-ad { color: #8f839c; }
+html.cila #ekDolap.e3 .m3-urun.kilitli .m3-res { border-color: rgba(var(--c-nd, 183, 175, 201), .24); box-shadow: none; } /* kilitli Efsane de loş: nadirlik kenarda kalır, hâle yok */
+html.cila #ekDolap.e3 .m3-hafta:active, html.cila #ekDolap.e3 .m3-urun:active, html.cila #ekDolap.e3 .m3-ek:active { box-shadow: 0 0 0 var(--c-zemin), var(--c-ust-isik); }
+/* "Yeni" noktası ve indirim şeridi: kor ışık */
+html.cila #ekDolap.e3 .g-rozet-nokta, html.cila #ekKoleksiyon.e3 .g-rozet-nokta { background: #ffb46e; border: 1px solid #ffc480; box-shadow: 0 0 6px 1px rgba(255, 150, 70, .55); }
+html.cila #ekDolap.e3 .m3-serit { background: var(--c-vurgu); color: var(--c-vurgu-yazi); border: 1px solid var(--c-vurgu-kenar); box-shadow: 0 0 12px -3px rgba(255, 122, 47, .7); }
+
+/* haftanın ürünü: ekranın ışık kaynağı; sol üstten sıcak ışık, üst kenarda ince ışık çizgisi */
+html.cila #ekDolap.e3 .m3-hafta { background: radial-gradient(90% 120% at 0% 0%, rgba(255, 170, 90, .16) 0%, rgba(255, 150, 70, 0) 62%), var(--c-kart); border-color: rgba(255, 196, 128, .34);
+  box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik), 0 12px 30px -18px rgba(255, 122, 47, .7); }
+html.cila #ekDolap.e3 .m3-hafta::before { content: ''; position: absolute; left: 10%; right: 10%; top: -1px; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 190, 120, 0), rgba(255, 190, 120, .85), rgba(255, 190, 120, 0)); }
+html.cila #ekDolap.e3 .m3-hafta .mh-ust { color: var(--c-amber); }
+html.cila #ekDolap.e3 .m3-hafta .mh-sure, html.cila #ekDolap.e3 .m3-hafta .mh-not { color: var(--c-soluk); }
+html.cila #ekDolap.e3 .m3-hafta .mh-ad { color: var(--c-yazi); }
+
+/* bölüm başlıkları: amber etiket, sağda soluk; boş vitrin ve olasılık kutusu çukur, kesik ince çizgi */
+html.cila #ekDolap.e3 .m3-bas h3 { color: var(--c-amber); }
+html.cila #ekDolap.e3 .m3-bas small, html.cila #ekDolap.e3 .m3-not { color: var(--c-soluk); }
+html.cila #ekDolap.e3 .m3-bos, html.cila #ekKoleksiyon.e3 .k3-bos { background: var(--c-cukur); border: 1px dashed rgba(255, 214, 170, .22); color: var(--c-soluk); }
+html.cila #ekDolap.e3 .m3-olas { background: var(--c-cukur); border: 1px dashed rgba(255, 214, 170, .2); }
+html.cila #ekDolap.e3 .m3-ol { color: var(--c-yazi); }
+html.cila #ekDolap.e3 .m3-olas p { color: var(--c-soluk); }
+
+/* kutu ve video kartları: izlenen video sönük amber, sıradaki kor ışık; kutu çubuğu dolunca kor */
+html.cila #ekDolap.e3 .m3-ek-bilgi b { font-weight: 700; color: var(--c-yazi); }
+html.cila #ekDolap.e3 .m3-ek-bilgi small { color: var(--c-soluk); }
+html.cila #ekDolap.e3 .m3-pip i { background: var(--c-cukur); border: 1px solid rgba(255, 214, 170, .16); color: var(--c-soluk); }
+html.cila #ekDolap.e3 .m3-pip i.ok { background: rgba(255, 170, 90, .16); border-color: rgba(255, 196, 128, .42); color: #ffd59c; }
+html.cila #ekDolap.e3 .m3-pip i.sira-bu { background: var(--c-vurgu); border-color: var(--c-vurgu-kenar); color: var(--c-vurgu-yazi); box-shadow: 0 0 10px -2px rgba(255, 122, 47, .65); }
+html.cila #ekDolap.e3 .m3-pip.kutu-pip i { background: var(--c-ray); border-color: rgba(255, 214, 170, .1); }
+html.cila #ekDolap.e3 .m3-pip.kutu-pip i.ok { background: linear-gradient(90deg, #ff7a2f, #ffb46e); border-color: #ffc480; }
+html.cila #ekDolap.e3 .m3-ek.bitti { opacity: 1; background: var(--c-cukur); border-color: rgba(255, 214, 170, .07); box-shadow: none; }
+html.cila #ekDolap.e3 .m3-ek.bitti .m3-ek-ik { opacity: .55; }
+
+/* raf ve tür çipleri (Market rafları, Koleksiyon türleri): edilgen çukur + soluk; seçili ışık alır, altta kor çizgi (renk tek başına seçimi anlatmasın) */
+html.cila #ekDolap.e3 .m3-cip-bar { background: linear-gradient(#0a080e 82%, rgba(10, 8, 14, 0)); }
+html.cila #ekDolap.e3 .m3-cip, html.cila #ekKoleksiyon.e3 .m3-cip { background: var(--c-cukur); border: 1px solid var(--c-cizgi); color: var(--c-sekme-yazi); box-shadow: none; }
+html.cila #ekDolap.e3 .m3-cip[aria-selected="true"], html.cila #ekKoleksiyon.e3 .m3-cip[aria-selected="true"] { background: linear-gradient(180deg, #2a2033 0%, #211a29 100%); border-color: rgba(255, 214, 160, .6); color: var(--c-yazi);
+  box-shadow: 0 0 18px -4px rgba(255, 122, 47, .6), inset 0 1px 0 rgba(255, 228, 196, .09); }
+html.cila #ekDolap.e3 .m3-cip[aria-selected="true"]::after, html.cila #ekKoleksiyon.e3 .m3-cip[aria-selected="true"]::after { background: #ffb46e; box-shadow: 0 0 8px 1px rgba(255, 150, 70, .6); }
+html.cila #ekDolap.e3 .m3-cip:active, html.cila #ekKoleksiyon.e3 .m3-cip:active { transform: translateY(1px); }
+
+/* ---------- ürün sayfası içi (kabuk Dilim 1): önizleme ince çizgide, yardım kutusu çukur ---------- */
+html.cila #urunKatman.e3 #urunOnizleme { border: 1px solid var(--c-cizgi); }
+html.cila #urunKatman.e3 h2 { color: var(--c-yazi); }
+html.cila #urunKatman.e3 #urunNot, html.cila #urunKatman.e3 .m3-bakiye { color: var(--c-soluk); }
+html.cila #urunKatman.e3 .m3-bakiye b, html.cila #urunKatman.e3 .m3-basari { color: var(--c-yazi); }
+html.cila #urunKatman.e3 .m3-yardim { background: var(--c-cukur); border: 1px solid var(--c-cizgi); color: var(--c-soluk); }
+html.cila #urunKatman.e3 .m3-yardim b { color: var(--c-yazi); }
+html.cila #urunKatman.e3 #urunVideo { color: var(--c-yazi); } /* arayuz.css'teki koyu yazı (krem düğme içindi) koyu ikincil düğmede okunmazdı */
+html.cila #urunKatman.e3 #urunAl:disabled { color: #8f839c; } /* "n eksik", KUŞANILDI, Satılmaz bilgi taşır: kapalı yazıdan bir ton açık */
+
+/* ---------- Koleksiyon: bilgi satırı, açıklama kutusu, eşya şeridi ---------- */
+html.cila #ekKoleksiyon.e3 .k3-ad-b { color: var(--c-yazi); }
+html.cila #ekKoleksiyon.e3 .k3-kilit { background: rgba(21, 16, 27, .9); border: 1px solid var(--c-cizgi); box-shadow: var(--c-ust-isik); color: var(--c-yazi); }
+html.cila #ekKoleksiyon.e3 .k3-kilit.sende { border-color: rgba(255, 196, 128, .3); }
+html.cila #ekKoleksiyon.e3 .k3-metin b { font-weight: 700; }
+html.cila #ekKoleksiyon.e3 .k3-metin span { color: var(--c-soluk); }
+html.cila #ekKoleksiyon.e3 .k3-cubuk { background: var(--c-ray); }
+html.cila #ekKoleksiyon.e3 .k3-cubuk i { background: linear-gradient(90deg, #ff7a2f, #ffb46e); }
+html.cila #ekKoleksiyon.e3 .k3-link { color: var(--c-amber); }
+html.cila #ekKoleksiyon.e3 .k3-cira:focus-visible { outline: 2px solid var(--c-odak); outline-offset: 2px; }
+/* şerit kartı: koyu mat · sende aynı · kuşanılı amber tik ve resim kenarı · kilitli loş çukur · seçili ışık kaynağı (+ altta kor çizgi) */
+html.cila #ekKoleksiyon.e3 .k3-kart { background: var(--c-kart); border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); color: var(--c-yazi); }
+html.cila #ekKoleksiyon.e3 .k3-kart .k3-ad { font-weight: 700; }
+html.cila #ekKoleksiyon.e3 .k3-kart .k3-neden { color: var(--c-soluk); }
+html.cila #ekKoleksiyon.e3 .k3-isaret { background: var(--c-cukur); border: 1px solid rgba(255, 214, 170, .2); }
+html.cila #ekKoleksiyon.e3 .k3-kart.kusanili .k3-isaret { background: #2a1c16; border-color: rgba(255, 196, 128, .7); box-shadow: 0 0 8px -1px rgba(255, 150, 70, .6); }
+html.cila #ekKoleksiyon.e3 .k3-kart.kusanili .m3-res { border-color: rgba(255, 214, 160, .75); }
+html.cila #ekKoleksiyon.e3 .k3-kart.kilitli { background: var(--c-cukur); border-color: rgba(255, 214, 170, .07); box-shadow: none; }
+html.cila #ekKoleksiyon.e3 .k3-kart.kilitli .k3-ad { color: #8f839c; }
+html.cila #ekKoleksiyon.e3 .k3-kart.kilitli .m3-res { border-color: rgba(var(--c-nd, 183, 175, 201), .24); box-shadow: none; }
+html.cila #ekKoleksiyon.e3 .k3-kart[aria-selected="true"] { background: radial-gradient(120% 95% at 50% 0%, rgba(255, 170, 90, .3) 0%, rgba(255, 140, 60, .06) 70%), #241a26; border-color: rgba(255, 214, 160, .72);
+  box-shadow: 0 2px 0 var(--c-zemin), inset 0 -2px 0 #ffb46e, inset 0 1px 0 rgba(255, 230, 200, .16), 0 0 0 1px rgba(255, 196, 128, .3), 0 10px 26px -12px rgba(255, 122, 47, .75); }
+html.cila #ekKoleksiyon.e3 .k3-kart.kilitli[aria-selected="true"] { background: radial-gradient(120% 95% at 50% 0%, rgba(255, 170, 90, .14) 0%, rgba(255, 140, 60, 0) 70%), #17121c; }
+html.cila #ekKoleksiyon.e3 .k3-kart[aria-selected="true"] .k3-ad { color: var(--c-yazi); }
+html.cila #ekKoleksiyon.e3 .k3-kart:active { transform: translateY(2px); }
+@media (hover: hover) { html.cila #ekDolap.e3 .m3-urun:not(.kilitli):hover, html.cila #ekDolap.e3 .m3-ek:hover, html.cila #ekKoleksiyon.e3 .k3-kart:not([aria-selected="true"]):hover { border-color: rgba(255, 214, 170, .34); } html.cila #ekDolap.e3 .m3-hafta:hover { border-color: rgba(255, 214, 160, .5); } html.cila #ekDolap.e3 .m3-cip:not([aria-selected="true"]):hover, html.cila #ekKoleksiyon.e3 .m3-cip:not([aria-selected="true"]):hover { border-color: rgba(255, 214, 170, .32); } html.cila #ekKoleksiyon.e3 .k3-link:hover { color: #ffd59c; } }
+
+/* ---------- Dilim 4 · büyük yazı: küçük etiketler büyür (yukarıdaki kurallar yalnız ağırlık ve renk verir, boyları ezmez) ---------- */
+html.cila.buyuk-yazi #ekDolap.e3 .m3-bas small, html.cila.buyuk-yazi #ekDolap.e3 .m3-tur, html.cila.buyuk-yazi #ekDolap.e3 .m3-hafta .mh-sure, html.cila.buyuk-yazi #ekDolap.e3 .m3-hafta .mh-not,
+html.cila.buyuk-yazi #ekDolap.e3 .m3-ek-bilgi small, html.cila.buyuk-yazi #ekDolap.e3 .m3-ol, html.cila.buyuk-yazi #ekDolap.e3 .m3-olas p, html.cila.buyuk-yazi #ekDolap.e3 .m3-not,
+html.cila.buyuk-yazi #urunKatman.e3 .m3-bakiye, html.cila.buyuk-yazi #urunKatman.e3 .m3-yardim, html.cila.buyuk-yazi #urunKatman.e3 .m3-tur,
+html.cila.buyuk-yazi #ekKoleksiyon.e3 .k3-metin span, html.cila.buyuk-yazi #ekKoleksiyon.e3 .m3-tur { font-size: 14px; line-height: 18px; }
+html.cila.buyuk-yazi #ekDolap.e3 .m3-urun .m3-ad { font-size: 16px; line-height: 21px; }
+html.cila.buyuk-yazi #ekKoleksiyon.e3 .k3-metin b { font-size: 15px; line-height: 19px; }
+html.cila.buyuk-yazi #ekKoleksiyon.e3 .k3-ad { font-size: 13px; line-height: 16px; }
+
+/* ---------- Dilim 4 · hareket azaltma: kart ve çip basışında kayma yok ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html.cila #ekDolap.e3 .m3-cip, html.cila #ekKoleksiyon.e3 .m3-cip, html.cila #ekKoleksiyon.e3 .k3-kart { transition: none; }
+  html.cila #ekDolap.e3 .m3-cip:active, html.cila #ekKoleksiyon.e3 .m3-cip:active, html.cila #ekKoleksiyon.e3 .k3-kart:active, html.cila #ekDolap.e3 .m3-hafta:active, html.cila #ekDolap.e3 .m3-urun:active, html.cila #ekDolap.e3 .m3-ek:active { transform: none; }
+}

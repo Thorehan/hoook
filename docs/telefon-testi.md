@@ -495,6 +495,21 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 122. Fener ışığı Dilim 4, Market ve Koleksiyon (v0.99.103, Görev 33, 15 dk)
+Öntanımlı görünüş yine bugünkü gibi; Market ve Koleksiyon yalnız anahtarla yeni (https://thorehan.github.io/hoook/?cila=1, bir kez açmak yeter).
+- [ ] Market'i aç: mor zemin ve krem fiyat hapları yok; koyu sayfa, koyu kartlar, ince sıcak çizgi. Haftanın ürünü kartı ekranın en ışıklı yeri mi (sol üstten sıcak ışık, üst kenarda ince çizgi)? "HAFTANIN ÜRÜNÜ" ve "GÜNLÜK VİTRİN" başlıkları amber mi?
+- [ ] Nadirlik bir bakışta: Nadir mavi, Destansı mor, Efsane altın (hafif hâle), bölge ödülü yeşil, Sıradan nötr; resmin çevresindeki ince kenar ve üstten ışık o renkte, rozetin yazısı da o renkte mi? Renkleri karıştırmadan ayırabiliyor musun?
+- [ ] Fiyatlar: yeten fiyat krem sayı koyu hapta; yetmeyen ve satılmayan (ETKİNLİK, HAFTASI GELİNCE …) loş ama okunuyor mu? SENDE kesik çizgili soluk, KUŞANILDI amber ve hafif ışıklı: hangisinin sende, hangisinin kuşanılı olduğu hemen ayrılıyor mu?
+- [ ] Vitrinde indirimli ürünün "%50" şeridi kor ışık mı? "Yeni" noktaları turuncu ve hafif ışıklı mı?
+- [ ] Video ile: kutu kartında izlenen videolar kor çubuk; video ateşböceği merdiveninde izlenenler sönük amber, sıradaki kor mu? Bugünlük bitince kart loş mu?
+- [ ] Raflara in: çip çubuğu kaydırınca üstte yapışık kalıyor mu, arkası koyu mu? Seçili çip ışıklı ve altında kor çizgi; başka rafa geçince (Kanca, Uçuş izi …) kartlar doğru mu? Uzun uzun aşağı yukarı kaydır (özellikle ucuz telefonda): takılma var mı?
+- [ ] Bir ürüne dokun: ürün sayfası önizlemesi, nadirlik satırı, AL · fiyat, "Bakiyen a → b". Parası yetmeyen bir ürün: "n eksik" yazısı okunuyor mu, "Nereden kazanılır?" kutusu koyu mu? Vitrindeki indirimli ürünün "Video izle, %50 indirim" düğmesinin yazısı okunuyor mu?
+- [ ] Bir ürün al: "Alındı ve kuşanıldı", "Koleksiyon'da gör" çalışıyor mu? Ekonomi aynı mı (fiyat düştü, eşya sende)?
+- [ ] Koleksiyon'u aç: mor zemin yok, Çıra'nın ışık konisi koyu kuyuda. Şeritte seçili kart ışıklı ve altında kor çizgi; kuşanılı kartta amber tik ve resim kenarı; kilitli kartlar loş ve kilitli; sende olanlar normal. Bir bakışta seçili, kuşanılı ve kilitli ayrılıyor mu?
+- [ ] Kilitli bir eşya seç (ör. Volkan taşı): "Market'te · fiyat" düğmesi, açıklama kutusu koyu mu? Işık seviyesiyle açılan bir uçuş izi: ilerleme çubuğu kor mu? Lig ödülü: "Haftalık" bağlantısı amber mi?
+- [ ] Sende olan bir eşyada Kuşan, kuşanılıda Çıkar çalışıyor mu? Çerçeve ve Rozet sekmesinde "Henüz … yok" kutusu okunuyor mu?
+- [ ] Büyük yazı ve İngilizce ile Market, ürün sayfası ve Koleksiyon: kesik ya da taşan yazı var mı? Anahtarı kapat (https://thorehan.github.io/hoook/?cila=0): Market ve Koleksiyon bugünkü görünüşe döndü mü?
+
 ## 121. Fener ışığı Dilim 3, harita ve bölüm listesi (v0.99.102, Görev 33, 15 dk)
 Öntanımlı görünüş yine bugünkü gibi; harita ve liste yalnız anahtarla yeni (https://thorehan.github.io/hoook/?cila=1, bir kez açmak yeter).
 - [ ] Haritayı aç (ana ekranda bölüm başlığı ya da OYNA'nın yanındaki harita): üstte ahşap kiriş ve eğik krem tabela yok; koyu şerit, düz "Hikâye", yıldız hapı ve Liste düğmesi. Duvar koyu ama bölgeler hâlâ ayrılıyor mu (Taş yeşilimsi, Maden bakır, Kristal mor, Kule mavi)?
