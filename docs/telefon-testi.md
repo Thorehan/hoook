@@ -495,6 +495,15 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 118. Arayüz cilası vitrini, üç yön (v0.99.99, Görev 32, 15 dk)
+- [ ] Telefonda aç: https://thorehan.github.io/hoook/vitrin/asama6.html (oyunun kendisi değişmedi). Üstte A / B / C arasında geç; seçim adreste kalıyor mu (sayfayı yenile)?
+- [ ] Her yönde düğmelere bas ve basılı tut: kalın kenara oturma hissi hangisinde en iyi? Ses düğmesini aç: hangi yönün sesleri ve titreşimi oyuna yakışıyor, hangisi yorucu?
+- [ ] Sonuç kartı: üç durumu (2★ yeni, 2★ en iyi 3★, 3★ rekor) dene ve yeniden oynat: yıldızların oturuşu, sayan ödül, rekor rozeti akıcı mı, takılma var mı?
+- [ ] Pencere: Satın alma onayı → AL, Ödül → Al, Hata → Tekrar dene. Geliş ve çıkış hızı uygun mu (A'nın sallanarak inişi uzun mu)? Perdeye dokununca kapanıyor mu?
+- [ ] Bildirim: "Üçü art arda": üst üste binmeden sırayla geliyor mu? Birini parmakla yukarı ya da yana kaydır: kapanıyor mu, kısa kaydırınca yerine dönüyor mu?
+- [ ] Ana ekran: sekmelere dokun; alt sekme ve OYNA her yönde rahat mı? EN ve "Aa · Büyük yazı" ile bir kez daha bak: kesik ya da taşan yazı var mı?
+- [ ] Karar: A / B / C / A + C'nin ödül ışığı? (yaklasim.md §12)
+
 ## 117. 72 Akış hedefi, zincirli bölüm sayımı, en iyi satırı (v0.99.98, Görev 31b, 10 dk)
 - [ ] 49 Parlak Zincir (ya da başka zincirli bölüm): haritadaki bölüm sayfası, listedeki noktalar ve sonuç kartı aynı ateşböceği sayısını mı gösteriyor (49'da 7)? Liste kartındaki noktalar ikinci satıra taşınca düzgün mü duruyor (79'da 11 + 2)?
 - [ ] Daha önce 3★ aldığın zincirli bir bölüm hâlâ 3★ mı, bölge tabelası ve üst sayaç düşmedi mi?
