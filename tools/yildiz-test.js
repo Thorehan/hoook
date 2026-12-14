@@ -77,5 +77,27 @@ const pil = { hikayeV: GC.SURUM_MAKARA, best: { 5: { done: true, ff: 2, perfect:
 GC.yildizGecis(pil, n => (n === 5 ? 2 : 1)); ok(pil.best[5].yz === 2 && pil.best[6].yz === 2 && pil.hikayeV === 8, 'v0.99.92–96 pilot kaydı da geçer');
 const yeniPilot = { hikayeV: GC.SURUM_YILDIZ, best: {} }; ok(GC.yildizGecis(yeniPilot, ffSay) === false, 'yeni pilot kaydında geçiş yok');
 
+// ---- v0.99.98: "en iyi" satırı yalnız bu koşu en iyiden düşükse; zincirli bölümlerde ateşböceği sayısı her yerde aynı ----
+ok(/var yEniyi = yKosu < yEski \? dl\('en iyi: \{y\}'/.test(src), '"en iyi" satırı yalnız yKosu < yEski (eşit ya da rekorsa yok)');
+const eniyi = (yEski, yKosu) => yKosu < yEski; // game.js → showLevelResult ile aynı koşul
+ok(!eniyi(2, 2) && !eniyi(2, 3) && !eniyi(0, 1) && eniyi(3, 1) && eniyi(3, 2), 'eşit koşuda ve rekorda satır yok, düşük koşuda var');
+ok(Y.yildizIpucu({ done: true, yz: 2 }, 3) === '3★: üç madalyayı aynı koşuda al', '2★ koşuda ipucu tek başına');
+const FT = new Function(islev('ffToplam') + '\nreturn ffToplam;')();
+const G = require('../js/gen.js'), E = require('../js/engine.js');
+let uymaz = [], zincirli = 0;
+for (let n = 1; n <= 166; n++) {
+  const d = n <= 83 ? G.createKisa(n) : G.createKisaIkinci(n - 83), k = E.createSim(d).fireflies.length;
+  if ((d.fireflies || []).some(f => f[2] != null)) zincirli++;
+  if (FT(d) !== k) uymaz.push(n);
+}
+ok(!uymaz.length, 'ffToplam sonuç kartının sayısıyla (motor s.fireflies) aynı, 1–166' + (uymaz.length ? ' (uymayan ' + uymaz.join(',') + ')' : ''));
+ok(zincirli === 18, 'zincirli bölüm 18 (9 + ikinci yolculuk), bulunan ' + zincirli);
+ok(FT(G.createKisa(49)) === 7 && FT(G.createKisaIkinci(49)) === 7, '49 Parlak Zincir: 1 halka + 6 zincir = 7 (harita, liste, sayfa, kart)');
+const scr = fs.readFileSync(path.join(__dirname, '../js/screens.js'), 'utf8');
+ok(/ff = G\.ffToplam\(d\)/.test(scr) && /var ffN = G\.ffToplam\(curDef\)/.test(scr), 'screens.js harita, liste, bölüm sayfası (goalsOf) ve ana ekran ffToplam kullanır');
+ok(!/r\[2\] === 'ff'; \}\)\.length/.test(scr), 'screens.js kendi ateşböceği sayımını yapmaz');
+ok(/ffHalka\(levelDef\(n\)\)/.test(src), 'yıldız geçişi v0.99.97 sayımıyla (gösterilen yıldız düşmez)');
+ok(/akis: 10, takip: 18,/.test(fs.readFileSync(path.join(__dirname, '../js/bolumler.js'), 'utf8')) && G.createKisa(72).flow === 12 && G.createKisaIkinci(72).flow === 12, '72 Uzun Akış hedefi x12 (ikinci yolculukta 155 de)');
+
 console.log(bad ? bad + ' HATA' : 'yildiz-test: hepsi geçti');
 process.exitCode = bad ? 1 : 0;

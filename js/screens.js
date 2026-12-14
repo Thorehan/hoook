@@ -423,7 +423,7 @@
     yolCipi();
     sarnicDuyur();
     // bu bölümün hedefleri: ateşböceği noktaları + kusursuz + akış (Sarnıç'ta serbest ateşböcekleri de sayılır: sonuç kartıyla aynı)
-    var ffN = (curDef.rings || []).filter(function (r) { return r[2] === 'ff'; }).length + (sar || curDef.pilot ? (curDef.fireflies || []).length : 0);
+    var ffN = G.ffToplam(curDef); // v0.99.98: tek kaynak (zincir dahil)
     var hd = '';
     for (var k = 0; k < ffN; k++) hd += '<i class="' + (k < (cb.ff || 0) ? 'var' : '') + '"></i>';
     hd += '<i class="m' + (cb.perfect ? ' var' : '') + '"></i><i class="m' + (cb.flow ? ' var' : '') + '"></i>';
@@ -2641,7 +2641,7 @@
   function groupOf(n) { if (G.sarnicMi && G.sarnicMi(n)) { var q = G.sarnicKisim(n); return { a: q.a, b: q.b, ad: q.ad }; } var r = G.bolgeAraligi(n); return { a: r.a, b: r.b, ad: G.bolgeAdi(r.a) }; }
   function adOf(d) { return d.sarnic ? tx(d.name) : d.name; } // Sarnıç bölüm adları sözlükten (v0.99.51)
   function goalsOf(n) {
-    var d = G.levelDef(n), ff = (d.rings || []).filter(function (r) { return r[2] === 'ff'; }).length + (d.sarnic || d.pilot ? (d.fireflies || []).length : 0); // Sarnıç ve pilot (v0.99.92): serbest ateşböcekleri de (sonuç kartıyla aynı)
+    var d = G.levelDef(n), ff = G.ffToplam(d); // v0.99.98: tek kaynak (game.js → ffToplam; zincir dahil bütün ateşböcekleri, sonuç kartıyla aynı)
     var b = (save().best || {})[n] || {};
     var got = Math.min(ff, b.ff || 0) + (b.perfect ? 1 : 0) + (b.flow ? 1 : 0);
     return { d: d, b: b, ff: ff, total: ff + 2, got: got, y: G.yildiz ? G.yildiz(b, ff) : 0 };
@@ -3040,7 +3040,7 @@
     var ffVar = done && ffT > 0 && (b.ff || 0) >= ffT, pVar = done && !!b.perfect, aVar = done && !!b.flow, ip = G.yildizIpucu ? G.yildizIpucu(b, ffT) : '';
     var nxt = yolNext(G.yolOf ? G.yolOf(n) : 'kuyu');
     var bilgi = !done ? (n === nxt ? 'Sıradaki bölüm' : 'Henüz geçilmedi') :
-      (b.time ? tx('En iyi {t} sn', { t: b.time.toFixed(1).replace('.', yerKod() === 'tr-TR' ? ',' : '.') }) : tx('Geçildi')) + (ip ? ' · ' + ip : g.y >= 3 ? ' · ' + tx('bütün madalyalar') : '');
+      (b.time ? tx('En iyi {t} sn', { t: b.time.toFixed(1).replace('.', yerKod() === 'tr-TR' ? ',' : '.') }) : tx('Geçildi')) + (ip ? ' · ' + ip : g.y >= 3 && ffVar && pVar && aVar ? ' · ' + tx('bütün madalyalar') : ''); // v0.99.98: zincirli bölümde eski 3★ korunur ama madalya eksikse yazmaz
     var aclA = n === nextLevel() ? aclBurada(n) : null, sy = !!d.sarnic;
     function md(ok, ik, ad, alt, e) { return '<div class="hr-madalya' + (ok ? ' var' : '') + '" style="--e:' + e + 'deg">' + (ik || '') + '<b>' + ad + '</b><span>' + alt + '</span></div>'; }
     $('hrSayfa').innerHTML =

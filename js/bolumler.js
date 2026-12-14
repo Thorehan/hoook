@@ -700,7 +700,7 @@
     { no: 71, ad: 'Akıntı Zinciri', kaynak: [21, 2], bolge: 3, akis: 12, takip: 18,
       ipucu: 'İki akıntı, rüzgâr ve parlak zincir: akışı hiç koparma.',
       bolmeler: [{ tur: 'sina', n: 24, dy: [185, 228], kapi: 3, zincir: 1, ff: 1, akinti: 2, yazilar: [] }] },
-    { no: 72, ad: 'Uzun Akış', kaynak: [21, 3], bolge: 3, akis: 13, takip: 18,
+    { no: 72, ad: 'Uzun Akış', kaynak: [21, 3], bolge: 3, akis: 10, takip: 18, // v0.99.98 (Görev 31b, Fable): 13 → 10, Akış hedefi x16 → x12 (üç madalya aynı koşuda alınabilsin)
       ipucu: 'Rüzgâr, fırlatma yolu, zincir ve akıntı. TAM bırakarak tırman; alevi koru.',
       bolmeler: [{ tur: 'ustalik', n: 26, dy: [185, 232], kapi: 3, dal: 1, zincir: 1, ff: 1, akinti: 1, yazilar: [] }] },
     { no: 73, ad: 'İki Yol', kaynak: [22, 0], bolge: 3, akis: 10, takip: 18,

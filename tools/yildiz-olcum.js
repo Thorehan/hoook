@@ -5,6 +5,8 @@
 //   PILOT=1 node tools/yildiz-olcum.js 3 1 18                             → ilk bölge pilotu (kapı önerisi de)
 //   node tools/yildiz-olcum.js --uc [ilk] [son]                           → üç madalya aynı koşuda alınabiliyor mu (usta + arama)
 //   ARA=20000 node tools/yildiz-olcum.js --uc 72 72                       → arama koşusu sayısı (varsayılan 1500)
+//   MADALYA=1 node tools/yildiz-olcum.js 4 72 72                          → hücreye geçiş koşularında madalya oranları (A ateşböceği, K Kusursuz, F Akış, 3 üçü)
+//   AKIS=72:12 node tools/yildiz-olcum.js ...                              → o bölümün Akış hedefini bu değerle dener (yalnız ölçüm)
 const E = require('../js/engine.js');
 const G = require('../js/gen.js');
 const C = E.CFG;
@@ -104,7 +106,8 @@ const MOD = [
   ['yavaş', 'yavas', 0.05, false, 0], ['akış', 'akis', 0.05, false, 60], ['usta', 'akis', 0, true, 55],
   ['bocalayan', 'bocala', 0.12, false, 0], ['spam', 'spam', 0, false, 0]
 ];
-const defOf = no => G.createKisa(no);
+const AKIS = {}; (process.env.AKIS || '').split(',').filter(Boolean).forEach(x => { const [no, v] = x.split(':').map(Number); AKIS[no] = v; });
+const defOf = no => { const d = G.createKisa(no); if (AKIS[no]) d.flow = AKIS[no]; return d; };
 
 if (UC) {
   // üç madalya aynı koşuda: önce modeller (usta birak 35–90, dikkatli, hatasız, akış), bulunamazsa rastgele arama (en çok ARA, 1500 koşu)
@@ -141,15 +144,17 @@ console.log(`Yıldız ölçümü (${PILOT ? 'PILOT=1' : 'parametresiz'}), bölü
 for (let no = ILK; no <= SON; no++) {
   const def = defOf(no);
   const hucre = MOD.map(([ad, tarz, p, ara, birak]) => {
-    const n = tarz === 'spam' ? Math.min(N, 3) : N; let s1 = 0, se = 0, sy = 0; const L = [];
+    const n = tarz === 'spam' ? Math.min(N, 3) : N; let s1 = 0, se = 0, sy = 0; const L = [], mo = { A: 0, K: 0, F: 0, U: 0, n: 0 };
     for (let k = 1; k <= n; k++) {
       const r = rng((no * 31 + k) * 977 + Math.round(p * 1000) + 5);
       const m1 = gec(def, tarz, p, r, ara, birak), m2 = m1 && gec(def, tarz, p, r, ara, birak), m3 = m2 && gec(def, tarz, p, r, ara, birak);
       const y1 = yildiz(m1), ye = yildiz([m1, m2, m3].filter(Boolean).reduce(birlesim, null)), yy = Math.max(y1, yildiz(m2), yildiz(m3));
+      [m1, m2, m3].filter(Boolean).forEach(m => { mo.n++; if (m.ates) mo.A++; if (m.kusursuz) mo.K++; if (m.akis) mo.F++; if (m.ates && m.kusursuz && m.akis) mo.U++; });
       const D = dag[ad]; D.ilk[y1]++; D.eski[ye]++; D.yeni[yy]++; s1 += y1; se += ye; sy += yy; L.push([y1, yildiz(m2), yildiz(m3)]);
     }
     const D = dag[ad]; D.tIlk += s1 / n; D.tEski += se / n; D.tYeni += sy / n; D.bolum[no] = L;
-    return `${ad} ${(s1 / n).toFixed(1)}/${(se / n).toFixed(1)}/${(sy / n).toFixed(1)}`;
+    const yz = k => mo.n ? Math.round(100 * mo[k] / mo.n) + '%' : '-';
+    return `${ad} ${(s1 / n).toFixed(1)}/${(se / n).toFixed(1)}/${(sy / n).toFixed(1)}` + (process.env.MADALYA ? ` [${mo.n} koşu A${yz('A')} K${yz('K')} F${yz('F')} 3:${yz('U')}]` : '');
   });
   console.log(`${String(no).padStart(3)} ${def.name.slice(0, 14).padEnd(14)} ${hucre.join(' · ')}`);
 }

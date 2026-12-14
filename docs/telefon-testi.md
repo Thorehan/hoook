@@ -495,6 +495,12 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 117. 72 Akış hedefi, zincirli bölüm sayımı, en iyi satırı (v0.99.98, Görev 31b, 10 dk)
+- [ ] 49 Parlak Zincir (ya da başka zincirli bölüm): haritadaki bölüm sayfası, listedeki noktalar ve sonuç kartı aynı ateşböceği sayısını mı gösteriyor (49'da 7)? Liste kartındaki noktalar ikinci satıra taşınca düzgün mü duruyor (79'da 11 + 2)?
+- [ ] Daha önce 3★ aldığın zincirli bir bölüm hâlâ 3★ mı, bölge tabelası ve üst sayaç düşmedi mi?
+- [ ] 72 Uzun Akış: kart ve bölüm sayfası Akış hedefini x12 mi gösteriyor? Üç madalyayı aynı koşuda alabiliyor musun? Akış madalyası artık çok mu kolay ("Uzun Akış" adına yakışıyor mu)?
+- [ ] Bir bölümü en iyinden düşük yıldızla geç: kartta "en iyi: n★" var mı? Aynı yıldızla ya da rekorla geçince satır yok mu (2★ koşuda yalnız "3★: üç madalyayı aynı koşuda al")?
+
 ## 116. Yıldız tek koşuda (v0.99.97, Görev 31, 10 dk)
 Hikâye'de daha önce geçtiğin bir bölüm (yıldızların güncellemeden önceki gibi mi duruyor?) ve yeni bir bölüm.
 - [ ] Güncellemeden sonra haritadaki ve listedeki yıldızlar, bölge tabelası ve üst sayaç eskisiyle aynı mı (hiçbiri düşmedi mi)?

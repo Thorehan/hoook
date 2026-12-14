@@ -4154,8 +4154,12 @@
     var m = (ffT > 0 && (b.ff || 0) >= ffT ? 1 : 0) + (b.perfect ? 1 : 0) + (b.flow ? 1 : 0);
     return m >= 3 ? 3 : m >= 1 ? 2 : 1;
   }
-  // bölümün ateşböceği madalyası için gereken sayı (harita, bölüm sayfası, bölge sonu): halkalar + Sarnıç ve pilotta serbest ateşböcekleri
-  function ffToplam(d) { return (d.rings || []).filter(function (r) { return r[2] === 'ff'; }).length + (d.sarnic || d.pilot ? (d.fireflies || []).length : 0); }
+  // bölümün ateşböceği madalyası için gereken sayı, tek kaynak (sonuç kartı, harita, liste, bölüm sayfası, ana ekran, bölge sonu):
+  // halkalar + serbest ateşböcekleri (Sarnıç, pilot, zincir). Motorun s.fireflies sayısıyla aynı. v0.99.98 (Görev 31b): zincirli
+  // bölümlerde harita eskiden yalnız halkaları sayıyordu; kartın kuralı (zincir dahil hepsi) her yerde geçerli.
+  function ffToplam(d) { return (d.rings || []).filter(function (r) { return r[2] === 'ff'; }).length + (d.fireflies || []).length; }
+  // v0.99.97'deki sayım (zincirli bölümde yalnız halkalar): yalnız yıldız geçişi için, o sürümde gösterilen yıldız düşmesin
+  function ffHalka(d) { return (d.rings || []).filter(function (r) { return r[2] === 'ff'; }).length + (d.sarnic || d.pilot ? (d.fireflies || []).length : 0); }
   // ---------- ilk bölge pilotu (v0.99.92, Görev 26; js/pilot.js) ----------
   // Yıldız kapısı: KAPI.bolum, sıralı ilerlemeye ek olarak KAPI.ilk–KAPI.son bölümlerinden KAPI.yildiz yıldız ister.
   function pilotYildiz() {
@@ -4320,7 +4324,7 @@
     var kraliceOd = sim.kralice && !b.kralice && !PILOT ? EKO.kazan(save, EKO.KRALICE_ATES) : 0; // v0.99.19: bir kez (v0.99.92: pilotta ödül yok)
     var yYeni = yildiz(yeniKayit, ffT), yIpucu = yildizIpucu(yeniKayit, ffT);
     // sonuç kartı bu koşunun yıldızını gösterir; rekor değilse küçük satırda en iyi tek koşu (v0.99.97)
-    var yEniyi = yKosu > yEski ? '' : dl('en iyi: {y}', { y: yYeni + IKS('yildiz') });
+    var yEniyi = yKosu < yEski ? dl('en iyi: {y}', { y: yYeni + IKS('yildiz') }) : ''; // v0.99.98: yalnız bu koşu en iyiden düşükse
     noteStats(speed, reward);
     if (levelNo < BOLUM_SAYI && levelNo + 1 > save.maxLevel) save.maxLevel = levelNo + 1;
     if (levelNo === SARNIC_KAPI && first && SARNIC_YAYIN) { save.yol = 'sarnic'; save.sarnicDuyuru = true; } // v0.99.51 (Fable S1): 83 ilk kez geçilince etkin yol Sarnıç; açılış kartı gerekmez (sonuç kartı duyurur)
@@ -5365,7 +5369,7 @@
   (function yildizGecisi() {
     var GC = window.KuyuGecis;
     if (!GC || !GC.yildizGecis) return;
-    if (GC.yildizGecis(save, function (n) { return (n >= 1 && n <= BOLUM_SAYI) || sarnicMi(n) ? ffToplam(levelDef(n)) : null; })) persist();
+    if (GC.yildizGecis(save, function (n) { return (n >= 1 && n <= BOLUM_SAYI) || sarnicMi(n) ? ffHalka(levelDef(n)) : null; })) persist();
   })();
   window.KuyuGame = {
     startKapisma: function (mod, guc, tohum, o) { ac(); startKapisma(mod, guc, tohum, o); }, // v0.99.35: ana ekrandaki Kapışma etiketinden (guc null: bot gücü kayıttan)
