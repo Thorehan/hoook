@@ -271,11 +271,17 @@
   function hikayeKapat() { $('hikayeKart').classList.add('gizlen'); setTimeout(function () { $('hikayeKart').hidden = true; }, 300); }
   $('hikayeKart').addEventListener('click', function () { clearTimeout(hikayeT); hikayeKapat(); });
   var toastT = null;
+  // v0.99.100: Fener ışığı (html.cila, ?cila=1) açıkken bildirim solarak çıkar ve kısa bir ses verir (bugün sessiz bir an); kapalıyken aynı
+  var CILA = !!(window.KuyuGorunum && window.KuyuGorunum.cila);
   function toast(msg, ms) {
     var b = $('bildirim');
     b.textContent = msg; b.hidden = false;
     clearTimeout(toastT);
-    toastT = setTimeout(function () { b.hidden = true; }, ms || 2400);
+    if (CILA) { b.classList.remove('cik'); if (G.sfx && G.sfx.cBildirim) G.sfx.cBildirim(); }
+    toastT = setTimeout(function () {
+      if (!CILA || reduceMotion) { b.hidden = true; return; }
+      b.classList.add('cik'); toastT = setTimeout(function () { b.hidden = true; b.classList.remove('cik'); }, 230);
+    }, ms || 2400);
   }
 
   function cleanName(s) { return String(s || '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); }

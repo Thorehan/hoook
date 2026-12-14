@@ -74,6 +74,7 @@ Paketle birlikte `fonts/OFL.txt` ve her ailenin telif satırı (`fonts/LISANS.md
 
 - **Kontur:** her panelde ve düğmede 2 px `--k`.
 - **Gölge:** yalnız katı "taban" gölgesi, aşağı doğru: panel `0 3px 0`, birincil düğme `0 4px 0`. **Bulanık gölge yok**, `backdrop-filter` yok.
+- **Işık istisnası (v0.99.100, Görev 33, Fable):** bulanıklık yalnız **ışık** için açıktır: hâle (ana eylemin çevresi), parıltı (seçili sekme, açık anahtar, yanan yıldız), ışık konisi. Işık sıcak ve açıktır (kor ya da krem tonu, saydam); koyu renkli bulanık **düşen gölge yine yok**, `backdrop-filter` yine yok. Ayrıntı §16.
 - **Üst ışık:** panelde `inset 0 1px 0 rgba(255,255,255,.10)`, düğmede `inset 0 2px 0 rgba(255,255,255,.35)`. Işık her yerde yukarıdan gelir: sahnedeki ışık konisi, ikonların sol üst parlaması ve iç ışık aynı yönde.
 - **Köşe:** panel 16, kart 20, hap ve düğme tam yuvarlak (999), madalyon daire.
 - Kutuya hapsetme yok: başlık, Çıra ve sahne çerçevesiz. Panel yalnız dokunulan öğede.
@@ -544,3 +545,16 @@ Gerçek oyun görüntüleri: [360×640 TR](asama4/uygulama-84-360x640_tr.jpg), [
 - **Oyun nesnesi ikonları (`js/ikon.js` → `n_*`, 25 ikon):** INTRO'daki bütün nesneler E dilinde: koyu kontur `#1a0f2e`, düz dolgu, 48'de parlama ve ayrıntı. Halka biçimli nesneler (ateşböceği, hız, yay, kor, sarkaç, geçit, zincir, fırlatma, yüzen, çark) halkanın kendisi, ötekiler (ahşap, kutu, su, kalkan, fener, kanat) halkaya asılı. Çıra küçük kor top + göz. 24 kademesi için `VB24` sınır kutusu tarayıcıda ölçüldü. Kullanım `game.js` → `introIk(k, boy)`: tanıtım kartı 52, iki satırlı kart 44, asılı etiket 24, Akış kazanımı 22; `?eski=oyun` eski INTRO çizimi. Asılı etiketteki ikon kutusu kalktı (ikonun kendi konturu var).
 - **Güç göstergesi (`gucHudO4`):** rozet satırının (Günlük'te "3 yıldız için" satırının) 24 px altında, solda 12 px pay; 32 px koyu daire (`rgba(26,20,48,.86)`), 2 px `#0b0714` kontur, soluk iz üstünde güç renginde kalan süre yayı (yuvarlak uç), aynı `gucSimge`. Konum güç ilk görününce bir kez ölçülür, güç bitince sıfırlanır. Süre, sıra ve mantık aynı.
 - **Kare süresi (390×844, 34. bölüm, üç güç açık, 600 kare ortalaması; ilk ısınma koşusu hariç 8 ölçüm, ms):** v0.99.84 ortanca 0,49 (0,42–0,55), v0.99.85 ortanca 0,48 (0,40–0,80, bir aykırı). Güçsüz kare her iki sürümde 0,35–0,62. Fark gürültü içinde.
+
+## 16 · Fener ışığı (C) · Aşama 6, anahtarla (Görev 33, 14/12/2026)
+
+Törehan 14/12: yön **C · Fener ışığı** (vitrin `vitrin/asama6.html`, Görev 32). Askıda Menü'nün ahşap/kâğıt/ip dili arayüzde yerini C'ye bırakır; ekran ekran, dilim dilim. Öntanımlı görünüş bütün ekranlar bitip Törehan telefonda onaylayana dek **değişmez**.
+
+- **Anahtar:** `?cila=1` açar ve cihazda kalır (`localStorage` `hoook.cila`; kayıt `kuyu.v2`'den ayrı, yedek kodu `KUYU1.` bunu taşımaz), `?cila=0` kapatır. `js/gorunum.js` → `<html class="cila">`, `KuyuGorunum.cila`. `?eski=1` ile birlikte açılmaz.
+- **Dosya:** `css/cila.css`, yalnız anahtar açıkken yüklenir (`gorunum.js` ayrıştırıcıya yazar, arayuz.css'ten sonra). Her kural `html.cila` altında; keyframe adları `c…` ön ekli. Anahtar kapalıyken dosya hiç yüklenmez (piksel kanıtı `asama6/dilim1.md` §3).
+- **Belirteçler:** yeni `--c-*` (zemin `#09070d`, yazı `#f3e7d3`, soluk `#ada1b9`, amber etiket `#ffbf7a`, kart `#1b1522 → #15101b`, çukur `#120e17`, ray `#241c2c`, ince sıcak çizgi `rgba(255,214,170,.14)` 1 px, vurgu ışığı `#ffc480 → #ff8f43 → #ff7a2f`, vurgu yazısı `#1c0d06`, taban `#8c3a12`, ikincil `#251d30 → #1d1726`, kapalı `#17121c`/`#6d6377`, odak `#ffbf7a`). `--g-*` yalnız boyanan yüzeylerde C'ye döner (ana ekran, sekme çubuğu, ekran pencereleri, bildirim, sonuç kartı, `g-dugme`); koşu içi HUD `--g-*` değerlerini korur.
+- **Derinlik:** kontur 1 px sıcak ince çizgi; taban 2 px (`0 2px 0`); üst ışık `inset 0 1px 0`. Köşe: düğme 16, kart 20, küçük 12.
+- **Hareket:** dokunuş 140 ms, kısa 280, giriş 420, çıkış 220 (sık pencereler kısa; `pencereKapat` 230 ms), uzun ışık solması 1200. Eğriler çıkış `(.25,.7,.3,1)`, giriş `(.45,0,.7,.4)`, sakin `(.4,0,.2,1)`. Yalnız `opacity` ve `transform`; yakınlaşma, büyüme ve aşma yok. Hareket azaltmada hepsi kapalı.
+- **Ses:** bugünkü sesler aynı; yalnız bugün sessiz anlara C takımından: bildirim (880 + 1320 Hz, çok kısık), sonuç kartında yanan her yıldız (1047 / 1319 / 1568 Hz). Titreşim bugünkü tek profil. Ses efektleri kapalıysa çalmaz.
+- **E ikonları koyu zeminde:** ince açık dış kenar `drop-shadow(0 0 .6px rgba(255,236,212,.9))` (ikon yeniden çizilmez); boyanan yüzeylerde. Öneri ve görüntü `asama6/dilim1.md` §4.
+- **Dilim 1 (v0.99.100):** belirteçler, düğme takımı (ana · ikincil · kapalı · yükleniyor · odak), pencere kalıbı (`.katman-ust` pano ve alt sayfa: perde, kart, üst ışık çizgisi, düz başlık), bildirim, sekme, anahtar, ana ekran, alt sekme çubuğu, sonuç kartı. Sıradaki dilimler ve yarım boyalı ekranlar `asama6/dilim1.md` §6–7.

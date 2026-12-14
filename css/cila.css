@@ -1,0 +1,215 @@
+/* =====================================================================
+   v0.99.100 · Fener ışığı (C) · Dilim 1 (Görev 33; docs/gorsel-dil/asama6/dilim1.md, sistem.md §16)
+   Anahtar: ?cila=1 açar ve bu cihazda kalır, ?cila=0 kapatır (js/gorunum.js, localStorage 'hoook.cila').
+   Bu dosya yalnız anahtar açıkken yüklenir (gorunum.js) ve her kuralı html.cila altındadır: anahtar kapalıyken oyun v0.99.99 ile piksel piksel aynıdır.
+   Kaynak: vitrin/cila.css .cila-c (Görev 32 vitrini; vitrin kendi dosyasıyla çalışmaya devam eder).
+   Kapsam: belirteçler, düğme takımı, pencere kalıbı (ekran pencereleri .katman-ust), bildirim, sekme, anahtar, ana ekran,
+   alt sekme çubuğu, sonuç kartı. Koşu içi HUD, oyun alanı ve koşu içi pencereler (duraklatma, tanıtım, sönme, soru) dışarıda.
+   Kurallar: bulanık gölge yalnız ışık (hâle, parıltı) için; koyu düşen gölge yok, derinlik 2 px taban. Hareket yalnız solma ve
+   kayma (opacity, transform); yakınlaşma ya da büyüme yok. Fare üstü kuralları @media (hover: hover) içinde (tools/hover-test.js).
+   ===================================================================== */
+
+/* ---------- belirteçler: C takımı (yeni adlar --c-*, tek başına hiçbir şeyi boyamaz) ---------- */
+html.cila {
+  --c-zemin: #09070d;
+  --c-yazi: #f3e7d3; --c-soluk: #ada1b9; --c-amber: #ffbf7a; --c-sekme-yazi: #d9ccb8; --c-edilgen: #8f839c;
+  --c-kart: linear-gradient(180deg, #1b1522 0%, #15101b 100%); --c-kart-alt: #15101b; --c-kart-2: #1f1828; --c-cukur: #120e17; --c-ray: #241c2c;
+  --c-cizgi: rgba(255, 214, 170, .14); --c-cizgi-sicak: rgba(255, 196, 128, .4);
+  --c-ust-isik: inset 0 1px 0 rgba(255, 220, 180, .07);
+  --c-vurgu: radial-gradient(130% 120% at 50% 0%, #ffc480 0%, #ff8f43 45%, #ff7a2f 100%);
+  --c-vurgu-bas: radial-gradient(130% 120% at 50% 0%, #f5b06a 0%, #f47e36 45%, #e0601a 100%);
+  --c-vurgu-yazi: #1c0d06; --c-vurgu-kalin: #8c3a12; --c-vurgu-kenar: rgba(255, 214, 160, .7);
+  --c-ikincil: linear-gradient(180deg, #251d30 0%, #1d1726 100%); --c-ikincil-kalin: #0f0b14;
+  --c-kapali: #17121c; --c-kapali-yazi: #6d6377; --c-kapali-kalin: #0c090f;
+  --c-odak: #ffbf7a;
+  --c-hale: 0 0 0 1px rgba(255, 196, 128, .55), 0 10px 32px -10px rgba(255, 122, 47, .7); /* ışık: bulanıklık yalnız burada (sistem.md §16) */
+  --c-hale-bas: 0 0 0 1px rgba(255, 196, 128, .4), 0 6px 20px -10px rgba(255, 122, 47, .5);
+  --c-perde: radial-gradient(70% 55% at 50% 48%, rgba(9, 7, 13, .55) 0%, rgba(5, 4, 8, .9) 100%);
+  --c-r-dugme: 16px; --c-r-kart: 20px; --c-r-kucuk: 12px;
+  --c-t-dokun: 140ms; --c-t-kisa: 280ms; --c-t-giris: 420ms; --c-t-cikis: 220ms; --c-t-uzun: 1200ms; /* çıkış 220: sık pencereler kısa (pencereKapat 230 ms) */
+  --c-e-cikis: cubic-bezier(.25, .7, .3, 1); --c-e-giris: cubic-bezier(.45, 0, .7, .4); --c-e-sakin: cubic-bezier(.4, 0, .2, 1);
+}
+/* --g-* belirteçleri yalnız boyanan yüzeylerde C'ye döner (HUD da --g-* kullanır; orası değişmesin) */
+html.cila #ekAna.e2, html.cila #altMenu.e2, html.cila #oyunEkrani #kart.o4s, html.cila #oyunEkrani .katman.alt:has(> #kart.o4s), html.cila .katman-ust, html.cila #bildirim, html.cila button.g-dugme {
+  --g-k: #09070d; --g-panel: #1b1522; --g-panel2: #0e0b12; --g-krem: #f3e7d3; --g-soluk: #ada1b9; --g-kor-bas: #e0601a;
+  --g-kapali: #17121c; --g-kapali-yazi: #6d6377;
+  --g-yazi-baslik: 700 32px/36px var(--g-font-baslik); --g-yazi-dugme: 700 24px/28px var(--g-font-baslik);
+  --g-taban-panel: 0 2px 0 #09070d; --g-taban-dugme: 0 2px 0 #09070d; --g-taban-bas: 0 0 0 #09070d;
+  --g-isik-panel: inset 0 1px 0 rgba(255, 220, 180, .07); --g-isik-dugme: inset 0 1px 0 rgba(255, 240, 220, .45);
+  --g-sure-dokun: 140ms; --g-sure-kart: 280ms; --g-egri: cubic-bezier(.25, .7, .3, 1);
+}
+
+/* ---------- düğme takımı: ana (kor ışık + hâle) · ikincil (loş) · kapalı · yükleniyor (nefes) · odak ---------- */
+html.cila button.g-dugme, html.cila .pano button.ana.g-dugme, html.cila .katman-ust.pano button.ana {
+  border-radius: var(--c-r-dugme); background: var(--c-vurgu) !important; color: var(--c-vurgu-yazi); border: 1px solid var(--c-vurgu-kenar) !important;
+  box-shadow: 0 2px 0 var(--c-vurgu-kalin), inset 0 1px 0 rgba(255, 240, 220, .45), var(--c-hale); font-weight: 700; text-shadow: none;
+  transition: transform var(--c-t-dokun) var(--c-e-sakin), box-shadow var(--c-t-dokun) var(--c-e-sakin); }
+html.cila button.g-dugme:active, html.cila button.g-dugme.bas, html.cila .katman-ust.pano button.ana:active { transform: translateY(2px); background: var(--c-vurgu-bas) !important; box-shadow: 0 0 0 var(--c-vurgu-kalin), inset 0 1px 0 rgba(255, 240, 220, .3), var(--c-hale-bas); }
+html.cila button.g-dugme.ikincil, html.cila .katman-ust.pano button.pano-dugme {
+  border-radius: var(--c-r-dugme); background: var(--c-ikincil) !important; color: var(--c-yazi); border: 1px solid var(--c-cizgi) !important;
+  box-shadow: 0 2px 0 var(--c-ikincil-kalin), inset 0 1px 0 rgba(255, 228, 196, .09); text-shadow: none; }
+html.cila .katman-ust.pano button.pano-dugme { font: 700 18px/22px var(--g-font-baslik); letter-spacing: 0; }
+html.cila .katman-ust.pano button.pano-dugme.mavi { border-color: rgba(122, 211, 255, .38) !important; } /* video: mavi zemin yerine serin kenar */
+html.cila button.g-dugme.ikincil:active, html.cila .katman-ust.pano button.pano-dugme:active { transform: translateY(2px); background: var(--c-ikincil) !important; box-shadow: 0 0 0 var(--c-ikincil-kalin), inset 0 1px 0 rgba(255, 228, 196, .06); }
+html.cila button.g-dugme:disabled, html.cila button.g-dugme.kapali, html.cila .pano button.ana.g-dugme:disabled, html.cila .katman-ust.pano button.ana:disabled {
+  background: var(--c-kapali) !important; color: var(--c-kapali-yazi); border-color: rgba(255, 214, 170, .06) !important; box-shadow: 0 2px 0 var(--c-kapali-kalin); transform: none; }
+html.cila button.g-dugme[aria-busy="true"]::after { left: 50%; right: auto; bottom: 7px; width: 34px; height: 6px; margin: 0 0 0 -17px;
+  background: radial-gradient(circle at 3px 3px, currentColor 0 2.6px, transparent 3px) 0 0 / 14px 6px repeat-x; animation: cNefes 1.2s var(--c-e-sakin) infinite; }
+@keyframes cNefes { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+html.cila button.g-dugme:focus-visible, html.cila .katman-ust button:focus-visible, html.cila #ekAna.e2 button:focus-visible, html.cila #altMenu.e2 button:focus-visible, html.cila #kart.o4s button:focus-visible { outline: 2px solid var(--c-odak); outline-offset: 4px; }
+@media (hover: hover) { html.cila button.g-dugme:not(.ikincil):not(:disabled):hover, html.cila .katman-ust.pano button.ana:not(:disabled):hover { background: var(--c-vurgu) !important; border-color: #ffe1bd !important; } html.cila button.g-dugme.ikincil:not(:disabled):hover, html.cila .katman-ust.pano button.pano-dugme:hover { background: var(--c-ikincil) !important; border-color: rgba(255, 214, 170, .32) !important; } }
+
+/* panel kartı (§6): loş ışık zemini, ince sıcak çizgi, 2 px taban */
+html.cila .g-kart { background: var(--c-kart); border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); color: var(--c-yazi); }
+html.cila .askida .ayar-satir.g-kart { background: var(--c-kart); border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); }
+
+/* ---------- anahtar: ray loş, açıkken kor ışık (yalnız renk ve kayma) ---------- */
+html.cila .askida .anahtar, html.cila .katman-ust .anahtar { background: var(--c-ray) !important; border: 1px solid var(--c-cizgi) !important; box-shadow: inset 0 2px 0 rgba(0, 0, 0, .3); transition: box-shadow var(--c-t-kisa) var(--c-e-sakin); }
+html.cila .askida .anahtar i, html.cila .katman-ust .anahtar i { background: var(--c-yazi); border: 0; box-shadow: 0 1px 0 rgba(0, 0, 0, .5); transition: transform var(--c-t-kisa) var(--c-e-cikis); }
+html.cila .askida .anahtar[aria-checked="true"], html.cila .katman-ust .anahtar[aria-checked="true"] { background: var(--c-vurgu) !important; border-color: var(--c-vurgu-kenar) !important; box-shadow: 0 0 14px -2px rgba(255, 122, 47, .7); }
+html.cila .askida .anahtar[aria-checked="true"] i, html.cila .katman-ust .anahtar[aria-checked="true"] i { transform: translateX(28px); background: #fff4e2; } /* 58 − 2×1 kenar − 2×2 iç boşluk − 24 */
+
+/* ---------- sekme (Market, Koleksiyon, Yarışma, bölüm filtresi): düz, seçilene ışık düşer; eğilme yok ---------- */
+html.cila .askida .kol-sekmeler button, html.cila .askida .filtre button { border-radius: var(--c-r-kucuk); background: var(--c-cukur); border: 1px solid var(--c-cizgi); box-shadow: none; color: var(--c-sekme-yazi);
+  font: 700 15px/20px var(--g-font-baslik); letter-spacing: 0; text-shadow: none; transform: none; transition: transform var(--c-t-dokun) var(--c-e-sakin), border-color var(--c-t-kisa) var(--c-e-sakin); }
+html.cila .askida .kol-sekmeler button[aria-selected="true"], html.cila .askida .filtre button[aria-selected="true"] { background: linear-gradient(180deg, #2a2033 0%, #211a29 100%); border-color: rgba(255, 214, 160, .6);
+  color: var(--c-yazi); box-shadow: inset 0 -2px 0 #ffb46e, 0 0 18px -4px rgba(255, 122, 47, .6), inset 0 1px 0 rgba(255, 228, 196, .09); transform: none; } /* seçili: alt kenarda kor çizgi (renk tek başına seçimi anlatmasın) */
+html.cila .askida .kol-sekmeler button:active, html.cila .askida .filtre button:active { transform: translateY(1px); box-shadow: none; }
+@media (hover: hover) { html.cila .askida .kol-sekmeler button:hover, html.cila .askida .filtre button:hover { border-color: rgba(255, 214, 170, .32); } }
+
+/* ---------- pencere kalıbı (ekran pencereleri .katman-ust): perde ortası açık koni; kart karanlıktan solarak 14 px yükselir ---------- */
+html.cila .katman-ust.pano, html.cila .katman-ust.alt-sayfa { background: var(--c-perde); animation: cSolGir var(--c-t-kisa) var(--c-e-sakin) both; }
+html.cila .katman-ust.pano.kapaniyor, html.cila .katman-ust.alt-sayfa.kapaniyor { animation: cSolCik var(--c-t-cikis) var(--c-e-giris) both; }
+@keyframes cSolGir { from { opacity: 0; } }
+@keyframes cSolCik { to { opacity: 0; } }
+html.cila .katman-ust.pano > .kart, html.cila #kutuKatman.e3 > .kart, html.cila #videoKatman.e3 > .kart {
+  padding: 22px 18px 14px; border-radius: var(--c-r-kart); background: var(--c-kart); border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); color: var(--c-yazi);
+  transform-origin: 50% 50%; animation: cPencereGir var(--c-t-kisa) var(--c-e-cikis) both; }
+html.cila .katman-ust.pano.kapaniyor > .kart, html.cila #kutuKatman.e3.kapaniyor > .kart, html.cila #videoKatman.e3.kapaniyor > .kart { animation: cPencereCik var(--c-t-cikis) var(--c-e-giris) both; }
+@keyframes cPencereGir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes cPencereCik { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px); } }
+/* ip ve halkalar yerine kartın üst kenarında ince ışık çizgisi (solarak yanar) */
+html.cila .katman-ust.pano > .kart::before, html.cila #kutuKatman.e3 > .kart::before, html.cila #videoKatman.e3 > .kart::before {
+  content: ''; display: block; position: absolute; left: 10%; right: 10%; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255, 190, 120, 0), rgba(255, 190, 120, .9), rgba(255, 190, 120, 0));
+  opacity: 1; pointer-events: none; animation: cSolGir var(--c-t-uzun) var(--c-t-kisa) var(--c-e-sakin) both; }
+html.cila .katman-ust.pano > .kart::after, html.cila #kutuKatman.e3 > .kart::after, html.cila #videoKatman.e3 > .kart::after { content: none; }
+/* başlık: tabela yerine kartın içinde düz Baloo başlık */
+html.cila .katman-ust.pano .pano-tabela { max-width: 100%; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; transform: none;
+  color: var(--c-yazi); font: 700 24px/28px var(--g-font-baslik); letter-spacing: 0; }
+html.cila .katman-ust.pano .pano-bilgi { color: var(--c-soluk); font: 700 14px/20px var(--g-font-govde); }
+html.cila .katman-ust.pano .metin-btn, html.cila .katman-ust.alt-sayfa .metin-btn { color: var(--c-soluk); }
+@media (hover: hover) { html.cila .katman-ust.pano .metin-btn:hover, html.cila .katman-ust.alt-sayfa .metin-btn:hover { color: var(--c-yazi); } }
+/* alt sayfa (ürün, Kapışma, haftalık rapor): alttan solarak kayar; tutamak loş */
+html.cila .katman-ust.alt-sayfa > .kart.urun-kart, html.cila #urunKatman.e3 > .kart.urun-kart { background: var(--c-kart); border: 1px solid var(--c-cizgi); border-bottom: 0; box-shadow: var(--c-ust-isik); color: var(--c-yazi);
+  animation: cSayfaGir var(--c-t-giris) var(--c-e-cikis) both; }
+html.cila .katman-ust.alt-sayfa.kapaniyor > .kart.urun-kart { animation: cSayfaCik var(--c-t-cikis) var(--c-e-giris) both; }
+@keyframes cSayfaGir { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes cSayfaCik { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(16px); } }
+html.cila .katman-ust.alt-sayfa > .kart.urun-kart::before { content: ''; display: block; position: absolute; left: 10%; right: 10%; top: -1px; width: auto; height: 2px; margin: 0; border-radius: 2px; box-shadow: none;
+  background: linear-gradient(90deg, rgba(255, 190, 120, 0), rgba(255, 190, 120, .9), rgba(255, 190, 120, 0)); pointer-events: none; animation: cSolGir var(--c-t-uzun) var(--c-t-kisa) var(--c-e-sakin) both; }
+html.cila .katman-ust.alt-sayfa > .kart.urun-kart::after { content: none; }
+html.cila #urunKatman.e3 > .kart.urun-kart::before { display: block; }
+html.cila #urunKatman.e3 .m3-tutamak { background: rgba(173, 161, 185, .4); }
+html.cila .alt-sayfa .urun-kart h2 { font-weight: 700; text-shadow: none; }
+
+/* ---------- bildirim (toast): loş şerit, önünde küçük kor; solarak 10 px iner, solarak çıkar (screens.js toast) ---------- */
+html.cila .bildirim { padding: 10px 16px 10px 32px; border-radius: 16px; background: #16111c; border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik);
+  color: var(--c-yazi); font: 700 14px/20px var(--g-font-govde); animation: cBildirimGir var(--c-t-giris) var(--c-e-cikis) both; }
+html.cila .bildirim::before { content: ''; position: absolute; left: 13px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #ffb46e; box-shadow: 0 0 8px 2px rgba(255, 150, 70, .55); }
+html.cila .bildirim.cik { animation: cBildirimCik var(--c-t-cikis) var(--c-e-giris) both; }
+@keyframes cBildirimGir { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes cBildirimCik { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -8px); } }
+html.cila.buyuk-yazi .bildirim { font-size: 16px; line-height: 22px; }
+
+/* ---------- ana ekran (#ekAna.e2): loş haplar, amber üst etiket, madalyonlar ışık zemininde, OYNA kor ışık ---------- */
+html.cila #ekAna.e2 { background: #0a080e; }
+html.cila #ekAna.e2 button.selam, html.cila #ekAna.e2 .para-hap, html.cila #ekAna.e2 .cark-btn { background: rgba(26, 20, 33, .88); border: 1px solid var(--c-cizgi) !important; box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); }
+html.cila #ekAna.e2 .para-hap .arti { background: var(--c-vurgu); color: var(--c-vurgu-yazi); }
+html.cila #ekAna.e2 .e-ust { color: var(--c-amber); }
+html.cila #ekAna.e2 .e-ad { font-weight: 700; color: var(--c-yazi); }
+html.cila #ekAna.e2 .bh-alt { color: var(--c-soluk); }
+html.cila #ekAna.e2 .bh-alt::after { color: var(--c-amber); }
+html.cila #ekAna.e2 #bolumHap .hedefler i { background: rgba(243, 231, 211, .12); border: 1px solid rgba(255, 214, 170, .3); box-shadow: none; }
+html.cila #ekAna.e2 #bolumHap .hedefler i.var { background: #ffb46e; border-color: #ffc480; box-shadow: 0 0 6px 1px rgba(255, 150, 70, .6); }
+html.cila #ekAna.e2 .e-daire { background: var(--c-kart); border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); }
+html.cila #ekAna.e2 .e-mdl:active .e-daire { box-shadow: 0 0 0 var(--c-zemin), var(--c-ust-isik); }
+html.cila #ekAna.e2 .e-mdl b { color: var(--c-yazi); }
+html.cila #ekAna.e2 .e-pass { background: var(--c-kart); border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); color: var(--c-yazi); }
+html.cila #ekAna.e2 .e-pass:active { box-shadow: 0 0 0 var(--c-zemin), var(--c-ust-isik); }
+html.cila #ekAna.e2 .ep-cubuk { background: var(--c-ray); border: 1px solid rgba(255, 214, 170, .1); }
+html.cila #ekAna.e2 .ep-cubuk i { background: linear-gradient(90deg, #ff7a2f, #ffb46e); }
+html.cila #ekAna.e2 .e-oyna { border-radius: 18px; background: var(--c-vurgu); color: var(--c-vurgu-yazi); border: 1px solid var(--c-vurgu-kenar) !important;
+  box-shadow: 0 2px 0 var(--c-vurgu-kalin), inset 0 1px 0 rgba(255, 240, 220, .45), var(--c-hale); }
+html.cila #ekAna.e2 .e-oyna #dokunBaslik { font-weight: 700; color: var(--c-vurgu-yazi); }
+html.cila #ekAna.e2 .e-oyna:active { background: var(--c-vurgu-bas); box-shadow: 0 0 0 var(--c-vurgu-kalin), inset 0 1px 0 rgba(255, 240, 220, .3), var(--c-hale-bas); }
+html.cila #ekAna.e2 .e-oyna.su { background: radial-gradient(130% 120% at 50% 0%, #9ff2e4 0%, #55d3c2 45%, #3fc9b8 100%); border-color: rgba(190, 255, 244, .7) !important;
+  box-shadow: 0 2px 0 #1c6f66, inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 0 1px rgba(160, 240, 228, .5), 0 10px 32px -10px rgba(63, 201, 184, .7); }
+html.cila #ekAna.e2 .e-vs { border-radius: 18px; background: var(--c-ikincil); border: 1px solid var(--c-cizgi) !important; box-shadow: 0 2px 0 var(--c-ikincil-kalin), inset 0 1px 0 rgba(255, 228, 196, .09); }
+html.cila #ekAna.e2 .e-vs:active { box-shadow: 0 0 0 var(--c-ikincil-kalin); }
+html.cila #ekAna.e2 .e-vs .kap-vs { border: 1px solid rgba(255, 190, 190, .5); box-shadow: 0 2px 0 #5a1420; }
+@media (hover: hover) { html.cila #ekAna.e2 .e-oyna:hover { background: var(--c-vurgu); border-color: #ffe1bd !important; } html.cila #ekAna.e2 .e-vs:hover { border-color: rgba(255, 214, 170, .32) !important; } }
+
+/* ---------- alt sekme çubuğu: koyu şerit, ince sıcak çizgi; seçilenin üstüne ışık düşer ---------- */
+html.cila #altMenu.e2 { background: #0e0b12; border-top: 1px solid var(--c-cizgi); box-shadow: none; }
+html.cila #altMenu.e2 button { color: var(--c-edilgen); }
+html.cila #altMenu.e2 .am-ik .am-d { color: var(--c-edilgen); }
+html.cila #altMenu.e2 button[aria-current="page"] { color: var(--c-yazi); }
+html.cila #altMenu.e2 button[aria-current="page"]::before { top: -1px; left: 30%; right: 30%; width: auto; margin: 0; height: 2px; border-radius: 2px; background: #ffb46e; box-shadow: 0 0 10px 1px rgba(255, 150, 70, .7); }
+html.cila #altMenu.e2 button[aria-current="page"]::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(60% 80% at 50% 0%, rgba(255, 170, 92, .28) 0%, rgba(255, 140, 60, 0) 70%); animation: cSolGir var(--c-t-kisa) var(--c-e-sakin) both; }
+html.cila #altMenu.e2 button > .nokta, html.cila #altMenu.e2 button.oyna-sekme > .nokta { background: #ffb46e; border: 1px solid #ffc480; box-shadow: 0 0 6px 1px rgba(255, 150, 70, .55); }
+
+/* ---------- sonuç kartı (#kart.o4s): kart solarak yükselir; yıldız arkasında ışık solar; satırlar çukur zemin ---------- */
+html.cila #oyunEkrani .katman.alt:has(> #kart.o4s) { background: radial-gradient(80% 60% at 50% 70%, rgba(9, 7, 13, .35) 0%, rgba(5, 4, 8, .72) 100%); }
+html.cila #oyunEkrani .katman.alt > #kart.o4s { position: relative; background: var(--c-kart); border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); color: var(--c-yazi);
+  animation: cPencereGir var(--c-t-giris) var(--c-e-cikis) both; }
+html.cila #oyunEkrani .katman.alt > #kart.o4s::before { content: ''; display: block; position: absolute; left: 10%; right: 10%; top: -1px; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 190, 120, 0), rgba(255, 190, 120, .9), rgba(255, 190, 120, 0)); animation: cSolGir var(--c-t-uzun) var(--c-t-kisa) var(--c-e-sakin) both; }
+html.cila #oyunEkrani #kart.o4s .sonuc-bas > span { color: var(--c-amber); }
+html.cila #oyunEkrani #kart.o4s .sonuc-bas h2 { font-weight: 700; color: var(--c-yazi); }
+html.cila #oyunEkrani #kart.o4s .o4y i { position: relative; }
+html.cila #oyunEkrani #kart.o4s .o4y i.dolu::before { content: ''; position: absolute; inset: -9px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 196, 92, .55) 0%, rgba(255, 150, 60, 0) 66%); opacity: .8; animation: cYildizIsik 900ms var(--c-e-sakin) both; animation-delay: calc(.3s + var(--i) * .22s); }
+html.cila #oyunEkrani #kart.o4s .o4y i > svg { position: relative; }
+@keyframes cYildizIsik { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: .8; } }
+html.cila #oyunEkrani #kart.o4s .o4y .ik-d { color: #8d809a; opacity: .7; }
+html.cila #oyunEkrani #kart.o4s .rekor-etiket, html.cila #oyunEkrani #kart.o4s .yildiz-yeni { background: rgba(255, 140, 60, .12); color: #ffd59c; border: 1px solid rgba(255, 196, 128, .5); }
+html.cila #oyunEkrani #kart.o4s .msik-kart .msik-o { background: var(--c-cukur); border: 1px solid rgba(255, 214, 170, .08); }
+html.cila #oyunEkrani #kart.o4s .msik-kart .msik-o.var { background: radial-gradient(110% 90% at 50% 0%, rgba(255, 150, 70, .18), rgba(255, 150, 70, 0) 70%), #1d1626; border-color: rgba(255, 196, 128, .3); }
+html.cila #oyunEkrani #kart.o4s .msik-kart .msik-o:not(.var) svg { opacity: .5; }
+html.cila #oyunEkrani #kart.o4s .msik-kart .msik-o.var { animation-name: cMadalya; }
+@keyframes cMadalya { from { border-color: transparent; background: var(--c-cukur); } }
+html.cila #oyunEkrani #kart.o4s .msik-o .yeni-etiket { background: var(--c-vurgu); color: var(--c-vurgu-yazi); border: 1px solid var(--c-vurgu-kenar); }
+html.cila #oyunEkrani #kart.o4s .cip.buyuk-cip { background: var(--c-cukur); border: 1px solid var(--c-cizgi); }
+html.cila #oyunEkrani #kart.o4s .cip.rekor-cip { border-color: var(--c-cizgi-sicak); }
+html.cila #oyunEkrani #kart.o4s .bolge-sonu, html.cila #oyunEkrani #kart.o4s .kazanimlar li, html.cila #oyunEkrani #kart.o4s .seri-odul, html.cila #oyunEkrani #kart.o4s .pass-sonuc,
+html.cila #oyunEkrani #kart.o4s .dolap-kisayol, html.cila #oyunEkrani #kart.o4s .acl-satir, html.cila #oyunEkrani #kart.o4s .skor-tablo { background: var(--c-cukur) !important; border: 1px solid var(--c-cizgi); }
+html.cila #oyunEkrani #kart.o4s .bolge-sonu, html.cila #oyunEkrani #kart.o4s .seri-odul, html.cila #oyunEkrani #kart.o4s .acl-satir.acik, html.cila #oyunEkrani #kart.o4s .acl-satir.sari,
+html.cila #oyunEkrani #kart.o4s .pass-sonuc.o4p.gecti, html.cila #oyunEkrani #kart.o4s .skor-tablo li.ben { border-color: var(--c-cizgi-sicak); }
+html.cila #oyunEkrani #kart.o4s .pass-sonuc.o4p.gecti { background: radial-gradient(110% 120% at 0% 50%, rgba(255, 150, 70, .16), rgba(255, 150, 70, 0) 70%), var(--c-cukur) !important; }
+html.cila #oyunEkrani #kart.o4s .o4p .ps-cubuk { background: var(--c-ray); }
+html.cila #oyunEkrani #kart.o4s .o4p .ps-cubuk i { background: linear-gradient(90deg, #ff7a2f, #ffb46e); }
+html.cila #oyunEkrani #kart.o4s .o4p .ps-no { border: 1px solid var(--c-cizgi); background: var(--c-cukur); }
+html.cila #oyunEkrani #kart.o4s .pass-sonuc.o4p.gecti .ps-no { background: var(--c-vurgu); color: var(--c-vurgu-yazi); border-color: var(--c-vurgu-kenar); }
+html.cila #oyunEkrani #kart.o4s .bolge-sonu .bs-odul em, html.cila #oyunEkrani #kart.o4s .dolap-kisayol em { color: var(--c-amber); }
+html.cila #oyunEkrani #kart.o4s .gun-yildiz .o4y .ik-d { color: #8d809a; opacity: .7; }
+html.cila #oyunEkrani #kart.o4s > .sonuc-dugmeler { background: var(--c-kart-alt); }
+html.cila #oyunEkrani #kart.o4s .sonuc-dugmeler > button.ana { border-radius: var(--c-r-dugme); background: var(--c-vurgu); color: var(--c-vurgu-yazi); border: 1px solid var(--c-vurgu-kenar);
+  box-shadow: 0 2px 0 var(--c-vurgu-kalin), inset 0 1px 0 rgba(255, 240, 220, .45), var(--c-hale); font-weight: 700; }
+html.cila #oyunEkrani #kart.o4s .sonuc-dugmeler .dur-iki > button { border-radius: var(--c-r-dugme); background: var(--c-ikincil); border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-ikincil-kalin), inset 0 1px 0 rgba(255, 228, 196, .09);
+  color: var(--c-yazi); font-weight: 700; }
+html.cila #oyunEkrani #kart.o4s .sonuc-dugmeler > button.ana:active { transform: translateY(2px); background: var(--c-vurgu-bas); box-shadow: 0 0 0 var(--c-vurgu-kalin), inset 0 1px 0 rgba(255, 240, 220, .3), var(--c-hale-bas); }
+html.cila #oyunEkrani #kart.o4s .sonuc-dugmeler .dur-iki > button:active { transform: translateY(2px); box-shadow: 0 0 0 var(--c-ikincil-kalin); }
+@media (hover: hover) { html.cila #oyunEkrani #kart.o4s .sonuc-dugmeler > button.ana:hover { background: var(--c-vurgu); border-color: #ffe1bd; } html.cila #oyunEkrani #kart.o4s .sonuc-dugmeler .dur-iki > button:hover { background: var(--c-ikincil); border-color: rgba(255, 214, 170, .32); } }
+
+/* ---------- E ikonları koyu zeminde: ince açık dış kenar (ikon yeniden çizilmez; öneri, dilim1.md §4) ---------- */
+html.cila #ekAna.e2 svg.ik-e, html.cila #altMenu.e2 svg.ik-e, html.cila #oyunEkrani #kart.o4s svg.ik-e, html.cila .katman-ust svg.ik-e { filter: drop-shadow(0 0 .6px rgba(255, 236, 212, .9)); }
+
+/* ---------- hareket azaltma: solma ve kayma yok, son hâl hemen ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html.cila .katman-ust.pano, html.cila .katman-ust.alt-sayfa, html.cila .katman-ust.pano > .kart, html.cila .katman-ust.pano > .kart::before, html.cila #kutuKatman.e3 > .kart, html.cila #videoKatman.e3 > .kart,
+  html.cila .katman-ust.alt-sayfa > .kart.urun-kart, html.cila .katman-ust.alt-sayfa > .kart.urun-kart::before, html.cila #urunKatman.e3 > .kart.urun-kart, html.cila .bildirim, html.cila .bildirim.cik,
+  html.cila #altMenu.e2 button[aria-current="page"]::after, html.cila #oyunEkrani .katman.alt > #kart.o4s, html.cila #oyunEkrani .katman.alt > #kart.o4s::before, html.cila #oyunEkrani #kart.o4s .o4y i.dolu::before,
+  html.cila #oyunEkrani #kart.o4s .msik-kart .msik-o.var, html.cila button.g-dugme[aria-busy="true"]::after { animation: none; }
+  html.cila button.g-dugme, html.cila .askida .anahtar, html.cila .askida .anahtar i, html.cila .katman-ust .anahtar, html.cila .katman-ust .anahtar i, html.cila .askida .kol-sekmeler button, html.cila .askida .filtre button { transition: none; }
+}

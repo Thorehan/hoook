@@ -495,6 +495,21 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 119. Fener ışığı Dilim 1, anahtarla (v0.99.100, Görev 33, 15 dk)
+Oyun öntanımlı olarak bugünkü gibi; yeni görünüş yalnız anahtarla açılır.
+- [ ] Önce anahtarsız aç: https://thorehan.github.io/hoook/ · ana ekran, Ayarlar, Market, sonuç kartı dünküyle aynı mı (fark görmemelisin)?
+- [ ] Anahtarı aç: https://thorehan.github.io/hoook/?cila=1 · sonra adresi `?` olmadan yeniden aç: yeni görünüş kaldı mı (bu cihazda saklanır, kayda ve yedek koduna girmez)?
+- [ ] Ana ekran: üst haplar, bölüm başlığı (amber üst satır), yan madalyonlar, pass şeridi, OYNA (kor ışık ve çevresinde hafif hâle) ve Kapışma. Göz yoruyor mu, yazılar okunuyor mu?
+- [ ] Alt sekme çubuğu: seçili sekmenin üstüne ışık düşüyor mu? Sekmeler arasında geç: ışık yerinde mi, yavaş ya da takılan bir şey var mı?
+- [ ] Bir pencere aç (Market → bir ürün; Günlük Kuyu'da deneme hakkı bitince çıkan pencere): karanlıktan solarak yükseliyor mu, kapanışı kısa mı? Perdeye dokununca kapanıyor mu?
+- [ ] Bildirim: kilitli bir şeye ya da eksik ateşböceğiyle bir ürüne dokun: bildirim solarak geliyor ve solarak gidiyor mu, kısa yumuşak bir ses var mı (ses efektleri açıkken)?
+- [ ] Ayarlar: anahtarlara dokun (Müzik, Ses, Titreşim): açıkken kor ışık, kapalıyken loş; düğme rahat kayıyor mu?
+- [ ] Yarışma / Market / Koleksiyon sekmeleri (Haftalık · Günlük gibi): seçilen düz ve ışıklı mı (artık eğik değil)?
+- [ ] Bir bölümü bitir: sonuç kartı solarak yükseliyor mu, yıldızlar yanarken arkalarında ışık ve kısa notalar var mı, düğmeler rahat mı? Bir de kaybet.
+- [ ] Ekranların bir kısmı (Market, Koleksiyon, Profil, harita) henüz eski görünüşte; yalnız ortak düğme, sekme, anahtar yeni. Göze batan bir karışıklık var mı, not al.
+- [ ] Ayarlar → "Aa · Büyük yazı" ve İngilizce ile bir kez daha: kesik ya da taşan yazı var mı? İngilizcede görevler "Missions" mı?
+- [ ] Anahtarı kapat: https://thorehan.github.io/hoook/?cila=0 · bugünkü görünüş geri geldi mi?
+
 ## 118. Arayüz cilası vitrini, üç yön (v0.99.99, Görev 32, 15 dk)
 - [ ] Telefonda aç: https://thorehan.github.io/hoook/vitrin/asama6.html (oyunun kendisi değişmedi). Üstte A / B / C arasında geç; seçim adreste kalıyor mu (sayfayı yenile)?
 - [ ] Her yönde düğmelere bas ve basılı tut: kalın kenara oturma hissi hangisinde en iyi? Ses düğmesini aç: hangi yönün sesleri ve titreşimi oyuna yakışıyor, hangisi yorucu?

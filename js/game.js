@@ -252,7 +252,10 @@
       setTimeout(function () { tone(seri3 ? 1760 : 1568, 0.2, 'sine', 0.04); }, 55);
     },
     // akış koptu: son notadan aşağı kayan ses
-    kopus: function (n) { var f = akisNota(n); tone(f, 0.32, 'triangle', 0.04, f / 2.6); }
+    kopus: function (n) { var f = akisNota(n); tone(f, 0.32, 'triangle', 0.04, f / 2.6); },
+    // v0.99.100 · Fener ışığı (yalnız ?cila=1): bugün sesi olmayan anlara C takımından yumuşak sesler (vitrin/asama6.js)
+    cBildirim: function () { tone(880, 0.4, 'sine', 0.022); setTimeout(function () { tone(1320, 0.35, 'sine', 0.016); }, 90); },
+    cYildiz: function (i) { tone([1047, 1319, 1568][i % 3], 0.3, 'sine', 0.028); }
   };
   // ---------- his (v0.67): yalnız görüntü, ses ve titreşim; fizik, nişan ve botlar etkilenmez ----------
   var PENTA = [0, 2, 4, 7, 9];
@@ -1211,6 +1214,7 @@
   // Kart açıkken Çıra halkada hafifçe salınır (hareket azaltmada durur), kart kapanınca ya da değişince döngü biter
   function sonucCiraBasla() {
     var c = $('sonucCira'); if (!c) return;
+    if (window.KuyuGorunum && window.KuyuGorunum.cila) cilaYildizSes();
     var t0 = performance.now(), L = look();
     (function kare(now) {
       if (!document.body.contains(c) || $('katman').hidden) return;
@@ -1229,6 +1233,11 @@
       x.lineWidth = 2.4; x.strokeStyle = '#cfc3ae'; x.stroke();
       if (!reduceMotion) requestAnimationFrame(kare);
     })(t0);
+  }
+  // v0.99.100 (?cila=1): sonuç kartında yıldızlar yanarken (css/cila.css, gecikme .3 + i × .22 sn) her yıldıza yumuşak bir nota; bugün bu an sessiz
+  function cilaYildizSes() {
+    var ys = document.querySelectorAll('#kart .sonuc-bas .o4y i.dolu');
+    for (var i = 0; i < ys.length; i++) (function (k) { setTimeout(function () { if (!$('katman').hidden) SFX.cYildiz(k); }, reduceMotion ? 0 : 300 + k * 220); })(i);
   }
   // Haftalık hedef sırası (v0.96, İstişare 7): koşu başında bir kez kurulur: alınmamış hafta yıldızları, haftanın en iyisi
   // (rekorun), üstteki ligler. Puan ölçüsü sonuçtaki puan (çarpanlı, E.finalScore). Geçilen hedef kutlanır, sıradaki görünür.

@@ -6,7 +6,7 @@
 'use strict';
 var fs = require('fs'), path = require('path');
 var kok = path.join(__dirname, '..'), hata = 0, sayi = 0;
-['css/kuyu.css', 'css/ekranlar.css', 'css/arayuz.css'].forEach(function (f) {
+['css/kuyu.css', 'css/ekranlar.css', 'css/arayuz.css', 'css/cila.css'].forEach(function (f) {
   fs.readFileSync(path.join(kok, f), 'utf8').split('\n').forEach(function (l, i) {
     if (l.indexOf(':hover') < 0 || /^\s*\/\*/.test(l)) return;
     sayi++;
