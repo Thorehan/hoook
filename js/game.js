@@ -3060,6 +3060,16 @@
     if (O4 && sonuc) { setTimeout(function () { sonucKagit(L); }, 0); return; }
     L.forEach(function (k) { setTimeout(function () { window.KuyuScreens.hikaye(k[0], k[1], k[2]); }, gec); gec += k[2] + 300; });
   }
+  function kagitIceri() { // v0.99.101 (Görev 33 Dilim 2, anahtardan bağımsız): sonuç kartı gelince hikâye kâğıdı (yeni bölge notu) hâlâ açıksa ve kartın üst kenarına biniyorsa (360×640, 375×667, 390×844) kâğıt kapanır, metni kartın içinde satır olur; binmiyorsa (430×932) hiçbir şey değişmez
+    var hk = $('hikayeKart'), k = $('kart');
+    if (!O4 || !hk || hk.hidden || hk.classList.contains('gizlen') || !k || !k.classList.contains('o4s') || !window.KuyuScreens || !window.KuyuScreens.hikayeKapat) return;
+    var ty = function (el) { var m = /matrix\(([^)]+)\)/.exec(getComputedStyle(el).transform || ''); return m ? +m[1].split(',')[5] || 0 : 0; }; // kayarak gelme payı düşülür
+    var kr = k.getBoundingClientRect(), alt = hk.getBoundingClientRect().bottom - ty(hk), ust = kr.top - ty(k);
+    if (!kr.height || alt <= ust) return; // kart henüz çizilmediyse ya da kâğıt kartın üstünde kalıyorsa dokunulmaz
+    var b = $('hkBaslik').textContent, m = $('hkMetin').textContent;
+    window.KuyuScreens.hikayeKapat();
+    sonucKagit([[b, m]]); k.classList.add('kagit-ici'); // arayuz.css: yapışkan düğmeler ekranın altına oturur, kart altındaki satır aradan görünmez
+  }
   function sonucKagit(L) {
     var k = $('kart'), d = k && k.classList.contains('o4s') ? k.querySelector('.sonuc-dugmeler') : null;
     if (!d) { L.forEach(function (a) { window.KuyuScreens.hikaye(a[0], a[1], a[2]); }); return; }
@@ -4296,7 +4306,7 @@
     $('katman').hidden = false;
   }
   function showLevelResult() {
-    kartlariGoster(700, true);
+    kartlariGoster(700, true); setTimeout(kagitIceri, 0);
     resultShown = true;
     passKos = null;
     if (yuzDeneme) { yuzSonuc(); return; }
@@ -4469,7 +4479,7 @@
     return h.kalan > 0 ? dl('Bir daha dene · {n} hak', { n: h.kalan }) : h.son ? dl('Bugünlük bu kadar') : IKS('video') + dl('Deneme yenile');
   }
   function showEndlessResult() {
-    kartlariGoster(700, true);
+    kartlariGoster(700, true); setTimeout(kagitIceri, 0);
     resultShown = true;
     passKos = null;
     istatBitir('kosu');

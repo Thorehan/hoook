@@ -1287,7 +1287,7 @@
       $('hakVideoBtn').hidden = true; $('hakVideoSay').innerHTML = '';
     } else {
       $('hakMetin').textContent = tx(tur === 'gunluk' ? '{ad} · video izleyerek 1 deneme daha alabilirsin. Her yenilemede bir video daha gerekir (1, 2, 3, 4, 5); {n} yenilemeden sonra yarına kadar başka deneme yok.' : '{ad} · her video 1 deneme daha verir; bugün {k} video hakkın kaldı. Günde en çok 5 deneme.', { ad: ad, n: window.KuyuEkonomi.YENILEME_EN, k: d.enCok - d.yenileme });
-      $('hakVideoSay').innerHTML = tur === 'haftalik' ? '' : (d.yenileme + 1) + '. yenileme: ' + Array.apply(null, Array(d.bedel)).map(function (x, i) { return '<i class="' + (i < d.izlenen ? 'var' : '') + '"></i>'; }).join('');
+      $('hakVideoSay').innerHTML = tur === 'haftalik' ? '' : tx('{n}. yenileme:', { n: d.yenileme + 1 }) + ' ' + Array.apply(null, Array(d.bedel)).map(function (x, i) { return '<i class="' + (i < d.izlenen ? 'var' : '') + '"></i>'; }).join('');
       $('hakVideoBtn').hidden = false; $('hakVideoBtn').innerHTML = IK.svg('video') + tx('Video izle ({a}/{b})', { a: d.izlenen + 1, b: d.bedel });
     }
     $('hakHikayeBtn').textContent = G.hikayeBitti() ? 'Hikâye' : tx('Hikâye\'ye devam · {n}. bölüm', { n: G.siradakiOyna ? G.siradakiOyna() : G.siradaki() });

@@ -300,6 +300,8 @@
     'Senin sıran {s}, {p}. Listede göster': 'Your rank {s}, {p}. Show in list',
     'Senin sıran {s}, {p}, son gönderimindeki sıra. Listede göster': 'Your rank {s}, {p}, rank at your last submission. Show in list',
     'Bu hafta henüz puanın yok': 'No score this week yet',
+    'Bu haftaki ligin': "This week's league", // v0.99.101: Yarışma'daki lig kartı
+    '{n}. yenileme:': 'Refill {n}:', // v0.99.101: deneme hakkı penceresi (screens.js → openHak)
     'Bugün henüz puanın yok': 'No score today yet',
     'Haftalık Kuyu\'yu oyna: henüz puanın yok': 'Play the Weekly Well: no score yet',
     'Günlük Kuyu\'yu oyna: henüz puanın yok': 'Play the Daily Well: no score yet',

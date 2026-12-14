@@ -3022,6 +3022,8 @@ html.oyun4 #oyunEkrani #kart.o4s .skor-tablo li.ben { border-color: var(--g-kor)
 /* düğmeler: birincil (kor 56) + iki üçüncül (panel 48); kartın altına yapışık, kart uzunsa da ekranda */
 html.oyun4 #oyunEkrani #kart.o4s > .sonuc-dugmeler { position: sticky; bottom: 0; z-index: 2; align-self: stretch; display: flex; flex-direction: column; gap: 8px; margin: 0 -16px; padding: 6px 16px 14px;
   border-radius: 0 0 var(--g-r-kart) var(--g-r-kart); background: var(--g-panel); }
+/* v0.99.101: hikâye kâğıdı kartın içine indiyse (game.js → kagitIceri, kısa ekran) kart kaydırılır; yapışkan düğmeler katmanın alt payını da örter, altlarından yarım satır görünmez */
+html.oyun4 #oyunEkrani #kart.o4s.kagit-ici > .sonuc-dugmeler { bottom: calc(-12px - env(safe-area-inset-bottom, 0px)); padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px)); }
 html.oyun4 #oyunEkrani #kart.o4s .sonuc-dugmeler > button.ana { width: 100%; min-height: 56px; margin: 0; border-radius: var(--g-r-hap); background: var(--g-kor); border: var(--g-kontur) solid var(--g-k);
   box-shadow: var(--g-taban-dugme), var(--g-isik-dugme); color: var(--g-k); font: var(--g-yazi-dugme); letter-spacing: 0; text-shadow: none; }
 html.oyun4 #oyunEkrani #kart.o4s .sonuc-dugmeler > button.ana .ik { width: 22px; height: 22px; vertical-align: -4px; }

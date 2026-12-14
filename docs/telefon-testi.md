@@ -495,6 +495,21 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 120. Fener ışığı Dilim 2, pencere içleri (v0.99.101, Görev 33, 15 dk)
+Öntanımlı görünüş yine bugünkü gibi; yeni pencereler yalnız anahtarla (https://thorehan.github.io/hoook/?cila=1, bir kez açmak yeter).
+- [ ] Günlük giriş (ertesi gün ilk açılışta): ip ve delik yok; yedi koyu karo, bugünkü karo ışıklı ve "BUGÜN" etiketi kor, alınan günler sönük ve köşede kor tik, 7. gün sıcak ışıkta. Al'a dokun: kutu penceresi, çıkan ödülün arkasında ışık.
+- [ ] Kapışma (ana ekranda VS): Sıradan yeşil, Ranked kırmızı, Arkadaşla mor, üçü koyu zeminde kendi renginde ışıklı. Üçü birbirinden rahat ayrılıyor mu? İp ve çengel yok, sallanmıyor.
+- [ ] Sıradan'a dokun → Mod seç: kartlar loş, modun rengi yalnız simge karosunda ve son oynanan modun kenarında. Altın yetmezse çıkan üç satır (Günlük Kuyu mavi, Hikâye kor, Sıradan yeşil) okunuyor mu?
+- [ ] Arkadaşla → Koda katıl: dört koyu kutu, sıradaki kutuda kor ışık. Oda kur: bekleme odası tabelası koyu, kod amber, Sen kartı sıcak, arkadaşın kartı serin.
+- [ ] Bir Kapışma başlat: "Rakip aranıyor" tabelası koyu, Vazgeç loş. Eşleşince Sen / VS / rakip kartları ve mod hapı; maçta ⏸ → "Maçtan çık?" düz başlıklı koyu kart.
+- [ ] Koşuda ⏸ (duraklatma): kart koyu, üst kenarda ince ışık; Ayarlar'da anahtarlar kor. Yeni bir engel tanıtımı, sönme kartı ve (kapalı denemede) kısa soru kartı da aynı dilde mi? Oyun alanı ve üstteki göstergeler aynı kalmalı.
+- [ ] Bölüm sayfası (harita → bir bölüme dokun): numara halkası, madalya karoları koyu, kazanılan madalya ışıklı, Tekrar oyna kor.
+- [ ] Deneme hakkı bitince (Günlük Kuyu): yenileme noktaları; Video izle'de koyu sayaç halkası (ip ve kanca yok). Ranked hediyesi, sezon sonu ve sezon kartı kilidi (pass → ücretli sütun) pencereleri.
+- [ ] **Anahtar kapalıyken de:** kısa ekranlı telefonda yeni bir bölgeye ilk girip bölümü bitir (örn. 33. bölüm, Maden): bölge notu artık sonuç kartının başlığını örtmüyor, kartın içinde "YENİ BÖLGE" satırı olarak çıkıyor mu? Uzun ekranda kâğıt kartın üstünde kalıyorsa olduğu gibi kalır.
+- [ ] İngilizce: Yarışma'da "This week's league", deneme hakkı penceresinde "Refill 1:" görünüyor mu?
+- [ ] Büyük yazı ve İngilizce ile Kapışma sayfası ve günlük giriş: kesik ya da taşan yazı var mı?
+- [ ] Anahtarı kapat (https://thorehan.github.io/hoook/?cila=0): pencereler bugünkü görünüşe döndü mü?
+
 ## 119. Fener ışığı Dilim 1, anahtarla (v0.99.100, Görev 33, 15 dk)
 Oyun öntanımlı olarak bugünkü gibi; yeni görünüş yalnız anahtarla açılır.
 - [ ] Önce anahtarsız aç: https://thorehan.github.io/hoook/ · ana ekran, Ayarlar, Market, sonuç kartı dünküyle aynı mı (fark görmemelisin)?
