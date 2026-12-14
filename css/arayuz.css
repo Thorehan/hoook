@@ -3160,3 +3160,5 @@ html.oyun4.buyuk-yazi .hikaye-kart span { font-size: 16px; line-height: 22px; }
 .pilot-satir { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 6px auto 8px; max-width: 100%; text-align: center; font: var(--g-yazi-etiket); color: var(--g-krem); }
 .pilot-satir span { opacity: .9; }
 .pilot-satir small { font: 700 11px/14px var(--g-font-govde); color: var(--g-soluk); }
+/* v0.99.102 (Görev 33): Kapışma alt sayfası açılınca odak sayfanın başlığında (screens.js → kapGorunum, tabindex −1); başlık çerçevesiz, kart seçili görünmez */
+#kapKatman .kap-gorunum h2[tabindex="-1"]:focus { outline: none; }

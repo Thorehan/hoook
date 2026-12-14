@@ -3068,15 +3068,16 @@
     if (!kr.height || alt <= ust) return; // kart henüz çizilmediyse ya da kâğıt kartın üstünde kalıyorsa dokunulmaz
     var b = $('hkBaslik').textContent, m = $('hkMetin').textContent;
     window.KuyuScreens.hikayeKapat();
-    sonucKagit([[b, m]]); k.classList.add('kagit-ici'); // arayuz.css: yapışkan düğmeler ekranın altına oturur, kart altındaki satır aradan görünmez
+    var od = k.querySelector('.odul-hesap') || k.querySelector('.odul-satir'), yer = od ? od.nextSibling : k.querySelector('.msik-kart'); // v0.99.102 (Görev 33 Dilim 3, Fable): not ilk bakışta görünsün: ödül satırının hemen altı, madalya kutularının üstü
+    sonucKagit([[b, m]], yer); k.classList.add('kagit-ici'); // arayuz.css: yapışkan düğmeler ekranın altına oturur, kart altındaki satır aradan görünmez
   }
-  function sonucKagit(L) {
+  function sonucKagit(L, yer) { // yer: satırın önüne konduğu öğe (yoksa düğmelerin önü)
     var k = $('kart'), d = k && k.classList.contains('o4s') ? k.querySelector('.sonuc-dugmeler') : null;
     if (!d) { L.forEach(function (a) { window.KuyuScreens.hikaye(a[0], a[1], a[2]); }); return; }
     L.forEach(function (a) {
       var e = document.createElement('div'), b = document.createElement('small'), m = document.createElement('span');
       e.className = 'sonuc-kagit'; e.setAttribute('role', 'status'); b.textContent = dl(a[0]); m.textContent = dl(a[1]);
-      e.appendChild(b); e.appendChild(m); k.insertBefore(e, d);
+      e.appendChild(b); e.appendChild(m); k.insertBefore(e, yer && yer.parentNode === k ? yer : d);
     });
   }
   function drawFloaters(dt) {

@@ -637,6 +637,8 @@
       el.hidden = !ac;
       if (ac && !reduceMotion && !$('kapKatman').hidden) { el.classList.remove('kay'); void el.offsetWidth; el.classList.add('kay'); }
     });
+    var bas = id !== 'kapKod' ? $(id).querySelector('h2') : null; // v0.99.102 (Görev 33, Fable): odak sayfanın başlığına (tabindex −1), hiçbir kart seçili görünmez; Tab ile ilk kart (Sıradan) gelir. Kod girişinde bugünkü gibi
+    if (bas) { if (!bas.hasAttribute('tabindex')) bas.setAttribute('tabindex', '-1'); bas.focus({ preventScroll: true }); return; }
     var ilk = $(id).querySelector('button:not([hidden])'); if (ilk) ilk.focus({ preventScroll: true });
   }
   function kapDoldur() {
@@ -2644,7 +2646,7 @@
   // Gruplar: 1–6 Öğrenme (el yapımı), sonra 10'arlı. Sıradaki bölüm = geçilmemiş ilk bölüm.
   var listUpto = 0, filtre = 'tumu';
   // v0.92–v0.93: Hikâye 83 kısa bölüm (dört bölge) + ikinci yolculuk (84–166, aynı dört bölge); her bölge bir grup
-  function groupOf(n) { if (G.sarnicMi && G.sarnicMi(n)) { var q = G.sarnicKisim(n); return { a: q.a, b: q.b, ad: q.ad }; } var r = G.bolgeAraligi(n); return { a: r.a, b: r.b, ad: G.bolgeAdi(r.a) }; }
+  function groupOf(n) { if (G.sarnicMi && G.sarnicMi(n)) { var q = G.sarnicKisim(n); return { a: q.a, b: q.b, ad: q.ad, bolge: 's' }; } var r = G.bolgeAraligi(n); return { a: r.a, b: r.b, ad: G.bolgeAdi(r.a), bolge: (r.ikinci ? '2-' : '1-') + r.bi }; } // bolge: haritadaki tabelanın data-bolge'si (v0.99.102, css/cila.css bölge vurgusu)
   function adOf(d) { return d.sarnic ? tx(d.name) : d.name; } // Sarnıç bölüm adları sözlükten (v0.99.51)
   function goalsOf(n) {
     var d = G.levelDef(n), ff = G.ffToplam(d); // v0.99.98: tek kaynak (game.js → ffToplam; zincir dahil bütün ateşböcekleri, sonuç kartıyla aynı)
@@ -2703,7 +2705,7 @@
       }
       if (cards) {
         var pct = gTot ? Math.round(gGot / gTot * 100) : 0;
-        h += '<div class="bgrup"><div class="bgrup-ust"><b>' + (gr.ad ? tx(gr.ad) + ' · ' : '') + gr.a + '–' + gr.b + '</b><span>' + tx('{a}/{b} geçildi', { a: gDone, b: gr.b - gr.a + 1 }) + ' · ' + gY + '/' + (gr.b - gr.a + 1) * 3 + IK.svg('yildiz') + '</span></div>' +
+        h += '<div class="bgrup" data-bolge="' + gr.bolge + '"><div class="bgrup-ust"><b>' + (gr.ad ? tx(gr.ad) + ' · ' : '') + gr.a + '–' + gr.b + '</b><span>' + tx('{a}/{b} geçildi', { a: gDone, b: gr.b - gr.a + 1 }) + ' · ' + gY + '/' + (gr.b - gr.a + 1) * 3 + IK.svg('yildiz') + '</span></div>' +
           '<div class="cubuk ince" aria-hidden="true"><i style="width:' + pct + '%"></i></div><div class="liste">' + cards + '</div></div>';
       }
       ga = gr.b + 1;

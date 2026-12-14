@@ -495,6 +495,21 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 121. Fener ışığı Dilim 3, harita ve bölüm listesi (v0.99.102, Görev 33, 15 dk)
+Öntanımlı görünüş yine bugünkü gibi; harita ve liste yalnız anahtarla yeni (https://thorehan.github.io/hoook/?cila=1, bir kez açmak yeter).
+- [ ] Haritayı aç (ana ekranda bölüm başlığı ya da OYNA'nın yanındaki harita): üstte ahşap kiriş ve eğik krem tabela yok; koyu şerit, düz "Hikâye", yıldız hapı ve Liste düğmesi. Duvar koyu ama bölgeler hâlâ ayrılıyor mu (Taş yeşilimsi, Maden bakır, Kristal mor, Kule mavi)?
+- [ ] Bir bakışta oku: kilitli halkalar loş, geçilenler kor halkalı, 3 yıldızlılar altın halkalı, sıradaki turuncu ve yavaşça nefes alan ışıkta. Hangisinin sıradaki olduğu, kaç yıldız alındığı hemen görünüyor mu? Göz yoruyor mu?
+- [ ] Yolu uzun uzun aşağı yukarı kaydır (özellikle ucuz telefonda): takılma, gecikme var mı? Bölge tabelaları koyu kart, üst kenarında bölgenin renginde ışık; bitmiş bölgenin tabelası yanıyor mu?
+- [ ] İkinci yolculuk (84+): "İkinci yolculuk" büyük tabelası amber ve ışıklı; ikinci yolculuk halkaları ilk yolculuktan ayrılıyor mu?
+- [ ] En üstte "Karanlık" tabelası solarak hafifçe iniyor mu (artık iple sarkmıyor)? Uzağa kaydırınca "Sıradakine dön" düğmesi turuncu, eğik değil; dokununca sıradakine kayıyor mu?
+- [ ] Yeni oyuncuda (ya da Ayarlar'dan kayıt sıfırlayıp) açılış tabelaları (Market 3. bölüm, Görevler 5. bölüm …) ve "Yeni" işaretleri: ip yok, kilitliler loş, açılınca ışıklı. Bir bölüme dokun: bölüm sayfasındaki "… açılır" hapı da koyu mu?
+- [ ] Liste'ye geç: koyu sayfa, üstte özet kartı ve çubuk, bölge başlıkları kendi renginde, kartlarda ip ve çivi yok. Sıradaki kart ışıklı, kilitliler loş ama numarası okunuyor mu? "Eksik hedefler" sekmesi ve "Bölüm numarasıyla git" çalışıyor mu?
+- [ ] Pilot (https://thorehan.github.io/hoook/?pilot=1&cila=1): 18. bölümdeki yıldız kapısı kesik amber kenarlı; yanındaki "… yıldız daha" hapı okunuyor mu?
+- [ ] **Anahtar kapalıyken de:** kısa ekranlı telefonda yeni bir bölgeye ilk girip bölümü bitir (örn. 33. bölüm, Maden): "YENİ BÖLGE" notu ödül satırının hemen altında, madalyaların üstünde mi (kaydırmadan görünüyor mu)? Düğmeler ekranda kalıyor mu?
+- [ ] **Anahtar kapalıyken de:** Kapışma'yı aç: hiçbir kart seçili (çerçeveli) görünmüyor mu? Sıradan → Mod seç ve altın yetmiyor sayfasında da aynı mı?
+- [ ] Anahtar açıkken Kapışma'da Arkadaşla kartının mor ışığı biraz daha sakin mi (öbür ikisiyle denk)?
+- [ ] Büyük yazı ve İngilizce ile harita ve liste: kesik ya da taşan yazı var mı? Anahtarı kapat (https://thorehan.github.io/hoook/?cila=0): harita ve liste bugünkü görünüşe döndü mü?
+
 ## 120. Fener ışığı Dilim 2, pencere içleri (v0.99.101, Görev 33, 15 dk)
 Öntanımlı görünüş yine bugünkü gibi; yeni pencereler yalnız anahtarla (https://thorehan.github.io/hoook/?cila=1, bir kez açmak yeter).
 - [ ] Günlük giriş (ertesi gün ilk açılışta): ip ve delik yok; yedi koyu karo, bugünkü karo ışıklı ve "BUGÜN" etiketi kor, alınan günler sönük ve köşede kor tik, 7. gün sıcak ışıkta. Al'a dokun: kutu penceresi, çıkan ödülün arkasında ışık.
