@@ -210,7 +210,7 @@
   function ucusYolu(from, b1, kala) {
     var E = (typeof root !== 'undefined' && root.KuyuEngine) || (typeof require === 'function' ? require('./engine.js') : null);
     if (!E) return null;
-    var s = E.createSim({ start: [from.x, from.y], rects: [], rings: [[b1.x, b1.y]], firlat: null }); // v0.99.72: üretici denetimi fırlatma denemesini (FIRLAT) hiç kullanmaz
+    var s = E.createSim({ start: [from.x, from.y], rects: [], rings: [[b1.x, b1.y]], firlat: null, hiz2: false }); // v0.99.72: üretici denetimi fırlatma denemesini (FIRLAT) hiç kullanmaz
     s.p.px = s.p.x; s.p.py = s.p.y;
     E.press(s, b1.x, b1.y);
     for (var k = 0; k < 120 && !(s.rope && !s.hook); k++) E.step(s);
@@ -228,7 +228,7 @@
     if (!E) return false;
     var C = E.CFG, liste = rings.map(function (g) { return [g.x, g.y]; }).concat([[b1.x, b1.y, 'firlat'], [b2.x, b2.y]]);
     function sahne() {
-      var s = E.createSim({ start: [from.x, from.y], rects: [], rings: liste, firlat: null });
+      var s = E.createSim({ start: [from.x, from.y], rects: [], rings: liste, firlat: null, hiz2: false });
       s.p.px = s.p.x; s.p.py = s.p.y;
       E.press(s, b1.x, b1.y);
       for (var k = 0; k < 120 && !(s.rope && !s.hook); k++) E.step(s);
@@ -495,7 +495,7 @@
       run(s, 0.6, function () { return s.rope || !s.hook; });
       return s.rope && s.rope.ref === halka(s, b1[0], b1[1]);
     }
-    var dsim = def.firlat === undefined ? Object.assign({}, def, { firlat: null }) : def; // v0.99.72: denetim fırlatma denemesiz
+    var dsim = def.firlat === undefined ? Object.assign({}, def, { firlat: null, hiz2: false }) : def; // v0.99.72: denetim fırlatma denemesiz
     var s = E.createSim(dsim);
     if (!karara(s)) return false;
     var g2 = halka(s, b2[0], b2[1]);

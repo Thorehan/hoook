@@ -12,6 +12,7 @@
   // v0.99.105 (Görev 34, docs/kanca2.md): kanca 2 denemesi (?kanca=2, js/gorunum.js). Kendi kaydı var ('kuyu.kanca2', ilk açılışta gerçek
   // kaydın kopyası); gerçek kayda ve hayaletlere yazılmaz, sunucuya hiçbir şey gitmez (js/online.js → kancaAcik).
   var K2 = !!E.K2_ACIK, HK_KEY = K2 ? 'kuyu.kanca2.hayalet' : 'kuyu.hayalet';
+  var H2 = !!E.H2_ACIK, H2_KURTAR = '#bfe6ee'; // v0.99.108 (Görev 36, docs/hiz2.md): hız 2 denemesi (?hiz=2); kanca 2 de açıktır
   if (K2) HY = null;
   var $ = function (id) { return document.getElementById(id); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1409,6 +1410,7 @@
       else if (e.type === 'kilit') tone(180, 0.05, 'square', 0.025);
       else if (e.type === 'missShot') { if (mode === 'level') sk.bos = sim.t; ogYanlis('bos'); tone(300, 0.08, 'triangle', 0.04, 200); floatText(sim.p.x + (aim.x < 0 ? -30 : 30), sim.p.y - 26, 'bu tarafta yok', '#8fa09c', 12, 'mini'); burst(sim.p.x + (aim.x < 0 ? -44 : 44), sim.p.y - 52, 7, 'rgba(143,160,156,0.85)', 80, 0.45, 90); }
       else if (e.type === 'boost') { SFX.combo(8); if (!firlatHisBas(e.x, e.y, 0.8, '111,211,255')) buzz(15); burst(e.x, e.y + 8, 12, '#6fd3ff', 180, 0.45, 200); floatText(e.x, e.y - 30, 'HIZ!', '#6fd3ff', 18); hizIz = reduceMotion ? 0 : 0.6; hizIzRenk = '111,211,255'; dalga(e.x, e.y, 'rgba(111,211,255,0.9)', 12, 44, 0.35, 3); }
+      else if (e.type === 'h2') h2His(e);
       else if (e.type === 'rescue') { SFX.fire(); buzz(25); floatText(sim.p.x, sim.p.y - 26, 'kurtarma kancası', COL.gok, 14); }
       else if (e.type === 'attach') {
         if (mode === 'level' && e.what !== 'box' && sim.def.dusus && sim.dusTop != null && e.y + CFG.MIN_LEN > sim.dusTop + SK_ASAGI_PAY) sk.asagi = sim.t; // v0.99.66: aşağıdakine tutundu
@@ -1450,10 +1452,10 @@
         var seri3 = e.seri && e.seri % 3 === 0;
         SFX.tam(seri3); if (!firlatHisBas(e.x, e.y, seri3 ? 1.3 : 1)) buzz(TIT.tam); // v0.99.72 deneme: fırlatma hissi (kendi titreşimiyle)
         durak = seri3 ? 0.085 : 0.065; // kısa donma: bırakış anı "oturur"
-        if (!reduceMotion) nefes = NEFES_SURE;
+        if (!reduceMotion && !H2) nefes = NEFES_SURE; // hız 2: yakınlaşma yok
         burst(e.x, e.y, seri3 ? 18 : 10, '#ffd36a', 190, 0.35, -30);
         floatText(e.x + 18, e.y - 14, (seri3 ? dl('TAM x{n}!', { n: e.seri }) : 'TAM!') + (mode === 'endless' ? ' +' + CFG.TAM_PTS : ''), '#ffd36a', seri3 ? 17 : 14, 'mini');
-        dalga(e.x, e.y, 'rgba(255,211,106,0.95)', 8, seri3 ? 46 : 32, 0.32, seri3 ? 4 : 3); if (seri3) dalga(e.x, e.y, 'rgba(255,240,190,0.8)', 6, 26, 0.4, 2);
+        dalga(e.x, e.y, 'rgba(255,211,106,0.95)', 8, seri3 ? 46 : 32, 0.32, seri3 ? 4 : 3); if (seri3 && !H2) dalga(e.x, e.y, 'rgba(255,240,190,0.8)', 6, 26, 0.4, 2);
       }
       else if (e.type === 'itis') {
         // bırakış itişi (TAM ya da alev): aşağı saçılan kıvılcımlar ve kısa bir hışırtı
@@ -2777,7 +2779,7 @@
 
   // Kanca 2 işareti: oyun ekranının dibinde küçük, sakin etiket (dokunuşu engellemez); açılışta sürümün yanında
   if (K2) (function () {
-    var im = $('kanca2Im'), ad = dl('deneme: kanca 2'); if (im) { im.textContent = ad; im.hidden = false; }
+    var im = $('kanca2Im'), ad = dl(H2 ? 'deneme: hız 2' : 'deneme: kanca 2'); if (im) { im.textContent = ad; im.hidden = false; }
     document.querySelectorAll('.ek-surum').forEach(function (e) { e.textContent += ' · ' + ad; });
   })();
   // Sol ve sağ dokunuşun kancayı nereye atacağı: sol hedef turkuaz, sağ hedef sarı halka ve ok.
@@ -2950,6 +2952,26 @@
       ctx.beginPath(); ctx.arc(d.x, d.y, Math.max(1, rr), 0, Math.PI * 2); ctx.stroke();
     }
     ctx.globalAlpha = 1;
+  }
+  // Hız 2 (v0.99.108): fırlatmada tek, kısa işaret: arkada hız izi; akış eşiğinde ve kurtarışta ince bir halka ve bugünkü itiş sesi.
+  // Üçlü TAM'ın halkası ve sesi 'tam' olayından, hız halkasınınki 'boost' olayından gelir (burada yinelenmez).
+  function h2His(e) {
+    if (e.tur === 'seri') h2Dolu = lastT + 450;
+    if (e.tur === 'hiz') return;
+    hizIz = reduceMotion ? 0 : 0.4; hizIzRenk = e.tur === 'kurtar' ? '191,230,238' : '255,211,106';
+    if (e.tur === 'seri') return;
+    dalga(e.x, e.y, e.tur === 'kurtar' ? H2_KURTAR : 'rgba(255,211,106,0.9)', 12, 34, 0.3, 2);
+    tone(380, 0.16, 'triangle', 0.04, 780); buzz(10);
+  }
+  // Üç TAM serisi: Çıra'nın yanında, izinden ve alevinden uzakta üç küçük nokta (alttan dolar); seri yokken hiç çizilmez
+  var h2Dolu = 0;
+  function drawH2Seri(t) {
+    var n = t < h2Dolu ? 3 : sim.h2Seri || 0;
+    if (!sim.h2 || !n || sim.status !== 'play') return;
+    var yan = sim.p.x > CFG.W - 70 ? -1 : 1; // sağ duvara yakınken sola geçer
+    ctx.save(); ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(20,16,10,0.85)';
+    for (var i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(sim.p.x + yan * 34, sim.p.y + 9 - i * 9, 3, 0, Math.PI * 2); ctx.fillStyle = i < n ? '#ffe08a' : 'rgba(255,224,138,0.22)'; ctx.fill(); ctx.stroke(); }
+    ctx.restore();
   }
   function drawHizIz(dt) {
     if (hizIz <= 0 || !sim) return;
@@ -3159,7 +3181,7 @@
     drawSonmeDalga(t);
     drawToz(t, 1.25, 6, 1.5, 0.13);
     drawDalgalar(dt);
-    drawHizIz(dt);
+    drawHizIz(dt); if (H2) drawH2Seri(t);
     drawFloaters(dt);
     drawKenarIsi(t, dt);
     drawKovaIsigi(t);
@@ -3207,6 +3229,7 @@
     if (kamItis > 0) { target -= kamItis * Math.min(1, (lastT - (fh ? fh.t0 : 0)) / 60); kamItis = Math.max(0, kamItis - kamItis * Math.min(1, dt * 4) - dt * 2); } // v0.99.72 deneme: kısa yukarı itme (yakınlaşma yok)
     if (reduceMotion || sim.status === 'dead') { cam += (target - cam) * Math.min(1, dt * (sim.status === 'dead' ? 2 : 7)); camV = 0; return; }
     var w = 11; camV += ((target - cam) * w * w - 2 * w * camV) * dt; cam += camV * dt;
+    if (H2 && sim.status === 'play') { var ustS = Math.max(target, sim.p.y - vh * 0.28); if (cam > ustS) cam += (ustS - cam) * Math.min(1, dt * 18); } // hız 2: fırlatmada Çıra üst çeyreği geçerken kamera yetişir (ekran dışına çıkmasın)
   }
   // Perde: koşu başında ve bölümde yeniden doğuşta kısa kararma; bölümde ölünce yeniden başlamadan önce kararır
   function drawPerde(dt) {

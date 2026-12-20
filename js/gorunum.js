@@ -41,13 +41,21 @@
   }
   // v0.99.105 (Görev 34, docs/kanca2.md): ?kanca=2 yeni kanca kuralı ve yumuşak düşüş denemesi (bu cihazda kalır, localStorage
   // 'hoook.kanca'), ?kanca=0 kapatır. ?suzul=N düşüş sınırı (sekme boyunca, sessionStorage). Okuyanlar: engine, game, online, oda, canli.
-  var kanca = false, suzul = null;
+  // v0.99.108 (Görev 36, docs/hiz2.md): ?hiz=2 hız ve kombo denemesi (localStorage 'hoook.hiz'); kanca 2'yi de açar. ?hiz=0 (ya da
+  // ?kanca=0) kapatır. ?h2=ad:deger,ad:deger değerleri dener (sekme boyunca, sessionStorage). Çevrimiçi kilidi ve ayrı kayıt kanca 2'nin.
+  var kanca = false, suzul = null, hiz = false, h2 = null;
   try {
     var mk = /[?&]kanca=(2|0)(&|$)/.exec(location.search), ms = /[?&]suzul=(\d{1,4})(&|$)/.exec(location.search);
     if (mk) { if (mk[1] === '0') localStorage.removeItem('hoook.kanca'); else localStorage.setItem('hoook.kanca', '2'); }
     kanca = localStorage.getItem('hoook.kanca') === '2';
     if (ms) sessionStorage.setItem('hoook.suzul', ms[1]);
     suzul = sessionStorage.getItem('hoook.suzul');
+    var mh = /[?&]hiz=(2|0)(&|$)/.exec(location.search), m2 = /[?&]h2=([a-zA-Z0-9:.,%]{0,300})(&|$)/.exec(location.search);
+    if (mh && mh[1] === '2') localStorage.setItem('hoook.hiz', '2'); else if (mh || (mk && mk[1] === '0')) localStorage.removeItem('hoook.hiz');
+    hiz = localStorage.getItem('hoook.hiz') === '2';
+    if (m2) sessionStorage.setItem('hoook.h2', decodeURIComponent(m2[1]));
+    h2 = sessionStorage.getItem('hoook.h2');
+    if (hiz) kanca = true;
   } catch (e) {}
-  window.KuyuGorunum = { eski: eski, afis: afis, oyunEski: oyunEski, cila: cila, kanca: kanca, suzul: suzul };
+  window.KuyuGorunum = { eski: eski, afis: afis, oyunEski: oyunEski, cila: cila, kanca: kanca, suzul: suzul, hiz: hiz, h2: h2 };
 })();

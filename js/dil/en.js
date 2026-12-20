@@ -1673,7 +1673,7 @@
     '{b}. bölüm için {n} yıldız daha': '{n} more stars for level {b}',
     'Pilot: ateşböceği, görev ve pass sayılmaz.': 'Pilot: fireflies, missions and pass don\'t count.',
     'deneme: ilk bölge pilotu': 'test: first region pilot',
-    'deneme: kanca 2': 'test: hook 2',
+    'deneme: kanca 2': 'test: hook 2', 'deneme: hız 2': 'test: speed 2',
     // v0.99.106: kanca 2 denemesinde yeni kurala göre metinler (js/dil.js → K2M)
     'Yukarıdaki halka hangi yandaysa ekranın o yanına bas. Basılı tut: ipe sarıl. Bırak: savrul.': 'Tap the side of the screen where the ring above you is. Hold: reel in. Release: swing.',
     'Yukarıdaki halka hangi yandaysa ekranın o yanına bas.': 'Tap the side of the screen where the ring above you is.',

@@ -495,6 +495,16 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 125. Hız ve kombo denemesi (v0.99.108, 10 dk)
+Adres: https://thorehan.github.io/hoook/?hiz=2 (altta "deneme: hız 2" yazar; ayrı kayıt, sunucuya bir şey gitmez). Kapatmak için ?hiz=0. Sonsuz için Günlük Kuyu iyi yer.
+- [ ] Art arda üç TAM: Çıra'nın yanındaki üç nokta anlaşılıyor mu? Üçüncüde fırlatma tatmin ediyor mu?
+- [ ] Akışta üç TAM yaptıktan sonra akış 6, 9, 12'de gelen fırlatma hissediliyor mu, nereden geldiği belli mi?
+- [ ] Fırlatmadan sonra sıradaki halkayı görüp yetişebiliyor musun, yoksa fazla mı hızlı? (Karşılaştır: ?hiz=2&h2=asim:1.1 daha sakin, ?hiz=2&h2=asim:1.4 daha güçlü)
+- [ ] Hız halkası artık belirgin mi? Asılıp beklesen de aynı atıyor olması iyi mi?
+- [ ] Uzun düşüşten sonra son anda tutununca gelen geri fırlatma hoşuna gidiyor mu?
+- [ ] Hız izi ve ince halka gözü yoruyor mu?
+- **Karar:** Hız 2 kalsın mı? Evet / Hayır / Değişiklikle: …
+
 ## 124. Kanca 2 denemesi: yeni nişan ve yumuşak düşüş (v0.99.105, Görev 34, 10 dk)
 Adres: https://thorehan.github.io/hoook/?kanca=2 (bu telefonda açık kalır; https://thorehan.github.io/hoook/?kanca=0 kapatır). Ekranın dibinde "deneme: kanca 2" yazmalı. İlerlemen bir kopyada durur: burada yaptıkların gerçek kaydına, sıralamaya ve sunucuya gitmez.
 Kural: bastığın yanda, senden yukarıdaki halkalardan **o kenara en yakın olana** atılır. O yanda halka yoksa kanca boşa gider ve akış biter. Aşağıdaki halkaya hiç atılmaz.

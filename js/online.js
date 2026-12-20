@@ -46,7 +46,7 @@
   // canlı eşleşme yok; bekleyen kuyruklara da yazılmaz. Adres ve ayar ne olursa olsun geçerli; getir() ikinci kilit.
   function kancaAcik() {
     if (typeof window !== 'undefined') return !!(window.KuyuGorunum && window.KuyuGorunum.kanca);
-    return typeof process !== 'undefined' && !!process.env && process.env.KANCA === '2';
+    return typeof process !== 'undefined' && !!process.env && (process.env.KANCA === '2' || process.env.HIZ === '2'); // hız 2 (v0.99.108) kanca 2'yi açar
   }
   function acik() { var a = ayar(); return !!(a.url && a.firebase) && !yerelKilit() && !kancaAcik(); }
 
