@@ -495,6 +495,15 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 127. Tırmanma yarışı denemesi (v0.99.110, Görev 38, 10 dk)
+Adres: https://thorehan.github.io/hoook/?yaris=2 (kanca 2 ve hız 2 de açılır; ayrı kayıt, sunucuya bir şey gitmez; ?yaris=0 kapatır). Yarışma sekmesinde "deneme: tırmanma yarışı" → Başla.
+- [ ] Geri sayım, süre ve bitişe kalan metre okunuyor mu? Yükseklik şeridi işe yarıyor mu, gözü yoruyor mu?
+- [ ] Düşünce son halkana dönmek adil mi? 1 sn bekleme az mı, çok mu?
+- [ ] Çatallarda (yolun ikiye ayrıldığı yerler) iki yol olduğunu fark ettin mi? Zor yol hızlı hissettiriyor mu?
+- [ ] Uzunluk: bugünkü (~1620 m, iyi oyuncu ~50 sn) ile kısa olanı karşılaştır: https://thorehan.github.io/hoook/?yaris=2&boy=900 · uzun: ?yaris=2&boy=2000. Hangisi "bir daha" dedirtiyor?
+- [ ] Bitişte süren ve en iyi süren: "Yeniden" ile aynı kuyu mu geliyor, yeni kuyu mu istedin?
+- **Karar:** uzunluk … m; çatallar kalsın mı?
+
 ## 126. Bölümler hız 2 ile (v0.99.109, 10 dk)
 Adres: https://thorehan.github.io/hoook/?hiz=2 (altta "deneme: hız 2" yazar; ayrı kayıt).
 - [ ] 10 ve 11. bölüm: hız halkasının yazısı, halkanın yaptığıyla uyuşuyor mu?

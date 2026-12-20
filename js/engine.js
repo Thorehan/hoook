@@ -129,7 +129,7 @@
 
   // Kanca 2 anahtarı: tarayıcıda js/gorunum.js (?kanca=2, bu cihazda kalır), Node'da KANCA=2. Worker'da ikisi de yok: kapalı.
   // Tek bir koşu için def.kanca2 (true/false) ve def.suzulV (birim/sn, 0 kapalı) bunun yerine geçer (ölçüm ve test).
-  var K2_ORTAM = typeof window !== 'undefined' ? (window.KuyuGorunum || {}) : typeof process !== 'undefined' && process.env ? { kanca: process.env.KANCA === '2' || process.env.HIZ === '2', suzul: process.env.SUZUL, hiz: process.env.HIZ === '2', h2: process.env.H2 } : {};
+  var K2_ORTAM = typeof window !== 'undefined' ? (window.KuyuGorunum || {}) : typeof process !== 'undefined' && process.env ? { kanca: process.env.KANCA === '2' || process.env.HIZ === '2' || process.env.YARIS === '2', suzul: process.env.SUZUL, hiz: process.env.HIZ === '2' || process.env.YARIS === '2', h2: process.env.H2 } : {};
   var K2_ACIK = K2_ORTAM.kanca === true;
   function suzulOku(v) { var m = /^(\d{1,4})$/.exec(v == null ? '' : String(v)), n = m ? +m[1] : -1; return n === 0 || (n >= 60 && n <= 2000) ? n : CFG.K2_SUZUL_V; }
 
@@ -960,7 +960,7 @@
         makeCark(sg, ccx, ccy, 0, sg.carkKur);
         for (var ck = 1; ck < CFG.CARK_N; ck++) s.rings.push(makeCark({ x: ccx, y: ccy, ff: false, hiz: false, kapi: false, firlat: false }, ccx, ccy, ck, sg.carkKur));
       }
-      if (s.h2 && s.endless && s.h2.hizAra > 0 && !sg.h2Bak) h2Seyrelt(s, sg);
+      if (s.h2 && s.endless && s.h2.hizAra > 0 && !sg.h2Bak && !s.def.yaris) h2Seyrelt(s, sg); // tırmanma yarışında (js/yaris.js) hız halkaları elle yerleşir
       if (sg.sarkac && !sg.sw) makeSwing(sg);
       if (sg.yuzen) yuzenAt(s, sg);
       else if (sg.makara) makaraAdim(s, sg, dt);

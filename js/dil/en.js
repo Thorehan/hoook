@@ -1674,6 +1674,11 @@
     'Pilot: ateşböceği, görev ve pass sayılmaz.': 'Pilot: fireflies, missions and pass don\'t count.',
     'deneme: ilk bölge pilotu': 'test: first region pilot',
     'deneme: kanca 2': 'test: hook 2', 'deneme: hız 2': 'test: speed 2',
+    // v0.99.110: tırmanma yarışı denemesi (js/game.js → yarisSonuc, kapPerde)
+    'deneme: tırmanma yarışı': 'test: climbing race', 'Tırmanma yarışı': 'Climbing race', 'Bitişe en kısa sürede var': 'Reach the finish as fast as you can',
+    'En iyi süren: {s}': 'Your best time: {s}', 'Düşersen son halkana dönersin': 'If you fall, you return to your last ring', 'bitişe': 'to finish',
+    'bitişe {n} metre': '{n} metres to the finish', 'Bitiş!': 'Finish!', 'Çıktın': 'You left', 'Süre doldu': 'Time is up', 'Süren': 'Your time',
+    'yeni en iyi': 'new best', 'En iyi süren': 'Your best time', 'Yeniden': 'Again', 'Çıkarsan koşu biter.': 'If you leave, the run ends.', 'deneme': 'test',
     // v0.99.106: kanca 2 denemesinde yeni kurala göre metinler (js/dil.js → K2M)
     'Yukarıdaki halka hangi yandaysa ekranın o yanına bas. Basılı tut: ipe sarıl. Bırak: savrul.': 'Tap the side of the screen where the ring above you is. Hold: reel in. Release: swing.',
     'Yukarıdaki halka hangi yandaysa ekranın o yanına bas.': 'Tap the side of the screen where the ring above you is.',

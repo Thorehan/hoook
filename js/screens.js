@@ -688,6 +688,8 @@
   $('kapismaBtn').addEventListener('click', function () { kapAc(); });
   $('kapSeritSiradan').addEventListener('click', function () { kapAc('mod'); });
   $('kapSeritRanked').addEventListener('click', kapRanked);
+  // v0.99.110 (Görev 38, docs/yaris.md): tırmanma yarışı denemesi, yalnız ?yaris=2 açıkken; tek başına koşu (ücret, kayıt ve ölçüm yok)
+  if (window.KuyuGorunum && window.KuyuGorunum.yaris && window.KuyuYaris) { $('yarisSerit').hidden = false; $('yarisBasla').addEventListener('click', function () { G.startKapisma('tirman', null, null, { deneme: true, ara: false }); }); }
   $('kapSiradanBtn').addEventListener('click', function () { kapGorunum('kapMod'); });
   $('kapRankedBtn').addEventListener('click', kapRanked);
   $('kapModlar').addEventListener('click', function (e) {

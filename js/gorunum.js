@@ -43,7 +43,7 @@
   // 'hoook.kanca'), ?kanca=0 kapatır. ?suzul=N düşüş sınırı (sekme boyunca, sessionStorage). Okuyanlar: engine, game, online, oda, canli.
   // v0.99.108 (Görev 36, docs/hiz2.md): ?hiz=2 hız ve kombo denemesi (localStorage 'hoook.hiz'); kanca 2'yi de açar. ?hiz=0 (ya da
   // ?kanca=0) kapatır. ?h2=ad:deger,ad:deger değerleri dener (sekme boyunca, sessionStorage). Çevrimiçi kilidi ve ayrı kayıt kanca 2'nin.
-  var kanca = false, suzul = null, hiz = false, h2 = null;
+  var kanca = false, suzul = null, hiz = false, h2 = null, yaris = false;
   try {
     var mk = /[?&]kanca=(2|0)(&|$)/.exec(location.search), ms = /[?&]suzul=(\d{1,4})(&|$)/.exec(location.search);
     if (mk) { if (mk[1] === '0') localStorage.removeItem('hoook.kanca'); else localStorage.setItem('hoook.kanca', '2'); }
@@ -56,6 +56,12 @@
     if (m2) sessionStorage.setItem('hoook.h2', decodeURIComponent(m2[1]));
     h2 = sessionStorage.getItem('hoook.h2');
     if (hiz) kanca = true;
+    // v0.99.110 (Görev 38, docs/yaris.md): ?yaris=2 tırmanma yarışı denemesi (localStorage 'hoook.yaris'); hız 2 ve kanca 2'yi de açar
+    // (çevrimiçi kilidi ve ayrı kayıt onlarınki). ?yaris=0 kapatır. Giriş Yarışma sekmesinde.
+    var my = /[?&]yaris=(2|0)(&|$)/.exec(location.search);
+    if (my) { if (my[1] === '0') localStorage.removeItem('hoook.yaris'); else localStorage.setItem('hoook.yaris', '2'); }
+    yaris = localStorage.getItem('hoook.yaris') === '2';
+    if (yaris) { hiz = true; kanca = true; }
   } catch (e) {}
-  window.KuyuGorunum = { eski: eski, afis: afis, oyunEski: oyunEski, cila: cila, kanca: kanca, suzul: suzul, hiz: hiz, h2: h2 };
+  window.KuyuGorunum = { eski: eski, afis: afis, oyunEski: oyunEski, cila: cila, kanca: kanca, suzul: suzul, hiz: hiz, h2: h2, yaris: yaris };
 })();

@@ -8,6 +8,7 @@
   var E = (root && root.KuyuEngine) || (typeof require === 'function' ? require('./engine.js') : null);
   var G = (root && root.KuyuGen) || (typeof require === 'function' ? require('./gen.js') : null);
   var AG = (root && root.KuyuKapismaAg) || (typeof require === 'function' ? require('./kapisma-ag.js') : null);
+  var YR = (root && root.KuyuYaris) || (typeof require === 'function' ? require('./yaris.js') : null); // v0.99.110: tırmanma yarışı (?yaris=2)
   var C = E.CFG, DT = C.DT;
 
   var MODLAR = ['yaris', 'otuz', 'su'];
@@ -20,6 +21,8 @@
     // Fable 05/12: güç farkında zayıf olan ilk saniyelerde sönmesin, güçlü olan daha uzun dayanarak kazansın).
     // İki oyuncuya yine aynı su, yine yalnız sim zamanına bağlı. Hedef: eşit güçte iki oyuncu ~30–45 sn, baskı ilk ~8 sn'de.
     // Eşit kademe maç süresi (ölçüm): Acemi ~41, Orta ~35, İyi ~43, Usta ~42, Efsane ~43 sn. Kademesiz (varsayılan) Orta'nınki.
+    // v0.99.110 (Görev 38, docs/yaris.md): tırmanma yarışı denemesi, tek başına (MODLAR'da yok; çark ve ağ görmez). Kuyu js/yaris.js'ten.
+    tirman: { dusus: 520, donus: 1.0, enCok: 300 }, // 300 sn: yavaş oyuncu da bitişi görsün (Fable 21/12)
     su: { suBas: 60, suHiz0: 120, suIki: 16, suTavan: 3000, enCok: 180,
       takvim: [[60, 90, 16], [60, 120, 16], [100, 280, 20], [100, 600, 40], [100, 720, 60]], // [suBas, suHiz0, suIki] Acemi … Efsane
       // v0.99.69 (Görev 11b, Törehan 08/12: ortak su kalır, yalnız hızlanır): telefonda karşılaştırma için deneme takvimleri, yalnız bot maçlarında
@@ -76,6 +79,7 @@
   // firlat (v0.99.72, Görev 15 deneme; yalnız bot maçı): iki tarafın parkuruna aynı fırlatma adayı (adil: aynı fizik)
   function parkur(mod, tohum, acik, suT, firlat) {
     var A = AYAR[mod];
+    if (mod === 'tirman') { var dy = YR.kuyu(tohum >>> 0); dy.kapisma = mod; return dy; }
     acik = acik || acikTurler();
     var kapali = {}; ['hiz', 'yay', 'kapi', 'sarkac', 'gecit', 'dal'].forEach(function (k) { kapali[k] = acik[k] === false; });
     var d = G.createEndless(tohum >>> 0, null, { kor: acik.kor, cark: acik.cark, akinti: acik.akinti, kapisma: true, kapali: kapali, makara: !!acik.makara && mod !== 'su', makaraAra: MAKARA.ara });
@@ -241,6 +245,12 @@
   BotKaynagi.prototype.adim = function () { if (!this.T.bitti && this.T.s.status === 'play') this.bot.adim(this.T.s); this.T.adim(); };
   BotKaynagi.prototype.durum = function () { return this.T.durum(); };
 
+  // v0.99.110: tırmanma yarışının tek başına koşusu: rakip yok (çizilmez, karara girmez)
+  function TekKaynak() { this.tek = true; this.ad = ''; }
+  TekKaynak.prototype.baslat = function () {};
+  TekKaynak.prototype.adim = function () {};
+  TekKaynak.prototype.durum = function () { return { x: 180, y: 0, ip: null, t: 0, m: 0, maxVy: 0, status: 'play', bitisT: null, sondu: false, donus: 0, akis: 0, tam: 0, kanca: 0, bos: 0 }; };
+
   // ---------- maç ----------
   // o: { mod, tohum, rakip (kaynak), acik (öğrenilen türler), oyuncuBot (ölçüm için; oyunda yok),
   //      ag (Görev 5a, arkadaş odası: karar yerelde verilmez, sunucudan gelir: agSonuc) }
@@ -296,7 +306,9 @@
   };
   Mac.prototype.karar = function () {
     var a = this.oy.durum(), b = this.rakip.durum(), A = this.A, m = this.mod, kazanan = null, neden = '';
-    if (m === 'yaris') {
+    if (m === 'tirman') { // tek başına: bitişe varınca ya da süre dolunca biter
+      if (a.status === 'won') { kazanan = 'oy'; neden = 'tepe'; } else if (this.t >= A.enCok) { kazanan = 'rakip'; neden = 'sure'; }
+    } else if (m === 'yaris') {
       var aw = a.status === 'won', bw = b.status === 'won';
       if (aw || bw) {
         if (aw && bw) kazanan = a.bitisT < b.bitisT ? 'oy' : b.bitisT < a.bitisT ? 'rakip' : 'berabere';
@@ -371,7 +383,7 @@
   }
 
   var api = { MODLAR: MODLAR, CARK_IKI: CARK_IKI, AYAR: AYAR, OGRENME: OGRENME, HAVUZ: HAVUZ, GUCLER: GUCLER, TEST_TARZ: TEST_TARZ,
-    acikTurler: acikTurler, MAKARA: MAKARA, OTUZ: OTUZ, FARK: FARK, farkCarpan: farkCarpan, otuzPuan: otuzPuan, AgKaynagi: AG && AG.AgKaynagi, suHizi: suHizi, suTakvim: suTakvim, parkur: parkur, Taraf: Taraf, Bot: Bot, BotKaynagi: BotKaynagi, Mac: Mac, cark: cark, havuzTohum: havuzTohum, rng: rng,
+    acikTurler: acikTurler, MAKARA: MAKARA, OTUZ: OTUZ, FARK: FARK, farkCarpan: farkCarpan, otuzPuan: otuzPuan, AgKaynagi: AG && AG.AgKaynagi, suHizi: suHizi, suTakvim: suTakvim, parkur: parkur, Taraf: Taraf, Bot: Bot, BotKaynagi: BotKaynagi, TekKaynak: TekKaynak, Mac: Mac, cark: cark, havuzTohum: havuzTohum, rng: rng,
     GOREVLER: GOREVLER, gorevSec: gorevSec, gorevBak: gorevBak, gorevIlerleme: gorevIlerleme };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuKapisma = api;
