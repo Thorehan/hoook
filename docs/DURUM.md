@@ -28,9 +28,10 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.106)
+## Son durum (v0.99.107)
 
-- **v0.99.106** (20/12/2026, Fable Görev 35): kanca 2 denemesinde (`?kanca=2`) halka işaretleri, boş yandaki × ve sıradaki halka önizlemesi de yalnız Hikâye 1–6; boşa atıştan sonraki "bu tarafta yok" her yerde. Eski kuralı ve işaretleri anlatan 23 metin denemede yeni kurala göre (`js/dil.js` → `K2M`, liste `docs/kanca2.md`). Kapalıyken oyun aynı. Süzülüş sınırı, boşa atış cezası ve erken basış payı Törehan'ın telefon denemesini bekliyor.
+- **v0.99.107** (20/12/2026, Fable Görev 35 eki): kanca 2 denemesinde süzülüş sınırı 420 → **460** (ölçümle: bütün bölümler bitiyor, düşünen botun süresi ve Sonsuz mesafesi %3'ün içinde, rastgele basan eski kuraldaki 587 m'nin altında: 544 m). Törehan telefonda denedi: boş atışlar iyi, spam azalmış; ek ceza yok, erken basış payı 0,08 sn. `?suzul=N` duruyor. Tablo `docs/kanca2.md`.
+- **v0.99.106** (20/12/2026, Fable Görev 35): kanca 2 denemesinde (`?kanca=2`) halka işaretleri, boş yandaki × ve sıradaki halka önizlemesi de yalnız Hikâye 1–6; boşa atıştan sonraki "bu tarafta yok" her yerde. Eski kuralı ve işaretleri anlatan 23 metin denemede yeni kurala göre (`js/dil.js` → `K2M`, liste `docs/kanca2.md`). Kapalıyken oyun aynı.
 - **v0.99.105** (20/12/2026, Fable Görev 34, push edildi): **kanca 2 denemede, karar 15/12** (Törehan). `?kanca=2` yeni nişan kuralı (basılan yanda, yukarıda, kenara en yakın; yoksa boşa atış; aşağıya hiç atılmaz; erken basış 0,08 sn) ve yumuşak düşüş (420, `?suzul=N`); çizgi yalnız Hikâye 1–6. Kayıt ayrı (`kuyu.kanca2`), sunucuya hiçbir şey gitmez; kapalıyken bot, nişan, spam, oyuncu ve oda çıktıları bayt bayt aynı. 1–166'nın hepsi düşünen botlarla bitiyor. **Rastgele basma hedefi tutmadı:** süzülüş 420 ile rastgele basan bugünden kötü değil (bölüm geçme %70 → %78; süzülüşsüz %41). `docs/kanca2.md`, telefon testi §124, `tools/kanca2-test.js`, `tools/kanca2-olcum.js`.
   - **Bilinen durum (eskiden beri, dokunulmadı):** büyük yazıda 360 genişlikte Yarışma'nın ilk üçü yapışkan "ben" satırının arkasında kalıyor.
   - Fener ışığı Dilim 6–7 (Profil, Ayarlar, pass, Görevler) görsellik planına kadar bekliyor.

@@ -54,6 +54,17 @@ if (process.env.PILOT === '1') {
   }
   process.exit(0);
 }
+// v0.99.107: SONSUZ=40 node tools/spam.js → yalnız Sonsuz Kuyu, düşünmeyenlere o kadar tohum, düşünene 8 (ortalama, ortanca, çeyrekler); olağan çıktı değişmez
+if (process.env.SONSUZ) {
+  for (const t of ad) {
+    const N = t === 'dusunerek' ? 8 : +process.env.SONSUZ;
+    const m = []; let sn = 0;
+    for (let sd = 1; sd <= N; sd++) { const o = oyna(G.createEndless(sd), t, sd * 7, 600); m.push(E.meters(o.s)); sn += o.s.t; }
+    const m8 = m.slice(0, 8).reduce((a, b) => a + b, 0) / Math.min(8, N), ort = m.reduce((a, b) => a + b, 0) / N, sp = Math.sqrt(m.reduce((a, b) => a + (b - ort) ** 2, 0) / Math.max(1, N - 1)), d = m.slice().sort((a, b) => a - b);
+    console.log(`${t.padEnd(11)} ilk 8: ${Math.round(m8)} m · ${N} tohum: ort. ${Math.round(ort)} ± ${Math.round(sp / Math.sqrt(N))} m, ortanca ${Math.round(d[N >> 1])}, çeyrekler ${Math.round(d[N >> 2])}–${Math.round(d[(3 * N) >> 2])}, süre ${Math.round(sn / N)} sn`);
+  }
+  process.exit(0);
+}
 console.log('== Bölümler 1–76 (90 sn içinde) ==');
 for (const t of ad) {
   let gecti = 0, sure = 0, ff = 0, ffT = 0, bos = 0, dok = 0;

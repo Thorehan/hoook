@@ -1,10 +1,10 @@
-# Kanca 2 denemesi (Görev 34–35, v0.99.105–106)
+# Kanca 2 denemesi (Görev 34–35, v0.99.105–107)
 
 Törehan'ın 15/12 nişan kararının ilk adımı: yeni kanca seçimi ve yumuşak düşüş. Yalnız gizli denemede; kapalıyken oyun bugünkü gibi.
 
 ## Açma, kapama, kayıt
 - `?kanca=2` açar (bu cihazda kalır, `localStorage hoook.kanca`), `?kanca=0` kapatır. Node'da `KANCA=2`. Worker'da kapalı.
-- `?suzul=N` / `SUZUL=N` düşüş sınırı (60–2000 birim/sn, 0 kapatır; sekme boyunca). Geçersiz değer yok sayılır (420).
+- `?suzul=N` / `SUZUL=N` düşüş sınırı (60–2000 birim/sn, 0 kapatır; sekme boyunca). Geçersiz değer yok sayılır (460).
 - Kayıt ayrı: `kuyu.kanca2`, ilk açılışta gerçek kaydın kopyası. Gerçek kayda, hayaletlere ve bekleyen gönderim kuyruklarına yazılmaz. Yedek kodu gerçek kayıttan alınır. Pilotla birlikte açılırsa `kuyu.kanca2.pilot`.
 - Sunucuya hiçbir şey gitmez (`js/online.js` → `kancaAcik`: `acik()` ve `getir()`; `js/oda.js`, `js/canli.js`): skor, tablo, ölçüm, deneme grubu, oda, canlı eşleşme. Sıradan Kapışma bota düşer, Sıralama "kapalı" görünür.
 
@@ -26,13 +26,37 @@ Karar tek yerden: `E.aim` + `E.k2Bekle` (oyun, bot, tampon); araçlar `E.k2Bekle
 | `K2_BEKLE_SN` | 0,08 |
 | `K2_YAKIN_V` | 40 |
 | `K2_YUKARI` | 30 |
-| `K2_SUZUL_V` | 420 |
+| `K2_SUZUL_V` | 460 (v0.99.107; önce 420) |
 
 **Süzülüş** (`k2Suzul`): ipsiz düşüşte yerçekimi `1 − (hız/sınır)²` ile azalır; sınırdan hızlıysa yumuşakça frenler. Yükseliş, yatay hız, ip ve yay süzülmesi aynı.
 
 **Nişan yardımı** (çizgi, halka işaretleri, boş yandaki ×, sıradaki halka önizlemesi): yalnız Hikâye 1–6 (`game.js` → `nisanYardim`, v0.99.106). Her yerde kalan: kurtarma kancasının işareti ve boşa atıştan sonraki "bu tarafta yok".
 
-## Ölçüm (`node tools/kanca2-olcum.js`, bölüm 1–166, aynı tohumlar)
+## Süzülüş sınırı: neden 460 (v0.99.107)
+Törehan telefonda denedi: boş atışlar iyi, spam azalmış, 420 ile 600 arasında karar vermedi. Fable'ın ölçütü: (1) düşünen bot bütün bölümleri bitirir, süresi ve Sonsuz mesafesi 420'dekinden en çok %3 kötü; (2) rastgele basanın Sonsuz mesafesi eski kuraldaki 587 m'nin altında; ikisini sağlayan en düşük değer.
+
+Sonsuz, ortalama metre, ilk 8 tohum (ayraçta 100 tohum ± standart hata; düşünen hep 8 tohum, 600 sn'de kesilir):
+
+| Bot | Eski kural | 420 | **460** | 500 | 540 |
+|---|---|---|---|---|---|
+| rastgele | 587 (500 ± 33) | 807 (619 ± 44) | **544 (487 ± 35)** | 424 (537 ± 35) | 584 (462 ± 32) |
+| sırayla | 1161 (1519 ± 126) | 1047 (1444 ± 111) | 1274 (1567 ± 110) | 1598 (1627 ± 122) | 1262 (1546 ± 116) |
+| sırayla, uzun | 775 (708 ± 55) | 859 (775 ± 62) | 662 (801 ± 58) | 421 (714 ± 64) | 663 (734 ± 56) |
+| düşünerek | 16013 | 15629 | 15569 (−%0,4) | 15661 | 15631 |
+
+Hikâye 1–166, geçen koşu · ortanca süre:
+
+| Bot | 420 | **460** | 500 | 540 |
+|---|---|---|---|---|
+| temkinli | %100 · 30,9 sn | %100 · 31,0 | %100 · 31,0 | %100 · 31,0 |
+| temkinli, %5 hata | %100 · 32,5 | %100 · 32,9 (+%1,2) | %100 · 33,1 | %100 · 33,0 |
+| akış, %5 hata | %99 · 8,4 | %98 · 8,3 | %99 · 8,4 | %98 · 8,3 |
+
+Bitmeyen bölüm hiçbirinde yok; aynı tohumda süre oranı hepsinde 1,00. **460 iki ölçütü de sağlayan en düşük değer.** Çekince: 8 tohumluk ortalama oynak. 100 tohumda da rastgele basan 460'ta eski kuralın altında (487'ye karşı 500) ama fark ölçüm payının içinde: "eskisinden iyi değil" denebilir, "belirgin kötü" denemez. Sırayla basan hiçbir sınırda eskisinden belirgin kötü değil.
+
+Yeniden ölçmek için (sırayla): `SONSUZ=100 KANCA=2 SUZUL=460 node tools/spam.js` · `MODEL=temkinli0,temkinli,akis SUREC=1 SUZULLER=420,460,500,540 node tools/kanca2-olcum.js`.
+
+## İlk ölçüm, süzülüş 420 ile (v0.99.105, `node tools/kanca2-olcum.js`, bölüm 1–166, aynı tohumlar)
 geçti: 300 sn içinde kovaya varan koşu · süre: geçenlerin ortancası · boşa: boş atış / atış.
 
 | Bot | Bugün | Kanca 2 | Kanca 2, süzülüşsüz |
@@ -95,7 +119,7 @@ Yalnız deneme açıkken; Türkçe ve İngilizce. Karşılığı olmayan dilde y
 | ipten kopar, savrulursun. | ipten kopar, savrulursun; düşerken süzülürsün. |
 
 ## Açık noktalar
-- Rastgele basma hedefi: süzülüş sınırı, boşa atış cezası ya da ikisi (ör. 600'de rastgele basan Sonsuz'da 275 m).
-- Kenar kuralında ateşböceği ve madalyalar (3★) ölçülmedi; yalnız bitirme ölçüldü.
+- Sırayla sol-sağ basan hâlâ eskisi kadar ilerliyor. Boşa atışa ek ceza şimdilik yok (Fable, 20/12).
+- Kenar kuralında ateşböceği ve madalyalar (3★) ölçülmedi; yalnız bitirme ölçüldü. **Açık iş (Fable, 20/12):** "bölümleri yeni kurala uyarlama" aşamasında ölçülecek; 5. bölümün metni de (artık kenar kuralını anlatıyor, ateşböceğini değil) o zaman gözden geçirilecek.
 - Kurtarma kancası yana bakmıyor ve 0,08 sn beklemeden önce geliyor (bugünkü koşul).
 - `tools/nisan.js` eski kuralı denetler; kanca 2 için `tools/kanca2-test.js`.

@@ -9,6 +9,9 @@ const E = require('../js/engine.js'), G = require('../js/gen.js'), SR = require(
 const { fork } = require('child_process');
 const C = E.CFG, MAXT = 300, ILK = +process.argv[2] || 1, SON = +process.argv[3] || 166;
 const AYAR = { eski: { kanca2: false }, k2: { kanca2: true, suzulV: C.K2_SUZUL_V }, 'k2-sz': { kanca2: true, suzulV: 0 } };
+// SUZULLER=420,460,500: yalnız yeni kural, bu süzülüş sınırlarıyla yan yana (ayar adları s420, s460…); süre oranı ilkine göre
+if (process.env.SUZULLER) { for (const a in AYAR) delete AYAR[a]; for (const v of process.env.SUZULLER.split(',')) AYAR['s' + v] = { kanca2: true, suzulV: +v }; }
+const REF = Object.keys(AYAR)[0], YENI = Object.keys(AYAR).filter(a => a !== 'eski');
 const SEC = (process.env.MODEL || '').split(',').filter(Boolean); // MODEL=akis,spam yalnız o modeller
 const MODEL = [['temkinli0', 0, 2], ['temkinli', 0.05, 3], ['akis', 0.05, 3], ['yavas', 0.05, 2], ['arayan', 0, 4], ['bakan', 0, 3], ['spam', 0, 4], ['rastgele', 0, 4], ['uzun', 0, 3], ['sag', 0, 1], ['sol', 0, 1]].filter(m => !SEC.length || SEC.includes(m[0]));
 const DUSUNEN = ['temkinli0', 'temkinli', 'akis', 'yavas', 'arayan', 'bakan'].filter(m => MODEL.some(x => x[0] === m)), EZBER = ['spam', 'rastgele', 'uzun'].filter(m => MODEL.some(x => x[0] === m));
@@ -157,24 +160,24 @@ function rapor(B) {
       return `${ay}: geçti %${(100 * kz.length / L.length).toFixed(0)} süre ${orta(kz.map(x => x.t)).toFixed(1)} yol %${(100 * top(L, x => x.y) / L.length).toFixed(0)} boşa %${(100 * top(L, x => x.b) / Math.max(1, top(L, x => x.a))).toFixed(1)} dönüş ${(top(L, x => x.d) / L.length).toFixed(1)} kurtarma ${(top(L, x => x.k) / L.length).toFixed(2)}`;
     }).join(' | '));
   }
-  for (const ay of ['k2', 'k2-sz']) for (const m of DUSUNEN.concat(EZBER.slice(0, 1))) { // aynı tohumda ikisi de bitirdiyse süre oranı
-    const or = []; B.forEach(b => b.s[ay + '/' + m].L.forEach((x, i) => { const e = b.s['eski/' + m].L[i]; if (x.w && e.w) or.push(x.t / e.t); }));
-    console.log(`süre oranı ${ay}/eski ${m}: ortanca ${orta(or).toFixed(2)} (${or.length} çift)`);
+  for (const ay of YENI.filter(a => a !== REF)) for (const m of DUSUNEN.concat(EZBER.slice(0, 1))) { // aynı tohumda ikisi de bitirdiyse süre oranı
+    const or = []; B.forEach(b => b.s[ay + '/' + m].L.forEach((x, i) => { const e = b.s[REF + '/' + m].L[i]; if (x.w && e.w) or.push(x.t / e.t); }));
+    console.log(`süre oranı ${ay}/${REF} ${m}: ortanca ${orta(or).toFixed(2)} (${or.length} çift)`);
   }
   for (const ay of AY) {
     const hic = B.filter(b => !DUSUNEN.some(m => b.s[ay + '/' + m].L.some(x => x.w)));
     const az = B.filter(b => !hic.includes(b)).map(b => { const L = DUSUNEN.flatMap(m => b.s[ay + '/' + m].L); return [b, L.filter(x => x.w).length / L.length]; }).filter(x => x[1] < 0.5);
-    console.log(`\n${ay}: hiçbir düşünen botun bitiremediği bölüm ${hic.length}: ` + hic.map(b => `${b.n} (yol %${Math.round(100 * Math.max(...DUSUNEN.flatMap(m => b.s[ay + '/' + m].L.map(x => x.y))))}${b.s[ay + '/bakan'].L[0].kapi === null ? '' : ', kutulu, kapı ' + (DUSUNEN.some(m => b.s[ay + '/' + m].L.some(x => x.kapi)) ? 'açıldı' : 'açılmadı')})`).join(', '));
+    console.log(`\n${ay}: hiçbir düşünen botun bitiremediği bölüm ${hic.length}: ` + hic.map(b => `${b.n} (yol %${Math.round(100 * Math.max(...DUSUNEN.flatMap(m => b.s[ay + '/' + m].L.map(x => x.y))))}${b.s[ay + '/' + DUSUNEN[0]].L[0].kapi === null ? '' : ', kutulu, kapı ' + (DUSUNEN.some(m => b.s[ay + '/' + m].L.some(x => x.kapi)) ? 'açıldı' : 'açılmadı')})`).join(', '));
     console.log(`${ay}: düşünen koşuların yarısından azının bitirdiği ${az.length}: ` + az.map(x => `${x[0].n} %${Math.round(x[1] * 100)}`).join(', '));
     if (MODEL.some(x => x[0] === 'sag') && MODEL.some(x => x[0] === 'sol')) { const tek = B.filter(b => b.s[ay + '/sag'].L[0].w || b.s[ay + '/sol'].L[0].w); console.log(`${ay}: tek yana basanın geçtiği bölüm ${tek.length}: ${tek.map(b => b.n).join(', ')}`); }
   }
   const IS = (ay, ms) => { const o = yeniIst(); B.forEach(b => ms.forEach(m => { const i = b.s[ay + '/' + m].ist; for (const k in o) if (k !== 'kurtarmaYer') o[k] += i[k]; })); return o; };
   console.log('');
-  for (const ay of ['k2', 'k2-sz']) for (const ms of [DUSUNEN, EZBER].filter(x => x.length)) {
+  for (const ay of YENI) for (const ms of [DUSUNEN, EZBER].filter(x => x.length)) {
     const i = IS(ay, ms), kosu = top(B, b => top(ms, m => b.s[ay + '/' + m].L.length));
     console.log(`${ay} ${ms === DUSUNEN ? 'düşünen' : 'düşünmeyen'}: yukarıda aday yok, aşağıda halka var (kurtarma da yok): ipsiz sürenin %${(100 * i.boslukOrnek / Math.max(1, i.havaOrnek)).toFixed(1)}'i; 0,2 sn'den uzun ${i.bosluk} kez (${(i.bosluk / kosu).toFixed(2)}/koşu); ölüm anında bu durumda ${i.boslukOlum} düşüş; en çok: ${B.map(b => [b.n, top(ms, m => b.s[ay + '/' + m].ist.bosluk)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0] + '×' + x[1]).join(' ')}`);
   }
   for (const ay of AY) { const L = B.map(b => [b.n, top(DUSUNEN, m => top(b.s[ay + '/' + m].L, x => x.k))]).filter(x => x[1]); console.log(`${ay} kurtarma (düşünen): ${L.length} bölümde ${top(L, x => x[1])} kez; en çok: ${L.sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0] + '×' + x[1]).join(' ')}`); }
-  if (DUSUNEN.includes('yavas')) for (const ay of ['k2', 'k2-sz']) { const i = IS(ay, ['yavas']); console.log(`${ay} asılıyken sallanma (yavaş bot, 0,05 sn örnek, 0,2 sn arayla): halka Çıra'nın öbür yanına geçti %${(100 * i.salTaraf / Math.max(1, i.salHalka)).toFixed(2)} · bir yanın adayıyken yalnız öbür yanın adayı oldu %${(100 * i.salTam / Math.max(1, i.salHalka)).toFixed(2)} (${i.salHalka} örnek) · aynı yana basınca gelen hedef değişti %${(100 * i.salSecimDeg / Math.max(1, i.salSecim)).toFixed(2)} (${i.salSecim} örnek)`); }
+  if (DUSUNEN.includes('yavas')) for (const ay of YENI) { const i = IS(ay, ['yavas']); console.log(`${ay} asılıyken sallanma (yavaş bot, 0,05 sn örnek, 0,2 sn arayla): halka Çıra'nın öbür yanına geçti %${(100 * i.salTaraf / Math.max(1, i.salHalka)).toFixed(2)} · bir yanın adayıyken yalnız öbür yanın adayı oldu %${(100 * i.salTam / Math.max(1, i.salHalka)).toFixed(2)} (${i.salHalka} örnek) · aynı yana basınca gelen hedef değişti %${(100 * i.salSecimDeg / Math.max(1, i.salSecim)).toFixed(2)} (${i.salSecim} örnek)`); }
   if (process.env.AYRINTI) B.forEach(b => console.log(String(b.n).padStart(3), String(b.ad).slice(0, 18).padEnd(18), AY.map(ay => ay + ' ' + DUSUNEN.map(m => { const L = b.s[ay + '/' + m].L; return m.slice(0, 4) + ' ' + L.filter(x => x.w).length + '/' + L.length; }).join(' ') + ' yol %' + Math.round(100 * Math.max(...DUSUNEN.flatMap(m => b.s[ay + '/' + m].L.map(x => x.y))))).join(' | ')));
 }

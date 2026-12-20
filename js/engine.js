@@ -102,7 +102,7 @@
     K2_BEKLE_SN: 0.08,  // erken basış ve giriş tamponu: en çok bu kadar beklenir, daha erkeni boşa atış
     K2_YAKIN_V: 40,     // yatayda Çıra'ya bu kadar yakın hedef iki yanın da adayı (bugünkü NEAR_V)
     K2_YUKARI: 30,      // aday: tutunulan noktadan (havadaysan Çıra'dan) bundan fazla yukarıdaki hedef (bugünkü eşik)
-    K2_SUZUL_V: 420     // ipsiz düşüşün yumuşakça yaklaştığı hız (birim/sn); ?suzul=N / SUZUL=N ile denenir, 0 kapatır
+    K2_SUZUL_V: 460     // ipsiz düşüşün yumuşakça yaklaştığı hız (birim/sn; v0.99.107 ölçümle 420 → 460); ?suzul=N / SUZUL=N ile denenir, 0 kapatır
   };
 
   // Kanca 2 anahtarı: tarayıcıda js/gorunum.js (?kanca=2, bu cihazda kalır), Node'da KANCA=2. Worker'da ikisi de yok: kapalı.

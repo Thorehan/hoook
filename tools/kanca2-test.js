@@ -4,6 +4,7 @@ delete process.env.KANCA; delete process.env.SUZUL;
 const fs = require('fs'), path = require('path');
 const E = require('../js/engine.js'), K = require('../js/kapisma.js'), C = E.CFG;
 let bad = 0, say = 0;
+const lf = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n'); // Windows çalışma kopyası CRLF olabilir
 const ok = (c, m) => { say++; if (!c) { bad++; console.log('HATA:', m); } };
 const SOL = 0.25, SAG = 0.75;
 
@@ -21,7 +22,7 @@ const adim = (s, sn) => { for (let i = 0; i < Math.round(sn / C.DT) && s.status 
 const bas = (s, f) => { const a = E.k2BekleKos(s, sec(s, f)); E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss, rescue: !!a.rescue }); return a; };
 
 // ---- sabitler ----
-ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && C.K2_SUZUL_V === 420, 'sabitler');
+ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && C.K2_SUZUL_V === 460, 'sabitler');
 
 // ---- 1: yalnız yukarı ve menzil; aşağıya hiç atılmaz; sığ/yan kademe ve engel yedeği yok ----
 { let s = kur([[100, 1150], [100, 985], [60, 600]]); // aşağıda · 15 birim yukarıda (eşik altı) · menzil dışı
@@ -75,7 +76,7 @@ ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && 
     ok(beklenen ? s.tamponla === 1 && !s.tampon : !s.tamponla && s.tamponDusen === 1 && !s.hook && !s.tampon, '6: kilitten ' + kalan + ' sn önceki basış ' + (beklenen ? 'atılır' : 'düşer')); } }
 // ---- 7: hassas dokunuş yok ----
 { const s = kur([[120, 900], [60, 860]]), g = s.rings[0]; ok(no(s, E.aim(s, SOL, g.x, g.y)) === 1 && no(s, E.aim(s, SAG, g.x, g.y)) === -1, '7: halkanın üstüne basmak seçimi değiştirmez');
-  const js = fs.readFileSync(path.join(__dirname, '../js/game.js'), 'utf8'); ok(/var hassas = !K2 && \(/.test(js), '7: oyunda fare ve kalem dahil kapalı'); }
+  const js = lf('js/game.js'); ok(/var hassas = !K2 && \(/.test(js), '7: oyunda fare ve kalem dahil kapalı'); }
 // ---- 8: kutu istisnası ----
 { const kutu = { def: { boxes: [[110, 1100]] }, asili: 0 };
   let s = kur([[180, 976], [260, 820]], kutu); ok(sec(s, SOL).kind === 'box' && sec(s, SAG).kind === 'ring', '8: asılıyken o yanda yukarı aday yoksa alttaki kutu');
@@ -93,11 +94,11 @@ ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && 
 // ---- süzülüş ----
 { const dus = (def, vy, sn) => { const s = kur([], { vy, def: Object.assign({ H: 99999, kurtarmaYok: true }, def) }), iz = []; for (let i = 0; i < Math.round(sn / C.DT); i++) { E.step(s); iz.push((s.p.y - s.p.py) / C.DT); } return { s, iz }; };
   const a = dus({}, 0, 2).iz, ivme = a.slice(1).map((v, i) => (v - a[i]) / C.DT);
-  ok(Math.max(...a) <= 421 && a[a.length - 1] > 400, 'süzülüş: düşüş 420 birim/sn\'ye yaklaşır, aşmaz (' + a[a.length - 1].toFixed(0) + ')');
+  ok(Math.max(...a) <= 461 && a[a.length - 1] > 435, 'süzülüş: düşüş 460 birim/sn\'ye yaklaşır, aşmaz (' + a[a.length - 1].toFixed(0) + ')');
   ok(ivme.every((v, i) => !i || v <= ivme[i - 1] + 2) && Math.max(...ivme.slice(1).map((v, i) => Math.abs(v - ivme[i]))) < 60, 'süzülüş: ivme yumuşakça azalır, sıçrama yok');
-  const h = dus({}, 900, 1.5).iz; ok(h.every((v, i) => !i || v <= h[i - 1] + 1e-6) && h[1] > 850 && h[h.length - 1] < 440, 'süzülüş: daha hızlı düşüyorsa yumuşakça iner');
+  const h = dus({}, 900, 1.5).iz; ok(h.every((v, i) => !i || v <= h[i - 1] + 1e-6) && h[1] > 850 && h[h.length - 1] < 480, 'süzülüş: daha hızlı düşüyorsa yumuşakça iner');
   ok(dus({ suzulV: 250 }, 0, 2).iz.pop() < 251 && dus({ suzulV: 0 }, 0, 1.2).iz.pop() > 1000, 'süzülüş: sınır ayarlanır, 0 kapatır');
-  ok(E.suzulOku('300') === 300 && E.suzulOku('0') === 0 && ['abc', '', '-5', '12', '99999', null, '3.5'].every(v => E.suzulOku(v) === 420), 'SUZUL: geçersiz değer yok sayılır');
+  ok(E.suzulOku('300') === 300 && E.suzulOku('0') === 0 && ['abc', '', '-5', '12', '99999', null, '3.5'].every(v => E.suzulOku(v) === 460), 'SUZUL: geçersiz değer yok sayılır');
   const yuk = (k2, vx, vy) => { const s = kur([], { vx, vy, def: { kanca2: k2, H: 99999, kurtarmaYok: true } }), o = []; while (s.p.y - s.p.py < 0) { E.step(s); o.push(s.p.x, s.p.y); } return JSON.stringify(o); };
   ok(yuk(true, 120, -900) === yuk(false, 120, -900), 'süzülüş: yükseliş birebir aynı');
   const yan = k2 => { const s = kur([], { vx: 90, vy: 10, def: { kanca2: k2, H: 99999, kurtarmaYok: true } }); adim(s, 0.5); return s.p.x; }; ok(yan(true) === yan(false), 'süzülüş: yatay hız aynı');
@@ -119,13 +120,13 @@ ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && 
 // ---- ortam anahtarı (ayrı süreçte): KANCA=2 açar, başka değer açmaz ----
 { const ko = (env, kod) => require('child_process').execFileSync(process.execPath, ['-e', kod], { cwd: path.join(__dirname, '..'), env: Object.assign({}, process.env, env) }).toString().trim();
   const kod = "const E=require('./js/engine.js');const s=E.createSim({H:9,start:[1,1]});console.log(E.K2_ACIK,s.k2,s.suzulV)";
-  ok(ko({ KANCA: '2' }, kod) === 'true true 420' && ko({ KANCA: '2', SUZUL: '300' }, kod) === 'true true 300' && ko({ KANCA: '2', SUZUL: 'x' }, kod) === 'true true 420', 'KANCA=2 ve SUZUL');
+  ok(ko({ KANCA: '2' }, kod) === 'true true 460' && ko({ KANCA: '2', SUZUL: '300' }, kod) === 'true true 300' && ko({ KANCA: '2', SUZUL: 'x' }, kod) === 'true true 460', 'KANCA=2 ve SUZUL');
   ok(ko({ KANCA: '1' }, kod) === 'false undefined undefined' && ko({}, kod) === 'false undefined undefined', 'KANCA yokken ya da başka değerken kapalı');
   const isci = "process.env={};const p=process;delete globalThis.process;const m={exports:{}};new Function('module','require',require('fs').readFileSync('./js/engine.js','utf8'))(m);p.stdout.write(String(m.exports.K2_ACIK))";
   ok(ko({ KANCA: '2' }, isci.replace('process.env={};', '')) === 'false', 'Worker benzeri ortamda (process ve window yok) kapalı'); }
 
 // ---- nişan yardımı (v0.99.106): işaretler ve × yalnız Hikâye 1–6 ----
-{ const js = fs.readFileSync(path.join(__dirname, '../js/game.js'), 'utf8');
+{ const js = lf('js/game.js');
   const al = ad => { const i = js.indexOf('  function ' + ad + '('), j = js.indexOf('\n  }\n', i), k = js.indexOf('\n', i); return js.slice(i, /\}$/.test(js.slice(i, k).trim()) ? k : j + 4); };
   const ciz = (k2, mode, levelNo, sol, sag) => new Function('K2', 'mode', 'levelNo', 'K2_CIZGI_SON', 'sol', 'sag', `
     var n = { isaret: 0, bos: 0, cizgi: 0, onizleme: 0, kurtarma: 0 }, sim = { status: 'play' }, DNM = null, ctx = {}, COL_SOL = '', COL_SAG = '';
@@ -145,7 +146,7 @@ ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && 
   const bos = js.split('\n').find(l => l.includes("e.type === 'missShot'")); ok(/floatText\([^;]*'bu tarafta yok'/.test(bos) && !/K2|nisanYardim/.test(bos), 'işaret: boşa atış yazısı koşulsuz'); }
 
 // ---- metinler (v0.99.106): açıkken yeni kural, kapalıyken eski metin, iki dilde ----
-{ const vm = require('vm'), kok = path.join(__dirname, '..'), oku = f => fs.readFileSync(path.join(kok, f), 'utf8');
+{ const vm = require('vm'), oku = lf;
   const yukle = (kanca, dil) => { const w = { KuyuGorunum: { kanca } }; w.localStorage = { getItem: k => k === 'kuyu.dil' ? dil : null, setItem() {} }; w.window = w; vm.createContext(w);
     for (const f of ['js/dil/en.js', 'js/dil.js', 'js/bolumler.js']) vm.runInContext(oku(f), w); return w; };
   const A = yukle(true, 'tr'), AE = yukle(true, 'en'), K0 = yukle(false, 'tr'), K0E = yukle(false, 'en'), M = A.KuyuDil.K2_METIN, S = AE.KuyuDilSozluk.en, eskiler = Object.keys(M);
@@ -174,7 +175,7 @@ ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && 
   O.olay('b_ilk', 2, 10); O.denemeKur('?deneme=d1'); O.denemeOturum(); O.denemeOlay('d_basla', 1); O.denemeBolum(3); O.denemeGecti(3); await O.olayGonder();
   ok(istek.length === 0, 'hiç istek çıkmadı (' + istek.length + ')'); ok(JSON.stringify(kasa) === once, 'bekleyen ölçüm kuyruğuna ve deneme kaydına yazılmadı');
   delete process.env.KANCA; ok(O.acik() && O.olcumAcik(), 'kapalıyken online bugünkü gibi açık'); await red(O.tablo('g-2026-12-15', 10)); ok(istek.length === 1, 'kapalıyken istek çıkar (yakalandı): kilit denetimi boşuna değil');
-  const g = fs.readFileSync(path.join(__dirname, '../js/game.js'), 'utf8'), od = fs.readFileSync(path.join(__dirname, '../js/oda.js'), 'utf8'), ca = fs.readFileSync(path.join(__dirname, '../js/canli.js'), 'utf8');
+  const g = lf('js/game.js'), od = lf('js/oda.js'), ca = lf('js/canli.js');
   ok(/KEY = PILOT \? 'kuyu\.kanca2\.pilot' : 'kuyu\.kanca2'/.test(g) && !/localStorage\.setItem\((ASIL_KEY|'kuyu\.)/.test(g) && /if \(K2\) HY = null/.test(g), 'kayıt ayrı anahtarda, gerçek kayda ve hayalete yazan yol yok');
   ok(/if \(kanca2\(\)\) return Promise\.reject/.test(od) && /if \(kanca2\(\)\) \{ var k2b/.test(od) && /!KANCA2 && \(ACIK/.test(ca), 'oda ve canlı eşleşme kilitli');
   console.log(bad ? bad + ' hata (' + say + ' denetim)' : 'Tamam: kanca 2, ' + say + ' denetim');
