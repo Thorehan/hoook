@@ -82,5 +82,6 @@ Fırlatma yüksekliği (`YUKSEKLIK=1`): 260 birim alttan tutun, ip 60'a inince b
 - Telefonda denenmedi (`docs/telefon-testi.md` §125).
 - Rastgele basan, geçtiği bölümlerde hâlâ ~%6 daha hızlı (geçme oranı artmıyor).
 - Akış itişi (basamak başına 15) yalnız 760'tan hızlı gelirken hissedilir; yavaş gelende ip zaten 760 ile çekiyor.
-- Bugünkü motorda uzun kurtarma ipinin "düşüş"ten yakması duruyor; düzeltmek kapalı çıktıları değiştirir.
-- Hız 2 süreyi kısaltıyor: yıldız eşikleri, ateşböcekleri ve bölüm yerleşimi ayarlanmadı (Görev 36 kapsamı dışında).
+- Bugünkü motorda 520 birimden uzak halkaya atılan kurtarma kancası tutunduğu an "düşüş"ten yakıyor; yalnız hız 2'de düzeltildi. **Karar (Fable, 20/12):** herkeste şimdi düzeltilmeyecek; Kanca 2 / hız 2 varsayılan olurken eski yolla birlikte ele alınır.
+- Hız 2 süreyi kısaltıyor: yıldız eşikleri, ateşböcekleri ve bölüm yerleşimi ayarlanmadı. **Karar:** telefon testinden sonra ayrı görev (bölümleri yeni kurala uyarlama, 3★ ölçümüyle birlikte).
+- Akış fırlatması pratikte x6'da başlıyor (`akisTam` 3). **Karar:** kalır; telefonda "geç geliyor" denirse yeniden açılır.
