@@ -11,6 +11,7 @@ function step(s, sec) { const n = Math.round(sec / C.DT); for (let i = 0; i < n 
 function tap(s, f) {
   let a = E.aim(s, f);
   // oyundaki gibi: işaret "bekle" diyorsa kanca kısa süre bekler
+  if (a.k2) a = E.k2BekleKos(s, a); // Kanca 2
   if (a.bekle) { const son = s.t + C.BEKLE_SN; while (s.status === 'play') { E.step(s); a = E.aim(s, f); if (!a.bekle || s.t >= son || s.p.y - s.p.py >= 0) break; } }
   E.press(s, a.x, a.y, { f: a.f, rescue: !!a.rescue, keep: !!a.miss });
   return a;

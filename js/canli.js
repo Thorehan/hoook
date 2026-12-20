@@ -14,7 +14,8 @@
   var AC = /[?&]canli=1(&|$)/.test(location.search), KAPAT = /[?&]canli=0(&|$)/.test(location.search); // tek cihazda aç / kapat
   var ARA_MS = 15000, IPTAL_MS = 2000, GEL_MS = 17000;
   var PILOT = !!(W.KuyuPilot && W.KuyuPilot.ACIK); // v0.99.92: ilk bölge pilotunda (?pilot=1) canlı eşleşme yok, Sıradan bot maçı
-  function acik() { return !!(!KAPAT && !PILOT && (ACIK || AC) && ODA && AG && G && ODA.hazir()); }
+  var KANCA2 = !!(W.KuyuGorunum && W.KuyuGorunum.kanca); // v0.99.105: kanca 2 denemesinde canlı eşleşme yok, Sıradan bot maçı
+  function acik() { return !!(!KAPAT && !PILOT && !KANCA2 && (ACIK || AC) && ODA && AG && G && ODA.hazir()); }
   function tx(s, v) { return W.KuyuDil ? W.KuyuDil.T(s, v) : s; }
   function bilgi() { var s = G.save(); return { ad: (s.profile && s.profile.name) || tx('Tırmanıcı'), gor: G.kusanilan(), enY: G.enYuksek() }; }
 

@@ -495,6 +495,21 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 124. Kanca 2 denemesi: yeni nişan ve yumuşak düşüş (v0.99.105, Görev 34, 10 dk)
+Adres: https://thorehan.github.io/hoook/?kanca=2 (bu telefonda açık kalır; https://thorehan.github.io/hoook/?kanca=0 kapatır). Ekranın dibinde "deneme: kanca 2" yazmalı. İlerlemen bir kopyada durur: burada yaptıkların gerçek kaydına, sıralamaya ve sunucuya gitmez.
+Kural: bastığın yanda, senden yukarıdaki halkalardan **o kenara en yakın olana** atılır. O yanda halka yoksa kanca boşa gider ve akış biter. Aşağıdaki halkaya hiç atılmaz.
+- [ ] 1–6. bölümler: ince çizgi kancanın gideceği halkayı gösteriyor mu? 7. bölümden sonra çizgi yok; eksikliğini hissettin mi?
+- [ ] Aynı yanda iki üç halka varken kenardakine gitmesi beklediğin gibi mi, yoksa yakındakini mi istedin?
+- [ ] Boş yana basınca kanca gidip dönüyor, akış bitiyor. Cezası adil mi, az mı, çok mu?
+- [ ] Halka tam tependeyken iki yana da basıp tutunabildin mi?
+- [ ] Halka menzile girmeden biraz erken basınca: çoğu zaman tuttu mu, yoksa "bastım ama gitmedi" dediğin anlar oldu mu?
+- [ ] Düşüş: ipi bırakınca daha yavaş düşüyorsun. Toparlanmak için zaman veriyor mu, yoksa ağır mı? (Karşılaştır: ?kanca=2&suzul=300 daha yavaş, ?kanca=2&suzul=600 daha hızlı, ?kanca=2&suzul=0 bugünkü düşüş; sekmeyi kapatınca 420'ye döner.)
+- [ ] Yukarıda halka kalmayıp aşağıda olunca kanca hiçbir yere gitmiyor. Böyle takılıp yandığın bölümün numarasını yaz.
+- [ ] 16. bölüm (kutu): halkada asılıyken kutunun olduğu yana basınca kutu geliyor mu?
+- [ ] Kapışma → Sıradan (bota karşı) ve Günlük: oynanıyor mu? Sıralama kapalı görünmeli.
+- [ ] ?kanca=0 ile kapat: ilerlemen denemeden önceki gibi mi?
+- **Karar:** Yeni nişan kalsın mı? Evet / Hayır / Değişiklikle: …
+
 ## 123. Fener ışığı Dilim 5, Yarışma (v0.99.104, Görev 33, 15 dk)
 Öntanımlı görünüş yine bugünkü gibi; Yarışma yalnız anahtarla yeni (https://thorehan.github.io/hoook/?cila=1, bir kez açmak yeter).
 - [ ] Yarışma sekmesini aç: üstte ahşap kiriş ve eğik krem "Sıralama" tabelası yok; koyu şerit, düz başlık, sağda koyu yenile düğmesi. Yenile çalışıyor mu?

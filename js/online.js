@@ -42,7 +42,13 @@
       return sessionStorage.getItem(YEREL_GERCEK) !== '1';
     } catch (e) { return true; }
   }
-  function acik() { var a = ayar(); return !!(a.url && a.firebase) && !yerelKilit(); }
+  // v0.99.105 (Görev 34): kanca 2 denemesinde (?kanca=2, Node'da KANCA=2) online bütünüyle kapalı: skor, ölçüm, giriş, tablo, oda ve
+  // canlı eşleşme yok; bekleyen kuyruklara da yazılmaz. Adres ve ayar ne olursa olsun geçerli; getir() ikinci kilit.
+  function kancaAcik() {
+    if (typeof window !== 'undefined') return !!(window.KuyuGorunum && window.KuyuGorunum.kanca);
+    return typeof process !== 'undefined' && !!process.env && process.env.KANCA === '2';
+  }
+  function acik() { var a = ayar(); return !!(a.url && a.firebase) && !yerelKilit() && !kancaAcik(); }
 
   function uuid() {
     var c = typeof crypto !== 'undefined' ? crypto : null;
@@ -57,6 +63,7 @@
   function temizAd(s) { return String(s || '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Tırmanıcı'; }
 
   function getir(url, secenek) {
+    if (kancaAcik()) return Promise.reject(new Error('kanca 2')); // v0.99.105
     if (typeof fetch !== 'function') return Promise.reject(new Error('fetch yok'));
     var kes = typeof AbortController === 'function' ? new AbortController() : null;
     var zaman = kes ? setTimeout(function () { kes.abort(); }, 6000) : null;
@@ -202,10 +209,11 @@
   }
   function yerelGun(t) { var d = new Date(t == null ? Date.now() : t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function gunFark(a, b) { var p = function (s) { var x = s.split('-'); return Date.UTC(+x[0], +x[1] - 1, +x[2]); }; return Math.round((p(b) - p(a)) / 864e5); }
-  function denemeDurum() { var d = oku(DENEME); return d && denemeEtiket(d.g) ? d : null; }
+  function denemeDurum() { if (kancaAcik()) return null; var d = oku(DENEME); return d && denemeEtiket(d.g) ? d : null; }
   function denemeGrup() { var d = denemeDurum(); return d ? d.g : null; }
   // sayfa açılışında: geçerli etiket varsa ve cihazda henüz etiket yoksa yazılır (sonraki etiketler yok sayılır)
   function denemeKur(arama) {
+    if (kancaAcik()) return null; // v0.99.105: kanca 2'de deneme grubu yazılmaz
     var m = /[?&]deneme=([^&#]*)/.exec(String(arama || '')), e = null;
     if (m) { try { e = denemeEtiket(decodeURIComponent(m[1])); } catch (x) { e = null; } }
     var d = denemeDurum();
@@ -335,7 +343,7 @@
   function denemeBildirimKapat() { var d = denemeDurum(); if (d) { d.not = 1; yaz(DENEME, d); } }
   if (typeof location !== 'undefined' && location && typeof location.search === 'string') denemeKur(location.search);
 
-  var api = { olcumIzin: olcumIzin, olcumIzinli: olcumIzinli, olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, yerelKilit: yerelKilit, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
+  var api = { olcumIzin: olcumIzin, olcumIzinli: olcumIzinli, olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, yerelKilit: yerelKilit, kancaAcik: kancaAcik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
     gonder: gonder, tablo: tablo, ozet: ozet, tamTablo: tamTablo, benim: benim, meydanKodla: meydanKodla, meydanCoz: meydanCoz, meydanBaglanti: meydanBaglanti,
     denemeEtiket: denemeEtiket, denemeKur: denemeKur, denemeGrup: denemeGrup, denemeDurum: denemeDurum, denemeGonderilir: denemeGonderilir, denemeOlay: denemeOlay,
     denemeOturum: denemeOturum, denemeBolum: denemeBolum, denemeGecti: denemeGecti, denemeSoru: denemeSoru, denemeYanit: denemeYanit, SORULAR: SORULAR,

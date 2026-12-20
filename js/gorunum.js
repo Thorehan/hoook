@@ -39,5 +39,15 @@
     var sv = /[?&]v=([\d.]+)/.exec((document.currentScript && document.currentScript.src) || '');
     document.write('<link rel="stylesheet" href="css/cila.css' + (sv ? '?v=' + sv[1] : '') + '">');
   }
-  window.KuyuGorunum = { eski: eski, afis: afis, oyunEski: oyunEski, cila: cila };
+  // v0.99.105 (Görev 34, docs/kanca2.md): ?kanca=2 yeni kanca kuralı ve yumuşak düşüş denemesi (bu cihazda kalır, localStorage
+  // 'hoook.kanca'), ?kanca=0 kapatır. ?suzul=N düşüş sınırı (sekme boyunca, sessionStorage). Okuyanlar: engine, game, online, oda, canli.
+  var kanca = false, suzul = null;
+  try {
+    var mk = /[?&]kanca=(2|0)(&|$)/.exec(location.search), ms = /[?&]suzul=(\d{1,4})(&|$)/.exec(location.search);
+    if (mk) { if (mk[1] === '0') localStorage.removeItem('hoook.kanca'); else localStorage.setItem('hoook.kanca', '2'); }
+    kanca = localStorage.getItem('hoook.kanca') === '2';
+    if (ms) sessionStorage.setItem('hoook.suzul', ms[1]);
+    suzul = sessionStorage.getItem('hoook.suzul');
+  } catch (e) {}
+  window.KuyuGorunum = { eski: eski, afis: afis, oyunEski: oyunEski, cila: cila, kanca: kanca, suzul: suzul };
 })();

@@ -9,6 +9,10 @@
   function afisYazi(px) { return window.KuyuGorunum ? window.KuyuGorunum.afis(px) : '800 ' + px + 'px "Baloo 2", system-ui, sans-serif'; }
   var E = window.KuyuEngine, HAND = window.KuyuLevels, GEN = window.KuyuGen, GOREV = window.KuyuGorev, EKO = window.KuyuEkonomi, IST = window.KuyuIstat, NOT = window.KuyuNotlar, HY = window.KuyuHayalet, ONLINE = window.KuyuOnline, CFG = E.CFG;
   if (window.KuyuPilot && window.KuyuPilot.ACIK) HY = null; // v0.99.92: pilotta bölüm hayaleti yok (gerçek 'kuyu.hayalet' kaydına yazılmaz)
+  // v0.99.105 (Görev 34, docs/kanca2.md): kanca 2 denemesi (?kanca=2, js/gorunum.js). Kendi kaydı var ('kuyu.kanca2', ilk açılışta gerçek
+  // kaydın kopyası); gerçek kayda ve hayaletlere yazılmaz, sunucuya hiçbir şey gitmez (js/online.js → kancaAcik).
+  var K2 = !!E.K2_ACIK, HK_KEY = K2 ? 'kuyu.kanca2.hayalet' : 'kuyu.hayalet';
+  if (K2) HY = null;
   var $ = function (id) { return document.getElementById(id); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -23,7 +27,11 @@
   // v0.99.92 (Görev 26): ilk bölge pilotu (?pilot=1, js/pilot.js). Pilot kendi kaydında ('kuyu.pilot') yeni bir oyuncu gibi başlar;
   // gerçek kayda ('kuyu.v2'), hayalete ve cüzdana dokunmaz. Kayıt taşımaları pilotta çalışmaz (hikayeV en günceliyle başlar).
   var PILOT = window.KuyuPilot && window.KuyuPilot.ACIK ? window.KuyuPilot : null;
-  var KEY = PILOT ? PILOT.ANAHTAR : 'kuyu.v2';
+  var KEY = PILOT ? PILOT.ANAHTAR : 'kuyu.v2', ASIL_KEY = KEY;
+  if (K2) {
+    KEY = PILOT ? 'kuyu.kanca2.pilot' : 'kuyu.kanca2';
+    try { if (!localStorage.getItem(KEY) && localStorage.getItem(ASIL_KEY)) localStorage.setItem(KEY, localStorage.getItem(ASIL_KEY)); } catch (e) {}
+  }
   var save = { best: {}, last: 1, mute: false, haptics: true, endless: { score: 0, meters: 0, combo: 0 }, maxLevel: 1, profile: null, stats: { maxSpeed: 0, bestReward: 0 }, seen: {} };
   if (PILOT && window.KuyuGecis) save.hikayeV = window.KuyuGecis.SURUM_YILDIZ || window.KuyuGecis.SURUM_MAKARA; // v0.99.97: yeni pilot kaydı yıldız geçişini gerektirmez
   try { var raw = localStorage.getItem(KEY); if (raw) save = Object.assign(save, JSON.parse(raw)); } catch (e) {}
@@ -50,8 +58,8 @@
     var sira = 1; while (nb[sira] && nb[sira].done && sira < 48) sira++;
     save.last = sira; save.maxLevel = sira;
     try { // bölüm hayaletleri: eski numaralar silinir, deneme hayaletleri ('y1') yeni numaraya geçer
-      var hk = JSON.parse(localStorage.getItem('kuyu.hayalet') || 'null');
-      if (hk && hk.bolum) { var yb = {}; Object.keys(hk.bolum).forEach(function (k) { if (k.charAt(0) === 'y') yb[k.slice(1)] = hk.bolum[k]; }); hk.bolum = yb; localStorage.setItem('kuyu.hayalet', JSON.stringify(hk)); }
+      var hk = JSON.parse(localStorage.getItem(HK_KEY) || 'null');
+      if (hk && hk.bolum) { var yb = {}; Object.keys(hk.bolum).forEach(function (k) { if (k.charAt(0) === 'y') yb[k.slice(1)] = hk.bolum[k]; }); hk.bolum = yb; localStorage.setItem(HK_KEY, JSON.stringify(hk)); }
     } catch (e) {}
     save.hikayeV = 2;
     try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
@@ -61,44 +69,44 @@
     var GC = window.KuyuGecis, T = window.KuyuBolumler;
     if (!GC || !T || !T.kisaSayi || (save.hikayeV || 0) >= GC.SURUM) return;
     function ffSay(d) { return (d.rings || []).filter(function (r) { return r[2] === 'ff'; }).length; }
-    var hk = null; try { hk = JSON.parse(localStorage.getItem('kuyu.hayalet') || 'null'); } catch (e) {}
+    var hk = null; try { hk = JSON.parse(localStorage.getItem(HK_KEY) || 'null'); } catch (e) {}
     GC.kisaGecis(save, { kisaSayi: T.kisaSayi, kaynak: function (c) { var t = T.kisaBul(c); return t && t.kaynak ? t.kaynak[0] : 0; },
       ffKisa: function (c) { return ffSay(GEN.createKisa(c)); }, ffUzun: function (k) { return ffSay(GEN.createBolum(k)); } }, hk);
-    try { if (hk) localStorage.setItem('kuyu.hayalet', JSON.stringify(hk)); localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
+    try { if (hk) localStorage.setItem(HK_KEY, JSON.stringify(hk)); localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
   })();
   // İkinci yolculuk kısa bölümler (v0.93, A5.3): uzun ikinci yolculuk kayıtları (84–107) kısa bölümlere (84–166) taşınır (save.hikayeV 4)
   (function ikinciGecisi() {
     var GC = window.KuyuGecis, T = window.KuyuBolumler;
     if (!GC || !GC.ikinciGecis || !T || !T.kisaSayi || (save.hikayeV || 0) !== GC.SURUM) return;
     function ffSay(d) { return (d.rings || []).filter(function (r) { return r[2] === 'ff'; }).length; }
-    var hk = null; try { hk = JSON.parse(localStorage.getItem('kuyu.hayalet') || 'null'); } catch (e) {}
+    var hk = null; try { hk = JSON.parse(localStorage.getItem(HK_KEY) || 'null'); } catch (e) {}
     GC.ikinciGecis(save, { kisaSayi: T.kisaSayi, kaynak: function (c) { var t = T.kisaBul(c); return t && t.kaynak ? t.kaynak[0] : 0; },
       ffKisaIkinci: function (c) { return ffSay(GEN.createKisaIkinci(c)); }, ffUzunIkinci: function (u) { return ffSay(GEN.createBolum(u)); } }, hk);
-    try { if (hk) localStorage.setItem('kuyu.hayalet', JSON.stringify(hk)); localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
+    try { if (hk) localStorage.setItem(HK_KEY, JSON.stringify(hk)); localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
   })();
   // Faz 2 (v0.95): bölümler uzadı; en iyi süreler ve bölüm hayaletleri bir kez silinir (save.hikayeV 5), madalyalar kalır
   (function faz2() {
     var GC = window.KuyuGecis;
     if (!GC || !GC.faz2Sifirla || (save.hikayeV || 0) !== GC.SURUM_IKINCI) return;
-    var hk = null; try { hk = JSON.parse(localStorage.getItem('kuyu.hayalet') || 'null'); } catch (e) {}
+    var hk = null; try { hk = JSON.parse(localStorage.getItem(HK_KEY) || 'null'); } catch (e) {}
     GC.faz2Sifirla(save, hk);
-    try { if (hk) localStorage.setItem('kuyu.hayalet', JSON.stringify(hk)); localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
+    try { if (hk) localStorage.setItem(HK_KEY, JSON.stringify(hk)); localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
   })();
   // v0.99.6 (İstişare 8 P1·7): aynalanan ikinci yolculuk bölgelerinin (Taş II, Kristal II) hayaletleri bir kez silinir (save.hikayeV 6)
   (function ayna() {
     var GC = window.KuyuGecis, T = window.KuyuBolumler;
     if (!GC || !GC.aynaSifirla || !T || !T.kisaSayi || (save.hikayeV || 0) !== GC.SURUM_FAZ2) return;
-    var hk = null; try { hk = JSON.parse(localStorage.getItem('kuyu.hayalet') || 'null'); } catch (e) {}
+    var hk = null; try { hk = JSON.parse(localStorage.getItem(HK_KEY) || 'null'); } catch (e) {}
     GC.aynaSifirla(save, hk, function (n) { return n > T.kisaSayi && GEN.AYNA_BOLGE.indexOf((T.kisaBul(n - T.kisaSayi) || {}).bolge) >= 0; });
-    try { if (hk) localStorage.setItem('kuyu.hayalet', JSON.stringify(hk)); localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
+    try { if (hk) localStorage.setItem(HK_KEY, JSON.stringify(hk)); localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
   })();
   // v0.99.57: makara açıkken makaralı bölümlerin (ilk ve ikinci yolculuk) hayaletleri bir kez silinir (save.hikayeV 7)
   (function makaraHayalet() {
     var GC = window.KuyuGecis, T = window.KuyuBolumler;
     if (!GC || !GC.makaraSifirla || !T || !T.MAKARA_YAYIN || (save.hikayeV || 0) !== GC.SURUM_AYNA) return;
-    var hk = null; try { hk = JSON.parse(localStorage.getItem('kuyu.hayalet') || 'null'); } catch (e) {}
+    var hk = null; try { hk = JSON.parse(localStorage.getItem(HK_KEY) || 'null'); } catch (e) {}
     GC.makaraSifirla(save, hk, function (n) { return T.MAKARA_BOLUM.indexOf(n > T.kisaSayi ? n - T.kisaSayi : n) >= 0; });
-    try { if (hk) localStorage.setItem('kuyu.hayalet', JSON.stringify(hk)); localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
+    try { if (hk) localStorage.setItem(HK_KEY, JSON.stringify(hk)); localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {}
   })();
   GOREV.ensure(save);
   EKO.ensure(save);
@@ -2767,13 +2775,19 @@
     if (kirp) { ctx.fillStyle = look().govde2 || COL.kahramanKoyu; ctx.fillRect(p.x + lx * 3 - 5, p.y - 7 + ly * 2, 10, 5); }
   }
 
+  // Kanca 2 işareti: oyun ekranının dibinde küçük, sakin etiket (dokunuşu engellemez); açılışta sürümün yanında
+  if (K2) (function () {
+    var im = $('kanca2Im'), ad = dl('deneme: kanca 2'); if (im) { im.textContent = ad; im.hidden = false; }
+    document.querySelectorAll('.ek-surum').forEach(function (e) { e.textContent += ' · ' + ad; });
+  })();
   // Sol ve sağ dokunuşun kancayı nereye atacağı: sol hedef turkuaz, sağ hedef sarı halka ve ok.
   var COL_SOL = '#2fb3a6', COL_SAG = '#f2b23a';
+  var K2_CIZGI_SON = 6; // Kanca 2: nişan çizgisi yalnız Hikâye'nin ilk 6 bölümünde
   function drawAimMarkers(t) {
     if (sim.status !== 'play') return;
     var L = E.aim(sim, 0.25), R = E.aim(sim, 0.75);
     if (DNM) dnmIzle(L.bekle || L, R.bekle || R); // v0.99.86: gösterilen hedefin geçmişi (kapalı deneme nişan sayacı)
-    if (nisanAcik()) nisanCizgi(L, R, t); // v0.99.87, v0.99.91 herkese açık: nişan çizgisi (işaretlerin altında)
+    if (nisanAcik() && (!K2 || (mode === 'level' && levelNo <= K2_CIZGI_SON))) nisanCizgi(L, R, t); // v0.99.87, v0.99.91 herkese açık: nişan çizgisi (işaretlerin altında)
     if (L.rescue || R.rescue) { drawRescueMarker(L.rescue ? L : R, t); return; }
     // bekleme koşulu sağlanıyorsa işaret, kancanın bekleyip atılacağı yukarı hedefi soluk gösterir (hemen değil, az sonra)
     var bL = !!L.bekle, bR = !!R.bekle;
@@ -5303,7 +5317,7 @@
     // v0.99.95 (Görev 30, Törehan 13/12 "telefonda kapat"): dokunmatikte hassas dokunuş yok, yalnız yarı (f) seçer; başparmak
     // Çıra'nın altındaki halkaya değince kanca aşağı ya da öbür yana gitmesin, çizginin gösterdiğine gitsin. Fare ve kalemde hedefin
     // üstüne basmak bugünkü gibi o hedefi alır. pointerType boş ya da bilinmeyen: dokunmatik. Motor aynı (E.aim dokunuş yerisiz).
-    var hassas = ev.pointerType === 'mouse' || ev.pointerType === 'pen';
+    var hassas = !K2 && (ev.pointerType === 'mouse' || ev.pointerType === 'pen'); // Kanca 2: hiçbir aygıtta yok
     var tgt = hassas ? E.aim(sim, f, w.x, w.y) : E.aim(sim, f);
     dnmBasis(f); // v0.99.86: kapalı deneme nişan sayacı (atış, 200 ms'de hedef değişti)
     // Tutunurken yukarıda hedef yoksa ip bırakılmaz ve aşağı atılmaz; parmak kalkınca yine bırakılır.
@@ -5311,7 +5325,7 @@
     var hd = tgt.bekle || tgt, dx = hd.x - sim.p.x, dy = hd.y - sim.p.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
     aim = { x: dx / d, y: dy / d };
     // Yükselirken yukarıdaki hedef menzilin hemen ötesindeyse kanca kısa süre bekler (nişan kuralı: yukarısı öncelikli)
-    if (tgt.bekle) { bekleyen = { f: f, son: sim.t + CFG.BEKLE_SN }; return; }
+    if (tgt.bekle) { bekleyen = { f: f, son: sim.t + CFG.BEKLE_SN, k2: tgt.k2 ? tgt : null }; return; }
     bekleyen = null;
     dnmAtis(tgt); // v0.99.86: aşağı atış sayacı
     basK(tgt.x, tgt.y, { rescue: !!tgt.rescue, keep: !!tgt.miss, f: tgt.f });
@@ -5320,8 +5334,8 @@
   var bekleyen = null;
   function bekleyeniAt() {
     if (!bekleyen || !sim || sim.status !== 'play') { bekleyen = null; return; }
-    var a = E.aim(sim, bekleyen.f), vy = (sim.p.y - sim.p.py) / CFG.DT;
-    if (a.bekle && sim.t < bekleyen.son && vy < 0) return;
+    var a = bekleyen.k2 ? E.k2Bekle(sim, bekleyen.k2) : E.aim(sim, bekleyen.f), vy = (sim.p.y - sim.p.py) / CFG.DT;
+    if (!a || (!bekleyen.k2 && a.bekle && sim.t < bekleyen.son && vy < 0)) return; // Kanca 2: hedef basışta sabit, en çok K2_BEKLE_SN
     bekleyen = null;
     var dx = a.x - sim.p.x, dy = a.y - sim.p.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
     aim = { x: dx / d, y: dy / d };
@@ -5576,6 +5590,11 @@
     },
     sfx: SFX
   };
+  // Kanca 2'de yedek gerçek kayıttan alınır (deneme kaydı yedek koduyla gerçek kayda taşınmasın)
+  if (K2) (function () {
+    var al = window.KuyuGame.yedekAl;
+    window.KuyuGame.yedekAl = function () { var asil = null; try { asil = localStorage.getItem(ASIL_KEY); } catch (e) {} return asil ? 'KUYU1.' + btoa(unescape(encodeURIComponent(asil))) : al(); };
+  })();
 
   requestAnimationFrame(frame);
 })();

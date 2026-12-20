@@ -1673,6 +1673,7 @@
     '{b}. bölüm için {n} yıldız daha': '{n} more stars for level {b}',
     'Pilot: ateşböceği, görev ve pass sayılmaz.': 'Pilot: fireflies, missions and pass don\'t count.',
     'deneme: ilk bölge pilotu': 'test: first region pilot',
+    'deneme: kanca 2': 'test: hook 2',
     'Pilot: skor tabloya gönderilmedi.': 'Pilot: score not sent to the leaderboard.',
     '{n} yıldız daha': '{n} more stars',
     'Bu bölüm {a}–{b}. bölümlerden {y} yıldızla açılır. Şimdi {s} yıldızın var.': 'This level opens with {y} stars from levels {a}–{b}. You have {s} stars now.',

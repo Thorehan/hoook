@@ -97,8 +97,19 @@
     ALEV_ITIS: [150, 250, 350],  // alevliyken erken bırakış (fırlama) bu kadar ek yukarı itiş verir
     // (kanca uçuşu ve ip sarma hızı aynı kalır; hız halkası gibi yalnızca bırakış anında itiş: karar 2026-11-11)
     COMBO_PTS: 3,       // sonsuz mod: akışlı her tutunma min(akış, COMBO_CAP) × bu kadar puan
-    COMBO_CAP: 12
+    COMBO_CAP: 12,
+    // Kanca 2 denemesi (Görev 34, v0.99.105; ?kanca=2, Node'da KANCA=2; docs/kanca2.md). Kapalıyken hiçbiri kullanılmaz.
+    K2_BEKLE_SN: 0.08,  // erken basış ve giriş tamponu: en çok bu kadar beklenir, daha erkeni boşa atış
+    K2_YAKIN_V: 40,     // yatayda Çıra'ya bu kadar yakın hedef iki yanın da adayı (bugünkü NEAR_V)
+    K2_YUKARI: 30,      // aday: tutunulan noktadan (havadaysan Çıra'dan) bundan fazla yukarıdaki hedef (bugünkü eşik)
+    K2_SUZUL_V: 420     // ipsiz düşüşün yumuşakça yaklaştığı hız (birim/sn); ?suzul=N / SUZUL=N ile denenir, 0 kapatır
   };
+
+  // Kanca 2 anahtarı: tarayıcıda js/gorunum.js (?kanca=2, bu cihazda kalır), Node'da KANCA=2. Worker'da ikisi de yok: kapalı.
+  // Tek bir koşu için def.kanca2 (true/false) ve def.suzulV (birim/sn, 0 kapalı) bunun yerine geçer (ölçüm ve test).
+  var K2_ORTAM = typeof window !== 'undefined' ? (window.KuyuGorunum || {}) : typeof process !== 'undefined' && process.env ? { kanca: process.env.KANCA === '2', suzul: process.env.SUZUL } : {};
+  var K2_ACIK = K2_ORTAM.kanca === true;
+  function suzulOku(v) { var m = /^(\d{1,4})$/.exec(v == null ? '' : String(v)), n = m ? +m[1] : -1; return n === 0 || (n >= 60 && n <= 2000) ? n : CFG.K2_SUZUL_V; }
 
   // Yukarı fırlatma denemesi (Görev 15 Aşama 1, v0.99.72; docs/firlatma-inceleme.md). Yalnız deneme: oyunda ?firlat=his|1|2
   // (Hikâye ve bot maçları), Node'da FIRLAT=his|1|2 ortam değişkeni (ölçüm araçları). s.firlat yoksa (parametresiz) her şey bugünkü gibi.
@@ -220,6 +231,7 @@
       gucler: (def.gucler || []).map(function (g) { return { x: g[0], y: g[1], tur: g[2], got: false }; }), guc: { fener: 0, kanat: 0, kalkan: false }, gucSay: 0,
       firlat: def.firlat !== undefined ? firlatAday(def.firlat) : FIRLAT_ORTAM, firlatEk: 0, firlatKalk: 0 // v0.99.72 deneme (yoksa null)
     };
+    if (def.kanca2 != null ? def.kanca2 : K2_ACIK) { s.k2 = true; s.suzulV = def.suzulV != null ? def.suzulV : suzulOku(K2_ORTAM.suzul); } // Kanca 2 denemesi (kapalıyken alan yok)
     // Bölümlerde asılı başlangıç (v0.83, Törehan 24/11): bölüm kuyunun ortasından bir kesit; Çıra başlangıcın üstündeki
     // bir halkada asılı başlar. Sonsuz modlar (Günlük, Haftalık) dipten, zeminden başlar: su hep dipten yükselir.
     // Halka listenin sonuna eklenir (üretici rastgele sayı çekmez; eski bölüm ve tohumlar aynı kalır).
@@ -558,6 +570,7 @@
   // v0.99.50 (Fable kararı 06/12): sonuç niyet edilen tarafı taşır (r.f: 0.25 sol, 0.75 sağ); press bunu giriş tamponuna saklar.
   // Ekranın yarısına basılınca o yarı; hedefin üstüne basılınca (yardımlı dokunuş) dokunulan hedefin Çıra'ya göre tarafı.
   function aim(s, f, tapX, tapY) {
+    if (s.k2) return aimK2(s, f); // Kanca 2: yeni kural, dokunuş yeri (hassas dokunuş) kullanılmaz
     var r = aimIc(s, f, tapX, tapY);
     if (r.f == null) r.f = f < 0.5 ? 0.25 : 0.75;
     return r;
@@ -674,6 +687,100 @@
     return missAt;
   }
 
+  // ---------- Kanca 2: yeni nişan kuralı (Görev 34, Törehan 15/12; docs/kanca2.md) ----------
+  // Basılan yanda (Çıra'ya göre), yukarıda ve menzildeki hedeflerden o kenara en yakını. Yoksa boşa atış; aşağıya hiç atılmaz.
+  // Sonuç { x, y, kind, ref, f, k2 }; boşa atış { miss }, kurtarma { rescue }. Basılan yanda bir hedef K2_BEKLE_SN içinde menzile
+  // girecekse boşa atış sonucu "bekle" taşır: çağıran press'ten önce k2Bekle ile (araçlar k2BekleKos ile) son kararı alır.
+  function k2Yan(s, c, side) { var dx = c.x - s.p.x; return side < 0 ? dx <= CFG.K2_YAKIN_V : dx >= -CFG.K2_YAKIN_V; }
+  // a, b'den önce mi gelir: kenara yakın olan; aynı hizadaysa (0,5 birim) Çıra'ya yakın olan
+  function k2Once(a, b, side) { var d = (a.x - b.x) * side; return Math.abs(d) > 0.5 ? d > 0 : a.d < b.d; }
+  function k2RefY(s) { return s.rope && s.rope.kind === 'anchor' ? s.rope.y : s.p.y; }
+  function k2Hedef(c, f) { return { x: c.x, y: c.y, kind: c.kind, ref: c.ref, tier: 0, assisted: true, f: f, k2: true }; }
+  function k2Bos(s, f) {
+    var th = (f < 0.5 ? -120 : -60) * Math.PI / 180;
+    return { x: s.p.x + Math.cos(th) * CFG.HOOK_MAX, y: s.p.y + Math.sin(th) * CFG.HOOK_MAX, kind: 'none', miss: true, assisted: false, f: f, k2: true };
+  }
+  function aimK2(s, f) {
+    var side = f < 0.5 ? -1 : 1, yan = side < 0 ? 0.25 : 0.75, ignore = currentIgnore(s), list = candidates(s), refY = k2RefY(s);
+    var asili = !!(s.rope && s.rope.kind === 'anchor'), en = null, kutu = null, i, c;
+    for (i = 0; i < list.length; i++) {
+      c = list[i];
+      if (c.ref === ignore || !k2Yan(s, c, side)) continue;
+      if (refY - c.y > CFG.K2_YUKARI) { if ((!en || k2Once(c, en, side)) && reachable(s, c, ignore)) en = c; }
+      else if (asili && !s.endless && c.kind === 'box' && (!kutu || k2Once(c, kutu, side)) && reachable(s, c, ignore)) kutu = c; // kutu istisnası: yalnız bölümlerde, asılıyken
+    }
+    if (en) return k2Hedef(en, yan);
+    // kurtarma kancası: bugünkü koşul (asılı değilken, iki yanda da aşağısı dahil menzilde hiç hedef yokken, def.kurtarmaYok değilken)
+    if (!asili && !s.def.kurtarmaYok && !list.some(function (cc) { return cc.ref !== ignore && reachable(s, cc, ignore); })) {
+      var far = candidates(s, CFG.RESCUE_MAX).filter(function (cc) { return cc.ref !== ignore && cc.y < s.p.y - 12; }).sort(function (u, v) { return u.d - v.d; });
+      for (i = 0; i < far.length; i++) if (reachable(s, far[i], ignore)) { c = k2Hedef(far[i], yan); c.rescue = true; delete c.tier; return c; }
+    }
+    var yakinda = kilitli(s) ? null : k2Yakinda(s, side, ignore, refY);
+    if (!yakinda && kutu) { c = k2Hedef(kutu, yan); c.tier = 2; return c; }
+    var bos = k2Bos(s, yan);
+    if (yakinda) bos.bekle = { x: yakinda.x, y: yakinda.y, kind: yakinda.kind, ref: yakinda.ref, son: s.t + CFG.K2_BEKLE_SN };
+    return bos;
+  }
+  // Basılan yandaki yukarı hedeflerden K2_BEKLE_SN içinde menzile (hattı da açık) girecek olan. Yan ve "yukarı" şimdiki yere göre;
+  // ileriki yer şimdiki hızla (ipsizken yerçekimiyle) ve sarkaç/çark saatiyle hesaplanır, ortada ve sonda bakılır.
+  function k2Yakinda(s, side, ignore, refY) {
+    var p = s.p, x0 = p.x, y0 = p.y, T = CFG.K2_BEKLE_SN, vx = (p.x - p.px) / CFG.DT, vy = (p.y - p.py) / CFG.DT, en = null;
+    var uzak = candidates(s, CFG.HOOK_MAX + 120).filter(function (c) { return c.ref !== ignore && k2Yan(s, c, side) && refY - c.y > CFG.K2_YUKARI; });
+    if (!uzak.length) return null;
+    var oynak = s.rings.filter(function (g) { return (g.sw || g.cark) && Math.abs(g.y - y0) < 600; }), yer = oynak.map(function (g) { return [g.x, g.y]; });
+    for (var k = 1; k <= 2; k++) {
+      var tau = T * k / 2, g = s.rope && s.rope.kind === 'anchor' ? 0 : CFG.G;
+      p.x = x0 + vx * tau; p.y = y0 + vy * tau + 0.5 * g * tau * tau;
+      oynak.forEach(function (o) { if (o.sw) swingAt(o, s.t + tau); else carkAt(o, s.t + tau); });
+      candidates(s).forEach(function (c) {
+        for (var i = 0; i < uzak.length; i++) if (uzak[i].ref === c.ref && (!en || k2Once(uzak[i], en, side)) && reachable(s, c, ignore)) en = uzak[i];
+      });
+      p.x = x0; p.y = y0; oynak.forEach(function (o, i) { o.x = yer[i][0]; o.y = yer[i][1]; });
+    }
+    return en;
+  }
+  // Bekleyen basışın kararı (oyun, bot, tampon ve araçlar aynı yardımcıyı kullanır). a: basış anındaki aim sonucu. null: bekle.
+  // Hedef basışta sabitlenir: menzile girince ona, süre bitince boşa atılır. Bekleme taşımayan sonuç olduğu gibi döner.
+  function k2Bekle(s, a) {
+    if (!a.bekle || s.status !== 'play') return a;
+    var ignore = currentIgnore(s), list = candidates(s), refY = k2RefY(s);
+    for (var i = 0; i < list.length; i++) if (list[i].ref === a.bekle.ref && list[i].ref !== ignore && refY > list[i].y && reachable(s, list[i], ignore)) return k2Hedef(list[i], a.f);
+    return s.t >= a.bekle.son - 1e-9 ? k2Bos(s, a.f) : null;
+  }
+  function k2BekleKos(s, a, adim) { var r; while (!(r = k2Bekle(s, a))) (adim || step)(s); return r; }
+  function k2Tampon(s) {
+    var tp = s.tampon;
+    if (!s.pressed || s.status !== 'play') { s.tampon = null; return; }
+    if (kilitli(s)) return;
+    if (!tp.a) {
+      if (s.t - tp.t > CFG.K2_BEKLE_SN + 1e-9) { s.tampon = null; s.tamponDusen = (s.tamponDusen || 0) + 1; return; } // fazla erken basış düşer
+      tp.a = aimK2(s, tp.f);
+      if (tp.a.bekle) tp.a.bekle.son = tp.t + CFG.K2_BEKLE_SN; // toplam bekleme dokunuştan sayılır
+    }
+    var a = k2Bekle(s, tp.a);
+    if (!a) return;
+    s.tampon = null; s.tamponla = (s.tamponla || 0) + 1;
+    press(s, a.x, a.y, { keep: !!a.miss, rescue: !!a.rescue, f: tp.f });
+    s.events.push({ type: 'tampon' });
+  }
+  // Boşa atılan kanca halkaya, kovaya, ahşaba ya da kutuya takılmaz; yalnız taş ve ahşap yüzeyden seker (bugünkü tınlama)
+  function k2BosRay(s, x0, y0, x1, y1, ignore) {
+    var en = null;
+    for (var i = 0; i < s.rects.length; i++) {
+      var r = s.rects[i], h = r === ignore || (r.type === 'g' && s.gatesOpen) ? null : segRect(x0, y0, x1, y1, r);
+      if (h && (!en || h.t < en.t)) en = { kind: 'stone', rect: r, t: h.t, x: x0 + (x1 - x0) * h.t, y: y0 + (y1 - y0) * h.t };
+    }
+    return en;
+  }
+  // Süzülüş: ipsiz düşüşte yerçekimi payı; hız sınıra yaklaştıkça azalır, sınırdan hızlıysa eksiye döner (yumuşak fren).
+  // 0: dokunma (yükseliş, ip, yay süzülmesi); integrate'te 0 bugünkü hesaptır.
+  function k2Suzul(s) {
+    var vy = (s.p.y - s.p.py) / CFG.DT;
+    if (!s.suzulV || vy <= 0 || (s.rope && s.rope.kind === 'anchor') || (s.float > 0 && !s.rope && !s.hook)) return 0;
+    var q = vy / s.suzulV;
+    return Math.max(-1, 1 - q * q) || 1e-9;
+  }
+
   // ---------- girdi ----------
   function press(s, tx, ty, opts) {
     if (s.status !== 'play') return;
@@ -705,6 +812,7 @@
     }
     s.hook = { x: s.p.x, y: s.p.y, ox: s.p.x, oy: s.p.y, dx: dx / d, dy: dy / d, state: 'fly', ignore: ignore,
       max: rescue ? CFG.RESCUE_MAX : (havada && !keep && d > CFG.HOOK_MAX - 4 && ty < s.p.y - CFG.UP_RISE ? Math.min(d + 12, CFG.HOOK_MAX + CFG.GEC_EK) : CFG.HOOK_MAX), rescue: rescue, keep: keep, yakin: yakinHalkalar(s) };
+    if (s.k2 && keep && !rescue) s.hook.bos = true; // Kanca 2: boşa atış hiçbir hedefe takılmaz
     s.shots++;
     if (keep) s.misses++;
     if (rescue) { s.rescues++; if (s.combo > 0) breakCombo(s, 'kurtarma'); }
@@ -714,6 +822,7 @@
   function kilitli(s) { return !!((s.hook && s.hook.keep) || (s.kilitSon && s.t < s.kilitSon)); }
   // Tampondaki dokunuşu at: parmak kalktıysa silinir; yukarı hedef birazdan menzile girecekse (nişan beklemesi) kısa süre beklenir
   function tamponAt(s) {
+    if (s.k2) return k2Tampon(s);
     var tp = s.tampon;
     if (!s.pressed || s.status !== 'play') { s.tampon = null; return; }
     if (kilitli(s)) { tp.acik = s.t; return; }
@@ -760,11 +869,12 @@
       var nx = hk.x + hk.dx * hs * dt, ny = hk.y + hk.dy * hs * dt;
       // Sarkaç kancanın üstüne kayarsa kanca onun içinde kalır; çizgi testi içeriden başlayanı saymaz, burada yakala.
       var hit = null;
-      for (i = 0; i < s.rings.length && !hit; i++) {
+      for (i = 0; i < s.rings.length && !hit && !hk.bos; i++) {
         var sgr = s.rings[i];
         if ((sgr.sw || sgr.cark || (sgr.yuzen && !sgr.batik) || (sgr.makara && sgr.makara.v !== 0)) && sgr !== hk.ignore && !kardes(sgr, hk.ignore) && dist(hk.x, hk.y, sgr.x, sgr.y) < CFG.RING_R + (sgr.sw ? 12 : 8)) hit = { kind: 'ring', ring: sgr, x: hk.x, y: hk.y };
       }
-      if (!hit) hit = hookRay(s, hk.x, hk.y, nx, ny, hk.ignore, hk.yakin);
+      if (hk.bos) hit = k2BosRay(s, hk.x, hk.y, nx, ny, hk.ignore); // Kanca 2
+      else if (!hit) hit = hookRay(s, hk.x, hk.y, nx, ny, hk.ignore, hk.yakin);
       if (hit) {
         if ((hit.kind === 'ring' || hit.kind === 'wood' || hit.kind === 'goal' || hit.kind === 'box') && s.rope) detach(s, 'repress');
         if (hit.kind === 'ring' || hit.kind === 'wood' || hit.kind === 'goal') {
@@ -806,7 +916,7 @@
     // oyuncu
     if (s.makaraKalk) { integrate(p, dt, s.def.maxV, CFG.MAKARA_KALDIR); if (s.rope || p.y - p.py >= 0) { s.makaraKalk = false; s.firlatKalk = 0; } } // yükseliş bitince ya da yeni ipte biter
     else if (s.firlatKalk) { integrate(p, dt, s.def.maxV, s.firlatKalk); if (s.rope || p.y - p.py >= 0) s.firlatKalk = 0; } // v0.99.72 deneme: TAM fırlayışı (makara gibi)
-    else integrate(p, dt, s.def.maxV);
+    else integrate(p, dt, s.def.maxV, s.k2 ? k2Suzul(s) : 0);
     // kanat: kancasız, sabit hızla yukarı; yatayda kuyunun ortasına doğru süzül
     if (s.guc && s.guc.kanat > 0) {
       s.guc.kanat -= dt;
@@ -1147,6 +1257,7 @@
     fireflyCount: fireflyCount, kilitli: kilitli, akista: akista, sarkitDurum: sarkitDurum, dirilt: dirilt, fenerDon: fenerDon, hookRay: hookRay, meters: meters, score: score, segRect: segRect, aim: aim,
     candidates: candidates, reachable: reachable, currentIgnore: currentIgnore, makeSwing: makeSwing,
     speedMult: speedMult, hizPay: hizPay, ustalikPay: ustalikPay, speedMs: speedMs, finalScore: finalScore,
+    K2_ACIK: K2_ACIK, suzulOku: suzulOku, k2Bekle: k2Bekle, k2BekleKos: k2BekleKos,
     FIRLAT: FIRLAT, firlatAday: firlatAday, FIRLAT_ORTAM: FIRLAT_ORTAM
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

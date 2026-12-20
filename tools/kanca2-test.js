@@ -1,0 +1,147 @@
+// Kanca 2 birim testi (Görev 34, v0.99.105; docs/kanca2.md): dokuz kuralın her biri, süzülüş, anahtar kapalıyken eski seçim,
+// anahtar açıkken gönderim yollarının ve gerçek kaydın kapalı olması. Ağ yok (sahte fetch yakalar).   node tools/kanca2-test.js
+delete process.env.KANCA; delete process.env.SUZUL;
+const fs = require('fs'), path = require('path');
+const E = require('../js/engine.js'), K = require('../js/kapisma.js'), C = E.CFG;
+let bad = 0, say = 0;
+const ok = (c, m) => { say++; if (!c) { bad++; console.log('HATA:', m); } };
+const SOL = 0.25, SAG = 0.75;
+
+// Çıra (180, 1000)'de; h: halkalar [x, y, tür…]; asili: tutunulan halkanın sırası
+function kur(h, o) {
+  o = o || {};
+  const s = E.createSim(Object.assign({ H: 2000, start: [180, 1000], rings: h, kanca2: true }, o.def));
+  s.p.x = s.p.px = 180; s.p.y = s.p.py = 1000;
+  if (o.vx) s.p.px = s.p.x - o.vx * C.DT; if (o.vy) s.p.py = s.p.y - o.vy * C.DT;
+  if (o.asili != null) { const g = s.rings[o.asili]; s.rope = { kind: 'anchor', x: g.x, y: g.y, len: C.MIN_LEN, target: 'ring', ref: g }; }
+  return s;
+}
+const sec = (s, f) => E.aim(s, f), no = (s, a) => s.rings.indexOf(a.ref);
+const adim = (s, sn) => { for (let i = 0; i < Math.round(sn / C.DT) && s.status === 'play'; i++) E.step(s); };
+const bas = (s, f) => { const a = E.k2BekleKos(s, sec(s, f)); E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss, rescue: !!a.rescue }); return a; };
+
+// ---- sabitler ----
+ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && C.K2_SUZUL_V === 420, 'sabitler');
+
+// ---- 1: yalnız yukarı ve menzil; aşağıya hiç atılmaz; sığ/yan kademe ve engel yedeği yok ----
+{ let s = kur([[100, 1150], [100, 985], [60, 600]]); // aşağıda · 15 birim yukarıda (eşik altı) · menzil dışı
+  ok(sec(s, SOL).miss && !sec(s, SOL).rescue, '1: aşağıdaki, eşik altındaki ve menzil dışındaki aday değil');
+  s = kur([[100, 1150]], { asili: null }); ok(sec(s, SOL).miss, '1: havada aşağıdaki halkaya atılmaz');
+  s = kur([[180, 976], [100, 940], [100, 800]], { asili: 0 }); ok(no(s, sec(s, SOL)) >= 1 && sec(s, SOL).y < 976 - 30, '1: asılıyken yukarı, tutunulan noktaya göre');
+  s = kur([[180, 976], [100, 950]], { asili: 0 }); ok(sec(s, SOL).miss, '1: tutunulan noktadan 26 birim yukarıdaki aday değil (Çıra\'dan 50)');
+  s = kur([[60, 965]]); ok(no(s, sec(s, SOL)) === 0 && E.aim(kur([[60, 965]], { def: { kanca2: false } }), SOL).tier === 1, '1: sığ kademe yok, eşik (30) yukarıdakine yeter');
+  s = kur([[100, 860], [60, 790]]); ok(no(s, sec(s, SOL)) === 0, '1: hattını başka halkanın kestiği hedef aday değil, kesen halka kendi başına aday'); }
+// ---- 2: taraf Çıra'ya göre; ±40 iki yanın da adayı ----
+{ const s = kur([[130, 800], [215, 830]]);
+  ok(no(s, sec(s, SOL)) === 0 && no(s, sec(s, SAG)) === 1, '2: sol sol, sağ sağ');
+  const t = kur([[205, 800]]); ok(no(t, sec(t, SOL)) === 0 && no(t, sec(t, SAG)) === 0, '2: 25 birim sağdaki (tam tepe) iki yandan da alınır');
+  const u = kur([[225, 800]]); ok(sec(u, SOL).miss && no(u, sec(u, SAG)) === 0, '2: 45 birim sağdaki yalnız sağın adayı');
+  const v = kur([[100, 800]]); v.p.x = v.p.px = 40; ok(sec(v, SOL).miss && no(v, sec(v, SAG)) === 0, '2: ekranın solundaki halka Çıra\'nın sağındaysa sağın adayı'); }
+// ---- 3: basılan yanda aday yoksa boşa atış, hepsi öbür yanda olsa da ----
+{ const s = kur([[290, 900], [230, 780], [320, 800]]);
+  ok(sec(s, SOL).miss && sec(s, SOL).kind === 'none' && !sec(s, SOL).bekle, '3: hepsi sağda, sola basış boşa');
+  ok(no(s, sec(s, SAG)) === 2, '3: aynı durumda sağ en sağdakini alır');
+  const t = kur([[180, 976], [250, 800]], { asili: 0 }); ok(sec(t, SOL).miss, '3: asılıyken de'); }
+// ---- 4: aynı yanda birden fazla aday: kenara en yakın ----
+{ const s = kur([[120, 860], [50, 900], [90, 760]]); ok(no(s, sec(s, SOL)) === 1, '4: solda üç halka, en soldaki');
+  const t = kur([[240, 860], [270, 900], [315, 800]]); ok(no(t, sec(t, SAG)) === 2, '4: sağda üç halka, en sağdaki');
+  const u = kur([[100, 760], [100, 900]]); ok(no(u, sec(u, SOL)) === 1, '4: aynı hizada yakın olan');
+  const e = kur([[120, 860], [50, 900], [90, 760]], { def: { kanca2: false } }); ok(no(e, sec(e, SOL)) === 0, '4: bugünkü kural aynı durumda en yakını alır'); }
+// ---- 5: boşa atış: bugünkü açı, hiçbir hedefe takılmaz, akış biter, dönene kadar yeni atış yok ----
+{ const s = kur([[180, 976], [110, 1110], [260, 820]], { asili: 0 }); s.combo = 4; s.chain = true;
+  const yol = kur([[180, 976], [130, 914]], { asili: 0 }), eski = kur([[180, 976]], { asili: 0, def: { kanca2: false } });
+  const a = bas(s, SOL), e = E.aim(eski, SOL);
+  ok(a.miss && Math.abs(a.x - e.x) < 1e-6 && Math.abs(a.y - e.y) < 1e-6, '5: bugünkü boş atış açısı');
+  ok(s.combo === 0 && s.misses === 1 && s.events.some(x => x.type === 'missShot'), '5: akış biter, bugünkü boş atış olayı');
+  ok(E.kilitli(s), '5: kanca dönerken kilitli');
+  const n = s.shots; E.release(s); E.press(s, 260, 820, { f: SAG }); ok(s.shots === n && s.hook.keep, '5: dönmeden yeni atış yok');
+  yol.rings[1].soguk = 0; yol.hook = null; E.press(yol, yol.p.x - 150, yol.p.y - 260, { keep: true, f: SOL }); adim(yol, 0.3);
+  ok(yol.rope && yol.rope.ref === yol.rings[0] && !yol.hook, '5: yolundaki halkaya takılmadan döner');
+  ok(yol.hooks === 0, '5: tutunma sayılmaz'); }
+// ---- 6: erken basış ve tampon ----
+{ const uzak = d => [180 - d * 0.5, 1000 - d * Math.sqrt(0.75)]; // Çıra'dan d uzakta, 60° sol yukarı
+  let s = kur([uzak(316), [300, 1100]], { vy: -420 }), a = sec(s, SOL);
+  ok(a.miss && a.bekle && a.bekle.ref === s.rings[0], '6: 0,08 sn içinde menzile girecek hedef beklenir');
+  const t0 = s.t; let b = bas(s, SOL); ok(!b.miss && no(s, b) === 0 && s.t - t0 <= 0.08 + 1e-6 && s.t > t0, '6: menzile girince ona atılır (' + (s.t - t0).toFixed(3) + ' sn)');
+  s = kur([uzak(360), [300, 1100]], { vy: -420 }); ok(sec(s, SOL).miss && !sec(s, SOL).bekle, '6: daha erkeni beklemeden boşa atış');
+  s = kur([[30, 920], [300, 1100]], { vy: 60 }); s.p.x = 330; s.p.px = 330 + 400 * C.DT;
+  ok(!!sec(s, SOL).bekle, '6: yükseliyor olma şartı yok (düşerken yana uçuş)');
+  s = kur([uzak(316), [300, 1100]], { vy: -420 }); a = sec(s, SOL); s.p.py = s.p.y - 200 * C.DT; b = E.k2BekleKos(s, a); ok(b.miss && s.t <= 0.08 + C.DT + 1e-6, '6: süre bitince menzilde değilse boşa atış');
+  s = kur([uzak(316), [20, 900], [300, 1100]], { vy: -420 }); s.rings[1].x = 400; a = sec(s, SOL); s.rings[1].x = 20; b = E.k2BekleKos(s, a); ok(no(s, b) === 0, '6: hedef basışta sabit (sonradan beliren kenar halkasına dönmez)');
+  // tampon: kilit 0,06 sn sonra bitiyor → atılır; 0,2 sn sonra bitiyor → düşer
+  for (const [kalan, beklenen] of [[0.06, true], [0.2, false]]) {
+    s = kur([[180, 976], [100, 860]], { asili: 0 }); s.kilitSon = s.t + kalan; s.pressed = true; a = sec(s, SOL);
+    E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss }); ok(!!s.tampon && !s.hook, '6: kilitliyken basış tampona girer'); adim(s, kalan + 0.03);
+    ok(beklenen ? s.tamponla === 1 && !s.tampon : !s.tamponla && s.tamponDusen === 1 && !s.hook && !s.tampon, '6: kilitten ' + kalan + ' sn önceki basış ' + (beklenen ? 'atılır' : 'düşer')); } }
+// ---- 7: hassas dokunuş yok ----
+{ const s = kur([[120, 900], [60, 860]]), g = s.rings[0]; ok(no(s, E.aim(s, SOL, g.x, g.y)) === 1 && no(s, E.aim(s, SAG, g.x, g.y)) === -1, '7: halkanın üstüne basmak seçimi değiştirmez');
+  const js = fs.readFileSync(path.join(__dirname, '../js/game.js'), 'utf8'); ok(/var hassas = !K2 && \(/.test(js), '7: oyunda fare ve kalem dahil kapalı'); }
+// ---- 8: kutu istisnası ----
+{ const kutu = { def: { boxes: [[110, 1100]] }, asili: 0 };
+  let s = kur([[180, 976], [260, 820]], kutu); ok(sec(s, SOL).kind === 'box' && sec(s, SAG).kind === 'ring', '8: asılıyken o yanda yukarı aday yoksa alttaki kutu');
+  s = kur([[180, 976], [100, 820]], kutu); ok(sec(s, SOL).kind === 'ring', '8: yukarıda aday varsa kutu değil');
+  s = kur([[180, 976], [100, 820]], kutu); ok(sec(s, SAG).miss, '8: kutu öbür yandaysa boşa');
+  s = kur([[260, 820]], { def: { boxes: [[110, 1100]] } }); ok(sec(s, SOL).miss, '8: havadayken kutu çekilmez');
+  s = kur([[180, 976], [260, 820]], { asili: 0, def: { boxes: [[110, 1100]], endless: true } }); ok(sec(s, SOL).miss, '8: yalnız bölümlerde'); }
+// ---- 9: kurtarma kancası ----
+{ let s = kur([[100, 500]]); ok(sec(s, SOL).rescue && sec(s, SAG).rescue && no(s, sec(s, SAG)) === 0, '9: havada, menzilde hiç hedef yokken iki yandan da kurtarma');
+  s = kur([[100, 500], [300, 1150]]); ok(sec(s, SOL).miss && !sec(s, SOL).rescue && !sec(s, SAG).rescue, '9: aşağıda menzilde halka varsa kurtarma yok');
+  s = kur([[180, 976], [100, 500]], { asili: 0 }); ok(sec(s, SOL).miss && !sec(s, SOL).rescue, '9: asılıyken yok');
+  s = kur([[100, 500]], { def: { kurtarmaYok: true } }); ok(sec(s, SOL).miss && !sec(s, SOL).rescue, '9: def.kurtarmaYok');
+  const e = kur([[100, 500]], { def: { kanca2: false } }); ok(E.aim(e, SOL).rescue === true && E.aim(e, SOL).y === 500, '9: bugünküyle aynı hedef'); }
+
+// ---- süzülüş ----
+{ const dus = (def, vy, sn) => { const s = kur([], { vy, def: Object.assign({ H: 99999, kurtarmaYok: true }, def) }), iz = []; for (let i = 0; i < Math.round(sn / C.DT); i++) { E.step(s); iz.push((s.p.y - s.p.py) / C.DT); } return { s, iz }; };
+  const a = dus({}, 0, 2).iz, ivme = a.slice(1).map((v, i) => (v - a[i]) / C.DT);
+  ok(Math.max(...a) <= 421 && a[a.length - 1] > 400, 'süzülüş: düşüş 420 birim/sn\'ye yaklaşır, aşmaz (' + a[a.length - 1].toFixed(0) + ')');
+  ok(ivme.every((v, i) => !i || v <= ivme[i - 1] + 2) && Math.max(...ivme.slice(1).map((v, i) => Math.abs(v - ivme[i]))) < 60, 'süzülüş: ivme yumuşakça azalır, sıçrama yok');
+  const h = dus({}, 900, 1.5).iz; ok(h.every((v, i) => !i || v <= h[i - 1] + 1e-6) && h[1] > 850 && h[h.length - 1] < 440, 'süzülüş: daha hızlı düşüyorsa yumuşakça iner');
+  ok(dus({ suzulV: 250 }, 0, 2).iz.pop() < 251 && dus({ suzulV: 0 }, 0, 1.2).iz.pop() > 1000, 'süzülüş: sınır ayarlanır, 0 kapatır');
+  ok(E.suzulOku('300') === 300 && E.suzulOku('0') === 0 && ['abc', '', '-5', '12', '99999', null, '3.5'].every(v => E.suzulOku(v) === 420), 'SUZUL: geçersiz değer yok sayılır');
+  const yuk = (k2, vx, vy) => { const s = kur([], { vx, vy, def: { kanca2: k2, H: 99999, kurtarmaYok: true } }), o = []; while (s.p.y - s.p.py < 0) { E.step(s); o.push(s.p.x, s.p.y); } return JSON.stringify(o); };
+  ok(yuk(true, 120, -900) === yuk(false, 120, -900), 'süzülüş: yükseliş birebir aynı');
+  const yan = k2 => { const s = kur([], { vx: 90, vy: 10, def: { kanca2: k2, H: 99999, kurtarmaYok: true } }); adim(s, 0.5); return s.p.x; }; ok(yan(true) === yan(false), 'süzülüş: yatay hız aynı');
+  const yay = k2 => { const s = kur([], { vy: -50, def: { kanca2: k2, H: 99999, kurtarmaYok: true } }); s.float = C.YAY_FLOAT; adim(s, 0.9); return s.p.y; }; ok(yay(true) === yay(false), 'süzülüş: yay süzülmesi aynı');
+  const sal = k2 => { const s = kur([[180, 900]], { asili: 0, vx: 200, def: { kanca2: k2 } }); s.rope.len = 100; adim(s, 0.6); return s.p.x + ',' + s.p.y; }; ok(sal(true) === sal(false), 'süzülüş: ipte etkisi yok'); }
+
+// ---- anahtar kapalı: eski seçim, alan yok ----
+{ const s = E.createSim({ H: 2000, start: [180, 1000], rings: [[120, 860], [50, 900]] }); s.p.x = s.p.px = 180; s.p.y = s.p.py = 1000;
+  ok(!E.K2_ACIK && !('k2' in s) && !('suzulV' in s), 'kapalı: koşuda yeni alan yok'); ok(E.aim(s, SOL).tier === 0 && s.rings.indexOf(E.aim(s, SOL).ref) === 0 && !('k2' in E.aim(s, SOL)), 'kapalı: eski kural (en yakın)');
+  ok(E.aim(s, SOL, 50, 900).ref === undefined && E.aim(s, SOL, 50, 900).x === 50, 'kapalı: hassas dokunuş bugünkü gibi');
+  s.rings.length = 0; s.rings.push({ x: 120, y: 1100 }); ok(E.aim(s, SOL).tier === 2, 'kapalı: aşağı kademe duruyor'); }
+
+// ---- bot: adayı olmayan yana basmaz, aday yokken bekler ----
+{ const s = kur([[180, 976], [250, 820]], { asili: 0, def: { endless: true, kurtarmaYok: true } }), b = new K.Bot({ tarz: 'temkinli', hata: 0, tepki: 0.1 }, 5);
+  for (let i = 0; i < 240 && s.shots === 0; i++) { b.adim(s); E.step(s); } ok(s.shots === 1 && s.misses === 0, 'bot: aday olan yana basar');
+  const t = kur([[180, 976], [250, 1100]], { asili: 0, def: { endless: true, kurtarmaYok: true, grip: 99 } }), c = new K.Bot({ tarz: 'temkinli', hata: 0, tepki: 0.1 }, 5);
+  for (let i = 0; i < 240; i++) { c.adim(t); E.step(t); } ok(t.shots === 0, 'bot: aday yokken basmaz'); }
+
+// ---- ortam anahtarı (ayrı süreçte): KANCA=2 açar, başka değer açmaz ----
+{ const ko = (env, kod) => require('child_process').execFileSync(process.execPath, ['-e', kod], { cwd: path.join(__dirname, '..'), env: Object.assign({}, process.env, env) }).toString().trim();
+  const kod = "const E=require('./js/engine.js');const s=E.createSim({H:9,start:[1,1]});console.log(E.K2_ACIK,s.k2,s.suzulV)";
+  ok(ko({ KANCA: '2' }, kod) === 'true true 420' && ko({ KANCA: '2', SUZUL: '300' }, kod) === 'true true 300' && ko({ KANCA: '2', SUZUL: 'x' }, kod) === 'true true 420', 'KANCA=2 ve SUZUL');
+  ok(ko({ KANCA: '1' }, kod) === 'false undefined undefined' && ko({}, kod) === 'false undefined undefined', 'KANCA yokken ya da başka değerken kapalı');
+  const isci = "process.env={};const p=process;delete globalThis.process;const m={exports:{}};new Function('module','require',require('fs').readFileSync('./js/engine.js','utf8'))(m);p.stdout.write(String(m.exports.K2_ACIK))";
+  ok(ko({ KANCA: '2' }, isci.replace('process.env={};', '')) === 'false', 'Worker benzeri ortamda (process ve window yok) kapalı'); }
+
+// ---- gönderim ve kayıt ----
+(async () => {
+  const kasa = {}, istek = [];
+  global.localStorage = { getItem: k => (k in kasa ? kasa[k] : null), setItem: (k, v) => { kasa[k] = String(v); }, removeItem: k => { delete kasa[k]; } };
+  global.location = { hostname: 'thorehan.github.io', search: '?deneme=d1&olcum_gonder=1' }; // yayındaki adres gibi
+  global.fetch = u => { istek.push(String(u)); return Promise.reject(new Error('yakalandı')); };
+  process.env.KANCA = '2';
+  const O = require('../js/online.js'), red = p => p.then(() => false, () => true), bekleyen = { 'b_ilk:1': [1, 5, 100] };
+  kasa['kuyu.olay'] = JSON.stringify(bekleyen); kasa['kuyu.oturum'] = JSON.stringify({ uid: 'x', belge: 'b', yenile: 'y', bitis: Date.now() + 9e6 });
+  const once = JSON.stringify(kasa);
+  ok(!O.acik() && !O.olcumAcik() && O.kancaAcik(), 'açıkken online ve ölçüm kapalı (yayındaki adreste)');
+  ok(await red(O.gonder({}, 'g-2026-12-15', 'a', 100, 5)) && await red(O.tablo('g-2026-12-15', 10)) && await red(O.oturum()) && await red(O.tamTablo('g-2026-12-15')), 'skor, tablo ve giriş istekleri reddedilir');
+  O.olay('b_ilk', 2, 10); O.denemeKur('?deneme=d1'); O.denemeOturum(); O.denemeOlay('d_basla', 1); O.denemeBolum(3); O.denemeGecti(3); await O.olayGonder();
+  ok(istek.length === 0, 'hiç istek çıkmadı (' + istek.length + ')'); ok(JSON.stringify(kasa) === once, 'bekleyen ölçüm kuyruğuna ve deneme kaydına yazılmadı');
+  delete process.env.KANCA; ok(O.acik() && O.olcumAcik(), 'kapalıyken online bugünkü gibi açık'); await red(O.tablo('g-2026-12-15', 10)); ok(istek.length === 1, 'kapalıyken istek çıkar (yakalandı): kilit denetimi boşuna değil');
+  const g = fs.readFileSync(path.join(__dirname, '../js/game.js'), 'utf8'), od = fs.readFileSync(path.join(__dirname, '../js/oda.js'), 'utf8'), ca = fs.readFileSync(path.join(__dirname, '../js/canli.js'), 'utf8');
+  ok(/KEY = PILOT \? 'kuyu\.kanca2\.pilot' : 'kuyu\.kanca2'/.test(g) && !/localStorage\.setItem\((ASIL_KEY|'kuyu\.)/.test(g) && /if \(K2\) HY = null/.test(g), 'kayıt ayrı anahtarda, gerçek kayda ve hayalete yazan yol yok');
+  ok(/if \(kanca2\(\)\) return Promise\.reject/.test(od) && /if \(kanca2\(\)\) \{ var k2b/.test(od) && /!KANCA2 && \(ACIK/.test(ca), 'oda ve canlı eşleşme kilitli');
+  console.log(bad ? bad + ' hata (' + say + ' denetim)' : 'Tamam: kanca 2, ' + say + ' denetim');
+  process.exit(bad ? 1 : 0);
+})();

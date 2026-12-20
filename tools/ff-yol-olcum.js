@@ -116,7 +116,7 @@ function adim(s, sec, u) {
     if (u && u()) return;
   }
 }
-function bekle(s, f, a) { if (!a.bekle) return a; const son = s.t + C.BEKLE_SN; while (s.status === 'play') { adim(s, C.DT); a = E.aim(s, f); if (!a.bekle || s.t >= son || s.p.y - s.p.py >= 0) break; } return a; }
+function bekle(s, f, a) { if (!a.bekle) return a; if (a.k2) return E.k2BekleKos(s, a, x => adim(x, C.DT)); const son = s.t + C.BEKLE_SN; while (s.status === 'play') { adim(s, C.DT); a = E.aim(s, f); if (!a.bekle || s.t >= son || s.p.y - s.p.py >= 0) break; } return a; }
 const hedefHalka = a => (a.bekle ? a.bekle.ref : a.ref) || null;
 // ara: { set: yalnız bu ateşböcekleri, yaklas: Map(yaklaşma halkası → ateşböceği anahtarı), yalin: yalnız ateşböceği halkası }
 function istek(s, rg, ara) {

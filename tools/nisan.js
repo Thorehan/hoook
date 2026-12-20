@@ -46,6 +46,7 @@ function asagiDenetle(s, f, a, where) {
 // Oyundaki gibi: işaret "bekle" diyorsa kanca kısa süre bekler; yukarı hedef menzile girince ona, yoksa o taraftakine
 function bekleyerek(s, f, a) {
   if (!a.bekle || process.env.BEKLEME_YOK) return a;
+  if (a.k2) return E.k2BekleKos(s, a); // Kanca 2
   const son = s.t + C.BEKLE_SN;
   while (s.status === 'play') { E.step(s); a = E.aim(s, f); if (!a.bekle || s.t >= son || s.p.y - s.p.py >= 0) break; }
   return a;

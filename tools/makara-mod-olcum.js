@@ -13,7 +13,7 @@ const C = E.CFG;
 const N = +process.argv[2] || 12, BITIS = (+process.argv[3] || 500) * 20, MAXT = 300;
 function rng(seed) { let x = seed >>> 0 || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const step = (s, sec, u) => { for (let i = 0; i < Math.round(sec / C.DT) && s.status === 'play'; i++) { E.step(s); if (s.rope && s.rope.ref && s.rope.ref.makara) s.mkT = s.t; if (s.startY - s.topY >= BITIS) return; if (u && u()) return; } };
-function bekle(s, f, a) { if (!a.bekle) return a; const son = s.t + C.BEKLE_SN; while (s.status === 'play') { E.step(s); a = E.aim(s, f); if (!a.bekle || s.t >= son || s.p.y - s.p.py >= 0) break; } return a; }
+function bekle(s, f, a) { if (!a.bekle) return a; if (a.k2) return E.k2BekleKos(s, a); const son = s.t + C.BEKLE_SN; while (s.status === 'play') { E.step(s); a = E.aim(s, f); if (!a.bekle || s.t >= son || s.p.y - s.p.py >= 0) break; } return a; }
 function iyiTaraf(s) { const L = E.aim(s, 0.25), R = E.aim(s, 0.75), y = a => (a.bekle || a).y, ok = a => (a.kind !== 'none' && !a.miss) || a.bekle; return ok(L) && ok(R) ? (y(L) <= y(R) ? 0.25 : 0.75) : ok(L) ? 0.25 : ok(R) ? 0.75 : null; }
 // v0.99.57: deneme aralığı MK_ARA (varsayılan oyundaki Günlük değeri 6); yan makara yeni halka ekler, yol aynı kalır
 const ARA = +process.env.MK_ARA || 10;

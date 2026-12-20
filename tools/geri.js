@@ -16,6 +16,7 @@ function iyiTaraf(s) {
 // oyundaki bekleyen atış: hedef "bekle" taşıyorsa en çok BEKLE_SN tutulur, menzile girince ona atılır
 function bas(s, f) {
   let a = E.aim(s, f);
+  if (a.k2) a = E.k2BekleKos(s, a); // Kanca 2
   if (a.bekle) { const son = s.t + C.BEKLE_SN; while (s.status === 'play') { E.step(s); a = E.aim(s, f); if (!a.bekle || s.t >= son || s.p.y - s.p.py >= 0) break; } }
   E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss });
   return a;

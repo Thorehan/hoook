@@ -167,6 +167,12 @@
     this.g = typeof guc === 'object' ? guc : GUCLER[Math.max(0, Math.min(GUCLER.length - 1, guc | 0))];
     this.r = rng(tohum); this.durum = 'karar'; this.t0 = 0; this.bekleT = 0; this.bekS = 0; this.L = 60; this.k = 0;
   }
+  // Kanca 2: kararı verilmiş basış (yalnız anahtar açıkken)
+  Bot.prototype.bas = function (s, a) {
+    if (this.g.tarz === 'temkinli' && !a.miss) E.release(s);
+    E.press(s, a.x, a.y, { keep: !!a.miss, rescue: !!a.rescue, f: a.f });
+    this.durum = 'atis'; this.t0 = s.t;
+  };
   // Motor adımından önce çağrılır: karar → atış → asılı (akış: erken bırak; temkinli: sarılınca sıradakine)
   Bot.prototype.adim = function (s) {
     var g = this.g, t = s.t;
@@ -174,14 +180,20 @@
     if (t < this.bekleT) return;
     if (g.tarz === 'spam' || g.tarz === 'tek') {
       if (this.durum === 'basili') { E.release(s); this.durum = 'karar'; this.bekleT = t + 0.1 + (this.r() * 2 - 1) * 0.05; return; }
-      var f0 = g.tarz === 'tek' ? 0.75 : (this.k++ % 2 ? 0.75 : 0.25), a0 = E.aim(s, f0);
+      var f0 = g.tarz === 'tek' ? 0.75 : (this.k++ % 2 ? 0.75 : 0.25), a0 = this.bekA || E.aim(s, f0);
+      if (a0.k2 && a0.bekle) { this.bekA = a0; a0 = E.k2Bekle(s, a0); if (!a0) { this.k -= g.tarz === 'tek' ? 0 : 1; return; } this.bekA = null; } // Kanca 2
       E.press(s, a0.x, a0.y, { keep: !!a0.miss, f: a0.f }); this.durum = 'basili'; this.bekleT = t + 0.15 + (this.r() * 2 - 1) * 0.05; return;
+    }
+    if (this.bekA) { // Kanca 2: bekleyen basış (hedef basışta sabitlendi), oyundakiyle aynı yardımcı
+      var b2 = E.k2Bekle(s, this.bekA); if (!b2) return;
+      this.bekA = null; this.bas(s, b2); return;
     }
     if (this.durum === 'karar') {
       var f = iyiTaraf(s);
       if (f == null) { this.bekleT = t + 0.1; return; }
       if (this.r() < g.hata) { if (!s.rope || this.r() < 0.5) f = 1 - f; else { this.bekleT = t + 0.9; return; } }
       var a = E.aim(s, f);
+      if (a.k2) { if (a.bekle) this.bekA = a; else this.bas(s, a); return; } // Kanca 2
       if (a.bekle) { // nişan kuralı: yukarı hedef menzile girecekse kısa bekle (oyundaki gibi)
         if (!this.bekS) this.bekS = t + C.BEKLE_SN;
         if (t < this.bekS && s.p.y - s.p.py < 0) return;

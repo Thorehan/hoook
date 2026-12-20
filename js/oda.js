@@ -8,7 +8,9 @@
   var YEDEK = 'kuyu.oda'; // sayfa yenilenirse aynı koltuğa dönmek için (yalnız bu sekme: sessionStorage)
 
   function adres(yol) { return ONL.ayar().url.replace(/\/$/, '') + yol; }
+  function kanca2() { return !!(ONL && ONL.kancaAcik && ONL.kancaAcik()); } // v0.99.105: kanca 2 denemesinde oda ve canlı eşleşme yok
   function getir(yol, secenek) {
+    if (kanca2()) return Promise.reject(hata('sunucu'));
     var kes = typeof AbortController === 'function' ? new AbortController() : null, z = kes ? setTimeout(function () { kes.abort(); }, 8000) : null;
     secenek = secenek || {}; if (kes) secenek.signal = kes.signal;
     return fetch(adres(yol), secenek).then(function (r) {
@@ -51,6 +53,7 @@
     this._ac();
   }
   Baglanti.prototype._ac = function () {
+    if (kanca2()) { var k2b = this; this.bitti = true; setTimeout(function () { k2b.dinle({ t: '_bitti', kod: 'ag' }); }, 0); return; }
     var b = this, url = adres(this.yol || '/oda/' + encodeURIComponent(this.kod) + '/ws').replace(/^http/, 'ws');
     var ws; try { ws = new WebSocket(url); } catch (e) { this._kapandi(); return; }
     this.ws = ws; this.acildi = false;
