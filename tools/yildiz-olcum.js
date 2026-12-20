@@ -50,6 +50,10 @@ function kosu(def, tarz, p, r, ara, birak) {
     E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss, rescue: !!a.rescue });
     step(s, 0.8, () => (s.rope && !s.hook) || !s.hook);
     if (!s.rope || a.miss) { step(s, 0.3); continue; }
+    if (def.makaraBil && tarz === 'akis' && s.rope.ref && s.rope.ref.makara) { // tools/uyarlama-olcum.js: makarada doğru anda bırakır (makara-hikaye-denge.js "pencere" modeli); p oranında geç kalır
+      const M = s.rope.ref, gec = p && r() < p; step(s, 3, () => !s.rope || s.rope.ref !== M || (!gec && M.makara.pencere) || (M.makara.v === 0 && M.y <= M.makara.ust));
+      if (s.rope && s.rope.ref === M) { E.release(s); step(s, 1, () => (s.p.y - s.p.py) / C.DT > -250); } continue;
+    }
     if (ara && tarz !== 'akis' && s.rope.ref && !s.rope.ref.hiz && (def.tamHalka || []).some(q => Math.abs(q[0] - s.rope.ref.x) < 40 && s.rope.ref.y - q[1] > 400 && s.rope.ref.y - q[1] < 520)) {
       step(s, 1.2, () => s.rope && s.rope.len <= 50); E.release(s); step(s, 0.02); tepe(s); continue;
     }
@@ -108,6 +112,9 @@ const MOD = [
 ];
 const AKIS = {}; (process.env.AKIS || '').split(',').filter(Boolean).forEach(x => { const [no, v] = x.split(':').map(Number); AKIS[no] = v; });
 const defOf = no => { const d = G.createKisa(no); if (AKIS[no]) d.flow = AKIS[no]; return d; };
+
+module.exports = { kosu, kosuAra, madalya, yildiz, rng };
+if (require.main !== module) return; // tools/uyarlama-olcum.js aynı oyuncu modellerini kullanır
 
 if (UC) {
   // üç madalya aynı koşuda: önce modeller (usta birak 35–90, dikkatli, hatasız, akış), bulunamazsa rastgele arama (en çok ARA, 1500 koşu)

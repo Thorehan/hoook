@@ -948,8 +948,8 @@
   // aynı; fırlatma yolu, zincir ve kraliçe yerinde. Tablodaki yerler bölümde tutmazsa (ör. ?makara=0) bölüm olduğu gibi kalır.
   // d.ffIlk: eski ateşböceği halkaları (kraliçe bunlardan seçilir, game.js → kraliceKur). d.ffEskiYer: yeni yer → eski yer (altın kimliği
   // eski yerde kalır, game.js → altinKimlik). ffRoute (bot rotası) yeni halkalara göre kurulur.
-  function ffYerUygula(d, no) {
-    var T = tarifler(), tab = T && T.FF_YER_ACIK && T.FF_YER && T.FF_YER[no];
+  function ffYerUygula(d, no, ortu) { // ortu: hız 2 örtüsünün tablosu (uyarla), FF_YER'in üstüne
+    var T = tarifler(), tab = ortu || (T && T.FF_YER_ACIK && T.FF_YER && T.FF_YER[no]);
     if (!d || !tab || !tab.length) return d;
     function bul(x, y) { for (var i = 0; i < d.rings.length; i++) if (d.rings[i][0] === x && d.rings[i][1] === y) return i; return -1; }
     var eski = [], yeni = [], i, k;
@@ -959,9 +959,10 @@
       eski.push(a); yeni.push(b);
     }
     for (k = 0; k < yeni.length; k++) if (d.rings[yeni[k]].length !== 2 && eski.indexOf(yeni[k]) < 0) return d;
-    d.ffIlk = d.rings.filter(function (r) { return r[2] === 'ff'; }).map(function (r) { return r.slice(); });
-    d.ffEskiYer = {};
-    tab.forEach(function (e) { d.ffEskiYer[e[2] + ',' + e[3]] = [e[0], e[1]]; });
+    if (!d.ffIlk) d.ffIlk = d.rings.filter(function (r) { return r[2] === 'ff'; }).map(function (r) { return r.slice(); });
+    var onceki = d.ffEskiYer || {}; d.ffEskiYer = Object.assign({}, onceki);
+    tab.forEach(function (e) { delete d.ffEskiYer[e[0] + ',' + e[1]]; });
+    tab.forEach(function (e) { d.ffEskiYer[e[2] + ',' + e[3]] = onceki[e[0] + ',' + e[1]] || [e[0], e[1]]; });
     eski.forEach(function (j) { d.rings[j] = [d.rings[j][0], d.rings[j][1]]; });
     yeni.forEach(function (j) { d.rings[j] = [d.rings[j][0], d.rings[j][1], 'ff']; });
     // bot rotası: yerinde kalan ateşböceklerinin adımı kalır; yeni ateşböceği halkası rotada değilse yükseklikçe en yakın ana adımın yerine
@@ -980,6 +981,15 @@
     d.ffRoute = R; d.ffYer = true;
     return d;
   }
+  // v0.99.109 (Görev 37, docs/uyarlama.md): hız 2 denemesi açıkken bölüm kurulduktan sonra js/uyarlama.js örtüsü (ateşböceği yeri, akış hedefi)
+  function uyarla(d, no) {
+    var U = (typeof root !== 'undefined' && root.KuyuUyarlama) || (typeof window === 'undefined' && typeof require === 'function' ? require('./uyarlama.js') : null);
+    var E = (typeof root !== 'undefined' && root.KuyuEngine) || (typeof require === 'function' ? require('./engine.js') : null);
+    if (!d || !U || U.KAPALI || !E || !E.H2_ACIK) return d;
+    if (U.FF[no]) ffYerUygula(d, no, U.FF[no]);
+    if (U.ESIK[no]) d.flow = U.ESIK[no].flow;
+    return d;
+  }
   // v0.99.92 (Görev 26): ilk bölge pilotu (js/pilot.js; ?pilot=1, Node'da PILOT=1). Kapalıyken hiçbir şey değişmez; açıkken 1–18 pilot
   // tarifinden ve kendi tohumuyla kurulur (bu dosyanın rastgele sayı sırasına dokunmaz), 19–83 bugünkü gibi (v0.99.94: 7–18 de pilotta).
   function pilotModul() {
@@ -995,7 +1005,7 @@
     var tarif = kisaUzat(T, t);
     var d = bolumKur(tarif, 100 + no, 900001 + no * 7919);
     d.kisa = no; d.fenerli = !!tarif.final; d.comboHang = AKIS_ASILI; // v0.99.8: Hikâye'de asılı kalma payı biraz geniş
-    return ffYerUygula(d, no);
+    return uyarla(ffYerUygula(d, no), no);
   }
   // İkinci yolculuğun kısa bölümleri (v0.93, A5.3): ilk yolculuğun kısa tarifinden, uzun ikinci yolculuğun kurallarıyla (ikinciTarif):
   // yazı ve kutu yok, öğret → sına (en az 1 ateşböceği), su baştan ve daha yakından izler, halkalar biraz seyrek, not yok.
@@ -1045,7 +1055,7 @@
     d.kisa = no; d.kisaIkinci = no; d.fenerli = !!t.final; d.comboHang = AKIS_ASILI;
     if (AYNA_BOLGE.indexOf(t.bolge) >= 0) aynala(d);
     if (KARANLIK_BOLGE.indexOf(t.bolge) >= 0) d.karanlik = true;
-    return ffYerUygula(d, T.kisaSayi + no);
+    return uyarla(ffYerUygula(d, T.kisaSayi + no), T.kisaSayi + no);
   }
   var MK_RAY = 440, MK_OGRET_PAY = 110; // Hikâye makarası: ray boyu (birim; öğret dışında 400 ya da 440), öğret bölmesinde doğru an payı
   function bolumKur(tarif, no, tohum) {

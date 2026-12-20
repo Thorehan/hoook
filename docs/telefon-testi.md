@@ -495,6 +495,13 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 126. Bölümler hız 2 ile (v0.99.109, 10 dk)
+Adres: https://thorehan.github.io/hoook/?hiz=2 (altta "deneme: hız 2" yazar; ayrı kayıt).
+- [ ] 10 ve 11. bölüm: hız halkasının yazısı, halkanın yaptığıyla uyuşuyor mu?
+- [ ] 20, 23 ve 46. bölüm: ateşböceklerini yolu bozmadan alabiliyor musun? Yerleri doğal duruyor mu?
+- [ ] Birkaç bölümde 3★ dene: fırlatma ateşböceğini atlattığında sinir bozucu mu, yoksa "bir daha" dedirtiyor mu?
+- [ ] 51 ya da 59 (parlak zincir): fırlatmalarla zinciri toplamak mümkün mü, çok mu zor?
+
 ## 125. Hız ve kombo denemesi (v0.99.108, 10 dk)
 Adres: https://thorehan.github.io/hoook/?hiz=2 (altta "deneme: hız 2" yazar; ayrı kayıt, sunucuya bir şey gitmez). Kapatmak için ?hiz=0. Sonsuz için Günlük Kuyu iyi yer.
 - [ ] Art arda üç TAM: Çıra'nın yanındaki üç nokta anlaşılıyor mu? Üçüncüde fırlatma tatmin ediyor mu?

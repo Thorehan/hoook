@@ -120,6 +120,6 @@ Yalnız deneme açıkken; Türkçe ve İngilizce. Karşılığı olmayan dilde y
 
 ## Açık noktalar
 - Sırayla sol-sağ basan hâlâ eskisi kadar ilerliyor. Boşa atışa ek ceza şimdilik yok (Fable, 20/12).
-- Kenar kuralında ateşböceği ve madalyalar (3★) ölçülmedi; yalnız bitirme ölçüldü. **Açık iş (Fable, 20/12):** "bölümleri yeni kurala uyarlama" aşamasında ölçülecek; 5. bölümün metni de (artık kenar kuralını anlatıyor, ateşböceğini değil) o zaman gözden geçirilecek.
+- Ateşböceği ve madalyalar (3★) hız 2 ile birlikte ölçüldü, 5. bölümün metni yerinde (v0.99.109, `docs/uyarlama.md`). Yalnız kanca 2 ile ayrıca ölçülmedi.
 - Kurtarma kancası yana bakmıyor ve 0,08 sn beklemeden önce geliyor (bugünkü koşul).
 - `tools/nisan.js` eski kuralı denetler; kanca 2 için `tools/kanca2-test.js`.

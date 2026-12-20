@@ -1677,6 +1677,9 @@
     // v0.99.106: kanca 2 denemesinde yeni kurala göre metinler (js/dil.js → K2M)
     'Yukarıdaki halka hangi yandaysa ekranın o yanına bas. Basılı tut: ipe sarıl. Bırak: savrul.': 'Tap the side of the screen where the ring above you is. Hold: reel in. Release: swing.',
     'Yukarıdaki halka hangi yandaysa ekranın o yanına bas.': 'Tap the side of the screen where the ring above you is.',
+    'Mavi oklu halkaya tutun ve bırak: hep aynı güçle yukarı fırlarsın.': 'Grab the blue arrow ring and let go: it always launches you up with the same force.',
+    'Ne zaman bırakırsan bırak, hep yukarı atar.': 'Let go whenever you like: it always throws you up.',
+    'Hız halkası seni hep yukarı atar. Havadayken sıradakine bas.': 'The speed ring always throws you up. Tap for the next one in the air.',
     'Havadayken bas: kanca o yanda kenara en yakın halkaya gider.': 'Tap in the air: your hook goes to the ring nearest that edge.',
     'Yukarıdaki panel hangi yandaysa o yana bas.': 'Tap the side where the panel above you is.',
     'Yukarıdaki panel hangi yandaysa o yana bas; sarkacı bekle.': 'Tap the side where the panel above you is; wait for the pendulum.',

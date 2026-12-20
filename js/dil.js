@@ -64,6 +64,16 @@
     'ipten kopar, savrulursun.':
       'ipten kopar, savrulursun; düşerken süzülürsün.'
   } : null;
+  // v0.99.109 (Görev 37, docs/uyarlama.md): hız 2 denemesinde hız halkası ne zaman bırakılırsa bırakılsın aynı hızla atar; yalnız ?hiz=2 açıkken.
+  var H2M = {
+    'Mavi oklu halkaya tutun ve bırak: yukarı fırlarsın. Çekilirken bırakırsan daha da hızlanırsın.':
+      'Mavi oklu halkaya tutun ve bırak: hep aynı güçle yukarı fırlarsın.',
+    'Çekilirken bırakırsan daha da hızlanırsın.':
+      'Ne zaman bırakırsan bırak, hep yukarı atar.',
+    'İp seni çekerken bırak: hız halkasından daha da hızlı fırlarsın.':
+      'Hız halkası seni hep yukarı atar. Havadayken sıradakine bas.'
+  };
+  if (K2M && root.KuyuGorunum.hiz) for (var hk in H2M) K2M[hk] = H2M[hk];
   function yeni(s) { return K2M && Object.prototype.hasOwnProperty.call(K2M, s) ? K2M[s] : s; }
 
   function onerilen() {

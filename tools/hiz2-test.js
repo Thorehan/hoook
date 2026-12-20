@@ -103,7 +103,7 @@ ok(!Object.keys(E.H2_AD).some(k => /atla/i.test(k)) && JSON.stringify(Object.key
   ok(ko({ HIZ: '2' }, kod) === `true true ${H.seri}` && ko({ HIZ: '2', H2: 'seri:321' }, kod) === 'true true 321', 'HIZ=2 kanca 2 ile birlikte açar, H2 değerleri');
   ok(ko({ KANCA: '2' }, kod) === 'true false -' && ko({ HIZ: '1' }, kod) === 'false false -' && ko({}, kod) === 'false false -', 'HIZ yokken kapalı');
   const yer = "const G=require('./js/gen.js'),E=require('./js/engine.js'),h=require('crypto').createHash('md5');for(let n=1;n<=166;n+=3){const d=n>83?G.createKisaIkinci(n-83):G.createKisa(n);h.update(JSON.stringify([d.rings,d.rects,d.goal,d.par,d.flow]));}for(const t of [1,2,3]){const d=G.createEndless(t),s=E.createSim(Object.assign({},d,{hiz2:false}));s.water=null;for(let i=0;i<30;i++){s.p.y=s.p.py=s.p.y-900;d.extend(s);}h.update(JSON.stringify(s.rings.map(r=>[r.x,r.y,!!r.hiz,!!r.ff,!!r.firlat])));}console.log(h.digest('hex'))";
-  ok(ko({ HIZ: '2' }, yer) === ko({ KANCA: '2' }, yer), 'bölüm ve Sonsuz yerleşimi Kanca 2 ile aynı'); }
+  ok(ko({ HIZ: '2', UYARLAMA: '0' }, yer) === ko({ KANCA: '2' }, yer), 'bölüm ve Sonsuz yerleşimi Kanca 2 ile aynı (bölüm örtüsü: tools/uyarlama-test.js)'); }
 
 // ---- anahtar, kayıt ve gönderim kilidi ----
 { const gor = (ara, kasa0) => { const kasa = Object.assign({}, kasa0), ot = {}, dep = o => ({ getItem: k => (k in o ? o[k] : null), setItem: (k, v) => { o[k] = String(v); }, removeItem: k => { delete o[k]; } });
