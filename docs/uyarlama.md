@@ -65,8 +65,8 @@ Kapak, oyuncu ikinci halkada asılıyken yana basıp raftaki kutuyu çekince aç
 | İp seni çekerken bırak: hız halkasından daha da hızlı fırlarsın. | Hız halkası seni hep yukarı atar. Havadayken sıradakine bas. |
 
 ## Açık işler
-- 11. bölümün adı hâlâ "Çekilirken Bırak"; hız 2'de öğrettiği şey kalmadı.
-- Üç TAM ve akış fırlatmasını anlatan metin yok (13. bölüm yalnız TAM'ı anlatıyor).
+- **3★'ı hız 2'de zorlaşan 9 bölüm (karar, Fable 20/12):** parlak zincirli 51, 59, 82, 142, 153, 162, 165 ile 16 ve 141, telefon testinden sonraki yerleşim görevine kaldı.
+- **11. bölüm (karar, Fable 20/12):** adı hâlâ "Çekilirken Bırak" ama hız 2'de öğrettiği şey kalmadı. Hız 2 varsayılan olursa üç TAM / akış fırlatmasını öğreten bölüm olarak yeniden yazılacak (bunu anlatan metin şu an yok; 13. bölüm yalnız TAM'ı anlatıyor). O zamana kadar dokunulmaz.
 - Temkinli bot 51, 82, 125, 127 ve 134'te yarıdan az 2★ alıyor; bugün de böyle, dokunulmadı.
 - Hız 2 değerleri değişirse ölçüm yinelenmeli.
 
