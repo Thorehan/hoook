@@ -124,6 +124,41 @@ ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && 
   const isci = "process.env={};const p=process;delete globalThis.process;const m={exports:{}};new Function('module','require',require('fs').readFileSync('./js/engine.js','utf8'))(m);p.stdout.write(String(m.exports.K2_ACIK))";
   ok(ko({ KANCA: '2' }, isci.replace('process.env={};', '')) === 'false', 'Worker benzeri ortamda (process ve window yok) kapalı'); }
 
+// ---- nişan yardımı (v0.99.106): işaretler ve × yalnız Hikâye 1–6 ----
+{ const js = fs.readFileSync(path.join(__dirname, '../js/game.js'), 'utf8');
+  const al = ad => { const i = js.indexOf('  function ' + ad + '('), j = js.indexOf('\n  }\n', i), k = js.indexOf('\n', i); return js.slice(i, /\}$/.test(js.slice(i, k).trim()) ? k : j + 4); };
+  const ciz = (k2, mode, levelNo, sol, sag) => new Function('K2', 'mode', 'levelNo', 'K2_CIZGI_SON', 'sol', 'sag', `
+    var n = { isaret: 0, bos: 0, cizgi: 0, onizleme: 0, kurtarma: 0 }, sim = { status: 'play' }, DNM = null, ctx = {}, COL_SOL = '', COL_SAG = '';
+    var E = { aim: function (s, f) { return f < 0.5 ? sol : sag; } };
+    function nisanAcik() { return true; } function nisanCizgi() { n.cizgi++; } function marker() { n.isaret++; } function arrow() { n.isaret++; }
+    function emptySide() { n.bos++; } function drawOnizleme() { n.onizleme++; } function drawRescueMarker() { n.kurtarma++; }
+    ${al('nisanYardim')}
+    ${al('drawAimMarkers')}
+    drawAimMarkers(0); return n;`)(k2, mode, levelNo, +/K2_CIZGI_SON = (\d+);/.exec(js)[1], sol, sag);
+  const halka = { kind: 'ring', x: 90, y: 800 }, yok = { kind: 'none', miss: true, x: 300, y: 800 }, kurt = { kind: 'ring', x: 90, y: 500, rescue: true };
+  const tam = n => n.isaret === 1 && n.bos === 1 && n.cizgi === 1 && n.onizleme === 1, hic = n => !n.isaret && !n.bos && !n.cizgi && !n.onizleme;
+  for (let b = 1; b <= 6; b++) ok(tam(ciz(true, 'level', b, halka, yok)), 'işaret: Hikâye ' + b + ' var');
+  for (const b of [7, 12, 83, 90, 166, 201, 1001]) ok(hic(ciz(true, 'level', b, halka, yok)), 'işaret: bölüm ' + b + ' yok');
+  for (const m of ['endless', 'kapisma']) for (const b of [1, 6, 40]) ok(hic(ciz(true, m, b, halka, yok)), 'işaret: ' + m + ' yok (son bölüm ' + b + ')');
+  for (const [m, b] of [['level', 3], ['level', 90], ['endless', 1], ['kapisma', 1]]) ok(tam(ciz(false, m, b, halka, yok)), 'işaret: kapalıyken her yerde (' + m + ' ' + b + ')');
+  ok(ciz(true, 'endless', 1, kurt, kurt).kurtarma === 1, 'işaret: kurtarma kancası her yerde');
+  const bos = js.split('\n').find(l => l.includes("e.type === 'missShot'")); ok(/floatText\([^;]*'bu tarafta yok'/.test(bos) && !/K2|nisanYardim/.test(bos), 'işaret: boşa atış yazısı koşulsuz'); }
+
+// ---- metinler (v0.99.106): açıkken yeni kural, kapalıyken eski metin, iki dilde ----
+{ const vm = require('vm'), kok = path.join(__dirname, '..'), oku = f => fs.readFileSync(path.join(kok, f), 'utf8');
+  const yukle = (kanca, dil) => { const w = { KuyuGorunum: { kanca } }; w.localStorage = { getItem: k => k === 'kuyu.dil' ? dil : null, setItem() {} }; w.window = w; vm.createContext(w);
+    for (const f of ['js/dil/en.js', 'js/dil.js', 'js/bolumler.js']) vm.runInContext(oku(f), w); return w; };
+  const A = yukle(true, 'tr'), AE = yukle(true, 'en'), K0 = yukle(false, 'tr'), K0E = yukle(false, 'en'), M = A.KuyuDil.K2_METIN, S = AE.KuyuDilSozluk.en, eskiler = Object.keys(M);
+  const kaynak = ['bolumler', 'pilot', 'game'].map(f => oku('js/' + f + '.js')).join('') + oku('index.html');
+  ok(K0.KuyuDil.K2_METIN === null && K0E.KuyuDil.K2_METIN === null, 'metin: kapalıyken liste yok');
+  for (const e of eskiler) { const y = M[e];
+    ok(kaynak.includes(e) || kaynak.includes(e.replace(/'/g, "\\'")), 'metin: kaynakta var: ' + e);
+    ok(S[e] && S[y] && S[e] !== S[y], 'metin: İngilizcesi eski ve yeni için var: ' + y); ok(!(y in M), 'metin: yeni metin yeniden çevrilmez: ' + y);
+    ok(A.KuyuDil.T(e) === y && AE.KuyuDil.T(e) === S[y], 'metin: açıkken yeni: ' + e); ok(K0.KuyuDil.T(e) === e && K0E.KuyuDil.T(e) === S[e], 'metin: kapalıyken eski: ' + e); }
+  const topla = w => JSON.stringify(Object.keys(w).filter(k => /Bolum/.test(k)).map(k => { const B = w[k]; return Array.from({ length: 83 }, (_, i) => B.kisaBul && B.kisaBul(i + 1)); }));
+  const a = topla(A), k0 = topla(K0); ok(a.length > 5000 && k0.length > 5000, 'metin: bölüm tarifleri okundu');
+  ok(!/işarete bak|anlış tarafa/.test(a) && /işarete bak/.test(k0), 'metin: 1–83 tariflerinde açıkken eski metin kalmadı'); ok(!/marker|wrong side/.test(topla(AE)), 'metin: İngilizcede de'); }
+
 // ---- gönderim ve kayıt ----
 (async () => {
   const kasa = {}, istek = [];

@@ -1,4 +1,4 @@
-# Kanca 2 denemesi (Görev 34, v0.99.105)
+# Kanca 2 denemesi (Görev 34–35, v0.99.105–106)
 
 Törehan'ın 15/12 nişan kararının ilk adımı: yeni kanca seçimi ve yumuşak düşüş. Yalnız gizli denemede; kapalıyken oyun bugünkü gibi.
 
@@ -30,7 +30,7 @@ Karar tek yerden: `E.aim` + `E.k2Bekle` (oyun, bot, tampon); araçlar `E.k2Bekle
 
 **Süzülüş** (`k2Suzul`): ipsiz düşüşte yerçekimi `1 − (hız/sınır)²` ile azalır; sınırdan hızlıysa yumuşakça frenler. Yükseliş, yatay hız, ip ve yay süzülmesi aynı.
 
-**Çizgi:** yalnız Hikâye 1–6. Halka işaretleri her yerde duruyor ve yeni kuralı gösteriyor.
+**Nişan yardımı** (çizgi, halka işaretleri, boş yandaki ×, sıradaki halka önizlemesi): yalnız Hikâye 1–6 (`game.js` → `nisanYardim`, v0.99.106). Her yerde kalan: kurtarma kancasının işareti ve boşa atıştan sonraki "bu tarafta yok".
 
 ## Ölçüm (`node tools/kanca2-olcum.js`, bölüm 1–166, aynı tohumlar)
 geçti: 300 sn içinde kovaya varan koşu · süre: geçenlerin ortancası · boşa: boş atış / atış.
@@ -65,15 +65,37 @@ Sonsuz kuyu, ortalama metre (`tools/spam.js`, 8 tohum):
 
 **Sallanırken taraf değiştirme** (yavaş bot asılıyken, 0,2 sn arayla iki an): halka Çıra'nın öbür yanına geçti %1,3; bir yanın adayıyken yalnız öbür yanın adayı oldu %0; aynı yana basınca gelen hedef değişti %1,4.
 
-## Yeni kuralla çelişen ya da eksik kalan metinler (değiştirilmedi)
-- "Halka hangi yandaysa ekranın o yanına bas." (1. bölüm ipucu, duvar yazısı; pilot 1): aynı yanda birden fazla halka olunca kenardakine gider.
-- "Havadayken ateşböceği hangi yandaysa o yana bas." (5. bölüm) ve pilot 2 "Parlayan halka yanda: o yana bas": ateşböceği halkası kenardaki değilse tutmaz.
-- "Panel / sarkaç hangi yandaysa o yana bas.": o yanda daha kenarda halka varsa eksik.
-- Ayarlar → Nişan çizgisi: "aşağıdaki halkaya giden çizgi kesikli" (aşağı atış yok, çizgi yalnız ilk 6 bölümde).
+## Metinler (v0.99.106, `js/dil.js` → `K2M`)
+Yalnız deneme açıkken; Türkçe ve İngilizce. Karşılığı olmayan dilde yeni Türkçe metin çıkar. Kapalıyken eski metinler.
+
+| Eski | Yeni |
+|---|---|
+| Halka hangi yandaysa ekranın o yanına bas. Basılı tut: ipe sarıl. Bırak: savrul. | Yukarıdaki halka hangi yandaysa ekranın o yanına bas. Basılı tut: ipe sarıl. Bırak: savrul. |
+| Halka hangi yandaysa ekranın o yanına bas. | Yukarıdaki halka hangi yandaysa ekranın o yanına bas. |
+| Havadayken ateşböceği hangi yandaysa o yana bas. | Havadayken bas: kanca o yanda kenara en yakın halkaya gider. |
+| Panel hangi yandaysa o yana bas. | Yukarıdaki panel hangi yandaysa o yana bas. |
+| Panel hangi yandaysa o yana bas; sarkacı bekle. | Yukarıdaki panel hangi yandaysa o yana bas; sarkacı bekle. |
+| Sarkaç halka zincirde sallanır. Hangi taraftaysa o yana bas; yakına gelince tutun. | Sarkaç halka zincirde sallanır. Bir yanda kenara en yakın halka o olunca o yana bas. |
+| Sarkaç halka sallanır: hangi taraftaysa o yana bas. | Sarkaç halka sallanır: kenara en yakın o olunca o yana bas. |
+| Sallanır: hangi yandaysa o yana bas. | Sallanır: kenara en yakın o olunca o yana bas. |
+| Parlayan halkada ateşböceği var. Yol öbür yanda da sürer: ateşböceği için onun yanına bas. | Parlayan halkada ateşböceği var. Kanca kenara en yakın halkaya gider: parlayan halka kenardayken o yana bas. |
+| Parlayan halka yanda: o yana bas, ateşböceği senin. | Parlayan halka kenardayken o yana bas: ateşböceği senin. |
+| Madende yanlış tarafa basarsan ip bırakılır. Önce işarete bak. | Madende boş yana basarsan ip bırakılır. Önce halkalara bak. |
+| Yanlış tarafa basarsan ip bırakılır. Önce işarete bak. | Boş yana basarsan ip bırakılır. Önce halkalara bak. |
+| Su artık seni izliyor: tutunduğun en yüksek yerin 22 m altında bekler, yalnız düşersen yakalar. Yanlış tarafa basarsan ip bırakılır; önce işarete bak. | Su artık seni izliyor: tutunduğun en yüksek yerin 22 m altında bekler, yalnız düşersen yakalar. Boş yana basarsan ip bırakılır; önce halkalara bak. |
+| Rüzgâr, hız, sarkaç ve kor. Önce işarete bak. | Rüzgâr, hız, sarkaç ve kor. Önce halkalara bak. |
+| Rüzgâr, hız, sarkaç, kor ve makara. Önce işarete bak. | Rüzgâr, hız, sarkaç, kor ve makara. Önce halkalara bak. |
+| Sarkaç ve rüzgâr şeridi: önce işarete bak, sonra dokun. | Sarkaç ve rüzgâr şeridi: önce halkalara bak, sonra dokun. |
+| Sarkaç, rüzgâr şeridi ve makara: önce işarete bak, sonra dokun. | Sarkaç, rüzgâr şeridi ve makara: önce halkalara bak, sonra dokun. |
+| Fırtına: su 15 m altında izliyor. Sakin kal, işarete bak, sonra dokun. | Fırtına: su 15 m altında izliyor. Sakin kal, halkalara bak, sonra dokun. |
+| Havadayken halkanın olduğu yana bas. Boş yana basınca kanca döner, düşersin. | Havadayken yukarıdaki halkanın olduğu yana bas. Boş yana basınca kanca döner, düşersin. |
+| Havadayken yukarıdaki halkanın yanına bas. Aşağıdaki halka seni suya çeker. | Bırakınca fazla düşmeden yukarıdaki halkanın yanına bas. Aşağıda tutunursan suya yaklaşırsın. |
+| Çıra'dan kancanın gideceği halkaya ince bir çizgi; aşağıdaki halkaya giden çizgi kesikli | İlk 6 bölümde Çıra'dan kancanın gideceği halkaya ince bir çizgi |
+| ekranın sol yarısına dokun, kanca turkuaz işaretli hedefe; sağ yarısına dokun, sarı işaretli hedefe atılır. O tarafta hedef yoksa (soluk ×) kanca boşa gider, ipin bırakılmaz. | ekranın sol yarısına dokun, kanca sol yukarıya; sağ yarısına dokun, sağ yukarıya atılır. O yanda birden fazla halka varsa kenara en yakın olana gider. O yanda yukarıda halka yoksa kanca boşa gider, akış biter. Aşağıya atılmaz. |
+| ipten kopar, savrulursun. | ipten kopar, savrulursun; düşerken süzülürsün. |
 
 ## Açık noktalar
 - Rastgele basma hedefi: süzülüş sınırı, boşa atış cezası ya da ikisi (ör. 600'de rastgele basan Sonsuz'da 275 m).
-- Halka işaretleri ve boş yandaki × duruyor; çizgi gibi onlar da azalsın mı?
 - Kenar kuralında ateşböceği ve madalyalar (3★) ölçülmedi; yalnız bitirme ölçüldü.
 - Kurtarma kancası yana bakmıyor ve 0,08 sn beklemeden önce geliyor (bugünkü koşul).
 - `tools/nisan.js` eski kuralı denetler; kanca 2 için `tools/kanca2-test.js`.

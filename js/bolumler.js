@@ -787,7 +787,7 @@
   // v0.99.18 (A4): bölüm adı, ipucu ve tebeşir yazıları dile göre (js/dil.js). Yalnız metin değişir: yerleşim,
   // rastgele sayılar ve kayıt aynı. Dil değişince sayfa yeniden yüklenir; Node'da (testler) Türkçe.
   (function () {
-    var D = root && root.KuyuDil; if (!D || D.aktif() === 'tr') return;
+    var D = root && root.KuyuDil; if (!D || (D.aktif() === 'tr' && !D.K2_METIN)) return; // v0.99.106: kanca 2'de Türkçe metinler de
     KISA.forEach(function (t) {
       if (t.ad) t.ad = D.T(t.ad);
       if (t.ipucu) t.ipucu = D.T(t.ipucu);

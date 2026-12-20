@@ -14,6 +14,58 @@
   try { kod = root.localStorage && localStorage.getItem(ANAHTAR); } catch (e) {}
   if (kod && !DILLER.some(function (d) { return d.kod === kod; })) kod = null;
 
+  // v0.99.106 (Görev 35, docs/kanca2.md): kanca 2 denemesi açıkken (?kanca=2, js/gorunum.js) eski nişan kuralını anlatan metinlerin
+  // yeni hâli: Türkçe kaynak → yeni Türkçe; öbür dillerin karşılığı sözlükte yeni metnin altında. Kapalıyken K2M boştur, hiçbir şey değişmez.
+  var K2M = root.KuyuGorunum && root.KuyuGorunum.kanca ? {
+    'Halka hangi yandaysa ekranın o yanına bas. Basılı tut: ipe sarıl. Bırak: savrul.':
+      'Yukarıdaki halka hangi yandaysa ekranın o yanına bas. Basılı tut: ipe sarıl. Bırak: savrul.',
+    'Halka hangi yandaysa ekranın o yanına bas.':
+      'Yukarıdaki halka hangi yandaysa ekranın o yanına bas.',
+    'Havadayken ateşböceği hangi yandaysa o yana bas.':
+      'Havadayken bas: kanca o yanda kenara en yakın halkaya gider.',
+    'Panel hangi yandaysa o yana bas.':
+      'Yukarıdaki panel hangi yandaysa o yana bas.',
+    'Panel hangi yandaysa o yana bas; sarkacı bekle.':
+      'Yukarıdaki panel hangi yandaysa o yana bas; sarkacı bekle.',
+    'Sarkaç halka zincirde sallanır. Hangi taraftaysa o yana bas; yakına gelince tutun.':
+      'Sarkaç halka zincirde sallanır. Bir yanda kenara en yakın halka o olunca o yana bas.',
+    'Sarkaç halka sallanır: hangi taraftaysa o yana bas.':
+      'Sarkaç halka sallanır: kenara en yakın o olunca o yana bas.',
+    'Sallanır: hangi yandaysa o yana bas.':
+      'Sallanır: kenara en yakın o olunca o yana bas.',
+    'Parlayan halkada ateşböceği var. Yol öbür yanda da sürer: ateşböceği için onun yanına bas.':
+      'Parlayan halkada ateşböceği var. Kanca kenara en yakın halkaya gider: parlayan halka kenardayken o yana bas.',
+    'Parlayan halka yanda: o yana bas, ateşböceği senin.':
+      'Parlayan halka kenardayken o yana bas: ateşböceği senin.',
+    'Madende yanlış tarafa basarsan ip bırakılır. Önce işarete bak.':
+      'Madende boş yana basarsan ip bırakılır. Önce halkalara bak.',
+    'Yanlış tarafa basarsan ip bırakılır. Önce işarete bak.':
+      'Boş yana basarsan ip bırakılır. Önce halkalara bak.',
+    'Su artık seni izliyor: tutunduğun en yüksek yerin 22 m altında bekler, yalnız düşersen yakalar. Yanlış tarafa basarsan ip bırakılır; önce işarete bak.':
+      'Su artık seni izliyor: tutunduğun en yüksek yerin 22 m altında bekler, yalnız düşersen yakalar. Boş yana basarsan ip bırakılır; önce halkalara bak.',
+    'Rüzgâr, hız, sarkaç ve kor. Önce işarete bak.':
+      'Rüzgâr, hız, sarkaç ve kor. Önce halkalara bak.',
+    'Rüzgâr, hız, sarkaç, kor ve makara. Önce işarete bak.':
+      'Rüzgâr, hız, sarkaç, kor ve makara. Önce halkalara bak.',
+    'Sarkaç ve rüzgâr şeridi: önce işarete bak, sonra dokun.':
+      'Sarkaç ve rüzgâr şeridi: önce halkalara bak, sonra dokun.',
+    'Sarkaç, rüzgâr şeridi ve makara: önce işarete bak, sonra dokun.':
+      'Sarkaç, rüzgâr şeridi ve makara: önce halkalara bak, sonra dokun.',
+    'Fırtına: su 15 m altında izliyor. Sakin kal, işarete bak, sonra dokun.':
+      'Fırtına: su 15 m altında izliyor. Sakin kal, halkalara bak, sonra dokun.',
+    'Havadayken halkanın olduğu yana bas. Boş yana basınca kanca döner, düşersin.':
+      'Havadayken yukarıdaki halkanın olduğu yana bas. Boş yana basınca kanca döner, düşersin.',
+    'Havadayken yukarıdaki halkanın yanına bas. Aşağıdaki halka seni suya çeker.':
+      'Bırakınca fazla düşmeden yukarıdaki halkanın yanına bas. Aşağıda tutunursan suya yaklaşırsın.',
+    'Çıra\'dan kancanın gideceği halkaya ince bir çizgi; aşağıdaki halkaya giden çizgi kesikli':
+      'İlk 6 bölümde Çıra\'dan kancanın gideceği halkaya ince bir çizgi',
+    'ekranın sol yarısına dokun, kanca turkuaz işaretli hedefe; sağ yarısına dokun, sarı işaretli hedefe atılır. O tarafta hedef yoksa (soluk ×) kanca boşa gider, ipin bırakılmaz.':
+      'ekranın sol yarısına dokun, kanca sol yukarıya; sağ yarısına dokun, sağ yukarıya atılır. O yanda birden fazla halka varsa kenara en yakın olana gider. O yanda yukarıda halka yoksa kanca boşa gider, akış biter. Aşağıya atılmaz.',
+    'ipten kopar, savrulursun.':
+      'ipten kopar, savrulursun; düşerken süzülürsün.'
+  } : null;
+  function yeni(s) { return K2M && Object.prototype.hasOwnProperty.call(K2M, s) ? K2M[s] : s; }
+
   function onerilen() {
     var n = String((root.navigator && ((navigator.languages && navigator.languages[0]) || navigator.language)) || 'en').slice(0, 2).toLowerCase();
     return DILLER.some(function (d) { return d.kod === n; }) ? n : 'en';
@@ -24,7 +76,8 @@
   function bosluk(s) { return String(s).replace(/\s+/g, ' ').trim(); }
   function doldur(s, v) { return v ? s.replace(/\{(\w+)\}/g, function (m, k) { return v[k] != null ? v[k] : m; }) : s; }
   function T(s, v) {
-    var S = sozluk(), o = s;
+    var S = sozluk(); if (K2M) s = yeni(s);
+    var o = s;
     if (S) { var y = S[s]; if (y == null) y = S[bosluk(s)]; if (y != null) o = y; }
     return doldur(o, v);
   }
@@ -33,9 +86,10 @@
   var ATTR = ['aria-label', 'title', 'placeholder', 'alt'], izci = null;
   var KAYIT = typeof WeakMap === 'function' ? new WeakMap() : null; // düğüm → { kaynak, cikti }
   function cevir(kaynak) {
-    var S = sozluk(); if (!S) return kaynak;
+    var S = sozluk(); if (!S && !K2M) return kaynak;
     var t = bosluk(kaynak); if (!t) return kaynak;
-    var y = S[t]; return y == null ? kaynak : kaynak.replace(kaynak.trim(), y);
+    var n = yeni(t), y = S ? S[n] : null; if (y == null && n !== t) y = n;
+    return y == null ? kaynak : kaynak.replace(kaynak.trim(), y);
   }
   function dokunma(n) { var p = n.nodeType === 1 ? n : n.parentNode; return !!(p && p.closest && p.closest('[data-dil-yok]')); }
   function metin(n) {
@@ -79,7 +133,7 @@
   function sayfa() {
     if (!root.document || !document.body) return;
     document.documentElement.lang = aktif();
-    if (!sozluk()) return; // Türkçe: kaynak dil, çeviri ve izleme yok
+    if (!sozluk()) { if (K2M) agac(document.body); return; } // Türkçe: kaynak dil, çeviri ve izleme yok (kanca 2'de sayfadaki metinler bir kez)
     agac(document.body); izle();
   }
   // Dil seç: kaydedilir. Türkçeden başka dile geçişte sayfa hemen çevrilir; çevrilmiş bir sayfadan geri dönmek için yeniden yükleme gerekir.
@@ -91,6 +145,6 @@
     sayfa(); return true;
   }
 
-  root.KuyuDil = { DILLER: DILLER, T: T, aktif: aktif, secildi: secildi, sec: sec, sayfa: sayfa, onerilen: onerilen };
+  root.KuyuDil = { K2_METIN: K2M, DILLER: DILLER, T: T, aktif: aktif, secildi: secildi, sec: sec, sayfa: sayfa, onerilen: onerilen };
   sayfa();
 })(typeof window !== 'undefined' ? window : this);

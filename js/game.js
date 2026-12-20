@@ -2782,13 +2782,15 @@
   })();
   // Sol ve sağ dokunuşun kancayı nereye atacağı: sol hedef turkuaz, sağ hedef sarı halka ve ok.
   var COL_SOL = '#2fb3a6', COL_SAG = '#f2b23a';
-  var K2_CIZGI_SON = 6; // Kanca 2: nişan çizgisi yalnız Hikâye'nin ilk 6 bölümünde
+  var K2_CIZGI_SON = 6; // Kanca 2: nişan yardımı (çizgi; v0.99.106: halka işaretleri, × ve sıradaki halka önizlemesi) yalnız Hikâye'nin ilk 6 bölümünde
+  function nisanYardim() { return !K2 || (mode === 'level' && levelNo <= K2_CIZGI_SON); }
   function drawAimMarkers(t) {
     if (sim.status !== 'play') return;
     var L = E.aim(sim, 0.25), R = E.aim(sim, 0.75);
     if (DNM) dnmIzle(L.bekle || L, R.bekle || R); // v0.99.86: gösterilen hedefin geçmişi (kapalı deneme nişan sayacı)
-    if (nisanAcik() && (!K2 || (mode === 'level' && levelNo <= K2_CIZGI_SON))) nisanCizgi(L, R, t); // v0.99.87, v0.99.91 herkese açık: nişan çizgisi (işaretlerin altında)
+    if (nisanAcik() && nisanYardim()) nisanCizgi(L, R, t); // v0.99.87, v0.99.91 herkese açık: nişan çizgisi (işaretlerin altında)
     if (L.rescue || R.rescue) { drawRescueMarker(L.rescue ? L : R, t); return; }
+    if (!nisanYardim()) return;
     // bekleme koşulu sağlanıyorsa işaret, kancanın bekleyip atılacağı yukarı hedefi soluk gösterir (hemen değil, az sonra)
     var bL = !!L.bekle, bR = !!R.bekle;
     if (bL) L = L.bekle; if (bR) R = R.bekle;

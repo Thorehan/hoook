@@ -509,6 +509,7 @@ Kural: bastığın yanda, senden yukarıdaki halkalardan **o kenara en yakın ol
 - [ ] Kapışma → Sıradan (bota karşı) ve Günlük: oynanıyor mu? Sıralama kapalı görünmeli.
 - [ ] ?kanca=0 ile kapat: ilerlemen denemeden önceki gibi mi?
 - **Karar:** Yeni nişan kalsın mı? Evet / Hayır / Değişiklikle: …
+- [ ] v0.99.106: 1–6. bölümlerde halka işaretleri var; 7. bölümden sonra, Sonsuz, Günlük ve Kapışma'da yok. Boş yana basınca "bu tarafta yok" yazısı yine çıkıyor. İşaretsiz oynarken kancanın nereye gideceği anlaşılıyor mu?
 
 ## 123. Fener ışığı Dilim 5, Yarışma (v0.99.104, Görev 33, 15 dk)
 Öntanımlı görünüş yine bugünkü gibi; Yarışma yalnız anahtarla yeni (https://thorehan.github.io/hoook/?cila=1, bir kez açmak yeter).
