@@ -3,7 +3,7 @@
    yerleri ve rastgele sayılar değişmez (TARIF'teki bölüm hariç); kapalıyken (ve yalnız ?kanca=2 ile) bu dosyanın hiçbir etkisi yoktur. Node'da UYARLAMA=0 örtüyü kapatır (ölçüm).
    FF: bölüm → [[eski x, eski y, yeni x, yeni y]] ateşböceği düz bir halkadan başka bir düz halkaya geçer (FF_YER ile aynı biçim, onun üstüne).
    ZINCIR: bölüm → parlak zincirin bir halkası başka bir düz halkaya geçer (aynı biçim; sıra yeniden aşağıdan yukarı). TARIF: bölümün tarifi yeniden yazılır (11).
-   ESIK: bölüm → { flow: akış madalyasının hedefi }. Değerler elle değil, tools/uyarlama-olcum.js ölçümünden. */
+   AD: bölümün yalnız adı. ESIK: bölüm → { flow: akış madalyasının hedefi }. Değerler elle değil, tools/uyarlama-olcum.js ölçümünden. */
 (function (root) {
   'use strict';
   var KAPALI = typeof process !== 'undefined' && !!process.env && process.env.UYARLAMA === '0';
@@ -23,7 +23,9 @@
       bolmeler: [{ tur: 'uygula', n: 18, dy: [185, 215], duzen: 'zikzak', ff: 2, yazilar: [
         [0, 'Varmadan hemen önce bırak: TAM!'], [3, 'Üç TAM üst üste: fırlarsın.'], [10, 'Akışta üç TAM: bir fırlatma daha.']] }] }
   };
-  var api = { KAPALI: KAPALI, FF: FF, ZINCIR: ZINCIR, TARIF: TARIF, ESIK: ESIK };
+  // 11'in ikinci yolculuktaki eşi (v0.99.118): yerleşimi aynı, adı 11 ile aynı
+  var AD = { 94: 'Üç TAM' };
+  var api = { KAPALI: KAPALI, AD: AD, FF: FF, ZINCIR: ZINCIR, TARIF: TARIF, ESIK: ESIK };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuUyarlama = api;
 })(typeof window !== 'undefined' ? window : this);

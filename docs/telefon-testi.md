@@ -495,6 +495,15 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 132. Yarış ödülleri (v0.99.118, Görev 45, 5 dk)
+
+Adres: `https://thorehan.github.io/hoook/?yaris=2`
+
+- [ ] Yarışma → Ödüller: altı basamaklı pelerin ve altı satır anlaşılıyor mu? Koşullar ulaşılır mı görünüyor?
+- [ ] Bir ödüle dokun: Koleksiyon'da açılıyor, "yarışla kazanılır" notu okunuyor mu?
+- [ ] Ranked maçından sonra: maç kartında ve sonuç kartında çerçeveler ince ve sakin mi?
+- [ ] Silver'a çıkınca Koleksiyon → Kombo izi → Kuzey şeridi: üç TAM'da görünüyor mu, gözünü yoruyor mu?
+
 ## 131. Hız 2 bölümleri: 3★ ve "Üç TAM" (v0.99.117, Görev 44, 10 dk)
 
 Adres: `https://thorehan.github.io/hoook/?hiz=2`

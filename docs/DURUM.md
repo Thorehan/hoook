@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.117)
+## Son durum (v0.99.118)
 
+- **v0.99.118** (21/12/2026, Fable Görev 45): yarışla kazanılan ödüller, yalnız `?yaris=2` ve deneme kaydında: rank çerçevesi ve rozeti (7 kademe), Kış Işığı pelerini (sezon kostümü, 6 basamak, sezon bitince), dört başarım parçası, iki yeni kombo izi, Yarışma'da "Ödüller" listesi. 94. bölümün adı hız 2'de "Üç TAM". Worker değişmedi; sezon sonu dağıtımı önerisi `docs/yaris.md`. Test `tools/odul-test.js`.
 - **v0.99.117** (21/12/2026, Fable Görev 44): bölüm yerleşimi, yalnız `?hiz=2`. 9 bölümde ateşböceği ya da parlak zincir halkası taşındı, 3★ aynı koşuda alınabiliyor; 5 bölümde sorun ölçüm botundaydı. 11. bölüm "Üç TAM" oldu. Kapalı oyuncuda değişen yok; onun için 4 bölümlük öneri `docs/uyarlama.md`'de (Törehan'ın kararı).
 - **v0.99.116** (21/12/2026): teknik açıklar (Görev 43). Sunucuda günlük saklama temizliği, Ranked'de aynı ağ ve aynı rakip önlemleri (göç 003 ve Worker 21/12/2026'da dağıtıldı), gizlilik ve mağaza metinleri. Ranked dışında oyunda değişen yok.
 - **v0.99.115** (21/12/2026): ACİL düzeltme. v0.99.112–114'te denemesi kapalı oyuncuda Hikâye haritası boş kalıyor, "Sıradaki bölüm" açılmıyordu (`screens.js`: `OGR` adı iki kez tanımlıydı). Düzeldi; harita çizilemezse artık bölüm listesi ya da bölümün kendisi açılır.

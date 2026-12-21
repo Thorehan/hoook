@@ -138,11 +138,17 @@
     { id: 'govde-sarnic', tur: 'govde', ad: 'Sarnıç', renk: '#2fb3a6', renk2: '#17665f', fiyat: 260, sarnic: true },
     { id: 'alev-turkuaz', tur: 'alev', ad: 'Turkuaz alev', renk: '#2fd3c0', renk2: '#d8fff8', fiyat: 520, sarnic: true },
     { id: 'atki-sarnic', tur: 'atki', ad: 'Sarnıç pelerini', renk: '#2a8f86', sekil: 'pelerin', bolgeOdul: 'sarnic1', etkinlik: 'Sarnıç sonu ödülü', sarnic: true });
+  // v0.99.118 (Görev 45, js/odul.js): yarışla kazanılan ödüller; yalnız ?yaris=2 (Node'da YARIS=2) ile katalogda. Sahiplik ve kuşanma deneme kaydında
+  // (save.yaris.kazan), save.dolap'a yazılmaz. Satılmaz, kutudan çıkmaz (fiyat yok).
+  var OD = (root && root.KuyuOdul) || (typeof require === 'function' ? require('./odul.js') : null);
+  if (OD && !OD.ACIK) OD = null;
+  if (OD) KATALOG.push.apply(KATALOG, OD.ESYA);
   // Yuvalar (v0.76): sıra Koleksiyon ve Market sekmelerinin sırasıdır. İç adlar (govde, atki) eski kayıtlar için aynı kaldı.
   // v0.99.60: Çerçeve ve Rozet (aylık pass) sonda; Market'te satılık eşyası olmayan tür Market sekmelerinde görünmez (satilikTurler)
   var TURLER = { karakter: 'Karakter', govde: 'Renk', bas: 'Baş', yuz: 'Yüz', atki: 'Sırt', kanca: 'Kanca', ip: 'İp', iz: 'Uçuş izi', alev: 'Alev', cerceve: 'Çerçeve', rozet: 'Rozet' };
   var VARSAYILAN = { karakter: 'kr-cira', govde: 'govde-turuncu', bas: 'bas-yok', yuz: 'yuz-yok', atki: 'atki-turkuaz', ip: 'ip-keten', kanca: 'kanca-ok', iz: 'iz-atki', alev: 'alev-kor', cerceve: 'cerceve-yok', rozet: 'rozet-yok' };
   var VARSAYILAN_SAYI = Object.keys(VARSAYILAN).length; // başarım "Koleksiyoncu" bedava varsayılanları saymaz
+  if (OD) { TURLER.kombo = 'Kombo izi'; VARSAYILAN.kombo = OD.KOMBO_BAS; }
   // Nadirlik (v0.76): açıkça verilmediyse fiyattan, ışık seviyesinden ya da ligden çıkar
   var NADIRLIK = { baslangic: 'Başlangıç', sira: 'Sıradan', nadir: 'Nadir', destansi: 'Destansı', efsane: 'Efsane' };
   function nadirlik(it) {
@@ -190,6 +196,7 @@
     if (!save.dolap) save.dolap = { sahip: [], kusan: {} };
     // her türün bedava varsayılanı sahip olunur ve kuşanılır (sonradan eklenen türler eski kayıtlara da gelir)
     Object.keys(VARSAYILAN).forEach(function (t) {
+      if (OD && OD.benim(VARSAYILAN[t])) return; // gerçek koleksiyona yazılmaz
       if (save.dolap.sahip.indexOf(VARSAYILAN[t]) < 0) save.dolap.sahip.push(VARSAYILAN[t]);
       if (!save.dolap.kusan[t]) save.dolap.kusan[t] = VARSAYILAN[t];
     });
@@ -318,7 +325,7 @@
   }
 
   // ---------- dolap ----------
-  function sahip(save, id) { ensure(save); return save.dolap.sahip.indexOf(id) >= 0; }
+  function sahip(save, id) { ensure(save); if (OD && OD.benim(id)) return OD.sahip(save, id); return save.dolap.sahip.indexOf(id) >= 0; }
   // Devam hakkı (Sonsuz): bir koşuda en çok 3; bedel artar. Video yalnız ilk devamda (oyuncu seçerse).
   var DEVAM_BEDEL = [25, 50, 100];
   function devamBedel(n) { return n < DEVAM_BEDEL.length ? DEVAM_BEDEL[n] : null; }
@@ -335,6 +342,7 @@
     var it = item(id);
     if (!it) return { ok: false, neden: 'yok' };
     if (sahip(save, id)) return { ok: false, neden: 'sahip' };
+    if (it.yaris) return { ok: false, neden: 'yaris' }; // satın alınmaz: yarışla kazanılır (v0.99.118)
     if (it.isik) return { ok: false, neden: 'isik', seviye: it.isik }; // satın alınmaz: ışık seviyesiyle açılır
     if (it.lig != null) return { ok: false, neden: 'lig', lig: it.lig }; // satın alınmaz: Haftalık ligle açılır
     if (it.etkinlik) return { ok: false, neden: 'etkinlik', etkinlik: it.etkinlik }; // satın alınmaz: etkinlikten gelir
@@ -418,15 +426,23 @@
   function kusan(save, id) {
     var it = item(id);
     if (!it || !sahip(save, id)) return false;
+    if (OD && OD.benim(id)) return OD.kusan(save, id);
     save.dolap.kusan[it.tur] = id;
+    if (OD) OD.birak(save, it.tur);
     return true;
+  }
+  // Kuşanılanlar { tür: kimlik }: gerçek koleksiyon, ?yaris=2 açıkken üstüne yarış ödülleri (kopya)
+  function kusanilan(save) {
+    ensure(save);
+    if (!OD) return save.dolap.kusan;
+    return Object.assign({}, save.dolap.kusan, OD.kusanilan(save));
   }
   // Çizim için kuşanılan renkler: { atki, ip, iz } ('gokkusagi' canlı renk, iz 'atki' ise atkıyı izler)
   // ek (v0.76): { tur: id } kuşanılanın yerine (önizleme). Karakter, baş ve yüz çizim anahtarı; Sırt'ta sekil (atki/pelerin/kanat);
   // Renk "Özgün" (govde-turuncu) iken ozgun: her karakter kendi rengiyle çizilir.
   function gorunum(save, ek) {
     ensure(save);
-    var k = save.dolap.kusan, out = {};
+    var k = kusanilan(save), out = {};
     Object.keys(VARSAYILAN).forEach(function (t) {
       var id = ek && ek[t] ? ek[t] : k[t], it = item(id) || item(VARSAYILAN[t]);
       out[t] = it.renk; if (it.renk2) out[t + '2'] = it.renk2; if (it.sekil) out[t + 'Sekil'] = it.sekil;
@@ -660,7 +676,7 @@
     ensure: ensure, kazan: kazan, bolumOde: bolumOde, KRALICE_ATES: KRALICE_ATES, girisDurum: girisDurum, girisAl: girisAl,
     LIG: LIG, ligOf: ligOf, ligOdul: ligOdul, haftalikDurum: haftalikDurum, haftalikKaydet: haftalikKaydet, haftalikKapat: haftalikKapat,
     ISIK: ISIK, isikSeviye: isikSeviye, isikOdul: isikOdul, isikSiradaki: isikSiradaki,
-    item: item, sahip: sahip, satinAl: satinAl, kusan: kusan, gorunum: gorunum, DEVAM_BEDEL: DEVAM_BEDEL, devamBedel: devamBedel, devamOde: devamOde,
+    item: item, sahip: sahip, satinAl: satinAl, kusan: kusan, kusanilan: kusanilan, gorunum: gorunum, DEVAM_BEDEL: DEVAM_BEDEL, devamBedel: devamBedel, devamOde: devamOde,
     KUTU: KUTU, KUTU_DONUSUM: KUTU_DONUSUM, kutuDurum: kutuDurum, kutuVideo: kutuVideo, kutuAc: kutuAc, girisKutuMu: girisKutuMu, girisKutuAl: girisKutuAl,
     VIDEO_ATES: VIDEO_ATES, videoAtesDurum: videoAtesDurum, videoAtesAl: videoAtesAl, ISIM: ISIM, isimDurum: isimDurum, isimVideo: isimVideo, isimHakki: isimHakki };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KuyuEkonomi = api;

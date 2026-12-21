@@ -172,14 +172,33 @@ Yalnız `?yaris=2`. Tek tür: 1v1 tırmanma yarışı, yalnız canlı rakip; ça
 - **Kalan açık:** farklı ağdaki iki cihaz ya da hesap değiştiren biri bunları aşabilir; gerçek çözüm kalıcı giriş ve sunucuda yeniden oynatma.
 - **Dağıtım:** önce göç 003, sonra Worker (`docs/online-kurulum.md`).
 
-### Yarışla kazanılacaklar (liste; bu sürümde yok, çizim en sonda)
+### Yarışla kazanılan ödüller (v0.99.118, Görev 45)
 
-- Sezon rank kostümü
-- Başarım kostümleri
-- Kombo efektleri
-- Rank rozeti ve çerçeve
+Satılmaz, yalnız yarışla kazanılır (Törehan 15/12 ve 21/12). Yalnız `?yaris=2`; kurallar `js/odul.js`, çizimler `js/odul-ciz.js`, test `tools/odul-test.js`. Sahiplik, kuşanma ve ilerleme deneme kaydında (`save.yaris.kazan`); gerçek koleksiyon (`save.dolap`) ve cüzdan değişmez. Çizimler bugünkü üslupla, kodla; bütün oyunun görsel planı ayrıca yapılacak.
 
-Bunlar satılmaz, yalnız yarışla kazanılır (Törehan 15/12 ve 21/12).
+| Ödül | Yer | Koşul (`AYAR`) |
+|---|---|---|
+| Rank çerçevesi ve rozeti (7 kademe) | Çerçeve, Rozet | İlk Ranked maçı; hep bugünkü kademeyi gösterir |
+| Kış Işığı pelerini (6 basamak: Bronze ve Silver ortak, Gold … Challenger) | Sırt | 2026-12 sezonunda en az 1 Ranked maçı; sezon bitince en yüksek kademeye (`enIyi`) göre |
+| Zafer bandı | Baş | 10 canlı galibiyet |
+| Üç TAM gözlüğü | Yüz | Bir canlı maçta 3 kez üç TAM fırlatması |
+| Tırmanıcı ipi | Sırt | Bir canlı maçı hiç düşmeden bitirmek |
+| Rüzgâr miğferi | Baş | Canlı maçta bitişe 40 sn altında varmak |
+| Işık çizgisi | Kombo izi | Başlangıç (bugünkü hız izi) |
+| Kuzey şeridi | Kombo izi | Ranked'de Silver |
+| Köz tozu | Kombo izi | 25 canlı maç |
+
+- **Sayım:** galibiyet, rakip çıkınca ya da kopunca da sayılır. Öbür üç başarım yalnız biten maçta (bitiş ya da süre). Kendin çıktığın, koptuğun ve geçersiz maç hiç sayılmaz; bot ve kayıtlı koşu da sayılmaz.
+- **Sezon kostümü:** istemci kendine veremez. Yalnız sunucunun rank yanıtından (`GET /tirman/rank` ya da maç sonu `rank` iletisi), sunucu yeni sezona geçince verilir. Sezon sürerken Ödüller listesinde "kazanılacak".
+- **Kartlar:** Ranked maç kartında ve sonuç kartında iki tarafın çerçevesi sunucudaki puandan gelir. Sıradan'da rakibin rank çerçevesi ve rozeti gösterilmez (doğrulanamaz).
+- **Kombo izi:** üç TAM ve akış fırlatmasında, yalnız kendi Çıra'nda, en çok 0,4 sn; "hareketi azalt" açıkken yok. Rakibe gönderilmez.
+- **Yeni sezon:** `SEZON_KOSTUM`'a ay ve aile, `ESYA`'ya altı basamak, `odul-ciz.js`'e çizim eklenir. Eklenmezse o ayın kostümü olmaz (hata vermez).
+
+**Sezon sonu dağıtımı: öneri (yazılmadı, Worker değişmedi).** Bugün istemci biten sezonu, sunucunun o sezon için verdiği son yanıttan bilir; oyuncu son maçından sonra cihaz değiştirirse ya da kaydı silinirse kostümü alamaz. Öneri:
+
+1. `GET /tirman/rank` yanıtına `gecen: { sezon, mac, enIyi }` eklenir: `tirman_rank` tablosunda oyuncunun bir önceki sezon satırı. Yeni tablo gerekmez (satırlar sezon başına ayrı). İstemci bu alanı şimdiden okur.
+2. Zamanlanmış dağıtım gerekmez: oyuncu yeni sezonda Yarışma'yı açınca verilir. İki sezon ara verenler için `gecen`, oynanan en son eski sezon olur.
+3. Gerçek koleksiyona geçerken: kazanılanlar sunucuda bir `odul` tablosunda (oyuncu, eşya, sezon) tutulur; maç kurulurken gönderilen eşya kimlikleri bu tabloyla süzülür. Başarım sayıları da maç sonucunu yazan sunucuya taşınır (bugün istemcide).
 
 ## Açık işler
 
@@ -192,5 +211,6 @@ Bunlar satılmaz, yalnız yarışla kazanılır (Törehan 15/12 ve 21/12).
 - Göç 002, göç 003 ve v0.99.116 Worker'ı 21/12/2026'da dağıtıldı (`tirmanRanked: true`, günlük temizlik 04:17).
 - Mağaza başvurusundan önce: App Store etiketinde "kullanıcıya bağlı mı" yanıtına yeniden bakılacak (`docs/magaza/veri-guvenligi.md` §2).
 - Ranked'de kendine karşı oynama: temel önlemler var (v0.99.116); farklı ağdaki iki cihazla ya da yeni hesap açarak hâlâ aşılabilir.
+- Yarış ödülleri: sunucunun `gecen` alanı ve ödül tablosu (yukarıda öneri), Ocak sezonunun kostümü, telefonda deneme (§132).
 - Ranked herkese açılmadan: kalıcı giriş (Google/Apple; bugün yalnız anonim hesap, cihaz silinirse rank kaybolur), sezon sonu ödülü ve sıralama tablosu.
 - Öğretim yolu telefonda denenecek (§129): hangi derste takılınıyor, metinler anlaşılıyor mu.

@@ -39,6 +39,9 @@
   function yuvarlakDortgen(c, x, y, w, h, rr) { c.beginPath(); c.moveTo(x + rr, y); c.arcTo(x + w, y, x + w, y + h, rr); c.arcTo(x + w, y + h, x, y + h, rr); c.arcTo(x, y + h, x, y, rr); c.arcTo(x, y, x + w, y, rr); c.closePath(); }
   // yolun içini kırparak gölge ya da ışık boyar (renk ne olursa olsun çalışır, gökkuşağı dahil)
   function icineBoya(c, yol, boya) { c.save(); yol(); c.clip(); boya(); c.restore(); }
+  // v0.99.118 (Görev 45): yarışla kazanılan ödüllerin çizimleri js/odul-ciz.js'ten eklenir (yalnız ?yaris=2). EK_SIRT: { arka(c,x,y,r,t,renk,d), on(c,x,y,r,t,d,atkı yüksekliği,renk) }
+  var EK_SIRT = {};
+  function ekle(o) { var a; for (a in o.bas) BAS_CIZ[a] = o.bas[a]; for (a in o.yuz) YUZ_CIZ[a] = o.yuz[a]; for (a in o.cerceve) CERCEVE[a] = o.cerceve[a]; for (a in o.sirt) EK_SIRT[a] = o.sirt[a]; }
   function bob(kim, t, r) { return kim === 'ruh' ? Math.sin(t * 3) * r * 0.08 : 0; }
   function alevUcu(c, x, y, r, t, olcek) {
     var h = r * olcek * (1 + 0.15 * Math.sin(t * 8)), w = r * olcek * 0.42, sw = Math.sin(t * 5.3) * r * 0.08;
@@ -451,11 +454,12 @@
     L = L || {}; s = s || {};
     var kim = GOVDE[L.karakter] ? L.karakter : 'cira', R = renkler(L, kim), hepsi = !katman;
     var by = bob(kim, t, r), d = ayrinti(r);
-    if (hepsi || katman === 'arka') if (L.atkiSekil === 'pelerin' || L.atkiSekil === 'kanat') sirtArka(c, L.atkiSekil, x, y + by, r, t, dis.renk(L.atki, t * 1000), d);
+    if (hepsi || katman === 'arka') if (L.atkiSekil === 'pelerin' || L.atkiSekil === 'kanat') sirtArka(c, L.atkiSekil, x, y + by, r, t, dis.renk(L.atki, t * 1000), d); else if (EK_SIRT[L.atkiSekil]) EK_SIRT[L.atkiSekil].arka(c, x, y + by, r, t, dis.renk(L.atki, t * 1000), d);
     if (hepsi || katman === 'govde') GOVDE[kim](c, x, y, r, t, R);
     if (!(hepsi || katman === 'ust')) return;
     y += by;
     if (!L.atkiSekil || L.atkiSekil === 'atki') { if (d) atki(c, x, y, r, t, dis.renk(L.atki, t * 1000) || '#2fb3a6', kim, d); else { c.fillStyle = dis.renk(L.atki, t * 1000) || '#2fb3a6'; c.fillRect(x - r * 0.73, y + ATKI[kim] * r, r * 1.45, r * 0.36); } }
+    else if (EK_SIRT[L.atkiSekil]) EK_SIRT[L.atkiSekil].on(c, x, y, r, t, d, ATKI[kim], dis.renk(L.atki, t * 1000));
     var bx = bak ? bak.x : 0, byk = bak ? bak.y : -1, gy = y + GOZ[kim] * r;
     c.fillStyle = '#fff'; c.beginPath(); c.arc(x + bx * r * 0.27, gy + byk * r * 0.18, r * 0.4, 0, 6.29); c.fill();
     if (r > 14) { c.lineWidth = ESKI ? r * 0.06 : Math.min(3, r * 0.06); c.strokeStyle = KONTUR; c.stroke(); }
@@ -505,6 +509,6 @@
   };
   function rozet(c, renk, x, y, r, t) { if (ROZET[renk]) ROZET[renk](c, x, y, r, t || 0); }
 
-  var api = { kur: kur, ciz: ciz, ayrinti: ayrinti, cerceve: cerceve, rozet: rozet, kar: kar, OZGUN: OZGUN, KARAKTERLER: Object.keys(GOVDE), BASLAR: Object.keys(BAS_CIZ), YUZLER: Object.keys(YUZ_CIZ) };
+  var api = { kur: kur, ekle: ekle, ciz: ciz, ayrinti: ayrinti, cerceve: cerceve, rozet: rozet, kar: kar, OZGUN: OZGUN, KARAKTERLER: Object.keys(GOVDE), BASLAR: Object.keys(BAS_CIZ), YUZLER: Object.keys(YUZ_CIZ) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KuyuKarakter = api;
 })(typeof window !== 'undefined' ? window : this);

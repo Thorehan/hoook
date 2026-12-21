@@ -11,7 +11,7 @@ ok(j(uret({ UYARLAMA: '0' })) === j(kapali), 'kapalıyken örtü hiçbir şeyi d
 const ff = d => d.rings.filter(r => r[2] === 'ff').map(r => r[0] + ',' + r[1]), yer = d => j(d.rings.map(r => [r[0], r[1]]));
 for (let n = 1; n <= 166; n++) {
   const a = kanca[n], b = hiz[n]; if (U.TARIF[n]) continue; // aşağıda ayrı
-  if (!degisen.has(String(n))) { ok(j(a) === j(b), n + ': örtüde yokken aynı'); continue; }
+  if (!degisen.has(String(n))) { ok(j(U.AD[n] ? Object.assign({}, a, { name: b.name }) : a) === j(b), n + ': örtüde yokken aynı'); continue; }
   ok(yer(a) === yer(b) && j([a.rects, a.start, a.goal, a.route, a.par, a.boxes]) === j([b.rects, b.start, b.goal, b.route, b.par, b.boxes]), n + ': halka yerleri, duvar, kova, atış hakkı aynı');
   { const Z = U.ZINCIR[n] || [], bek = a.fireflies.map(f => { const z = Z.find(e => e[0] === f[0] && e[1] === f[1]); return z ? [z[2], z[3], f[2]] : [f[0], f[1], f[2]]; }), s3 = L => j(L.map(f => f.slice(0, 3)).sort((p, q) => p[2] - q[2] || q[1] - p[1])); // zincir: yalnız örtüdeki halka taşınır, her zincir üç halka ve sıra aşağıdan yukarı
     ok(s3(bek) === s3(b.fireflies), n + ': zincir yalnız örtüdeki kadar'); for (const e of Z) { ok(a.fireflies.some(f => f[0] === e[0] && f[1] === e[1]), n + ': zincir halkası kaynakta'); ok(b.rings.some(r => r.length === 2 && r[0] === e[2] && r[1] === e[3]), n + ': zincir düz halkada'); }
@@ -34,6 +34,9 @@ for (let n = 1; n <= 166; n++) {
   process.env.HIZ = '2'; const kod = "const Y=require('./tools/yildiz-olcum.js'),G=require('./js/gen.js'),d=G.createKisa(11);let u=0,k=0,n=0;for(let i=1;i<=6;i++){const s=Y.kosu(d,'akis',0,Y.rng(i*977+5),true,55);if(s.status==='won')n++;u+=s.h2Say.seri;k+=s.h2Say.akis}console.log(JSON.stringify([n,u,k]))";
   const [n, u, k] = JSON.parse(cp.execFileSync(process.execPath, ['-e', kod], { cwd: kok, env: process.env }).toString()); delete process.env.HIZ;
   ok(n === 6 && u >= 9 && k >= 12, `11: usta her koşuda üç TAM ve akış fırlatması yaşar (${n}/6, ${u}, ${k})`); }
+for (const [h, ad] of [['2', 'Üç TAM'], ['', 'Çekilirken Bırak']]) { // v0.99.118: 94 hız 2'de 11 ile aynı ad, yalnız ad değişir
+  const [n, y] = JSON.parse(cp.execFileSync(process.execPath, ['-e', "const G=require('./js/gen.js'),U=require('./js/uyarlama.js'),d=G.createKisaIkinci(11),n=d.name;delete U.AD[94];const e=G.createKisaIkinci(11);delete d.name;delete e.name;console.log(JSON.stringify([n,JSON.stringify(d)===JSON.stringify(e)]))"], { cwd: kok, env: Object.assign({}, process.env, { HIZ: h }) }).toString());
+  ok(n === ad && y, '94: ad (hız ' + (h || 'kapalı') + ') ' + n); }
 ok(T.FF_YER_ACIK && Object.keys(U.FF).length > 0, 'örtü dolu');
 // tarayıcı bağlantısı ve metinler
 const html = lf('index.html'), yeri = f => html.indexOf('js/' + f + '.js?v='); ok(yeri('uyarlama') > 0 && yeri('uyarlama') < yeri('gen') && yeri('engine') < yeri('gen'), 'index.html: örtü üreticiden önce yüklenir'); ok(lf('sw.js').includes("'js/uyarlama.js'"), 'sw.js listesinde');

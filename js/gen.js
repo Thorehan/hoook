@@ -1007,6 +1007,7 @@
     if (U.FF[no]) ffYerUygula(d, no, U.FF[no]);
     if (U.ZINCIR && U.ZINCIR[no]) zincirTasi(d, U.ZINCIR[no]);
     if (U.ESIK[no]) d.flow = U.ESIK[no].flow;
+    if (U.AD && U.AD[no]) d.name = dilT(U.AD[no]);
     return d;
   }
   // v0.99.92 (Görev 26): ilk bölge pilotu (js/pilot.js; ?pilot=1, Node'da PILOT=1). Kapalıyken hiçbir şey değişmez; açıkken 1–18 pilot
