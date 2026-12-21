@@ -1,6 +1,6 @@
-# Bölümleri hız 2'ye uyarlama (Görev 37, v0.99.109)
+# Bölümleri hız 2'ye uyarlama (Görev 37, v0.99.109 · Görev 44, v0.99.117)
 
-Yerleşim yeniden tasarlanmadı. Hikâye 1–166 hız 2 ile ölçüldü, yalnız yeni kuralla bozulan onarıldı. Onarım `js/uyarlama.js` örtüsünde ve yalnız `?hiz=2` açıkken geçerli (`gen.js` → `uyarla`). Kapalıyken ve yalnız `?kanca=2` ile bölümler bayt bayt aynı. Node'da `UYARLAMA=0` örtüyü kapatır. Test `node tools/uyarlama-test.js`.
+Yerleşim yeniden tasarlanmadı (11. bölüm hariç, v0.99.117). Hikâye 1–166 hız 2 ile ölçüldü, yalnız yeni kuralla bozulan onarıldı. Onarım `js/uyarlama.js` örtüsünde ve yalnız `?hiz=2` açıkken geçerli (`gen.js` → `uyarla`). Kapalıyken ve yalnız `?kanca=2` ile bölümler bayt bayt aynı. Node'da `UYARLAMA=0` örtüyü kapatır. Test `node tools/uyarlama-test.js`.
 
 ## Yıldız süreye bağlı değil
 3★ = üç madalya aynı koşuda (bütün ateşböcekleri · atış ≤ `par`, fenere dönmeden · en uzun akış ≥ `flow`), 2★ = en az biri. Uyarlanacak eşik bu yüzden süre değil, atış hakkı ve akış hedefi. `par` rota uzunluğundan gelir, `flow` tarifteki sayıdan.
@@ -9,7 +9,17 @@ Yerleşim yeniden tasarlanmadı. Hikâye 1–166 hız 2 ile ölçüldü, yalnız
 - **Bitirme:** 166 bölümün hepsi bitiyor. Temkinli bot 664 koşunun 664'ünü bitirdi.
 - **Ateşböceği:** 565'in hepsi bir koşuda alınabiliyor; hiçbiri imkânsız değil. 11'i fiilen kaybolmuştu (hızlı oyuncu üstünden uçuyor ya da kenardaki halka öne geçiyor), yanındaki halkaya taşındı.
 - **Eşik:** bedava 3★ yok (temkinli bot hiç almıyor). Kusursuz botun akışı hedefin ortancada 1,92 katı, bugünkü gibi; atışı da aynı (0,66 · 0,67). Yalnız 1 hedef değişti.
-- **Sorunsuz bölüm: 152.** Hızlı iki botun 16 koşuda hiç 3★ alamadığı 14 bölüm aşağıda.
+- **3★:** Görev 44'ten sonra her bölümde hızlı iki bot 16 koşuda en az bir kez üç madalya alıyor; Görev 44'ün 14 bölümünde en az 6 kez.
+
+| Koşuların yıldızı (3★ / 2★ / 1★ / geçemedi, %) | Bugün | Hız 2, v0.99.109 | Hız 2, onarımla (v0.99.117) |
+|---|---|---|---|
+| kusursuz | 72,1 / 26,7 / 0 / 1,3 | 63,9 / 36,1 / 0 / 0 | **66,4** / 33,6 / 0 / 0 |
+| akis (%5 hata) | 63,0 / 30,7 / 0 / 6,3 | 55,1 / 42,9 / 0 / 2,0 | **57,4** / 40,8 / 0 / 1,8 |
+| temkinli (%5 hata) | 0 / 83,1 / 9,2 / 7,8 | 0 / 84,1 / 7,5 / 8,4 | 0 / 84,4 / 7,8 / 7,8 |
+
+166 bölüm × 8 tohum, tek deneme; botlar parlak zinciri görür (aşağıda "Ölçümün iki kusuru"). Hız 2'de 3★ hâlâ bugünkünden seyrek: uzun fırlatma arada kalan ateşböceğini atlatıyor.
+
+Görev 37'nin tablosu (zinciri görmeyen botlarla, `GOR=0`):
 
 | Koşuların yıldızı (3★ / 2★ / 1★ / geçemedi, %) | Bugün | Hız 2, örtüsüz | Hız 2, örtülü |
 |---|---|---|---|
@@ -17,7 +27,57 @@ Yerleşim yeniden tasarlanmadı. Hikâye 1–166 hız 2 ile ölçüldü, yalnız
 | akis (%5 hata) | 60,3 / 33,5 / 0 / 6,2 | 49,8 / 47,7 / 0 / 2,4 | **52,3** / 45,3 / 0 / 2,4 |
 | temkinli (%5 hata) | 0 / 83,3 / 9,1 / 7,6 | 0 / 83,4 / 8,4 / 8,2 | 0 / 84,3 / 7,5 / 8,2 |
 
-166 bölüm × 8 tohum, tek deneme. Hız 2'de 3★ hâlâ bugünkünden seyrek: uzun fırlatma arada kalan ateşböceğini atlatıyor.
+## 3★ onarımı (Görev 44, v0.99.117)
+Ölçüt: kusursuz ve akis botu birlikte 16 koşuda en az 3 kez üç madalya alır, temkinli bot hiç almaz. Eksik kalan hep ateşböceği madalyasıydı; atış ve akış her koşuda geliyordu. `par` ve akış hedefi değişmedi.
+
+**Ölçümün iki kusuru.** Hızlı botlar tek ateşböceğini görüp seçiyor, parlak zincirin halkasını görmüyordu. Oyuncu görür. Bot da görünce 51, 82, 153 ve 165 ölçütü kendiliğinden geçti; bugünkü kuralda da 71 ile 135'in sağlam olduğu anlaşıldı. İkincisi 16. bölümdeki kutuydu (aşağıda). İkisi de `def.zincirGor` / `def.kutuBil` ile açılır, `uyarlama-olcum.js`'te varsayılan (`GOR=0` eskisi).
+
+| Bölüm | Neden gelmiyordu | Değişen | 3★ / 16 koşu: bugün → v0.99.109 → v0.99.117 | Taze 48 koşuda, 16'ya oranla |
+|---|---|---|---|---|
+| 16 Kutu ve Kapak | bot kutuyu çekemiyordu | bölüm aynı, bot öğrendi | 15 → 15 → 15 | – |
+| 51 Çark ve Zincir | bot zinciri görmüyordu | yok | 10 → 6 → 6 | – |
+| 82 Kalkan ve Kor | bot zinciri görmüyordu | yok | 11 → 8 → 8 | – |
+| 153 Rüzgâr ve Kor II | bot zinciri görmüyordu | yok | 5 → 8 → 8 | – |
+| 165 Kalkan ve Kor II | bot zinciri görmüyordu | yok | 6 → 10 → 10 | – |
+| 59 Kor ve Zincir | kenardaki kraliçe ateşböceğinin üstünden uçuluyor (1/32) | ateşböceği 56,4797 → 56,5018 (bir halka aşağı) | 5 → 0 → 7 | 7,0 |
+| 142 Kor ve Zincir II | aynı (5/32) | 56,2058 → 56,2226 (bir halka aşağı) | 8 → 0 → 6 | 8,3 |
+| 141 Kristal Çarkı II | ikinci fırlatma yolunun ucu (2/32): yolun fırlatma halkasına hiç uğranmıyor | ucundaki ateşböceği 266,1459 → 56,1458 (aynı yükseklikte ana yol) | 1 → 0 → 7 | 7,7 |
+| 162 Fırtınanın Sonu II | iki fırlatma yolunun ucu (10 ve 18/32) ve ikinci zincirin ilk halkası, sondaki tek ateşböceğinin yanında | 56,5072 → 56,5309 · 56,2850 → 103,3021 · zincir 114,1887 → 230,2246 | 5 → 0 → 7 | 6,3 |
+| 49 Parlak Zincir | ilk ateşböceği zincirin hemen altında, fırlatma üstünden geçiyor (11/32) | 177,2455 → 99,2633 (bir halka aşağı) | 0 → 2 → 7 | 8,3 |
+| 71 Akıntı Zinciri | birinci zincirin orta halkası atlanıyor (18/32) | zincir 227,3995 → 201,4321 (üçlü bir halka aşağıdan başlar) | 6 → 2 → 6 | 6,3 |
+| 72 Uzun Akış | **ikisi birden alınamıyor:** iki fırlatma yolunun ucu, iki zincirin ilk halkasıyla aynı yükseklikte karşı yanda; makara da 900 birim yukarı atıp ilk çifti atlatıyor | uçlar 224,4722 → 113,3966 · 192,2042 → 211,2211; zincirler 56,4715 → 198,4164 · 112,2020 → 56,1492 | 0 → 0 → 8 | 6,3 |
+| 135 Zincir Yolu II | birinci fırlatma yolunun ucu (4/32) | 198,4509 → 194,4671 (bir halka aşağı) | 13 → 0 → 6 | 5,7 |
+| 155 Uzun Akış II | **ikisi birden alınamıyor:** fırlatma yolunun ucu 112,4670 ile zincirin ilk halkası 304,4664 aynı yükseklikte karşı yanda | zincir 304,4664 → 223,4876 (bir halka aşağıdan başlar) | 0 → 1 → 8 | 7,0 |
+
+- Halkaların, duvarların, kovanın yeri, atış hakkı ve ateşböceği sayısı aynı. Fırlatma halkaları yerinde: ateşböceği taşınan yol kestirme olarak durur.
+- Taşınan kraliçe (59, 142, 162) yeni halkasında kraliçe kalır (`game.js` → `kraliceKur`, `ffEskiYer`); altın kimliği de eski yerinde.
+- Araç: `node tools/uyarlama-onar.js teshis 59` (hangi ateşböceği kaç koşuda alınıyor) · `node tools/uyarlama-onar.js ara 59` (en az taşımayı arar).
+
+**Sınırdaki 11 bölüm (dokunulmadı).** Aynı ölçütle bakınca görev listesinde olmayan şu bölümlerde 16 koşuda 1–2 kez 3★ geliyor: 36, 42, 44, 52, 58, 79, 121, 123, 134, 140, 144. Bugünkü kuralda 44 ve 58 dışında hepsi 5–16. İmkânsız değiller.
+
+**Kapalı oyuncu için öneri (uygulanmadı, Törehan'ın kararı).** Bugünkü kuralda dört bölümde üç madalya aynı koşuda fiilen gelmiyor. Aynı ölçütle, bugünkü kuralla aranan en küçük taşımalar:
+
+| Bölüm | Öneri | 32 koşuda 3★ |
+|---|---|---|
+| 49 | ikinci zincirin orta halkası 271,1065 → 299,714 | 0 → 16 |
+| 72 | zincirlerin ilk halkaları 56,4715 → 156,4908 · 112,2020 → 304,2402 | 0 → 15 |
+| 155 | zincirlerin ilk halkaları 304,4664 → 223,4876 · 56,1910 → 153,2112 | 0 → 22 |
+| 141 | fırlatma yolunun ucu 266,1459 → 56,1458 | 1 → 14 |
+
+71 ve 135 bugünkü kuralda sağlam (zinciri gören botla 14 ve 28 / 32); öneri yok.
+
+## 11. bölüm: Üç TAM (Görev 44, v0.99.117)
+Hız 2'de hız halkası hep aynı attığı için "Çekilirken Bırak" dersi boşa düşmüştü. Örtü bölümü yeniden yazıyor (`TARIF`): hız halkası yok, on sekizlik uygulama bölmesi zikzak, halka araları 185–215 birim. Atış hakkı (29), akış hedefi (x10), ateşböceği sayısı (3) eskisi gibi, kuyu 6 m daha uzun. Cümleler öğretim yolunun 5. ve 6. dersiyle aynı.
+
+| Yer | Türkçe | İngilizce |
+|---|---|---|
+| Ad | Üç TAM | Three PERFECTs |
+| İpucu | İp halkaya varmadan hemen önce bırak: TAM! Üç TAM üst üste seni fırlatır. | Let go just before you reach the ring: PERFECT! Three in a row launch you. |
+| Duvar, 1. halka | Varmadan hemen önce bırak: TAM! | Let go just before you arrive: PERFECT! |
+| Duvar, 4. halka | Üç TAM üst üste: fırlarsın. | Three PERFECTs in a row: you launch. |
+| Duvar, 11. halka | Akışta üç TAM: bir fırlatma daha. | Three PERFECTs in a flow: one more launch. |
+
+Usta bot koşu başına ~3 kez üç TAM, ~4 kez akış fırlatması yaşıyor. Üç ateşböceğinin ikisi yan yoldan ana yola alındı; 3★ 16 koşuda 15 (önceki yerleşimde 9), temkinli bot bitiriyor ama 3★ almıyor. 94 (ikinci yolculuktaki eşi) değişmedi.
 
 ## Taşınan ateşböcekleri (11)
 Ölçüt: hızlı botlar (kusursuz + akis, 16 koşu) bugünden en az 6 az ve en çok 3 kez alıyor, ya da temkinli bugün aldığını hiç alamıyor. Yeni yer: en yakından başlayarak, aynı ekranda (dikeyde en çok 320 birim), hızlının ≥ 11/16 ve temkinlinin ≥ 6/8 aldığı ilk boş düz halka.
@@ -43,14 +103,16 @@ Kural: kusursuz botun ortancası ve akis botunun en iyi dörtte biri hedefe ula�
 
 **Ölçüm tuzağı:** ilk ölçümde 18 hedef inecek görünüyordu. Hepsi makaralı bölümdü ve neden oyun değil, makarayı bilmeyen akış botuydu (bilinen kusur, `docs/makara-hikaye.md`). Hızlı botlar artık makarayı doğru anda bırakıyor; makaralı 28 bölüm yeniden ölçüldü.
 
-## Hâlâ zor 3★ (14 bölüm)
+## Hâlâ zor 3★ (14 bölüm; Görev 37'deki durum, v0.99.117'de onarıldı)
 Hızlı iki bot 16 koşuda alamadı; 155 dışında hepsinde başka bot ya da rastgele arama üç madalyayı aynı koşuda buldu, yani mümkün.
 - Bugün de böyle: 49, 71, 72, 135, 155 (155'i bugünkü kuralla arama da bulamıyor).
 - Hız 2 ile: 51, 59, 82, 142, 153, 162, 165 (hepsi parlak zincirli; uzun fırlatma zincirin bir halkasını atlatıyor), 141 (fırlatma yolunun ucundaki ateşböceği) ve 16 (aşağıda).
 
-Düzeltmek zinciri ya da fırlatma yolunu taşımak demek: yerleşim işi.
+Düzeltmek zinciri ya da fırlatma yolunu taşımak demekti; Görev 44'te yapıldı (yukarıda "3★ onarımı").
 
 ## 16. bölüm (Kutu ve Kapak): bot kusuru
+**v0.99.117:** bota asılıyken kutuyu çekmek öğretildi; iki hızlı bot da her koşuda bitiriyor, 16 koşuda 15 kez 3★ alıyor. Bölüm aynı. Eski durum:
+
 Kapak, oyuncu ikinci halkada asılıyken yana basıp raftaki kutuyu çekince açılıyor. Hızlı botlar ip sarılırken bırakıyor, hiç asılı kalmıyor; kutuya bakmayı yalnız asılıyken denedikleri için kapalı kapağın altında aynı halkaya tutunup bırakıyorlar. Temkinli bot asılı kaldığı için kutuyu ilk denemede çekiyor ve her koşuda bitiriyor. Bugünkü kuralda hızlı bot arada bir kutuya şans eseri takılıyordu. Bölüm sağlam. Aşağıdaki kutuyu çekme istisnasını kullanan tek bölüm bu.
 
 ## Öğretim ve metinler
@@ -65,8 +127,10 @@ Kapak, oyuncu ikinci halkada asılıyken yana basıp raftaki kutuyu çekince aç
 | İp seni çekerken bırak: hız halkasından daha da hızlı fırlarsın. | Hız halkası seni hep yukarı atar. Havadayken sıradakine bas. |
 
 ## Açık işler
-- **3★'ı hız 2'de zorlaşan 9 bölüm (karar, Fable 20/12):** parlak zincirli 51, 59, 82, 142, 153, 162, 165 ile 16 ve 141, telefon testinden sonraki yerleşim görevine kaldı.
-- **11. bölüm (karar, Fable 20/12):** adı hâlâ "Çekilirken Bırak" ama hız 2'de öğrettiği şey kalmadı. Hız 2 varsayılan olursa üç TAM / akış fırlatmasını öğreten bölüm olarak yeniden yazılacak (bunu anlatan metin şu an yok; 13. bölüm yalnız TAM'ı anlatıyor). O zamana kadar dokunulmaz.
+- Kapalı oyuncu için 49, 72, 155, 141 önerisi (Törehan'ın kararı).
+- Sınırdaki 11 bölüm (36, 42, 44, 52, 58, 79, 121, 123, 134, 140, 144): istenirse aynı araçla.
+- 94 (11'in ikinci yolculuktaki eşi) hız 2'de hâlâ "Çekilirken Bırak" adını ve hız halkalarını taşıyor.
+- Hepsi botla ölçüldü; telefonda denenmedi (`docs/telefon-testi.md` §131).
 - Temkinli bot 51, 82, 125, 127 ve 134'te yarıdan az 2★ alıyor; bugün de böyle, dokunulmadı.
 - Hız 2 değerleri değişirse ölçüm yinelenmeli.
 

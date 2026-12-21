@@ -83,5 +83,5 @@ Fırlatma yüksekliği (`YUKSEKLIK=1`): 260 birim alttan tutun, ip 60'a inince b
 - Rastgele basan, geçtiği bölümlerde hâlâ ~%6 daha hızlı (geçme oranı artmıyor).
 - Akış itişi (basamak başına 15) yalnız 760'tan hızlı gelirken hissedilir; yavaş gelende ip zaten 760 ile çekiyor.
 - Bugünkü motorda 520 birimden uzak halkaya atılan kurtarma kancası tutunduğu an "düşüş"ten yakıyor; yalnız hız 2'de düzeltildi. **Karar (Fable, 20/12):** herkeste şimdi düzeltilmeyecek; Kanca 2 / hız 2 varsayılan olurken eski yolla birlikte ele alınır.
-- Ateşböcekleri ve akış hedefleri v0.99.109'da ölçülüp onarıldı (`docs/uyarlama.md`). Yerleşimin kendisi (parlak zincirler, fırlatma yolları) telefon testinden sonra ayrı iş.
+- Ateşböcekleri ve akış hedefleri v0.99.109'da ölçülüp onarıldı (`docs/uyarlama.md`). Parlak zincirler, fırlatma yollarının ucu ve 11. bölüm v0.99.117'de onarıldı (aynı belge, "3★ onarımı").
 - Akış fırlatması pratikte x6'da başlıyor (`akisTam` 3). **Karar:** kalır; telefonda "geç geliyor" denirse yeniden açılır.

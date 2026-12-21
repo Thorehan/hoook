@@ -28,9 +28,10 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.116)
+## Son durum (v0.99.117)
 
-- **v0.99.116** (21/12/2026): teknik açıklar (Görev 43). Sunucuda günlük saklama temizliği, Ranked'de aynı ağ ve aynı rakip önlemleri (göç 003 ve Worker **dağıtılmayı bekliyor**), gizlilik ve mağaza metinleri. Ranked dışında oyunda değişen yok.
+- **v0.99.117** (21/12/2026, Fable Görev 44): bölüm yerleşimi, yalnız `?hiz=2`. 9 bölümde ateşböceği ya da parlak zincir halkası taşındı, 3★ aynı koşuda alınabiliyor; 5 bölümde sorun ölçüm botundaydı. 11. bölüm "Üç TAM" oldu. Kapalı oyuncuda değişen yok; onun için 4 bölümlük öneri `docs/uyarlama.md`'de (Törehan'ın kararı).
+- **v0.99.116** (21/12/2026): teknik açıklar (Görev 43). Sunucuda günlük saklama temizliği, Ranked'de aynı ağ ve aynı rakip önlemleri (göç 003 ve Worker 21/12/2026'da dağıtıldı), gizlilik ve mağaza metinleri. Ranked dışında oyunda değişen yok.
 - **v0.99.115** (21/12/2026): ACİL düzeltme. v0.99.112–114'te denemesi kapalı oyuncuda Hikâye haritası boş kalıyor, "Sıradaki bölüm" açılmıyordu (`screens.js`: `OGR` adı iki kez tanımlıydı). Düzeldi; harita çizilemezse artık bölüm listesi ya da bölümün kendisi açılır.
 - **v0.99.114** (21/12/2026): gizlilik metni (TR, EN) tırmanma Ranked denemesinin rank kaydını ve 60 günlük saklamayı anlatıyor (göç 002 ve Worker dağıtımından önce). Oyunda değişen bir şey yok.
 - **v0.99.113** (21/12/2026, Fable Görev 41): **tırmanma Ranked denemesi** (`?yaris=2`): sunucuda tutulan rank, rank puanına yakın eşleşme, sonuç kartında puan ve kademe, deneme kaydına ateşböceği ödülü. Göç 002 ve Worker 21/12'de dağıtıldı, Ranked sunucuda açık. Günlük giriş penceresi öğretimden yarışa geçerken araya girmez. Telefon §130. Ayrıntı: [yaris.md](yaris.md)

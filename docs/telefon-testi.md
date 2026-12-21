@@ -495,6 +495,15 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 131. Hız 2 bölümleri: 3★ ve "Üç TAM" (v0.99.117, Görev 44, 10 dk)
+
+Adres: `https://thorehan.github.io/hoook/?hiz=2`
+
+- [ ] 11. bölüm "Üç TAM": duvardaki üç cümleyi okudun mu, üç TAM'da fırladığını hissettin mi?
+- [ ] 49, 59, 71, 72: parlak zincirin üçünü ve bütün ateşböceklerini tek koşuda toplayabildin mi? Kaçan varsa hangisi?
+- [ ] Zincir halkaları sırayla, yolun üstünde mi görünüyor?
+- [ ] 141, 142, 155, 162 (ikinci yolculuk, açıksa): aynı sorular.
+
 ## 130. Tırmanma Ranked (v0.99.113, Görev 41, iki telefon, 10 dk; göç 002 ve Worker dağıtıldıktan sonra)
 
 Adres (iki telefonda da): `https://thorehan.github.io/hoook/?yaris=2&ranked=1&ogretim=0` · Yarışma → "Ranked için giriş yap" → "Ranked ara".

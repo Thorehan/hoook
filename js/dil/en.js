@@ -1020,6 +1020,7 @@
     'İp seni çekerken bırak: hız halkasından daha da hızlı fırlarsın.': 'Let go while the rope pulls you: you launch even faster from the speed ring.',
     'Mavi Yol': 'Blue Path',
     'Hız halkası ve ahşap bir arada. Panelin yanına bas.': 'Speed ring and wood together. Tap the panel side.',
+    'Üç TAM': 'Three PERFECTs', // v0.99.117: 11. bölümün hız 2 adı (js/uyarlama.js → TARIF)
     'TAM': 'PERFECT',
     'İp halkaya varmadan hemen önce bırak: TAM! Seni biraz daha yükseğe iter.': 'Let go just before the rope reaches the ring: PERFECT! It pushes you a little higher.',
     'İp halkaya varmadan hemen önce bırak: TAM!': 'Let go just before the rope reaches the ring: PERFECT!',

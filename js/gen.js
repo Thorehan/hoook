@@ -955,7 +955,7 @@
     var eski = [], yeni = [], i, k;
     for (k = 0; k < tab.length; k++) {
       var a = bul(tab[k][0], tab[k][1]), b = bul(tab[k][2], tab[k][3]);
-      if (a < 0 || b < 0 || d.rings[a].length !== 3 || d.rings[a][2] !== 'ff') return d;
+      if (a < 0 || b < 0 || !(d.rings[a].length === 3 || (ortu && d.rings[a][3] === 'dal')) || d.rings[a][2] !== 'ff') return d; // örtüde fırlatma yolunun ucu da taşınabilir
       eski.push(a); yeni.push(b);
     }
     for (k = 0; k < yeni.length; k++) if (d.rings[yeni[k]].length !== 2 && eski.indexOf(yeni[k]) < 0) return d;
@@ -981,12 +981,31 @@
     d.ffRoute = R; d.ffYer = true;
     return d;
   }
+  // v0.99.117 (Görev 44): parlak zincirin halkası başka bir düz halkaya geçer (yalnız örtü); sıra yeniden aşağıdan yukarıya
+  function zincirTasi(d, tab) {
+    var L = (d.fireflies || []).map(function (f) { return f.slice(); }), i;
+    for (var k = 0; k < tab.length; k++) {
+      var e = tab[k], f = null, bos = false;
+      for (i = 0; i < L.length; i++) { if (L[i][0] === e[0] && L[i][1] === e[1]) f = L[i]; if (L[i][0] === e[2] && L[i][1] === e[3]) return d; }
+      for (i = 0; i < d.rings.length; i++) if (d.rings[i][0] === e[2] && d.rings[i][1] === e[3] && d.rings[i].length === 2) bos = true;
+      if (!f || f[2] == null || !bos) return d; // tutmazsa bölüm olduğu gibi kalır
+      f[0] = e[2]; f[1] = e[3];
+    }
+    L.forEach(function (f) { if (f[2] != null) f[3] = 1 + L.filter(function (g) { return g[2] === f[2] && g[1] > f[1]; }).length; });
+    d.fireflies = L.sort(function (a, b) { return a[2] == null || b[2] == null ? 0 : a[2] - b[2] || a[3] - b[3]; });
+    return d;
+  }
   // v0.99.109 (Görev 37, docs/uyarlama.md): hız 2 denemesi açıkken bölüm kurulduktan sonra js/uyarlama.js örtüsü (ateşböceği yeri, akış hedefi)
-  function uyarla(d, no) {
+  function ortu() { // örtü yalnız hız 2 açıkken; yoksa null
     var U = (typeof root !== 'undefined' && root.KuyuUyarlama) || (typeof window === 'undefined' && typeof require === 'function' ? require('./uyarlama.js') : null);
     var E = (typeof root !== 'undefined' && root.KuyuEngine) || (typeof require === 'function' ? require('./engine.js') : null);
-    if (!d || !U || U.KAPALI || !E || !E.H2_ACIK) return d;
+    return U && !U.KAPALI && E && E.H2_ACIK ? U : null;
+  }
+  function ortuTarif(no) { var U = ortu(); return (U && U.TARIF && U.TARIF[no]) || null; }
+  function uyarla(d, no) {
+    var U = ortu(); if (!d || !U) return d;
     if (U.FF[no]) ffYerUygula(d, no, U.FF[no]);
+    if (U.ZINCIR && U.ZINCIR[no]) zincirTasi(d, U.ZINCIR[no]);
     if (U.ESIK[no]) d.flow = U.ESIK[no].flow;
     return d;
   }
@@ -1002,6 +1021,7 @@
     if (PL && PL.ACIK && PL.varMi(no)) return PL.kur(no, api);
     var T = tarifler(), t = T && T.kisaBul && T.kisaBul(no);
     if (!t) return null;
+    var OT = ortuTarif(no); if (OT) t = Object.assign({}, t, OT); // v0.99.117: hız 2 örtüsünde yeniden yazılan bölüm (11)
     var tarif = kisaUzat(T, t);
     var d = bolumKur(tarif, 100 + no, 900001 + no * 7919);
     d.kisa = no; d.fenerli = !!tarif.final; d.comboHang = AKIS_ASILI; // v0.99.8: Hikâye'de asılı kalma payı biraz geniş

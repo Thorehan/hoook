@@ -74,6 +74,7 @@ function oyna(def0, ayar, tarz, p, seed, sinir, ist) {
     if (!a.miss && tarz === 'temkinli') birak();
     bas(a); step(0.8, () => (s.rope && !s.hook) || !s.hook);
     if (!s.rope || a.miss) { step(0.05); continue; }
+    if (def.kutuBil && kutulu && !s.gatesOpen && kutuN < 12 && s.rope.ref && s.rope.ref.y < s.boxes[0].y) { step(1.6, () => s.rope && s.rope.len <= C.MIN_LEN + 0.01 && hiz() < 120); continue; } // Görev 44: kapak kapalıyken asılı durur, döngünün başında kutuyu çeker
     if (tarz !== 'temkinli') { step(1.2, () => s.rope && s.rope.len <= 60); birak(); step(0.08); continue; }
     step(1.6, () => korSinir() || (s.rope && s.rope.len <= C.MIN_LEN + 0.01 && hiz() < 120) || yayTepe());
     if (s.rope) step(0.35, korSinir);

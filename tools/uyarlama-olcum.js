@@ -1,7 +1,7 @@
 // Bölümleri yeni kurala uyarlama ölçümü (Görev 37, v0.99.109; docs/uyarlama.md): Hikâye 1–166, bugünkü kural ile hız 2 (Kanca 2 + hız 2) yan yana.
 //   node tools/uyarlama-olcum.js [ilk=1] [son=166]     TOHUM=8 bölüm, kural ve model başına koşu · ARA=600 alınamayan ateşböceği ya da 3★ için arama koşusu
 //   ONERI=ates OKU=dosya taşınacak ateşböcekleri ve yeni yerleri · ONERI=esik OKU=dosya TOHUM=24 akış hedefi önerisi (kurallar ates/esik işlevlerinde)
-//   BOLUM=35,38 yalnız bu bölümler · JSON=dosya ham sonucu yazar · OKU=dosya ölçmeden yalnız raporu ve eşik önerisini basar · UYARLAMA=0 js/uyarlama.js örtüsü olmadan (asıl veri)
+//   GOR=0 Görev 37'nin botları (parlak zinciri görmez) · BOLUM=35,38 yalnız bu bölümler · JSON=dosya ham sonucu yazar · OKU=dosya ölçmeden yalnız raporu ve eşik önerisini basar · UYARLAMA=0 js/uyarlama.js örtüsü olmadan (asıl veri)
 // Yıldız süreye bağlı değil: 3★ üç madalya aynı koşuda (bütün ateşböcekleri · atış ≤ par, fenere dönmeden · en uzun akış ≥ hedef), 2★ en az biri.
 // Modeller tools/yildiz-olcum.js'teki oyuncular, üçü de gördüğü ateşböceğini seçer: kusursuz (hep TAM penceresinde bırakır, hatasız) ·
 // akis (aynısı, %5 yanlış yan ya da duraksama) · temkinli (asılarak, %5 hata). İlk ikisi makarayı doğru anda bırakır: makarayı bilmeyen model orada döngüye girer. Bitirme ayrıca tools/hiz2-olcum.js → oyna ile (kutuyu nişanla çeker).
@@ -10,6 +10,7 @@ const fs = require('fs'), E = require('../js/engine.js'), G = require('../js/gen
 const Y = require('./yildiz-olcum.js'), H = require('./hiz2-olcum.js');
 const ILK = +process.argv[2] || 1, SON = +process.argv[3] || 166, N = +process.env.TOHUM || 8, ARA = process.env.ARA == null ? 600 : +process.env.ARA;
 const KURAL = { bugun: { kanca2: false, hiz2: false, makaraBil: true }, hiz2: { kanca2: true, hiz2: true, h2: '', makaraBil: true } };
+if (process.env.GOR !== '0') for (const k in KURAL) KURAL[k].zincirGor = KURAL[k].kutuBil = true; // Görev 44: hızlı botlar parlak zinciri görür, kapağın kutusunu asılıyken çeker (GOR=0: Görev 37'deki botlar)
 const MODEL = [['kusursuz', 'akis', 0, 55], ['akis', 'akis', 0.05, 60], ['temkinli', 'temkinli', 0.05, 0]];
 const ad = n => (n > 83 ? G.createKisaIkinci(n - 83) : G.createKisa(n));
 const orta = a => a.length ? a.slice().sort((x, y) => x - y)[a.length >> 1] : null;
@@ -42,7 +43,7 @@ function olc(n, kurallar) {
     // arama: hiç alınmamış ateşböceği varsa ya da üç madalya hiç birlikte gelmediyse
     for (let k = 1; k <= ARA && (K.al.some(x => !x) || !K.uc); k++) { K.ara++; isle(Y.kosuAra(def, Y.rng(n * 104729 + k * 7907)), 'arama'); }
     if (kr === 'hiz2') { // bitirme: feneri ve yeniden denemeyi de sayan koşu
-      K.bit = {}; for (const [m, p, kac] of [['kusursuz', 0, 1], ['akis', 0.05, N], ['temkinli', 0.05, Math.min(N, 4)]]) { let w = 0; const i = H.yeniIst(); for (let sd = 1; sd <= kac; sd++) w += H.oyna(d0, 'h2', m, p, n * 31 + sd, 300, i).w; K.bit[m] = [w, kac]; }
+      K.bit = {}; for (const [m, p, kac] of [['kusursuz', 0, 1], ['akis', 0.05, N], ['temkinli', 0.05, Math.min(N, 4)]]) { let w = 0; const i = H.yeniIst(); for (let sd = 1; sd <= kac; sd++) w += H.oyna(Object.assign({}, d0, { kutuBil: process.env.GOR !== '0' }), 'h2', m, p, n * 31 + sd, 300, i).w; K.bit[m] = [w, kac]; }
       if (!tam(Object.values(K.bit).map(x => x[0]))) { K.bitBugun = {}; for (const m of ['akis', 'temkinli']) K.bitBugun[m] = H.oyna(d0, 'kapali', m, 0.05, n * 31 + 1, 300, H.yeniIst()).w; }
     }
     o.kural[kr] = K;

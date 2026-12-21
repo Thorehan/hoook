@@ -189,7 +189,7 @@ Bunlar satılmaz, yalnız yarışla kazanılır (Törehan 15/12 ve 21/12).
 - Yeniden: bugün yeni arama (aynı rakiple rövanş yok); rövanş istenirse ayrı iş.
 - Ranked için koşu doğrulaması: girdi kaydını sunucuda yeniden oynatma (bugün yalnız makul denetimleri ve akış denetimi var).
 - Ranked iki telefonla denenecek (§130). v0.99.116 Worker'ından sonra telefonlar ayrı ağda olmalı (biri Wi-Fi, öbürü mobil veri).
-- Göç 002 ve Worker 21/12/2026'da dağıtıldı (`tirmanRanked: true`). Göç 003 ve v0.99.116 Worker'ı dağıtılmayı bekliyor.
+- Göç 002, göç 003 ve v0.99.116 Worker'ı 21/12/2026'da dağıtıldı (`tirmanRanked: true`, günlük temizlik 04:17).
 - Mağaza başvurusundan önce: App Store etiketinde "kullanıcıya bağlı mı" yanıtına yeniden bakılacak (`docs/magaza/veri-guvenligi.md` §2).
 - Ranked'de kendine karşı oynama: temel önlemler var (v0.99.116); farklı ağdaki iki cihazla ya da yeni hesap açarak hâlâ aşılabilir.
 - Ranked herkese açılmadan: kalıcı giriş (Google/Apple; bugün yalnız anonim hesap, cihaz silinirse rank kaybolur), sezon sonu ödülü ve sıralama tablosu.

@@ -26,7 +26,9 @@ function iyiTaraf(s, ara) {
     const us = a => { const q = (a.bekle || a).ref; return !!q && s.fireflies.some(f => !f.got && !f.ring && f.zincir == null && Math.abs(f.x - q.x) < 40 && f.y < q.y && q.y - f.y < 200); };
     const ul = us(L), ur = us(R); if (ul !== ur) return ul ? 0.25 : 0.75;
   }
-  if (ara && okA(L) && okA(R)) { const fl = !!((L.bekle || L).ref && (L.bekle || L).ref.ff && !(L.bekle || L).ref.got), fr = !!((R.bekle || R).ref && (R.bekle || R).ref.ff && !(R.bekle || R).ref.got); if (fl !== fr) return fl ? 0.25 : 0.75; if (fl && fr) return y(L) >= y(R) ? 0.25 : 0.75; }
+  // def.zincirGor (Görev 44): parlak zincirin alınmamış halkasını da ateşböceği gibi seçer (bu bayrak yokken zincir halkalarını görmez)
+  const zg = s.def && s.def.zincirGor ? r => r.zincir != null && s.fireflies.some(q => q.ring === r && q.zincir != null && !q.got) : () => false;
+  if (ara && okA(L) && okA(R)) { const gor = a => { const q = (a.bekle || a).ref; return !!q && ((!!q.ff && !q.got) || zg(q)); }, fl = gor(L), fr = gor(R); if (fl !== fr) return fl ? 0.25 : 0.75; if (fl && fr) return y(L) >= y(R) ? 0.25 : 0.75; }
   return okA(L) && okA(R) ? (y(L) <= y(R) ? 0.25 : 0.75) : okA(L) ? 0.25 : okA(R) ? 0.75 : null;
 }
 function ustAtes(s, ust) { return s.fireflies.find(q => !q.got && !q.ring && q.zincir == null && Math.abs(q.x - s.p.x) < 40 && q.y < s.p.y && s.p.y - q.y < ust); }
@@ -35,9 +37,10 @@ function tepe(s) { step(s, 1.0, () => (s.p.y - s.p.py) >= 0); }
 function kosu(def, tarz, p, r, ara, birak) {
   const s = E.createSim(def); let k = 0, kutu = !(def.boxes && def.boxes.length);
   while (s.status === 'play' && s.t < 120) {
-    if (!kutu && s.rope && s.rope.kind === 'anchor' && tarz !== 'spam') {
+    if (def.kutuBil && s.gatesOpen) kutu = true;
+    if (!kutu && s.rope && s.rope.kind === 'anchor' && tarz !== 'spam' && !(def.kutuBil && s.p.y > s.boxes[0].y)) {
       const b = s.boxes[0]; E.release(s); E.press(s, b.x, b.y); step(s, 0.6, () => s.rope || !s.hook);
-      step(s, 1.2); E.release(s); step(s, 1.0); kutu = true; continue;
+      step(s, 1.2); E.release(s); step(s, 1.0); kutu = !def.kutuBil || !!s.gatesOpen; continue;
     }
     if (tarz === 'spam') { const f = k++ % 2 ? 0.75 : 0.25, a = bekle(s, f, E.aim(s, f)); E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss }); step(s, 0.15 + (r() * 2 - 1) * 0.05); E.release(s); step(s, Math.max(0.02, 0.1 + (r() * 2 - 1) * 0.05)); continue; }
     if (tarz === 'bocala' && s.rope && s.rope.kind === 'anchor' && r() < 0.3) { E.release(s); step(s, 0.1 + r() * 0.3); }
@@ -50,6 +53,9 @@ function kosu(def, tarz, p, r, ara, birak) {
     E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss, rescue: !!a.rescue });
     step(s, 0.8, () => (s.rope && !s.hook) || !s.hook);
     if (!s.rope || a.miss) { step(s, 0.3); continue; }
+    if (def.kutuBil && !kutu && tarz === 'akis' && s.rope.ref && s.rope.ref.y < s.boxes[0].y) { // Görev 44: kapak kapalıyken önce asılı durur, sonra (döngünün başında) kutuyu çeker; bu bayrak yokken hiç asılmadığı için 16. bölümü geçemiyordu
+      step(s, 1.6, () => s.rope && s.rope.len <= C.MIN_LEN + 0.01 && Math.hypot(s.p.x - s.p.px, s.p.y - s.p.py) / C.DT < 120); continue;
+    }
     if (def.makaraBil && tarz === 'akis' && s.rope.ref && s.rope.ref.makara) { // tools/uyarlama-olcum.js: makarada doğru anda bırakır (makara-hikaye-denge.js "pencere" modeli); p oranında geç kalır
       const M = s.rope.ref, gec = p && r() < p; step(s, 3, () => !s.rope || s.rope.ref !== M || (!gec && M.makara.pencere) || (M.makara.v === 0 && M.y <= M.makara.ust));
       if (s.rope && s.rope.ref === M) { E.release(s); step(s, 1, () => (s.p.y - s.p.py) / C.DT > -250); } continue;

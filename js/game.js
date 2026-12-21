@@ -197,6 +197,8 @@
     if (!aday.length) return;
     var dal = aday.filter(function (r) { return r[3] === 'dal'; });
     var sec = (dal.length ? dal : aday).slice().sort(function (a, b) { return Math.abs(b[0] - 180) - Math.abs(a[0] - 180) || a[1] - b[1]; })[0];
+    // v0.99.117: hız 2 örtüsü kraliçenin halkasını taşıdıysa (js/uyarlama.js) kraliçe yeni halkasında; kapalıyken kraliçe hiç taşınmaz
+    var EY = d.ffEskiYer || {}; for (var ek in EY) if (EY[ek][0] === sec[0] && EY[ek][1] === sec[1]) sec = ek.split(',').map(Number);
     if (!(d.rings || []).some(function (r) { return r[2] === 'ff' && r[0] === sec[0] && r[1] === sec[1]; })) return;
     d.kralice = [sec[0], sec[1]];
   }
