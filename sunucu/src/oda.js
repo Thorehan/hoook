@@ -23,7 +23,7 @@ export class Oda {
       for (const ws of this.ctx.getWebSockets()) { ws.serializeAttachment({ koltuk: null, eski: true }); try { ws.close(1000, 'yeni oda'); } catch (e) { /* */ } }
       await this.ctx.storage.deleteAll(); this.sonAlarm = undefined;
       // v0.99.61: eşleşme odası (kuyruk.js kurar): iki koltuk jetonlu, iki jeton döner
-      const y = b.eslesme ? this.C.kurEslesme(String(b.kod || ''), b.mod, Date.now()) : [this.C.kur(String(b.kod || ''), b.mod, Date.now())];
+      const y = b.eslesme ? this.C.kurEslesme(String(b.kod || ''), b.mod, Date.now(), b.ayar) : [this.C.kur(String(b.kod || ''), b.mod, Date.now())];
       await this._isle({ giden: [], kapat: [] });
       return new Response(JSON.stringify(b.eslesme ? { token: y[0], token2: y[1] } : { token: y[0] }), { headers: { 'Content-Type': 'application/json' } });
     }

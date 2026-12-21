@@ -5,7 +5,11 @@
    Akış: Kapışma "Rakip aranıyor" perdesi (game.js kapPerde 'ara') buraya sorar → kuyruk nesnesine WebSocket (/eslesme/ws, ara {p, mod})
    → eşleşince eşleşme odasına bağlanılır (js/oda.js Baglanti, yol /eslesme/oda/<ad>/ws, jetonla) → oda "basla" deyince maç
    game.js ağ moduyla (startKapisma o.ag, arkadaş odasıyla aynı çekirdek) başlar. 15 sn'de gerçek rakip yoksa ya da sunucuya
-   ulaşılamazsa bugünkü yerel "yapay" bot maçı. Gönderilen: oyuncu adı, kuşanılan eşya kimlikleri, Hikâye'de ulaşılan bölüm. */
+   ulaşılamazsa bugünkü yerel "yapay" bot maçı. Gönderilen: oyuncu adı, kuşanılan eşya kimlikleri, Hikâye'de ulaşılan bölüm.
+   v0.99.111 (Görev 39, docs/yaris.md): canlı tırmanma yarışı, yalnız ?yaris=2. Sıraya giren tek başına koşuyu (ısınma) oynar; arama
+   süresizdir, bota düşülmez; sunucu kuyruğu (60 sn) ya da ağ kapanırsa sessizce yeniden girilir. Rakip bulununca maç ağ moduyla başlar.
+   Kuyruk ayrı: ara {p, mod: 'tirman', ayar: {tavan, boy}} (yalnız aynı tavan ve uzunluk eşleşir). Sunucu "tirman"ı tanımıyorsa
+   (eski Worker: /oda/saglik'te eslesmeModlar yok ya da arama "gecersiz") giriş "yakında" der. Ölçüm olayı gönderilmez. */
 (function () {
   'use strict';
   var W = window, G = W.KuyuGame, ODA = W.KuyuOda, AG = W.KuyuKapismaAg, ONL = W.KuyuOnline;
@@ -16,6 +20,12 @@
   var PILOT = !!(W.KuyuPilot && W.KuyuPilot.ACIK); // v0.99.92: ilk bölge pilotunda (?pilot=1) canlı eşleşme yok, Sıradan bot maçı
   var KANCA2 = !!(W.KuyuGorunum && W.KuyuGorunum.kanca); // v0.99.105: kanca 2 denemesinde canlı eşleşme yok, Sıradan bot maçı
   function acik() { return !!(!KAPAT && !PILOT && !KANCA2 && (ACIK || AC) && ODA && AG && G && ODA.hazir()); }
+  // v0.99.111: canlı tırmanma: online deneme gereği kapalıyken de yalnız eşleşme (kuyruk + oda) açılır; Firebase, skor, ölçüm yok
+  var YARIS = !!(W.KuyuGorunum && W.KuyuGorunum.yaris), ONLY = W.KuyuOnline;
+  function tirmanAcik() {
+    return !!(YARIS && !KAPAT && !PILOT && (ACIK || AC) && ODA && AG && G && W.KuyuYaris && typeof WebSocket !== 'undefined' &&
+      ONLY && ONLY.ayar && ONLY.ayar().url && !(ONLY.yerelKilit && ONLY.yerelKilit()));
+  }
   function tx(s, v) { return W.KuyuDil ? W.KuyuDil.T(s, v) : s; }
   function bilgi() { var s = G.save(); return { ad: (s.profile && s.profile.name) || tx('Tırmanıcı'), gor: G.kusanilan(), enY: G.enYuksek() }; }
 
@@ -25,8 +35,10 @@
   function obur(k) { return k === 'kuran' ? 'misafir' : 'kuran'; }
 
   // Arama: geri { iptal() }. cb.bot(neden) bir kez çağrılır (gerçek rakip yok → yerel bot); eşleşmede maç kendiliğinden başlar.
-  function ara(mod, cb) {
-    var h = { bitti: false, ws: null, t0: Date.now() }, zam = [];
+  // o.surekli (v0.99.111, tırmanma): 15 sn sınırı yok; o.ayar aramayla gider
+  function ara(mod, cb, o) {
+    o = o || {};
+    var h = { bitti: false, ws: null, t0: Date.now(), surekli: !!o.surekli }, zam = [];
     var temizle = function () { zam.forEach(clearTimeout); zam = []; if (h.ws) { var w = h.ws; h.ws = null; w.onclose = w.onmessage = w.onerror = null; try { w.close(1000); } catch (e) { /* */ } } };
     var bot = function (neden) { if (h.bitti) return; h.bitti = true; temizle(); odaKapat(true); if (cb && cb.bot) cb.bot(neden); };
     h.iptal = function () { // Vazgeç ya da maç dışına çıkış: kuyruktan / odadan çık (maç başladıysa dokunmaz)
@@ -36,16 +48,17 @@
     };
     var ws; try { ws = new WebSocket(ODA.adres('/eslesme/ws').replace(/^http/, 'ws')); } catch (e) { setTimeout(function () { bot('ag'); }, 0); return h; }
     h.ws = ws;
-    ws.onopen = function () { if (h.ws === ws) ws.send(JSON.stringify({ t: 'ara', p: AG.ISTEMCI_P || 1, mod: mod })); };
+    ws.onopen = function () { if (h.ws === ws) ws.send(JSON.stringify(o.ayar ? { t: 'ara', p: AG.ISTEMCI_P || 1, mod: mod, ayar: o.ayar } : { t: 'ara', p: AG.ISTEMCI_P || 1, mod: mod })); };
     ws.onerror = function () { /* onclose gelir */ };
     ws.onclose = function () { if (h.ws === ws) { h.ws = null; bot('ag'); } };
     ws.onmessage = function (e) {
       var m; try { m = JSON.parse(e.data); } catch (x) { return; }
-      if (m.t === 'eslesti' && !h.bitti) { h.bitti = true; temizle(); bagla(h, m, cb); return; }
+      if (m.t === 'sira' && cb && cb.sira) { cb.sira(); return; }
+      if (m.t === 'eslesti' && !h.bitti) { h.bitti = true; temizle(); if (cb && cb.bulundu) cb.bulundu(); bagla(h, m, cb); return; }
       if (m.t === 'iptal' || m.t === 'hata') bot(m.kod || 'iptal');
     };
     // 15 sn: kuyruktan çıkılır; sunucu o ana dek eşleştirmişse "eslesti" iptalden önce gelir (aynı soket sırası) ve maç olur
-    zam.push(setTimeout(function () {
+    if (!h.surekli) zam.push(setTimeout(function () {
       if (h.bitti) return;
       if (h.ws && h.ws.readyState === 1) h.ws.send(JSON.stringify({ t: 'iptal' }));
       zam.push(setTimeout(function () { bot('sure'); }, IPTAL_MS));
@@ -59,7 +72,7 @@
     var c = C = { h: h, faz: 'bagla', oda: null, tur: 0, mod: m.mod, koltuk: m.koltuk, beklendi: Date.now() - h.t0, bag: null, zam: null };
     var dus = function (neden) { if (C !== c || c.faz !== 'bagla') return; odaKapat(true); if (cb && cb.bot) cb.bot(neden); };
     c.zam = setTimeout(function () { dus('gelmedi'); }, GEL_MS);
-    c.bag = new ODA.Baglanti(m.oda, m.token, bilgi(), function (x) { dinle(c, x, dus); }, { yol: '/eslesme/oda/' + m.oda + '/ws' });
+    c.bag = new ODA.Baglanti(m.oda, m.token, bilgi(), function (x) { dinle(c, x, dus); }, { yol: '/eslesme/oda/' + m.oda + '/ws', tirman: m.mod === 'tirman' });
   }
   function rakip(c) { return (c.oda && c.oda[obur(c.koltuk)]) || { ad: tx('Tırmanıcı'), gor: {} }; }
   function dinle(c, m, dus) {
@@ -76,14 +89,16 @@
       case 'basla':
         if (m.geri && macta && m.tur === c.tur) return; // bağlantı döndü: maç sürüyor
         clearTimeout(c.zam); c.tur = m.tur; c.faz = 'mac';
-        var R = rakip(c);
+        var R = rakip(c), tir = m.mod === 'tirman';
+        if (tir && TR) TR.durum = 'mac';
         if (W.KuyuScreens && W.KuyuScreens.ustleriKapat) W.KuyuScreens.ustleriKapat();
         G.startKapisma(m.mod, null, null, { ag: { kanal: c.bag, tur: m.tur, mod: m.mod, tohum: m.tohum, enY: m.enY, kural: m.kural === 'puan' ? 'puan' : 'hiz', makara: m.makara === true,
+          tavan: tir ? m.tavan : null, boy: tir ? m.boy : null,
           baslaAn: c.bag.yerelAn(m.baslaAn), ad: R.ad, gor: R.gor, koltuk: c.koltuk, canli: true, bekledi: c.beklendi,
           rovans: function () { if (C === c && c.bag) c.bag.gonder({ t: 'rovans' }); },
-          yeni: function () { var mod = c.mod; odaKapat(true); G.startKapisma(mod, null, null); }, // aynı modda yeniden arama
-          menu: function () { odaKapat(true); G.anaMenu(); } } });
-        if (!m.geri && m.tur === 1) G.kapOlay && G.kapOlay('k_eslesme', Math.round(c.beklendi / 1000));
+          yeni: function () { var mod = c.mod; odaKapat(true); if (tir) { tirmanBirak(); if (G.yarisCanli) G.yarisCanli(); } else G.startKapisma(mod, null, null); }, // aynı modda yeniden arama (tırmanma: ısınma + arama)
+          menu: function () { odaKapat(true); if (tir) tirmanBirak(); G.anaMenu(); } } });
+        if (!m.geri && m.tur === 1 && !tir) G.kapOlay && G.kapOlay('k_eslesme', Math.round(c.beklendi / 1000)); // tırmanma denemesi ölçüme gitmez
         return;
       case 'sonuc': case 'k': case 'kopuk': case 'geri': case 'rovans': case 'ayrildi': case '_kopuk': case '_geri':
         if (macta) G.kapAgIleti(m);
@@ -91,6 +106,55 @@
     }
   }
 
+  // ---------- canlı tırmanma yarışı (v0.99.111) ----------
+  // TR: { durum: 'ara' | 'bulundu' | 'mac' | 'yok', h (arama), zam, deneme, dinle(durum) }. Arama düşerse (kuyruk süresi, ağ, rakip
+  // odaya gelmedi) artan aralıkla (1–10 sn) yeniden girilir; "gecersiz"/"surum" (sunucu tanımıyor) → 'yok'.
+  var TR = null, SAGLIK = null; // SAGLIK: null (sorulmadı) | 'soruluyor' | 'var' | 'yok'
+  function tirmanAyar() { var Y = W.KuyuYaris.AYAR; return AG.tirmanAyar({ tavan: Y.canliTavan, boy: Y.ozelBoy || Math.round(Y.hedefBoy / 20) }); }
+  function trBildir() { if (TR && TR.dinle) try { TR.dinle(TR.durum); } catch (e) { /* */ } }
+  function trGir() {
+    var t = TR; if (!t || t.durum === 'yok' || t.durum === 'mac') return;
+    t.h = ara('tirman', {
+      sira: function () { if (TR === t) { t.deneme = 0; if (t.durum !== 'ara') { t.durum = 'ara'; trBildir(); } } },
+      bulundu: function () { if (TR === t) { t.durum = 'bulundu'; trBildir(); } },
+      bot: function (neden) {
+        if (TR !== t || t.durum === 'mac') return;
+        if (neden === 'gecersiz' || neden === 'surum') { SAGLIK = 'yok'; t.durum = 'yok'; trBildir(); return; }
+        t.durum = 'ara'; trBildir(); t.deneme++;
+        clearTimeout(t.zam); t.zam = setTimeout(function () { if (TR === t) trGir(); }, Math.min(10000, 1000 * t.deneme));
+      } }, { surekli: true, ayar: tirmanAyar() });
+  }
+  // Sıraya gir (ısınma koşusu oyunda: game.js yarisCanli). dinle(durum) arayüzü günceller.
+  function tirmanAra(dinle) {
+    if (TR && TR.durum !== 'yok') { TR.dinle = dinle; trBildir(); return TR; }
+    tirmanBirak();
+    if (!tirmanAcik() || SAGLIK === 'yok') return null;
+    TR = { durum: 'ara', h: null, zam: null, deneme: 0, dinle: dinle };
+    trGir(); trBildir();
+    return TR;
+  }
+  // Sıradan çık (ısınma koşusu sürer). Maç başladıysa dokunmaz (maçtan çıkış game.js'de).
+  function tirmanBirak() {
+    var t = TR; if (!t) return; TR = null;
+    clearTimeout(t.zam); if (t.h) t.h.iptal();
+    if (t.durum !== 'mac' && C && C.mod === 'tirman' && C.faz === 'bagla') odaKapat(true);
+  }
+  // Sunucu tırmanmayı tanıyor mu (girişte bir kez sorulur): cb('var' | 'yok'). Ağ yoksa 'var' sayılmaz ama sonraki açılışta yine sorulur.
+  function tirmanSaglik(cb) {
+    if (!tirmanAcik()) { cb('yok'); return; }
+    if (SAGLIK === 'var' || SAGLIK === 'yok') { cb(SAGLIK); return; }
+    SAGLIK = 'soruluyor';
+    var bitti = false, son = function (v, kalici) { if (bitti) return; bitti = true; SAGLIK = kalici ? v : null; cb(v); };
+    setTimeout(function () { son('yok', false); }, 8000);
+    try {
+      fetch(ODA.adres('/oda/saglik'), { method: 'GET', credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (j) {
+        son(j && Array.isArray(j.eslesmeModlar) && j.eslesmeModlar.indexOf('tirman') >= 0 ? 'var' : 'yok', true);
+      }, function () { son('yok', false); });
+    } catch (e) { son('yok', false); }
+  }
+
   W.KuyuCanli = { acik: acik, ara: ara, ARA_MS: ARA_MS, birak: function () { odaKapat(true); },
+    tirmanAcik: tirmanAcik, tirmanAra: tirmanAra, tirmanBirak: tirmanBirak, tirmanSaglik: tirmanSaglik, tirmanAyar: tirmanAyar,
+    tirmanDurum: function () { return TR ? TR.durum : null; },
     durum: function () { return C ? { faz: C.faz, koltuk: C.koltuk, tur: C.tur, mod: C.mod, olcum: C.bag && C.bag.olcum, rtt: C.bag && C.bag.rtt } : null; } };
 })();

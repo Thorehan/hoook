@@ -46,14 +46,16 @@
   //   { t: '_bitti', kod } bağlantı kalıcı kapandı (hata ya da kapat())
   // sec.yol (v0.99.61, genel eşleşme odası, js/canli.js): WebSocket yolu (ör. /eslesme/oda/<ad>/ws); verilirse oda kodu sorulmaz
   // (GET /oda/<kod> yok) ve sayfa yenilenince dönmek için sekmeye kaydedilmez.
+  // sec.tirman (v0.99.111, Görev 39): canlı tırmanma yarışı (?yaris=2) eşleşme odası; kanca 2 denemesinde online kapalıyken de bağlanır
+  // (yalnız eşleşme odası: skor, ölçüm, giriş yine kapalı).
   function Baglanti(kod, token, bilgi, dinle, sec) {
-    this.kod = kod; this.token = token || null; this.bilgi = bilgi; this.dinle = dinle; this.yol = (sec && sec.yol) || null;
+    this.kod = kod; this.token = token || null; this.bilgi = bilgi; this.dinle = dinle; this.yol = (sec && sec.yol) || null; this.tirman = !!(sec && sec.tirman && this.yol);
     this.koltuk = null; this.fark = 0; this.rtt = null; this.durum = 'baglaniyor'; this.deneme = 0; this.ilkAcik = false; this.bitti = false;
     this.olcum = { giden: 0, gelen: 0, bayt: 0 };
     this._ac();
   }
   Baglanti.prototype._ac = function () {
-    if (kanca2()) { var k2b = this; this.bitti = true; setTimeout(function () { k2b.dinle({ t: '_bitti', kod: 'ag' }); }, 0); return; }
+    if (kanca2() && !this.tirman) { var k2b = this; this.bitti = true; setTimeout(function () { k2b.dinle({ t: '_bitti', kod: 'ag' }); }, 0); return; }
     var b = this, url = adres(this.yol || '/oda/' + encodeURIComponent(this.kod) + '/ws').replace(/^http/, 'ws');
     var ws; try { ws = new WebSocket(url); } catch (e) { this._kapandi(); return; }
     this.ws = ws; this.acildi = false;

@@ -689,7 +689,16 @@
   $('kapSeritSiradan').addEventListener('click', function () { kapAc('mod'); });
   $('kapSeritRanked').addEventListener('click', kapRanked);
   // v0.99.110 (Görev 38, docs/yaris.md): tırmanma yarışı denemesi, yalnız ?yaris=2 açıkken; tek başına koşu (ücret, kayıt ve ölçüm yok)
-  if (window.KuyuGorunum && window.KuyuGorunum.yaris && window.KuyuYaris) { $('yarisSerit').hidden = false; $('yarisBasla').addEventListener('click', function () { G.startKapisma('tirman', null, null, { deneme: true, ara: false }); }); }
+  if (window.KuyuGorunum && window.KuyuGorunum.yaris && window.KuyuYaris) {
+    $('yarisSerit').hidden = false; $('yarisBasla').addEventListener('click', function () { G.startKapisma('tirman', null, null, { deneme: true, ara: false }); });
+    // v0.99.111 (Görev 39): canlı 1v1. Sunucu "tirman"ı tanıyorsa (GET /oda/saglik → eslesmeModlar) "Rakip ara": ısınma koşusu + sıra;
+    // tanımıyorsa (Worker henüz dağıtılmadı) ya da canlı kapalıysa "Canlı: yakında" (dokunulmaz).
+    var yrb = $('yarisRakip');
+    var yrDurum = function (d) { yrb.hidden = false; yrb.disabled = d !== 'var'; yrb.classList.toggle('oz-kilit', d !== 'var'); yrb.textContent = tx(d === 'yok' ? 'Canlı: yakında' : 'Rakip ara'); };
+    var yrKur = function () { var YC = window.KuyuCanli; if (YC && YC.tirmanAcik && YC.tirmanAcik()) { yrDurum('soruluyor'); YC.tirmanSaglik(yrDurum); } else yrDurum('yok'); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', yrKur); else setTimeout(yrKur, 0); // js/canli.js bu dosyadan sonra yüklenir
+    yrb.addEventListener('click', function () { if (!yrb.disabled && G.yarisCanli) G.yarisCanli(); });
+  }
   $('kapSiradanBtn').addEventListener('click', function () { kapGorunum('kapMod'); });
   $('kapRankedBtn').addEventListener('click', kapRanked);
   $('kapModlar').addEventListener('click', function (e) {

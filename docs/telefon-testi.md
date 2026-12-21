@@ -495,6 +495,15 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 128. Canlı tırmanma yarışı (v0.99.111, Görev 39, iki telefon, 10 dk; Worker dağıtıldıktan sonra)
+Adres (iki telefonda da): https://thorehan.github.io/hoook/?yaris=2 · Yarışma → "deneme: tırmanma yarışı" → Rakip ara. "Canlı: yakında" yazıyorsa sunucu henüz güncellenmedi.
+- [ ] Rakip ararken ısınma kuyusu oynanıyor mu? Üstteki "rakip aranıyor" yazısı fark ediliyor ama göz yormuyor mu?
+- [ ] Rakip bulununca bildirim (ton, titreşim) ve maç kartı yeterince açık mı? Geri sayım kısa mı?
+- [ ] Maçta rakibin şeritteki ikinci işareti ve soluk silueti işe yarıyor mu?
+- [ ] Bir maçı bitişe kadar, bir maçı süre dolana kadar oyna (kısa deneme: ?yaris=2&tavan=40, iki telefonda aynı). Sonuç kartı anlaşılır mı?
+- [ ] Duraklat → "Sıradan çık": koşu sürüyor, eşleşme gelmiyor mu? Bir telefonda maçtan çık: öbüründe "maçtan çıktı" ve kazandın.
+- **Karar:** süre tavanı … sn; "Yeniden" aynı rakiple rövanş mı olsun, yeni arama mı?
+
 ## 127. Tırmanma yarışı denemesi (v0.99.110, Görev 38, 10 dk)
 Adres: https://thorehan.github.io/hoook/?yaris=2 (kanca 2 ve hız 2 de açılır; ayrı kayıt, sunucuya bir şey gitmez; ?yaris=0 kapatır). Yarışma sekmesinde "deneme: tırmanma yarışı" → Başla.
 - [ ] Geri sayım, süre ve bitişe kalan metre okunuyor mu? Yükseklik şeridi işe yarıyor mu, gözü yoruyor mu?

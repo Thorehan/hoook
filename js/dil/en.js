@@ -1676,6 +1676,10 @@
     'deneme: kanca 2': 'test: hook 2', 'deneme: hız 2': 'test: speed 2',
     // v0.99.110: tırmanma yarışı denemesi (js/game.js → yarisSonuc, kapPerde)
     'deneme: tırmanma yarışı': 'test: climbing race', 'Tırmanma yarışı': 'Climbing race', 'Bitişe en kısa sürede var': 'Reach the finish as fast as you can',
+    // v0.99.111 (Görev 39): canlı tırmanma yarışı
+    'Rakip ara': 'Find opponent', 'Canlı: yakında': 'Live: coming soon', 'Sıradan çık': 'Leave queue', 'rakip aranıyor': 'finding opponent', 'rakip bulundu': 'opponent found',
+    'Bitişe ilk varan kazanır': 'First to the finish wins', 'Bitişe ilk varan kazanır; {n} sn dolunca yüksekte olan': 'First to the finish wins; after {n} s, the higher one does',
+    'Bitişe vardın': 'You reached the finish', 'Maçtan çıkan yenilir': 'Leaving the match counts as a loss', '{n} m': '{n} m',
     'En iyi süren: {s}': 'Your best time: {s}', 'Düşersen son halkana dönersin': 'If you fall, you return to your last ring', 'bitişe': 'to finish',
     'bitişe {n} metre': '{n} metres to the finish', 'Bitiş!': 'Finish!', 'Çıktın': 'You left', 'Süre doldu': 'Time is up', 'Süren': 'Your time',
     'yeni en iyi': 'new best', 'En iyi süren': 'Your best time', 'Yeniden': 'Again', 'Çıkarsan koşu biter.': 'If you leave, the run ends.', 'deneme': 'test',

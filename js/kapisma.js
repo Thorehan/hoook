@@ -77,9 +77,10 @@
 
   // ---------- parkur ----------
   // firlat (v0.99.72, Görev 15 deneme; yalnız bot maçı): iki tarafın parkuruna aynı fırlatma adayı (adil: aynı fizik)
-  function parkur(mod, tohum, acik, suT, firlat) {
+  // boy (v0.99.111, yalnız tırmanma; canlı maçta odanın uzunluğu, m): verilmezse yerel varsayılan (?boy= dahil)
+  function parkur(mod, tohum, acik, suT, firlat, boy) {
     var A = AYAR[mod];
-    if (mod === 'tirman') { var dy = YR.kuyu(tohum >>> 0); dy.kapisma = mod; return dy; }
+    if (mod === 'tirman') { var dy = YR.kuyu(tohum >>> 0, boy ? { hedefBoy: boy * 20 } : null); dy.kapisma = mod; return dy; }
     acik = acik || acikTurler();
     var kapali = {}; ['hiz', 'yay', 'kapi', 'sarkac', 'gecit', 'dal'].forEach(function (k) { kapali[k] = acik[k] === false; });
     var d = G.createEndless(tohum >>> 0, null, { kor: acik.kor, cark: acik.cark, akinti: acik.akinti, kapisma: true, kapali: kapali, makara: !!acik.makara && mod !== 'su', makaraAra: MAKARA.ara });
@@ -266,7 +267,8 @@
     // o.fark (v0.99.88): fark kapanması denemesi yalnız bot maçında (1 | 2 ya da { tavan, F }); ağ maçında yok sayılır
     this.fark = !o.ag && o.fark ? (typeof o.fark === 'object' ? o.fark : FARK[o.fark] || null) : null;
     if (this.fark && this.fark.modlar && this.fark.modlar.indexOf(o.mod) < 0) this.fark = null;
-    this.oy = new Taraf(o.mod, parkur(o.mod, this.tohum, o.acik, this.suT, this.firlat), this.suT);
+    this.tavan = o.tavan || null; // v0.99.111: canlı tırmanmada odanın süre tavanı (sn)
+    this.oy = new Taraf(o.mod, parkur(o.mod, this.tohum, o.acik, this.suT, this.firlat, o.boy), this.suT);
     this.rakip = o.rakip; this.rakip.baslat(o.mod, this.tohum, o.acik, this.suT, this.firlat);
     if (this.rakip.ilkKonum) this.rakip.ilkKonum(this.oy.durum()); // ağ rakibi ilk örnek gelene dek başlangıçta durur
     this.oyuncuBot = o.oyuncuBot || null;
@@ -286,7 +288,7 @@
       this.oy.adim();
     }
     this.rakip.adim(); this.t += DT;
-    if (this.ag) { if (!this.oySon && AG.sonMu(this.mod, this.ozet())) this.oySon = true; return; }
+    if (this.ag) { if (!this.oySon && AG.sonMu(this.mod, this.ozet(), this.tavan)) this.oySon = true; return; }
     this.karar();
   };
   // Fark kapanması denemesi: Yarış ve Sudan Kaç'ta yükseklik farkı, 30 Saniye'de puan farkı (m karşılığı); iki tarafa aynı kural

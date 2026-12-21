@@ -1633,7 +1633,10 @@ li.yapay { opacity: .72; }
 .kap-serit button.r { background: var(--s-krem); color: var(--s-cizgi); text-shadow: none; }
 .kap-serit button:active { transform: translateY(3px); box-shadow: 0 0 0 var(--s-cizgi); }
 .kap-serit button.oz-kilit { opacity: .55; }
-#ekYarisma .yaris-serit > b { font-size: 16px; line-height: 1.15; } /* v0.99.110: tırmanma yarışı denemesi girişi (Kapışma şeridinin kalıbı) */
+#ekYarisma .yaris-serit > b { font-size: 16px; line-height: 1.15; }
+#ekYarisma .yaris-serit { flex-wrap: wrap; } /* v0.99.111: başlık üstte, iki düğme altta yan yana */
+#ekYarisma .yaris-serit > b { flex: 1 0 100%; }
+#ekYarisma .yaris-serit button { flex: 1 1 0; } /* v0.99.110: tırmanma yarışı denemesi girişi (Kapışma şeridinin kalıbı) */
 @media (max-width: 370px) { .kap-serit { gap: 6px; } .kap-serit > b { font-size: 16px; } .kap-serit button { padding: 0 9px; font-size: 14px; } }
 
 /* ---------- alt sayfa ---------- */

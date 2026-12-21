@@ -23,6 +23,14 @@
     var ob = +sessionStorage.getItem('hoook.yarisBoy');
     if (ob) { AYAR.ozelBoy = ob; AYAR.hedefBoy = ob * 20; }
   } catch (e) {}
+  // v0.99.111 (Görev 39): canlı maçın süre tavanı (sn; dolunca yüksekte olan kazanır). ?tavan=N (30–300) sekme boyunca, ?tavan=0 siler.
+  // Yalnız tavanı ve uzunluğu aynı olan iki oyuncu eşleşir (sunucu kuyruk anahtarı). Tek başına koşuda tavan enCok (300 sn).
+  AYAR.canliTavan = 90;
+  if (typeof location !== 'undefined' && typeof sessionStorage !== 'undefined') try {
+    var mt = /[?&]tavan=(\d{1,3})(&|$)/.exec(location.search);
+    if (mt) { if (+mt[1] === 0) sessionStorage.removeItem('hoook.yarisTavan'); else sessionStorage.setItem('hoook.yarisTavan', String(Math.max(30, Math.min(300, +mt[1])))); }
+    var ot = +sessionStorage.getItem('hoook.yarisTavan'); if (ot) AYAR.canliTavan = ot;
+  } catch (e) {}
   function rng(seed) { var x = (seed >>> 0) || 1; return function () { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
   function bul(ad) { for (var i = 0; i < P.PARCALAR.length; i++) if (P.PARCALAR[i].ad === ad) return P.PARCALAR[i]; return null; }
   // Bağlantı kuralı: hata metinleri (boşsa uyar)

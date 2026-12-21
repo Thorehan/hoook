@@ -1,4 +1,4 @@
-# Tırmanma yarışı · ilk adım (v0.99.110, Fable Görev 38)
+# Tırmanma yarışı (v0.99.110 ilk adım, v0.99.111 canlı 1v1; Fable Görev 38–39)
 
 Törehan'ın 15/12 kararı: ranked = 1v1 tırmanma yarışı (bkz. `hoook-competitive-yonu`). Bu sürüm yalnız **kuyuyu** ve **tek başına ısınma koşusunu** getirir: rakip, eşleşme, ödül, sıralama yok.
 
@@ -83,7 +83,7 @@ Yol zorlanır; tabloda yalnız o yoldan gerçekten geçen koşular sayılır (bo
 | catal-kor | kusursuz | 4,3 (10) | 3,7 (4) | +0,6 |
 |  | hatalı | 5,6 (10) | 5,4 (3) | +0,2 |
 
-Ölçüt (Fable 21/12): zor yol hatasız geçene ≥ ~0,5 sn kazandırmalı, hata yapana kaybettirmeli. **Bugün hiçbir çatal ikisini birden tutmuyor.** catal-kor kusursuza kazandırıyor ama hatalıya da kaybettirmiyor; catal-yay yakın (+0,4) ama hatalı örneği 1. Neden: hız 2'de sık halka zinciri zaten en hızlı yol; zamanlama isteyen öğe (sarkaç, kor, yay) hatasız oyuncuya bile çok az kazandırıyor. Denenen ve tutmayan biçimler (seyrek sütun, yay sütunu, menzil dışı halka + bekleme, sarkaç sütunu) çalışma notlarında; hiçbiri ölçütü geçmedi. Karar Fable'da.
+Ölçüt (Fable 21/12): zor yol hatasız geçene ≥ ~0,5 sn kazandırmalı, hata yapana kaybettirmeli. **Bugün hiçbir çatal ikisini birden tutmuyor.** catal-kor kusursuza kazandırıyor ama hatalıya da kaybettirmiyor; catal-yay yakın (+0,4) ama hatalı örneği 1. Neden: hız 2'de sık halka zinciri zaten en hızlı yol; zamanlama isteyen öğe (sarkaç, kor, yay) hatasız oyuncuya bile çok az kazandırıyor. Denenen ve tutmayan biçimler (seyrek sütun, yay sütunu, menzil dışı halka + bekleme, sarkaç sütunu) çalışma notlarında; hiçbiri ölçütü geçmedi. Karar (Törehan 21/12): çatallar çeşitlilik parçası olarak kalır, ölçüt kalktı (aşağıda).
 
 ## Araçlar
 
@@ -91,9 +91,31 @@ Yol zorlanır; tabloda yalnız o yoldan gerçekten geçen koşular sayılır (bo
 - `node tools/yaris-olcum.js 50` (uzunluk ve adalet; `BOY=birim`, `MODEL=kusursuz,akis`, `TEMKINLI_TOHUM=10`, `HIZ2=0`, `KANCA2=0`, `JSON=dosya`), `CATAL=1 … 10` (çatal tablosu), `PARCA=1` (her parça tek başına).
 - `node tools/yaris-serit.js [tohum] [dosya.svg]`: bir kuyunun baştan sona tek görüntüsü.
 
+## Kararlar (Törehan, 21/12)
+
+- **Çatallar çeşitlilik parçası olarak kalır.** 5 çatal havuzda; "zor yol hatasız geçene kazandırsın" hedefi kalktı, yeniden tasarım yok (ölçüm tablosu yukarıda, bilgi için).
+- **Yavaş maç için süre tavanı:** canlı eşleşmede süre dolunca daha yüksekte olan kazanır. Bu canlı eşleşme adımının kuralı; tek başına koşuda yok (orada tavan 300 sn, yalnız bitişi görmek için). Değer henüz seçilmedi; Fable'ın başlangıç önerisi 90 sn.
+
+## Canlı 1v1 (v0.99.111, Fable Görev 39)
+
+Yalnız canlı rakip: bot ve kayıt yok. Rank, ödül, altın, görev ilerlemesi, ölçüm yok; deneme kaydına da yalnız tek başına koşu yazılır.
+
+- **Giriş:** Yarışma → "deneme: tırmanma yarışı" → **Rakip ara**. Sayfa açılınca sunucuya bir kez `/oda/saglik` sorulur; sunucu tırmanmayı tanımıyorsa (yeni Worker dağıtılmadı) düğme kilitli ve "Canlı: yakında".
+- **Bekleme:** Rakip ararken ısınma kuyusu (tek başına koşu) oynanır; üstte ince "rakip aranıyor". Bota düşme yok, 15 sn sınırı yok: kuyruk düşerse 1–10 sn aralıkla kendiliğinden yeniden girilir. Duraklat → **Sıradan çık** (koşu sürer); ana menüye dönmek de sıradan çıkarır.
+- **Eşleşme:** sade bildirim ("rakip bulundu", kısa ton ve titreşim), ardından mevcut maç kartı ve 5 sn geri sayım. Aynı tohum = aynı kuyu, taraflar birbirini etkilemez; rakip yükseklik şeridinde ince ikinci işaret ve soluk siluet (Kapışma'nın mevcut gösterimi). Nişan çizgisi ve işaret yok.
+- **Kazanan:** önce bitişe varan. Süre tavanı (varsayılan 90 sn, `?tavan=N` 30–300 ile denenir, sekme kapanınca döner, `?tavan=0` siler) dolunca daha yüksekte olan; eşit yükseklikte berabere. Düşen elenmez (yumuşak dönüş).
+- **Kopma ve terk (canlı Sıradan'ın bugünkü kuralı):** maçta 5 sn haber gelmeyen kopmuş sayılır, rakibi kazanır; ikisi de koparsa berabere; "Maçtan çık" ya da 10 sn'den uzun arka plan yenilgidir.
+- **Sonuç:** Kazandın / Kaybettin / Berabere, iki süre (bitiren) ya da iki yükseklik; **Yeniden** (yeni ısınma + sıra) ve **Çık**.
+- **Kuyruk ayrımı:** mod adı `tirman`; kuyruk anahtarı `tirman:<tavan>:<boy>`, yani yalnız aynı tavan ve uzunluktaki deneme oyuncuları eşleşir; Yarış/30 Saniye/Su kuyruklarına karışmaz.
+- **Protokol:** sürüm artmadı (3). `tirman` yalnız `AG.ESLESME_MODLAR`'da (arkadaş odası `AG.MODLAR` aynı). `ara` iletisine yalnız tırmanmada `ayar: { tavan, boy }` eklenir; `basla` iletisine yalnız tırmanmada `tavan`, `boy`. Öbür modların iletileri bayt bayt aynı (`tools/yaris-canli-test.js` §4, v0.99.110 dosyalarıyla karşılaştırır). `/oda/saglik` artık `eslesmeModlar` döner. Eski sunucu `tirman`'ı `gecersiz` diye reddeder → istemci "yakında".
+- **Hile sınırı:** bugünkü kadar: sunucu `AG.makul` ile olanaksız sıçrayışı ve tırmanmada `boy / 110 m/sn`'den kısa bitişi reddeder (botların en hızlısı ≈ 51 m/sn ortalama). Ranked için koşu doğrulaması (girdi kaydını sunucuda yeniden oynatma) açık iş.
+- **Anahtar kapalı:** `?yaris=2` olmayan oyuncuda hiçbir akış değişmez (kanca 2 kilidinde tırmanma eşleşme odası tek istisna, `js/oda.js` → `this.tirman`).
+- Test: `node tools/yaris-canli-test.js` (kurallar, kuyruk, oda çekirdeği, bayt eşitliği, eski sunucu, sahte sunucuyla uçtan uca).
+
 ## Açık işler
 
-- **Çatallar ölçütü tutmuyor** (yukarıda). Karar: çatallar kalsın mı, yeniden mi tasarlansın, yoksa hız 2'de çatal yerine başka bir seçim mi?
-- **Yavaş iki oyuncunun maçı ~200 sn sürer** (temkinli bot 1640 m'de 240 sn). Törehan'ın kararı: rank'a göre kuyu boyu mu, süre tavanında yüksekte olan mı kazanır? Bu sürümde çözülmedi.
 - Uzunluk telefonda `?boy=` ile denenecek (§127 telefon testi).
-- Rakip, eşleşme, ödül, rank ve canlı yarış sonraki adımlar.
+- Canlı maç iki telefonla denenecek (§128), Worker dağıtıldıktan sonra.
+- Süre tavanı değeri (90 sn başlangıç) telefon denemesinden sonra seçilecek.
+- Yeniden: bugün yeni arama (aynı rakiple rövanş yok); rövanş istenirse ayrı iş.
+- Ranked için koşu doğrulaması ve ödül/rank kuralları.

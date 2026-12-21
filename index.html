@@ -19,10 +19,10 @@
 <link rel="preload" href="fonts/baloo2-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/kuyu.css?v=0.99.110">
-<link rel="stylesheet" href="css/ekranlar.css?v=0.99.110">
-<link rel="stylesheet" href="css/arayuz.css?v=0.99.110">
-<script src="js/gorunum.js?v=0.99.110"></script>
+<link rel="stylesheet" href="css/kuyu.css?v=0.99.111">
+<link rel="stylesheet" href="css/ekranlar.css?v=0.99.111">
+<link rel="stylesheet" href="css/arayuz.css?v=0.99.111">
+<script src="js/gorunum.js?v=0.99.111"></script>
 </head>
 <body>
 <!-- v0.90: oyun alanı tam ekran; bölüm adı, göstergeler ve duraklat düğmesi oyunun içinde, saydam çıkartmalar.
@@ -57,6 +57,7 @@
         <p class="pano-bilgi" id="kapCikMetin">Çıkarsan yenilmiş sayılırsın.</p>
         <button type="button" class="ana buyuk genis" id="kapDonBtn">Maça dön</button>
         <button type="button" class="genis pano-dugme krem" id="kapCikBtn">Çık</button>
+        <button type="button" class="genis pano-dugme krem" id="kapSiraBtn" hidden>Sıradan çık</button>
       </div>
     </div>
     <!-- Tanıtım kartı (v0.99.67, docs/ogretim-yaklasim.md §2): yalnız koşu başında, ilk dokunuştan önce; tek cümle, en çok iki satır.
@@ -127,7 +128,7 @@
   <img id="acilisLogo" class="marka-logo" src="assets/funday-morning-logo.webp" alt="Funday Morning Games">
   <div class="yukleme" aria-hidden="true"><div id="yuklemeDolgu"></div></div>
   <div class="yukleme-not" id="yuklemeNot">Yükleniyor…</div>
-  <div class="ek-surum">Hoook v0.99.110</div>
+  <div class="ek-surum">Hoook v0.99.111</div>
 </section>
 
 <!-- Giriş: yalnızca ilk açılışta -->
@@ -198,7 +199,7 @@
 <section class="ekran sayfa-ekran sekmeli askida siralama" id="ekYarisma" hidden>
   <div class="sayfa-ust"><h2>Sıralama</h2><button type="button" class="sr-yenile" id="tabloYenile" aria-label="Tabloyu yenile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="#15112a" stroke-width="3" stroke-linecap="round"/><path d="M19.5 3.5v5h-5" fill="none" stroke="#15112a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <div class="sayfa-ic">
-    <div class="kap-serit yaris-serit" id="yarisSerit" hidden><b>deneme: tırmanma yarışı</b><button type="button" id="yarisBasla">Başla</button></div>
+    <div class="kap-serit yaris-serit" id="yarisSerit" hidden><b>deneme: tırmanma yarışı</b><button type="button" class="r" id="yarisBasla">Başla</button><button type="button" id="yarisRakip" hidden>Rakip ara</button></div>
     <div class="kap-serit-kap" id="kapSeritKap"><div class="kap-serit" id="kapSerit" hidden><span class="kap-vs" aria-hidden="true">VS</span><b>Kapışma</b><button type="button" id="kapSeritSiradan" data-dil-yok>Sıradan</button><button type="button" id="kapSeritRanked" class="r"><svg data-ike="altin" class="ik ik-sikke" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.6" r="8.6" fill="#15112a"/><circle cx="12" cy="11.6" r="8.2" fill="#e8961c" stroke="#15112a" stroke-width="2.2"/><circle cx="12" cy="11.6" r="5.2" fill="#ffd24a"/><path d="M10.4 8.6v6M13.6 8.6v6" stroke="#e8961c" stroke-width="1.6" stroke-linecap="round"/><rect x="8.2" y="7.4" width="2" height="2" fill="#fff6c8"/></svg>Ranked</button></div><div class="kap-serit-alt" id="kapSeritAlt" hidden><span class="kr-cubuk"><i id="kapSeritDolu"></i></span><small id="kapSeritYazi"></small></div></div>
     <div class="kol-sekmeler sr-sekmeler" role="tablist" aria-label="Tablo">
       <button type="button" role="tab" id="tabloHaftalik" aria-selected="true">Haftalık</button>
@@ -445,7 +446,7 @@
     <button type="button" class="ay-git" id="ipucuSifirBtn">Tanıtım kartlarını yeniden göster</button>
     <a class="ay-git" id="gizlilikBtn" href="privacy.html" target="_blank" rel="noopener">Gizlilik politikası</a>
     </div>
-    <p class="surum">Hoook v0.99.110 · prototip · Funday Morning Games</p>
+    <p class="surum">Hoook v0.99.111 · prototip · Funday Morning Games</p>
   </div>
 </section>
 
@@ -648,39 +649,39 @@
 <!-- Kapalı deneme bildirimi (v0.99.86, Görev 24): ?deneme= ile gelen cihazda menü ekranlarında, "Tamam"a basılana kadar; oyunu durdurmaz -->
 <div class="deneme-not" id="denemeNot" role="status" hidden><p>Bu bir deneme sürümü; anonim oynanış sayıları toplanır</p><button type="button" id="denemeNotKapat">Tamam</button></div>
 
-<script src="js/dil/en.js?v=0.99.110"></script>
-<script src="js/dil.js?v=0.99.110"></script>
-<script src="js/engine.js?v=0.99.110"></script>
-<script src="js/levels.js?v=0.99.110"></script>
-<script src="js/bolumler.js?v=0.99.110"></script>
-<script src="js/pilot.js?v=0.99.110"></script>
-<script src="js/uyarlama.js?v=0.99.110"></script>
-<script src="js/gen.js?v=0.99.110"></script>
-<script src="js/sarnic.js?v=0.99.110"></script>
-<script src="js/kapisma-ag.js?v=0.99.110"></script>
-<script src="js/yaris-parca.js?v=0.99.110"></script>
-<script src="js/yaris.js?v=0.99.110"></script>
-<script src="js/kapisma.js?v=0.99.110"></script>
-<script src="js/rank.js?v=0.99.110"></script>
-<script src="js/gorevler.js?v=0.99.110"></script>
-<script src="js/ekonomi.js?v=0.99.110"></script>
-<script src="js/pass.js?v=0.99.110"></script>
-<script src="js/istatistik.js?v=0.99.110"></script>
-<script src="js/muzik.js?v=0.99.110"></script>
-<script src="js/notlar.js?v=0.99.110"></script>
-<script src="js/hayalet.js?v=0.99.110"></script>
-<script src="js/online.js?v=0.99.110"></script>
-<script src="js/oda.js?v=0.99.110"></script>
-<script src="js/karakter.js?v=0.99.110"></script>
-<script src="js/gecis.js?v=0.99.110"></script>
-<script src="js/ikon.js?v=0.99.110"></script>
-<script src="js/reklam.js?v=0.99.110"></script>
-<script src="js/paket.js?v=0.99.110"></script>
-<script src="js/tanitim.js?v=0.99.110"></script>
-<script src="js/game.js?v=0.99.110"></script>
-<script src="js/screens.js?v=0.99.110"></script>
-<script src="js/arkadas.js?v=0.99.110"></script>
-<script src="js/canli.js?v=0.99.110"></script>
-<script src="js/olcum.js?v=0.99.110"></script>
+<script src="js/dil/en.js?v=0.99.111"></script>
+<script src="js/dil.js?v=0.99.111"></script>
+<script src="js/engine.js?v=0.99.111"></script>
+<script src="js/levels.js?v=0.99.111"></script>
+<script src="js/bolumler.js?v=0.99.111"></script>
+<script src="js/pilot.js?v=0.99.111"></script>
+<script src="js/uyarlama.js?v=0.99.111"></script>
+<script src="js/gen.js?v=0.99.111"></script>
+<script src="js/sarnic.js?v=0.99.111"></script>
+<script src="js/kapisma-ag.js?v=0.99.111"></script>
+<script src="js/yaris-parca.js?v=0.99.111"></script>
+<script src="js/yaris.js?v=0.99.111"></script>
+<script src="js/kapisma.js?v=0.99.111"></script>
+<script src="js/rank.js?v=0.99.111"></script>
+<script src="js/gorevler.js?v=0.99.111"></script>
+<script src="js/ekonomi.js?v=0.99.111"></script>
+<script src="js/pass.js?v=0.99.111"></script>
+<script src="js/istatistik.js?v=0.99.111"></script>
+<script src="js/muzik.js?v=0.99.111"></script>
+<script src="js/notlar.js?v=0.99.111"></script>
+<script src="js/hayalet.js?v=0.99.111"></script>
+<script src="js/online.js?v=0.99.111"></script>
+<script src="js/oda.js?v=0.99.111"></script>
+<script src="js/karakter.js?v=0.99.111"></script>
+<script src="js/gecis.js?v=0.99.111"></script>
+<script src="js/ikon.js?v=0.99.111"></script>
+<script src="js/reklam.js?v=0.99.111"></script>
+<script src="js/paket.js?v=0.99.111"></script>
+<script src="js/tanitim.js?v=0.99.111"></script>
+<script src="js/game.js?v=0.99.111"></script>
+<script src="js/screens.js?v=0.99.111"></script>
+<script src="js/arkadas.js?v=0.99.111"></script>
+<script src="js/canli.js?v=0.99.111"></script>
+<script src="js/olcum.js?v=0.99.111"></script>
 </body>
 </html>

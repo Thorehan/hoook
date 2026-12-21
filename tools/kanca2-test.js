@@ -177,7 +177,7 @@ ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && 
   delete process.env.KANCA; ok(O.acik() && O.olcumAcik(), 'kapalıyken online bugünkü gibi açık'); await red(O.tablo('g-2026-12-15', 10)); ok(istek.length === 1, 'kapalıyken istek çıkar (yakalandı): kilit denetimi boşuna değil');
   const g = lf('js/game.js'), od = lf('js/oda.js'), ca = lf('js/canli.js');
   ok(/KEY = PILOT \? 'kuyu\.kanca2\.pilot' : 'kuyu\.kanca2'/.test(g) && !/localStorage\.setItem\((ASIL_KEY|'kuyu\.)/.test(g) && /if \(K2\) HY = null/.test(g), 'kayıt ayrı anahtarda, gerçek kayda ve hayalete yazan yol yok');
-  ok(/if \(kanca2\(\)\) return Promise\.reject/.test(od) && /if \(kanca2\(\)\) \{ var k2b/.test(od) && /!KANCA2 && \(ACIK/.test(ca), 'oda ve canlı eşleşme kilitli');
+  ok(/if \(kanca2\(\)\) return Promise\.reject/.test(od) && /if \(kanca2\(\) && !this\.tirman\) \{ var k2b/.test(od) && /this\.tirman = !!\(sec && sec\.tirman && this\.yol\)/.test(od) && /!KANCA2 && \(ACIK/.test(ca), 'oda ve canlı eşleşme kilitli (v0.99.111: yalnız ?yaris=2 tırmanma eşleşme odası istisna; skor, ölçüm, giriş yine kapalı)');
   console.log(bad ? bad + ' hata (' + say + ' denetim)' : 'Tamam: kanca 2, ' + say + ' denetim');
   process.exit(bad ? 1 : 0);
 })();

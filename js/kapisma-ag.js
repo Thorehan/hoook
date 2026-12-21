@@ -19,12 +19,23 @@
   var ISTEMCI_P = ODA_MAKARA && MAKARA_ACIK ? 3 : ODA_PUAN ? 2 : 1;
   // Oda kodu: 4 harf; ünlü yok (kod sözcük oluşturmasın), karışan 0/O, 1/I yok → 21 ünsüz + 8 rakam = 29 karakter, 707.281 kod
   var ALFABE = 'BCDFGHJKLMNPQRSTVWXYZ23456789', KOD_UZ = 4;
-  var SINIR = { yaris: { enCok: 150 }, otuz: { sure: 30, esik: 0, maxV: 2600, kural: 'puan', bol: 3 }, su: { enCok: 180 } };
+  var SINIR = { yaris: { enCok: 150 }, otuz: { sure: 30, esik: 0, maxV: 2600, kural: 'puan', bol: 3 }, su: { enCok: 180 }, tirman: { enCok: 90 } }; // tirman.enCok: varsayılan tavan (maçta odanın tavanı)
   // Olanaksız sınırları: en güçlü botların ölçülen en yüksek değerinin ~2 katı (v0.99.42 ölçümü: 30 Saniye'de anlık yukarı hız
   // 4.490, yarım saniyede tırmanış 158 m/sn; diğer modlarda 1.433 ve 84 m/sn; Yarış'ta en kısa tepe 10,7 sn). Halka itişleri
   // motorun hız tavanını aşabildiği için tavan (MAXV) sınır olarak kullanılamaz.
-  var UST = { hiz: { otuz: 9000, diger: 3000 }, tirmanis: { otuz: 320, diger: 170 }, tepe: 6 };
-  var MODLAR = ['yaris', 'otuz', 'su'];
+  var UST = { hiz: { otuz: 9000, diger: 3000 }, tirmanis: { otuz: 320, diger: 170 }, tepe: 6, tirmanHiz: 110 }; // tirmanHiz (v0.99.111): tırmanmada en kısa bitiş = uzunluk ÷ 110 m/sn (ölçülen en hızlı ~56 m/sn'nin 2 katı)
+  var MODLAR = ['yaris', 'otuz', 'su'];         // arkadaş odasının modları (değişmez)
+  // v0.99.111 (Görev 39): tırmanma yarışı yalnız genel eşleşmede (?yaris=2 deneme oyuncuları birbiriyle; ayrı kuyruk). Kuyruk ve eşleşme
+  // odası ESLESME_MODLAR'ı kabul eder; arkadaş odasında yok. Protokol aynı (3): eski sunucu "tirman" aramasını "gecersiz" diye reddeder,
+  // istemci girişte "yakında" der. Tavan (sn) ve uzunluk (m) aramayla gider; yalnız ikisi aynı olanlar eşleşir, sunucu "basla"da yollar.
+  var ESLESME_MODLAR = MODLAR.concat('tirman');
+  var TIRMAN = { tavan: 90, tavanAlt: 30, tavanUst: 300, boy: 1625, boyAlt: 100, boyUst: 3000 };
+  function tirmanAyar(o) {
+    o = o && typeof o === 'object' ? o : {};
+    var k = function (v, a, u, d) { v = Math.round(+v); return isFinite(v) && v > 0 ? Math.max(a, Math.min(u, v)) : d; };
+    return { tavan: k(o.tavan, TIRMAN.tavanAlt, TIRMAN.tavanUst, TIRMAN.tavan), boy: k(o.boy, TIRMAN.boyAlt, TIRMAN.boyUst, TIRMAN.boy) };
+  }
+  function kuyrukAnahtar(mod, ayar) { if (mod !== 'tirman') return mod; var a = tirmanAyar(ayar); return 'tirman:' + a.tavan + ':' + a.boy; }
   var ORNEK_HZ = 10, PAKET_MS = 500;           // konum örneği saniyede 10, sunucuya yarım saniyede bir paket
   var KOPMA_MS = 5000;                          // maçta bu kadar haber gelmezse kopmuş sayılır, rakip kazanır
   var GECIKME = 0.8;                            // rakip en az bu kadar sim sn geriden çizilir (ağ titremesine pay)
@@ -48,9 +59,10 @@
       sondu: !!d.sondu, sonduT: d.sondu ? r1(sonduT != null ? sonduT : d.t) : null };
   }
   // Bu taraf kendi maçını bitirdi mi (sim'i durur, karar sunucudan beklenir)
-  function sonMu(mod, d) {
+  function sonMu(mod, d, tavan) {
     if (!d) return false;
     if (mod === 'yaris') return !!d.won || d.T >= SINIR.yaris.enCok;
+    if (mod === 'tirman') return !!d.won || d.T >= (tavan || SINIR.tirman.enCok);
     if (mod === 'otuz') return d.T >= SINIR.otuz.sure;
     if (mod === 'su') return !!d.sondu || d.T >= SINIR.su.enCok;
     return false;
@@ -66,13 +78,14 @@
   // a / b ayrıca { terk: true } (maçtan çıktı) ya da { kopuk: true } (bağlantısı koptu) taşıyabilir.
   // Yerel Mac.karar ile aynı sonuçlar (iki taraf aynı sim zamanındayken); fark: öbür tarafın zamanı yetişene dek beklenir.
   // kural (yalnız 30 Saniye): 'puan' | 'hiz'; verilmezse SINIR.otuz.kural (sunucu her zaman odanın kuralını verir).
-  function agKarar(mod, a, b, kural) {
+  // tavan (yalnız tırmanma yarışı): odanın süre tavanı sn; verilmezse SINIR.tirman.enCok
+  function agKarar(mod, a, b, kural, tavan) {
     if (a && b && (a.terk || a.kopuk) && (b.terk || b.kopuk)) return { kazanan: 'berabere', neden: 'kopma' };
     if (a && (a.terk || a.kopuk)) return { kazanan: 'b', neden: a.terk ? 'terk' : 'kopma' };
     if (b && (b.terk || b.kopuk)) return { kazanan: 'a', neden: b.terk ? 'terk' : 'kopma' };
     if (!a || !b) return null;
-    if (mod === 'yaris') {
-      var E = SINIR.yaris.enCok;
+    if (mod === 'yaris' || mod === 'tirman') { // tırmanma: önce bitişe varan; tavan dolunca yüksekte olan
+      var E = mod === 'tirman' ? (tavan || SINIR.tirman.enCok) : SINIR.yaris.enCok;
       if (a.won && b.won) return { kazanan: a.bitisT < b.bitisT ? 'a' : b.bitisT < a.bitisT ? 'b' : 'berabere', neden: 'tepe' };
       if (a.won) return b.T >= a.bitisT ? { kazanan: 'a', neden: 'tepe' } : null;
       if (b.won) return a.T >= b.bitisT ? { kazanan: 'b', neden: 'tepe' } : null;
@@ -104,25 +117,27 @@
   }
   // Süre aşımı (bir taraf bitti, öbürü yetişmiyor ya da sunucu sınırı doldu): eldeki bilgiyle zorla karar.
   // Haberi kesilen taraf kopuk sayılır; ikisi de sessizse yüksekte olan.
-  function zorlaKarar(mod, a, b, kural) {
-    var k = agKarar(mod, a, b, kural); if (k) return k;
+  function zorlaKarar(mod, a, b, kural, tavan) {
+    var k = agKarar(mod, a, b, kural, tavan); if (k) return k;
+    var yr = mod === 'yaris' || mod === 'tirman';
     if (!a && !b) return { kazanan: 'berabere', neden: 'kopma' };
     if (!a) return { kazanan: 'b', neden: 'kopma' };
     if (!b) return { kazanan: 'a', neden: 'kopma' };
-    var as = sonMu(mod, a), bs = sonMu(mod, b);
-    if (as && !bs) return mod === 'yaris' && !a.won ? { kazanan: yuksek(a, b), neden: 'sure' } : mod === 'su' && a.sondu ? { kazanan: 'b', neden: 'su' } : { kazanan: 'a', neden: 'kopma' };
-    if (bs && !as) return mod === 'yaris' && !b.won ? { kazanan: yuksek(a, b), neden: 'sure' } : mod === 'su' && b.sondu ? { kazanan: 'a', neden: 'su' } : { kazanan: 'b', neden: 'kopma' };
+    var as = sonMu(mod, a, tavan), bs = sonMu(mod, b, tavan);
+    if (as && !bs) return yr && !a.won ? { kazanan: yuksek(a, b), neden: 'sure' } : mod === 'su' && a.sondu ? { kazanan: 'b', neden: 'su' } : { kazanan: 'a', neden: 'kopma' };
+    if (bs && !as) return yr && !b.won ? { kazanan: yuksek(a, b), neden: 'sure' } : mod === 'su' && b.sondu ? { kazanan: 'a', neden: 'su' } : { kazanan: 'b', neden: 'kopma' };
     return { kazanan: yuksek(a, b), neden: 'sure' };
   }
   // Olanaksız özet mi (sunucu yalnız imkânsızı reddeder; Fable 05/12). gercekSn: maç başlangıcından beri geçen gerçek saniye.
   // onceki: aynı tarafın bir önceki özeti. Dönüş: neden (metin) ya da null.
-  function makul(mod, d, onceki, gercekSn) {
+  // boy (yalnız tırmanma): odanın uzunluğu m; bitiş süresi alt sınırı uzunluğa göre
+  function makul(mod, d, onceki, gercekSn, boy) {
     if (!d || typeof d !== 'object') return 'bicim';
     var sayi = function (v) { return typeof v === 'number' && isFinite(v); };
     if (!sayi(d.T) || !sayi(d.m) || !sayi(d.maxVy) || d.T < 0 || d.m < 0 || d.maxVy < 0) return 'bicim';
     if (gercekSn != null && d.T > gercekSn + 3) return 'zaman';                 // sim gerçek saatten öne geçemez
     if (d.maxVy > UST.hiz[mod === 'otuz' ? 'otuz' : 'diger']) return 'hiz';
-    if (d.won) { if (mod !== 'yaris' || !sayi(d.bitisT) || d.bitisT < UST.tepe || d.bitisT > d.T + 0.01) return 'tepe'; }
+    if (d.won) { if ((mod !== 'yaris' && mod !== 'tirman') || !sayi(d.bitisT) || d.bitisT < (mod === 'tirman' ? (boy || TIRMAN.boy) / UST.tirmanHiz : UST.tepe) || d.bitisT > d.T + 0.01) return 'tepe'; }
     if (d.sondu && (mod !== 'su' || !sayi(d.sonduT) || d.sonduT > d.T + 0.01)) return 'su';
     if (onceki) {
       if (d.T + 0.01 < onceki.T) return 'geri';
@@ -186,7 +201,7 @@
       bitisT: d.bitisT, sondu: st === 3, donus: 0, akis: 0, tam: 0, kanca: 0, bos: 0, donuk: donuk && this.t > this.gec + 1.5, kopuk: this.kopuk };
   };
 
-  var api = { AgKaynagi: AgKaynagi, UST: UST, PROTOKOL: PROTOKOL, PROTOKOL_DESTEK: PROTOKOL_DESTEK, ODA_PUAN: ODA_PUAN, ODA_MAKARA: ODA_MAKARA, ISTEMCI_P: ISTEMCI_P, otuzPuan: otuzPuan, odaKural: odaKural, odaMakara: odaMakara, ALFABE: ALFABE, KOD_UZ: KOD_UZ, SINIR: SINIR, MODLAR: MODLAR, ORNEK_HZ: ORNEK_HZ, PAKET_MS: PAKET_MS,
+  var api = { ESLESME_MODLAR: ESLESME_MODLAR, TIRMAN: TIRMAN, tirmanAyar: tirmanAyar, kuyrukAnahtar: kuyrukAnahtar, AgKaynagi: AgKaynagi, UST: UST, PROTOKOL: PROTOKOL, PROTOKOL_DESTEK: PROTOKOL_DESTEK, ODA_PUAN: ODA_PUAN, ODA_MAKARA: ODA_MAKARA, ISTEMCI_P: ISTEMCI_P, otuzPuan: otuzPuan, odaKural: odaKural, odaMakara: odaMakara, ALFABE: ALFABE, KOD_UZ: KOD_UZ, SINIR: SINIR, MODLAR: MODLAR, ORNEK_HZ: ORNEK_HZ, PAKET_MS: PAKET_MS,
     KOPMA_MS: KOPMA_MS, GECIKME: GECIKME, GECIKME_UST: GECIKME_UST, kodTemiz: kodTemiz, kodGecerli: kodGecerli, kodUret: kodUret, ozet: ozet, sonMu: sonMu,
     agKarar: agKarar, zorlaKarar: zorlaKarar, makul: makul, ornek: ornek, araDeger: araDeger };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

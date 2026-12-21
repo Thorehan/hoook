@@ -17,6 +17,8 @@
 // (kurEslesme); ikisi de bağlanınca maç kendiliğinden başlar. Başlat, mod ve odaya yok; biri ayrılınca (ya da 30 sn dönmezse) öbürüne
 // "ayrildi" gider ve oda kapanır (hata kodu 'rakip-ayrildi'). Biri 15 sn içinde hiç gelmezse oda 'gelmedi' koduyla kapanır.
 // Maç, karar, kopma (5 sn), terk, rövanş, protokol 2–3 ve enY kuralı arkadaş odasıyla aynı.
+// v0.99.111 (Görev 39): eşleşme odasında mod 'tirman' (tırmanma yarışı): D.ayar {tavan, boy} kuyruktan gelir; "basla" yalnız bu modda
+// tavan ve boy alanlarını taşır (öbür modların iletileri bayt bayt aynı); karar tavanla (AG.agKarar), sunucu sınırı tavan + 20 sn.
 import AG from '../../js/kapisma-ag.js';
 import { temizAd } from './ad.js';
 
@@ -58,10 +60,11 @@ export class OdaCekirdek {
     return token;
   }
   // Eşleşme odası (kuyruk kurar): iki koltuk jetonlarıyla hazır; dönüş [kuranJeton, misafirJeton]
-  kurEslesme(kod, mod, simdi) {
+  kurEslesme(kod, mod, simdi, ayar) {
     const a = jeton(), b = jeton(), K = token => ({ token, ad: 'Tırmanıcı', gor: {}, enY: 0, bagli: false, kopT: null, ilk: true });
-    this.D = { v: 1, kod, eslesme: true, kurT: simdi, durum: 'bekle', mod: AG.MODLAR.includes(mod) ? mod : 'yaris', tur: 0,
+    this.D = { v: 1, kod, eslesme: true, kurT: simdi, durum: 'bekle', mod: AG.ESLESME_MODLAR.includes(mod) ? mod : 'yaris', tur: 0,
       k: { kuran: K(a), misafir: K(b) }, kapanis: simdi + ESLESME_GEL, mac: null, sonuc: null, rovans: null };
+    if (this.D.mod === 'tirman') this.D.ayar = AG.tirmanAyar(ayar);
     this.kalici = true;
     return [a, b];
   }
@@ -85,11 +88,19 @@ export class OdaCekirdek {
     D.mac = { tur: D.tur, mod: D.mod, tohum: rastgele32(), enY: Math.min(D.k.kuran.enY, D.k.misafir.enY), baslaAn: simdi + BASLA_MS,
       kural: D.mod === 'otuz' ? AG.odaKural(D.k.kuran.p || 1, D.k.misafir.p || 1) : null,
       makara: AG.odaMakara(D.k.kuran.p || 1, D.k.misafir.p || 1),
-      sinir: simdi + BASLA_MS + ((AG.SINIR[D.mod].enCok || AG.SINIR[D.mod].sure) + 20) * 1000,
+      sinir: simdi + BASLA_MS + ((D.mod === 'tirman' ? D.ayar.tavan : AG.SINIR[D.mod].enCok || AG.SINIR[D.mod].sure) + 20) * 1000,
       d: { kuran: null, misafir: null }, haber: { kuran: simdi + BASLA_MS, misafir: simdi + BASLA_MS }, terk: {}, gecersiz: {}, son: {} };
+    if (D.mod === 'tirman') { D.mac.tavan = D.ayar.tavan; D.mac.boy = D.ayar.boy; }
     this.kalici = true;
     const M = D.mac;
-    c.giden.push(['hepsi', { t: 'basla', tur: M.tur, mod: M.mod, tohum: M.tohum, enY: M.enY, baslaAn: M.baslaAn, kural: M.kural, makara: M.makara, s: simdi }]);
+    c.giden.push(['hepsi', this._baslaIleti(M, { s: simdi })]);
+  }
+  // "basla" iletisi: alan sırası eskisiyle aynı; tavan ve boy yalnız tırmanma yarışında (v0.99.111)
+  _baslaIleti(M, ek) {
+    const m = { t: 'basla', tur: M.tur, mod: M.mod, tohum: M.tohum, enY: M.enY, baslaAn: M.baslaAn, kural: M.kural, makara: ek.geri ? !!M.makara : M.makara };
+    if (M.mod === 'tirman') { m.tavan = M.tavan; m.boy = M.boy; }
+    m.s = ek.s; if (ek.geri) m.geri = true;
+    return m;
   }
   _karar(c, simdi, zorla) {
     const D = this.D, M = D.mac; if (!M || D.durum !== 'mac') return;
@@ -97,13 +108,13 @@ export class OdaCekirdek {
       const d = M.d[k];
       if (M.gecersiz[k]) return { terk: true, gecersiz: true };
       if (M.terk[k]) return { terk: true };
-      const kopuk = (D.k[k] && D.k[k].kopT != null && simdi - D.k[k].kopT >= AG.KOPMA_MS) || (simdi - M.haber[k] >= AG.KOPMA_MS && !(d && AG.sonMu(M.mod, d)));
+      const kopuk = (D.k[k] && D.k[k].kopT != null && simdi - D.k[k].kopT >= AG.KOPMA_MS) || (simdi - M.haber[k] >= AG.KOPMA_MS && !(d && AG.sonMu(M.mod, d, M.tavan)));
       return kopuk ? Object.assign({}, d || {}, { kopuk: true }) : d;
     };
     const a = ek('kuran'), b = ek('misafir');
     const kural = M.kural || 'hiz'; // v0.99.55: kuralı yazılmamış (protokol 2 öncesi) maç eski kuralda
-    let s = AG.agKarar(M.mod, a, b, kural);
-    if (!s && zorla) s = AG.zorlaKarar(M.mod, a, b, kural);
+    let s = AG.agKarar(M.mod, a, b, kural, M.tavan);
+    if (!s && zorla) s = AG.zorlaKarar(M.mod, a, b, kural, M.tavan);
     if (!s) return;
     if ((a && a.gecersiz) || (b && b.gecersiz)) s = { kazanan: a && a.gecersiz ? (b && b.gecersiz ? 'berabere' : 'b') : 'a', neden: 'gecersiz' };
     const kazanan = s.kazanan === 'a' ? 'kuran' : s.kazanan === 'b' ? 'misafir' : 'berabere';
@@ -142,7 +153,7 @@ export class OdaCekirdek {
     if (geri && D.k[obur(k)]) c.giden.push([obur(k), { t: 'geri', kim: k }]);
     this._odaYay(c);
     // maç ya da sonuç sürerken dönen tarafa durum yeniden gönderilir
-    if (D.mac) { const M = D.mac; c.giden.push([k, { t: 'basla', tur: M.tur, mod: M.mod, tohum: M.tohum, enY: M.enY, baslaAn: M.baslaAn, kural: M.kural, makara: !!M.makara, s: simdi, geri: true }]); }
+    if (D.mac) c.giden.push([k, this._baslaIleti(D.mac, { s: simdi, geri: true })]);
     else if (D.sonuc && D.durum === 'sonuc') c.giden.push([k, Object.assign({ t: 'sonuc' }, D.sonuc)]);
     // eşleşme odası: iki taraf da geldi → maç kendiliğinden başlar (yalnız ilk tur; sonrası rövanşla)
     if (D.eslesme && D.durum === 'bekle' && D.tur === 0 && D.k.kuran.bagli && D.k.misafir.bagli) this._basla(c, simdi);
@@ -174,7 +185,7 @@ export class OdaCekirdek {
         if (!M || m.tur !== M.tur || simdi < M.baslaAn - 1000) break;
         let yeniD = false;
         if (m.d && !M.gecersiz[k]) {
-          const neden = AG.makul(M.mod, m.d, M.d[k], (simdi - M.baslaAn) / 1000);
+          const neden = AG.makul(M.mod, m.d, M.d[k], (simdi - M.baslaAn) / 1000, M.boy);
           if (neden) { M.gecersiz[k] = neden; this.kalici = true; }
           else { M.d[k] = { T: m.d.T, m: m.d.m, maxVy: m.d.maxVy, won: !!m.d.won, bitisT: m.d.won ? m.d.bitisT : null, sondu: !!m.d.sondu, sonduT: m.d.sondu ? m.d.sonduT : null }; yeniD = true; }
         }

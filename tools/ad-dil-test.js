@@ -31,7 +31,7 @@ bak('screens.js selamAd ve pAd varsayılan adı dile göre yazıyor', say(scr, "
 // 4) Kapışma: rakip kartı, sonuç satırları, oyun içi skor listesi (game.js)
 bak('game.js adBdi yardımcısı data-dil-yok koyuyor', /function adBdi\(s\) \{.*<bdi data-dil-yok>/.test(game));
 bak('game.js rakip kartı ve sonuç satırı (ağ adı) adBdi ile', say(game, 'adBdi(kapAdTemiz(M.rakip.ad))') === 2);
-bak('game.js ağ sonucu rakip satırları adBdi ile', say(game, "satir('rakip', adBdi(ad),") === 2);
+bak('game.js ağ sonucu rakip satırları adBdi ile', say(game, "satir('rakip', adBdi(ad),") === 4); // v0.99.111: canlı tırmanma kartı da (yarisAgSonuc)
 bak('game.js skor listesi adı adBdi ile', game.indexOf("'. ' + adBdi(r.ad) + '</span>") >= 0);
 bak('game.js işaretsiz rakip satırı kalmadı', !/satir\('rakip', ad,/.test(game));
 

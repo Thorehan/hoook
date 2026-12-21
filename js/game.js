@@ -3507,7 +3507,7 @@
   function rankKayit() { save.rank = RNK.duzelt(save.rank, RNK.ayAnahtar(new Date())); return save.rank; } // v0.99.37: aylık sezon
   var KAP_AD = { yaris: 'Yarış', otuz: '30 Saniye', su: 'Sudan Kaç', tirman: 'Tırmanma yarışı' };
   var KAP_KURAL = { yaris: 'İlk tepeye varan kazanır', otuz: 'En yüksek hıza ulaşan kazanır', su: 'Su hızlanarak yükselir, son kalan kazanır', tirman: 'Bitişe en kısa sürede var' };
-  function kapKural(mod, ag) { return mod === 'otuz' && otuzYeni(ag) ? 'Puan: en yüksek hız + yükseklik ÷ 3' : KAP_KURAL[mod]; }
+  function kapKural(mod, ag) { return mod === 'otuz' && otuzYeni(ag) ? 'Puan: en yüksek hız + yükseklik ÷ 3' : mod === 'tirman' && ag ? 'Bitişe ilk varan kazanır' : KAP_KURAL[mod]; }
   var KAP_RENK = { yaris: '#5ec8ff', otuz: '#ffe066', su: '#5fd38d', tirman: '#5ec8ff' };
   // v0.99.110 (Görev 38, docs/yaris.md): tırmanma yarışı denemesi (?yaris=2), tek başına: rakip yok, en iyi süre ayrı deneme kaydında (save.yaris)
   function yarisKayit() { if (!save.yaris) save.yaris = { en: null, kos: 0 }; return save.yaris; }
@@ -3560,14 +3560,15 @@
       gorev = KAP.gorevSec(mod, tohum, RNK.bant(rk.puan));
     }
     var AGK = A.ag;
+    if (AGK && pauseOpen) closePause(); // v0.99.111: ısınmada çık sorusu açıkken rakip bulunursa
     if (AGK) { // arkadaş odası: mod, tohum ve öğrenilen türler (iki oyuncudan az olanınki) sunucudan; iki tarafta aynı parkur
       mod = AGK.mod; tohum = KAP.havuzTohum(mod, KAP.rng(AGK.tohum)); gorev = null;
     }
-    var tek = mod === 'tirman'; if (tek) { gorev = null; A.ara = false; }
+    var tek = mod === 'tirman' && !AGK; if (tek) { gorev = null; A.ara = false; } // v0.99.111: canlı tırmanma (AGK) iki kişilik
     var rakip = AGK ? new KAP.AgKaynagi(AGK.ad) : tek ? new KAP.TekKaynak() : new KAP.BotKaynagi(A.guc, (r() * 4294967296) >>> 0);
     var acikT = KAP.acikTurler(AGK ? AGK.enY : enYuksek);
     if (AGK && acikT.makara) acikT.makara = AGK.makara === true; // v0.99.57: odada makara yalnız iki taraf protokol 3 ise (sunucu basla.makara)
-    kap = { mod: mod, tohum: tohum, mac: new KAP.Mac({ mod: mod, tohum: tohum, rakip: rakip, acik: acikT, ag: !!AGK, suDeneme: AGK || mod !== 'su' ? null : SU_DENEME, firlat: AGK ? null : FIRLAT_ADAY, fark: AGK || A.ranked ? null : FARK_DENEME }), donus: 0, sonT: 0, makara: !!acikT.makara && mod !== 'su',
+    kap = { mod: mod, tohum: tohum, mac: new KAP.Mac({ mod: mod, tohum: tohum, rakip: rakip, acik: acikT, ag: !!AGK, tavan: AGK && AGK.tavan, boy: AGK && AGK.boy, suDeneme: AGK || mod !== 'su' ? null : SU_DENEME, firlat: AGK ? null : FIRLAT_ADAY, fark: AGK || A.ranked ? null : FARK_DENEME }), donus: 0, sonT: 0, makara: !!acikT.makara && mod !== 'su',
       faz: 'hazir', zam: [], raf: 0, ucret: false, sonmeT: null, rekorVy: 0, ziplaT: 0, gizliT: null, r: r, gorev: gorev, yeniOyuncu: enYuksek < 3,
       ag: AGK, buf: [], ornekT: 0, paketT: -1, sonGitti: false, bekT: 0, benKopuk: false, rovans: null, tek: tek };
     if (tek) kap.makara = false;
@@ -3645,7 +3646,7 @@
         '<span class="kp-vs" aria-label="' + dl('karşı') + '">VS</span>' +
         kapRakipKart(A, M) +
         '</div>' +
-        '<div class="kp-mod" style="--kp-renk:' + KAP_RENK[kap.mod] + '"><b>' + dl(KAP_AD[kap.mod]) + (A.ranked ? ' · ' + dl('Ranked') : '') + '</b><span>' + dl(kapKural(kap.mod, A.ag)) + '</span></div>' +
+        '<div class="kp-mod" style="--kp-renk:' + KAP_RENK[kap.mod] + '"><b>' + dl(KAP_AD[kap.mod]) + (A.ranked ? ' · ' + dl('Ranked') : '') + '</b><span>' + (kap.mod === 'tirman' && A.ag && A.ag.tavan ? dl('Bitişe ilk varan kazanır; {n} sn dolunca yüksekte olan', { n: A.ag.tavan }) : dl(kapKural(kap.mod, A.ag))) + '</span></div>' +
         (kap.yeniOyuncu ? '<p class="kp-ipucu">' + dl('Sol yarı sola, sağ yarı sağa kanca atar') + '</p>' : '') + // v0.99.38: ilk bölümleri geçmemiş oyuncuya
         (kap.gorev ? '<div class="kp-gorev-aski"><i class="kp-ip" aria-hidden="true"></i><div class="kp-gorev" role="note" aria-label="' + dl('Görev: {g}', { g: kapGorevYazi(kap.gorev) }) + ' · +' + RNK.GOREV + '">' +
           IKS(KAP_GOREV_IK[kap.gorev.id]) + '<span><small>' + dl('Görev') + '</small><b>' + kapGorevYazi(kap.gorev) + '</b></span><em>+' + RNK.GOREV + '</em></div></div>' : '') +
@@ -3747,7 +3748,7 @@
   function kapOlcum(son) {
     if (!kap || !kap.mac || !kapAyar || !ONLINE || !ONLINE.olay || !KAP) return;
     var ag = kap.ag, M = kap.mac, s = M.sonuc, bas = son === 'basla', k = bas ? '_olcB' : '_olcS';
-    if ((kapAyar.deneme && !ag) || M.suDeneme || M.firlat || M.fark || M[k]) return; // v0.99.69: su deneme maçı ölçüme gönderilmez; v0.99.72: fırlatma denemesi de
+    if ((kapAyar.deneme && !ag) || kap.mod === 'tirman' || M.suDeneme || M.firlat || M.fark || M[k]) return; // v0.99.111: tırmanma denemesi (canlı da) ölçüme gitmez // v0.99.69: su deneme maçı ölçüme gönderilmez; v0.99.72: fırlatma denemesi de
     M[k] = true;
     var tip = ag ? (ag.canli ? 'kc' : 'ko') : kapAyar.ranked ? 'kr' : 'ks';
     var tur = bas ? 'basla' : s && s.neden === 'terk' && s.kazanan === 'rakip' ? 'terk' : 'bitti';
@@ -3858,6 +3859,8 @@
   function kapCikAc() {
     if (!kap || kap.faz !== 'mac' || kap.mac.bitti || resultShown) return;
     pauseOpen = true; active = null; // maç durmaz: rakiple aynı saat
+    var siraVar = kap.tek && window.KuyuCanli && window.KuyuCanli.tirmanDurum && window.KuyuCanli.tirmanDurum() === 'ara';
+    $('kapSiraBtn').hidden = !siraVar; // v0.99.111: ısınmada sıradan çıkılır, koşu sürer
     $('kapCikMetin').textContent = kap.tek ? dl('Çıkarsan koşu biter.') : dl(kapAyar.ranked && kap.ucret ? 'Çıkarsan yenilmiş sayılırsın; giriş altını gider.' : 'Çıkarsan yenilmiş sayılırsın.');
     $('kapCik').hidden = false;
     $('kapDonBtn').focus({ preventScroll: true });
@@ -3873,6 +3876,7 @@
   }
   $('kapDonBtn').onclick = function () { resumeGame(); };
   $('kapCikBtn').onclick = function () { kapTerk(); };
+  $('kapSiraBtn').onclick = function () { if (window.KuyuCanli) window.KuyuCanli.tirmanBirak(); lastHud = ''; resumeGame(); };
 
   // ---------- maç içi (§7, §8) ----------
   // Soluk rakip: karakterin silik hattı ve 1 px ip; Sudan Kaç'ta sönünce yarım saniyede kaybolur. Ekran dışındaysa kenarda ok ve metre farkı.
@@ -3916,7 +3920,7 @@
     R.style.top = ust + 'px';
     R.style.height = Math.max(120, Math.round(sb.height * 0.5) - ust) + 'px';
     if (!yeniden || !kap.ray) {
-      R.className = 'kap-ray m-' + (kap.tek ? 'yaris m-tirman' : kap.mod);
+      R.className = 'kap-ray m-' + (kap.mod === 'tirman' ? 'yaris m-tirman' : kap.mod);
       kap.ray = { sen: R.querySelector('.kr-sen'), rk: R.querySelector('.kr-rakip'), su: R.querySelector('.kr-su'), yuz: R.querySelector('.kr-yuz'), fark: R.querySelector('.kr-fark'),
         alt: 0, ust: 60, altH: 0, ustH: 60, t: null, yan: false, sondu: false, ft: '', yk: 0 };
       kap.ray.rk.className = 'kr-rakip'; kap.ray.fark.hidden = true; kap.ray.fark.textContent = '';
@@ -3942,7 +3946,7 @@
       Y.ust += (Y.ustH - Y.ust) * k; Y.alt += (Y.altH - Y.alt) * k;
       alt = Y.alt; ust = Y.ust;
     } else if (kap.mod === 'yaris') { hA = a.m; hB = b.m; alt = 0; ust = KAP.AYAR.yaris.bitisM; }
-    else if (kap.tek) { hA = a.m; hB = 0; alt = 0; ust = Math.max(1, Math.floor(sim.def.bitisM)); }
+    else if (kap.mod === 'tirman') { hA = a.m; hB = kap.tek ? 0 : b.m; alt = 0; ust = Math.max(1, Math.floor(sim.def.bitisM)); } // canlıda rakibin ince işareti de
     else { var orta = (a.m + b.m) / 2, gen = Math.max(60, Math.abs(a.m - b.m) * 1.5 + 20); hA = a.m; hB = b.m; alt = orta - gen / 2; ust = orta + gen / 2; }
     var yp = function (m) { return L - Math.max(0, Math.min(1, (m - alt) / (ust - alt))) * L; };
     var yA = yp(hA), yB = yp(hB);
@@ -3983,10 +3987,11 @@
       if (hz > kap.rekorVy) { if (kap.rekorVy > 0 && M.t - kap.ziplaT > 0.6) { rozetZipla('#cipler .r-hiz'); kap.ziplaT = M.t; } kap.rekorVy = hz; } // yeni en yüksek hız: rozet zıplar
     } else {
       $('puan').innerHTML = sureYazi(M.t).replace(/,\d$/, '') + '<small>' + dl('süre') + '</small>';
+      if (kap.mod === 'tirman' && M.tavan) $('puan').classList.toggle('son5', M.tavan - M.t <= 10 && kap.faz === 'mac'); // canlı: tavanın son 10 sn'si renk değiştirir
       if (kap.mod === 'su') {
         $('cipler').innerHTML = rozet('r-su' + (su <= 10 ? ' yakin' : ''), 'su', su + ' m', dl('suya'), dl('suya {n} metre', { n: su })) +
           rozet('r-rakip' + (b.sondu ? ' sondu' : ''), 'alev', dl(b.sondu ? 'söndü' : 'yanıyor'), dl('rakip'), dl(b.sondu ? 'rakip söndü' : 'rakip yanıyor'));
-      } else if (kap.tek) { // bitişe kalan metre; rakip çipi yok
+      } else if (kap.mod === 'tirman') { // bitişe kalan metre; rakip çipi yok (canlıda rakip yalnız rayda ve soluk siluet)
         var kal = Math.max(0, Math.floor(sim.def.bitisM) - m);
         $('cipler').innerHTML = rozet('r-metre', 'metre', kal + ' m', dl('bitişe'), dl('bitişe {n} metre', { n: kal }));
       } else {
@@ -3994,7 +3999,13 @@
           rk(b.m + ' m', dl('rakip {n} metrede', { n: b.m }));
       }
     }
-    if (kap.tek) { hudHedef(''); return; }
+    if (kap.tek) { hudHedef(yarisSiraMini()); return; }
+    if (kap.mod === 'tirman') { // canlı tırmanma: yalnız bağlantı durumu
+      var th = '';
+      if ((b.donuk || b.kopuk) && !M.bitti) th += '<span class="kg-mini ag-bekle">' + dl('bağlantı bekleniyor') + '</span>';
+      if (kap.benKopuk && !M.bitti) th += '<span class="kg-mini ag-kopuk" role="img" aria-label="' + dl('bağlantın koptu') + '">' + AG_KOPUK_IK + '</span>';
+      hudHedef(th); return;
+    }
     var hh = kap.ag ? dl(kap.ag.canli ? 'Rakip: {ad} · oyuncu' : 'Rakip: {ad} · arkadaş', { ad: kapAdTemiz(M.rakip.ad) }) : dl('Rakip: {ad} · yapay', { ad: dl(M.rakip.ad) });
     if (kap.ag && (b.donuk || b.kopuk) && !M.bitti) hh += '<span class="kg-mini ag-bekle">' + dl('bağlantı bekleniyor') + '</span>'; // rakibin bağlantısı
     if (M.suDeneme) hh += '<span class="kg-mini su-deneme">' + dl('deneme: su {s}', { s: M.suDeneme }) + '</span>'; // v0.99.69: hangi su kuralı oynanıyor
@@ -4016,6 +4027,7 @@
     ikisi: 'İkiniz de söndünüz: yüksekte olan kazandı', sure: 'Süre doldu: yüksekte olan kazandı', terk: 'Maçtan çıktın: yenilmiş sayılırsın' };
   function kapSonuc() {
     if (resultShown) return;
+    if (kap.ag && kap.mod === 'tirman') { yarisAgSonuc(); return; }
     if (kap.ag) { kapAgSonuc(); return; }
     if (kap.tek) { yarisSonuc(); return; }
     resultShown = true;
@@ -4075,6 +4087,54 @@
     $('yenidenBtn').focus({ preventScroll: true });
   }
 
+  // ---------- canlı tırmanma yarışı (v0.99.111, Görev 39, docs/yaris.md) ----------
+  // Sıraya giren tek başına koşuyu (ısınma) oynar; rakip bulununca canli.js maçı ağ moduyla başlatır. Bekleme süresizdir, bot yok.
+  var yarisSira = null; // son bildirilen sıra durumu: 'ara' | 'bulundu' | 'yok' | null
+  function yarisSiraMini() {
+    if (yarisSira === 'ara') return '<span class="kg-mini yaris-sira">' + dl('rakip aranıyor') + '</span>';
+    if (yarisSira === 'bulundu') return '<span class="kg-mini yaris-sira bulundu">' + dl('rakip bulundu') + '</span>';
+    return '';
+  }
+  function yarisSiraDinle(d) {
+    var once = yarisSira; yarisSira = d === 'mac' ? null : d; lastHud = '';
+    if (d === 'bulundu' && once !== 'bulundu') { tone(880, 0.1, 'triangle', 0.04); buzz(8); }
+  }
+  function yarisCanli() {
+    var C = window.KuyuCanli;
+    if (C && C.tirmanAra) yarisSira = C.tirmanAra(yarisSiraDinle) ? 'ara' : null;
+    startKapisma('tirman', null, null, { deneme: true, ara: false });
+  }
+  // canlı tırmanma sonucu: sade; iki süre (bitiren) ya da tavanda iki yükseklik. Altın, pass, rank, ölçüm yok.
+  var YARIS_NEDEN = { tepe: 'Bitişe ilk varan kazanır', sure: 'Süre doldu: yüksekte olan kazandı', terk: 'Maçtan çıkan yenilir', kopma: 'Bağlantı koptu', gecersiz: 'Olanaksız sonuç reddedildi' };
+  function yarisAgSonuc() {
+    var M = kap.mac, s = M.sonuc, ad = kapAdTemiz(M.rakip.ad), ilk = !resultShown;
+    resultShown = true;
+    if (ilk) { kartlariGoster(700); $('kapRay').hidden = true; $('kapCik').hidden = true; pauseOpen = false; $('puan').classList.remove('son5'); }
+    var a = s ? s.oy : M.oy.durum();
+    var deger = function (d) { return !d ? '…' : d.status === 'won' && d.bitisT != null ? sureYazi(d.bitisT) : dl('{n} m', { n: d.m | 0 }); };
+    var satir = function (kim, adY, d, kaz) { return '<div class="kap-satir ' + kim + (kaz ? ' kazanan' : '') + '"><b>' + adY + '</b><span>' + deger(d) + '</span></div>'; };
+    if (!s) { // karar bekleniyor (önce biten taraf)
+      $('kart').className = 'kart sonuc kap-sonuc ag-bekliyor';
+      $('kart').innerHTML = '<div class="sonuc-bas"><span class="ag-kanca" aria-hidden="true"><i></i></span><span>' + dl(a.status === 'won' ? 'Bitişe vardın' : 'Süre doldu') + ' · ' + dl('{ad} bekleniyor', { ad: ad }) + '</span></div>' +
+        '<div class="kap-satirlar">' + satir('sen', dl('Sen'), a, false) + satir('rakip', adBdi(ad), null, false) + '</div>';
+      showSheet();
+      return;
+    }
+    var ben = s.kazanan === 'oy', ber = s.kazanan === 'berabere';
+    if (ben) SFX.won(); else tone(330, 0.25, 'triangle', 0.05, 220);
+    var nd = s.neden === 'kopma' ? (ben ? dl('{ad} bağlantıyı kaybetti', { ad: ad }) : dl('Bağlantı koptu')) : s.neden === 'terk' && ben ? dl('{ad} maçtan çıktı', { ad: ad }) : dl(YARIS_NEDEN[s.neden] || '');
+    $('kart').className = 'kart sonuc kap-sonuc' + (ben ? ' kazandi' : '');
+    $('kart').innerHTML =
+      '<div class="sonuc-bas"><h2>' + dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin') + '</h2><span>' + dl(KAP_AD.tirman) + ' · ' + nd + '</span></div>' +
+      '<div class="kap-satirlar">' + satir('sen', dl('Sen'), a, ben) + satir('rakip', adBdi(ad), s.rakip, s.kazanan === 'rakip') + '</div>' +
+      '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeniden') + '</button>' +
+      '<div class="dur-iki"><button type="button" id="menuDonBtn">' + dl('Çık') + '</button></div>';
+    showSheet();
+    $('menuDonBtn').onclick = function () { var g = kap && kap.ag; if (g) g.menu(); else goHome(); };
+    $('yenidenBtn').onclick = function () { var g = kap && kap.ag; if (g) g.yeni(); }; // yeniden: ısınma koşusu ve sıra
+    $('yenidenBtn').focus({ preventScroll: true });
+  }
+
   // tırmanma yarışı sonucu: süre ve kendi en iyi süren (ölçüm, altın, pass, rank yok; kayıt deneme kaydında)
   function yarisSonuc() {
     resultShown = true;
@@ -4089,11 +4149,12 @@
       '<div class="sonuc-bas"><h2>' + dl(bitti ? 'Bitiş!' : s.neden === 'terk' ? 'Çıktın' : 'Süre doldu') + '</h2><span>' + dl(KAP_AD.tirman) + ' · ' + dl('deneme') + '</span></div>' +
       '<div class="kap-satirlar"><div class="kap-satir sen' + (rekor ? ' kazanan' : '') + '"><b>' + dl('Süren') + (rekor && once != null ? ' <small>' + dl('yeni en iyi') + '</small>' : '') + '</b><span>' + (bitti ? sureYazi(a.bitisT) : dl('{n} m kaldı', { n: kal })) + '</span></div>' +
       '<div class="kap-satir"><b>' + dl('En iyi süren') + '</b><span>' + (yk.en != null ? sureYazi(yk.en) : '–') + '</span></div></div>' +
+      (yarisSira === 'ara' ? '<p class="ag-rovans" aria-live="polite">' + dl('rakip aranıyor') + '</p>' : '') + // v0.99.111: sıra sürüyor
       '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeniden') + '</button>' +
       '<div class="dur-iki"><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>';
     showSheet();
     $('menuDonBtn').onclick = function () { goHome(); };
-    $('yenidenBtn').onclick = function () { kapAyar.ara = false; reset(); }; // yeni tohum: yeni kuyu
+    $('yenidenBtn').onclick = function () { kapAyar.ara = false; reset(); }; // yeni tohum: yeni kuyu (sıra sürer)
     $('yenidenBtn').focus({ preventScroll: true });
   }
 
@@ -4726,6 +4787,7 @@
     sonmeKartGizle(); sonmeHatirGizle(true); // v0.99.66
     if (typeof soru === 'object' && soru && soru.acik) soruGizle(); // v0.99.86
     if (kap && kap.ag && kap.ag.canli && window.KuyuCanli) window.KuyuCanli.birak(); // v0.99.61: canlı eşleşme odasından çıkılır (rakibe "ayrıldı")
+    if (window.KuyuCanli && window.KuyuCanli.tirmanBirak) window.KuyuCanli.tirmanBirak(); // v0.99.111: tırmanma sırasından çıkılır
     if (gecis) gecisBitir(true);
     kapTemizle();
     closePause();
@@ -5498,6 +5560,7 @@
     // v0.99.42 arkadaş odası (js/arkadas.js): oda iletisi maça; maçta mı; ana menüye dönüş; karakter görünümü ve ilerleme
     kapAgIleti: function (m) { return kapAgIleti(m); },
     kapOlay: function (tur, sn) { kapOlay(tur, sn); }, // v0.99.61 (js/canli.js)
+    yarisCanli: function () { ac(); yarisCanli(); }, // v0.99.111: canlı tırmanma: ısınma koşusu + sıra (js/screens.js, js/canli.js)
     kapAgMacta: function () { return !!(kap && kap.ag && mode === 'kapisma' && !$('oyunEkrani').hidden); },
     anaMenu: function () { goHome(); },
     // v0.99.74 OYNA geçişi B (görsel dil Aşama 2): ana ekran bir sonraki koşu başlangıcını geçişle ister; atla: ikinci dokunuş, geri tuşu, yavaş kare

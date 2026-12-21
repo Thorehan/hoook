@@ -41,7 +41,8 @@ export class Kuyruk {
     L = this._liste(ws);
     if (ipSay(L, a.ip) >= IP_UST) { ws.serializeAttachment(Object.assign(a, { durum: 'bitti' })); yaz(ws, { t: 'hata', kod: 'cok' }); kapat(ws, 1000, 'cok'); return; }
     Object.assign(a, { durum: 'bekle', mod: v.mod, p: v.p, t: simdi, s: ++this.sira });
-    const es = esBul(L, v.mod, simdi);
+    if (v.anahtar) Object.assign(a, { anahtar: v.anahtar, ayar: v.ayar }); // v0.99.111: tırmanma yarışı ayrı kuyrukta
+    const es = esBul(L, v.anahtar || v.mod, simdi);
     if (!es) { ws.serializeAttachment(a); yaz(ws, { t: 'sira', mod: v.mod }); return; }
     // eşleşti: iki taraf "eslesiyor" (başka aramaya verilmesin), oda kurulur
     a.durum = 'eslesiyor'; ws.serializeAttachment(a);
@@ -49,7 +50,7 @@ export class Kuyruk {
     const ad = odaAdi();
     let j = null;
     try {
-      const y = await this.env.ODA.get(this.env.ODA.idFromName('e:' + ad)).fetch('https://oda/kur', { method: 'POST', body: JSON.stringify({ kod: 'e:' + ad, mod: v.mod, eslesme: true }) });
+      const y = await this.env.ODA.get(this.env.ODA.idFromName('e:' + ad)).fetch('https://oda/kur', { method: 'POST', body: JSON.stringify(v.ayar ? { kod: 'e:' + ad, mod: v.mod, eslesme: true, ayar: v.ayar } : { kod: 'e:' + ad, mod: v.mod, eslesme: true }) });
       if (y.ok) j = await y.json();
     } catch (e) { j = null; }
     const S = this.ctx.getWebSockets(), acik = w => S.includes(w);
