@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.113)
+## Son durum (v0.99.114)
 
+- **v0.99.114** (21/12/2026): gizlilik metni (TR, EN) tırmanma Ranked denemesinin rank kaydını ve 60 günlük saklamayı anlatıyor (göç 002 ve Worker dağıtımından önce). Oyunda değişen bir şey yok.
 - **v0.99.113** (21/12/2026, Fable Görev 41): **tırmanma Ranked denemesi** (`?yaris=2`): sunucuda tutulan rank, rank puanına yakın eşleşme, sonuç kartında puan ve kademe, deneme kaydına ateşböceği ödülü. Worker kodu ve göç 002 hazır, **dağıtılmadı / çalıştırılmadı**: o zamana dek "Ranked: yakında". Sıra: önce göç, sonra Worker. Günlük giriş penceresi öğretimden yarışa geçerken araya girmez. Telefon §130. Ayrıntı: [yaris.md](yaris.md)
 - **v0.99.112** (21/12/2026, Fable Görev 40): **öğretim yolu** (`?yaris=2`): yedi kısa ders (`js/ogretim.js`), sonra tırmanma yarışı; kilitli "Ranked: 3 maç sonra" satırı, `?ogretim=0` atlar. `tools/canli-uctan.js tirman` gerçek Worker'a karşı uçtan uca deneme. Anahtar kapalıyken değişen bir şey yok. Ayrıntı: [yaris.md](yaris.md)
 - **v0.99.111** (21/12/2026, Fable Görev 39): **canlı 1v1 tırmanma yarışı** (`?yaris=2` → Yarışma → Rakip ara). Yalnız canlı rakip; beklerken ısınma kuyusu, sıradan çıkılabilir; önce bitişe varan, tavanda (90 sn, `?tavan=N`) yüksekte olan kazanır. Ayrı kuyruk (`tirman:<tavan>:<boy>`), protokol sürümü aynı. Worker kodu hazır, **dağıtılmadı**: dağıtılana dek giriş "Canlı: yakında". Telefon §128.

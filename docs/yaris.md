@@ -180,5 +180,6 @@ Bunlar satılmaz, yalnız yarışla kazanılır (Törehan 15/12 ve 21/12).
 - Yeniden: bugün yeni arama (aynı rakiple rövanş yok); rövanş istenirse ayrı iş.
 - Ranked için koşu doğrulaması: girdi kaydını sunucuda yeniden oynatma (bugün yalnız makul denetimleri ve akış denetimi var).
 - Ranked iki telefonla denenecek (§130), göç 002 ve Worker dağıtımından sonra.
-- Ranked herkese açılmadan: `privacy.html` metni (rank kaydı, saklama süresi), kalıcı giriş (Google/Apple; bugün yalnız anonim hesap, cihaz silinirse rank kaybolur), sezon sonu ödülü ve sıralama tablosu.
+- Ranked'de aynı kişi iki cihazla (iki anonim hesap) kendine karşı oynayıp puan toplayabilir; denetimi yok.
+- Ranked herkese açılmadan: kalıcı giriş (Google/Apple; bugün yalnız anonim hesap, cihaz silinirse rank kaybolur), sezon sonu ödülü ve sıralama tablosu.
 - Öğretim yolu telefonda denenecek (§129): hangi derste takılınıyor, metinler anlaşılıyor mu.
