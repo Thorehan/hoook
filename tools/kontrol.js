@@ -12,6 +12,24 @@ for (const dir of ['js', 'js/dil', 'tools']) for (const f of fs.readdirSync(path
 }
 if (fs.existsSync(path.join(root, 'sw.js'))) { try { execFileSync(process.execPath, ['--check', path.join(root, 'sw.js')], { stdio: 'pipe' }); } catch (e) { fail('sw.js sözdizimi'); } }
 
+// 1b) aynı ad bir dosyanın en dış kapsamında iki kez tanımlanmasın (v0.99.115: screens.js'te ikinci "var OGR" haritayı boş bırakmıştı).
+// Dosyalar tek işlev içinde, iki boşluk girintili; yalnız o girintideki ve girintisiz satırlara bakılır.
+for (const dir of ['js']) for (const f of fs.readdirSync(path.join(root, dir))) {
+  if (!f.endsWith('.js')) continue;
+  const gor = {};
+  fs.readFileSync(path.join(root, dir, f), 'utf8').split(/\r?\n/).forEach((l, i) => {
+    const m = /^( {2}|)(?:async )?(var|let|const|function)\*? +([\w$].*)$/.exec(l); if (!m) return;
+    const ad = [];
+    if (m[2] === 'function') ad.push(/^[\w$]+/.exec(m[3])[0]);
+    else { let d = 0, q = '', bas = true; for (let k = 0; k < m[3].length; k++) { const c = m[3][k];
+      if (q) { if (c === '\\') k++; else if (c === q) q = ''; continue; }
+      if (bas) { const a = /^\s*([\w$]+)/.exec(m[3].slice(k)); if (a) { ad.push(a[1]); k += a[0].length - 1; } bas = false; continue; }
+      if (c === '/' && m[3][k + 1] === '/') break;
+      if (c === "'" || c === '"' || c === '`') q = c; else if ('([{'.includes(c)) d++; else if (')]}'.includes(c)) d--; else if (c === ',' && d === 0) bas = true; else if (c === ';' && d <= 0) break; } }
+    for (const a of ad) { const k = m[1].length + a; if (gor[k]) fail(`${dir}/${f}: "${a}" iki kez tanımlı (satır ${gor[k]} ve ${i + 1})`); else gor[k] = i + 1; }
+  });
+}
+
 // 2) index.html'in yüklediği yerel dosyalar diskte mi, servis çalışanı listesinde mi, sürüm etiketi aynı mı
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
