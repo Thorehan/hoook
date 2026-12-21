@@ -1651,7 +1651,7 @@
     cancelAnimationFrame(prRaf);
     (function tick(now) {
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      onizlemeCiz(c, w, h, reduceMotion ? 900 : now, L, false, '#1c1838', 1.3);
+      onizlemeCiz(c, w, h, reduceMotion ? 900 : now, L, false, CILA ? '#17111c' : '#1c1838', 1.3); // v0.99.121: Dilim 6, yalnız ?cila=1
       if (!reduceMotion) prRaf = requestAnimationFrame(tick);
     })(performance.now());
   }
