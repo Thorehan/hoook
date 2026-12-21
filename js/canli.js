@@ -162,8 +162,9 @@
     setTimeout(function () { son('yok', false); }, 8000);
     try {
       fetch(ODA.adres('/oda/saglik'), { method: 'GET', credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (j) {
-        RSAGLIK = j && j.tirmanRanked === true ? 'var' : 'yok';
-        son(j && Array.isArray(j.eslesmeModlar) && j.eslesmeModlar.indexOf('tirman') >= 0 ? 'var' : 'yok', true);
+        var kuyu = !(j && typeof j.kuyu === 'string') || j.kuyu === W.KuyuYaris.imza(); // v0.99.127: sunucunun kuyuları başka sürümden → "yakında" (eski sunucu alanı göndermez)
+        RSAGLIK = j && j.tirmanRanked === true && kuyu ? 'var' : 'yok';
+        son(kuyu && j && Array.isArray(j.eslesmeModlar) && j.eslesmeModlar.indexOf('tirman') >= 0 ? 'var' : 'yok', true);
       }, function () { son('yok', false); });
     } catch (e) { son('yok', false); }
   }

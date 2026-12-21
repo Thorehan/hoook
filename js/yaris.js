@@ -99,7 +99,26 @@
     def.H = def.start[1] - taban;
     return def;
   }
-  var api = { AYAR: AYAR, PARCALAR: P.PARCALAR, bul: bul, baglantiHata: baglantiHata, dizilim: dizilim, kuyu: kuyu, odulVer: odulVer, rng: rng };
+  // Bitiş çizgisinin yüksekliği (m), kuyu kurulmadan: yalnız dizilim ve son parçanın en üst halkası (kuyu().bitisM ile aynı; tools/tirman-ranked-test.js
+  // 3000 tohumda karşılaştırır). Oda sunucusu (sunucu/src/oda-cekirdek.js) bitişi maçın tohumundan bununla denetler (v0.99.127, Görev 50).
+  function cizgi(tohum, boy) {
+    var L = dizilim(tohum >>> 0, boy ? { hedefBoy: boy * 20 } : null), son = bul(L[L.length - 1]), u = AYAR.ilkU - AYAR.bitisPay, ust = 0;
+    for (var i = 0; i < L.length - 1; i++) u += bul(L[i]).h;
+    son.halka.forEach(function (h) { if (h[1] > ust) ust = h[1]; });
+    return (u + ust) / 20;
+  }
+  // Canlı maçta kuyunun tohumu odanın "basla" tohumundan bir kez üretilir (oyunda js/game.js kapKur → kapisma.js havuzTohum; aynı sayı, testte karşılaştırılır).
+  function odaCizgi(odaTohum, boy) { return cizgi(Math.floor(rng(odaTohum)() * 4294967296), boy); }
+  // Kuyu imzası: parçalar, dizilim kuralı ve üç tohumun dizilimi. İstemci ile sunucununki farklıysa (biri eski sürümde) canlı tırmanma kapalı görünür
+  // (js/canli.js); yoksa sunucu dürüst oyuncunun bitişini reddederdi. ?boy= ve ?tavan= etkilemez.
+  var IMZA = null;
+  function imza() {
+    if (IMZA) return IMZA;
+    var h = 2166136261, y = JSON.stringify([P.PARCALAR, AYAR.ilkU, AYAR.bitisPay].concat([1, 20261221, 4000000007].map(function (t) { return dizilim(t, { hedefBoy: 32500 }); })));
+    for (var i = 0; i < y.length; i++) { h ^= y.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return (IMZA = h.toString(16));
+  }
+  var api = { cizgi: cizgi, odaCizgi: odaCizgi, imza: imza, AYAR: AYAR, PARCALAR: P.PARCALAR, bul: bul, baglantiHata: baglantiHata, dizilim: dizilim, kuyu: kuyu, odulVer: odulVer, rng: rng };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuYaris = api;
 })(typeof window !== 'undefined' ? window : this);

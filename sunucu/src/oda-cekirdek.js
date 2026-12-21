@@ -22,8 +22,13 @@
 // v0.99.113 (Görev 41): Ranked eşleşme odası: D.ranked { sezon, k: { kuran, misafir: { uid, puan, guc } }, n, supheli, is }. "basla" iki tarafın
 // puanını da taşır (kademe rozeti); uid hiçbir iletide yok. Sonuç kesinleşince D.ranked.is yazılacak işi tutar: oda.js D1'e yazar
 // (tirman-rank.js), her koltuğa kendi "rank" iletisi gider. Olanaksız ya da şüpheli maçta (AG.makul, AG.rankedSupheli) puan yazılmaz. Rövanş yok.
+// v0.99.127 (Görev 50): bitiş çizgisini sunucu bilir: tırmanmada "bitirdim" gelince maçın tohumundan kuyu kurulur (istemciyle aynı dosya, js/yaris.js)
+// ve çizgisi M.cizgi'ye yazılır; altındaki bitiş reddedilir (AG.makul 'cizgi'). İletiler değişmedi, protokol aynı.
 import AG from '../../js/kapisma-ag.js';
+import YARIS from '../../js/yaris.js';
 import { temizAd } from './ad.js';
+
+YARIS.imza(); // yükleme sırasında bir kez: dizilim kodu ısınır, maçtaki ilk çizgi hesabı istek süresinden yemez (docs/yaris.md → Bitiş çizgisi)
 
 export const ODA_SURE = 10 * 60e3;   // bekleme odası: maç başlamazsa 10 dk sonra kapanır (yalnız beklerken işler; Fable 06/12)
 export const ODA_OMUR = 2 * 3600e3;  // bir oda en çok 2 saat (kod sonra yeniden kullanılabilir)
@@ -191,10 +196,11 @@ export class OdaCekirdek {
         if (!M || m.tur !== M.tur || simdi < M.baslaAn - 1000) break;
         let yeniD = false;
         if (m.d && !M.gecersiz[k]) {
-          const neden = AG.makul(M.mod, m.d, M.d[k], (simdi - M.baslaAn) / 1000, M.boy);
+          if (M.mod === 'tirman' && m.d.won && M.cizgi == null) M.cizgi = YARIS.odaCizgi(M.tohum, M.boy);
+          const neden = AG.makul(M.mod, m.d, M.d[k], (simdi - M.baslaAn) / 1000, M.boy, M.cizgi);
           if (neden) { M.gecersiz[k] = neden; this.kalici = true; }
           else {
-            const R = D.ranked; if (R) { R.n[k]++; const sp = !R.supheli[k] && AG.rankedSupheli(m.d, M.d[k], R.n[k], M.boy); if (sp) { R.supheli[k] = sp; this.kalici = true; } }
+            const R = D.ranked; if (R) { R.n[k]++; const sp = !R.supheli[k] && AG.rankedSupheli(m.d, M.d[k], R.n[k], M.cizgi); if (sp) { R.supheli[k] = sp; this.kalici = true; } }
             M.d[k] = { T: m.d.T, m: m.d.m, maxVy: m.d.maxVy, won: !!m.d.won, bitisT: m.d.won ? m.d.bitisT : null, sondu: !!m.d.sondu, sonduT: m.d.sondu ? m.d.sonduT : null }; yeniD = true; }
         }
         // konum örnekleri ve (doğrulanmış) özet yalnız rakibe

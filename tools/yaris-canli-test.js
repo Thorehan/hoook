@@ -212,7 +212,7 @@ function Istemci(url, ad, guc, ek) {
     startKapisma: (mod, g0, t0, o) => { if (o && o.ag) I.basla(o.ag); }, kapAgIleti: m => I.ileti(m), yarisCanli: r => { I.yarisCanli++; I.sonRanked = r === true; }
   };
   const eski = { window: global.window, location: global.location, fetch: global.fetch };
-  global.window = { KuyuOnline: ONL, KuyuKapismaAg: AG, KuyuGame: G, KuyuGorunum: { yaris: true, kanca: true, hiz: true }, KuyuYaris: { AYAR: Object.assign({}, Y.AYAR, ek.ayar || {}) } };
+  global.window = { KuyuOnline: ONL, KuyuKapismaAg: AG, KuyuGame: G, KuyuGorunum: { yaris: true, kanca: true, hiz: true }, KuyuYaris: Object.assign({}, Y, { AYAR: Object.assign({}, Y.AYAR, ek.ayar || {}) }) };
   global.location = { search: '?canli=1' + (ek.ara || '') };
   if (ek.WebSocket) global.WebSocket = ek.WebSocket;
   for (const f of ['../js/oda.js', '../js/canli.js']) { delete require.cache[require.resolve(f)]; require(f); }
@@ -277,11 +277,11 @@ async function eskiSunucuTesti() {
   ok(gidenler.some(s => /"mod":"tirman","ayar":\{"tavan":90,"boy":\d+\}/.test(s)), 'tırmanma araması tavan ve uzunlukla gider');
   // /oda/saglik: eslesmeModlar yok → yok; varsa → var
   const eskiFetch = global.fetch;
-  for (const [cevap, beklenen] of [[{ ok: true, protokol: 3, destek: [1, 2, 3], oda: true, eslesme: true }, 'yok'], [{ ok: true, eslesmeModlar: AG.ESLESME_MODLAR }, 'var']]) {
+  for (const [cevap, beklenen] of [[{ ok: true, protokol: 3, destek: [1, 2, 3], oda: true, eslesme: true }, 'yok'], [{ ok: true, eslesmeModlar: AG.ESLESME_MODLAR }, 'var'], [{ ok: true, eslesmeModlar: AG.ESLESME_MODLAR, kuyu: Y.imza() }, 'var'], [{ ok: true, eslesmeModlar: AG.ESLESME_MODLAR, kuyu: 'baska' }, 'yok']]) {
     global.fetch = async () => ({ json: async () => cevap });
     const Z = new Istemci('http://eski.invalid', 'S', 2, { WebSocket: SahteWS });
     const v = await new Promise(r => Z.C.tirmanSaglik(r));
-    ok(v === beklenen, '/oda/saglik ' + (beklenen === 'var' ? 'tirman içeriyor → "Rakip ara"' : 'eski (eslesmeModlar yok) → "yakında"'));
+    ok(v === beklenen, '/oda/saglik ' + (beklenen === 'var' ? 'tirman içeriyor → "Rakip ara"' : cevap.kuyu ? 'kuyuları başka sürümden → "yakında"' : 'eski (eslesmeModlar yok) → "yakında"'));
   }
   global.fetch = async () => { throw new Error('ağ yok'); };
   const Z2 = new Istemci('http://eski.invalid', 'S2', 2, { WebSocket: SahteWS });

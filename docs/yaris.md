@@ -156,7 +156,7 @@ Yalnız `?yaris=2`. Tek tür: 1v1 tırmanma yarışı, yalnız canlı rakip; ça
 - **Puan (sunucuda, `sunucu/src/tirman-rank.js`, kural `js/rank.js` → `isle`):** galibiyet +25; yenilgi Bronze −10, Silver −13, Gold −16, Platinum −20, Diamond ve üstü −25; 0'ın altına inmez. Gizli güç Elo (başlangıç 1000, K 32). Berabere: görünen puan değişmez, gizli güç Elo'nun yarım sonucuyla biraz oynar. Terk ve kopma yenilgi. Kademeler ve rozetler bugünkü. Rövanş yok ("Yeniden" yeni aramadır).
 - **Sezon:** takvim ayı, Türkiye saati ("2026-12"). Yeni ayda puan, maç sayıları ve kademe sıfırdan; gizli güç taşınır.
 - **Kayıt:** D1 tablosu `tirman_rank` (göç `sunucu/goc/002-tirman-rank.sql`). Yalnız oda nesnesi yazar; istemcinin puan bildirdiği uç ya da ileti yok. Aynı maç iki kez yazılmaz (`son_mac`); yazılamazsa oda 5, 10, 15 … sn sonra 5 kez daha dener, oyuncuya "Rank puanı birazdan işlenecek" yazar. Kimlik hiçbir iletide yok, yazınca odadan silinir. 60 gün güncellenmeyen satır temizlenir (bugünkü kural).
-- **Hile sınırı:** bugünkü denetim (`makul`: 110 m/sn, tavan) + `rankedSupheli`: yükseklik azalıyor (`azalan`), sıçrıyor (`sicrama`), biten taraf kuyu boyunu (5 m payla, `RANKED.boyPay`) tırmanmamış (`boy`) ya da saniyede 0,8'den az özet yollamış (`seyrek`). Şüpheli ya da reddedilen maçta iki tarafa da puan yazılmaz, yalnız şüphelinin `supheli` sayacı artar. Ölçüm: 75 bot koşusunda yükseklik hiç azalmadı. **Düzeltme (v0.99.123):** bitiş çizgisi kuyuya göre 1625 m'nin en çok 4 m altında kalabiliyor (3000 kuyunun 194'ü); paysız denetim o kuyularda her kazananı şüpheli sayıyordu. Denetim sunucuda çalışır: Worker 21/12/2026'da dağıtıldı (sürüm 6122d8f8).
+- **Hile sınırı:** bugünkü denetim (`makul`: 110 m/sn, tavan) + `rankedSupheli`: yükseklik azalıyor (`azalan`), sıçrıyor (`sicrama`), bitiş akla yatkın olmayacak kadar hızlı (`hizli`, v0.99.127) ya da saniyede 0,8'den az özet yollamış (`seyrek`). Şüpheli ya da reddedilen maçta iki tarafa da puan yazılmaz, yalnız şüphelinin `supheli` sayacı artar. Ölçüm: 75 bot koşusunda yükseklik hiç azalmadı. Bitiş çizgisinin kendisi ayrı denetlenir (aşağıda "Bitiş çizgisi").
 - **Arayüz:** Yarışma şeridinde rozet, kademe, puan, maç/galibiyet ve "Ranked ara"; maç kartında iki oyuncunun rozeti; sonuç kartında bugünkü rank satırı. Sunucuda yoksa "Ranked: yakında".
 - **Ödül (deneme kaydı `save.yaris.odul`, gerçek cüzdan değil; `js/yaris.js` → `AYAR.odul`):** ateşböceği, Sıradan 12 / berabere 8 / yenilgi 6, Ranked 18 / 12 / 9, çıkan 0. Ölçek Kapışma'nın bugünkü maç ödülü (pass puanı 12/8/6). Günlük sınır da onunki: 1–5. maç tam, 6–10. yarım, sonrası beşte bir; iki tür aynı sayacı paylaşır.
 - **Protokol:** sürüm aynı (3). `/oda/saglik` → `tirmanRanked` (tablo yoksa false). Eski istemci yeni sunucuyla aynı iletileri alır; yeni istemci eski sunucuda "yakında" der.
@@ -171,6 +171,17 @@ Yalnız `?yaris=2`. Tek tür: 1v1 tırmanma yarışı, yalnız canlı rakip; ça
 - **Günlük temizlik:** Worker'ın zamanlanmış tetikleyicisi (`wrangler.toml` `[triggers]`, her gün Türkiye 04:17) bütün saklama temizliğini yapar (`index.js` → `scheduled`, `temizle`): 60 günü geçen ölçüm kimliği, sıralama, sınır ve rank kaydı; dünkü çift sayacı; süresi dolmuş oda kodları. Ölçüm gönderimindeki eski yol yedek olarak sürer.
 - **Kalan açık:** farklı ağdaki iki cihaz ya da hesap değiştiren biri bunları aşabilir; gerçek çözüm kalıcı giriş ve sunucuda yeniden oynatma.
 - **Dağıtım:** önce göç 003, sonra Worker (`docs/online-kurulum.md`).
+
+### Bitiş çizgisi (v0.99.127, Görev 50)
+
+- **Sunucu çizgiyi bilir.** Kuyuya göre çizgi 1621–1681 m arasında. Oda, "bitirdim" gelince maçın tohumundan çizgiyi hesaplar (`js/yaris.js` → `odaCizgi`; oyunla aynı dosya ve aynı dizilim kodu) ve altındaki bildirimi reddeder (`kapisma-ag.js` → `makul`, neden `cizgi`): o taraf kazanamaz, iki tarafa da puan yazılmaz, `supheli` sayacı artar. Eski 5 m'lik pay (`RANKED.boyPay`) kalktı; pay yok, çünkü motor koşuyu ancak tam metre çizgiye varınca bitirir. Kural canlı Sıradan tırmanmada da geçerli.
+- **Eşitlik:** 3000 oda tohumunda sunucunun çizgisi oyunun kurduğu kuyununkiyle aynı (0 fark); 100, 579 ve 3000 m'de 300'er tohum da. Tam çizgide biten geçer, 1 m altında biten reddedilir (`tools/tirman-ranked-test.js`).
+- **Süre akla yatkın mı:** ortalama hız (çizgi ÷ süre) 75 m/sn'yi geçerse maç şüpheli (`RANKED.hizUst`; 1625 m'de ≈22 sn altı). Ölçüm, 250 kuyu: tepki süresi sıfır olan hatasız bot ortanca 57,6, en çok 60,8 m/sn (en kısa 26,9 sn); 0,10 sn tepkili kusursuz bot ortanca 42,4, en çok 55,6 (en kısa 29,5 sn). Sınır, en hızlısının %23 üstünde. 110 m/sn'lik kesin ret aynı.
+- **İşlem süresi:** tam kuyu kurulmaz, yalnız dizilim ve son parçanın en üst halkası. Yerel `workerd`'de sıcakken 0,25 ms; dizilim kodu Worker yüklenirken ısıtıldığından yeni açılan nesnede ortanca 0,7 ms (ısıtmasız 7,8 ms). Maçta en çok bir kez hesaplanır. Ücretsiz sınır 10 ms. Paket 90 KB (sıkıştırılmış 25 KB).
+- **Protokol değişmedi (3):** iletiler aynı, eski istemci aynı biçimde oynar.
+- **Sürüm ayrılığı:** `/oda/saglik` artık `kuyu` (kuyuların kısa imzası, `js/yaris.js` → `imza`) döner. İstemcininki farklıysa canlı tırmanma "yakında" görünür; yoksa sunucu dürüst oyuncunun bitişini reddederdi. **`js/yaris-parca.js` ya da dizilim kuralı değişirse Worker da dağıtılmalı.**
+- **Dağıtım:** göç yok, yalnız Worker. Dağıtılana dek sunucuda v0.99.123 kuralı (5 m pay) sürer; istemci iki sunucuyla da çalışır.
+- **Kalan açık:** çizgiyi gerçekten geçmeden, akla yatkın sürede ve düzgün artan yüksekliklerle bitiş bildiren istemci yakalanmaz; bunun çözümü girdi kaydını sunucuda yeniden oynatmak (açık iş).
 
 ### Yarışla kazanılan ödüller (v0.99.118, Görev 45)
 
@@ -200,7 +211,6 @@ Satılmaz, yalnız yarışla kazanılır (Törehan 15/12 ve 21/12). Yalnız `?ya
 
 ## Açık işler
 
-- **Ranked'de bitiş çizgisini sunucu bilsin (yapılmadı, v0.99.125 notu):** sunucu kuyunun gerçek çizgisini bilmiyor, yalnız "en az 1620 m" bakıyor. Çizgi 1621–1681 m arasında olduğundan, 1620 m ile çizgi arasında bitiş bildiren bir hileci bu denetimden geçer (en çok ~60 m kazanç). Çözüm: oda, maçın tohumundan kuyuyu kurup (`js/yaris.js` → `kuyu`) `bitisM` ile karşılaştırır; pay (`RANKED.boyPay`) kalkar. Bakılacak: Worker paketinin boyu ve işlem süresi.
 - **Gerçek açılıştan önce (karar 21/12):** başarım sayıları (galibiyet, üç TAM, düşmeden, süre) maç sonucunu yazan sunucuya taşınır; kazanılanlar sunucuda bir `odul` tablosunda (oyuncu, eşya, sezon) tutulur ve maç kurulurken gönderilen eşya kimlikleri bu tabloyla süzülür. Bugün ikisi de istemcinin deneme kaydında.
 - Uzunluk telefonda `?boy=` ile denenecek (§127 telefon testi).
 - Canlı maç iki telefonla denenecek (§128), Worker dağıtıldıktan sonra.

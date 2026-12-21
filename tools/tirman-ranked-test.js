@@ -43,14 +43,22 @@ function kuralTesti() {
   ok(Y.odulVer(k, '2026-12-22', 'galip', false, PASS.kapismaKat) === 12 && k.odul.toplam === top + 12 && k.odul.bugun === 12, 'ertesi gün baştan, toplam sürer');
   ok([0, 9999, 10000, 35000, 59999, 60000].map(AG.rankedAralik).join() === '100,100,200,400,600,Infinity', 'aralık: ±100, 10 sn\'de bir +100, 60 sn\'den sonra herkes');
   const sp = AG.rankedSupheli;
-  ok(sp(ozet(1, 20), null, 1, 1625) === null && sp(ozet(1.5, 40), ozet(1, 20), 2, 1625) === null, 'olağan akış şüpheli değil');
-  ok(sp(ozet(2, 10), ozet(1, 20), 3, 1625) === 'azalan' && sp(ozet(2, 900), ozet(1.5, 20), 4, 1625) === 'sicrama', 'yükseklik azalırsa ya da sıçrarsa şüpheli');
-  ok(sp(ozet(40, 1500, true, 40), ozet(39.5, 1490), 80, 1625) === 'boy' && sp(ozet(40, 1630, true, 40), ozet(39.5, 1600), 10, 1625) === 'seyrek' && sp(ozet(40, 1630, true, 40), ozet(39.5, 1600), 80, 1625) === null, 'bitiren kuyu boyunu tırmanmış ve akış göndermiş olmalı');
-  // v0.99.123: bitiş çizgisi kuyuya göre 1625'in birkaç m altında olabilir; hiçbir kuyuda çizgide biten şüpheli sayılmaz
-  let alt = 0, kotu = 0; const KY = require('../js/yaris.js');
-  for (let t = 1; t <= 3000; t++) { const b = Math.ceil(KY.kuyu((t * 2654435761) >>> 0, { hedefBoy: 1625 * 20 }).bitisM); if (b < 1625) alt++; if (sp(ozet(40, b, true, 40), ozet(39.5, b - 20), 80, 1625)) kotu++; }
-  ok(alt > 0 && kotu === 0, '3000 kuyuda bitiş çizgisine varan şüpheli değil (' + alt + ' kuyuda çizgi 1625 m altında, ' + kotu + ' yanlış)');
-  ok(sp(ozet(40, 1619, true, 40), ozet(39.5, 1600), 80, 1625) === 'boy', 'çizginin altında bitirdiğini söyleyen yine şüpheli');
+  ok(sp(ozet(1, 20), null, 1) === null && sp(ozet(1.5, 40), ozet(1, 20), 2) === null, 'olağan akış şüpheli değil');
+  ok(sp(ozet(2, 10), ozet(1, 20), 3) === 'azalan' && sp(ozet(2, 900), ozet(1.5, 20), 4) === 'sicrama', 'yükseklik azalırsa ya da sıçrarsa şüpheli');
+  ok(sp(ozet(40, 1630, true, 40), ozet(39.5, 1600), 10, 1626.5) === 'seyrek' && sp(ozet(40, 1630, true, 40), ozet(39.5, 1600), 80, 1626.5) === null, 'bitiren akış göndermiş olmalı');
+  // v0.99.127 (Görev 50): bitiş süresi akla yatkın mı. Ölçülen en hızlı bot (tepki süresi sıfır) 60,8 m/sn, sınır 75
+  ok(AG.RANKED.hizUst === 75 && sp(ozet(21, 1630, true, 21), ozet(20.5, 1600), 80, 1626.5) === 'hizli' && sp(ozet(26.9, 1637, true, 26.8), ozet(26.5, 1615), 80, 1636.4) === null, 'sıfır tepkili botun en iyi süresi şüpheli değil, 21 sn\'lik bitiş şüpheli');
+  // v0.99.127: bitiş çizgisini sunucu tohumdan bilir; oyundaki kuyuyla aynı, altında biten reddedilir, tam çizgide biten geçer
+  const KAP = require('../js/kapisma.js'); let fark = 0, alt = 0, red = 0, kacan = 0;
+  for (let t = 1; t <= 3000; t++) {
+    const th = (t * 2654435761) >>> 0, c = Y.odaCizgi(th, 1625), b = Math.ceil(c), m = d => AG.makul('tirman', d, null, 41, 1625, c);
+    if (c !== KAP.parkur('tirman', KAP.havuzTohum('tirman', KAP.rng(th)), 0, null, null, 1625).bitisM) fark++; // oyunun yolu: game.js kapKur
+    if (b < 1625) alt++; if (m(ozet(40, b, true, 40)) !== null) red++; if (m(ozet(40, b - 1, true, 40)) !== 'cizgi') kacan++;
+  }
+  ok(fark === 0, '3000 oda tohumunda sunucunun çizgisi oyundaki kuyunun çizgisiyle aynı (' + fark + ' fark)');
+  ok(alt > 0 && red === 0 && kacan === 0, '3000 kuyuda tam çizgide biten geçer, 1 m altında biten reddedilir (' + alt + ' kuyuda çizgi 1625 m altında; ' + red + ' yanlış ret, ' + kacan + ' kaçan)');
+  let f2 = 0; for (const by of [100, 579, 3000]) for (let t = 1; t <= 300; t++) if (Y.odaCizgi(t * 7919, by) !== KAP.parkur('tirman', KAP.havuzTohum('tirman', KAP.rng(t * 7919)), 0, null, null, by).bitisM) f2++;
+  ok(f2 === 0, 'öbür uzunluklarda da aynı (?boy=)');
 }
 
 // ---------- 2) puan ----------
@@ -134,7 +142,7 @@ function odaKur(k, pa, pb) { // gerçek Oda nesnesi, sahte soketler
       ranked: { sezon: '2026-12', kuran: { uid: 'oda-a', puan: pa || 0, guc: 1000 }, misafir: { uid: 'oda-b', puan: pb || 0, guc: 1000 } } }) }))).json();
     O.kabul(a); O.kabul(b);
     await mesaj(a, { t: 'merhaba', p: AG.PROTOKOL, token: y.token, ad: 'A', gor: {}, enY: 1 }); await mesaj(b, { t: 'merhaba', p: AG.PROTOKOL, token: y.token2, ad: 'B', gor: {}, enY: 1 });
-    return a.gelen.find(m => m.t === 'basla');
+    const bas = a.gelen.find(m => m.t === 'basla'); CIZGI = Math.ceil(Y.odaCizgi(bas.tohum, bas.boy)); return bas;
   };
   return { O, a, b, mesaj, kur, env, alarm: () => alarm, bul: (ws, t) => ws.gelen.find(m => m.t === t), kapat: () => clearInterval(O.tik) };
 }
@@ -148,7 +156,8 @@ async function oyna(H, bas, fa, fb, sn) { // iki taraf 0,5 sn'de bir özet yolla
     if (y) await H.mesaj(H.b, { t: 'k', tur: 1, o: [], d: y });
   }
 }
-const tirman = (hiz, bit) => s => (bit && s >= bit ? ozet(bit, 1630, true, bit) : ozet(s, Math.min(1624, Math.round(s * hiz))));
+let CIZGI = 1630; // o maçın bitiş çizgisi (tam metre); odaTesti her odada ayarlar
+const tirman = (hiz, bit) => s => (bit && s >= bit ? ozet(bit, CIZGI, true, bit) : ozet(s, Math.min(1624, Math.round(s * hiz))));
 async function odaTesti() {
   { const k = yeniDB(), H = odaKur(k, 40, 620), bas = await H.kur();
     ok(bas && bas.ranked === true && bas.puan.kuran === 40 && bas.puan.misafir === 620 && bas.tavan === 90 && bas.boy === 1625, 'basla: iki puan; tavan ve uzunluk sabit (URL ayarı yok sayılır)');
@@ -171,6 +180,12 @@ async function odaTesti() {
   { const k = yeniDB(), H = odaKur(k), bas = await H.kur(); // akışta geriye giden yükseklik (oynanmış istemci)
     await oyna(H, bas, s => (s === 20 ? ozet(20, 770) : tirman(40, 40)(s)), tirman(30), 41); const ra = H.bul(H.a, 'rank');
     ok(H.bul(H.a, 'sonuc').kazanan === 'kuran' && ra.supheli && !ra.degisim && satirAl(k, 'oda-a').supheli === 1 && satirAl(k, 'oda-a').mac === 0 && !satirAl(k, 'oda-b'), 'şüpheli akış: puan yazılmaz, sayaç 1; rakip etkilenmez'); H.kapat(); }
+  { const k = yeniDB(), H = odaKur(k), bas = await H.kur(); // çizginin 1 m altında "bitirdim" (v0.99.127): reddedilir, puan yok
+    await oyna(H, bas, s => (s >= 41 ? ozet(41, CIZGI - 1, true, 41) : tirman(40)(s)), tirman(30), 95); const y = satirAl(k, 'oda-a'), s = H.bul(H.b, 'sonuc');
+    ok(s && s.neden === 'gecersiz' && s.kazanan === 'misafir' && y && y.supheli === 1 && y.puan === 0 && !satirAl(k, 'oda-b'), 'çizginin 1 m altında bitiş bildirimi reddedilir: kazanamaz, puan yazılmaz, sayaç artar'); H.kapat(); }
+  { const k = yeniDB(), H = odaKur(k), bas = await H.kur(); // çizgiye 21 sn'de varan (en hızlı bottan hızlı)
+    await oyna(H, bas, tirman(77, 21), tirman(30), 22); const y = satirAl(k, 'oda-a'), ra = H.bul(H.a, 'rank');
+    ok(ra && ra.supheli && y.supheli === 1 && y.puan === 0 && !satirAl(k, 'oda-b'), 'akla yatkın olmayan süre (21 sn): puan yazılmaz, sayaç artar'); H.kapat(); }
   { const k = yeniDB(), H = odaKur(k), bas = await H.kur(); // olanaksız bitiş (110 m/sn üstü)
     await oyna(H, bas, s => (s >= 5 ? ozet(5, 1630, true, 5) : tirman(40)(s)), tirman(30), 95); const y = satirAl(k, 'oda-a'), rs = H.bul(H.b, 'rank');
     ok(H.bul(H.b, 'sonuc') && rs && rs.supheli && y && y.supheli === 1 && y.puan === 0 && !satirAl(k, 'oda-b'), 'olanaksız bitiş: puan yazılmaz, sayaç artar'); H.kapat(); }

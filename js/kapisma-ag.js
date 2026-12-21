@@ -39,16 +39,17 @@
   // v0.99.113 (Görev 41, docs/yaris.md → Ranked): tırmanma Ranked denemesi. Aramada mod adı RANKED.mod (ESLESME_MODLAR'da değil: eski sunucu
   // "gecersiz" der); odada mod yine 'tirman'. Tavan ve uzunluk sabit (TIRMAN varsayılanı). Eşleşme görünen rank puanına göre (Fable Görev 41);
   // olcu 'guc' yapılırsa gizli güce (Elo) göre. Aralık ±aralik, her adimMs'de +artis, herkesMs'den sonra sınırsız. yoklaMs: istemci bekleyeni bu aralıkla yeniden baktırır.
-  var RANKED = { mod: 'tirman-ranked', olcu: 'puan', aralik: 100, artis: 100, adimMs: 10000, herkesMs: 60000, yoklaMs: 10000, ciftUst: 3, boyPay: 5 }; // ciftUst (v0.99.116): aynı iki oyuncunun günde puana sayılan en çok maçı
+  var RANKED = { mod: 'tirman-ranked', olcu: 'puan', aralik: 100, artis: 100, adimMs: 10000, herkesMs: 60000, yoklaMs: 10000, ciftUst: 3, hizUst: 75 }; // ciftUst (v0.99.116): aynı iki oyuncunun günde puana sayılan en çok maçı; hizUst (v0.99.127): bitişte ortalama m/sn üst sınırı (aşağıda)
   function rankedAralik(ms) { return ms >= RANKED.herkesMs ? Infinity : RANKED.aralik + RANKED.artis * Math.floor(Math.max(0, ms) / RANKED.adimMs); }
-  // Ranked'de makul()'e ek denetim: neden (metin) ya da null. onceki: aynı tarafın önceki özeti, n: gelen özet sayısı (bu dahil), boy: uzunluk m.
-  // Yükseklik en yüksek noktadır, hiç azalmaz; bitiren en az uzunluk kadar yükselmiştir; istemci saniyede 2 özet yollar (en az 0,8 beklenir).
-  // boyPay (v0.99.123): bitiş çizgisi son halkanın altında; kuyuya göre istenen boydan en çok 4 m aşağıda kalır (1625'te kuyuların ~%6'sı). Paysız
-  // denetim o kuyularda her kazananı şüpheli sayıyordu.
-  function rankedSupheli(d, onceki, n, boy) {
+  // Ranked'de makul()'e ek denetim: neden (metin) ya da null. onceki: aynı tarafın önceki özeti, n: gelen özet sayısı (bu dahil), cizgi: bitiş çizgisi m (bitişte).
+  // Yükseklik en yüksek noktadır, hiç azalmaz; istemci saniyede 2 özet yollar (en az 0,8 beklenir).
+  // hizUst (v0.99.127, Görev 50): çizgi ÷ süre bundan büyükse bitiş akla yatkın değil (1625 m'lik kuyuda ≈22 sn altı). Ölçüm: tepki süresi SIFIR, hatasız
+  // bot 250 kuyuda ortanca 57,6, en çok 60,8 m/sn; 0,10 sn tepkili kusursuz bot en çok 55,6. Sınır en hızlısının %23 üstünde.
+  // Çizginin altında "bitirdim" diyen burada değil makul()'de reddedilir ('cizgi'): sunucu çizgiyi maçın tohumundan bilir, pay yok.
+  function rankedSupheli(d, onceki, n, cizgi) {
     if (onceki && d.m < onceki.m) return 'azalan';
     if (onceki && d.m - onceki.m > Math.max(0, d.T - onceki.T) * UST.tirmanis.diger + 60) return 'sicrama';
-    if (d.won && d.m < boy - RANKED.boyPay) return 'boy';
+    if (d.won && cizgi && cizgi / d.bitisT > RANKED.hizUst) return 'hizli';
     if (d.won && n < d.bitisT * 0.8) return 'seyrek';
     return null;
   }
@@ -146,14 +147,16 @@
   }
   // Olanaksız özet mi (sunucu yalnız imkânsızı reddeder; Fable 05/12). gercekSn: maç başlangıcından beri geçen gerçek saniye.
   // onceki: aynı tarafın bir önceki özeti. Dönüş: neden (metin) ya da null.
-  // boy (yalnız tırmanma): odanın uzunluğu m; bitiş süresi alt sınırı uzunluğa göre
-  function makul(mod, d, onceki, gercekSn, boy) {
+  // boy (yalnız tırmanma): odanın uzunluğu m; bitiş süresi alt sınırı uzunluğa göre. cizgi (yalnız tırmanma, v0.99.127): bitiş çizgisi m;
+  // motor koşuyu ancak tam metre çizgiye varınca bitirir, onun altında "bitirdim" olanaksızdır
+  function makul(mod, d, onceki, gercekSn, boy, cizgi) {
     if (!d || typeof d !== 'object') return 'bicim';
     var sayi = function (v) { return typeof v === 'number' && isFinite(v); };
     if (!sayi(d.T) || !sayi(d.m) || !sayi(d.maxVy) || d.T < 0 || d.m < 0 || d.maxVy < 0) return 'bicim';
     if (gercekSn != null && d.T > gercekSn + 3) return 'zaman';                 // sim gerçek saatten öne geçemez
     if (d.maxVy > UST.hiz[mod === 'otuz' ? 'otuz' : 'diger']) return 'hiz';
     if (d.won) { if ((mod !== 'yaris' && mod !== 'tirman') || !sayi(d.bitisT) || d.bitisT < (mod === 'tirman' ? (boy || TIRMAN.boy) / UST.tirmanHiz : UST.tepe) || d.bitisT > d.T + 0.01) return 'tepe'; }
+    if (d.won && mod === 'tirman' && cizgi != null && d.m < cizgi) return 'cizgi';
     if (d.sondu && (mod !== 'su' || !sayi(d.sonduT) || d.sonduT > d.T + 0.01)) return 'su';
     if (onceki) {
       if (d.T + 0.01 < onceki.T) return 'geri';
