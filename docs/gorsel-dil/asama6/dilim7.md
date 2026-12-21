@@ -55,4 +55,5 @@ Duman denemesi (gerçek Chrome, konsol 0 hata, dış istek yok): **kapalı geçt
 
 - Yedi dilim tamam, hepsi anahtarın arkasında. Öntanımlı yapılması ayrı karar (Törehan'ın telefonda bakmasından sonra).
 - Rank ödülleri sayfası (`?yaris=2`) ve öğretim ekranları (`?yaris=2`) bu dizinin dışında kaldı.
+- **Yatay dil seçimi (kapalı görünüş, sıradaki bir sürüme katılacak; Fable 21/12):** ilk açılıştaki dil ekranında logo kutusu üstten 22 px (844×390) ya da 37 px (640×360) taşıyor; düğmeler kullanılabiliyor. Çözüm: `#ekGiris`'teki v0.99.125 kuralının `#ekDil`'e de yazılması.
 - Telefonda denenmedi.
