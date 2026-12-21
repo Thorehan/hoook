@@ -147,10 +147,10 @@ function odaTesti() {
 }
 
 // ---------- 4) bayt bayt: v0.99.110 sunucusu ile aynı ----------
-function eskiKopya() {
+function eskiKopya(etiket) { // etiket: karşılaştırılan sürüm (tools/tirman-ranked-test.js başka sürüm verir)
   const kok = fs.mkdtempSync(path.join(os.tmpdir(), 'hoook-eski-'));
   // karşılaştırma tabanı: bu sürümün değişikliklerinden önceki commit (v0.99.110 = geri-donus-v0.99.110)
-  const taban = execFileSync('git', ['rev-parse', 'geri-donus-v0.99.110^{commit}'], { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  const taban = execFileSync('git', ['rev-parse', (etiket || 'geri-donus-v0.99.110') + '^{commit}'], { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
   const al2 = f => { const h = path.join(kok, f); fs.mkdirSync(path.dirname(h), { recursive: true }); fs.writeFileSync(h, execFileSync('git', ['show', taban + ':' + f], { cwd: path.join(__dirname, '..') })); };
   for (const f of ['sunucu/package.json', 'sunucu/src/kuyruk-cekirdek.js', 'sunucu/src/kuyruk.js', 'sunucu/src/oda.js', 'sunucu/src/oda-cekirdek.js', 'sunucu/src/ad.js', 'js/kapisma-ag.js']) al2(f);
   return kok;
@@ -162,9 +162,9 @@ function sabitRastgele(f) { // aynı rastgele sayılar ve aynı saat: iki sürü
   Date.now = () => (t += 7);
   return Promise.resolve().then(f).finally(() => { Object.defineProperty(globalThis, 'crypto', { value: gercek, configurable: true, writable: true }); Date.now = eskiNow; });
 }
-async function senaryo(KuyrukS, OdaS, CekS) { // kuyruk + eşleşme odası iletileri (üç mod), sıralı ham metin
+async function senaryo(KuyrukS, OdaS, CekS, modlar) { // kuyruk + eşleşme odası iletileri (üç mod), sıralı ham metin
   const out = [];
-  for (const mod of ['yaris', 'otuz', 'su']) {
+  for (const mod of modlar || ['yaris', 'otuz', 'su']) {
     const N = sahteOdalar(OdaS), Q = new KuyrukS(sahteCtx(), { ODA: N.ODA });
     const A = soket(), B = soket(); Q.kabul(A, 'ipA'); Q.kabul(B, 'ipB');
     await Q.webSocketMessage(A, JSON.stringify({ t: 'ara', p: AG.PROTOKOL, mod })); await Q.webSocketMessage(B, JSON.stringify({ t: 'ara', p: AG.PROTOKOL, mod }));
@@ -204,11 +204,12 @@ async function baytTesti() {
 function Istemci(url, ad, guc, ek) {
   const I = this; I.ad = ad; I.guc = guc; I.durumlar = []; I.maclar = []; I.olaylar = []; I.menu = 0; I.yarisCanli = 0;
   ek = ek || {};
-  const ONL = { ayar: () => ({ url }), acik: () => false, kancaAcik: () => true, yerelKilit: () => false }; // kanca 2 denemesi: online kapalı
+  const ONL = { ayar: () => ({ url }), acik: () => false, kancaAcik: () => true, yerelKilit: () => false, // kanca 2 denemesi: online kapalı
+    rankedAcik: () => !!ek.belge, rankedBelge: yeni => ek.belge ? Promise.resolve(typeof ek.belge === 'function' ? ek.belge(yeni) : ek.belge) : Promise.reject(new Error('giriş yok')) }; // v0.99.113
   const G = {
     save: () => ({ profile: { name: ad } }), kusanilan: () => ({}), enYuksek: () => 999,
     kapAgMacta: () => !!I.mac, kapOlay: (tur, sn) => I.olaylar.push([tur, sn]), anaMenu: () => { I.menu++; I.mac = null; },
-    startKapisma: (mod, g0, t0, o) => { if (o && o.ag) I.basla(o.ag); }, kapAgIleti: m => I.ileti(m), yarisCanli: () => { I.yarisCanli++; }
+    startKapisma: (mod, g0, t0, o) => { if (o && o.ag) I.basla(o.ag); }, kapAgIleti: m => I.ileti(m), yarisCanli: r => { I.yarisCanli++; I.sonRanked = r === true; }
   };
   const eski = { window: global.window, location: global.location, fetch: global.fetch };
   global.window = { KuyuOnline: ONL, KuyuKapismaAg: AG, KuyuGame: G, KuyuGorunum: { yaris: true, kanca: true, hiz: true }, KuyuYaris: { AYAR: Object.assign({}, Y.AYAR, ek.ayar || {}) } };
@@ -218,7 +219,7 @@ function Istemci(url, ad, guc, ek) {
   I.O = global.window.KuyuOda; I.C = global.window.KuyuCanli;
   global.window = eski.window; global.location = eski.location;
 }
-Istemci.prototype.sira = function () { const I = this; I.R = I.C.tirmanAra(dd => I.durumlar.push(dd)); return I.R; };
+Istemci.prototype.sira = function (ranked) { const I = this; I.R = I.C.tirmanAra(dd => I.durumlar.push(dd), ranked); return I.R; };
 Istemci.prototype.basla = function (g) { // game.js kapKur + kapAgGonder: ağ maçı, oyuncu yerine bot
   const I = this, tohum = K.havuzTohum(g.mod, K.rng(g.tohum));
   clearInterval(I.iv);
@@ -240,6 +241,7 @@ Istemci.prototype.ileti = function (m) {
   const mac = this.mac; if (!mac) return;
   if (m.t === 'k') mac.M.rakip.ekle(m.o, m.d);
   else if (m.t === 'sonuc' && m.tur === mac.g.tur) { mac.sonuc = m; clearInterval(this.iv); }
+  else if (m.t === 'rank') mac.rank = m; // v0.99.113
   else if (m.t === 'ayrildi') mac.rovans = m;
 };
 function agsiz(tohum, gA, gB, tavan, boy) { // aynı botların ağsız maçı
@@ -349,7 +351,7 @@ async function uctanUca() {
   } finally { k.sunucu.close(); }
 }
 
-module.exports = { Istemci, agsiz };
+module.exports = { Istemci, agsiz, eskiKopya, sabitRastgele, senaryo, sahteCtx, soket, sahteOdalar };
 if (require.main === module) (async () => {
   kuralTesti();
   await kuyrukTesti();

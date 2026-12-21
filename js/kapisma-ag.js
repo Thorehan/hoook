@@ -36,6 +36,20 @@
     return { tavan: k(o.tavan, TIRMAN.tavanAlt, TIRMAN.tavanUst, TIRMAN.tavan), boy: k(o.boy, TIRMAN.boyAlt, TIRMAN.boyUst, TIRMAN.boy) };
   }
   function kuyrukAnahtar(mod, ayar) { if (mod !== 'tirman') return mod; var a = tirmanAyar(ayar); return 'tirman:' + a.tavan + ':' + a.boy; }
+  // v0.99.113 (Görev 41, docs/yaris.md → Ranked): tırmanma Ranked denemesi. Aramada mod adı RANKED.mod (ESLESME_MODLAR'da değil: eski sunucu
+  // "gecersiz" der); odada mod yine 'tirman'. Tavan ve uzunluk sabit (TIRMAN varsayılanı). Eşleşme görünen rank puanına göre (Fable Görev 41);
+  // olcu 'guc' yapılırsa gizli güce (Elo) göre. Aralık ±aralik, her adimMs'de +artis, herkesMs'den sonra sınırsız. yoklaMs: istemci bekleyeni bu aralıkla yeniden baktırır.
+  var RANKED = { mod: 'tirman-ranked', olcu: 'puan', aralik: 100, artis: 100, adimMs: 10000, herkesMs: 60000, yoklaMs: 10000 };
+  function rankedAralik(ms) { return ms >= RANKED.herkesMs ? Infinity : RANKED.aralik + RANKED.artis * Math.floor(Math.max(0, ms) / RANKED.adimMs); }
+  // Ranked'de makul()'e ek denetim: neden (metin) ya da null. onceki: aynı tarafın önceki özeti, n: gelen özet sayısı (bu dahil), boy: uzunluk m.
+  // Yükseklik en yüksek noktadır, hiç azalmaz; bitiren en az uzunluk kadar yükselmiştir; istemci saniyede 2 özet yollar (en az 0,8 beklenir).
+  function rankedSupheli(d, onceki, n, boy) {
+    if (onceki && d.m < onceki.m) return 'azalan';
+    if (onceki && d.m - onceki.m > Math.max(0, d.T - onceki.T) * UST.tirmanis.diger + 60) return 'sicrama';
+    if (d.won && d.m < boy) return 'boy';
+    if (d.won && n < d.bitisT * 0.8) return 'seyrek';
+    return null;
+  }
   var ORNEK_HZ = 10, PAKET_MS = 500;           // konum örneği saniyede 10, sunucuya yarım saniyede bir paket
   var KOPMA_MS = 5000;                          // maçta bu kadar haber gelmezse kopmuş sayılır, rakip kazanır
   var GECIKME = 0.8;                            // rakip en az bu kadar sim sn geriden çizilir (ağ titremesine pay)
@@ -201,7 +215,7 @@
       bitisT: d.bitisT, sondu: st === 3, donus: 0, akis: 0, tam: 0, kanca: 0, bos: 0, donuk: donuk && this.t > this.gec + 1.5, kopuk: this.kopuk };
   };
 
-  var api = { ESLESME_MODLAR: ESLESME_MODLAR, TIRMAN: TIRMAN, tirmanAyar: tirmanAyar, kuyrukAnahtar: kuyrukAnahtar, AgKaynagi: AgKaynagi, UST: UST, PROTOKOL: PROTOKOL, PROTOKOL_DESTEK: PROTOKOL_DESTEK, ODA_PUAN: ODA_PUAN, ODA_MAKARA: ODA_MAKARA, ISTEMCI_P: ISTEMCI_P, otuzPuan: otuzPuan, odaKural: odaKural, odaMakara: odaMakara, ALFABE: ALFABE, KOD_UZ: KOD_UZ, SINIR: SINIR, MODLAR: MODLAR, ORNEK_HZ: ORNEK_HZ, PAKET_MS: PAKET_MS,
+  var api = { ESLESME_MODLAR: ESLESME_MODLAR, RANKED: RANKED, rankedAralik: rankedAralik, rankedSupheli: rankedSupheli, TIRMAN: TIRMAN, tirmanAyar: tirmanAyar, kuyrukAnahtar: kuyrukAnahtar, AgKaynagi: AgKaynagi, UST: UST, PROTOKOL: PROTOKOL, PROTOKOL_DESTEK: PROTOKOL_DESTEK, ODA_PUAN: ODA_PUAN, ODA_MAKARA: ODA_MAKARA, ISTEMCI_P: ISTEMCI_P, otuzPuan: otuzPuan, odaKural: odaKural, odaMakara: odaMakara, ALFABE: ALFABE, KOD_UZ: KOD_UZ, SINIR: SINIR, MODLAR: MODLAR, ORNEK_HZ: ORNEK_HZ, PAKET_MS: PAKET_MS,
     KOPMA_MS: KOPMA_MS, GECIKME: GECIKME, GECIKME_UST: GECIKME_UST, kodTemiz: kodTemiz, kodGecerli: kodGecerli, kodUret: kodUret, ozet: ozet, sonMu: sonMu,
     agKarar: agKarar, zorlaKarar: zorlaKarar, makul: makul, ornek: ornek, araDeger: araDeger };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

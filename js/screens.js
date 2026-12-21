@@ -462,7 +462,9 @@
     show('ekAna');
     homeSonra();
   }
+  var girisErtelendi = false; // v0.99.113: öğretimden Yarışma'ya ilk geçişte günlük giriş penceresi araya girmez; ana ekrana sonraki gelişte açılır
   function homeSonra() {
+    if (girisErtelendi) { girisErtelendi = false; return; }
     // günlük giriş: bugün alınmadıysa ana menüye ilk gelişte bir kez göster
     var gd = G.giris();
     if (gd.hazir && girisSorulan !== G.dailyInfo().key) { girisSorulan = G.dailyInfo().key; openGiris(); }
@@ -696,9 +698,10 @@
     // tanımıyorsa (Worker henüz dağıtılmadı) ya da canlı kapalıysa "Canlı: yakında" (dokunulmaz).
     var yrb = $('yarisRakip');
     var yrDurum = function (d) { yrb.hidden = !!(OGR && !OGR.bitti(save().yaris)); yrb.disabled = d !== 'var'; yrb.classList.toggle('oz-kilit', d !== 'var'); yrb.textContent = tx(d === 'yok' ? 'Canlı: yakında' : 'Rakip ara'); };
-    var yrKur = function () { var YC = window.KuyuCanli; if (YC && YC.tirmanAcik && YC.tirmanAcik()) { yrDurum('soruluyor'); YC.tirmanSaglik(yrDurum); } else yrDurum('yok'); };
+    var yrKur = function () { var YC = window.KuyuCanli; if (YC && YC.tirmanAcik && YC.tirmanAcik()) { yrDurum('soruluyor'); YC.tirmanSaglik(function (d) { yrDurum(d); yarisRankCiz(); }); } else yrDurum('yok'); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', yrKur); else setTimeout(yrKur, 0); // js/canli.js bu dosyadan sonra yüklenir
     yrb.addEventListener('click', function () { if (!yrb.disabled && G.yarisCanli) G.yarisCanli(); });
+    $('yarisRankedBtn').addEventListener('click', yarisRankBas); // v0.99.113 (Görev 41)
   }
   $('kapSiradanBtn').addEventListener('click', function () { kapGorunum('kapMod'); });
   $('kapRankedBtn').addEventListener('click', kapRanked);
@@ -967,11 +970,36 @@
   // v0.99.112 (Görev 40, js/ogretim.js): yarış şeridi: öğretim bitene dek "Öğretim n/7", bitince yarış ve kilitli Ranked satırı
   function yarisSeritCiz() {
     if (!OGR) return;
-    var y = save().yaris, b = OGR.bitti(y), k = OGR.rankedKalan(y), r = $('yarisRanked');
+    var y = save().yaris, b = OGR.bitti(y);
     $('yarisSerit').querySelector('b').textContent = b ? tx('deneme: tırmanma yarışı') : tx('Öğretim {a}/{b}', { a: OGR.biten(y), b: OGR.SAYI });
     $('yarisBasla').textContent = tx(b || !OGR.biten(y) ? 'Başla' : 'Devam et');
     $('yarisRakip').hidden = !b;
-    r.hidden = !b; r.textContent = k > 0 ? tx('Ranked: {n} maç sonra', { n: k }) : tx('Ranked: yakında');
+    yarisRankCiz(true);
+  }
+  // v0.99.113 (Görev 41): Ranked satırı: kilitli (3 canlı Sıradan maçı) → sunucuda yoksa "yakında" → girişsizse "Ranked için giriş yap" → rozet, kademe,
+  // puan ve "Ranked" düğmesi. yrRank: son okunan rank (sunucudan); yrIs: istek sürüyor.
+  var yrRank = null, yrIs = false, yrHata = false;
+  function yarisRankCiz(tazele) {
+    if (!OGR) return;
+    var y = save().yaris, k = OGR.rankedKalan(y), r = $('yarisRanked'), d = $('yarisRankedBtn'), YC = window.KuyuCanli, ONL = window.KuyuOnline;
+    var var_ = !!(YC && YC.rankedVar && YC.rankedVar()), giris = var_ && ONL.rankedGirisVar();
+    r.hidden = !OGR.bitti(y); d.hidden = r.hidden || k > 0 || !var_;
+    if (k > 0 || !var_) { r.textContent = k > 0 ? tx('Ranked: {n} maç sonra', { n: k }) : tx('Ranked: yakında'); return; }
+    d.disabled = yrIs && !yrRank; d.textContent = tx(giris ? 'Ranked ara' : 'Ranked için giriş yap');
+    if (yrRank && giris) {
+      var K = window.KuyuRank.kademe(yrRank.puan);
+      r.innerHTML = IK.rozet(K, 'mini') + '<span>' + tx('Ranked: {k} · {p} puan', { k: window.KuyuRank.KADEMELER[K].ad, p: yrRank.puan }) + (yrRank.mac ? ' · ' + tx('{a} maç, {b} galibiyet', { a: yrRank.mac, b: yrRank.galibiyet }) : '') + '</span>';
+    } else r.textContent = yrHata ? tx('Ranked: bağlantı yok') : giris ? tx('Ranked: yükleniyor') : tx('Ranked: puanın hesabında tutulur');
+    if (giris && !r.hidden && (tazele || !yrRank) && !yrIs && !(yrHata && !tazele)) yarisRankAl();
+  }
+  function yarisRankAl() {
+    yrIs = true; yrHata = false;
+    window.KuyuOnline.rankedOku().then(function (v) { yrRank = v; yrHata = !v; }, function () { yrHata = true; }).then(function () { yrIs = false; yarisRankCiz(); });
+  }
+  function yarisRankBas() {
+    if (yrIs && !yrRank) return;
+    if (window.KuyuOnline.rankedGirisVar()) { G.yarisCanli(true); return; }
+    yarisRankAl(); yarisRankCiz(); // giriş: oyunun anonim hesabı açılır, rank okunur
   }
   function openYarisma(tur) {
     home(true); // geçen haftanın lig ödülü ve sayılar tazelensin
@@ -3582,6 +3610,7 @@
     hak: openHak,
     kapAc: function (g) { home(true); show('ekAna'); kapAc(g); }, // v0.99.35: sonuç kartından "Mod değiştir"
     kapEksik: function () { if (current === 'oyun') { home(true); show('ekAna'); } kapAc('eksik'); },
+    girisErtele: function () { girisErtelendi = true; },
     tablo: openYarisma, // skor tablosu (v0.73); v0.89: Sıralama sekmesi
     // sonuç kartındaki kısa yol: Dolap o ürünün önizlemesiyle açılır
     koleksiyon: function (tur, id) { openKol(tur, id); },

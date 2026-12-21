@@ -7,24 +7,30 @@
 // v0.99.111 (Görev 39): mod 'tirman' (tırmanma yarışı denemesi, AG.ESLESME_MODLAR) ayrı kuyrukta; ayar {tavan sn, boy m} kuyruk anahtarına
 // girer (AG.kuyrukAnahtar): yalnız tavanı ve uzunluğu aynı olanlar eşleşir. Öbür modların araması ve yanıtları bayt bayt aynı.
 // Kuyruk → istemci: sira {mod} (kuyruğa girdin) · eslesti {oda, token, koltuk, mod} · iptal (çıktın) · hata {kod: gecersiz | surum | cok | sure | sunucu}
+// v0.99.113 (Görev 41): tırmanma Ranked denemesi: ara {p, mod: 'tirman-ranked', belge} (Firebase kimlik belgesi) · yokla (istemci 10 sn'de bir:
+// aralık genişledi, yeniden bak). Rank puanı en yakın olanla eşleşir (AG.RANKED.olcu), aralık bekledikçe genişler (AG.rankedAralik). Ek hata kodları:
+// kimlik (belge yok ya da geçersiz) · yakinda (rank tablosu yok).
 import AG from '../../js/kapisma-ag.js';
 
 export const KUYRUK_OMUR = 60e3; // bir arama en çok 60 sn bekler (istemci 15 sn'de bota düşer; bu yalnız asılı kalmış soketler için)
 export const IP_UST = 4;         // aynı IP'den aynı anda en çok 4 arama (aynı evdeki iki telefon sığar)
 export const ARA_UST = 512;      // kuyruk iletisinin en çok uzunluğu (bayt)
+export const RANKED_ARA_UST = 4096; // ranked araması kimlik belgesi taşır (~1 KB)
+export const RANKED_OMUR = 10 * 60e3; // ranked araması en çok 10 dk (istemci sonra yeniden girer)
 
 // "ara" iletisini denetler: { mod, p } ya da { hata }
 export function araDogrula(m) {
   if (!m || m.t !== 'ara') return { hata: 'gecersiz' };
   if (!AG.PROTOKOL_DESTEK.includes(m.p)) return { hata: 'surum' };
+  if (m.mod === AG.RANKED.mod) return typeof m.belge === 'string' && m.belge ? { mod: 'tirman', p: m.p, ayar: AG.tirmanAyar({}), anahtar: AG.RANKED.mod, ranked: true, belge: m.belge } : { hata: 'kimlik' };
   if (!AG.ESLESME_MODLAR.includes(m.mod)) return { hata: 'gecersiz' };
   if (m.mod === 'tirman') { const ayar = AG.tirmanAyar(m.ayar); return { mod: m.mod, p: m.p, ayar, anahtar: AG.kuyrukAnahtar(m.mod, ayar) }; }
   return { mod: m.mod, p: m.p };
 }
 // Süresi dolmuş bekleyenler (kapatılacak)
-export function eskiler(L, simdi) { return L.filter(x => x.a && x.a.durum === 'bekle' && simdi - x.a.t > KUYRUK_OMUR); }
+export function eskiler(L, simdi) { return L.filter(x => x.a && x.a.durum === 'bekle' && simdi - x.a.t > (x.a.ranked ? RANKED_OMUR : KUYRUK_OMUR)); }
 // Bu IP'nin kuyrukta (bekleyen ya da eşleşen) kaç araması var
-export function ipSay(L, ip) { return L.filter(x => x.a && x.a.ip === ip && (x.a.durum === 'bekle' || x.a.durum === 'eslesiyor')).length; }
+export function ipSay(L, ip) { return L.filter(x => x.a && x.a.ip === ip && (x.a.durum === 'bekle' || x.a.durum === 'eslesiyor' || x.a.durum === 'kimlik')).length; }
 // Aynı moddaki (tırmanmada aynı anahtardaki) en eski bekleyen (ilk gelen ilk eşleşir) ya da null. L: [{ a: ek, … }] (aramayı yapanın kendisi L'de olmamalı)
 export function esBul(L, mod, simdi) {
   let en = null;
@@ -32,6 +38,18 @@ export function esBul(L, mod, simdi) {
     const a = x.a;
     if (!a || a.durum !== 'bekle' || (a.anahtar || a.mod) !== mod || simdi - a.t > KUYRUK_OMUR) continue;
     if (!en || a.t < en.a.t || (a.t === en.a.t && a.s < en.a.s)) en = x;
+  }
+  return en;
+}
+// Ranked: b (arayanın eki) için puanı en yakın bekleyen (eşitlikte en eski). İkisinden uzun bekleyenin aralığı geçerli; aynı oyuncu kendisiyle eşleşmez.
+export function esBulRanked(L, b, simdi) {
+  const o = AG.RANKED.olcu; let en = null, enF = Infinity;
+  for (const x of L) {
+    const a = x.a;
+    if (!a || a.durum !== 'bekle' || !a.ranked || a.ranked.uid === b.ranked.uid || simdi - a.t > RANKED_OMUR) continue;
+    const f = Math.abs(a.ranked[o] - b.ranked[o]);
+    if (f > AG.rankedAralik(simdi - Math.min(a.t, b.t))) continue;
+    if (!en || f < enF || (f === enF && a.t < en.a.t)) { en = x; enF = f; }
   }
   return en;
 }

@@ -19,6 +19,9 @@
 // Maç, karar, kopma (5 sn), terk, rövanş, protokol 2–3 ve enY kuralı arkadaş odasıyla aynı.
 // v0.99.111 (Görev 39): eşleşme odasında mod 'tirman' (tırmanma yarışı): D.ayar {tavan, boy} kuyruktan gelir; "basla" yalnız bu modda
 // tavan ve boy alanlarını taşır (öbür modların iletileri bayt bayt aynı); karar tavanla (AG.agKarar), sunucu sınırı tavan + 20 sn.
+// v0.99.113 (Görev 41): Ranked eşleşme odası: D.ranked { sezon, k: { kuran, misafir: { uid, puan, guc } }, n, supheli, is }. "basla" iki tarafın
+// puanını da taşır (kademe rozeti); uid hiçbir iletide yok. Sonuç kesinleşince D.ranked.is yazılacak işi tutar: oda.js D1'e yazar
+// (tirman-rank.js), her koltuğa kendi "rank" iletisi gider. Olanaksız ya da şüpheli maçta (AG.makul, AG.rankedSupheli) puan yazılmaz. Rövanş yok.
 import AG from '../../js/kapisma-ag.js';
 import { temizAd } from './ad.js';
 
@@ -60,11 +63,12 @@ export class OdaCekirdek {
     return token;
   }
   // Eşleşme odası (kuyruk kurar): iki koltuk jetonlarıyla hazır; dönüş [kuranJeton, misafirJeton]
-  kurEslesme(kod, mod, simdi, ayar) {
+  kurEslesme(kod, mod, simdi, ayar, ranked) {
     const a = jeton(), b = jeton(), K = token => ({ token, ad: 'Tırmanıcı', gor: {}, enY: 0, bagli: false, kopT: null, ilk: true });
     this.D = { v: 1, kod, eslesme: true, kurT: simdi, durum: 'bekle', mod: AG.ESLESME_MODLAR.includes(mod) ? mod : 'yaris', tur: 0,
       k: { kuran: K(a), misafir: K(b) }, kapanis: simdi + ESLESME_GEL, mac: null, sonuc: null, rovans: null };
     if (this.D.mod === 'tirman') this.D.ayar = AG.tirmanAyar(ayar);
+    if (this.D.mod === 'tirman' && ranked) { const r = o => ({ uid: o.uid, puan: o.puan, guc: o.guc }); this.D.ayar = AG.tirmanAyar({}); this.D.ranked = { sezon: ranked.sezon, k: { kuran: r(ranked.kuran), misafir: r(ranked.misafir) }, n: { kuran: 0, misafir: 0 }, supheli: {}, is: null }; }
     this.kalici = true;
     return [a, b];
   }
@@ -99,6 +103,7 @@ export class OdaCekirdek {
   _baslaIleti(M, ek) {
     const m = { t: 'basla', tur: M.tur, mod: M.mod, tohum: M.tohum, enY: M.enY, baslaAn: M.baslaAn, kural: M.kural, makara: ek.geri ? !!M.makara : M.makara };
     if (M.mod === 'tirman') { m.tavan = M.tavan; m.boy = M.boy; }
+    const R = this.D.ranked; if (R) { m.ranked = true; m.puan = { kuran: R.k.kuran.puan, misafir: R.k.misafir.puan }; }
     m.s = ek.s; if (ek.geri) m.geri = true;
     return m;
   }
@@ -120,6 +125,7 @@ export class OdaCekirdek {
     const kazanan = s.kazanan === 'a' ? 'kuran' : s.kazanan === 'b' ? 'misafir' : 'berabere';
     D.sonuc = { tur: M.tur, kazanan, neden: s.neden, d: { kuran: M.d.kuran, misafir: M.d.misafir } };
     D.durum = 'sonuc'; D.kapanis = simdi + (D.eslesme ? ESLESME_SONUC : ODA_SURE); D.mac = null; this.kalici = true;
+    if (D.ranked) D.ranked.is = { kazanan, supheli: Object.assign({}, M.gecersiz, D.ranked.supheli), deneme: 0, sonra: 0 };
     c.giden.push(['hepsi', Object.assign({ t: 'sonuc' }, D.sonuc)]);
   }
 
@@ -187,7 +193,9 @@ export class OdaCekirdek {
         if (m.d && !M.gecersiz[k]) {
           const neden = AG.makul(M.mod, m.d, M.d[k], (simdi - M.baslaAn) / 1000, M.boy);
           if (neden) { M.gecersiz[k] = neden; this.kalici = true; }
-          else { M.d[k] = { T: m.d.T, m: m.d.m, maxVy: m.d.maxVy, won: !!m.d.won, bitisT: m.d.won ? m.d.bitisT : null, sondu: !!m.d.sondu, sonduT: m.d.sondu ? m.d.sonduT : null }; yeniD = true; }
+          else {
+            const R = D.ranked; if (R) { R.n[k]++; const sp = !R.supheli[k] && AG.rankedSupheli(m.d, M.d[k], R.n[k], M.boy); if (sp) { R.supheli[k] = sp; this.kalici = true; } }
+            M.d[k] = { T: m.d.T, m: m.d.m, maxVy: m.d.maxVy, won: !!m.d.won, bitisT: m.d.won ? m.d.bitisT : null, sondu: !!m.d.sondu, sonduT: m.d.sondu ? m.d.sonduT : null }; yeniD = true; }
         }
         // konum örnekleri ve (doğrulanmış) özet yalnız rakibe
         const o = Array.isArray(m.o) ? m.o.slice(0, 20).filter(x => Array.isArray(x) && x.length === 6 && x.every(v => v === null || (typeof v === 'number' && isFinite(v)))) : [];
@@ -199,7 +207,7 @@ export class OdaCekirdek {
         if (M && m.tur === M.tur) { M.terk[k] = true; this._karar(c, simdi); }
         break;
       case 'rovans':
-        if (D.durum === 'sonuc' && D.k.misafir && D.k.kuran.bagli && D.k.misafir.bagli) {
+        if (!D.ranked && D.durum === 'sonuc' && D.k.misafir && D.k.kuran.bagli && D.k.misafir.bagli) {
           D.rovans = Object.assign({ kuran: false, misafir: false }, D.rovans || {}, { [k]: true, t: simdi });
           if (D.rovans.kuran && D.rovans.misafir) this._basla(c, simdi);
           else c.giden.push(['hepsi', { t: 'rovans', kuran: D.rovans.kuran, misafir: D.rovans.misafir }]);
@@ -247,12 +255,13 @@ export class OdaCekirdek {
   }
   // Sıradaki zaman olayı (ms) ya da null; maç sürerken sarmalayıcı ayrıca saniyede bir zaman() çağırır
   alarm() {
-    const D = this.D; if (!D || D.durum === 'kapali') return null;
+    const D = this.D, is = D && D.ranked && D.ranked.is; if (!D || D.durum === 'kapali') return is ? is.sonra : null;
     const L = [D.kurT + ODA_OMUR];
     if (D.kapanis != null) L.push(D.kapanis);
     if (D.mac) L.push(D.mac.sinir);
     else for (const k of KOLTUK) if (D.k[k] && !D.k[k].bagli && D.k[k].kopT != null) L.push(D.k[k].kopT + BEKLE_KOPMA);
     if (D.rovans) L.push(D.rovans.t + ROVANS_MS);
+    if (is) L.push(is.sonra); // rank yazılamadı: yeniden denenecek
     return Math.min(...L);
   }
   macta() { return !!this.D && this.D.durum === 'mac'; }

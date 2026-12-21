@@ -3656,11 +3656,11 @@
     } else if (faz === 'kart') {
       var ad = (save.profile && save.profile.name) || dl('Tırmanıcı'), SUS = profilSus();
       ic.innerHTML = '<div class="kp-kartlar">' +
-        '<div class="kp-oy kp-sen"><i class="kp-civi" aria-hidden="true"></i><span class="kp-cv"><canvas id="kpSenC" width="96" height="96" aria-hidden="true"></canvas>' + (SUS.cerceve ? '<img class="kp-cerceve" src="' + SUS.cerceve + '" alt="">' : '') + '</span><b>' + (SUS.rozet ? '<img class="kp-rozet" src="' + SUS.rozet + '" alt="">' : '') + dl('Sen') + '</b><small>' + kapAdTemiz(ad) + '</small></div>' + // v0.99.60: kuşanılan çerçeve ve rozet (bot döneminde yalnız oyuncunun)
+        '<div class="kp-oy kp-sen"><i class="kp-civi" aria-hidden="true"></i><span class="kp-cv"><canvas id="kpSenC" width="96" height="96" aria-hidden="true"></canvas>' + (SUS.cerceve ? '<img class="kp-cerceve" src="' + SUS.cerceve + '" alt="">' : '') + '</span><b>' + (SUS.rozet ? '<img class="kp-rozet" src="' + SUS.rozet + '" alt="">' : '') + dl('Sen') + '</b><small>' + kapAdTemiz(ad) + '</small>' + yarisKartRank(A.ag, 'ben') + '</div>' + // v0.99.60: kuşanılan çerçeve ve rozet (bot döneminde yalnız oyuncunun)
         '<span class="kp-vs" aria-label="' + dl('karşı') + '">VS</span>' +
         kapRakipKart(A, M) +
         '</div>' +
-        '<div class="kp-mod" style="--kp-renk:' + KAP_RENK[kap.mod] + '"><b>' + dl(KAP_AD[kap.mod]) + (A.ranked ? ' · ' + dl('Ranked') : '') + '</b><span>' + (kap.mod === 'tirman' && A.ag && A.ag.tavan ? dl('Bitişe ilk varan kazanır; {n} sn dolunca yüksekte olan', { n: A.ag.tavan }) : dl(kapKural(kap.mod, A.ag))) + '</span></div>' +
+        '<div class="kp-mod" style="--kp-renk:' + KAP_RENK[kap.mod] + '"><b>' + dl(KAP_AD[kap.mod]) + (A.ranked || (A.ag && A.ag.ranked) ? ' · ' + dl('Ranked') : '') + '</b><span>' + (kap.mod === 'tirman' && A.ag && A.ag.tavan ? dl('Bitişe ilk varan kazanır; {n} sn dolunca yüksekte olan', { n: A.ag.tavan }) : dl(kapKural(kap.mod, A.ag))) + '</span></div>' +
         (kap.yeniOyuncu ? '<p class="kp-ipucu">' + dl('Sol yarı sola, sağ yarı sağa kanca atar') + '</p>' : '') + // v0.99.38: ilk bölümleri geçmemiş oyuncuya
         (kap.gorev ? '<div class="kp-gorev-aski"><i class="kp-ip" aria-hidden="true"></i><div class="kp-gorev" role="note" aria-label="' + dl('Görev: {g}', { g: kapGorevYazi(kap.gorev) }) + ' · +' + RNK.GOREV + '">' +
           IKS(KAP_GOREV_IK[kap.gorev.id]) + '<span><small>' + dl('Görev') + '</small><b>' + kapGorevYazi(kap.gorev) + '</b></span><em>+' + RNK.GOREV + '</em></div></div>' : '') +
@@ -3694,7 +3694,12 @@
   function kapRakipKart(A, M) {
     var SUS = A.ag && A.ag.canli ? profilSus(A.ag.gor || {}) : { cerceve: null, rozet: null };
     return '<div class="kp-oy kp-rakip"><i class="kp-civi" aria-hidden="true"></i><span class="kp-cv"><canvas id="kpRakipC" width="96" height="96" aria-hidden="true"></canvas>' + (SUS.cerceve ? '<img class="kp-cerceve" src="' + SUS.cerceve + '" alt="">' : '') + '</span>' +
-      '<b>' + (SUS.rozet ? '<img class="kp-rozet" src="' + SUS.rozet + '" alt="">' : '') + (A.ag ? adBdi(kapAdTemiz(M.rakip.ad)) : dl(M.rakip.ad)) + '</b><small class="' + kapEtiketSinif(A.ag) + '">' + dl(kapEtiket(A.ag)) + '</small></div>';
+      '<b>' + (SUS.rozet ? '<img class="kp-rozet" src="' + SUS.rozet + '" alt="">' : '') + (A.ag ? adBdi(kapAdTemiz(M.rakip.ad)) : dl(M.rakip.ad)) + '</b><small class="' + kapEtiketSinif(A.ag) + '">' + dl(kapEtiket(A.ag)) + '</small>' + yarisKartRank(A.ag, 'rakip') + '</div>';
+  }
+  // v0.99.113: Ranked tırmanma maçında iki oyuncunun kademesi (puan sunucudan, basla.puan)
+  function yarisKartRank(ag, kim) {
+    if (!ag || !ag.ranked || !ag.puan || !RNK) return '';
+    var k = RNK.kademe(ag.puan[kim]); return '<span class="kp-rank">' + window.KuyuIkon.rozet(k, 'mini') + RNK.KADEMELER[k].ad + '</span>';
   }
   function kapGorevYazi(g) { return dl(g.metin, { n: g.n % 1 ? fmt(g.n, 1) : g.n }); }
   function kapAdTemiz(s) { return String(s || '').replace(/[<>&"]/g, '').slice(0, 16); }
@@ -3749,6 +3754,7 @@
       if (resultShown) { resultShown = false; kapSonuc(); }
       return true;
     }
+    if (m.t === 'rank') { if (kap.ag.ranked) { kap.agRank = m; if (resultShown && M.sonuc) yarisRankYaz(); } return true; }
     if (m.t === '_kopuk' || m.t === '_geri') { kap.benKopuk = m.t === '_kopuk'; lastHud = ''; return true; }
     if (m.t === 'kopuk' || m.t === 'geri') { M.rakip.kopuk = m.t === 'kopuk'; lastHud = ''; return true; }
     if (m.t === 'rovans' || m.t === 'odaya' || m.t === 'ayrildi') { kap.rovans = m; if (resultShown && M.bitti) kapAgRovans(); return true; }
@@ -4104,9 +4110,11 @@
 
   // ---------- canlı tırmanma yarışı (v0.99.111, Görev 39, docs/yaris.md) ----------
   // Sıraya giren tek başına koşuyu (ısınma) oynar; rakip bulununca canli.js maçı ağ moduyla başlatır. Bekleme süresizdir, bot yok.
+  var yarisRanked = false; // v0.99.113: son girilen sıra Ranked mı
   var yarisSira = null; // son bildirilen sıra durumu: 'ara' | 'bulundu' | 'yok' | null
   function yarisSiraMini() {
-    if (yarisSira === 'ara') return '<span class="kg-mini yaris-sira">' + dl('rakip aranıyor') + '</span>';
+    if (yarisSira === 'ara') return '<span class="kg-mini yaris-sira">' + (yarisRanked ? dl('Ranked') + ' · ' : '') + dl('rakip aranıyor') + '</span>';
+    if (yarisSira === 'kimlik') return '<span class="kg-mini yaris-sira">' + dl('Ranked: giriş olmadı') + '</span>';
     if (yarisSira === 'bulundu') return '<span class="kg-mini yaris-sira bulundu">' + dl('rakip bulundu') + '</span>';
     return '';
   }
@@ -4114,13 +4122,22 @@
     var once = yarisSira; yarisSira = d === 'mac' ? null : d; lastHud = '';
     if (d === 'bulundu' && once !== 'bulundu') { tone(880, 0.1, 'triangle', 0.04); buzz(8); }
   }
-  function yarisCanli() {
+  function yarisCanli(ranked) {
+    yarisRanked = ranked === true;
     var C = window.KuyuCanli;
-    if (C && C.tirmanAra) yarisSira = C.tirmanAra(yarisSiraDinle) ? 'ara' : null;
+    if (C && C.tirmanAra) yarisSira = C.tirmanAra(yarisSiraDinle, yarisRanked) ? 'ara' : null;
     startKapisma('tirman', null, null, { deneme: true, ara: false });
   }
   // canlı tırmanma sonucu: sade; iki süre (bitiren) ya da tavanda iki yükseklik. Altın, pass, rank, ölçüm yok.
   var YARIS_NEDEN = { tepe: 'Bitişe ilk varan kazanır', sure: 'Süre doldu: yüksekte olan kazandı', terk: 'Maçtan çıkan yenilir', kopma: 'Bağlantı koptu', gecersiz: 'Olanaksız sonuç reddedildi' };
+  // v0.99.113 (Görev 41): sonuç kartında Ranked satırı. Puan sunucudan "rank" iletisiyle gelir (sonuçtan hemen sonra); gelene dek "yazılıyor".
+  function yarisRankHtml() {
+    if (!kap.ag.ranked) return '';
+    var m = kap.agRank, not = function (t) { return '<p class="ag-rovans">' + dl(t) + '</p>'; };
+    return '<div id="yrRank" aria-live="polite">' + (!m ? not('Rank puanı yazılıyor') : m.supheli ? not('Bu maçta rank puanı yazılmadı') : !m.degisim ? not('Rank puanı birazdan işlenecek') : kapRankHtml(yarisRankSonuc(m))) + '</div>';
+  }
+  function yarisRankSonuc(m) { return Object.assign({ gorevPuan: 0, gorevVar: false }, m.degisim); }
+  function yarisRankYaz() { var el = $('yrRank'); if (!el || !kap) return; el.outerHTML = yarisRankHtml(); if (kap.agRank && kap.agRank.degisim) kapRankOynat(yarisRankSonuc(kap.agRank)); }
   function yarisAgSonuc() {
     var M = kap.mac, s = M.sonuc, ad = kapAdTemiz(M.rakip.ad), ilk = !resultShown;
     resultShown = true;
@@ -4128,7 +4145,13 @@
     var a = s ? s.oy : M.oy.durum();
     var deger = function (d) { return !d ? '…' : d.status === 'won' && d.bitisT != null ? sureYazi(d.bitisT) : dl('{n} m', { n: d.m | 0 }); };
     var satir = function (kim, adY, d, kaz) { return '<div class="kap-satir ' + kim + (kaz ? ' kazanan' : '') + '"><b>' + adY + '</b><span>' + deger(d) + '</span></div>'; };
-    if (s && !kap.macSay) { kap.macSay = true; if (!(s.neden === 'terk' && s.kazanan === 'rakip')) { var ykm = yarisKayit(); ykm.mac = (ykm.mac | 0) + 1; persist(); } } // v0.99.112: "Ranked: N maç sonra" sayacı; çıkılan maç sayılmaz
+    if (s && !kap.macSay) { // bir kez: ödül (deneme kaydı) ve sayaç
+      kap.macSay = true;
+      kap.agOdul = window.KuyuYaris.odulVer(yarisKayit(), todayKey(), s.neden === 'terk' && s.kazanan === 'rakip' ? 'terk' : s.kazanan === 'oy' ? 'galip' : s.kazanan === 'berabere' ? 'berabere' : 'yenik', kap.ag.ranked, PASS ? PASS.kapismaKat : function () { return 1; }); // v0.99.113
+      persist();
+      if (kap.ag.ranked) kapZam(function () { if (!kap.agRank) { kap.agRank = { bekliyor: true }; if (resultShown) yarisRankYaz(); } }, 8000); // ileti gelmedi (bağlantı koptu)
+      if (!kap.ag.ranked && !(s.neden === 'terk' && s.kazanan === 'rakip')) { var ykm = yarisKayit(); ykm.mac = (ykm.mac | 0) + 1; persist(); } // v0.99.112: "Ranked: N maç sonra" sayacı (biten canlı Sıradan maçı); çıkılan maç sayılmaz
+    }
     if (!s) { // karar bekleniyor (önce biten taraf)
       $('kart').className = 'kart sonuc kap-sonuc ag-bekliyor';
       $('kart').innerHTML = '<div class="sonuc-bas"><span class="ag-kanca" aria-hidden="true"><i></i></span><span>' + dl(a.status === 'won' ? 'Bitişe vardın' : 'Süre doldu') + ' · ' + dl('{ad} bekleniyor', { ad: ad }) + '</span></div>' +
@@ -4141,11 +4164,13 @@
     var nd = s.neden === 'kopma' ? (ben ? dl('{ad} bağlantıyı kaybetti', { ad: ad }) : dl('Bağlantı koptu')) : s.neden === 'terk' && ben ? dl('{ad} maçtan çıktı', { ad: ad }) : dl(YARIS_NEDEN[s.neden] || '');
     $('kart').className = 'kart sonuc kap-sonuc' + (ben ? ' kazandi' : '');
     $('kart').innerHTML =
-      '<div class="sonuc-bas"><h2>' + dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin') + '</h2><span>' + dl(KAP_AD.tirman) + ' · ' + nd + '</span></div>' +
+      '<div class="sonuc-bas"><h2>' + dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin') + '</h2><span>' + dl(KAP_AD.tirman) + (kap.ag.ranked ? ' · ' + dl('Ranked') : '') + ' · ' + nd + '</span></div>' +
       '<div class="kap-satirlar">' + satir('sen', dl('Sen'), a, ben) + satir('rakip', adBdi(ad), s.rakip, s.kazanan === 'rakip') + '</div>' +
+      (kap.agOdul ? '<div class="kap-altin arti">' + IKS('atesbocegi') + '<b>' + dl('+{n} ateşböceği', { n: kap.agOdul }) + '</b><small>' + dl('deneme') + '</small></div>' : '') + yarisRankHtml() +
       '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeniden') + '</button>' +
       '<div class="dur-iki"><button type="button" id="menuDonBtn">' + dl('Çık') + '</button></div>';
     showSheet();
+    if (kap.agRank && kap.agRank.degisim) kapRankOynat(yarisRankSonuc(kap.agRank));
     $('menuDonBtn').onclick = function () { var g = kap && kap.ag; if (g) g.menu(); else goHome(); };
     $('yenidenBtn').onclick = function () { var g = kap && kap.ag; if (g) g.yeni(); }; // yeniden: ısınma koşusu ve sıra
     $('yenidenBtn').focus({ preventScroll: true });
@@ -4171,7 +4196,7 @@
     showSheet();
     $('menuDonBtn').onclick = function () { goHome(); };
     if (gecti) $('yenidenBtn').onclick = function () { yarisDers(n); };
-    $('sonrakiBtn').onclick = function () { if (!gecti) yarisDers(n); else if (!son) yarisDers(n + 1); else { goHome(); if (window.KuyuScreens && window.KuyuScreens.tablo) window.KuyuScreens.tablo(); } };
+    $('sonrakiBtn').onclick = function () { if (!gecti) yarisDers(n); else if (!son) yarisDers(n + 1); else { if (window.KuyuScreens && window.KuyuScreens.girisErtele) window.KuyuScreens.girisErtele(); goHome(); if (window.KuyuScreens && window.KuyuScreens.tablo) window.KuyuScreens.tablo(); } }; // v0.99.113: günlük giriş penceresi ana ekrana sonraki gelişte
     $('sonrakiBtn').focus({ preventScroll: true });
   }
 
@@ -5601,7 +5626,7 @@
     kapAgIleti: function (m) { return kapAgIleti(m); },
     kapOlay: function (tur, sn) { kapOlay(tur, sn); }, // v0.99.61 (js/canli.js)
     yarisDers: OGR ? function (n) { ac(); yarisDers(n); } : null, // v0.99.112: öğretim yolu (n yoksa sıradaki ders)
-    yarisCanli: function () { ac(); yarisCanli(); }, // v0.99.111: canlı tırmanma: ısınma koşusu + sıra (js/screens.js, js/canli.js)
+    yarisCanli: function (ranked) { ac(); yarisCanli(ranked === true); }, // v0.99.111: canlı tırmanma: ısınma koşusu + sıra (js/screens.js, js/canli.js)
     kapAgMacta: function () { return !!(kap && kap.ag && mode === 'kapisma' && !$('oyunEkrani').hidden); },
     anaMenu: function () { goHome(); },
     // v0.99.74 OYNA geçişi B (görsel dil Aşama 2): ana ekran bir sonraki koşu başlangıcını geçişle ister; atla: ikinci dokunuş, geri tuşu, yavaş kare

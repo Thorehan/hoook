@@ -495,6 +495,19 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 130. Tırmanma Ranked (v0.99.113, Görev 41, iki telefon, 10 dk; göç 002 ve Worker dağıtıldıktan sonra)
+
+Adres (iki telefonda da): `https://thorehan.github.io/hoook/?yaris=2&ranked=1&ogretim=0` · Yarışma → "Ranked için giriş yap" → "Ranked ara".
+
+- [ ] Girişten sonra rozet, "Bronze · 0 puan" ve "Ranked ara" görünüyor mu?
+- [ ] Birbirinizi buldunuz mu? Maç kartında iki rozet var mı?
+- [ ] Sonuçta kazanan +25, kaybeden puanı doğru gördü mü? Çubuk ve yazı anlaşılıyor mu?
+- [ ] Biriniz maçtan çıkınca ona yenilgi, öbürüne galibiyet yazıldı mı? Uçak modu (kopma) da aynı mı?
+- [ ] "Rakip ara" (Sıradan) ile "Ranked ara" aynı anda beklerken karışmıyor mu?
+- [ ] Uygulamayı kapatıp açınca puan duruyor mu?
+- [ ] `ranked=1` olmadan: 3 Sıradan maçından sonra satır açıldı mı?
+- [ ] Öğretimin sonunda "Yarışa geç" deyince günlük giriş penceresi araya girmiyor, ana ekrana dönünce geliyor mu?
+
 ## 129. Öğretim yolu (v0.99.112, Görev 40, 10 dk)
 
 Aç: `https://thorehan.github.io/hoook/?yaris=2`. Baştan denemek için `?yaris=2&ogretim=1`; atlamak için `?ogretim=0`.

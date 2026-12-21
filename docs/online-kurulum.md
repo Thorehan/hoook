@@ -100,3 +100,13 @@ Windows'ta rapor `npx`'i kabuk olmadan çağırır (v0.99.65; eskiden `shell: tr
 | `ks_*` · `kr_*` · `kc_*` · `ko_*` (v0.99.65; `basla`, `bitti`, `terk`) | Kapışma maçı: `ks` Sıradan bot, `kr` Ranked bot, `kc` canlı Sıradan, `ko` arkadaş odası. `basla` maç başladı (geri sayım bitti); `bitti` maç sonuçlandı (rakibin çıkması ya da kopması dahil); `terk` oyuncu maçtan çıktı (Maçtan çık, ya da canlıda 10 sn arka plan) | mod no (0 Yarış, 1 30 Saniye, 2 Sudan Kaç) | maç sn | 1 = oyuncu kazandı (kazanma oranı) |
 
 Rapordaki "kopuk" sütunu başlayan − biten − terk: maç başladı ama hiç sonuçlanmadı (sayfa ya da uygulama kapandı). Deneme maçı (öğretici bot) sayılmaz.
+
+## Göç 002 · tırmanma Ranked (v0.99.113)
+
+`sunucu/` klasöründe, bu sırayla:
+
+1. `npx wrangler@4 d1 execute hoook-skor --remote --file=goc/002-tirman-rank.sql` (yalnız yeni tablo ekler, iki kez koşsa da olur)
+2. `npx wrangler@4 deploy`
+3. `/oda/saglik` yanıtında `"tirmanRanked":true` olmalı.
+
+Geri dönüş: `npx wrangler@4 rollback`, sonra istenirse `DROP TABLE IF EXISTS tirman_rank;`. Ayrıntı [yaris.md](yaris.md) → Ranked.

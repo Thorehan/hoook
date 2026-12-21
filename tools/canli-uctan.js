@@ -11,10 +11,13 @@
    3) iptal (Vazgeç): iptal edenin araması kalmaz, sonra arayan 15 sn'de bota düşer
    4) eşleşti ama rakip odaya hiç gelmedi → ~15 sn'de bota düşer
    5) tırmanma yarışı (v0.99.112; yalnız bu: node tools/canli-uctan.js [canli] tirman): aynı ayar eşleşir, aynı tohum; bitiren kazanır;
-      tavanda yüksekte olan kazanır; tavanı farklı olan ve sıradan çıkan eşleşmez. Kanca 2 + hız 2 istediği için ayrı süreçte koşar */
+      tavanda yüksekte olan kazanır; tavanı farklı olan ve sıradan çıkan eşleşmez. Kanca 2 + hız 2 istediği için ayrı süreçte koşar
+   6) Ranked (v0.99.113; yalnız bu: node tools/canli-uctan.js [canli] ranked; öbür koşulara girmez): iki yeni anonim hesapla (canlıda gerçek
+      Firebase'de iki hesap açar) bir tam maç (en çok 90 sn) ve bir terk; puan GET /tirman/rank ile okunur. Göç 002 ve Worker dağıtımından
+      sonra. O sırada gerçek bir Ranked oyuncusu bekliyorsa onunla eşleşebilir: boş saatte koş. */
 'use strict';
-const TIRMAN = process.argv.includes('tirman');
-if (TIRMAN) process.env.YARIS = '2'; // motor yüklenmeden önce
+const TIRMAN = process.argv.includes('tirman'), RANKED = process.argv.includes('ranked');
+if (TIRMAN || RANKED) process.env.YARIS = '2'; // motor yüklenmeden önce
 const S = require('./sahte-sunucu.js');
 const K = require('../js/kapisma.js');
 const AG = require('../js/kapisma-ag.js');
@@ -198,14 +201,48 @@ async function tirmanTesti(url) {
   D.C.tirmanBirak(); F.C.tirmanBirak(); await bekle(300);
 }
 
+// 6) Ranked: iki yeni anonim hesap. Belgeler ve kimlikler yazdırılmaz.
+async function rankedTesti(url, saglik) {
+  const { Istemci: TI } = require('./yaris-canli-test.js'), O = require('../js/online.js');
+  console.log('6) Tırmanma Ranked:');
+  ok(saglik.tirmanRanked === true, '/oda/saglik tirmanRanked: true (göç 002 yapılmış, yeni Worker dağıtılmış)');
+  if (saglik.tirmanRanked !== true) return;
+  const kim = CANLI ? 'https://identitytoolkit.googleapis.com' : url;
+  const hesap = async () => (await (await fetch(kim + '/v1/accounts:signUp?key=' + encodeURIComponent(CANLI ? O.AYAR.firebase : 'yerel'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"returnSecureToken":true}' })).json()).idToken;
+  const oku = async b => (await fetch(url + '/tirman/rank', { headers: { Authorization: 'Bearer ' + b } })).json();
+  const ba = await hesap(), bb = await hesap(); ok(!!ba && !!bb, 'iki anonim hesap');
+  if (!ba || !bb) return;
+  ok((await fetch(url + '/tirman/rank')).status === 401, 'kimliksiz rank okunmaz (401)');
+  const r0 = await oku(ba); ok(r0.puan === 0 && r0.mac === 0, 'yeni oyuncu 0 puandan başlar, sezon ' + r0.sezon);
+  const N = new TI(url, 'Nur', 2, { ayar: { canliTavan: 49, ozelBoy: 100 } }); N.sira(); // Sıradan'da bekleyen: Ranked oyuncusuna düşmemeli
+  const A = new TI(url, 'Ayla', 4, { belge: ba }), B = new TI(url, 'Berk', 1, { belge: bb });
+  const es = async () => { A.C.tirmanBirak(); B.C.tirmanBirak(); A.mac = null; B.mac = null; A.sira(true); await bekle(1000); B.sira(true); for (let i = 0; i < 60 && !(A.mac && B.mac); i++) await bekle(250); return !!(A.mac && B.mac && A.mac.g.tohum === B.mac.g.tohum); };
+  const rank = async () => { for (let i = 0; i < 480 && !(A.mac.rank && B.mac.rank); i++) await bekle(250); return !!(A.mac.rank && B.mac.rank); };
+  ok(await es() && A.mac.g.ranked && A.mac.g.tavan === 90 && A.mac.g.boy === 1625 && !N.mac, 'eşleşti: tavan 90 sn, 1625 m; Sıradan sırasındaki karışmadı');
+  if (A.mac && B.mac) {
+    ok(await rank() && A.mac.sonuc && A.mac.sonuc.kazanan !== 'berabere', 'maç bitti, iki tarafa rank iletisi geldi (' + (A.mac.sonuc && A.mac.sonuc.neden) + ')');
+    const ak = A.mac.sonuc && A.mac.sonuc.kazanan === A.mac.g.koltuk, ra = await oku(ba), rb = await oku(bb);
+    ok((ak ? ra : rb).puan === 25 && (ak ? rb : ra).puan === 0 && ra.mac === 1 && rb.mac === 1, 'puan sunucuda: kazanan +25, kaybeden 0 tabanında');
+    A.mac.g.menu(); B.mac.g.menu(); await bekle(800);
+    ok(await es(), 'ikinci maç eşleşti');
+    if (A.mac && B.mac) {
+      await bekle(Math.max(0, A.mac.g.baslaAn - Date.now()) + 2000); clearInterval(B.iv); B.mac.g.kanal.gonder({ t: 'terk', tur: B.mac.g.tur });
+      ok(await rank(), 'terk: rank iletileri geldi'); const a2 = await oku(ba), b2 = await oku(bb);
+      ok(a2.puan === ra.puan + 25 && a2.galibiyet === ra.galibiyet + 1 && b2.yenilgi === rb.yenilgi + 1, 'terk eden yenildi, kalan +25');
+      A.mac.g.menu(); B.mac.g.menu();
+    }
+  }
+  clearInterval(A.iv); clearInterval(B.iv); A.C.tirmanBirak(); B.C.tirmanBirak(); N.C.tirmanBirak(); await bekle(300);
+}
+
 // Tarayıcıda elle denemek için rakip: node -e "require('./tools/canli-uctan.js').rakip('http://localhost:8767', 'otuz')"
 module.exports = { Istemci, rakip: (url, mod, guc) => { const R = new Istemci(url, 'Deniz', guc == null ? 2 : guc); R.ara(mod || 'yaris'); return R; } };
 if (require.main === module) (async () => {
-  let url, kapat = () => {};
+  let url, kapat = () => {}, saglik = null;
   if (CANLI) {
     url = require('../js/online.js').AYAR.url;
     const sg = await fetch(url + '/oda/saglik').then(r => r.json()).catch(e => ({ hata: String(e) }));
-    console.log('Canlı Worker: ' + url + ' · /oda/saglik ' + JSON.stringify(sg));
+    console.log('Canlı Worker: ' + url + ' · /oda/saglik ' + JSON.stringify(sg)); saglik = sg;
     if (!sg.eslesme) { console.log('Worker\'da genel eşleşme yok (dağıtılmadı).'); process.exit(1); }
   } else {
     const k = S.kur({ ag: { gecikme: 0, titreme: 0, kayip: 0 } });
@@ -213,11 +250,13 @@ if (require.main === module) (async () => {
     url = 'http://127.0.0.1:' + k.sunucu.address().port; kapat = () => k.sunucu.close();
     console.log('Yerel sunucu: ' + url);
   }
-  if (TIRMAN) {
+  if (RANKED) {
+    await rankedTesti(url, saglik || await fetch(url + '/oda/saglik').then(r => r.json()));
+  } else if (TIRMAN) {
     await tirmanTesti(url);
   } else await calistir(url);
   kapat();
-  if (!TIRMAN) try { require('child_process').execFileSync(process.execPath, [__filename, 'tirman'].concat(CANLI ? ['canli'] : []), { stdio: 'inherit' }); } catch (e) { hata++; }
+  if (!TIRMAN && !RANKED) try { require('child_process').execFileSync(process.execPath, [__filename, 'tirman'].concat(CANLI ? ['canli'] : []), { stdio: 'inherit' }); } catch (e) { hata++; }
   console.log(hata ? hata + ' HATA' : 'Tamam: hata yok');
   process.exit(hata ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

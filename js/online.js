@@ -62,8 +62,8 @@
   }
   function temizAd(s) { return String(s || '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Tırmanıcı'; }
 
-  function getir(url, secenek) {
-    if (kancaAcik()) return Promise.reject(new Error('kanca 2')); // v0.99.105
+  function getir(url, secenek, ranked) {
+    if (kancaAcik() && !(ranked && rankedAcik())) return Promise.reject(new Error('kanca 2')); // v0.99.105
     if (typeof fetch !== 'function') return Promise.reject(new Error('fetch yok'));
     var kes = typeof AbortController === 'function' ? new AbortController() : null;
     var zaman = kes ? setTimeout(function () { kes.abort(); }, 6000) : null;
@@ -77,31 +77,51 @@
   // ---------- Firebase anonim oturum (REST) ----------
   var bekleyen = null;
   function kaydet(uid, belge, yenileBelge, sn) { var o = { uid: uid, belge: belge, yenile: yenileBelge, bitis: Date.now() + (+sn || 3600) * 1000 }; yaz(OTURUM, o); return o; }
-  function yeniHesap(a) {
+  function yeniHesap(a, ranked) {
     return getir((a.kimlikUrl || KIMLIK_URL) + '/v1/accounts:signUp?key=' + encodeURIComponent(a.firebase), {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true })
-    }).then(function (y) {
+    }, ranked).then(function (y) {
       if (y.kod !== 200 || !y.veri.idToken) throw new Error('giriş ' + y.kod);
       return kaydet(y.veri.localId, y.veri.idToken, y.veri.refreshToken, y.veri.expiresIn);
     });
   }
-  function yenile(a, o) {
+  function yenile(a, o, ranked) {
     return getir((a.yenileUrl || YENILE_URL) + '/v1/token?key=' + encodeURIComponent(a.firebase), {
       method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(o.yenile)
-    }).then(function (y) {
+    }, ranked).then(function (y) {
       if (y.kod === 200 && y.veri.id_token) return kaydet(y.veri.user_id, y.veri.id_token, y.veri.refresh_token, y.veri.expires_in);
-      if (y.kod >= 400 && y.kod < 500) { yaz(OTURUM, null); return yeniHesap(a); } // oturum geçersiz: yeni anonim hesap
+      if (y.kod >= 400 && y.kod < 500) { yaz(OTURUM, null); return yeniHesap(a, ranked); } // oturum geçersiz: yeni anonim hesap
       throw new Error('yenileme ' + y.kod);
     });
   }
   // Geçerli kimlik belgesi; gerekirse yeniler ya da ilk kez anonim hesap açar. Aynı anda tek istek.
-  function oturum() {
-    if (!acik()) return Promise.reject(new Error('online kapalı'));
+  function oturum(ranked) {
+    if (!(ranked === true ? rankedAcik() : acik())) return Promise.reject(new Error('online kapalı'));
     var a = ayar(), o = oku(OTURUM);
     if (o && o.belge && o.bitis - 60000 > Date.now()) return Promise.resolve(o);
-    if (!bekleyen) bekleyen = (o && o.yenile ? yenile(a, o) : yeniHesap(a)).then(function (x) { bekleyen = null; return x; }, function (e) { bekleyen = null; throw e; });
+    if (!bekleyen) bekleyen = (o && o.yenile ? yenile(a, o, ranked) : yeniHesap(a, ranked)).then(function (x) { bekleyen = null; return x; }, function (e) { bekleyen = null; throw e; });
     return bekleyen;
+  }
+
+  // ---------- tırmanma yarışı Ranked denemesi (v0.99.113, Görev 41) ----------
+  // Kanca 2 kilidinin tek istisnası, yalnız ?yaris=2'de: Ranked için kimlik (oyunun bugünkü anonim Firebase oturumu) ve kendi rankını okuma.
+  // Skor, ölçüm, tablo ve oda yine kapalı. Hesap yalnız oyuncu "Ranked için giriş yap"a basınca açılır; puan gönderilmez, sunucu hesaplar.
+  function rankedAcik() {
+    var W = typeof window !== 'undefined' ? window : null, a = ayar();
+    return !!(W && W.KuyuGorunum && W.KuyuGorunum.yaris && a.url && a.firebase) && !yerelKilit() && !pilotAcik();
+  }
+  function rankedGirisVar() { var o = oku(OTURUM); return !!(o && o.uid && (o.yenile || o.belge)); }
+  function rankedBelge(yeni) { // yeni: sunucu belgeyi reddetti, yenilenir
+    var o = oku(OTURUM); if (yeni && o) { o.bitis = 0; yaz(OTURUM, o); }
+    return oturum(true).then(function (x) { return x.belge; });
+  }
+  // Kendi rankın: { sezon, puan, mac, galibiyet, yenilgi, berabere, enIyi }; tablo sunucuda yoksa null
+  function rankedOku() {
+    var al = function (yeni) { return rankedBelge(yeni).then(function (b) { return getir(adres('/tirman/rank'), { method: 'GET', headers: { Authorization: 'Bearer ' + b } }, true); }); };
+    return al(false).then(function (y) { return y.kod === 401 ? al(true) : y; }).then(function (y) {
+      if (y.kod === 200) return y.veri; if (y.kod === 503 || y.kod === 404) return null; throw new Error('rank ' + y.kod);
+    });
   }
 
   // ---------- skor tablosu ----------
@@ -343,7 +363,7 @@
   function denemeBildirimKapat() { var d = denemeDurum(); if (d) { d.not = 1; yaz(DENEME, d); } }
   if (typeof location !== 'undefined' && location && typeof location.search === 'string') denemeKur(location.search);
 
-  var api = { olcumIzin: olcumIzin, olcumIzinli: olcumIzinli, olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, yerelKilit: yerelKilit, kancaAcik: kancaAcik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
+  var api = { rankedAcik: rankedAcik, rankedGirisVar: rankedGirisVar, rankedBelge: rankedBelge, rankedOku: rankedOku, olcumIzin: olcumIzin, olcumIzinli: olcumIzinli, olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, yerelKilit: yerelKilit, kancaAcik: kancaAcik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
     gonder: gonder, tablo: tablo, ozet: ozet, tamTablo: tamTablo, benim: benim, meydanKodla: meydanKodla, meydanCoz: meydanCoz, meydanBaglanti: meydanBaglanti,
     denemeEtiket: denemeEtiket, denemeKur: denemeKur, denemeGrup: denemeGrup, denemeDurum: denemeDurum, denemeGonderilir: denemeGonderilir, denemeOlay: denemeOlay,
     denemeOturum: denemeOturum, denemeBolum: denemeBolum, denemeGecti: denemeGecti, denemeSoru: denemeSoru, denemeYanit: denemeYanit, SORULAR: SORULAR,

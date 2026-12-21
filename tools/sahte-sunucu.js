@@ -22,7 +22,7 @@ function d1(db) {
         bind(...a) { args = a; return o; },
         async first() { const r = st.get(...args); return r ? Object.assign({}, r) : null; },
         async all() { return { results: st.all(...args).map(r => Object.assign({}, r)) }; },
-        async run() { st.run(...args); return { success: true }; }
+        async run() { const r = st.run(...args); return { success: true, meta: { changes: Number(r.changes) } }; }
       };
       return o;
     }
@@ -32,7 +32,7 @@ function d1(db) {
 const arg = (ad, v) => { const i = process.argv.indexOf(ad); return i > 0 ? process.argv[i + 1] : v; };
 
 // ---------- sahte Durable Object ortamı (yalnız oda.js'in kullandığı kısım) ----------
-function sahteNesneler(ag) {
+function sahteNesneler(ag, ortam, dogrula) { // ortam: { DB } (v0.99.113: Ranked puanı); dogrula: sahte Firebase belgesi
   const odalar = new Map();
   function ctxKur() {
     const depo = new Map(), soketler = new Set(); let alarmZ = null, oda = null;
@@ -56,13 +56,13 @@ function sahteNesneler(ag) {
   const ODA = {
     idFromName: n => n,
     get(id) {
-      if (!odalar.has(id)) { const ctx = ctxKur(), o = new ag.Oda(ctx, {}); ctx._oda(o); odalar.set(id, o); }
+      if (!odalar.has(id)) { const ctx = ctxKur(), o = new ag.Oda(ctx, ortam); ctx._oda(o); odalar.set(id, o); }
       const o = odalar.get(id);
       return { fetch: (u, init) => o.fetch(u instanceof Request ? u : new Request(u, init)) };
     }
   };
   // v0.99.61: genel eşleşme kuyruğu (tek nesne; kuyruk.js gerçek kodu)
-  const KQ = require('../sunucu/src/kuyruk.js'), kctx = ctxKur(), kuyruk = new KQ.Kuyruk(kctx, { ODA });
+  const KQ = require('../sunucu/src/kuyruk.js'), kctx = ctxKur(), kuyruk = new KQ.Kuyruk(kctx, Object.assign({ ODA }, ortam)); kuyruk.dogrula = dogrula;
   const KUYRUK = { idFromName: n => n, get: () => ({ fetch: () => new Response('yerel', { status: 501 }) }) };
   return { ODA, odalar, KUYRUK, kuyruk };
 }
@@ -111,12 +111,11 @@ function kur(secenek) {
   // --koken <adres>: başka bir yerel sayfaya da izin (ör. ayrı çalışma ağacı http://localhost:8768)
   const ek = process.argv.indexOf('--koken') > 0 ? ',' + process.argv[process.argv.indexOf('--koken') + 1] : '';
   const ag = secenek.ag || { gecikme: +arg('--gecikme', 0), titreme: +arg('--titreme', 0), kayip: +arg('--kayip', 0) };
-  const N = sahteNesneler(secenek.odaModul || require('../sunucu/src/oda.js'));
-  const env = { DB: d1(db), FIREBASE_PROJE: 'yerel', KOKENLER: 'http://localhost:8766,http://127.0.0.1:8766' + ek, ODA: N.ODA, KUYRUK: N.KUYRUK };
+  const DB = d1(db), dogrula = async b => (/^sahte\.[\w-]{1,64}$/.test(b) ? b.slice(6) : null); // sahte Firebase: belge "sahte.<uid>", yenileme belgesi "yenile.<uid>"
+  const N = sahteNesneler(secenek.odaModul || require('../sunucu/src/oda.js'), { DB }, dogrula);
+  const env = { DB, FIREBASE_PROJE: 'yerel', KOKENLER: 'http://localhost:8766,http://127.0.0.1:8766' + ek, ODA: N.ODA, KUYRUK: N.KUYRUK };
   const saat = secenek.saat || Date.now;
   let sayac = 0;
-  // Sahte Firebase: belge "sahte.<uid>", yenileme belgesi "yenile.<uid>"
-  const dogrula = async b => (/^sahte\.[\w-]{1,64}$/.test(b) ? b.slice(6) : null);
   const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
   const yanit = (res, kod, veri) => { res.writeHead(kod, Object.assign({ 'Content-Type': 'application/json' }, CORS)); res.end(JSON.stringify(veri)); };
 
@@ -189,7 +188,7 @@ function kur(secenek) {
     const ekle = db.prepare('INSERT OR REPLACE INTO skorlar (tahta, uid, ad, puan, metre, zaman) VALUES (?, ?, ?, ?, ?, ?)');
     adlar.forEach((ad, i) => ekle.run(tahta, 'ornek-' + i, ad + ' (örnek)', 800 + i * i * 900, 400 + i * 350, saat() - 6e4));
   }
-  return { sunucu, db, env, ornekDoldur, odalar: N.odalar, sayim, ag };
+  return { sunucu, db, env, ornekDoldur, odalar: N.odalar, kuyruk: N.kuyruk, sayim, ag };
 }
 
 if (require.main === module) {

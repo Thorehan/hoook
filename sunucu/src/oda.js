@@ -7,6 +7,9 @@
 // Depoya yalnız durum değişince yazılır (konum iletilerinde yazılmaz). Maç sürerken saniyede bir saat (setInterval:
 // nesne bu sırada uyumaz); diğer süreler (oda kapanışı, bekleme kopması, rövanş) depo alarmıyla.
 import { OdaCekirdek, ILETI_UST } from './oda-cekirdek.js';
+import { macYaz } from './tirman-rank.js';
+
+const RANK_BEKLE = 3000, RANK_DENEME = 6; // sonuç iletisi rank yazımını en çok 3 sn bekler; yazılamazsa 5, 10, 15 … sn sonra yeniden
 
 const yaz = (ws, m) => { try { ws.send(JSON.stringify(m)); } catch (e) { /* kapanmış */ } };
 const ek = ws => { try { return ws.deserializeAttachment() || {}; } catch (e) { return {}; } };
@@ -23,7 +26,7 @@ export class Oda {
       for (const ws of this.ctx.getWebSockets()) { ws.serializeAttachment({ koltuk: null, eski: true }); try { ws.close(1000, 'yeni oda'); } catch (e) { /* */ } }
       await this.ctx.storage.deleteAll(); this.sonAlarm = undefined;
       // v0.99.61: eşleşme odası (kuyruk.js kurar): iki koltuk jetonlu, iki jeton döner
-      const y = b.eslesme ? this.C.kurEslesme(String(b.kod || ''), b.mod, Date.now(), b.ayar) : [this.C.kur(String(b.kod || ''), b.mod, Date.now())];
+      const y = b.eslesme ? this.C.kurEslesme(String(b.kod || ''), b.mod, Date.now(), b.ayar, b.ranked) : [this.C.kur(String(b.kod || ''), b.mod, Date.now())];
       await this._isle({ giden: [], kapat: [] });
       return new Response(JSON.stringify(b.eslesme ? { token: y[0], token2: y[1] } : { token: y[0] }), { headers: { 'Content-Type': 'application/json' } });
     }
@@ -63,7 +66,27 @@ export class Oda {
   async webSocketError(ws) { await this.webSocketClose(ws, 1011); }
   async alarm() { this.sonAlarm = undefined; await this._isle(this.C.zaman(Date.now())); }
 
+  // Ranked sonucu D1'e yazar (v0.99.113). Her koltuğa kendi "rank" iletisi "sonuc"tan hemen sonra eklenir. Yazılamazsa iş depoda kalır,
+  // alarmla yeniden denenir; aynı maç iki kez yazılmaz (son_mac).
+  async _rankYaz(c) {
+    const D = this.C.D, R = D && D.ranked, is = R && R.is;
+    if (!is || this.rankYaziyor || Date.now() < is.sonra) return;
+    this.rankYaziyor = true;
+    let y = null, z = null;
+    try {
+      await this.ctx.storage.put('d', D); // iş kaybolmasın
+      y = await Promise.race([macYaz(this.env, D.kod, R, Date.now()), new Promise(r => { z = setTimeout(() => r(null), RANK_BEKLE); })]);
+    } catch (e) { y = null; }
+    clearTimeout(z); this.rankYaziyor = false; this.C.kalici = true;
+    if (this.C.D !== D) return; // oda bu arada yeniden kuruldu
+    if (!y) { is.deneme++; if (is.deneme >= RANK_DENEME) { R.is = null; R.k = null; } else is.sonra = Date.now() + 5000 * is.deneme; }
+    else { R.is = null; R.k = null; } // gizlilik: yazılınca kimlikler silinir
+    const L = ['kuran', 'misafir'].map(k => [k, y ? Object.assign({ t: 'rank' }, y[k]) : { t: 'rank', bekliyor: true }]);
+    const i = c.giden.findIndex(x => x[1].t === 'sonuc');
+    if (i >= 0) c.giden.splice(i + 1, 0, ...L); else if (y) c.giden.push(...L);
+  }
   async _isle(c) {
+    if (this.C.D && this.C.D.ranked && this.C.D.ranked.is) await this._rankYaz(c);
     const S = this.ctx.getWebSockets();
     for (const [hedef, m] of c.giden) for (const ws of S) { const a = ek(ws); if (a.koltuk && !a.eski && (hedef === 'hepsi' || a.koltuk === hedef)) yaz(ws, m); }
     for (const k of c.kapat) for (const ws of S) if (ek(ws).koltuk === k) { ws.serializeAttachment({ koltuk: null, eski: true }); try { ws.close(1000, 'kapandi'); } catch (e) { /* */ } }

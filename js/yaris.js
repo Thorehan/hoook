@@ -31,6 +31,17 @@
     if (mt) { if (+mt[1] === 0) sessionStorage.removeItem('hoook.yarisTavan'); else sessionStorage.setItem('hoook.yarisTavan', String(Math.max(30, Math.min(300, +mt[1])))); }
     var ot = +sessionStorage.getItem('hoook.yarisTavan'); if (ot) AYAR.canliTavan = ot;
   } catch (e) {}
+  // v0.99.113 (Görev 41): canlı maç ödülü, ateşböceği; yalnız deneme kaydına (save.yaris.odul), gerçek cüzdana yazılmaz. Ölçek bugünkü Kapışma'nın
+  // maç ödülü (pass puanı 12/8/6, çıkan 0); Ranked 1,5 katı. Günlük sınır da oradaki kural: günün 1–5. maçı tam, 6–10. yarım, sonrası
+  // beşte bir (kat: js/pass.js kapismaKat). Sıradan ve Ranked aynı günlük sayacı paylaşır.
+  AYAR.odul = { siradan: { galip: 12, berabere: 8, yenik: 6, terk: 0 }, ranked: { galip: 18, berabere: 12, yenik: 9, terk: 0 } };
+  // kayit: save.yaris; gun: 'YYYY-MM-DD'; sonuc: galip|berabere|yenik|terk; kat: n → çarpan. Dönüş: verilen ateşböceği
+  function odulVer(kayit, gun, sonuc, ranked, kat) {
+    var o = kayit.odul && kayit.odul.gun === gun ? kayit.odul : { gun: gun, mac: 0, bugun: 0, toplam: (kayit.odul && kayit.odul.toplam) | 0 };
+    var t = AYAR.odul[ranked ? 'ranked' : 'siradan'][sonuc] || 0, n = 0;
+    if (t > 0) { o.mac++; n = Math.round(t * kat(o.mac)); o.bugun += n; o.toplam += n; }
+    kayit.odul = o; return n;
+  }
   function rng(seed) { var x = (seed >>> 0) || 1; return function () { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
   function bul(ad) { for (var i = 0; i < P.PARCALAR.length; i++) if (P.PARCALAR[i].ad === ad) return P.PARCALAR[i]; return null; }
   // Bağlantı kuralı: hata metinleri (boşsa uyar)
@@ -88,7 +99,7 @@
     def.H = def.start[1] - taban;
     return def;
   }
-  var api = { AYAR: AYAR, PARCALAR: P.PARCALAR, bul: bul, baglantiHata: baglantiHata, dizilim: dizilim, kuyu: kuyu, rng: rng };
+  var api = { AYAR: AYAR, PARCALAR: P.PARCALAR, bul: bul, baglantiHata: baglantiHata, dizilim: dizilim, kuyu: kuyu, odulVer: odulVer, rng: rng };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuYaris = api;
 })(typeof window !== 'undefined' ? window : this);

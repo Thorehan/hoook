@@ -9,7 +9,7 @@
 (function (root) {
   'use strict';
   var YR = (root && root.KuyuYaris) || (typeof require === 'function' ? require('./yaris.js') : null);
-  var RANKED_MAC = 3; // öğretimden sonra bu kadar canlı maç bitince "Ranked" satırı "yakında" olur (Ranked'in kendisi sonraki adım)
+  var RANKED_MAC = 3; // öğretimden sonra bu kadar canlı Sıradan maçı bitince Ranked açılır (v0.99.113; ?ranked=1 denemede atlar)
   var DERSLER = [
     { ad: 'Yukarı', kural: 'Halka hangi yandaysa ekranın o yanına bas.', isaretPay: 1,
       halka: [[180, 0], [100, 170], [240, 340], [110, 510], [55, 680], [180, 850], [285, 1020], [150, 1190], [250, 1360], [305, 1530], [170, 1700], [80, 1870], [210, 2040], [120, 2210], [230, 2380], [180, 2560]],
@@ -62,7 +62,8 @@
   // k: save.yaris (yoksa null). Biten ders sayısı; bitti mi (ya da atlandı mı); Ranked satırı için kalan maç
   function biten(k) { return Math.max(0, Math.min(DERSLER.length, (k && k.ders) | 0)); }
   function bitti(k) { return api.atla || biten(k) >= DERSLER.length; }
-  function rankedKalan(k) { return Math.max(0, RANKED_MAC - Math.max(0, (k && k.mac) | 0)); }
+  var rankedAtla = typeof location !== 'undefined' && /[?&]ranked=1(&|$)/.test(location.search || '');
+  function rankedKalan(k) { return rankedAtla ? 0 : Math.max(0, RANKED_MAC - Math.max(0, (k && k.mac) | 0)); }
   var api = { DERSLER: DERSLER, SAYI: DERSLER.length, RANKED_MAC: RANKED_MAC, atla: atla, bastan: bastan, ders: ders, kur: kur, biten: biten, bitti: bitti, rankedKalan: rankedKalan };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuOgretim = api;

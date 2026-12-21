@@ -1,0 +1,260 @@
+/* Hoook · tırmanma yarışı Ranked testi (v0.99.113, Fable Görev 41; docs/yaris.md → Ranked). Gerçek sunucuya hiç gidilmez: gerçek Worker, kuyruk ve
+   oda kodu, bellekteki SQLite (sahte D1), sahte Firebase ("sahte.<uydurma kimlik>").
+   1) istemci kuralları: kilit (3 maç), ödül miktarı ve günlük azalma, eşleşme aralığı, şüpheli maç denetimi
+   2) puan (sunucu/src/tirman-rank.js): kazanma, kaybetme, berabere, taban, Elo; aynı maç iki kez yazılmaz; sezon değişince sıfırdan
+   3) kuyruk: girişsiz oyuncu, puanı yakın olan, aralığın genişlemesi, aynı hesap kendisiyle eşleşmez, Sıradan ile karışmaz, iptal
+   4) oda + D1: kazanma, terk, kopma, berabere, olanaksız ve şüpheli maç; rövanş yok; uid iletilerde yok; yazılamayan puan yeniden denenir
+   5) uçlar: /tirman/rank kimlik ister; puan yazan uç yok; tablo yokken "yakında" ve öbür uçlar aynı
+   6) bayt bayt: Yarış, 30 Saniye, Sudan Kaç ve Sıradan tırmanma sunucu iletileri v0.99.112 ile aynı; bugünkü Ranked'in istemci kodu değişmedi
+   7) uçtan uca (gerçek zamanlı): iki istemci Ranked'e girer, maç biter, rank iletisi gelir; belge reddi
+   Kullanım: node tools/tirman-ranked-test.js [kisa: 7. adım yok] */
+'use strict';
+process.env.YARIS = '2';
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
+const AG = require('../js/kapisma-ag.js'), RNK = require('../js/rank.js'), Y = require('../js/yaris.js'), OGR = require('../js/ogretim.js'), PASS = require('../js/pass.js');
+const TR = require('../sunucu/src/tirman-rank.js');
+const { Kuyruk } = require('../sunucu/src/kuyruk.js'), { Oda } = require('../sunucu/src/oda.js'), { OdaCekirdek } = require('../sunucu/src/oda-cekirdek.js');
+const T = require('./yaris-canli-test.js'), S = require('./sahte-sunucu.js'), W = require('../sunucu/src/index.js');
+
+let hata = 0, n = 0, atlanan = 0;
+const ok = (k, ad) => { n++; if (!k) { hata++; console.log('  ✗ ' + ad); } };
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+const gercekSimdi = Date.now; let kayma = 0;
+const saatIleri = ms => { kayma += ms; Date.now = () => gercekSimdi() + kayma; };
+const ozet = (s, m, won, bitisT) => ({ T: s, m, maxVy: 900, won: !!won, bitisT: won ? bitisT : null, sondu: false, sonduT: null });
+const oku = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r/g, '');
+
+// ---------- 1) kurallar ----------
+function kuralTesti() {
+  ok(OGR.rankedKalan({ mac: 0 }) === 3 && OGR.rankedKalan({ mac: 2 }) === 1 && OGR.rankedKalan({ mac: 3 }) === 0 && OGR.rankedKalan(null) === 3, 'kilit: 3 biten canlı Sıradan maçı');
+  const eskiL = global.location, yol = require.resolve('../js/ogretim.js');
+  global.location = { search: '?yaris=2&ranked=1' }; delete require.cache[yol];
+  ok(require('../js/ogretim.js').rankedKalan({ mac: 0 }) === 0, '?ranked=1 kilidi atlar'); global.location = eskiL; delete require.cache[yol];
+  ok(/if \(!kap\.ag\.ranked && !\(s\.neden === 'terk' && s\.kazanan === 'rakip'\)\) \{ var ykm = yarisKayit\(\); ykm\.mac/.test(oku('js/game.js')), 'sayaç yalnız Sıradan maçında, çıkılan maçta artmaz');
+  // ödül: deneme kaydı, günlük azalma
+  const k = {}, v = (s, r) => Y.odulVer(k, '2026-12-21', s, r, PASS.kapismaKat);
+  ok(v('galip') === 12 && v('yenik') === 6 && v('berabere') === 8 && v('galip', true) === 18 && v('yenik', true) === 9, 'ödül: Sıradan 12/8/6, Ranked 18/12/9');
+  ok(v('terk') === 0 && k.odul.mac === 5, 'çıkan 0 alır, sayaç artmaz');
+  ok(v('galip') === 6 && v('galip', true) === 9, 'günün 6. maçından sonra yarım (Sıradan ve Ranked aynı sayaç)');
+  for (let i = 0; i < 3; i++) v('galip');
+  ok(k.odul.mac === 10 && v('galip') === 2 && v('galip', true) === 4, 'günün 10. maçından sonra beşte bir');
+  const top = k.odul.toplam;
+  ok(Y.odulVer(k, '2026-12-22', 'galip', false, PASS.kapismaKat) === 12 && k.odul.toplam === top + 12 && k.odul.bugun === 12, 'ertesi gün baştan, toplam sürer');
+  ok([0, 9999, 10000, 35000, 59999, 60000].map(AG.rankedAralik).join() === '100,100,200,400,600,Infinity', 'aralık: ±100, 10 sn\'de bir +100, 60 sn\'den sonra herkes');
+  const sp = AG.rankedSupheli;
+  ok(sp(ozet(1, 20), null, 1, 1625) === null && sp(ozet(1.5, 40), ozet(1, 20), 2, 1625) === null, 'olağan akış şüpheli değil');
+  ok(sp(ozet(2, 10), ozet(1, 20), 3, 1625) === 'azalan' && sp(ozet(2, 900), ozet(1.5, 20), 4, 1625) === 'sicrama', 'yükseklik azalırsa ya da sıçrarsa şüpheli');
+  ok(sp(ozet(40, 1500, true, 40), ozet(39.5, 1490), 80, 1625) === 'boy' && sp(ozet(40, 1630, true, 40), ozet(39.5, 1600), 10, 1625) === 'seyrek' && sp(ozet(40, 1630, true, 40), ozet(39.5, 1600), 80, 1625) === null, 'bitiren kuyu boyunu tırmanmış ve akış göndermiş olmalı');
+}
+
+// ---------- 2) puan ----------
+const yeniDB = () => S.kur({ ag: { gecikme: 0, titreme: 0, kayip: 0 } });
+const mac = (a, b, kazanan, supheli) => ({ sezon: '2026-12', k: { kuran: a, misafir: b }, is: { kazanan, supheli: supheli || {} } });
+async function puanTesti() {
+  const k = yeniDB(), env = { DB: k.env.DB }, satir = (u, s) => k.db.prepare('SELECT * FROM tirman_rank WHERE uid = ? AND sezon = ?').get(u, s || '2026-12');
+  const A = { uid: 'deneme-a', puan: 0, guc: 1000 }, B = { uid: 'deneme-b', puan: 0, guc: 1000 };
+  let y = await TR.macYaz(env, 'm1', mac(A, B, 'kuran'), 1e12);
+  ok(y.kuran.puan === 25 && y.kuran.degisim.kazanc === 25 && y.misafir.puan === 0 && y.misafir.degisim.kazanc === -10, 'galibiyet +25; Bronze yenilgi −10, 0\'ın altına inmez');
+  ok(satir('deneme-a').guc === 1016 && satir('deneme-b').guc === 984 && satir('deneme-a').galibiyet === 1 && satir('deneme-b').yenilgi === 1, 'gizli güç Elo (1000, K 32): 1016 / 984');
+  y = await TR.macYaz(env, 'm1', mac(A, B, 'kuran'), 1e12);
+  ok(y.kuran.puan === 25 && satir('deneme-a').mac === 1 && satir('deneme-b').mac === 1, 'aynı maç ikinci kez yazılmaz');
+  let ayni = true;
+  for (const p of [0, 5, 299, 300, 650, 1010, 1450, 1900, 2600]) for (const s of ['galip', 'yenik']) {
+    const r = RNK.yeni('2026-12'); r.puan = p; r.guc = 1100; RNK.isle(r, { sonuc: s, gorev: false, rakipGuc: 1040 });
+    const h = TR.hesap({ sezon: '2026-12', puan: p, guc: 1100, mac: 0, galip: 0, yenik: 0, ber: 0, enIyi: RNK.kademe(p) }, s, 1040);
+    if (h.r.puan !== r.puan || h.r.guc !== r.guc) ayni = false;
+  }
+  ok(ayni, 'puan ve gizli güç bugünkü Ranked kuralıyla (js/rank.js isle) aynı, bütün kademelerde');
+  const b0 = TR.hesap({ sezon: '2026-12', puan: 310, guc: 1100, mac: 4, galip: 3, yenik: 1, ber: 0, enIyi: 1 }, 'berabere', 1000);
+  ok(b0.r.puan === 310 && b0.r.ber === 1 && b0.r.guc < 1100 && b0.r.guc > 1090, 'berabere: görünen puan aynı, gizli güç biraz değişir (1100 → ' + b0.r.guc + ')');
+  y = await TR.macYaz(env, 'm2', mac(Object.assign({}, A, { guc: 1016 }), B, 'kuran', { kuran: 'sicrama' }), 1e12);
+  ok(y.kuran.supheli && y.misafir.supheli && satir('deneme-a').puan === 25 && satir('deneme-a').mac === 1 && satir('deneme-a').supheli === 1 && satir('deneme-b').supheli === 0, 'şüpheli maçta iki tarafa da puan yazılmaz, yalnız şüphelinin sayacı artar');
+  ok(TR.sezonAy(Date.UTC(2026, 11, 31, 20, 59)) === '2026-12' && TR.sezonAy(Date.UTC(2026, 11, 31, 21, 0)) === '2027-01', 'sezon: Türkiye saatiyle takvim ayı');
+  k.db.prepare("UPDATE tirman_rank SET puan = 700, en_iyi = 2 WHERE uid = 'deneme-a'").run();
+  const yn = await TR.rankOku(env, 'deneme-a', '2027-01');
+  ok(yn.puan === 0 && yn.mac === 0 && yn.enIyi === 0 && yn.guc === 1016, 'yeni sezon: puan, maç ve kademe sıfırdan; gizli güç taşınır');
+  await TR.macYaz(env, 'm3', Object.assign(mac({ uid: 'deneme-a', puan: 0, guc: 1016 }, B, 'misafir'), { sezon: '2027-01' }), 1e12);
+  ok(satir('deneme-a', '2027-01').yenilgi === 1 && satir('deneme-a').puan === 700, 'yeni sezon ayrı satır, eski sezon durur');
+  const g = TR.gorunum(yn); ok(!('guc' in g) && !('uid' in g) && !('supheli' in g), 'istemciye gizli güç, kimlik ve şüpheli sayacı gitmez');
+}
+
+// ---------- 3) kuyruk ----------
+const son = ws => ws.gelen[ws.gelen.length - 1] || {};
+async function kuyrukTesti() {
+  const k = yeniDB(), N = T.sahteOdalar(Oda), Q = new Kuyruk(T.sahteCtx(), { ODA: N.ODA, DB: k.env.DB });
+  Q.dogrula = async b => (b.startsWith('sahte.') ? b.slice(6) : null);
+  const ay = TR.sezonAy(Date.now()), puan = (u, p) => k.db.prepare('INSERT INTO tirman_rank (uid, sezon, puan) VALUES (?, ?, ?)').run(u, ay, p);
+  puan('p0', 0); puan('p90', 90); puan('p250', 250); puan('p300', 300); puan('p900', 900);
+  let ip = 0; const yeni = () => { const ws = T.soket(); Q.kabul(ws, 'i' + ip++); return ws; };
+  const yolla = (ws, m) => Q.webSocketMessage(ws, JSON.stringify(m));
+  const ara = async (ws, belge) => { await yolla(ws, { t: 'ara', p: AG.PROTOKOL, mod: 'tirman-ranked', belge }); return ws; };
+  const sara = ws => yolla(ws, { t: 'ara', p: AG.PROTOKOL, mod: 'tirman', ayar: { tavan: 90, boy: 1625 } });
+  let x = await ara(yeni(), undefined); ok(son(x).t === 'hata' && son(x).kod === 'kimlik', 'belgesiz arama: "kimlik" (Ranked için giriş yap)');
+  x = await ara(yeni(), 'bozuk'); ok(son(x).kod === 'kimlik' && x.kapali, 'geçersiz belge: "kimlik"');
+  x = await ara(yeni(), 'sahte.' + 'u'.repeat(1100)); ok(son(x).t === 'sira', 'uzun kimlik belgesi (~1 KB) kabul edilir');
+  await yolla(x, { t: 'iptal' }); ok(x.kapali && son(x).t === 'iptal', 'sıradan çıkılır');
+  const z = yeni(); await yolla(z, { t: 'ara', p: AG.PROTOKOL, mod: 'yaris', dolgu: 'x'.repeat(600) }); ok(!z.gelen.length, 'öbür aramalarda ileti sınırı eskisi gibi (512)');
+  // rank'a yakın olan
+  const a = await ara(yeni(), 'sahte.p0'), b = await ara(yeni(), 'sahte.p300');
+  ok(son(a).t === 'sira' && son(a).ranked && son(b).t === 'sira', '0 ve 300 puan hemen eşleşmez (±100)');
+  const c = await ara(yeni(), 'sahte.p250');
+  ok(son(c).t === 'eslesti' && son(b).t === 'eslesti' && son(a).t === 'sira' && son(c).mod === 'tirman', '250 puan, 300\'le eşleşir (ilk gelen 0 puan bekler)');
+  const kb = JSON.parse(N.kurlar[N.kurlar.length - 1]);
+  ok(kb.ayar.tavan === 90 && kb.ayar.boy === 1625 && kb.ranked.sezon === ay && kb.ranked.kuran.puan === 300, 'oda sabit ayarla (90 sn, 1625 m) ve iki oyuncunun puanıyla kurulur');
+  ok(!/uid|p250|p300/.test(b.ham.join() + c.ham.join()), 'eşleşme iletisinde kimlik yok');
+  const a2 = await ara(yeni(), 'sahte.p0'); ok(son(a2).t === 'sira', 'aynı hesap kendisiyle eşleşmez'); await yolla(a2, { t: 'iptal' });
+  // Sıradan ile karışmaz
+  const s1 = yeni(), s2 = yeni();
+  await sara(s1); ok(son(s1).t === 'sira' && son(a).t === 'sira', 'Sıradan oyuncusu Ranked bekleyenle eşleşmez');
+  const d = await ara(yeni(), 'sahte.p900'); ok(son(d).t === 'sira' && son(s1).t === 'sira', 'Ranked oyuncusu Sıradan bekleyenle eşleşmez');
+  await sara(s2); ok(son(s1).t === 'eslesti' && son(s2).t === 'eslesti' && JSON.parse(N.kurlar[N.kurlar.length - 1]).ranked === undefined, 'Sıradan oyuncuları kendi aralarında, puansız');
+  // aralığın genişlemesi
+  saatIleri(25000); await yolla(a, { t: 'yokla' }); await yolla(d, { t: 'yokla' }); ok(son(a).t === 'sira' && son(d).t === 'sira', '25 sn: ±300, 0 ve 900 hâlâ eşleşmez');
+  const e = await ara(yeni(), 'sahte.p250'); ok(son(e).t === 'eslesti' && son(a).t === 'eslesti', '25 sn bekleyenin aralığı ±300: 250 puanlı yeni gelenle eşleşir');
+  const f = await ara(yeni(), 'sahte.p0'); saatIleri(30000); await yolla(f, { t: 'yokla' }); ok(son(f).t === 'sira', '55 sn: ±600, 900 uzak');
+  saatIleri(10000); await yolla(f, { t: 'yokla' }); ok(son(f).t === 'eslesti' && son(d).t === 'eslesti', 'biri 60 sn beklediyse herkesle eşleşir (yokla ile)');
+  k.db.exec('DROP TABLE tirman_rank'); x = await ara(yeni(), 'sahte.p0'); ok(son(x).kod === 'yakinda', 'rank tablosu yokken: "yakinda"');
+}
+
+// ---------- 4) oda + D1 ----------
+function odaKur(k, pa, pb) { // gerçek Oda nesnesi, sahte soketler
+  const depo = new Map(), sok = new Set(); let alarm = null;
+  const ctx = { storage: { async get(a) { return depo.get(a); }, async put(a, v) { depo.set(a, JSON.parse(JSON.stringify(v))); }, async deleteAll() { depo.clear(); }, async setAlarm(ms) { alarm = ms; }, async deleteAlarm() { alarm = null; } },
+    acceptWebSocket(ws) { sok.add(ws); ws._S = sok; }, getWebSockets() { return Array.from(sok); }, blockConcurrencyWhile(f) { return f(); } };
+  const env = { DB: k.env.DB }, O = new Oda(ctx, env), a = T.soket(), b = T.soket();
+  const mesaj = (ws, m) => O.webSocketMessage(ws, JSON.stringify(m));
+  const kur = async () => {
+    const y = await (await O.fetch(new Request('https://oda/kur', { method: 'POST', body: JSON.stringify({ kod: 'e:' + Math.random().toString(16).slice(2, 14), mod: 'tirman', eslesme: true, ayar: { tavan: 30, boy: 100 },
+      ranked: { sezon: '2026-12', kuran: { uid: 'oda-a', puan: pa || 0, guc: 1000 }, misafir: { uid: 'oda-b', puan: pb || 0, guc: 1000 } } }) }))).json();
+    O.kabul(a); O.kabul(b);
+    await mesaj(a, { t: 'merhaba', p: AG.PROTOKOL, token: y.token, ad: 'A', gor: {}, enY: 1 }); await mesaj(b, { t: 'merhaba', p: AG.PROTOKOL, token: y.token2, ad: 'B', gor: {}, enY: 1 });
+    return a.gelen.find(m => m.t === 'basla');
+  };
+  return { O, a, b, mesaj, kur, env, alarm: () => alarm, bul: (ws, t) => ws.gelen.find(m => m.t === t), kapat: () => clearInterval(O.tik) };
+}
+const satirAl = (k, u) => k.db.prepare('SELECT * FROM tirman_rank WHERE uid = ?').get(u);
+async function oyna(H, bas, fa, fb, sn) { // iki taraf 0,5 sn'de bir özet yollar; saat ileri alınır
+  saatIleri(bas.baslaAn - Date.now());
+  for (let s = 0; s <= sn; s += 0.5) {
+    if (s) saatIleri(500);
+    const x = fa(s), y = fb(s);
+    if (x) await H.mesaj(H.a, { t: 'k', tur: 1, o: [], d: x });
+    if (y) await H.mesaj(H.b, { t: 'k', tur: 1, o: [], d: y });
+  }
+}
+const tirman = (hiz, bit) => s => (bit && s >= bit ? ozet(bit, 1630, true, bit) : ozet(s, Math.min(1624, Math.round(s * hiz))));
+async function odaTesti() {
+  { const k = yeniDB(), H = odaKur(k, 40, 620), bas = await H.kur();
+    ok(bas && bas.ranked === true && bas.puan.kuran === 40 && bas.puan.misafir === 620 && bas.tavan === 90 && bas.boy === 1625, 'basla: iki puan; tavan ve uzunluk sabit (URL ayarı yok sayılır)');
+    await oyna(H, bas, tirman(40, 40), tirman(30), 41);
+    const s = H.bul(H.a, 'sonuc'), ra = H.bul(H.a, 'rank'), rb = H.bul(H.b, 'rank');
+    ok(s && s.kazanan === 'kuran' && s.neden === 'tepe' && ra && ra.degisim.kazanc === 25 && rb.degisim.kazanc === -10 && ra.puan === 25, 'oda kararı puanı yazar (değer tablodan)');
+    ok(H.a.gelen.indexOf(s) < H.a.gelen.indexOf(ra) && !/oda-a|oda-b|uid|guc/.test(H.a.ham.join() + H.b.ham.join()), 'rank iletisi sonuçtan sonra; iletilerde kimlik ve gizli güç yok');
+    await H.mesaj(H.a, { t: 'rovans' }); await H.mesaj(H.b, { t: 'rovans' }); ok(H.a.gelen.filter(m => m.t === 'basla').length === 1, 'Ranked\'de rövanş yok');
+    await H.mesaj(H.a, { t: 'rank', puan: 9999 }); await H.mesaj(H.a, { t: 'sonuc', kazanan: 'kuran', puan: 9999 }); ok(satirAl(k, 'oda-a').puan === 25, 'istemcinin bildirdiği puan ve sonuç yok sayılır');
+    ok(!JSON.stringify(H.O.C.D || {}).includes('oda-a'), 'yazınca oyuncu kimlikleri odadan silinir'); H.kapat(); }
+  { const k = yeniDB(), H = odaKur(k), bas = await H.kur();
+    await oyna(H, bas, tirman(20), tirman(18), 5); await H.mesaj(H.b, { t: 'terk', tur: 1 });
+    ok(H.bul(H.a, 'sonuc').neden === 'terk' && satirAl(k, 'oda-a').galibiyet === 1 && satirAl(k, 'oda-b').yenilgi === 1 && satirAl(k, 'oda-a').puan === 25, 'terk: çıkan yenilgi, kalan galibiyet'); H.kapat(); }
+  { const k = yeniDB(), H = odaKur(k), bas = await H.kur();
+    await oyna(H, bas, tirman(20), s => (s <= 4 ? tirman(30)(s) : null), 12); await H.O.alarm();
+    const s = H.bul(H.a, 'sonuc'); ok(s && s.neden === 'kopma' && satirAl(k, 'oda-b').yenilgi === 1 && satirAl(k, 'oda-a').puan === 25, 'kopma: kopan yenilgi (öndeyken de)'); H.kapat(); }
+  { const k = yeniDB(), H = odaKur(k), bas = await H.kur();
+    await oyna(H, bas, tirman(15), tirman(15), 90.5);
+    const s = H.bul(H.a, 'sonuc'), y = satirAl(k, 'oda-a'); ok(s && s.kazanan === 'berabere' && y.berabere === 1 && y.puan === 0 && y.guc === 1000 && H.bul(H.a, 'rank').degisim.kazanc === 0, 'tavanda eşit yükseklik: berabere, puan değişmez'); H.kapat(); }
+  { const k = yeniDB(), H = odaKur(k), bas = await H.kur(); // akışta geriye giden yükseklik (oynanmış istemci)
+    await oyna(H, bas, s => (s === 20 ? ozet(20, 770) : tirman(40, 40)(s)), tirman(30), 41); const ra = H.bul(H.a, 'rank');
+    ok(H.bul(H.a, 'sonuc').kazanan === 'kuran' && ra.supheli && !ra.degisim && satirAl(k, 'oda-a').supheli === 1 && satirAl(k, 'oda-a').mac === 0 && !satirAl(k, 'oda-b'), 'şüpheli akış: puan yazılmaz, sayaç 1; rakip etkilenmez'); H.kapat(); }
+  { const k = yeniDB(), H = odaKur(k), bas = await H.kur(); // olanaksız bitiş (110 m/sn üstü)
+    await oyna(H, bas, s => (s >= 5 ? ozet(5, 1630, true, 5) : tirman(40)(s)), tirman(30), 95); const y = satirAl(k, 'oda-a'), rs = H.bul(H.b, 'rank');
+    ok(H.bul(H.b, 'sonuc') && rs && rs.supheli && y && y.supheli === 1 && y.puan === 0 && !satirAl(k, 'oda-b'), 'olanaksız bitiş: puan yazılmaz, sayaç artar'); H.kapat(); }
+  { const k = yeniDB(), H = odaKur(k), bas = await H.kur(), DB = H.env.DB; // D1 geçici hata
+    H.env.DB = { prepare() { throw new Error('D1 yok'); } }; await oyna(H, bas, tirman(20), tirman(18), 3); await H.mesaj(H.b, { t: 'terk', tur: 1 });
+    ok(H.bul(H.a, 'sonuc') && H.bul(H.a, 'rank').bekliyor === true && !satirAl(k, 'oda-a') && H.alarm() != null, 'D1 yazılamadı: sonuç yine gider, "birazdan işlenecek", alarm kurulur');
+    await H.mesaj(H.a, { t: 'ayril' }); await H.mesaj(H.b, { t: 'ayril' }); H.env.DB = DB; saatIleri(6000); await H.O.alarm();
+    ok(satirAl(k, 'oda-a') && satirAl(k, 'oda-a').puan === 25 && satirAl(k, 'oda-b').yenilgi === 1, 'oyuncular çıksa da alarmla yeniden denenir ve bir kez yazılır'); H.kapat(); }
+}
+
+// ---------- 5) uçlar ----------
+const GOCSUZ = `process.env.YARIS='2';const S=require('./tools/sahte-sunucu.js'),W=require('./sunucu/src/index.js'),fs=require('fs');(async()=>{
+const k=S.kur({ag:{gecikme:0,titreme:0,kayip:0}});k.db.exec('DROP TABLE tirman_rank');
+const al=async(y,o)=>{const r=await W.isle(new Request('http://localhost'+y,o),k.env,{dogrula:async b=>b.slice(6),simdi:Date.now()});return [r.status,await r.json()]};
+const a=await al('/oda/saglik'),b=await al('/tirman/rank',{headers:{Authorization:'Bearer sahte.x'}});
+const sql=fs.readFileSync('sunucu/goc/002-tirman-rank.sql','utf8');k.db.exec(sql);k.db.exec(sql);
+console.log(JSON.stringify([a,b,await al('/oda/saglik')]))})()`;
+async function ucTesti() {
+  const k = yeniDB(), dogrula = async b => (b.startsWith('sahte.') ? b.slice(6) : null), simdi = Date.now(), say = () => k.db.prepare('SELECT COUNT(*) AS n FROM tirman_rank').get().n;
+  const al = async (yol, o) => { const r = await W.isle(new Request('http://localhost' + yol, o), k.env, { dogrula, simdi }); return { kod: r.status, v: await r.json().catch(() => ({})) }; };
+  let y = await al('/tirman/rank'); ok(y.kod === 401, 'kimliksiz /tirman/rank: 401');
+  y = await al('/tirman/rank', { headers: { Authorization: 'Bearer sahte.yeni-oyuncu' } });
+  ok(y.kod === 200 && y.v.puan === 0 && y.v.mac === 0 && y.v.sezon === TR.sezonAy(simdi) && say() === 0, 'yeni oyuncu: 0 puan, bu ayın sezonu; okumak satır açmaz');
+  y = await al('/tirman/rank', { method: 'POST', headers: { Authorization: 'Bearer sahte.yeni-oyuncu', 'Content-Type': 'application/json' }, body: '{"puan":9999}' });
+  ok(y.kod >= 400 && say() === 0, 'puan yazan uç yok (' + y.kod + ')');
+  y = await al('/oda/saglik'); ok(y.v.tirmanRanked === true && y.v.eslesmeModlar.join() === 'yaris,otuz,su,tirman', '/oda/saglik: tirmanRanked true; mod listesi aynı');
+  // göç yapılmamış sunucu: ayrı süreçte (tabloVar belleği ayrı)
+  const c = JSON.parse(execFileSync(process.execPath, ['-e', GOCSUZ], { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'ignore'] }).toString());
+  ok(c[0][0] === 200 && c[0][1].tirmanRanked === false && c[0][1].eslesme === true && c[1][0] === 503, 'göç yapılmadan dağıtılırsa: Ranked kapalı görünür (503), öbür uçlar çalışır');
+  ok(c[2][1].tirmanRanked === true, 'göç 002 (iki kez koşsa da) tabloyu kurar, yeniden dağıtım gerekmez');
+  const sutun = sql => sql.slice(sql.indexOf('CREATE TABLE IF NOT EXISTS tirman_rank')).split(');')[0];
+  ok(sutun(oku('sunucu/schema.sql')) === sutun(oku('sunucu/goc/002-tirman-rank.sql')), 'schema.sql ile göç 002 aynı tablo');
+}
+
+// ---------- 6) bayt bayt ----------
+const ESKI = 'geri-donus-v0.99.112';
+async function baytTesti() {
+  let kok, eskiOyun, eskiEkran, eskiRank, eskiKap;
+  const git = f => execFileSync('git', ['show', ESKI + ':' + f], { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64e6 }).toString().replace(/\r/g, '');
+  try { kok = T.eskiKopya(ESKI); eskiOyun = git('js/game.js'); eskiEkran = git('js/screens.js'); eskiRank = git('js/rank.js'); eskiKap = git('js/kapisma.js'); } catch (e) { console.log('  atlandı: bayt karşılaştırması (' + ESKI + ' git ile alınamadı)'); atlanan++; return; }
+  const E = { K: require(path.join(kok, 'sunucu/src/kuyruk.js')).Kuyruk, O: require(path.join(kok, 'sunucu/src/oda.js')).Oda, C: require(path.join(kok, 'sunucu/src/oda-cekirdek.js')).OdaCekirdek }, modlar = ['yaris', 'otuz', 'su', 'tirman'];
+  const eski = await T.sabitRastgele(() => T.senaryo(E.K, E.O, E.C, modlar)), yeni = await T.sabitRastgele(() => T.senaryo(Kuyruk, Oda, OdaCekirdek, modlar));
+  ok(eski.length === yeni.length && eski.every((x, i) => x === yeni[i]) && yeni.join('').length > 8000, 'sunucu iletileri (Yarış, 30 Saniye, Sudan Kaç, Sıradan tırmanma) v0.99.112 ile bayt bayt aynı');
+  try { fs.rmSync(kok, { recursive: true, force: true }); } catch (e) { /* */ }
+  const oyun = oku('js/game.js'), ekran = oku('js/screens.js');
+  const govde = (s, ad) => { const i = s.indexOf('\n  function ' + ad + '('); if (i < 0) return null; const tek = s.indexOf('\n', i + 1); return s.slice(i, /\}\s*(\/\/.*)?$/.test(s.slice(i, tek)) ? tek : s.indexOf('\n  }\n', i)); };
+  const farkli = (a, b, L) => L.filter(x => !govde(a, x) || govde(a, x) !== govde(b, x));
+  const f1 = farkli(oyun, eskiOyun, ['startKapisma', 'kapKur', 'kapBasla', 'kapSonuc', 'kapAgSonuc', 'kapRankHtml', 'kapRankOynat', 'kapAtlamaAni', 'kapRankAlt', 'kapSezonYazi', 'rankAcik', 'rankKayit', 'kapCarkCevir', 'kapTerk']);
+  ok(!f1.length, 'bugünkü Ranked\'in oyun kodu aynı' + (f1.length ? ' (farklı: ' + f1 + ')' : ''));
+  const f2 = farkli(ekran, eskiEkran, ['rankSayfa', 'rankProfil', 'sezonBak', 'kapRanked', 'kapBasla']);
+  ok(!f2.length, 'bugünkü Ranked\'in ekran kodu aynı' + (f2.length ? ' (farklı: ' + f2 + ')' : ''));
+  ok(oku('js/rank.js') === eskiRank && oku('js/kapisma.js') === eskiKap, 'js/rank.js ve js/kapisma.js değişmedi');
+  // online kilidi
+  const eskiW = global.window, yol = require.resolve('../js/online.js');
+  const dene = g => { global.window = { KuyuGorunum: g }; delete require.cache[yol]; const O = require('../js/online.js'); return { r: O.rankedAcik() + ',' + O.acik(), O }; };
+  ok(dene({ yaris: false, kanca: false }).r === 'false,true' && dene({ yaris: false, kanca: true }).r === 'false,false', 'anahtar kapalı: Ranked kimliği yok, online eskisi gibi');
+  const d = dene({ yaris: true, kanca: true }); ok(d.r === 'true,false', '?yaris=2: yalnız Ranked kimliği açık, skor ve ölçüm kapalı');
+  const red = p => p.then(() => false, () => true);
+  ok(await red(d.O.oturum()) && await red(d.O.gonder({}, 'g-2026-12-21', 'x', 1, 1)), '?yaris=2: normal oturum ve skor gönderimi yine reddedilir');
+  global.window = eskiW; delete require.cache[yol];
+}
+
+// ---------- 7) uçtan uca ----------
+async function uctanUca() {
+  Date.now = gercekSimdi;
+  const k = yeniDB(); await new Promise(r => k.sunucu.listen(0, '127.0.0.1', r)); const url = 'http://127.0.0.1:' + k.sunucu.address().port, I = [];
+  const yap = (ad, guc, ek) => { const i = new T.Istemci(url, ad, guc, ek); I.push(i); return i; }, sonD = i => i.durumlar[i.durumlar.length - 1];
+  try {
+    const Z = yap('Zer', 2, { belge: 'sahte.uc-z' }); ok(await new Promise(r => Z.C.tirmanSaglik(r)) === 'var' && Z.C.rankedVar(), 'sağlık: Ranked var');
+    ok(yap('Xer', 2).C.tirmanAra(() => {}, true) === null, 'kimlik yolu kapalıysa Ranked sırası yok');
+    const ist = [], V = yap('Ver', 2, { belge: y => { ist.push(!!y); return 'bozuk'; } }); V.sira(true);
+    for (let i = 0; i < 40 && sonD(V) !== 'kimlik'; i++) await bekle(100);
+    ok(sonD(V) === 'kimlik' && ist.join() === 'false,true' && !V.mac, 'geçersiz belge: bir kez yenilenir, sonra "giriş olmadı"');
+    const A = yap('Ayla', 4, { belge: 'sahte.uc-a' }), B = yap('Berk', 1, { belge: 'sahte.uc-b' }), N = yap('Nur', 2);
+    N.sira(); A.sira(true); await bekle(600); B.sira(true);
+    for (let i = 0; i < 40 && !(A.mac && B.mac); i++) await bekle(250);
+    ok(A.mac && B.mac && A.mac.g.ranked && A.mac.g.puan.ben === 0 && A.mac.g.tohum === B.mac.g.tohum && !N.mac && N.C.tirmanDurum() === 'ara', 'Ranked eşleşti (aynı kuyu, puanlar geldi); Sıradan bekleyen yerinde');
+    if (A.mac && B.mac) {
+      for (let i = 0; i < 440 && !(A.mac.rank && B.mac.rank); i++) await bekle(250);
+      const s = A.mac.sonuc, ka = !!s && s.kazanan === A.mac.g.koltuk, w = (ka ? A : B).mac.rank, l = (ka ? B : A).mac.rank;
+      ok(w && l && w.degisim && l.degisim && w.degisim.kazanc === 25 && l.degisim.kazanc === -10, 'gerçek oyun akışı şüpheli sayılmadı; kazanan +25, kaybeden −10 (' + (s && s.neden) + ')');
+      const ob = await (await fetch(url + '/tirman/rank', { headers: { Authorization: 'Bearer sahte.' + (ka ? 'uc-a' : 'uc-b') } })).json(); ok(ob.puan === 25 && ob.galibiyet === 1, 'GET /tirman/rank yeni puanı verir');
+      A.mac.g.yeni(); ok(A.yarisCanli === 1 && A.sonRanked === true, 'Yeniden → yeniden Ranked sırası');
+    }
+  } finally { for (const i of I) { clearInterval(i.iv); i.C.tirmanBirak(); i.C.birak(); } k.sunucu.close(); }
+}
+
+(async () => {
+  kuralTesti(); await puanTesti(); await kuyrukTesti(); await odaTesti(); await ucTesti(); await baytTesti();
+  if (!process.argv.includes('kisa')) await uctanUca();
+  console.log(hata ? hata + ' HATA (' + n + ' denetim)' : 'Tamam: tırmanma Ranked, ' + n + ' denetim' + (atlanan ? ', ' + atlanan + ' atlandı' : ''));
+  process.exit(hata ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

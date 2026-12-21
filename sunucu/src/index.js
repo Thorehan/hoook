@@ -14,13 +14,14 @@
 import { temizAd } from './ad.js';
 import AG from '../../js/kapisma-ag.js'; // v0.99.56: /oda/saglik protokol listesi
 import { ODA_AD } from './kuyruk-cekirdek.js';
+import { belgeDogrula } from './kimlik.js';
+import { tabloVar, rankOku, sezonAy, gorunum } from './tirman-rank.js';
 
 const TAHTA = /^[hg]-\d{4}-\d{2}-\d{2}$/;
 const GUN_KAYMA = 3 * 3600e3; // oyunla aynı: gün ve hafta Türkiye saatine göre döner (js/game.js GUN_KAYMA)
 const PAY = 30 * 60e3;        // gün/hafta bittikten sonra biten koşular için
 const ARALIK = 5000;          // aynı oyuncunun iki gönderimi arasında en az
 const PUAN_UST = 5000000, METRE_UST = 200000;
-const JWK_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 
 // ---------- yardımcılar ----------
 function json(veri, kod, ek) {
@@ -41,37 +42,7 @@ function acikTahtalar(simdi) {
 
 // Ad süzgeci ayrı dosyada (oda sunucusu da kullanır)
 
-// ---------- Firebase kimlik belgesi (RS256 JWT) ----------
-const b64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
-const metin = u8 => new TextDecoder().decode(u8);
-let anahtarBellek = { bitis: 0, keys: null };
-async function googleAnahtarlari(getir) {
-  if (anahtarBellek.keys && Date.now() < anahtarBellek.bitis) return anahtarBellek.keys;
-  const r = await (getir || fetch)(JWK_URL);
-  if (!r.ok) throw new Error('anahtarlar alınamadı');
-  const yas = /max-age=(\d+)/.exec(r.headers.get('Cache-Control') || '');
-  anahtarBellek = { keys: (await r.json()).keys || [], bitis: Date.now() + (yas ? +yas[1] : 3600) * 1000 };
-  return anahtarBellek.keys;
-}
-// Geçerliyse oyuncu kimliğini (uid) döner, değilse null. anahtarlar: test için verilebilir (yoksa Google'dan alınır).
-export async function belgeDogrula(belge, proje, anahtarlar, simdi) {
-  try {
-    const p = String(belge || '').split('.');
-    if (p.length !== 3 || !proje) return null;
-    const bas = JSON.parse(metin(b64(p[0]))), icerik = JSON.parse(metin(b64(p[1])));
-    if (bas.alg !== 'RS256' || !bas.kid) return null;
-    const jwk = (anahtarlar || await googleAnahtarlari()).find(k => k.kid === bas.kid);
-    if (!jwk) return null;
-    const anahtar = await crypto.subtle.importKey('jwk', { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
-    const dogru = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', anahtar, b64(p[2]), new TextEncoder().encode(p[0] + '.' + p[1]));
-    if (!dogru) return null;
-    const sn = Math.floor((simdi || Date.now()) / 1000);
-    if (icerik.aud !== proje || icerik.iss !== 'https://securetoken.google.com/' + proje) return null;
-    if (!(icerik.exp > sn) || !(icerik.iat <= sn + 60) || !(icerik.auth_time <= sn + 60)) return null;
-    if (typeof icerik.sub !== 'string' || !icerik.sub || icerik.sub.length > 128) return null;
-    return icerik.sub;
-  } catch (e) { return null; }
-}
+// Firebase kimlik belgesi (belgeDogrula) ayrı dosyada: kuyruk nesnesi de kullanır (v0.99.113, kimlik.js)
 
 // ---------- uçlar ----------
 async function tablo(url, env) {
@@ -179,6 +150,7 @@ async function temizle(env, simdi) {
   await env.DB.prepare('DELETE FROM olay_oyuncu WHERE gun < ?').bind(sinir).run();
   await env.DB.prepare('DELETE FROM skorlar WHERE substr(tahta, 3) < ?').bind(sinir).run();
   await env.DB.prepare("DELETE FROM gonderim WHERE uid != 'temizlik' AND zaman < ?").bind(simdi - SAKLA_GUN * 864e5).run();
+  try { await env.DB.prepare('DELETE FROM tirman_rank WHERE guncel < ?').bind(simdi - SAKLA_GUN * 864e5).run(); } catch (e) { /* göç 002 yapılmamış */ }
 }
 
 
@@ -266,6 +238,14 @@ function eslesmeYol(istek, env, url) {
   if (!env.ODA) return json({ hata: 'kapali' }, 503);
   return env.ODA.get(env.ODA.idFromName('e:' + m[1])).fetch(istek);
 }
+// ---------- tırmanma yarışı Ranked denemesi (v0.99.113, Görev 41) ----------
+//   GET /tirman/rank → { sezon, puan, mac, galibiyet, yenilgi, berabere, enIyi } (kendi rankın; kimlik gerekir). Puanı yalnız oda nesnesi yazar.
+async function tirmanRank(istek, env, dogrula, simdi) {
+  const belge = (istek.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''), uid = belge ? await dogrula(belge) : null;
+  if (!uid) return json({ hata: 'kimlik' }, 401);
+  if (!await tabloVar(env)) return json({ hata: 'yakinda' }, 503);
+  return json(gorunum(await rankOku(env, uid, sezonAy(simdi))));
+}
 function kokenIzinli(istek, env) {
   const koken = istek.headers.get('Origin');
   return !koken || String(env.KOKENLER || '').split(',').map(s => s.trim()).includes(koken);
@@ -295,7 +275,8 @@ export async function isle(istek, env, ek) {
       if (engel) return engel;
       return env.ODA.get(env.ODA.idFromName(odaYol[1])).fetch(istek);
     }
-    if (istek.method === 'GET' && url.pathname === '/oda/saglik') yanit = json({ ok: true, protokol: Math.max(...AG.PROTOKOL_DESTEK), destek: AG.PROTOKOL_DESTEK, oda: !!env.ODA, eslesme: !!env.KUYRUK, eslesmeModlar: AG.ESLESME_MODLAR }); // v0.99.111: tirman varsa istemci canlı tırmanmayı açar // v0.99.56: dağıtılan sürüm görünsün
+    if (istek.method === 'GET' && url.pathname === '/oda/saglik') yanit = json({ ok: true, protokol: Math.max(...AG.PROTOKOL_DESTEK), destek: AG.PROTOKOL_DESTEK, oda: !!env.ODA, eslesme: !!env.KUYRUK, eslesmeModlar: AG.ESLESME_MODLAR, tirmanRanked: !!env.KUYRUK && await tabloVar(env) }); // v0.99.113: tirmanRanked, D1 göçü 002 yapılmışsa true // v0.99.111: tirman varsa istemci canlı tırmanmayı açar // v0.99.56: dağıtılan sürüm görünsün
+    else if (istek.method === 'GET' && url.pathname === '/tirman/rank') yanit = await tirmanRank(istek, env, dogrula, simdi);
     else if (istek.method === 'POST' && url.pathname === '/oda') yanit = await odaKur(istek, env, dogrula, simdi);
     else if (istek.method === 'GET' && odaYol) yanit = (await odaKapi(istek, env, odaYol[1], simdi)) || json({ var: true });
     else if (istek.method === 'GET' && url.pathname === '/tablo') yanit = await tablo(url, env);
@@ -307,7 +288,7 @@ export async function isle(istek, env, ek) {
   return yanit;
 }
 
-export { temizAd, acikTahtalar };
+export { temizAd, acikTahtalar, belgeDogrula };
 export { Oda } from './oda.js';
 export { Kuyruk } from './kuyruk.js';
 export default { fetch: (istek, env) => isle(istek, env) };

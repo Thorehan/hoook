@@ -1,4 +1,4 @@
-# Tırmanma yarışı (v0.99.110 ilk adım, v0.99.111 canlı 1v1, v0.99.112 öğretim yolu; Fable Görev 38–40)
+# Tırmanma yarışı (v0.99.110 ilk adım, v0.99.111 canlı 1v1, v0.99.112 öğretim yolu, v0.99.113 Ranked; Fable Görev 38–41)
 
 Törehan'ın 15/12 kararı: ranked = 1v1 tırmanma yarışı (bkz. `hoook-competitive-yonu`). Bu sürüm yalnız **kuyuyu** ve **tek başına ısınma koşusunu** getirir: rakip, eşleşme, ödül, sıralama yok.
 
@@ -130,7 +130,7 @@ Yarıştan önce yedi kısa ders (`js/ogretim.js`), yalnız `?yaris=2` ile. Ders
 
 - **Akış:** ilk giriş ("dokun" ekranından sonra) 1. derse düşer; yarıda bırakan ana ekrana döner, Yarışma'daki şerit "Öğretim n/7 · Devam et" olur. 7. ders bitince şerit bugünkü "Başla / Rakip ara"ya döner. `?ogretim=0` atlar (bu cihazda kalır), `?ogretim=1` baştan başlatır.
 - **Kayıt:** deneme kaydında `save.yaris.ders` (biten ders) ve `save.yaris.mac` (biten canlı maç; çıkan sayılmaz). Ödül, ölçüm, en iyi süre yok.
-- **Ranked satırı:** şeridin altında "Ranked: N maç sonra" (N = 3, `RANKED_MAC`), sayaç dolunca "Ranked: yakında". Ranked'in kendisi yok.
+- **Ranked satırı:** şeridin altında "Ranked: N maç sonra" (N = 3, `RANKED_MAC`; yalnız biten canlı Sıradan maçları sayılır). Sonrası: Ranked bölümü.
 
 Bot tablosu (`node tools/ogretim-test.js`, 40 koşu; hepsi 40/40 bitirir). Süre: ortanca (en az–en çok) sn. Fırlatma: en az bir kez tetiklenen koşu oranı, havada bırakan (akış, %5 hata) botla; asılarak giden temkinli bot hiç fırlatmaz.
 
@@ -146,11 +146,39 @@ Bot tablosu (`node tools/ogretim-test.js`, 40 koşu; hepsi 40/40 bitirir). Süre
 
 İnsan süresi botların arasında beklenir: temkinli ≈20–25 sn, akıcı oynayan daha kısa.
 
+## Ranked denemesi (v0.99.113, Fable Görev 41)
+
+Yalnız `?yaris=2`. Tek tür: 1v1 tırmanma yarışı, yalnız canlı rakip; çark, bot, kayıtlı rakip, altın girişi ve özel görev yok. Bugünkü Ranked (botlu, çarklı, `save.rank`) değişmedi ve bununla ilgisi yok.
+
+- **Açılış:** 3 biten canlı Sıradan tırmanma maçı (çıkılan sayılmaz). `?ranked=1` kilidi atlar (adreste durduğu sürece).
+- **Giriş:** "Ranked için giriş yap" → oyunun bugünkü kimliği (Firebase anonim hesap) açılır; hesap yalnız düğmeye basınca oluşur. Oyunda başka giriş türü henüz yok. Kanca 2 kilidinin tek istisnası bu kimlik ve kendi rankını okumak; skor, ölçüm, tablo kapalı kalır (`js/online.js` → `rankedAcik`, `rankedBelge`, `rankedOku`).
+- **Kuyruk:** ayrı (`tirman-ranked`), ayar sunucuda sabit: tavan 90 sn, 1625 m; `?boy=` ve `?tavan=` yok sayılır. Görünen rank puanı en yakın olanla eşleşir: ±100, her 10 sn'de +100, 60 sn'den sonra herkes (`js/kapisma-ag.js` → `RANKED`; `olcu: 'guc'` yapılırsa gizli güce göre). İki kişiden uzun bekleyenin aralığı geçerli. İstemci 10 sn'de bir "yokla" gönderir (kuyruk nesnesinde zamanlayıcı yok, boşken uyur). Beklerken ısınma kuyusu; bota düşme yok. Aynı hesap kendisiyle eşleşmez.
+- **Puan (sunucuda, `sunucu/src/tirman-rank.js`, kural `js/rank.js` → `isle`):** galibiyet +25; yenilgi Bronze −10, Silver −13, Gold −16, Platinum −20, Diamond ve üstü −25; 0'ın altına inmez. Gizli güç Elo (başlangıç 1000, K 32). Berabere: görünen puan değişmez, gizli güç Elo'nun yarım sonucuyla biraz oynar. Terk ve kopma yenilgi. Kademeler ve rozetler bugünkü. Rövanş yok ("Yeniden" yeni aramadır).
+- **Sezon:** takvim ayı, Türkiye saati ("2026-12"). Yeni ayda puan, maç sayıları ve kademe sıfırdan; gizli güç taşınır.
+- **Kayıt:** D1 tablosu `tirman_rank` (göç `sunucu/goc/002-tirman-rank.sql`). Yalnız oda nesnesi yazar; istemcinin puan bildirdiği uç ya da ileti yok. Aynı maç iki kez yazılmaz (`son_mac`); yazılamazsa oda 5, 10, 15 … sn sonra 5 kez daha dener, oyuncuya "Rank puanı birazdan işlenecek" yazar. Kimlik hiçbir iletide yok, yazınca odadan silinir. 60 gün güncellenmeyen satır temizlenir (bugünkü kural).
+- **Hile sınırı:** bugünkü denetim (`makul`: 110 m/sn, tavan) + `rankedSupheli`: yükseklik azalıyor (`azalan`), sıçrıyor (`sicrama`), biten taraf kuyu boyunu tırmanmamış (`boy`) ya da saniyede 0,8'den az özet yollamış (`seyrek`). Şüpheli ya da reddedilen maçta iki tarafa da puan yazılmaz, yalnız şüphelinin `supheli` sayacı artar. Ölçüm: 75 bot koşusunda yükseklik hiç azalmadı, bitişte hep kuyu boyunun üstündeydi.
+- **Arayüz:** Yarışma şeridinde rozet, kademe, puan, maç/galibiyet ve "Ranked ara"; maç kartında iki oyuncunun rozeti; sonuç kartında bugünkü rank satırı. Sunucuda yoksa "Ranked: yakında".
+- **Ödül (deneme kaydı `save.yaris.odul`, gerçek cüzdan değil; `js/yaris.js` → `AYAR.odul`):** ateşböceği, Sıradan 12 / berabere 8 / yenilgi 6, Ranked 18 / 12 / 9, çıkan 0. Ölçek Kapışma'nın bugünkü maç ödülü (pass puanı 12/8/6). Günlük sınır da onunki: 1–5. maç tam, 6–10. yarım, sonrası beşte bir; iki tür aynı sayacı paylaşır.
+- **Protokol:** sürüm aynı (3). `/oda/saglik` → `tirmanRanked` (tablo yoksa false). Eski istemci yeni sunucuyla aynı iletileri alır; yeni istemci eski sunucuda "yakında" der.
+- **Dağıtım sırası:** önce göç 002, sonra Worker. Ters sırada bozulan yok, Ranked göç yapılana dek kapalı görünür. **Geri dönüş:** Worker'ı önceki sürüme al (`npx wrangler@4 rollback`), sonra istenirse `DROP TABLE IF EXISTS tirman_rank;`.
+- Test: `node tools/tirman-ranked-test.js`; dağıtımdan sonra `node tools/canli-uctan.js canli ranked` (gerçek Firebase'de iki anonim hesap açar, boş saatte).
+
+### Yarışla kazanılacaklar (liste; bu sürümde yok, çizim en sonda)
+
+- Sezon rank kostümü
+- Başarım kostümleri
+- Kombo efektleri
+- Rank rozeti ve çerçeve
+
+Bunlar satılmaz, yalnız yarışla kazanılır (Törehan 15/12 ve 21/12).
+
 ## Açık işler
 
 - Uzunluk telefonda `?boy=` ile denenecek (§127 telefon testi).
 - Canlı maç iki telefonla denenecek (§128), Worker dağıtıldıktan sonra.
 - Süre tavanı değeri (90 sn başlangıç) telefon denemesinden sonra seçilecek.
 - Yeniden: bugün yeni arama (aynı rakiple rövanş yok); rövanş istenirse ayrı iş.
-- Ranked için koşu doğrulaması ve ödül/rank kuralları.
+- Ranked için koşu doğrulaması: girdi kaydını sunucuda yeniden oynatma (bugün yalnız makul denetimleri ve akış denetimi var).
+- Ranked iki telefonla denenecek (§130), göç 002 ve Worker dağıtımından sonra.
+- Ranked herkese açılmadan: `privacy.html` metni (rank kaydı, saklama süresi), kalıcı giriş (Google/Apple; bugün yalnız anonim hesap, cihaz silinirse rank kaybolur), sezon sonu ödülü ve sıralama tablosu.
 - Öğretim yolu telefonda denenecek (§129): hangi derste takılınıyor, metinler anlaşılıyor mu.
