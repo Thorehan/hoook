@@ -169,10 +169,11 @@
   // Ad yok (merak kalsın, adı bölüm sayfası söyler). Yalnız en yakın bir tanesi; bölüm geçilince kalkar; perdenin altında kalır;
   // dokunulmaz. Sonuç kartında satır yok. Kademeden bağımsız: "hepsi açık" eski kayıt da geçmediği öğretici bölümü görür.
   // Aynı halkada açılış tabelası varsa (10: Hız Halkası + Günlük/Haftalık) öbür yana geçer.
-  var OGR = { 1: 'og-halka', 4: 'og-savrul', 7: 'og-panel', 10: 'og-hiz', 13: 'og-tam', 16: 'og-kutu', 19: 'og-su', 20: 'og-kor', 22: 'og-yay', 25: 'og-ruzgar', 28: 'og-sarkac',
+  // v0.99.115: adı OGR idi; öğretim yolunun OGR'si (aşağıda, v0.99.112) onu eziyor, anahtarı kapalı oyuncuda harita boş kalıyordu.
+  var YENI_IS = { 1: 'og-halka', 4: 'og-savrul', 7: 'og-panel', 10: 'og-hiz', 13: 'og-tam', 16: 'og-kutu', 19: 'og-su', 20: 'og-kor', 22: 'og-yay', 25: 'og-ruzgar', 28: 'og-sarkac',
     31: 'og-alev', 37: 'og-gecit', 41: 'og-firlat', 45: 'og-izleyen', 49: 'og-zincir', 50: 'og-cark', 53: 'og-kalkan', 54: 'og-fener', 55: 'og-kanat', 69: 'og-akinti' };
   function ogrSiradaki() {
-    for (var n = Math.max(1, nextLevel()); n <= G.kisaSayi; n++) if (OGR[n] && !goalsOf(n).b.done) return n;
+    for (var n = Math.max(1, nextLevel()); n <= G.kisaSayi; n++) if (YENI_IS[n] && !goalsOf(n).b.done) return n;
     return 0;
   }
   function ogrIsaret(W) {
@@ -181,7 +182,7 @@
     var yan = aclYanlar[n] != null ? { sag: !aclYanlar[n] } : hrYan(n, W, 44, 36);
     if (yan.x == null) yan.x = Math.max(34, Math.min(W - 34, k.x + (yan.sag ? 1 : -1) * (hrYaricap(n) + 40)));
     return '<div class="ogr-isaret" data-n="' + n + '" style="left:' + Math.round(yan.x) + 'px;top:' + (hrUstten(k.y) - 20) + 'px;--e:' + (yan.sag ? 3 : -3) + 'deg" aria-hidden="true">' +
-      '<div class="ogr-k">' + IK.svg(OGR[n]) + '<b>' + IK.svg('yeni') + tx('Yeni') + '</b></div></div>';
+      '<div class="ogr-k">' + IK.svg(YENI_IS[n]) + '<b>' + IK.svg('yeni') + tx('Yeni') + '</b></div></div>';
   }
   // b) haritada kirişin altında küçük hap: "Ranked'e 3 bölüm" (son 3 bölümde sarı, sarıya döndüğü ilk görüşte bir kez salınır)
   function aclHap() {
@@ -3051,13 +3052,14 @@
       setTimeout(function () { var t = duvar.querySelector('.hr-btabela[data-bolge="' + o.k + '"]'); if (t) t.classList.add('tutusuyor'); if (G.sfx && G.sfx.firefly) G.sfx.firefly(); }, 350 + n * adim);
     });
   }
+  function hrHata(e) { if (window.console && console.error) console.error('Hikâye haritası çizilemedi', e); }
   function openHarita(yol) {
     hrYol = yol || (G.etkinYol ? G.etkinYol() : 'kuyu'); // v0.99.51: etkin yolun sekmesi
     if (hrSarnic() && !(G.sarnicAcik && G.sarnicAcik())) hrYol = 'kuyu';
     var s = save(), sira = hrSira(), son = s[hrSonAnahtar()] || 0;
     var bas = son && son < sira && son >= hrIlk() ? sira - 1 : sira; // birden çok bölüm geçildiyse yalnız son atlama gösterilir
     show('ekHarita');
-    hrCiz(bas);
+    try { hrCiz(bas); } catch (e) { hrHata(e); openLevels(hrYol); return; } // v0.99.115: çizim hatasında boş duvar yerine bölüm listesi
     hrKaydir(bas, false);
     hrDongu();
     if (bas !== sira) setTimeout(function () { if (current === 'ekHarita') hrAtla(bas, sira); }, 380);
@@ -3076,7 +3078,8 @@
     var yolA = G.yolOf ? G.yolOf(a) : 'kuyu', yolB = G.yolOf ? G.yolOf(b) : 'kuyu';
     hrYol = yolB;
     if (yolA !== yolB) a = b; // v0.99.51: öbür yola geçiş (83 → 167, yol bitince): Çıra o yolun halkasında bekler, atlama yok
-    hrCiz(a); hrKaydir(a, false); hrDongu();
+    try { hrCiz(a); } catch (e) { hrHata(e); G.startLevel(b); return; } // v0.99.115: harita çizilemezse bölüm yine başlar
+    hrKaydir(a, false); hrDongu();
     var s = save(), sira = hrSira();
     if (s[hrSonAnahtar()] !== sira) { s[hrSonAnahtar()] = sira; G.persist(); } // haritayı sonra açınca aynı atlama yinelenmesin
     hrTutus();

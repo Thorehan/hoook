@@ -180,6 +180,10 @@ Bunlar satılmaz, yalnız yarışla kazanılır (Törehan 15/12 ve 21/12).
 - Yeniden: bugün yeni arama (aynı rakiple rövanş yok); rövanş istenirse ayrı iş.
 - Ranked için koşu doğrulaması: girdi kaydını sunucuda yeniden oynatma (bugün yalnız makul denetimleri ve akış denetimi var).
 - Ranked iki telefonla denenecek (§130), göç 002 ve Worker dağıtımından sonra.
+- Göç 002 ve Worker 21/12/2026'da dağıtıldı (`tirmanRanked: true`); `canli-uctan.js canli ranked` koşulmadı (gerçek Firebase'de iki anonim hesap açar, Törehan'ın onayını bekliyor).
+- Mağaza başvurusundan önce: `docs/magaza/veri-guvenligi.md` ve `docs/magaza/gizlilik-reklamli-taslak.md` rank kaydını anlatmıyor.
+- 60 gün temizliği (`sunucu/src/index.js` → `temizle`) yalnız ölçüm gönderimi gelince, günde en çok bir kez çalışır; gönderim gelmezse silme gecikir.
+- `privacy.html`: tırmanma aramasının süresiz olduğu yazmıyor (metindeki 15 saniye Kapışma Sıradan için).
 - Ranked'de aynı kişi iki cihazla (iki anonim hesap) kendine karşı oynayıp puan toplayabilir; denetimi yok.
 - Ranked herkese açılmadan: kalıcı giriş (Google/Apple; bugün yalnız anonim hesap, cihaz silinirse rank kaybolur), sezon sonu ödülü ve sıralama tablosu.
 - Öğretim yolu telefonda denenecek (§129): hangi derste takılınıyor, metinler anlaşılıyor mu.
