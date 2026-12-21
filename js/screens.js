@@ -3521,11 +3521,14 @@
     var u = Math.min(w, 460) / 360; // dünya birimi
     var cx = w / 2;
     ctx.drawImage(bricks(w, h, f.dpr), 0, 0, w, h);
+    var cT = CILA && current === 'ekTanitim'; // v0.99.122 (Dilim 7, yalnız ?cila=1): tanıtımda duvar koyu, ışık sıcak (fener)
+    if (cT) { ctx.fillStyle = 'rgba(12,8,16,.66)'; ctx.fillRect(0, 0, w, h); }
     // gün ışığı yukarıdan
     var lg = ctx.createRadialGradient(cx, -h * 0.15, 10, cx, -h * 0.15, h * 0.95);
-    lg.addColorStop(0, 'rgba(227,244,242,.55)'); lg.addColorStop(0.35, 'rgba(191,230,238,.14)'); lg.addColorStop(1, 'rgba(191,230,238,0)');
+    if (cT) { lg.addColorStop(0, 'rgba(255,206,140,.42)'); lg.addColorStop(0.35, 'rgba(255,170,96,.12)'); lg.addColorStop(1, 'rgba(255,150,80,0)'); }
+    else { lg.addColorStop(0, 'rgba(227,244,242,.55)'); lg.addColorStop(0.35, 'rgba(191,230,238,.14)'); lg.addColorStop(1, 'rgba(191,230,238,0)'); }
     ctx.fillStyle = lg; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = 'rgba(227,244,242,.07)';
+    ctx.fillStyle = cT ? 'rgba(255,214,160,.05)' : 'rgba(227,244,242,.07)';
     ctx.beginPath(); ctx.moveTo(cx - w * 0.28, 0); ctx.lineTo(cx + w * 0.28, 0); ctx.lineTo(cx + w * 0.14, h * 0.75); ctx.lineTo(cx - w * 0.14, h * 0.75); ctx.closePath(); ctx.fill();
 
     // kuyunun ışığı: sıcak parıltı ve duvar fenerleri (yalnızca ana menüde)

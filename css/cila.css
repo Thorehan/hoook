@@ -1276,3 +1276,87 @@ html.cila .pass-an .pa-al:focus-visible { outline: 2px solid var(--c-odak); outl
   html.cila .pass-an.git { animation: none; opacity: 0; transform: translateY(-10px); transition: opacity .24s var(--c-e-sakin), transform .24s var(--c-e-sakin); }
 }
 @media (prefers-reduced-motion: reduce) { html.cila .pass-an .pa-al:active { transform: none; } }
+
+/* =====================================================================
+   v0.99.122 · Dilim 7: açılış, dil seçimi, giriş, tanıtım, pilot ve deneme bildirimleri (docs/gorsel-dil/asama6/dilim7.md).
+   Tuğla duvar, ip, çivi, tahta tabela ve büyüyerek gelen logo yerine koyu zemin; ışık kaynağı açılışta Funday logosunun güneşi, dil ve
+   girişte tek ana seçim, tanıtımda fener ve ipteki kor. Hareket yalnız solma ve kısa kayma. Marka logosu aynı.
+   ===================================================================== */
+
+/* ---------- açılış, dil, giriş: ortak zemin ve logo ---------- */
+html.cila #ekAcilis, html.cila #ekDil, html.cila #ekGiris { background-color: #0a080e; background-image: radial-gradient(90% 46% at 50% 30%, rgba(255, 150, 70, .13), rgba(255, 150, 70, 0) 72%); background-size: 100% 100%; background-position: 0 0; }
+html.cila #ekAcilis { background-image: radial-gradient(90% 46% at 50% 44%, rgba(255, 150, 70, .16), rgba(255, 150, 70, 0) 72%); }
+html.cila .marka-logo { mix-blend-mode: lighten; /* logonun lacivert zemini sıcak ışığın üstünde koyu disk gibi durmasın */ animation: cSolGir var(--c-t-giris) var(--c-e-sakin) both; }
+html.cila #ekAcilis .yukleme { height: 10px; border: 0; background: var(--c-ray); }
+html.cila #ekAcilis #yuklemeDolgu { min-width: 10px; background: linear-gradient(90deg, #ff7a2f, #ffd08a); box-shadow: 0 0 14px rgba(255, 150, 70, .6); }
+html.cila #ekAcilis #yuklemeDolgu::after { content: none; }
+html.cila #ekAcilis .yukleme-not { color: var(--c-sekme-yazi); font: 700 16px/22px var(--g-font-govde); letter-spacing: 0; }
+html.cila #ekAcilis .ek-surum { color: var(--c-soluk); }
+/* yatay ya da çok kısa ekran: logo küçülür, içerik üstten kesilmez (kaydırılır) */
+@media (max-height: 480px) {
+  html.cila #ekAcilis, html.cila #ekDil, html.cila #ekGiris { justify-content: safe center; gap: 12px; }
+  html.cila #ekAcilis .marka-logo { width: min(78vw, 54vh); }
+  html.cila #ekDil .marka-logo.kucuk, html.cila #ekGiris .marka-logo.kucuk { width: 104px; margin-bottom: 0; }
+}
+
+/* ---------- kart: dil seçimi ve giriş aynı kalıp ---------- */
+html.cila #ekDil .giris-kart, html.cila #ekGiris .giris-kart { padding: 22px 18px 18px; border: 1px solid var(--c-cizgi-sicak); border-radius: var(--c-r-kart); background: radial-gradient(110% 60% at 50% 0%, rgba(255, 170, 90, .12) 0%, rgba(255, 140, 60, 0) 80%), var(--c-kart);
+  box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); transform: none; animation: cPencereGir var(--c-t-kisa) var(--c-e-sakin) both; }
+html.cila #ekGiris .giris-kart::before, html.cila #ekGiris .giris-kart::after { content: none; }
+html.cila #ekDil .giris-kart h2, html.cila #ekGiris .giris-kart h2 { align-self: auto; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--c-yazi); font: 700 26px/30px var(--g-font-baslik); letter-spacing: 0; text-shadow: none; transform: none; }
+html.cila #ekDil .dil-alt, html.cila #ekGiris .giris-kart p { opacity: 1; color: var(--c-soluk); font: 600 14px/20px var(--g-font-govde); }
+html.cila #ekGiris .alan { color: var(--c-sekme-yazi); font: 700 13px/18px var(--g-font-govde); }
+html.cila #ekGiris .alan input { border: 1px solid rgba(255, 214, 170, .28); border-radius: var(--c-r-kucuk); background: var(--c-cukur); color: var(--c-yazi); font: 700 20px/26px var(--g-font-baslik); letter-spacing: 0; box-shadow: inset 0 2px 0 rgba(0, 0, 0, .3); }
+html.cila #ekGiris .alan input::placeholder { color: var(--c-soluk); opacity: 1; }
+html.cila #ekGiris .alan input:focus { border-color: rgba(255, 196, 128, .6); outline: 2px solid var(--c-odak); outline-offset: 1px; }
+html.cila #ekGiris button.ana, html.cila #ekDil .dil-sec.secili { border-radius: var(--c-r-dugme); background: var(--c-vurgu); color: var(--c-vurgu-yazi); border: 1px solid var(--c-vurgu-kenar) !important; box-shadow: 0 2px 0 var(--c-vurgu-kalin), inset 0 1px 0 rgba(255, 240, 220, .45), 0 10px 26px -12px rgba(255, 122, 47, .7); text-shadow: none; }
+html.cila #ekGiris button.ana, html.cila #ekDil .dil-sec, html.cila #ekGiris button.sosyal { font: 700 20px/24px var(--g-font-baslik); letter-spacing: 0; transition: transform var(--c-t-dokun) var(--c-e-sakin), box-shadow var(--c-t-dokun) var(--c-e-sakin); }
+html.cila #ekDil .dil-sec:not(.secili), html.cila #ekGiris button.sosyal { border-radius: var(--c-r-dugme); background: var(--c-ikincil); color: var(--c-yazi); border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-ikincil-kalin), inset 0 1px 0 rgba(255, 228, 196, .09); text-shadow: none; }
+html.cila #ekGiris button.sosyal { font-size: 17px; }
+html.cila #ekGiris button.ana:active, html.cila #ekDil .dil-sec.secili:active { transform: translateY(2px); background: var(--c-vurgu-bas); box-shadow: 0 0 0 var(--c-vurgu-kalin); }
+html.cila #ekDil .dil-sec:not(.secili):active, html.cila #ekGiris button.sosyal:active { transform: translateY(2px); box-shadow: 0 0 0 var(--c-ikincil-kalin); }
+@media (hover: hover) { html.cila #ekGiris button.ana:hover { background: var(--c-vurgu); border-color: #ffe1bd; } html.cila #ekDil .dil-sec:not(.secili):hover, html.cila #ekGiris button.sosyal:hover { background: linear-gradient(180deg, #2c2339 0%, #221b2d 100%); border-color: rgba(255, 214, 170, .3); } }
+html.cila #ekGiris .veya { color: var(--c-soluk); font: 700 13px/18px var(--g-font-govde); }
+html.cila #ekGiris .veya::before, html.cila #ekGiris .veya::after { height: 1px; border-radius: 0; background: var(--c-cizgi); }
+html.cila #ekDil .dil-geri { color: var(--c-sekme-yazi); }
+html.cila #ekDil button:focus-visible, html.cila #ekGiris button:focus-visible { outline: 2px solid var(--c-odak); outline-offset: 3px; }
+
+/* ---------- tanıtım: ad tahtasız, harfler krem; ışık son halkanın ipindeki korda ---------- */
+html.cila #ekTanitim { background: #0a080e; }
+html.cila #ekTanitim .tanitim-baslik h1.tb-tabela { background: radial-gradient(60% 70% at 50% 55%, rgba(255, 160, 80, .2) 0%, rgba(255, 140, 60, 0) 100%); border: 0; border-radius: 0; box-shadow: none; color: var(--c-yazi); text-shadow: none; transform: none; animation: none; opacity: 0; }
+html.cila #ekTanitim.gun .tanitim-baslik h1.tb-tabela { animation: cPencereGir var(--c-t-giris) var(--c-e-cikis) 1.2s both; }
+html.cila #ekTanitim .tb-tabela::before, html.cila #ekTanitim .tb-tabela::after { content: none; }
+html.cila #ekTanitim .tb-tabela svg.tb-harf { filter: none; }
+html.cila #ekTanitim .tb-tabela svg.tb-harf path { stroke: #1a0f1c; stroke-width: 2px; }
+html.cila #ekTanitim .tb-o { border-color: #d9914a; background: rgba(9, 7, 13, .35); box-shadow: 0 0 0 1px #1a0f1c, inset 0 0 0 1px #1a0f1c, 0 2px 0 1px #1a0f1c; }
+html.cila #ekTanitim .tb-kor { border: 1px solid #ffd9a8; box-shadow: 0 0 10px rgba(255, 170, 80, .95), 0 0 34px 8px rgba(255, 130, 50, .55); }
+html.cila #ekTanitim .tanitim-baslik .alt-hap { border: 1px solid var(--c-cizgi-sicak); border-radius: 999px; box-shadow: 0 2px 0 var(--c-zemin); background: rgba(18, 14, 23, .92); color: var(--c-amber); font: 700 15px/18px var(--g-font-baslik); letter-spacing: .06em; text-shadow: none; transform: none; }
+html.cila #ekTanitim .dokun { color: var(--c-yazi); font: 700 20px/26px var(--g-font-baslik); letter-spacing: 0; text-shadow: 0 1px 0 #09070d; }
+html.cila #ekTanitim.gun .dokun { animation: cDokunNefes 1.8s var(--c-e-sakin) 2.2s infinite alternate both; }
+@keyframes cDokunNefes { from { opacity: 0; } 30% { opacity: .7; } to { opacity: 1; } }
+html.cila #ekTanitim .tanitim-imza { color: var(--c-yazi); font: 700 12px/16px var(--g-font-govde); text-shadow: 0 1px 0 #09070d; }
+html.cila #ekTanitim.gun .tanitim-imza { opacity: 1; }
+html.cila #ekTanitim .sunar span { color: var(--c-sekme-yazi); font: 700 18px/24px var(--g-font-baslik); letter-spacing: .2em; }
+
+/* ---------- bildirimler: kapalı deneme notu, pilot satırı (sonuç kartı) ve pilot işareti (üst panel) ---------- */
+html.cila .deneme-not { border: 1px solid var(--c-cizgi-sicak); border-radius: var(--c-r-dugme); background: #1b1522; color: var(--c-yazi); box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); }
+html.cila .deneme-not button { border-radius: var(--c-r-kucuk); background: var(--c-ikincil); color: var(--c-yazi); border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-ikincil-kalin), inset 0 1px 0 rgba(255, 228, 196, .09); font: 700 15px/20px var(--g-font-baslik); text-shadow: none; }
+html.cila .deneme-not button:active { transform: translateY(2px); box-shadow: 0 0 0 var(--c-ikincil-kalin); }
+html.cila .deneme-not button:focus-visible { outline: 2px solid var(--c-odak); outline-offset: 2px; }
+html.cila .pilot-satir { padding: 8px 12px; border: 1px solid var(--c-cizgi); border-radius: var(--c-r-kucuk); background: var(--c-cukur); color: var(--c-sekme-yazi); }
+html.cila .pilot-satir span { opacity: 1; }
+html.cila .pilot-satir small { color: var(--c-soluk); }
+html.cila #oyunEkrani .kg-mini.su-deneme { background: rgba(18, 14, 23, .8); box-shadow: inset 0 0 0 1px rgba(255, 196, 128, .4); color: var(--c-sekme-yazi); }
+html.cila #hrKatman .pilot-kapi { background: var(--c-cukur); border: 1px solid var(--c-cizgi-sicak); box-shadow: none; }
+html.cila #hrKatman .pilot-kapi .pk-bas, html.cila #hrKatman .pilot-kapi .pk-bas b { color: var(--c-amber); font-weight: 700; }
+html.cila #hrKatman .pilot-kapi .pk-alt { color: var(--c-soluk); }
+html.cila #hrKatman .pk-no { color: var(--c-yazi); font-weight: 700; }
+html.cila #hrKatman .pk-bolum:focus-visible { outline: 2px solid var(--c-odak); outline-offset: 2px; }
+
+/* ---------- Dilim 7 · hareket azaltma ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html.cila .marka-logo, html.cila #ekDil .giris-kart, html.cila #ekGiris .giris-kart, html.cila .deneme-not { animation: none; }
+  html.cila #ekTanitim .tanitim-baslik h1.tb-tabela, html.cila #ekTanitim.gun .tanitim-baslik h1.tb-tabela, html.cila #ekTanitim.gun .dokun { animation: none; opacity: 1; }
+  html.cila #ekGiris button.ana, html.cila #ekDil .dil-sec, html.cila #ekGiris button.sosyal { transition: none; }
+  html.cila #ekGiris button.ana:active, html.cila #ekDil .dil-sec:active, html.cila #ekGiris button.sosyal:active, html.cila .deneme-not button:active { transform: none; }
+}
