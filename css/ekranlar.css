@@ -23,6 +23,8 @@
 .yukleme { width: min(60vw, 240px); height: 8px; border-radius: 4px; background: #262833; overflow: hidden; }
 #yuklemeDolgu { height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, #ffb23f, #ff5a8a); }
 .yukleme-not { font-size: 14px; color: #9a9aa6; }
+/* v0.99.124: yatay ya da çok kısa ekranda logo küçülür; yoksa yükleme yazısı ekranın dışına taşıyor, sürümle üst üste biniyordu */
+@media (max-height: 480px) { #ekAcilis .marka-logo { width: min(78vw, 54vh); } }
 .ek-surum { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font-size: 12px; color: #55565f; }
 
 .giris-kart {

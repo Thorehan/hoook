@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.123)
+## Son durum (v0.99.124)
 
+- **v0.99.124** (21/12/2026, Fable kararı): bugünkü görünüşte iki eski kusur düzeldi: Bugün'de "alındı" tiki elips yerine daire; yatay telefonda açılış logosu küçülür, yükleme çubuğu ve yazısı ekranda kalır. Dördüncü ve beşinci bilinçli istisna (`docs/gorsel-dil/asama6/dilim7.md` §3).
 - **v0.99.123** (21/12/2026): tırmanma Ranked'de (`?yaris=2`) dürüst kazananın maçı kuyuların yaklaşık %6'sında "şüpheli" sayılıyor, iki tarafa da puan yazılmıyordu (v0.99.113'ten beri); düzeltildi. **Sunucuda etkili olması için Worker dağıtımı gerekir (yapılmadı).** Ayrıntı `docs/yaris.md` → Hile sınırı.
 - **v0.99.122** (21/12/2026, Fable Görev 48 Dilim 7, son dilim): Fener ışığı açılış, dil seçimi, giriş, tanıtım, kapalı deneme notu ve pilot bildirimleri, anahtarla (`?cila=1`): tuğla duvar, ip ve tahta tabela yok; ışık Funday logosunda, tanıtımda fenerde ve ipteki korda; logo büyümeden solarak gelir. Öntanımlı görünüş aynı. Ayrıntı `docs/gorsel-dil/asama6/dilim7.md`.
 - **v0.99.121** (21/12/2026, Fable Görev 47 Dilim 6): Fener ışığı Profil, Ayarlar, sezon şeridi (pass), Bugün/Görevler ve Oyun istatistikleri, anahtarla (`?cila=1`): koyu kart ve düz başlık; ışık kaynağı Profil'de Çıra'nın panosu, Görevler'de alınacak ödül, şeritte alınacak basamak; basamak anı kartı ipsiz. Öntanımlı görünüş aynı. Ayrıntı `docs/gorsel-dil/asama6/dilim6.md`.

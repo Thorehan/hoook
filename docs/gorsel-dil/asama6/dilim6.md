@@ -62,5 +62,5 @@ Duman denemesi (gerçek Chrome, konsol 0 hata, dış istek yok): **kapalı geçt
 
 ## 9. Açık noktalar
 
-- **Kapalı görünüşte eski kusur (dokunulmadı):** Bugün'de günlük giriş alındıktan sonra tik dairesi elips gibi esniyor. Açık hâlde düzeltildi; kapalı hâlin düzeltilmesi ayrı karar.
+- **Kapalı görünüşte eski kusur (dokunulmadı):** Bugün'de günlük giriş alındıktan sonra tik dairesi elips gibi esniyor. Açık hâlde düzeltildi; kapalı hâl v0.99.124'te düzeltildi (dördüncü bilinçli istisna).
 - Telefonda denenmedi (parlaklık ve rekor duvarındaki 1–2 yıldız farkı telefonda bakılmalı).

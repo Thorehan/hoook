@@ -8,7 +8,7 @@ Son dilim: oyuncunun ilk gördüğü ekranlar. Öntanımlı görünüş **deği�
 - **Dil seçimi ve giriş:** aynı kart kalıbı (koyu mat, 1 px sıcak çizgi, 2 px taban). Tek ışıklı seçim: seçili dil, "Misafir olarak oyna". Diğer dil, Google ve Apple ikincil. Ad kutusu çukur, odakta amber halka. Tuğla duvar, ip, çivi, eğik krem başlık yok.
 - **Tanıtım:** tahta tabela yok; "Hoook!" harfleri krem, halkalar bakır, ışık son halkanın ipindeki korda. Sahnede duvar koyulaştı, yukarıdan gelen ışık fenerin sıcak renginde (`screens.js` → `drawScene`, yalnız `CILA` ve tanıtımda). Önsöz ve zamanlama aynı.
 - **Bildirimler:** kapalı deneme notu koyu kart ve ikincil "Tamam"; pilotun yıldız kapısı çukur panel ve amber başlık; sonuç kartındaki pilot satırı çukur kutu; üst paneldeki "deneme: ilk bölge pilotu" işareti koyu hap.
-- **Yatay ve çok kısa ekran (yükseklik ≤480 px, yalnız açık hâl):** logo küçülür, içerik üstten kesilmez. Kapalı hâlde yatayda logo çubuğu ekranın dışına itiyor (eski durum, dokunulmadı).
+- **Yatay ve çok kısa ekran (yükseklik ≤480 px, yalnız açık hâl):** logo küçülür, içerik üstten kesilmez. Kapalı hâlde yatayda logo çubuğu ekranın dışına itiyordu; v0.99.124'te düzeldi (aşağıda, beşinci istisna).
 - Kurallar: hareket yalnız solma ve kısa kayma; `:hover` yalnız `@media (hover: hover)` içinde; hareket azaltmada animasyon yok.
 
 ## 2. Denetim (anahtar açık)
@@ -28,7 +28,9 @@ Odak halkaları: girişte dört öğe, dil ekranında üç öğe, hepsi 2 px amb
 
 ## 3. Piksel kanıtı (anahtar kapalı)
 
-v0.99.121 ile yeni sürüm, `?cila=0`, animasyonlar son hâlde, tuvaller gizli: 11 sahne, 390×844 ve 360×640, **20/20 ekranda fark 0**. Tanıtım tuvali kapalıyken aynı çizim komutlarını çalıştırır (yeni renkler yalnız `cT` koşulunda). Bilinçli istisna sayısı üçte kaldı.
+v0.99.121 ile yeni sürüm, `?cila=0`, animasyonlar son hâlde, tuvaller gizli: 11 sahne, 390×844 ve 360×640, **20/20 ekranda fark 0**. Tanıtım tuvali kapalıyken aynı çizim komutlarını çalıştırır (yeni renkler yalnız `cT` koşulunda). Bu sürümde bilinçli istisna sayısı üçte kaldı.
+
+**v0.99.124'te iki istisna daha (Fable kararı, 21/12):** (4) Bugün'de günlük girişin "alındı" tiki satırda esneyip elips oluyordu (140×36), artık 36×36 daire (`arayuz.css` → `.giris-satir .g-alindi`). (5) Açılışta ekran yüksekliği 480 px ve altındaysa logo küçülür (`ekranlar.css`); 844×390, 667×375, 640×360 ve 932×430'da çubuk, yazı ve sürüm çakışmadan sığar. Dikey boylarda açılış aynı.
 
 ## 4. Kare süresi (tanıtım, ilk 4,5 sn; ortanca / p95 / 34 ms üstü; tek ölçüm)
 
