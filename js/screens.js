@@ -1010,7 +1010,7 @@
   // Koleksiyon'daki kilit nedeni de aynı cümlelerden (odulKosul).
   var AY_AD = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
   function odulSezonAd(s) { return tx(AY_AD[+s.slice(5) - 1]) + ' ' + s.slice(0, 4); }
-  function odulVitrin() { return OD.vitrin(save(), OD.oku(save()).rank ? null : Object.keys(OD.SEZON_KOSTUM).pop()); }
+  function odulVitrin() { return OD.vitrin(save()); }
   function odulIlerle(r) { return r.id === 'hizli' ? (r.tamam || r.a == null ? '' : tx('{s} sn', { s: r.a.toFixed(1).replace('.', ',') })) : r.tamam ? '' : r.a + '/' + r.b; }
   function odulKosul(it, has) {
     var o = { metin: '', alt: '' }, not = '<span>' + tx('Yarışla kazanılır, Market\'te satılmaz.') + '</span>';

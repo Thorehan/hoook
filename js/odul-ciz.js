@@ -94,6 +94,86 @@
     };
   }
 
+  // ---------- sezon kostümü: Buz Camı pelerini (Ocak 2027, Buz Feneri teması) ----------
+  // Kurşun çizgili buz camı panolar, sarkıt etek, metal fener yakası, mavi alevli fener toka. Basamaklar birikerek büyür:
+  //   0 Bronze·Silver sade cam · 1 Gold altın kurşun · 2 Platinum kırık cam yüzleri · 3 Diamond etekte mavi alev ışığı · 4 Master omuz fenerleri · 5 Challenger gece camı, altın kurşun, buz tacı yaka
+  var METAL = '#4a5680', ALEV = '#5cc8ff';
+  var BUZ = [
+    { kursun: '#e9f7ff', uc: '#e4f6ff' }, { kursun: '#ffcf4a', uc: '#e4f6ff' }, { kursun: '#e6fffb', uc: '#d8fffa', yuz: 1 },
+    { kursun: '#e2e9ff', uc: '#dfe9ff', yuz: 1, isik: 1 }, { kursun: '#f1e6ff', uc: '#eee4ff', yuz: 1, isik: 1, fener: 1 }, { kursun: '#ffcf4a', uc: '#bfe8ff', yuz: 1, isik: 1, fener: 1, tac: 1 }];
+  function sarkitli(c, x0, x1, yk, boy) { // x0'dan x1'e sarkıtlı etek: vadiler yk'de, uçlar aşağıda
+    var n = boy.length, g = (x1 - x0) / n; for (var i = 0; i < n; i++) { c.lineTo(x0 + g * (i + 0.5), yk + boy[i]); c.lineTo(x0 + g * (i + 1), yk); }
+  }
+  function camBoya(c, x, y0, y1, r, renk, B, d) { // cam: üstte açık, altta renk; Diamond ve üstünde etekten yukarı mavi alev ışığı
+    c.fillStyle = renk; c.fillRect(x - 2 * r, y0 - r, 4 * r, y1 - y0 + 3 * r);
+    var g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, 'rgba(255,255,255,' + (B.tac ? 0.12 : 0.34) + ')'); g.addColorStop(0.55, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(x - 2 * r, y0, 4 * r, y1 - y0);
+    if (B.isik) { g = c.createLinearGradient(0, y1 + 0.2 * r, 0, y1 - (B.tac ? 0.42 : 0.75) * r); g.addColorStop(0, d ? 'rgba(130,232,255,.95)' : 'rgba(130,232,255,.8)'); g.addColorStop(1, 'rgba(92,200,255,0)'); c.fillStyle = g; c.fillRect(x - 2 * r, y1 - r, 4 * r, 2 * r); }
+  }
+  function fenercik(c, x, y, r, t, d) { // küçük fener: metal başlık, buz cam, mavi alev
+    if (d) { var h = c.createRadialGradient(x, y, 0, x, y, r * 2); h.addColorStop(0, 'rgba(120,220,255,.5)'); h.addColorStop(1, 'rgba(120,220,255,0)'); c.fillStyle = h; c.fillRect(x - 2 * r, y - 2 * r, 4 * r, 4 * r); }
+    c.beginPath(); c.moveTo(x - 0.62 * r, y - 0.55 * r); c.lineTo(x + 0.62 * r, y - 0.55 * r); c.lineTo(x + 0.78 * r, y + 0.6 * r); c.lineTo(x - 0.78 * r, y + 0.6 * r); c.closePath(); c.fillStyle = '#e6f8ff'; c.fill(); c.lineWidth = Math.max(0.9, r * 0.24); c.strokeStyle = KONTUR; c.lineJoin = 'round'; c.stroke();
+    var f = r * (0.86 + 0.08 * Math.sin(t * 7)); c.beginPath(); c.moveTo(x - 0.34 * r, y + 0.42 * r); c.quadraticCurveTo(x - 0.34 * r, y, x, y + 0.42 * r - f); c.quadraticCurveTo(x + 0.34 * r, y, x + 0.34 * r, y + 0.42 * r); c.closePath(); c.fillStyle = '#2f9df0'; c.fill();
+    c.beginPath(); c.moveTo(x - 0.8 * r, y - 0.5 * r); c.lineTo(x, y - 1.15 * r); c.lineTo(x + 0.8 * r, y - 0.5 * r); c.closePath(); c.fillStyle = METAL; c.fill(); c.stroke();
+  }
+  function buzArka(b) {
+    var B = BUZ[b];
+    return function (c, x, y, r, t, renk, d) {
+      var s = Math.sin(t * 2.2) * r * 0.05, alt = y + 1.1 * r;
+      if (B.tac) [[-1.12, 0.6], [-0.88, 0.95], [0.88, 0.95], [1.12, 0.6]].forEach(function (k) { // buz tacı yaka: yukarı bakan kristaller
+        c.save(); c.translate(x + k[0] * r, y + 0.12 * r); c.rotate(k[0] * 0.55); c.beginPath(); c.moveTo(-0.14 * r, 0.1 * r); c.lineTo(-0.12 * r, -k[1] * 0.62 * r); c.lineTo(0, -k[1] * r); c.lineTo(0.12 * r, -k[1] * 0.62 * r); c.lineTo(0.14 * r, 0.1 * r); c.closePath();
+        c.fillStyle = '#d9f4ff'; c.fill(); if (d) { c.save(); c.clip(); c.fillStyle = 'rgba(80,170,240,.55)'; c.fillRect(0, -r, r, 2 * r); c.restore(); } cizgi(c, r, 0.8); c.restore();
+      });
+      var yol = function () {
+        c.beginPath(); c.moveTo(x - 0.6 * r, y - 0.02 * r); c.lineTo(x + 0.6 * r, y - 0.02 * r); c.lineTo(x + 0.98 * r, y + 0.5 * r); c.lineTo(x + 1.14 * r + s, alt);
+        sarkitli(c, x + 1.14 * r + s, x - 1.14 * r + s, alt, [0.34 * r, 0.2 * r, 0.44 * r, 0.26 * r, 0.44 * r, 0.2 * r, 0.34 * r]); c.lineTo(x - 0.98 * r, y + 0.5 * r); c.closePath();
+      };
+      yol(); c.fillStyle = renk; c.fill();
+      icine(c, yol, function () {
+        camBoya(c, x, y, alt, r, renk, B, d);
+        if (d) { c.fillStyle = KOYU; c.fillRect(x + 0.5 * r, y - r, 2 * r, 4 * r); }
+        c.strokeStyle = B.kursun; c.lineWidth = Math.max(0.9, r * 0.07); c.lineCap = 'butt'; c.beginPath(); // kurşun çizgiler
+        [-0.62, 0, 0.62].forEach(function (k) { c.moveTo(x + k * 0.7 * r, y); c.lineTo(x + k * 1.12 * r + s, alt + 0.5 * r); }); c.moveTo(x - 1.3 * r + s, alt - 0.02 * r); c.lineTo(x + 1.3 * r + s, alt - 0.02 * r); c.stroke();
+      });
+      yol(); cizgi(c, r);
+    };
+  }
+  // Önde: iki yana açılan cam kanat (sarkıt uçlu), ortası açık; metal yaka ve fener toka
+  function buzOn(b) {
+    var B = BUZ[b];
+    return function (c, x, y, r, t, d, yy, renk) {
+      var ky = y + yy * r + 0.12 * r, s = Math.sin(t * 2.2) * r * 0.05, alt = y + 1.02 * r;
+      [-1, 1].forEach(function (q) {
+        var X = function (k) { return x + q * k * r; };
+        var kanat = function () {
+          c.beginPath(); c.moveTo(X(0.14), ky + 0.16 * r); c.lineTo(X(0.86), ky - 0.04 * r); c.lineTo(X(1.08), y + 0.62 * r); c.lineTo(X(1.16) + s, alt);
+          sarkitli(c, X(1.16) + s, X(0.56) + s * 0.7, alt, [0.36 * r, 0.2 * r, 0.4 * r]); c.lineTo(X(0.42), y + 0.7 * r); c.closePath();
+        };
+        kanat(); c.fillStyle = renk; c.fill();
+        icine(c, kanat, function () {
+          camBoya(c, x, ky, alt, r, renk, B, d);
+          if (d && B.yuz) { // kırık cam yüzleri
+            c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.moveTo(X(0.86), ky); c.lineTo(X(1.2), y + 0.66 * r); c.lineTo(X(0.76), y + 0.5 * r); c.closePath(); c.fill();
+            c.fillStyle = 'rgba(20,40,110,.2)'; c.beginPath(); c.moveTo(X(0.76), y + 0.5 * r); c.lineTo(X(1.2), y + 0.66 * r); c.lineTo(X(0.9) + s, alt + 0.1 * r); c.closePath(); c.fill();
+          }
+          if (d && q > 0) { c.fillStyle = 'rgba(26,15,46,.2)'; c.fillRect(x + 0.9 * r, y - r, r, 4 * r); }
+          c.strokeStyle = B.kursun; c.lineWidth = Math.max(0.9, r * 0.075); c.lineCap = 'butt'; c.beginPath(); // kurşun çizgiler: boyuna bir, enine bir, etek üstü
+          c.moveTo(X(0.5), ky); c.lineTo(X(0.76), y + 0.5 * r); c.lineTo(X(0.86) + s, alt + 0.02 * r); c.moveTo(X(0.36), y + 0.58 * r); c.lineTo(X(0.76), y + 0.5 * r); c.lineTo(X(1.2), y + 0.66 * r); c.moveTo(X(0.4) + s, alt); c.lineTo(X(1.3) + s, alt); c.stroke();
+          c.fillStyle = B.uc; if (d) c.globalAlpha = 0.85; c.beginPath(); [[1.06, 0.36], [0.86, 0.2], [0.66, 0.4]].forEach(function (k) { c.moveTo(X(k[0] - 0.07) + s, alt + 0.06 * r); c.lineTo(X(k[0]) + s, alt + k[1] * r); c.lineTo(X(k[0] + 0.07) + s, alt + 0.06 * r); }); c.fill(); c.globalAlpha = 1; // sarkıt uçları
+          if (b === 5 && d) { c.fillStyle = '#ffe9a0'; yildiz(c, X(0.62), y + 0.36 * r, 0.08 * r); c.fill(); yildiz(c, X(0.98), y + 0.82 * r, 0.09 * r); c.fill(); }
+        });
+        kanat(); cizgi(c, r, 0.85);
+        if (B.fener) fenercik(c, X(1.02), ky + 0.16 * r, 0.24 * r, t + q, d);
+      });
+      // metal fener yakası: köşeli bant, altın ya da buz perçinler
+      var yaka = function () { c.beginPath(); c.moveTo(x - 0.92 * r, ky - 0.16 * r); c.lineTo(x - 0.44 * r, ky + 0.1 * r); c.lineTo(x + 0.44 * r, ky + 0.1 * r); c.lineTo(x + 0.92 * r, ky - 0.16 * r); c.lineTo(x + 0.92 * r, ky + 0.1 * r); c.lineTo(x + 0.48 * r, ky + 0.36 * r); c.lineTo(x - 0.48 * r, ky + 0.36 * r); c.lineTo(x - 0.92 * r, ky + 0.1 * r); c.closePath(); };
+      yaka(); c.fillStyle = METAL; c.fill();
+      if (d) icine(c, yaka, function () { c.strokeStyle = 'rgba(190,215,255,.55)'; c.lineWidth = r * 0.08; c.beginPath(); c.moveTo(x - 0.92 * r, ky - 0.13 * r); c.lineTo(x - 0.44 * r, ky + 0.13 * r); c.lineTo(x + 0.44 * r, ky + 0.13 * r); c.lineTo(x + 0.92 * r, ky - 0.13 * r); c.stroke(); });
+      yaka(); cizgi(c, r, 0.85);
+      if (d) { c.fillStyle = B.kursun; [-0.68, 0.68].forEach(function (k) { c.beginPath(); c.arc(x + k * r, ky + 0.1 * r, 0.065 * r, 0, T); c.fill(); }); }
+      fenercik(c, x, ky + 0.38 * r, 0.27 * r, t, d);
+    };
+  }
+
   // ---------- başarım: Tırmanıcı ipi (hiç düşmeden) ----------
   function kangalArka(c, x, y, r, t, renk, d) { // kayışın arkadan görünen ucu
     c.beginPath(); c.moveTo(x - 0.7 * r, y + 0.1 * r); c.lineTo(x - 0.98 * r, y - 0.06 * r); c.lineCap = 'round'; c.strokeStyle = KONTUR; c.lineWidth = r * 0.2 + kalin(r) * 1.5; c.stroke(); c.strokeStyle = '#b8324a'; c.lineWidth = r * 0.2; c.stroke();
@@ -207,6 +287,7 @@
 
   var SIRT = { kangal: { arka: kangalArka, on: kangalOn } }, CERCEVE = {};
   KIS.forEach(function (B, b) { SIRT['kis' + b] = { arka: kisArka(b), on: kisOn(b) }; });
+  BUZ.forEach(function (B, b) { SIRT['buzcam' + b] = { arka: buzArka(b), on: buzOn(b) }; });
   RZ.forEach(function (R, k) { CERCEVE['rank-' + k] = rankCerceve(k); });
   if (KK && root.KuyuOdul && root.KuyuOdul.ACIK) KK.ekle({ bas: BAS, yuz: YUZ, sirt: SIRT, cerceve: CERCEVE });
 

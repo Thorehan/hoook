@@ -24,6 +24,13 @@ export async function rankOku(env, uid, sezon) { return kayit(await satirOku(env
 // İstemciye giden görünüm: kimlik, gizli güç ve şüpheli sayacı yok
 export function gorunum(r) { return { sezon: r.sezon, puan: r.puan, mac: r.mac, galibiyet: r.galip, yenilgi: r.yenik, berabere: r.ber, enIyi: r.enIyi }; }
 
+// Oyuncunun oynadığı en son eski sezon (v0.99.120, Görev 47 öncesi; sezon kostümü için): { sezon, mac, enIyi } ya da null. Yalnız okur, yeni tablo yok.
+// 60 gün güncellenmeyen satır temizlikte silindiği için (index.js temizle) daha eski sezon dönmez.
+export async function gecenOku(env, uid, sezon) {
+  const s = await env.DB.prepare('SELECT sezon, mac, en_iyi FROM tirman_rank WHERE uid = ? AND sezon < ? AND mac > 0 ORDER BY sezon DESC LIMIT 1').bind(uid, sezon).first();
+  return s ? { sezon: s.sezon, mac: s.mac, enIyi: s.en_iyi } : null;
+}
+
 // Saf hesap: r kaydı + sonuc 'galip' | 'yenik' | 'berabere' → { r: yeni kayıt, d: değişim (rank.js isle dönüşü) }
 export function hesap(r, sonuc, rakipGuc) {
   const k = Object.assign(RNK.yeni(r.sezon), { puan: r.puan, guc: r.guc, mac: r.mac, galip: r.galip, yenik: r.yenik, ber: r.ber, enIyi: r.enIyi });

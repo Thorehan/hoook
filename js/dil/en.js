@@ -1788,6 +1788,7 @@
     'Rank çerçevesi': 'Rank frame',
     'Rank rozeti': 'Rank badge',
     'Kış Işığı pelerini': 'Winter Light cloak',
+    'Buz Camı pelerini': 'Ice Glass cloak',
     'Zafer bandı': 'Victory band',
     'Üç TAM gözlüğü': 'Triple PERFECT goggles',
     'Tırmanıcı ipi': 'Climber\'s rope',

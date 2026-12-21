@@ -15,7 +15,7 @@ import { temizAd } from './ad.js';
 import AG from '../../js/kapisma-ag.js'; // v0.99.56: /oda/saglik protokol listesi
 import { ODA_AD } from './kuyruk-cekirdek.js';
 import { belgeDogrula } from './kimlik.js';
-import { tabloVar, rankOku, sezonAy, gorunum } from './tirman-rank.js';
+import { tabloVar, rankOku, gecenOku, sezonAy, gorunum } from './tirman-rank.js';
 
 const TAHTA = /^[hg]-\d{4}-\d{2}-\d{2}$/;
 const GUN_KAYMA = 3 * 3600e3; // oyunla aynı: gün ve hafta Türkiye saatine göre döner (js/game.js GUN_KAYMA)
@@ -247,12 +247,13 @@ function eslesmeYol(istek, env, url) {
   return env.ODA.get(env.ODA.idFromName('e:' + m[1])).fetch(istek);
 }
 // ---------- tırmanma yarışı Ranked denemesi (v0.99.113, Görev 41) ----------
-//   GET /tirman/rank → { sezon, puan, mac, galibiyet, yenilgi, berabere, enIyi } (kendi rankın; kimlik gerekir). Puanı yalnız oda nesnesi yazar.
+//   GET /tirman/rank → { sezon, puan, mac, galibiyet, yenilgi, berabere, enIyi, gecen } (kendi rankın; kimlik gerekir). gecen: oynadığın en son eski sezon { sezon, mac, enIyi } ya da null (v0.99.120). Puanı yalnız oda nesnesi yazar.
 async function tirmanRank(istek, env, dogrula, simdi) {
   const belge = (istek.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''), uid = belge ? await dogrula(belge) : null;
   if (!uid) return json({ hata: 'kimlik' }, 401);
   if (!await tabloVar(env)) return json({ hata: 'yakinda' }, 503);
-  return json(gorunum(await rankOku(env, uid, sezonAy(simdi))));
+  const sezon = sezonAy(simdi);
+  return json(Object.assign(gorunum(await rankOku(env, uid, sezon)), { gecen: await gecenOku(env, uid, sezon) }));
 }
 function kokenIzinli(istek, env) {
   const koken = istek.headers.get('Origin');

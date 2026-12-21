@@ -180,6 +180,7 @@ Satılmaz, yalnız yarışla kazanılır (Törehan 15/12 ve 21/12). Yalnız `?ya
 |---|---|---|
 | Rank çerçevesi ve rozeti (7 kademe) | Çerçeve, Rozet | İlk Ranked maçı; hep bugünkü kademeyi gösterir |
 | Kış Işığı pelerini (6 basamak: Bronze ve Silver ortak, Gold … Challenger) | Sırt | 2026-12 sezonunda en az 1 Ranked maçı; sezon bitince en yüksek kademeye (`enIyi`) göre |
+| Buz Camı pelerini (aynı 6 basamak; Buz Feneri teması, v0.99.120) | Sırt | 2027-01 sezonunda en az 1 Ranked maçı; aynı kural. Ocak'tan önce hiçbir yerde görünmez |
 | Zafer bandı | Baş | 10 canlı galibiyet |
 | Üç TAM gözlüğü | Yüz | Bir canlı maçta 3 kez üç TAM fırlatması |
 | Tırmanıcı ipi | Sırt | Bir canlı maçı hiç düşmeden bitirmek |
@@ -190,18 +191,16 @@ Satılmaz, yalnız yarışla kazanılır (Törehan 15/12 ve 21/12). Yalnız `?ya
 
 - **Sayım:** galibiyet, rakip çıkınca ya da kopunca da sayılır. Öbür üç başarım yalnız biten maçta (bitiş ya da süre). Kendin çıktığın, koptuğun ve geçersiz maç hiç sayılmaz; bot ve kayıtlı koşu da sayılmaz.
 - **Sezon kostümü:** istemci kendine veremez. Yalnız sunucunun rank yanıtından (`GET /tirman/rank` ya da maç sonu `rank` iletisi), sunucu yeni sezona geçince verilir. Sezon sürerken Ödüller listesinde "kazanılacak".
+- **Çerçeve ve rozet** hep bugünkü kademeyi gösterir (karar 21/12).
 - **Kartlar:** Ranked maç kartında ve sonuç kartında iki tarafın çerçevesi sunucudaki puandan gelir. Sıradan'da rakibin rank çerçevesi ve rozeti gösterilmez (doğrulanamaz).
 - **Kombo izi:** üç TAM ve akış fırlatmasında, yalnız kendi Çıra'nda, en çok 0,4 sn; "hareketi azalt" açıkken yok. Rakibe gönderilmez.
-- **Yeni sezon:** `SEZON_KOSTUM`'a ay ve aile, `ESYA`'ya altı basamak, `odul-ciz.js`'e çizim eklenir. Eklenmezse o ayın kostümü olmaz (hata vermez).
+- **Yeni sezon:** `odul.js` → `SEZONLAR`'a bir satır (ay, aile, ad, renkler), `odul-ciz.js`'e çizim eklenir. Vitrin takvim ayını (Türkiye saati) ya da sunucunun söylediği daha ileri sezonu gösterir; geçen sezonun kostümü yalnız kazanıldıysa görünür. Eklenmezse o ayın kostümü olmaz (hata vermez).
 
-**Sezon sonu dağıtımı: öneri (yazılmadı, Worker değişmedi).** Bugün istemci biten sezonu, sunucunun o sezon için verdiği son yanıttan bilir; oyuncu son maçından sonra cihaz değiştirirse ya da kaydı silinirse kostümü alamaz. Öneri:
-
-1. `GET /tirman/rank` yanıtına `gecen: { sezon, mac, enIyi }` eklenir: `tirman_rank` tablosunda oyuncunun bir önceki sezon satırı. Yeni tablo gerekmez (satırlar sezon başına ayrı). İstemci bu alanı şimdiden okur.
-2. Zamanlanmış dağıtım gerekmez: oyuncu yeni sezonda Yarışma'yı açınca verilir. İki sezon ara verenler için `gecen`, oynanan en son eski sezon olur.
-3. Gerçek koleksiyona geçerken: kazanılanlar sunucuda bir `odul` tablosunda (oyuncu, eşya, sezon) tutulur; maç kurulurken gönderilen eşya kimlikleri bu tabloyla süzülür. Başarım sayıları da maç sonucunu yazan sunucuya taşınır (bugün istemcide).
+**Sezon sonu dağıtımı (v0.99.120; Worker henüz dağıtılmadı).** `GET /tirman/rank` yanıtında `gecen: { sezon, mac, enIyi }`: `tirman_rank` tablosunda oyuncunun oynadığı en son eski sezon, yoksa `null`. Yeni tablo ve göç yok, yalnız okuma (istek başına bir satır daha). Oyuncu yeni sezonda Yarışma'yı açınca kostüm verilir; cihaz değişse de gelir. Sunucu dağıtılana dek istemci, sunucunun o sezon için verdiği son yanıtı kullanır. Sınır: 60 gün güncellenmeyen satır silinir (gizlilik temizliği), o yüzden 60 günden eski sonuç dönmez.
 
 ## Açık işler
 
+- **Gerçek açılıştan önce (karar 21/12):** başarım sayıları (galibiyet, üç TAM, düşmeden, süre) maç sonucunu yazan sunucuya taşınır; kazanılanlar sunucuda bir `odul` tablosunda (oyuncu, eşya, sezon) tutulur ve maç kurulurken gönderilen eşya kimlikleri bu tabloyla süzülür. Bugün ikisi de istemcinin deneme kaydında.
 - Uzunluk telefonda `?boy=` ile denenecek (§127 telefon testi).
 - Canlı maç iki telefonla denenecek (§128), Worker dağıtıldıktan sonra.
 - Süre tavanı değeri (90 sn başlangıç) telefon denemesinden sonra seçilecek.

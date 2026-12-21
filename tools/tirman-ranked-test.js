@@ -235,6 +235,14 @@ async function ucTesti() {
   let y = await al('/tirman/rank'); ok(y.kod === 401, 'kimliksiz /tirman/rank: 401');
   y = await al('/tirman/rank', { headers: { Authorization: 'Bearer sahte.yeni-oyuncu' } });
   ok(y.kod === 200 && y.v.puan === 0 && y.v.mac === 0 && y.v.sezon === TR.sezonAy(simdi) && say() === 0, 'yeni oyuncu: 0 puan, bu ayın sezonu; okumak satır açmaz');
+  { // gecen (v0.99.120): oynanan en son eski sezon; yalnız okur
+    const bu = TR.sezonAy(simdi), ekle = (u, s, m, e) => k.db.prepare('INSERT INTO tirman_rank (uid, sezon, puan, mac, en_iyi, guncel) VALUES (?, ?, ?, ?, ?, ?)').run(u, s, 100, m, e, simdi), oku = async u => (await al('/tirman/rank', { headers: { Authorization: 'Bearer sahte.' + u } })).v;
+    ok(y.v.gecen === null, 'gecen: eski sezonu olmayana null');
+    ekle('gc-a', '2020-03', 9, 5); ekle('gc-a', '2020-04', 4, 2); ekle('gc-a', '2020-05', 0, 0); ekle('gc-b', bu, 7, 3); ekle('gc-c', '2020-04', 6, 6); ekle('gc-c', bu, 2, 1); const n = say(); let v = await oku('gc-a');
+    ok(JSON.stringify(v.gecen) === '{"sezon":"2020-04","mac":4,"enIyi":2}' && v.sezon === bu && v.mac === 0 && v.enIyi === 0, 'gecen: en son oynanan eski sezon (maçsız satır atlanır), bu sezon sıfırdan: ' + JSON.stringify(v));
+    ok((await oku('gc-b')).gecen === null, 'gecen: yalnız bu sezonu oynayana null'); v = await oku('gc-c'); ok(v.gecen.enIyi === 6 && v.mac === 2 && v.enIyi === 1, 'gecen: bu sezon da oynanmışsa ikisi karışmaz');
+    ok(say() === n && !/uid|guc|supheli|gc-/.test(JSON.stringify(v)), 'gecen: satır açılmaz; kimlik, gizli güç ve şüpheli sayısı dönmez'); k.db.prepare('DELETE FROM tirman_rank').run();
+  }
   y = await al('/tirman/rank', { method: 'POST', headers: { Authorization: 'Bearer sahte.yeni-oyuncu', 'Content-Type': 'application/json' }, body: '{"puan":9999}' });
   ok(y.kod >= 400 && say() === 0, 'puan yazan uç yok (' + y.kod + ')');
   y = await al('/oda/saglik'); ok(y.v.tirmanRanked === true && y.v.eslesmeModlar.join() === 'yaris,otuz,su,tirman', '/oda/saglik: tirmanRanked true; mod listesi aynı');
