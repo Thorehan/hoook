@@ -2785,7 +2785,13 @@
   // Sol ve sağ dokunuşun kancayı nereye atacağı: sol hedef turkuaz, sağ hedef sarı halka ve ok.
   var COL_SOL = '#2fb3a6', COL_SAG = '#f2b23a';
   var K2_CIZGI_SON = 6; // Kanca 2: nişan yardımı (çizgi; v0.99.106: halka işaretleri, × ve sıradaki halka önizlemesi) yalnız Hikâye'nin ilk 6 bölümünde
-  function nisanYardim() { return !K2 || (mode === 'level' && levelNo <= K2_CIZGI_SON); }
+  function nisanYardim() { return !K2 || (mode === 'level' && levelNo <= K2_CIZGI_SON) || dersYardim(); }
+  // v0.99.112: öğretim derslerinde açık; son derste kuyunun yarısı geçilince kapanır (düşünce geri açılmaz)
+  function dersYardim() {
+    if (mode !== 'kapisma' || !kap || !kap.ders) return false;
+    if (!kap.isaretBitti && sim.p.y <= sim.def.isaretY) kap.isaretBitti = true;
+    return !kap.isaretBitti;
+  }
   function drawAimMarkers(t) {
     if (sim.status !== 'play') return;
     var L = E.aim(sim, 0.25), R = E.aim(sim, 0.75);
@@ -3497,6 +3503,8 @@
   // Maçta duraklat yok (iki tarafın saati aynı): duraklat düğmesi "Maçtan çık?" sorar, çıkan yenilir (ranked'de giriş altını gider).
   // Rakip yalnız konum akışından soluk çizilir (karakterin silik hattı; efekt, ses, titreşim yok); maç kuralları js/kapisma.js'de.
   var KAP = window.KuyuKapisma || null, kap = null, kapAyar = null;
+  var OGR = window.KuyuGorunum && window.KuyuGorunum.yaris ? window.KuyuOgretim || null : null; // v0.99.112: öğretim yolu, yalnız ?yaris=2
+  if (OGR && OGR.bastan && save.yaris) { save.yaris.ders = 0; persist(); } // ?ogretim=1: baştan
   if (KAP && KAP.MAKARA) KAP.MAKARA.acik = MAKARA_YAYIN; // v0.99.57: Sarnıç bayrağından ayrıldı
   if (KAP && KAP.OTUZ) KAP.OTUZ.acik = !/[?&]otuz=eski(&|$)/.test(location.search); // v0.99.55: 30 Saniye puan kuralı varsayılan (Törehan 07/12); ?otuz=eski karşılaştırma
   function otuzYeni(ag) { return ag ? ag.kural === 'puan' : !!(KAP && KAP.OTUZ && KAP.OTUZ.acik); } // ağ maçı: sunucunun bildirdiği oda kuralı (protokol 2) // v0.99.53: makara Yarış ve 30 Saniye'de (176'yı geçene), bayrak arkasında
@@ -3539,7 +3547,7 @@
     // o.ag (Görev 5a, arkadaş odası; js/arkadas.js): { kanal, tur, mod, tohum, enY, baslaAn (yerel ms), ad, gor, koltuk, ... }.
     // Arkadaş maçı sıradan sayılır ama kayda geçmez: altın, rank, bot gücü, özel görev yok.
     kapAyar = { mod: mod, ranked: ranked, guc: guc == null ? K0.guc : guc, sabitGuc: guc != null, tohum: tohum, uc: /[?&]cark=3(&|$)/.test(location.search),
-      deneme: !!o.deneme || !!o.ag, ara: o.ara !== false, ag: o.ag || null };
+      deneme: !!o.deneme || !!o.ag, ara: o.ara !== false, ag: o.ag || null, ders: o.ders || 0 };
     $('puan').hidden = false;
     reset();
   }
@@ -3568,12 +3576,13 @@
     var rakip = AGK ? new KAP.AgKaynagi(AGK.ad) : tek ? new KAP.TekKaynak() : new KAP.BotKaynagi(A.guc, (r() * 4294967296) >>> 0);
     var acikT = KAP.acikTurler(AGK ? AGK.enY : enYuksek);
     if (AGK && acikT.makara) acikT.makara = AGK.makara === true; // v0.99.57: odada makara yalnız iki taraf protokol 3 ise (sunucu basla.makara)
-    kap = { mod: mod, tohum: tohum, mac: new KAP.Mac({ mod: mod, tohum: tohum, rakip: rakip, acik: acikT, ag: !!AGK, tavan: AGK && AGK.tavan, boy: AGK && AGK.boy, suDeneme: AGK || mod !== 'su' ? null : SU_DENEME, firlat: AGK ? null : FIRLAT_ADAY, fark: AGK || A.ranked ? null : FARK_DENEME }), donus: 0, sonT: 0, makara: !!acikT.makara && mod !== 'su',
+    kap = { mod: mod, tohum: tohum, ders: tek ? A.ders | 0 : 0, isaretBitti: false, mac: new KAP.Mac({ mod: mod, tohum: tohum, def: tek && A.ders ? OGR.kur(A.ders) : null, rakip: rakip, acik: acikT, ag: !!AGK, tavan: AGK && AGK.tavan, boy: AGK && AGK.boy, suDeneme: AGK || mod !== 'su' ? null : SU_DENEME, firlat: AGK ? null : FIRLAT_ADAY, fark: AGK || A.ranked ? null : FARK_DENEME }), donus: 0, sonT: 0, makara: !!acikT.makara && mod !== 'su',
       faz: 'hazir', zam: [], raf: 0, ucret: false, sonmeT: null, rekorVy: 0, ziplaT: 0, gizliT: null, r: r, gorev: gorev, yeniOyuncu: enYuksek < 3,
       ag: AGK, buf: [], ornekT: 0, paketT: -1, sonGitti: false, bekT: 0, benKopuk: false, rovans: null, tek: tek };
     if (tek) kap.makara = false;
     sim = kap.mac.sim(); def = sim.def;
-    $('baslik').textContent = dl(KAP_AD[mod]) + (A.ranked ? ' · ' + dl('Ranked') : '');
+    $('baslik').textContent = kap.ders ? dl('Öğretim {a}/{b}', { a: kap.ders, b: OGR.SAYI }) + (OGR.ders(kap.ders).sure ? '' : ' · ' + dl(def.name)) : dl(KAP_AD[mod]) + (A.ranked ? ' · ' + dl('Ranked') : '');
+    if (kap.ders) $('puan').hidden = !OGR.ders(kap.ders).sure; // süre sayacı yalnız mini yarışta
     var ilk = A.ranked || (A.ara && !AGK) ? 'ara' : 'kart';
     A.ara = true;
     kapPerde(ilk);
@@ -3633,6 +3642,11 @@
       ic.innerHTML = '<div class="kp-aski kp-cark-aski"><i class="kp-ip" aria-hidden="true"></i><canvas class="kp-cark" id="kpCark" width="240" height="240" aria-hidden="true"></canvas>' +
         '<div class="kp-tabela"><h2 id="kpBaslik">' + dl('Çark dönüyor') + '</h2><p class="kp-sure" id="kpSure">&nbsp;</p></div></div>';
       kapCarkCevir();
+    } else if (faz === 'kart' && kap.ders) { // v0.99.112: öğretim dersi: ad ve tek cümle; sayım yalnız mini yarışta
+      var DR = OGR.ders(kap.ders);
+      ic.innerHTML = '<div class="kp-mod" style="--kp-renk:' + KAP_RENK.tirman + '"><b>' + dl(DR.ad) + '</b><span>' + dl(DR.kural) + '</span></div>' +
+        '<div class="kp-sayim-aski" id="kpSayim" hidden><i class="kp-ip" aria-hidden="true"></i><b id="kpSayi">3</b></div>';
+      kapZam(function () { if (DR.sure) kapPerde('sayim'); else kapBasla(); }, DR.sure ? 1600 : 3200);
     } else if (faz === 'kart' && kap.tek) { // tırmanma yarışı: rakipsiz sade kart (mod, kural, en iyi süre), sonra 3·2·1
       var yk = yarisKayit();
       ic.innerHTML = '<div class="kp-mod" style="--kp-renk:' + KAP_RENK.tirman + '"><b>' + dl(KAP_AD.tirman) + '</b><span>' + dl(KAP_KURAL.tirman) + '</span></div>' +
@@ -4029,6 +4043,7 @@
     if (resultShown) return;
     if (kap.ag && kap.mod === 'tirman') { yarisAgSonuc(); return; }
     if (kap.ag) { kapAgSonuc(); return; }
+    if (kap.ders) { dersSonuc(); return; }
     if (kap.tek) { yarisSonuc(); return; }
     resultShown = true;
     kapOlcum('son');
@@ -4113,6 +4128,7 @@
     var a = s ? s.oy : M.oy.durum();
     var deger = function (d) { return !d ? '…' : d.status === 'won' && d.bitisT != null ? sureYazi(d.bitisT) : dl('{n} m', { n: d.m | 0 }); };
     var satir = function (kim, adY, d, kaz) { return '<div class="kap-satir ' + kim + (kaz ? ' kazanan' : '') + '"><b>' + adY + '</b><span>' + deger(d) + '</span></div>'; };
+    if (s && !kap.macSay) { kap.macSay = true; if (!(s.neden === 'terk' && s.kazanan === 'rakip')) { var ykm = yarisKayit(); ykm.mac = (ykm.mac | 0) + 1; persist(); } } // v0.99.112: "Ranked: N maç sonra" sayacı; çıkılan maç sayılmaz
     if (!s) { // karar bekleniyor (önce biten taraf)
       $('kart').className = 'kart sonuc kap-sonuc ag-bekliyor';
       $('kart').innerHTML = '<div class="sonuc-bas"><span class="ag-kanca" aria-hidden="true"><i></i></span><span>' + dl(a.status === 'won' ? 'Bitişe vardın' : 'Süre doldu') + ' · ' + dl('{ad} bekleniyor', { ad: ad }) + '</span></div>' +
@@ -4133,6 +4149,30 @@
     $('menuDonBtn').onclick = function () { var g = kap && kap.ag; if (g) g.menu(); else goHome(); };
     $('yenidenBtn').onclick = function () { var g = kap && kap.ag; if (g) g.yeni(); }; // yeniden: ısınma koşusu ve sıra
     $('yenidenBtn').focus({ preventScroll: true });
+  }
+
+  // ---------- öğretim yolu (v0.99.112, Görev 40; js/ogretim.js, docs/yaris.md) ----------
+  // Yedi kısa ders, yarışın tek başına koşusunda. İlerleme save.yaris.ders (biten ders sayısı); ödül, ölçüm, en iyi süre yok.
+  function yarisDers(n) { startKapisma('tirman', null, null, { deneme: true, ara: false, ders: Math.max(1, Math.min(OGR.SAYI, n || OGR.biten(save.yaris) + 1)) }); }
+  function dersSonuc() {
+    resultShown = true;
+    kartlariGoster(700);
+    $('kapRay').hidden = true; $('kapCik').hidden = true; pauseOpen = false;
+    var n = kap.ders, DR = OGR.ders(n), s = kap.mac.sonuc, gecti = s.neden === 'tepe', yk = yarisKayit(), son = n >= OGR.SAYI;
+    if (gecti && (yk.ders | 0) < n) { yk.ders = n; persist(); }
+    if (gecti) SFX.won(); else tone(330, 0.25, 'triangle', 0.05, 220);
+    $('kart').className = 'kart sonuc kap-sonuc' + (gecti ? ' kazandi' : '');
+    $('kart').innerHTML =
+      '<div class="sonuc-bas"><h2>' + dl(gecti ? (son ? 'Öğretim bitti' : 'Tamam!') : s.neden === 'terk' ? 'Çıktın' : 'Süre doldu') + '</h2><span>' + dl('Öğretim {a}/{b}', { a: n, b: OGR.SAYI }) + ' · ' + dl(DR.ad) + '</span></div>' +
+      (DR.sure && gecti ? '<div class="kap-satirlar"><div class="kap-satir sen"><b>' + dl('Süren') + '</b><span>' + sureYazi(s.oy.bitisT) + '</span></div></div>' : '') +
+      (gecti && son ? '<p class="ag-rovans">' + dl('Tırmanma yarışı açıldı.') + '</p>' : '') +
+      '<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (!gecti ? dl('Yeniden') : son ? dl('Yarışa geç') : dl('Sıradaki: {ad}', { ad: dl(OGR.ders(n + 1).ad) })) + '</button>' +
+      '<div class="dur-iki">' + (gecti ? '<button type="button" id="yenidenBtn">' + dl('Yeniden') + '</button>' : '') + '<button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>';
+    showSheet();
+    $('menuDonBtn').onclick = function () { goHome(); };
+    if (gecti) $('yenidenBtn').onclick = function () { yarisDers(n); };
+    $('sonrakiBtn').onclick = function () { if (!gecti) yarisDers(n); else if (!son) yarisDers(n + 1); else { goHome(); if (window.KuyuScreens && window.KuyuScreens.tablo) window.KuyuScreens.tablo(); } };
+    $('sonrakiBtn').focus({ preventScroll: true });
   }
 
   // tırmanma yarışı sonucu: süre ve kendi en iyi süren (ölçüm, altın, pass, rank yok; kayıt deneme kaydında)
@@ -5560,6 +5600,7 @@
     // v0.99.42 arkadaş odası (js/arkadas.js): oda iletisi maça; maçta mı; ana menüye dönüş; karakter görünümü ve ilerleme
     kapAgIleti: function (m) { return kapAgIleti(m); },
     kapOlay: function (tur, sn) { kapOlay(tur, sn); }, // v0.99.61 (js/canli.js)
+    yarisDers: OGR ? function (n) { ac(); yarisDers(n); } : null, // v0.99.112: öğretim yolu (n yoksa sıradaki ders)
     yarisCanli: function () { ac(); yarisCanli(); }, // v0.99.111: canlı tırmanma: ısınma koşusu + sıra (js/screens.js, js/canli.js)
     kapAgMacta: function () { return !!(kap && kap.ag && mode === 'kapisma' && !$('oyunEkrani').hidden); },
     anaMenu: function () { goHome(); },

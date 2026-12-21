@@ -82,6 +82,7 @@
       (p.ahsap || []).forEach(function (a) { def.rects.push([a[0], taban - a[1] - a[3], a[2], a[3], 'w']); });
       taban -= p.h;
     });
+    if (sonY == null) return def; // parçasız kuyu: halkaları ve bitişi çağıran koyar (js/ogretim.js)
     def.bitisY = sonY + AYAR.bitisPay;
     def.bitisM = (def.start[1] - def.bitisY) / 20;
     def.H = def.start[1] - taban;

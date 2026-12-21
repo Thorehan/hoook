@@ -268,7 +268,7 @@
     this.fark = !o.ag && o.fark ? (typeof o.fark === 'object' ? o.fark : FARK[o.fark] || null) : null;
     if (this.fark && this.fark.modlar && this.fark.modlar.indexOf(o.mod) < 0) this.fark = null;
     this.tavan = o.tavan || null; // v0.99.111: canlı tırmanmada odanın süre tavanı (sn)
-    this.oy = new Taraf(o.mod, parkur(o.mod, this.tohum, o.acik, this.suT, this.firlat, o.boy), this.suT);
+    this.oy = new Taraf(o.mod, o.def || parkur(o.mod, this.tohum, o.acik, this.suT, this.firlat, o.boy), this.suT); // o.def (v0.99.112): öğretim dersinin hazır kuyusu (js/ogretim.js, tek başına tırmanma)
     this.rakip = o.rakip; this.rakip.baslat(o.mod, this.tohum, o.acik, this.suT, this.firlat);
     if (this.rakip.ilkKonum) this.rakip.ilkKonum(this.oy.durum()); // ağ rakibi ilk örnek gelene dek başlangıçta durur
     this.oyuncuBot = o.oyuncuBot || null;

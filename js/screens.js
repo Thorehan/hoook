@@ -362,6 +362,7 @@
   });
 
   // ---------- tanıtım ----------
+  var OGR = window.KuyuGorunum && window.KuyuGorunum.yaris ? window.KuyuOgretim || null : null; // v0.99.112: öğretim yolu (js/ogretim.js), yalnız ?yaris=2
   var introStage = 0, introTimer = 0, dayStart = 0;
   function runIntro() {
     show('ekTanitim');
@@ -391,7 +392,7 @@
   $('ekTanitim').addEventListener('click', function () {
     G.unlockAudio();
     if (introStage === 1) introDay();
-    else if (introStage === 2 && performance.now() - dayStart > 500) { introStage = 0; home(); }
+    else if (introStage === 2 && performance.now() - dayStart > 500) { introStage = 0; if (OGR && !OGR.atla && !OGR.biten(save().yaris)) { home(true); show('ekAna'); G.yarisDers(); } else home(); } // v0.99.112: ?yaris=2 ile ilk giriş öğretime düşer (günlük giriş penceresi dersten sonra, ana ekranda)
   });
 
   // ---------- ana menü ----------
@@ -690,11 +691,11 @@
   $('kapSeritRanked').addEventListener('click', kapRanked);
   // v0.99.110 (Görev 38, docs/yaris.md): tırmanma yarışı denemesi, yalnız ?yaris=2 açıkken; tek başına koşu (ücret, kayıt ve ölçüm yok)
   if (window.KuyuGorunum && window.KuyuGorunum.yaris && window.KuyuYaris) {
-    $('yarisSerit').hidden = false; $('yarisBasla').addEventListener('click', function () { G.startKapisma('tirman', null, null, { deneme: true, ara: false }); });
+    $('yarisSerit').hidden = false; $('yarisBasla').addEventListener('click', function () { if (OGR && !OGR.bitti(save().yaris)) G.yarisDers(); else G.startKapisma('tirman', null, null, { deneme: true, ara: false }); });
     // v0.99.111 (Görev 39): canlı 1v1. Sunucu "tirman"ı tanıyorsa (GET /oda/saglik → eslesmeModlar) "Rakip ara": ısınma koşusu + sıra;
     // tanımıyorsa (Worker henüz dağıtılmadı) ya da canlı kapalıysa "Canlı: yakında" (dokunulmaz).
     var yrb = $('yarisRakip');
-    var yrDurum = function (d) { yrb.hidden = false; yrb.disabled = d !== 'var'; yrb.classList.toggle('oz-kilit', d !== 'var'); yrb.textContent = tx(d === 'yok' ? 'Canlı: yakında' : 'Rakip ara'); };
+    var yrDurum = function (d) { yrb.hidden = !!(OGR && !OGR.bitti(save().yaris)); yrb.disabled = d !== 'var'; yrb.classList.toggle('oz-kilit', d !== 'var'); yrb.textContent = tx(d === 'yok' ? 'Canlı: yakında' : 'Rakip ara'); };
     var yrKur = function () { var YC = window.KuyuCanli; if (YC && YC.tirmanAcik && YC.tirmanAcik()) { yrDurum('soruluyor'); YC.tirmanSaglik(yrDurum); } else yrDurum('yok'); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', yrKur); else setTimeout(yrKur, 0); // js/canli.js bu dosyadan sonra yüklenir
     yrb.addEventListener('click', function () { if (!yrb.disabled && G.yarisCanli) G.yarisCanli(); });
@@ -963,10 +964,20 @@
   if ($('ekHarita')) $('ekHarita').setAttribute('data-ileri', tx('Dokun, hemen başla'));
   // Yarışma sekmesi = Sıralama (v0.89): skor tablosu tam sayfa. Günlük ve Haftalık Kuyu ana ekranda.
   // Ana ekrandaki "Sıralama" etiketi ve sonuç kartındaki "Tam tablo ›" da buraya gelir (tur: 'haftalik' | 'gunluk').
+  // v0.99.112 (Görev 40, js/ogretim.js): yarış şeridi: öğretim bitene dek "Öğretim n/7", bitince yarış ve kilitli Ranked satırı
+  function yarisSeritCiz() {
+    if (!OGR) return;
+    var y = save().yaris, b = OGR.bitti(y), k = OGR.rankedKalan(y), r = $('yarisRanked');
+    $('yarisSerit').querySelector('b').textContent = b ? tx('deneme: tırmanma yarışı') : tx('Öğretim {a}/{b}', { a: OGR.biten(y), b: OGR.SAYI });
+    $('yarisBasla').textContent = tx(b || !OGR.biten(y) ? 'Başla' : 'Devam et');
+    $('yarisRakip').hidden = !b;
+    r.hidden = !b; r.textContent = k > 0 ? tx('Ranked: {n} maç sonra', { n: k }) : tx('Ranked: yakında');
+  }
   function openYarisma(tur) {
     home(true); // geçen haftanın lig ödülü ve sayılar tazelensin
     if (tur) tabloTur = tur === 'gunluk' ? 'gunluk' : 'haftalik';
     show('ekYarisma'); $('ekYarisma').scrollTop = 0;
+    yarisSeritCiz();
     tabloCiz(true); // bellekteki tablo hemen, tazesi arkadan
   }
   // dokun ve başla: ilk bölüm geçilene dek öğretici (İlk Halka), sonra Sonsuz Kuyu

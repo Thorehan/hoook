@@ -30,6 +30,7 @@ function kos(def, model, seed, yol) {
     if (s.status !== 'play') { adim(); continue; }
     let f = taraf();
     if (f === 'bekle') { step(0.04); continue; }
+    if (f == null && def.suzul && s.rope && s.rope.kind === 'anchor') { step(tepki); E.release(s); step(0.12); continue; } // öğretim 4 (js/ogretim.js): asılıyken hedef yok, bırakıp süzülür
     if (f == null) { if (s.rope && s.rope.kind === 'anchor' && s.rope.ref && s.rope.ref.hiz) { E.release(s); step(0.3); continue; } step(0.1); continue; }
     step(tepki); if (s.status !== 'play' || T.bitti) continue;
     const havada = !s.rope;
@@ -48,7 +49,8 @@ function kos(def, model, seed, yol) {
   // çatallarda hangi yanın halkasına tutunuldu (yol denetimi: zorlanan yoldan gerçekten geçildi mi)
   const yan = {}; for (const e of s.events) { if (e.type !== 'attach') continue; const b = def.parcalar.find(q => q.catal && e.y < q.catal.alt - 60 && e.y > q.catal.ust + 60); if (!b) continue;
     const sol = e.x < 180, k = (b.catal.kolay === 'sol') === sol ? 'kolay' : 'zor'; yan[b.sira] = yan[b.sira] || { kolay: 0, zor: 0 }; yan[b.sira][k]++; }
-  return { won: s.status === 'won', t: s.status === 'won' ? s.bitisT : s.t, donus: T.donus, kanca: s.hooks || 0, yan };
+  const say = t => s.events.filter(e => e.type === t).length;
+  return { h2: s.h2Say, tam: s.tam, bos: Math.max(0, (s.shots || 0) - (s.hooks || 0)), akis: s.maxCombo || 0, itis: say('itis'), won: s.status === 'won', t: s.status === 'won' ? s.bitisT : s.t, donus: T.donus, kanca: s.hooks || 0, yan };
 }
 const orta = a => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : NaN; };
 const f1 = x => (x == null || isNaN(x) ? '-' : x.toFixed(1));

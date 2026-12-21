@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.111)
+## Son durum (v0.99.112)
 
+- **v0.99.112** (21/12/2026, Fable Görev 40): **öğretim yolu** (`?yaris=2`): yedi kısa ders (`js/ogretim.js`), sonra tırmanma yarışı; kilitli "Ranked: 3 maç sonra" satırı, `?ogretim=0` atlar. `tools/canli-uctan.js tirman` gerçek Worker'a karşı uçtan uca deneme. Anahtar kapalıyken değişen bir şey yok. Ayrıntı: [yaris.md](yaris.md)
 - **v0.99.111** (21/12/2026, Fable Görev 39): **canlı 1v1 tırmanma yarışı** (`?yaris=2` → Yarışma → Rakip ara). Yalnız canlı rakip; beklerken ısınma kuyusu, sıradan çıkılabilir; önce bitişe varan, tavanda (90 sn, `?tavan=N`) yüksekte olan kazanır. Ayrı kuyruk (`tirman:<tavan>:<boy>`), protokol sürümü aynı. Worker kodu hazır, **dağıtılmadı**: dağıtılana dek giriş "Canlı: yakında". Telefon §128.
 - **v0.99.110** (21/12/2026, Fable Görev 38): **tırmanma yarışı denemesi** (`?yaris=2`, kanca 2 + hız 2; `?boy=N` uzunluk). Yarışma sekmesinde tek başına koşu: 16 elle yazılmış parçadan tohumla dizilen ~1620 m kuyu, düşen son halkaya döner, süre ve en iyi süre. Kusursuz bot 41, akış botu 51 sn (50 tohumda sapma %6), temkinli 240 sn. Çatallar ölçütü henüz tutmuyor, karar Fable'da. Ayrıntı `docs/yaris.md`.
 - **v0.99.109** (20/12/2026, Fable Görev 37): hız 2 açıkken Hikâye 1–166 ölçüldü, bozulan onarıldı (`js/uyarlama.js` örtüsü, yalnız `?hiz=2`): 11 ateşböceği yandaki halkaya, 121'in akış hedefi x12 → x11, 10–11'in 3 metni. Bütün bölümler bitiyor, 152'si sorunsuz; 14'ünde 3★ hızlı botlara çok zor (çoğu parlak zincirli, yerleşim işi). Kapalıyken bölümler bayt bayt aynı. `docs/uyarlama.md`, telefon testi §126.

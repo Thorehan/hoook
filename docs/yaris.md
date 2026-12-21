@@ -1,4 +1,4 @@
-# Tırmanma yarışı (v0.99.110 ilk adım, v0.99.111 canlı 1v1; Fable Görev 38–39)
+# Tırmanma yarışı (v0.99.110 ilk adım, v0.99.111 canlı 1v1, v0.99.112 öğretim yolu; Fable Görev 38–40)
 
 Törehan'ın 15/12 kararı: ranked = 1v1 tırmanma yarışı (bkz. `hoook-competitive-yonu`). Bu sürüm yalnız **kuyuyu** ve **tek başına ısınma koşusunu** getirir: rakip, eşleşme, ödül, sıralama yok.
 
@@ -87,6 +87,8 @@ Yol zorlanır; tabloda yalnız o yoldan gerçekten geçen koşular sayılır (bo
 
 ## Araçlar
 
+- `node tools/ogretim-test.js`: yedi dersin bot tablosu, her dersin kendi fikri, kilit, sözlük, v0.99.111 ile aynılık.
+- `node tools/canli-uctan.js [canli] tirman`: iki bot istemciyle uçtan uca canlı yarış (yerel sunucu ya da gerçek Worker). 21/12'de gerçek Worker'da 6/6 geçti.
 - `node tools/yaris-test.js`: havuz, bağlantı kuralı, tohum belirliliği, 200 tohumda dizilim kuralları, Kapışma modları aynı, yumuşak dönüş, her parça tek başına ve her ikili komşulukla bitirilebilir (kusursuz ve hatasız temkinli), sayfa, anahtar, sözlük.
 - `node tools/yaris-olcum.js 50` (uzunluk ve adalet; `BOY=birim`, `MODEL=kusursuz,akis`, `TEMKINLI_TOHUM=10`, `HIZ2=0`, `KANCA2=0`, `JSON=dosya`), `CATAL=1 … 10` (çatal tablosu), `PARCA=1` (her parça tek başına).
 - `node tools/yaris-serit.js [tohum] [dosya.svg]`: bir kuyunun baştan sona tek görüntüsü.
@@ -112,6 +114,38 @@ Yalnız canlı rakip: bot ve kayıt yok. Rank, ödül, altın, görev ilerlemesi
 - **Anahtar kapalı:** `?yaris=2` olmayan oyuncuda hiçbir akış değişmez (kanca 2 kilidinde tırmanma eşleşme odası tek istisna, `js/oda.js` → `this.tirman`).
 - Test: `node tools/yaris-canli-test.js` (kurallar, kuyruk, oda çekirdeği, bayt eşitliği, eski sunucu, sahte sunucuyla uçtan uca).
 
+## Öğretim yolu (v0.99.112, Fable Görev 40)
+
+Yarıştan önce yedi kısa ders (`js/ogretim.js`), yalnız `?yaris=2` ile. Dersler yarışın tek başına koşusunda oynanır: kanca, boşa atış, düşünce son halkaya dönüş ve bitiş çizgisi yarıştakiyle aynı. Kuyular elle yazılı ve sabit; yeni ekran ya da görsel öğe yok (mevcut sade kart, duvar yazısı, sonuç kartı). Hikâye'nin 166 bölümüne dokunulmadı.
+
+| Ders | Tek fikir | Nasıl yaşatılır |
+|---|---|---|
+| 1 Yukarı | Halka hangi yandaysa o yana bas | Her halkadan yalnız bir yanda halka var |
+| 2 Boşa atış | O yanda halka yoksa kanca boşa gider | İlk halkada boş yana basan yalnız yere iner |
+| 3 İki halka | Aynı yanda iki halka: kenara en yakın | Kenardaki kimi zaman alçak, kimi zaman yüksek |
+| 4 Süzül | Aşağı atış yok, bırak ve süzül | Altı yerde asılıyken hiçbir yanda hedef yok; aynı hizadaki halkaya ancak süzülünce basılır |
+| 5 TAM | Varmadan hemen önce bırak | 200 birimlik düzenli zikzak: üç TAM üst üste fırlatır |
+| 6 Akış | Düşmeden zincirle | Uzun zikzak: akış fırlatması |
+| 7 Mini yarış | Hepsi bir arada | Yarışın dört parçası, süre sayacı; nişan çizgisi ve işaretler kuyunun yarısında kapanır |
+
+- **Akış:** ilk giriş ("dokun" ekranından sonra) 1. derse düşer; yarıda bırakan ana ekrana döner, Yarışma'daki şerit "Öğretim n/7 · Devam et" olur. 7. ders bitince şerit bugünkü "Başla / Rakip ara"ya döner. `?ogretim=0` atlar (bu cihazda kalır), `?ogretim=1` baştan başlatır.
+- **Kayıt:** deneme kaydında `save.yaris.ders` (biten ders) ve `save.yaris.mac` (biten canlı maç; çıkan sayılmaz). Ödül, ölçüm, en iyi süre yok.
+- **Ranked satırı:** şeridin altında "Ranked: N maç sonra" (N = 3, `RANKED_MAC`), sayaç dolunca "Ranked: yakında". Ranked'in kendisi yok.
+
+Bot tablosu (`node tools/ogretim-test.js`, 40 koşu; hepsi 40/40 bitirir). Süre: ortanca (en az–en çok) sn. Fırlatma: en az bir kez tetiklenen koşu oranı, havada bırakan (akış, %5 hata) botla; asılarak giden temkinli bot hiç fırlatmaz.
+
+| Ders | Temkinli süre | Akış süre | Üç TAM fırlatması | Akış fırlatması |
+|---|---|---|---|---|
+| 1 Yukarı | 20.8 (19.4–24.1) | 3.8 (3.2–10.1) | %98 | %93 |
+| 2 Boşa atış | 21.1 (19.6–27.4) | 4.2 (3.4–7.9) | %100 | %78 |
+| 3 İki halka | 20.5 (20.3–31.6) | 4.0 (3.1–7.8) | %100 | %85 |
+| 4 Süzül | 24.6 (24.6–35.6) | 5.5 (4.6–9.5) | %98 | %43 |
+| 5 TAM | 21.0 (19.4–25.7) | 4.3 (3.6–15.1) | %98 | %80 |
+| 6 Akış | 22.2 (20.5–30.5) | 6.0 (3.7–11.1) | %78 | %73 |
+| 7 Mini yarış | 21.3 (21.3–29.1) | 6.0 (3.6–11.2) | %95 | %68 |
+
+İnsan süresi botların arasında beklenir: temkinli ≈20–25 sn, akıcı oynayan daha kısa.
+
 ## Açık işler
 
 - Uzunluk telefonda `?boy=` ile denenecek (§127 telefon testi).
@@ -119,3 +153,4 @@ Yalnız canlı rakip: bot ve kayıt yok. Rank, ödül, altın, görev ilerlemesi
 - Süre tavanı değeri (90 sn başlangıç) telefon denemesinden sonra seçilecek.
 - Yeniden: bugün yeni arama (aynı rakiple rövanş yok); rövanş istenirse ayrı iş.
 - Ranked için koşu doğrulaması ve ödül/rank kuralları.
+- Öğretim yolu telefonda denenecek (§129): hangi derste takılınıyor, metinler anlaşılıyor mu.

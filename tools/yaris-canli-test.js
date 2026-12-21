@@ -10,7 +10,7 @@
    6) uçtan uca (tools/sahte-sunucu.js, gerçek Worker kodu): iki istemci (js/canli.js + js/oda.js, kanca 2 denemesi açık) sıraya
       girer, ısınmadan maça geçer (ara → bulundu → mac), aynı tohum, tavan ve uzunluğu alır, kazanan aynı botların ağsız maçıyla
       aynı, ölçüm olayı yok; sıradan çıkan eşleşmez; maçta kopan kaybeder
-   Kullanım: node tools/yaris-canli-test.js   (eski sürüm karşılaştırması için git gerekir) */
+   Kullanım: node tools/yaris-canli-test.js   (eski sürüm karşılaştırması git ister; yoksa atlanır) */
 'use strict';
 process.env.YARIS = '2';
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
@@ -23,13 +23,13 @@ const K = require('../js/kapisma.js');
 const Y = require('../js/yaris.js');
 const S = require('./sahte-sunucu.js');
 
-let hata = 0, n = 0;
+let hata = 0, n = 0, atlanan = 0;
 const ok = (k, ad) => { n++; if (!k) { hata++; console.log('  ✗ ' + ad); } };
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 const d = (T, m, won, bitisT) => ({ T, m, maxVy: 900, won: !!won, bitisT: won ? bitisT : null, sondu: false, sonduT: null });
 
 // ---------- 1) kurallar ----------
-{
+function kuralTesti() {
   ok(AG.ESLESME_MODLAR.join() === 'yaris,otuz,su,tirman' && AG.MODLAR.join() === 'yaris,otuz,su', 'tırmanma yalnız eşleşme modlarında; arkadaş odası modları aynı');
   ok(JSON.stringify(AG.tirmanAyar({})) === '{"tavan":90,"boy":1625}', 'varsayılan tavan 90 sn, uzunluk 1625 m');
   ok(JSON.stringify(AG.tirmanAyar({ tavan: 5, boy: 99999 })) === '{"tavan":30,"boy":3000}' && JSON.stringify(AG.tirmanAyar({ tavan: 'x', boy: -3 })) === '{"tavan":90,"boy":1625}', 'tavan 30–300, uzunluk 100–3000; bozuk değer varsayılan');
@@ -150,7 +150,7 @@ function odaTesti() {
 function eskiKopya() {
   const kok = fs.mkdtempSync(path.join(os.tmpdir(), 'hoook-eski-'));
   // karşılaştırma tabanı: bu sürümün değişikliklerinden önceki commit (v0.99.110 = geri-donus-v0.99.110)
-  const taban = execFileSync('git', ['rev-parse', 'geri-donus-v0.99.110'], { cwd: path.join(__dirname, '..') }).toString().trim();
+  const taban = execFileSync('git', ['rev-parse', 'geri-donus-v0.99.110^{commit}'], { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
   const al2 = f => { const h = path.join(kok, f); fs.mkdirSync(path.dirname(h), { recursive: true }); fs.writeFileSync(h, execFileSync('git', ['show', taban + ':' + f], { cwd: path.join(__dirname, '..') })); };
   for (const f of ['sunucu/package.json', 'sunucu/src/kuyruk-cekirdek.js', 'sunucu/src/kuyruk.js', 'sunucu/src/oda.js', 'sunucu/src/oda-cekirdek.js', 'sunucu/src/ad.js', 'js/kapisma-ag.js']) al2(f);
   return kok;
@@ -189,7 +189,8 @@ async function senaryo(KuyrukS, OdaS, CekS) { // kuyruk + eşleşme odası ileti
 }
 async function baytTesti() {
   let kok;
-  try { kok = eskiKopya(); } catch (e) { ok(false, 'eski sürüm (geri-donus-v0.99.110) git ile alınamadı: ' + e.message); return; }
+  // git deposu ya da etiket yoksa (kopyalanmış klasör) bu denetim atlanır; öbürleri sürer (v0.99.112)
+  try { kok = eskiKopya(); } catch (e) { console.log('  atlandı: bayt karşılaştırması (eski sürüm geri-donus-v0.99.110 git ile alınamadı)'); atlanan++; return; }
   const E = { K: require(path.join(kok, 'sunucu/src/kuyruk.js')).Kuyruk, O: require(path.join(kok, 'sunucu/src/oda.js')).Oda, C: require(path.join(kok, 'sunucu/src/oda-cekirdek.js')).OdaCekirdek };
   const eski = await sabitRastgele(() => senaryo(E.K, E.O, E.C)), yeni = await sabitRastgele(() => senaryo(Kuyruk, Oda, OdaCekirdek));
   let ayni = eski.length === yeni.length, ilk = -1;
@@ -348,12 +349,14 @@ async function uctanUca() {
   } finally { k.sunucu.close(); }
 }
 
-(async () => {
+module.exports = { Istemci, agsiz };
+if (require.main === module) (async () => {
+  kuralTesti();
   await kuyrukTesti();
   odaTesti();
   await baytTesti();
   await eskiSunucuTesti();
   await uctanUca();
-  console.log(hata ? hata + ' HATA (' + n + ' denetim)' : 'Tamam: canlı tırmanma, ' + n + ' denetim');
+  console.log(hata ? hata + ' HATA (' + n + ' denetim)' : 'Tamam: canlı tırmanma, ' + n + ' denetim' + (atlanan ? ', ' + atlanan + ' atlandı' : ''));
   process.exit(hata ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

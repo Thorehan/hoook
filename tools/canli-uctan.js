@@ -9,8 +9,12 @@
       Sudan Kaç'ta biri maçın 8. sn'sinde kopar ve dönmez → öbürü ~5 sn sonra kopmayla kazanır
    2) tek arayan 15 sn'de yerel bota düşer (kuyruğa girip sayfası kapanan biri onu eşleşmeye bağlamaz)
    3) iptal (Vazgeç): iptal edenin araması kalmaz, sonra arayan 15 sn'de bota düşer
-   4) eşleşti ama rakip odaya hiç gelmedi → ~15 sn'de bota düşer */
+   4) eşleşti ama rakip odaya hiç gelmedi → ~15 sn'de bota düşer
+   5) tırmanma yarışı (v0.99.112; yalnız bu: node tools/canli-uctan.js [canli] tirman): aynı ayar eşleşir, aynı tohum; bitiren kazanır;
+      tavanda yüksekte olan kazanır; tavanı farklı olan ve sıradan çıkan eşleşmez. Kanca 2 + hız 2 istediği için ayrı süreçte koşar */
 'use strict';
+const TIRMAN = process.argv.includes('tirman');
+if (TIRMAN) process.env.YARIS = '2'; // motor yüklenmeden önce
 const S = require('./sahte-sunucu.js');
 const K = require('../js/kapisma.js');
 const AG = require('../js/kapisma-ag.js');
@@ -165,6 +169,35 @@ async function calistir(url) {
   ]);
 }
 
+// 5) tırmanma: istemci tools/yaris-canli-test.js'inki (oyunun js/canli.js + js/oda.js kodu, oyuncu yerine bot).
+// Tavanlar gerçek oyuncularınkinden (90) farklı: canlıda denenirken gerçek bir oyuncuyla eşleşilmez.
+async function tirmanTesti(url) {
+  const { Istemci: TI, agsiz: tAgsiz } = require('./yaris-canli-test.js');
+  console.log('5) Tırmanma yarışı (kanca 2 + hız 2):');
+  const mac = async (ad, tavan, boy, gA, gB, neden) => {
+    const ay = { canliTavan: tavan, ozelBoy: boy }, A = new TI(url, 'Ayla', gA, { ayar: ay }), B = new TI(url, 'Berk', gB, { ayar: ay });
+    A.sira(); await bekle(1200); B.sira();
+    for (let i = 0; i < 60 && !(A.mac && B.mac); i++) await bekle(250);
+    const ga = A.mac && A.mac.g, gb = B.mac && B.mac.g;
+    ok(!!(ga && gb) && ga.mod === 'tirman' && ga.tohum === gb.tohum && ga.tavan === tavan && gb.tavan === tavan && ga.boy === boy && ga.koltuk === 'kuran' && gb.koltuk === 'misafir', ad + ': eşleşti, aynı tohum, tavan ' + tavan + ' sn, uzunluk ' + boy + ' m');
+    if (ga && gb) {
+      for (let i = 0; i < (tavan + 40) * 4 && !(A.mac.sonuc && B.mac.sonuc); i++) await bekle(250);
+      const s = A.mac.sonuc, ref = tAgsiz(A.mac.tohum, gA, gB, tavan, boy), rk = ref && (ref.kazanan === 'a' ? 'kuran' : ref.kazanan === 'b' ? 'misafir' : 'berabere');
+      const y = s && s.d ? ' · ' + ['kuran', 'misafir'].map(k => s.d[k] ? (s.d[k].won ? s.d[k].bitisT.toFixed(1) + ' sn' : s.d[k].m + ' m') : '?').join(' / ') : '';
+      ok(!!s && !!B.mac.sonuc && B.mac.sonuc.kazanan === s.kazanan && s.kazanan === rk && s.neden === neden && ref.neden === neden, ad + ': ' + (s ? s.kazanan + '/' + s.neden : 'sonuç gelmedi') + ' (beklenen ' + rk + '/' + neden + ')' + y);
+    }
+    A.C.tirmanBirak(); B.C.tirmanBirak(); if (ga) ga.menu(); if (gb) gb.menu(); await bekle(500);
+  };
+  await mac('bitiş', 47, 100, 4, 2, 'tepe');
+  await mac('tavan', 31, 3000, 4, 2, 'sure'); // 3000 m: en hızlı bot da 31 sn'de bitiremez (1625 m'lik kolay bir kuyuyu 28,4 sn'de bitirmişti)
+  const C1 = new TI(url, 'Cem', 2, { ayar: { canliTavan: 47, ozelBoy: 100 } }), D = new TI(url, 'Dila', 2, { ayar: { canliTavan: 47, ozelBoy: 100 } }), F = new TI(url, 'Fer', 2, { ayar: { canliTavan: 48, ozelBoy: 100 } });
+  C1.sira(); await bekle(1500); C1.C.tirmanBirak(); await bekle(1000);
+  D.sira(); F.sira(); await bekle(4000);
+  ok(!C1.mac && !D.mac && D.C.tirmanDurum() === 'ara', 'sıradan çıkan eşleşmez');
+  ok(!D.mac && !F.mac && F.C.tirmanDurum() === 'ara', 'tavanı farklı olan eşleşmez (47 ve 48 sn), ikisi de sırada kalır');
+  D.C.tirmanBirak(); F.C.tirmanBirak(); await bekle(300);
+}
+
 // Tarayıcıda elle denemek için rakip: node -e "require('./tools/canli-uctan.js').rakip('http://localhost:8767', 'otuz')"
 module.exports = { Istemci, rakip: (url, mod, guc) => { const R = new Istemci(url, 'Deniz', guc == null ? 2 : guc); R.ara(mod || 'yaris'); return R; } };
 if (require.main === module) (async () => {
@@ -180,8 +213,11 @@ if (require.main === module) (async () => {
     url = 'http://127.0.0.1:' + k.sunucu.address().port; kapat = () => k.sunucu.close();
     console.log('Yerel sunucu: ' + url);
   }
-  await calistir(url);
+  if (TIRMAN) {
+    await tirmanTesti(url);
+  } else await calistir(url);
   kapat();
+  if (!TIRMAN) try { require('child_process').execFileSync(process.execPath, [__filename, 'tirman'].concat(CANLI ? ['canli'] : []), { stdio: 'inherit' }); } catch (e) { hata++; }
   console.log(hata ? hata + ' HATA' : 'Tamam: hata yok');
   process.exit(hata ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

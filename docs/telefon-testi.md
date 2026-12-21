@@ -495,6 +495,19 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 129. Öğretim yolu (v0.99.112, Görev 40, 10 dk)
+
+Aç: `https://thorehan.github.io/hoook/?yaris=2`. Baştan denemek için `?yaris=2&ogretim=1`; atlamak için `?ogretim=0`.
+
+- [ ] İlk girişte doğrudan "Öğretim 1/7"ye düştün mü? Kart okunacak kadar kaldı mı (3 sn)?
+- [ ] 2. ders: boş yana basınca ne olduğunu anladın mı, sinir bozucu muydu?
+- [ ] 3. ders: aynı yanda iki halkadan hangisine gideceğini önceden bildin mi?
+- [ ] 4. ders: "bırak, süzül, bas" kendiliğinden geldi mi, takıldın mı?
+- [ ] 5. ve 6. ders: fırlatmayı en az bir kez yaşadın mı?
+- [ ] 7. ders: işaretler yarıda kapanınca zorlandın mı?
+- [ ] Dersler kısa mı, uzun mu? Atmak ya da birleştirmek istediğin ders var mı?
+- [ ] Bitince Yarışma'da "Başla / Rakip ara" ve "Ranked: 3 maç sonra" görünüyor mu?
+
 ## 128. Canlı tırmanma yarışı (v0.99.111, Görev 39, iki telefon, 10 dk; Worker dağıtıldıktan sonra)
 Adres (iki telefonda da): https://thorehan.github.io/hoook/?yaris=2 · Yarışma → "deneme: tırmanma yarışı" → Rakip ara. "Canlı: yakında" yazıyorsa sunucu henüz güncellenmedi.
 - [ ] Rakip ararken ısınma kuyusu oynanıyor mu? Üstteki "rakip aranıyor" yazısı fark ediliyor ama göz yormuyor mu?

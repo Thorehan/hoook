@@ -128,20 +128,25 @@ ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && 
 // ---- nişan yardımı (v0.99.106): işaretler ve × yalnız Hikâye 1–6 ----
 { const js = lf('js/game.js');
   const al = ad => { const i = js.indexOf('  function ' + ad + '('), j = js.indexOf('\n  }\n', i), k = js.indexOf('\n', i); return js.slice(i, /\}$/.test(js.slice(i, k).trim()) ? k : j + 4); };
-  const ciz = (k2, mode, levelNo, sol, sag) => new Function('K2', 'mode', 'levelNo', 'K2_CIZGI_SON', 'sol', 'sag', `
-    var n = { isaret: 0, bos: 0, cizgi: 0, onizleme: 0, kurtarma: 0 }, sim = { status: 'play' }, DNM = null, ctx = {}, COL_SOL = '', COL_SAG = '';
+  const ciz = (k2, mode, levelNo, sol, sag, kap, y) => new Function('K2', 'mode', 'levelNo', 'K2_CIZGI_SON', 'sol', 'sag', 'kap', 'y', `
+    var n = { isaret: 0, bos: 0, cizgi: 0, onizleme: 0, kurtarma: 0 }, sim = { status: 'play', p: { y: y }, def: { isaretY: 500 } }, DNM = null, ctx = {}, COL_SOL = '', COL_SAG = '';
     var E = { aim: function (s, f) { return f < 0.5 ? sol : sag; } };
     function nisanAcik() { return true; } function nisanCizgi() { n.cizgi++; } function marker() { n.isaret++; } function arrow() { n.isaret++; }
     function emptySide() { n.bos++; } function drawOnizleme() { n.onizleme++; } function drawRescueMarker() { n.kurtarma++; }
+    ${al('dersYardim')}
     ${al('nisanYardim')}
     ${al('drawAimMarkers')}
-    drawAimMarkers(0); return n;`)(k2, mode, levelNo, +/K2_CIZGI_SON = (\d+);/.exec(js)[1], sol, sag);
+    drawAimMarkers(0); return n;`)(k2, mode, levelNo, +/K2_CIZGI_SON = (\d+);/.exec(js)[1], sol, sag, kap, y);
   const halka = { kind: 'ring', x: 90, y: 800 }, yok = { kind: 'none', miss: true, x: 300, y: 800 }, kurt = { kind: 'ring', x: 90, y: 500, rescue: true };
   const tam = n => n.isaret === 1 && n.bos === 1 && n.cizgi === 1 && n.onizleme === 1, hic = n => !n.isaret && !n.bos && !n.cizgi && !n.onizleme;
   for (let b = 1; b <= 6; b++) ok(tam(ciz(true, 'level', b, halka, yok)), 'işaret: Hikâye ' + b + ' var');
   for (const b of [7, 12, 83, 90, 166, 201, 1001]) ok(hic(ciz(true, 'level', b, halka, yok)), 'işaret: bölüm ' + b + ' yok');
   for (const m of ['endless', 'kapisma']) for (const b of [1, 6, 40]) ok(hic(ciz(true, m, b, halka, yok)), 'işaret: ' + m + ' yok (son bölüm ' + b + ')');
   for (const [m, b] of [['level', 3], ['level', 90], ['endless', 1], ['kapisma', 1]]) ok(tam(ciz(false, m, b, halka, yok)), 'işaret: kapalıyken her yerde (' + m + ' ' + b + ')');
+  // v0.99.112: öğretim dersinde açık, isaretY geçilince kapanır ve düşünce geri açılmaz; ders olmayan yarışta yok
+  const drs = { ders: 7 }; ok(tam(ciz(true, 'kapisma', 1, halka, yok, drs, 900)), 'işaret: öğretim dersinde var');
+  ok(hic(ciz(true, 'kapisma', 1, halka, yok, drs, 480)) && hic(ciz(true, 'kapisma', 1, halka, yok, drs, 900)), 'işaret: dersin işaret sınırından sonra kapalı kalır');
+  ok(hic(ciz(true, 'kapisma', 1, halka, yok, { ders: 0 }, 900)), 'işaret: ders olmayan yarışta yok');
   ok(ciz(true, 'endless', 1, kurt, kurt).kurtarma === 1, 'işaret: kurtarma kancası her yerde');
   const bos = js.split('\n').find(l => l.includes("e.type === 'missShot'")); ok(/floatText\([^;]*'bu tarafta yok'/.test(bos) && !/K2|nisanYardim/.test(bos), 'işaret: boşa atış yazısı koşulsuz'); }
 
