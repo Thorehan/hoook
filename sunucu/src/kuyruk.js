@@ -3,7 +3,7 @@
 // Depoya hiç yazılmaz: bekleyenler soket eklerinde. Kurallar kuyruk-cekirdek.js'de; burada yalnız soket ve eşleşme odası kurma.
 //   GET /ws (Upgrade: websocket)   (Worker yönlendirir; köken Worker'da denetlenir)
 // Eşleşince oda nesnesinde (oda.js, ad 'e:<24 hane>') eşleşme odası kurulur, iki tarafa jetonu gider, kuyruk soketi kapanır.
-import { araDogrula, eskiler, ipSay, esBul, esBulRanked, odaAdi, IP_UST, ARA_UST, RANKED_ARA_UST } from './kuyruk-cekirdek.js';
+import { araDogrula, eskiler, ipSay, esBul, esBulRanked, agAdres, odaAdi, IP_UST, ARA_UST, RANKED_ARA_UST } from './kuyruk-cekirdek.js';
 import AG from '../../js/kapisma-ag.js';
 import { belgeDogrula } from './kimlik.js';
 import { rankOku, sezonAy } from './tirman-rank.js';
@@ -21,10 +21,12 @@ export class Kuyruk {
   async fetch(istek) {
     if ((istek.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('websocket', { status: 426 });
     const pair = new WebSocketPair(), [istemci, sunucu] = Object.values(pair);
-    this.kabul(sunucu, await ipOzet(istek.headers.get('CF-Connecting-IP') || 'yerel'));
+    const ip = istek.headers.get('CF-Connecting-IP') || 'yerel';
+    this.kabul(sunucu, await ipOzet(ip), await ipOzet('ag:' + agAdres(ip)));
     return new Response(null, { status: 101, webSocket: istemci });
   }
-  kabul(ws, ip) { this.ctx.acceptWebSocket(ws); ws.serializeAttachment({ durum: 'yeni', ip }); }
+  // ip: arama sınırı için; ag: Ranked'de aynı ağdan iki arama eşleşmesin (v0.99.116). İkisi de özet, soket kapanınca yok olur
+  kabul(ws, ip, ag) { this.ctx.acceptWebSocket(ws); ws.serializeAttachment(ag ? { durum: 'yeni', ip, ag } : { durum: 'yeni', ip }); }
   _liste(haric) { return this.ctx.getWebSockets().filter(o => o !== haric).map(o => ({ ws: o, a: ek(o) })); }
 
   async webSocketMessage(ws, veri) {

@@ -4,6 +4,7 @@
    2) puan (sunucu/src/tirman-rank.js): kazanma, kaybetme, berabere, taban, Elo; aynı maç iki kez yazılmaz; sezon değişince sıfırdan
    3) kuyruk: girişsiz oyuncu, puanı yakın olan, aralığın genişlemesi, aynı hesap kendisiyle eşleşmez, Sıradan ile karışmaz, iptal
    4) oda + D1: kazanma, terk, kopma, berabere, olanaksız ve şüpheli maç; rövanş yok; uid iletilerde yok; yazılamayan puan yeniden denenir
+   4b) aynı ağdan iki arama eşleşmez; aynı iki oyuncu günde 3 maçtan sonra puan kazanmaz; günlük temizlik (v0.99.116)
    5) uçlar: /tirman/rank kimlik ister; puan yazan uç yok; tablo yokken "yakında" ve öbür uçlar aynı
    6) bayt bayt: Yarış, 30 Saniye, Sudan Kaç ve Sıradan tırmanma sunucu iletileri v0.99.112 ile aynı; bugünkü Ranked'in istemci kodu değişmedi
    7) uçtan uca (gerçek zamanlı): iki istemci Ranked'e girer, maç biter, rank iletisi gelir; belge reddi
@@ -175,13 +176,59 @@ async function odaTesti() {
     ok(satirAl(k, 'oda-a') && satirAl(k, 'oda-a').puan === 25 && satirAl(k, 'oda-b').yenilgi === 1, 'oyuncular çıksa da alarmla yeniden denenir ve bir kez yazılır'); H.kapat(); }
 }
 
+// ---------- 4b) kendine karşı oynama ve temizlik (v0.99.116, Görev 43) ----------
+// Adresler belgeler için ayrılmış örnek aralıklardan (192.0.2.0/24, 198.51.100.0/24, 2001:db8::/32); gerçek kimseye ait değil.
+async function onlemTesti() {
+  const KC = require('../sunucu/src/kuyruk-cekirdek.js');
+  ok(KC.agAdres('192.0.2.7') === '192.0.2.7' && KC.agAdres('::ffff:192.0.2.7') === '192.0.2.7' && KC.agAdres('192.0.2.8') !== KC.agAdres('192.0.2.7'), 'ağ: IPv4 adresin kendisi');
+  ok(KC.agAdres('2001:db8:1:2:aaaa::1') === KC.agAdres('2001:0DB8:1:2::9') && KC.agAdres('2001:db8:1:2::1') !== KC.agAdres('2001:db8:1:3::1') && KC.agAdres('2001:db8::1') === '2001:db8:0:0::/64', 'ağ: IPv6 ilk 64 bit (aynı evdeki cihazlar aynı)');
+  const k = yeniDB(), N = T.sahteOdalar(Oda), ctx = T.sahteCtx(), Q = new Kuyruk(ctx, { ODA: N.ODA, DB: k.env.DB }); Q.dogrula = async b => b.slice(6);
+  // gerçek fetch yolunun verdiği özetler: aynı ağ → aynı ag, IP düz yazılmaz
+  const kabuller = [], WSP = global.WebSocketPair, asil = Q.kabul; global.WebSocketPair = function () { return { 0: {}, 1: {} }; }; Q.kabul = (ws, ip, ag) => kabuller.push([ip, ag]);
+  for (const ip of ['2001:db8:5:6::1', '2001:db8:5:6::2', '192.0.2.1']) try { await Q.fetch(new Request('https://k/eslesme/ws', { headers: { Upgrade: 'websocket', 'CF-Connecting-IP': ip } })); } catch (e) { /* Node 101 yanıtı kuramaz */ }
+  Q.kabul = asil; global.WebSocketPair = WSP;
+  ok(kabuller.length === 3 && kabuller[0][0] !== kabuller[1][0] && kabuller[0][1] === kabuller[1][1] && kabuller[2][1] !== kabuller[0][1] && !/2001|192/.test(kabuller.join()) && kabuller.join().split(',').every(x => /^[0-9a-f]{16}$/.test(x)), 'kuyruk yalnız kısa özet tutar; aynı evdeki iki cihaz aynı ağ özeti');
+  let no = 0; const yolla = (ws, m) => Q.webSocketMessage(ws, JSON.stringify(m)), ara = async (uid, ag) => { const ws = T.soket(); Q.kabul(ws, 'c' + no++, ag); await yolla(ws, { t: 'ara', p: AG.PROTOKOL, mod: 'tirman-ranked', belge: 'sahte.' + uid }); return ws; };
+  const a = await ara('ev-1', 'agA'), b = await ara('ev-2', 'agA'); ok(son(a).t === 'sira' && son(b).t === 'sira', 'aynı ağdan iki Ranked araması eşleşmez');
+  saatIleri(61000); await yolla(a, { t: 'yokla' }); ok(son(a).t === 'sira', '60 saniyeden sonra da eşleşmez');
+  const c = await ara('baska', 'agB'); ok(son(c).t === 'eslesti' && [a, b].filter(x => son(x).t === 'eslesti').length === 1, 'başka ağdan gelen eşleşir');
+  const s1 = T.soket(), s2 = T.soket(); Q.kabul(s1, 'c1', 'agA'); Q.kabul(s2, 'c2', 'agA'); for (const w of [s1, s2]) await yolla(w, { t: 'ara', p: AG.PROTOKOL, mod: 'tirman', ayar: { tavan: 90, boy: 1625 } });
+  ok(son(s1).t === 'eslesti' && son(s2).t === 'eslesti', 'Sıradan\'da aynı ağ serbest');
+  // aynı iki oyuncu: günde 3 maç
+  const env = { DB: k.env.DB }, A = { uid: 'cift-a', puan: 0, guc: 1000 }, B = { uid: 'cift-b', puan: 0, guc: 1000 }, D = { uid: 'cift-c', puan: 0, guc: 1000 }, st = u => k.db.prepare('SELECT * FROM tirman_rank WHERE uid = ?').get(u);
+  const g1 = Date.UTC(2026, 11, 21, 10), M = (x, y, m, an, sp) => TR.macYaz(env, m, mac(x, y, 'kuran', sp), an); let y;
+  await M(A, B, 'c1', g1); await M(B, A, 'c2', g1 + 1e5); await M(B, A, 'c2', g1 + 1.1e5); y = await M(A, B, 'c3', g1 + 2e5);
+  ok(y.kuran.degisim && !y.kuran.sinir && st('cift-a').mac === 3 && st('cift-b').mac === 3, 'ilk 3 maç puanlı (koltuk değişse de, aynı maç yeniden denense de 1 sayılır)');
+  const once = JSON.stringify([st('cift-a'), st('cift-b')]); y = await M(A, B, 'c4', g1 + 3e5);
+  ok(y.kuran.sinir === 3 && y.misafir.sinir === 3 && !y.kuran.degisim && y.kuran.puan === st('cift-a').puan && JSON.stringify([st('cift-a'), st('cift-b')]) === once, '4. maç: iki tarafa da hiçbir şey yazılmaz, istemciye "sinir"');
+  y = await M(A, B, 'c3', g1 + 4e5); ok(!y.kuran.sinir && y.kuran.yazildi, '3. maçın geç gelen yeniden denemesi sınıra takılmaz');
+  y = await M(A, B, 'c5', g1 + 5e5, { kuran: 'makul' }); ok(y.kuran.supheli && !y.kuran.sinir && st('cift-a').supheli === 1, 'sınır dolmuşken şüpheli maç yine sayılır');
+  y = await M(A, D, 'c6', g1 + 6e5); ok(y.kuran.degisim.kazanc === 25, 'başka rakiple puan sürer');
+  y = await M(A, B, 'c7', Date.UTC(2026, 11, 21, 21, 5)); ok(y.kuran.degisim, 'Türkiye saatiyle ertesi gün yeniden puanlı');
+  const satirlar = k.db.prepare('SELECT * FROM tirman_cift').all(); ok(satirlar.length === 7 && !/cift-/.test(JSON.stringify(satirlar)) && satirlar.every(r => /^[0-9a-f]{32}$/.test(r.cift)) && new Set(satirlar.map(r => r.cift)).size === 3, 'çift tablosunda oyuncu kimliği yok; özet güne ve çifte özel');
+  // günlük temizlik (scheduled)
+  const gun = 864e5, an = Date.UTC(2027, 2, 1, 1, 17), ekle = (sql, ...v) => k.db.prepare(sql).run(...v), sayim = t => k.db.prepare('SELECT COUNT(*) AS n FROM ' + t).get().n;
+  for (const t of ['tirman_rank', 'tirman_cift', 'gonderim', 'olay_oyuncu', 'skorlar']) k.db.exec('DELETE FROM ' + t);
+  for (const [u, g] of [['eski', 61], ['yeni', 59]]) { ekle('INSERT INTO tirman_rank (uid, sezon, guncel) VALUES (?, ?, ?)', u, '2026-12', an - g * gun); ekle('INSERT INTO gonderim (uid, zaman) VALUES (?, ?)', u, an - g * gun);
+    const gk = new Date(an + 3 * 3600e3 - g * gun).toISOString().slice(0, 10); ekle('INSERT INTO olay_oyuncu (gun, uid) VALUES (?, ?)', gk, u); ekle('INSERT INTO skorlar (tahta, uid, ad, puan, metre, zaman) VALUES (?, ?, ?, ?, ?, ?)', 'g-' + gk, u, 'x', 1, 1, 1); }
+  ekle('INSERT INTO tirman_cift VALUES (?, ?, ?)', 'x', 'dun', '2027-02-28'); ekle('INSERT INTO tirman_cift VALUES (?, ?, ?)', 'x', 'bugun', '2027-03-01');
+  const cron = async (e, t) => { const bekleyen = []; W.default.scheduled({ scheduledTime: t }, e, { waitUntil: p => bekleyen.push(p) }); return (await Promise.all(bekleyen))[0]; };
+  await cron(k.env, an); const kalan = ['tirman_rank', 'olay_oyuncu', 'skorlar'].map(sayim).join();
+  ok(kalan === '1,1,1' && sayim('gonderim') === 2 && k.db.prepare('SELECT uid FROM tirman_rank').get().uid === 'yeni' && k.db.prepare('SELECT mac FROM tirman_cift').all().map(r => r.mac).join() === 'bugun', 'günlük temizlik: 60 günü geçen rank, ölçüm kimliği, sıralama ve sınır kaydı silinir; yeniler durur; dünkü çift sayacı silinir (' + kalan + ')');
+  await cron(k.env, an + gun - 5000); ok(sayim('tirman_rank') === 1, 'tetikleyici birkaç saniye erken gelse de çalışır'); await cron(k.env, an + 3 * gun); ok(sayim('tirman_rank') === 0 && sayim('skorlar') === 0, 'gönderim gelmeden, yalnız tetikleyiciyle silinir');
+  const toml = oku('sunucu/wrangler.toml'); ok(/\[triggers\]\ncrons = \["17 1 \* \* \*"\]/.test(toml), 'wrangler.toml: günde bir tetikleyici');
+  k.db.exec('DROP TABLE tirman_rank; DROP TABLE tirman_cift'); ekle('INSERT INTO gonderim (uid, zaman) VALUES (?, ?)', 'eski2', an - 90 * gun); ok(await cron(k.env, an) >= 2 && !k.db.prepare("SELECT 1 FROM gonderim WHERE uid = 'eski2'").get(), 'bir tablo yoksa öbür temizlikler yine çalışır');
+}
+
 // ---------- 5) uçlar ----------
 const GOCSUZ = `process.env.YARIS='2';const S=require('./tools/sahte-sunucu.js'),W=require('./sunucu/src/index.js'),fs=require('fs');(async()=>{
-const k=S.kur({ag:{gecikme:0,titreme:0,kayip:0}});k.db.exec('DROP TABLE tirman_rank');
+const k=S.kur({ag:{gecikme:0,titreme:0,kayip:0}});k.db.exec('DROP TABLE tirman_rank;DROP TABLE tirman_cift');
 const al=async(y,o)=>{const r=await W.isle(new Request('http://localhost'+y,o),k.env,{dogrula:async b=>b.slice(6),simdi:Date.now()});return [r.status,await r.json()]};
 const a=await al('/oda/saglik'),b=await al('/tirman/rank',{headers:{Authorization:'Bearer sahte.x'}});
 const sql=fs.readFileSync('sunucu/goc/002-tirman-rank.sql','utf8');k.db.exec(sql);k.db.exec(sql);
-console.log(JSON.stringify([a,b,await al('/oda/saglik')]))})()`;
+const TR=require('./sunucu/src/tirman-rank.js'),R=()=>({sezon:'2026-12',k:{kuran:{uid:'a',guc:1000},misafir:{uid:'b',guc:1000}},is:{kazanan:'kuran',supheli:{}}}),P=[];for(let i=0;i<5;i++)P.push((await TR.macYaz(k.env,'g'+i,R(),1e12)).kuran.puan);
+const s3=fs.readFileSync('sunucu/goc/003-tirman-cift.sql','utf8');k.db.exec(s3);k.db.exec(s3);for(let i=5;i<9;i++)P.push((await TR.macYaz(k.env,'g'+i,R(),1e12)).kuran.puan);
+console.log(JSON.stringify([a,b,await al('/oda/saglik'),P]))})()`;
 async function ucTesti() {
   const k = yeniDB(), dogrula = async b => (b.startsWith('sahte.') ? b.slice(6) : null), simdi = Date.now(), say = () => k.db.prepare('SELECT COUNT(*) AS n FROM tirman_rank').get().n;
   const al = async (yol, o) => { const r = await W.isle(new Request('http://localhost' + yol, o), k.env, { dogrula, simdi }); return { kod: r.status, v: await r.json().catch(() => ({})) }; };
@@ -195,6 +242,8 @@ async function ucTesti() {
   const c = JSON.parse(execFileSync(process.execPath, ['-e', GOCSUZ], { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'pipe', 'ignore'] }).toString());
   ok(c[0][0] === 200 && c[0][1].tirmanRanked === false && c[0][1].eslesme === true && c[1][0] === 503, 'göç yapılmadan dağıtılırsa: Ranked kapalı görünür (503), öbür uçlar çalışır');
   ok(c[2][1].tirmanRanked === true, 'göç 002 (iki kez koşsa da) tabloyu kurar, yeniden dağıtım gerekmez');
+  ok(c[3].join() === '25,50,75,100,125,150,175,200,200', 'göç 003 yokken puan bugünkü gibi yazılır, göçten sonra sınır başlar (' + c[3] + ')');
+  const cs = sql => sql.slice(sql.indexOf('CREATE TABLE IF NOT EXISTS tirman_cift')); ok(cs(oku('sunucu/schema.sql')).trim() === cs(oku('sunucu/goc/003-tirman-cift.sql')).trim(), 'schema.sql ile göç 003 aynı tablo');
   const sutun = sql => sql.slice(sql.indexOf('CREATE TABLE IF NOT EXISTS tirman_rank')).split(');')[0];
   ok(sutun(oku('sunucu/schema.sql')) === sutun(oku('sunucu/goc/002-tirman-rank.sql')), 'schema.sql ile göç 002 aynı tablo');
 }
@@ -253,7 +302,7 @@ async function uctanUca() {
 }
 
 (async () => {
-  kuralTesti(); await puanTesti(); await kuyrukTesti(); await odaTesti(); await ucTesti(); await baytTesti();
+  kuralTesti(); await puanTesti(); await kuyrukTesti(); await odaTesti(); await onlemTesti(); await ucTesti(); await baytTesti();
   if (!process.argv.includes('kisa')) await uctanUca();
   console.log(hata ? hata + ' HATA (' + n + ' denetim)' : 'Tamam: tırmanma Ranked, ' + n + ' denetim' + (atlanan ? ', ' + atlanan + ' atlandı' : ''));
   process.exit(hata ? 1 : 0);

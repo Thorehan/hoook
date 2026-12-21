@@ -110,3 +110,15 @@ Rapordaki "kopuk" sütunu başlayan − biten − terk: maç başladı ama hiç 
 3. `/oda/saglik` yanıtında `"tirmanRanked":true` olmalı.
 
 Geri dönüş: `npx wrangler@4 rollback`, sonra istenirse `DROP TABLE IF EXISTS tirman_rank;`. Ayrıntı [yaris.md](yaris.md) → Ranked.
+
+## Göç 003 ve günlük temizlik (v0.99.116)
+
+`sunucu/` klasöründe, bu sırayla:
+
+1. `npx wrangler@4 d1 execute hoook-skor --remote --file=goc/003-tirman-cift.sql` (yalnız yeni tablo ekler, iki kez koşsa da olur)
+2. `npx wrangler@4 deploy` (çıktıda `schedule: 17 1 * * *` satırı görünmeli; tetikleyicinin yayılması 15 dakikayı bulabilir)
+3. `/oda/saglik` eskisi gibi `"tirmanRanked":true` olmalı. Temizlik her gün Türkiye saatiyle 04:17'de çalışır; Cloudflare panelinde Worker → Settings → Triggers / Logs.
+
+Ters sırada bozulan yok: tablo yokken Ranked'de günlük 3 maç sınırı uygulanmaz. Ücretsiz katman: hesap başına 5 tetikleyici, çalışma başına 10 ms işlemci (veritabanı beklemesi sayılmaz).
+
+Geri dönüş: `npx wrangler@4 rollback`. Bu, tetikleyiciyi kaldırmaz; eski sürümde her gün zararsız bir hata kaydı düşer. Kaldırmak için `wrangler.toml` içinde `crons = []` yazıp dağıtın. Tablo istenirse: `DROP TABLE IF EXISTS tirman_cift;`.

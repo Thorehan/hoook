@@ -79,3 +79,11 @@ CREATE TABLE IF NOT EXISTS tirman_rank (
   guncel     INTEGER NOT NULL DEFAULT 0,   -- ms
   PRIMARY KEY (uid, sezon)
 );
+
+-- Ranked: aynı iki oyuncunun günlük maç sayısı (v0.99.116, göç goc/003-tirman-cift.sql); gün bitince silinir
+CREATE TABLE IF NOT EXISTS tirman_cift (
+  cift TEXT NOT NULL,   -- iki kimliğin ve günün tek yönlü özeti (kimlik yazılmaz)
+  mac  TEXT NOT NULL,   -- maçın rastgele kodu
+  gun  TEXT NOT NULL,   -- Türkiye günü: 2026-12-21
+  PRIMARY KEY (cift, mac)
+);

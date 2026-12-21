@@ -1701,6 +1701,7 @@
     'Ranked: puanın hesabında tutulur': 'Ranked: your points are kept in your account',
     'Ranked: giriş olmadı': 'Ranked: sign-in failed',
     'Rank puanı yazılıyor': 'Saving rank points',
+    'Aynı rakiple günde yalnız {n} maç puana sayılır': 'Only {n} matches a day against the same player count for rank',
     'Bu maçta rank puanı yazılmadı': 'No rank points for this match',
     'Rank puanı birazdan işlenecek': 'Rank points will be added shortly',
     'Yukarı': 'Up',

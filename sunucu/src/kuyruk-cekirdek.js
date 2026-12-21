@@ -1,6 +1,6 @@
 // Hoook · genel eşleşme kuyruğu çekirdeği (Görev 5b, v0.99.61; docs/istisare-11-canli.md). Saf kurallar: ağ, saat ya da depo bilmez.
 // Cloudflare'de kuyruk nesnesi (kuyruk.js) kullanır, yerelde sahte sunucu (tools/sahte-sunucu.js); testler doğrudan çağırır.
-// Bekleyenler depoda değil, kuyruk nesnesinin soket eklerinde durur ({ durum, mod, t, ip }); nesne uyuyup uyanınca da kaybolmaz.
+// Bekleyenler depoda değil, kuyruk nesnesinin soket eklerinde durur ({ durum, mod, t, ip, ag }); nesne uyuyup uyanınca da kaybolmaz.
 // Kural (Fable 07/12): mod başına kuyruk, ilk gelen ilk eşleşir, gizli güç yok. Parkur ve halka türleri eşleşme odasında belirlenir
 // (iki tarafın en küçük enY'si, arkadaş odası kuralı); kuyruk yalnız modu ve protokolü bilir.
 // Protokol (istemci → kuyruk): ara {p, mod, ayar?} · iptal · ping
@@ -41,12 +41,23 @@ export function esBul(L, mod, simdi) {
   }
   return en;
 }
-// Ranked: b (arayanın eki) için puanı en yakın bekleyen (eşitlikte en eski). İkisinden uzun bekleyenin aralığı geçerli; aynı oyuncu kendisiyle eşleşmez.
+// Ranked'de aynı ağdan gelen iki arama eşleşmez (v0.99.116, Görev 43): IPv4'te adresin kendisi; IPv6'da aynı evdeki her cihazın adresi
+// farklı olduğundan ilk 64 bit. Yalnız özeti alınır (kuyruk.js), adres hiçbir yere yazılmaz.
+export function agAdres(ip) {
+  ip = String(ip || '').trim().toLowerCase();
+  const d = /^(?:::ffff:)?(\d{1,3}(?:\.\d{1,3}){3})$/.exec(ip); if (d) return d[1];
+  if (!ip.includes(':')) return ip;
+  const [bas, son] = ip.split('%')[0].split('::'), b = bas ? bas.split(':') : [], k = son ? son.split(':') : [];
+  const L = son === undefined ? b : b.concat(Array(Math.max(0, 8 - b.length - k.length)).fill('0'), k);
+  return L.slice(0, 4).map(x => (parseInt(x, 16) || 0).toString(16)).join(':') + '::/64';
+}
+// Ranked: b (arayanın eki) için puanı en yakın bekleyen (eşitlikte en eski). İkisinden uzun bekleyenin aralığı geçerli; aynı oyuncu kendisiyle ve aynı ağdaki oyuncuyla eşleşmez.
 export function esBulRanked(L, b, simdi) {
-  const o = AG.RANKED.olcu; let en = null, enF = Infinity;
+  const o = AG.RANKED.olcu, bAg = b.ag || b.ip; let en = null, enF = Infinity;
   for (const x of L) {
     const a = x.a;
     if (!a || a.durum !== 'bekle' || !a.ranked || a.ranked.uid === b.ranked.uid || simdi - a.t > RANKED_OMUR) continue;
+    if (bAg && (a.ag || a.ip) === bAg) continue; // aynı ağ (v0.99.116)
     const f = Math.abs(a.ranked[o] - b.ranked[o]);
     if (f > AG.rankedAralik(simdi - Math.min(a.t, b.t))) continue;
     if (!en || f < enF || (f === enF && a.t < en.a.t)) { en = x; enF = f; }

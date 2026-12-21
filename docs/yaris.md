@@ -161,7 +161,16 @@ Yalnız `?yaris=2`. Tek tür: 1v1 tırmanma yarışı, yalnız canlı rakip; ça
 - **Ödül (deneme kaydı `save.yaris.odul`, gerçek cüzdan değil; `js/yaris.js` → `AYAR.odul`):** ateşböceği, Sıradan 12 / berabere 8 / yenilgi 6, Ranked 18 / 12 / 9, çıkan 0. Ölçek Kapışma'nın bugünkü maç ödülü (pass puanı 12/8/6). Günlük sınır da onunki: 1–5. maç tam, 6–10. yarım, sonrası beşte bir; iki tür aynı sayacı paylaşır.
 - **Protokol:** sürüm aynı (3). `/oda/saglik` → `tirmanRanked` (tablo yoksa false). Eski istemci yeni sunucuyla aynı iletileri alır; yeni istemci eski sunucuda "yakında" der.
 - **Dağıtım sırası:** önce göç 002, sonra Worker. Ters sırada bozulan yok, Ranked göç yapılana dek kapalı görünür. **Geri dönüş:** Worker'ı önceki sürüme al (`npx wrangler@4 rollback`), sonra istenirse `DROP TABLE IF EXISTS tirman_rank;`.
-- Test: `node tools/tirman-ranked-test.js`; dağıtımdan sonra `node tools/canli-uctan.js canli ranked` (gerçek Firebase'de iki anonim hesap açar, boş saatte).
+- Test: `node tools/tirman-ranked-test.js`. `node tools/canli-uctan.js canli ranked` v0.99.116 dağıtıldıktan sonra yalnız uçlara bakar: aynı bilgisayardaki iki hesap artık eşleşmez (yerel sahte sunucuda tam maç sürer).
+
+### Kendine karşı oynama ve temizlik (v0.99.116, Görev 43)
+
+- **Aynı hesap** kendisiyle eşleşmez (v0.99.113'ten beri).
+- **Aynı ağ:** aynı ağdan gelen iki Ranked araması hiçbir zaman eşleşmez (Sıradan'da serbest). IPv4'te adresin kendisi, IPv6'da ilk 64 bit (aynı evdeki her cihazın adresi farklı). Yalnız kısa tek yönlü özet, açık soketin ekinde; adres hiçbir yere yazılmaz (`kuyruk-cekirdek.js` → `agAdres`, `esBulRanked`). Yan etkisi: aynı Wi-Fi'daki iki kişi ve aynı ortak adresten çıkan mobil hat kullanıcıları birbirine düşmez.
+- **Aynı iki oyuncu:** Türkiye günü başına 3 Ranked maç puana sayılır (`AG.RANKED.ciftUst`). Sonrası oynanır ama iki tarafa da hiçbir şey yazılmaz (galibiyet, yenilgi, gizli güç); sonuç kartında "Aynı rakiple günde yalnız 3 maç puana sayılır". Sayaç D1'de küçük ayrı tabloda (`tirman_cift`, göç 003): iki kimliğin ve günün tek yönlü özeti + maç kodu; gün bitince silinir. Bellekte tutulmadı: oda her maçta yeni kurulur, kuyruk nesnesi uyuyunca belleği gider. Tablo yoksa sınır uygulanmaz.
+- **Günlük temizlik:** Worker'ın zamanlanmış tetikleyicisi (`wrangler.toml` `[triggers]`, her gün Türkiye 04:17) bütün saklama temizliğini yapar (`index.js` → `scheduled`, `temizle`): 60 günü geçen ölçüm kimliği, sıralama, sınır ve rank kaydı; dünkü çift sayacı; süresi dolmuş oda kodları. Ölçüm gönderimindeki eski yol yedek olarak sürer.
+- **Kalan açık:** farklı ağdaki iki cihaz ya da hesap değiştiren biri bunları aşabilir; gerçek çözüm kalıcı giriş ve sunucuda yeniden oynatma.
+- **Dağıtım:** önce göç 003, sonra Worker (`docs/online-kurulum.md`).
 
 ### Yarışla kazanılacaklar (liste; bu sürümde yok, çizim en sonda)
 
@@ -179,11 +188,9 @@ Bunlar satılmaz, yalnız yarışla kazanılır (Törehan 15/12 ve 21/12).
 - Süre tavanı değeri (90 sn başlangıç) telefon denemesinden sonra seçilecek.
 - Yeniden: bugün yeni arama (aynı rakiple rövanş yok); rövanş istenirse ayrı iş.
 - Ranked için koşu doğrulaması: girdi kaydını sunucuda yeniden oynatma (bugün yalnız makul denetimleri ve akış denetimi var).
-- Ranked iki telefonla denenecek (§130), göç 002 ve Worker dağıtımından sonra.
-- Göç 002 ve Worker 21/12/2026'da dağıtıldı (`tirmanRanked: true`); `canli-uctan.js canli ranked` koşulmadı (gerçek Firebase'de iki anonim hesap açar, Törehan'ın onayını bekliyor).
-- Mağaza başvurusundan önce: `docs/magaza/veri-guvenligi.md` ve `docs/magaza/gizlilik-reklamli-taslak.md` rank kaydını anlatmıyor.
-- 60 gün temizliği (`sunucu/src/index.js` → `temizle`) yalnız ölçüm gönderimi gelince, günde en çok bir kez çalışır; gönderim gelmezse silme gecikir.
-- `privacy.html`: tırmanma aramasının süresiz olduğu yazmıyor (metindeki 15 saniye Kapışma Sıradan için).
-- Ranked'de aynı kişi iki cihazla (iki anonim hesap) kendine karşı oynayıp puan toplayabilir; denetimi yok.
+- Ranked iki telefonla denenecek (§130). v0.99.116 Worker'ından sonra telefonlar ayrı ağda olmalı (biri Wi-Fi, öbürü mobil veri).
+- Göç 002 ve Worker 21/12/2026'da dağıtıldı (`tirmanRanked: true`). Göç 003 ve v0.99.116 Worker'ı dağıtılmayı bekliyor.
+- Mağaza başvurusundan önce: App Store etiketinde "kullanıcıya bağlı mı" yanıtına yeniden bakılacak (`docs/magaza/veri-guvenligi.md` §2).
+- Ranked'de kendine karşı oynama: temel önlemler var (v0.99.116); farklı ağdaki iki cihazla ya da yeni hesap açarak hâlâ aşılabilir.
 - Ranked herkese açılmadan: kalıcı giriş (Google/Apple; bugün yalnız anonim hesap, cihaz silinirse rank kaybolur), sezon sonu ödülü ve sıralama tablosu.
 - Öğretim yolu telefonda denenecek (§129): hangi derste takılınıyor, metinler anlaşılıyor mu.

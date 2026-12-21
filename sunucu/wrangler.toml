@@ -11,6 +11,11 @@ FIREBASE_PROJE = "hoook-6fed5"
 # İstek kabul edilen sayfalar (virgülle)
 KOKENLER = "https://thorehan.github.io,http://localhost:8766"
 
+# v0.99.116 (Görev 43): günlük saklama temizliği (src/index.js scheduled → temizle). Saat UTC: her gün 01:17 = Türkiye 04:17. Ücretsiz katman
+# hesap başına 5 tetikleyici verir. Kapatmak için crons = [] yazıp dağıtılır (satırı silmek ya da "wrangler rollback" tetikleyiciyi kaldırmaz).
+[triggers]
+crons = ["17 1 * * *"]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "hoook-skor"

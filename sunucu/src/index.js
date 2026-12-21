@@ -139,20 +139,28 @@ async function olay(istek, env, dogrula, simdi) {
   await temizle(env, simdi);
   return json(d ? { ok: true, yazilan, grup: grupYazilan, grupRed: !ds.length } : { ok: true, yazilan });
 }
-// Saklama süresi (v0.99.26, gizlilik politikası): 60 günden eski günlük oyuncu kimlikleri, sıralama satırları ve hız
-// sınırı kayıtları silinir. Günde en çok bir kez çalışır (gonderim tablosunda 'temizlik' satırı).
+// Saklama süresi (v0.99.26, gizlilik politikası): 60 günden eski günlük oyuncu kimlikleri, sıralama satırları, hız sınırı kayıtları ve 60 gün
+// güncellenmeyen rank kayıtları silinir. v0.99.116 (Görev 43): asıl yol günlük tetikleyici (scheduled, wrangler.toml [triggers]); ölçüm
+// gönderimindeki eski yol yedek olarak sürer ve son temizlikten 24 saat geçmediyse çalışmaz ('temizlik' satırı).
 const SAKLA_GUN = 60;
-async function temizle(env, simdi) {
-  const son = await env.DB.prepare('SELECT zaman FROM gonderim WHERE uid = ?').bind('temizlik').first();
-  if (son && simdi - son.zaman < 864e5) return;
+async function temizle(env, simdi, zorla) {
+  if (!zorla) {
+    const son = await env.DB.prepare('SELECT zaman FROM gonderim WHERE uid = ?').bind('temizlik').first();
+    if (son && simdi - son.zaman < 864e5) return 0;
+  }
   await env.DB.prepare("INSERT INTO gonderim (uid, zaman) VALUES ('temizlik', ?) ON CONFLICT(uid) DO UPDATE SET zaman = excluded.zaman").bind(simdi).run();
-  const sinir = gunKey(simdi - SAKLA_GUN * 864e5);
-  await env.DB.prepare('DELETE FROM olay_oyuncu WHERE gun < ?').bind(sinir).run();
-  await env.DB.prepare('DELETE FROM skorlar WHERE substr(tahta, 3) < ?').bind(sinir).run();
-  await env.DB.prepare("DELETE FROM gonderim WHERE uid != 'temizlik' AND zaman < ?").bind(simdi - SAKLA_GUN * 864e5).run();
-  try { await env.DB.prepare('DELETE FROM tirman_rank WHERE guncel < ?').bind(simdi - SAKLA_GUN * 864e5).run(); } catch (e) { /* göç 002 yapılmamış */ }
+  const eski = simdi - SAKLA_GUN * 864e5, sinir = gunKey(eski); let hata = 0;
+  for (const [sql, v] of [
+    ['DELETE FROM olay_oyuncu WHERE gun < ?', sinir],
+    ['DELETE FROM skorlar WHERE substr(tahta, 3) < ?', sinir],
+    ["DELETE FROM gonderim WHERE uid != 'temizlik' AND zaman < ?", eski],
+    ['DELETE FROM tirman_rank WHERE guncel < ?', eski],            // göç 002
+    ['DELETE FROM tirman_cift WHERE gun < ?', gunKey(simdi)],      // göç 003: yalnız bugünün çift sayacı gerekir
+    ['DELETE FROM oda WHERE bitis < ?', simdi],
+    ['DELETE FROM oda_sinir WHERE pencere < ?', Math.floor(simdi / PENCERE) - 1]
+  ]) try { await env.DB.prepare(sql).bind(v).run(); } catch (e) { hata++; } // tablo henüz yoksa (göç yapılmamış) öbürleri yine çalışır
+  return hata;
 }
-
 
 // ---------- arkadaş odası (Görev 5a) ----------
 //   POST /oda {mod}            → { kod, token }   (kimlik gerekir; oda kuran)
@@ -291,4 +299,8 @@ export async function isle(istek, env, ek) {
 export { temizAd, acikTahtalar, belgeDogrula };
 export { Oda } from './oda.js';
 export { Kuyruk } from './kuyruk.js';
-export default { fetch: (istek, env) => isle(istek, env) };
+// scheduled (v0.99.116): günlük saklama temizliği; ölçüm gönderimi gelmese de çalışır
+export default {
+  fetch: (istek, env) => isle(istek, env),
+  scheduled: (olay, env, ctx) => { ctx.waitUntil(temizle(env, olay.scheduledTime || Date.now(), true)); }
+};

@@ -12,9 +12,9 @@
    4) eşleşti ama rakip odaya hiç gelmedi → ~15 sn'de bota düşer
    5) tırmanma yarışı (v0.99.112; yalnız bu: node tools/canli-uctan.js [canli] tirman): aynı ayar eşleşir, aynı tohum; bitiren kazanır;
       tavanda yüksekte olan kazanır; tavanı farklı olan ve sıradan çıkan eşleşmez. Kanca 2 + hız 2 istediği için ayrı süreçte koşar
-   6) Ranked (v0.99.113; yalnız bu: node tools/canli-uctan.js [canli] ranked; öbür koşulara girmez): iki yeni anonim hesapla (canlıda gerçek
-      Firebase'de iki hesap açar) bir tam maç (en çok 90 sn) ve bir terk; puan GET /tirman/rank ile okunur. Göç 002 ve Worker dağıtımından
-      sonra. O sırada gerçek bir Ranked oyuncusu bekliyorsa onunla eşleşebilir: boş saatte koş. */
+   6) Ranked (v0.99.113; yalnız bu: node tools/canli-uctan.js [canli] ranked; öbür koşulara girmez): yerelde iki sahte hesapla
+      bir tam maç (en çok 90 sn) ve bir terk; puan GET /tirman/rank ile okunur. Canlıda (v0.99.116) yalnız sağlık ve kimliksiz okuma: aynı
+      ağdan iki Ranked araması eşleşmez, hesap da açılmaz. */
 'use strict';
 const TIRMAN = process.argv.includes('tirman'), RANKED = process.argv.includes('ranked');
 if (TIRMAN || RANKED) process.env.YARIS = '2'; // motor yüklenmeden önce
@@ -201,14 +201,18 @@ async function tirmanTesti(url) {
   D.C.tirmanBirak(); F.C.tirmanBirak(); await bekle(300);
 }
 
-// 6) Ranked: iki yeni anonim hesap. Belgeler ve kimlikler yazdırılmaz.
+// 6) Ranked: yerelde iki sahte hesapla tam maç; canlıda yalnız uçlar (v0.99.116). Belgeler ve kimlikler yazdırılmaz.
 async function rankedTesti(url, saglik) {
-  const { Istemci: TI } = require('./yaris-canli-test.js'), O = require('../js/online.js');
+  const { Istemci: TI } = require('./yaris-canli-test.js');
   console.log('6) Tırmanma Ranked:');
   ok(saglik.tirmanRanked === true, '/oda/saglik tirmanRanked: true (göç 002 yapılmış, yeni Worker dağıtılmış)');
   if (saglik.tirmanRanked !== true) return;
-  const kim = CANLI ? 'https://identitytoolkit.googleapis.com' : url;
-  const hesap = async () => (await (await fetch(kim + '/v1/accounts:signUp?key=' + encodeURIComponent(CANLI ? O.AYAR.firebase : 'yerel'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"returnSecureToken":true}' })).json()).idToken;
+  if (CANLI) { // v0.99.116: aynı ağdan iki Ranked araması eşleşmez; tek bilgisayardan tam maç artık kurulamaz. Hesap açılmaz.
+    ok((await fetch(url + '/tirman/rank')).status === 401, 'kimliksiz rank okunmaz (401)');
+    console.log('  atlandı: tam Ranked maçı (iki istemci aynı ağda olduğu için eşleşmez; yerelde koşar, canlıda iki telefonla ayrı ağdan denenir)'); return;
+  }
+  const kim = url;
+  const hesap = async () => (await (await fetch(kim + '/v1/accounts:signUp?key=' + 'yerel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"returnSecureToken":true}' })).json()).idToken;
   const oku = async b => (await fetch(url + '/tirman/rank', { headers: { Authorization: 'Bearer ' + b } })).json();
   const ba = await hesap(), bb = await hesap(); ok(!!ba && !!bb, 'iki anonim hesap');
   if (!ba || !bb) return;

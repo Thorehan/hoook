@@ -499,6 +499,8 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 
 Adres (iki telefonda da): `https://thorehan.github.io/hoook/?yaris=2&ranked=1&ogretim=0` · Yarışma → "Ranked için giriş yap" → "Ranked ara".
 
+**Telefonlar ayrı ağda olmalı** (biri Wi-Fi, öbürü mobil veri): v0.99.116 Worker'ından sonra aynı ağdaki iki kişi Ranked'de eşleşmez (Sıradan'da eşleşir). Aynı gün 4. maçınızda puan yazılmaz, sonuç kartı bunu söyler.
+
 - [ ] Girişten sonra rozet, "Bronze · 0 puan" ve "Ranked ara" görünüyor mu?
 - [ ] Birbirinizi buldunuz mu? Maç kartında iki rozet var mı?
 - [ ] Sonuçta kazanan +25, kaybeden puanı doğru gördü mü? Çubuk ve yazı anlaşılıyor mu?

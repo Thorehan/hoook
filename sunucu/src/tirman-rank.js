@@ -4,6 +4,7 @@
 // 1000, K 32). Tek ek: beraberlikte görünen puan değişmez, gizli güç Elo'nun yarım sonucuyla biraz oynar. Özel görev puanı yok.
 // Sezon: takvim ayı (Türkiye saati, bugünkü Ranked'in ay anahtarı). Yeni ayda puan ve sayılar sıfırdan; gizli güç önceki sezondan taşınır (rank.js kuralı).
 import RNK from '../../js/rank.js';
+import AG from '../../js/kapisma-ag.js';
 
 const GUN_KAYMA = 3 * 3600e3;
 export const sezonAy = ms => new Date(ms + GUN_KAYMA).toISOString().slice(0, 7);
@@ -47,12 +48,33 @@ async function oyuncuYaz(env, mac, sezon, uid, sonuc, rakipGuc, suphe, simdi) {
   }
   throw new Error('rank yazılamadı');
 }
+// Aynı iki oyuncunun aynı gün (Türkiye günü) kaçıncı Ranked maçı (v0.99.116, Görev 43; göç goc/003-tirman-cift.sql). Tabloda uid yok: iki kimliğin
+// ve günün tek yönlü özeti + maçın rastgele kodu. Satır maç başına bir (yeniden denemede artmaz); gün bitince silinir (index.js temizle).
+let ciftVarMi = false;
+async function ciftVar(env) {
+  if (ciftVarMi) return true;
+  try { await env.DB.prepare('SELECT gun FROM tirman_cift LIMIT 1').first(); ciftVarMi = true; } catch (e) { return false; }
+  return true;
+}
+export async function ciftOzet(a, b, gun) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hoook-cift:' + gun + ':' + [a, b].sort().join(':')));
+  return Array.from(new Uint8Array(h).slice(0, 16), x => x.toString(16).padStart(2, '0')).join('');
+}
+export async function ciftSay(env, mac, a, b, simdi) {
+  if (!await ciftVar(env)) return 0; // göç 003 yapılmamış: sınır yok, puan bugünkü gibi yazılır
+  const gun = new Date(simdi + GUN_KAYMA).toISOString().slice(0, 10), c = await ciftOzet(a, b, gun);
+  await env.DB.prepare('INSERT OR IGNORE INTO tirman_cift (cift, mac, gun) VALUES (?, ?, ?)').bind(c, mac, gun).run();
+  const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM tirman_cift WHERE cift = ? AND rowid <= (SELECT rowid FROM tirman_cift WHERE cift = ? AND mac = ?)').bind(c, c, mac).first();
+  return r ? r.n : 0;
+}
 // Odanın kararını yazar. R: oda çekirdeğinin D.ranked'i (is dolu). Dönüş: { kuran, misafir } istemci görünümleri
 export async function macYaz(env, mac, R, simdi) {
   const is = R.is, sp = !!(is.supheli.kuran || is.supheli.misafir), o = {};
+  const dolu = await ciftSay(env, mac, R.k.kuran.uid, R.k.misafir.uid, simdi) > AG.RANKED.ciftUst; // günün 4. ve sonraki maçı: ikisine de puan yazılmaz
   for (const [k, b] of [['kuran', 'misafir'], ['misafir', 'kuran']]) {
-    const sonuc = sp ? null : is.kazanan === 'berabere' ? 'berabere' : is.kazanan === k ? 'galip' : 'yenik';
+    const sonuc = sp || dolu ? null : is.kazanan === 'berabere' ? 'berabere' : is.kazanan === k ? 'galip' : 'yenik';
     o[k] = await oyuncuYaz(env, mac, R.sezon, R.k[k].uid, sonuc, R.k[b].guc, !!is.supheli[k], simdi);
+    if (dolu && !sp) o[k].sinir = AG.RANKED.ciftUst; // istemci: "günde yalnız 3 maç sayılır" ("supheli" eski istemcide "puan yazılmadı" der)
   }
   return o;
 }

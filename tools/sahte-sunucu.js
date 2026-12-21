@@ -115,7 +115,7 @@ function kur(secenek) {
   const N = sahteNesneler(secenek.odaModul || require('../sunucu/src/oda.js'), { DB }, dogrula);
   const env = { DB, FIREBASE_PROJE: 'yerel', KOKENLER: 'http://localhost:8766,http://127.0.0.1:8766' + ek, ODA: N.ODA, KUYRUK: N.KUYRUK };
   const saat = secenek.saat || Date.now;
-  let sayac = 0;
+  let sayac = 0, baglanti = 0;
   const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
   const yanit = (res, kod, veri) => { res.writeHead(kod, Object.assign({ 'Content-Type': 'application/json' }, CORS)); res.end(JSON.stringify(veri)); };
 
@@ -178,7 +178,9 @@ function kur(secenek) {
       serializeAttachment(o) { ek = JSON.parse(JSON.stringify(o)); },
       deserializeAttachment() { return ek; }
     };
-    if (mk) oda.kabul(ws, String(req.socket.remoteAddress || 'yerel') + (req.headers['x-sahte-ip'] || '')); else oda.kabul(ws);
+    // Ranked'de aynı ağdan iki arama eşleşmez (v0.99.116); yerelde her şey aynı bilgisayardan geldiği için her bağlantı ayrı ağ sayılır.
+    // Kuralı denemek için --ayni-ag (ya da secenek.ayniAg)
+    if (mk) oda.kabul(ws, String(req.socket.remoteAddress || 'yerel') + (req.headers['x-sahte-ip'] || ''), secenek.ayniAg || process.argv.includes('--ayni-ag') ? 'ayni' : 'ag' + (++baglanti)); else oda.kabul(ws);
     tel.onmesaj = veri => { sayim.gelen++; gelen(() => oda.webSocketMessage(ws, veri)); };
     tel.onkapat = kod => { gelen(() => { ws._ctx && ws._ctx._cik(ws); oda.webSocketClose(ws, kod); }); };
   });

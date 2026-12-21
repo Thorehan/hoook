@@ -1,6 +1,6 @@
 # Gizlilik politikası · reklamlı mağaza sürümü TASLAĞI (Görev 6a, v0.99.64)
 
-> **Taslak; yayında değil.** Canlı sayfa `privacy.html` (yürürlük 7 Aralık 2026) değişmedi. Bu metin mağaza çıkışında `privacy.html`'e işlenir; yürürlük tarihi çıkış günü olur. Bugünkü politikadan farkı: §2 (uygulama deposu), §7 Reklam (yeniden yazıldı), §5 ve §8'de reklam kimliği, §12 yeni (rıza ve seçimler), §9 ve §10 güncellendi. Değişmeyen bölümler (3 Sıralamalar, 4 Arkadaş odası ve çevrim içi maç, 6 Yazı tipleri, 11 Değişiklikler ve iletişim) canlı sayfadaki gibi kalır; burada yalnız başlıkları var.
+> **Taslak; yayında değil.** Canlı sayfa `privacy.html` (yürürlük 21 Aralık 2026; §4 ve §10'da tırmanma Ranked'inin rank kaydı var, v0.99.114 ve v0.99.116) bu taslaktan ayrı yaşar; §4 oradan aynen alınır. Bu metin mağaza çıkışında `privacy.html`'e işlenir; yürürlük tarihi çıkış günü olur. Bugünkü politikadan farkı: §2 (uygulama deposu), §7 Reklam (yeniden yazıldı), §5 ve §8'de reklam kimliği, §12 yeni (rıza ve seçimler), §9 ve §10 güncellendi. Değişmeyen bölümler (3 Sıralamalar, 4 Arkadaş odası ve çevrim içi maç, 6 Yazı tipleri, 11 Değişiklikler ve iletişim) canlı sayfadaki gibi kalır; burada yalnız başlıkları var.
 >
 > ⚑ Çıkıştan önce bakılacak: AdMob hesabındaki "Gizlilik ve mesajlaşma" ayarları ve gerçek veri akışı bu metinle aynı mı; Google'ın reklam ortakları sayfası adresi güncel mi; §12'deki Ayarlar → "Gizlilik seçenekleri" satırı `reklam.md` §4 onayına bağlı (onaylanmazsa metin değişir).
 
@@ -16,7 +16,7 @@ Hoook! is a game by Funday Morning Games. This policy explains what data the gam
 
 **3. Leaderboards (Daily and Weekly Well)** — *unchanged.*
 
-**4. Friend room and online matches** — *unchanged.*
+**4. Friend room and online matches** — *unchanged* (as on the live page, including "Climbing race (trial)" and "Climbing race Ranked (trial)": the server stores a rank record linked to the anonymous user ID — rank points, a hidden skill rating, match counts, highest tier, season — and deletes it when it has not been updated for 60 days).
 
 **5. Anonymous statistics** — unchanged, except the last sentences: "No personal data, no location, no contacts. Our statistics never use the advertising ID (advertising is covered in section 7). You can turn this off in Settings → "Anonymous statistics"."
 
@@ -41,7 +41,7 @@ We ask AdMob to show ads suitable for a general audience (rating up to "PG"). Ho
 **9. Children**
 Hoook! is not directed at children under 13. We do not knowingly collect personal data from children. Ads are limited to content suitable for a general audience.
 
-**10. Deleting your data** — canlı metne ek: "Advertising data is held by Google: you can reset or delete your advertising ID in your device settings (Android: Settings → Privacy → Ads; iOS: Settings → Privacy & Security → Tracking) and manage Google ad settings at https://adssettings.google.com."
+**10. Deleting your data** — canlı metne (rank kaydı dahil) ek: "Advertising data is held by Google: you can reset or delete your advertising ID in your device settings (Android: Settings → Privacy → Ads; iOS: Settings → Privacy & Security → Tracking) and manage Google ad settings at https://adssettings.google.com."
 
 **11. Changes and contact** — *unchanged.*
 
@@ -58,7 +58,7 @@ Hoook! is not directed at children under 13. We do not knowingly collect persona
 
 Hoook!, Funday Morning Games'in oyunudur. Bu politika, oyunun hangi verileri neden kullandığını açıklar. Yalnız oyunun gerçekten ihtiyaç duyduğu kadarını kullanırız. Verilerini satmayız.
 
-**1–4, 6, 11** — *değişmedi.*
+**1–4, 6, 11** — *değişmedi* (4. bölüm canlı sayfadaki gibi, "Tırmanma yarışı (deneme)" ve "Tırmanma yarışı Ranked (deneme)" dahil: sunucu anonim kullanıcı kimliğine bağlı bir rank kaydı saklar — rank puanı, oyunda görünmeyen güç puanı, maç sayıları, en yüksek kademe, sezon — ve 60 gün güncellenmeyen kaydı siler).
 
 **5. Anonim istatistik** — son cümleler: "Kişisel veri, konum ya da kişiler yoktur. İstatistiklerimiz reklam kimliğini hiçbir zaman kullanmaz (reklam 7. bölümde). Ayarlar → "Anonim istatistik" ile kapatabilirsin."
 
@@ -81,7 +81,7 @@ AdMob'dan genel izleyiciye uygun reklamlar istiyoruz (en çok "PG" derecesi). Ho
 **9. Çocuklar**
 Hoook! 13 yaşından küçük çocuklara yönelik değildir. Çocuklardan bilerek kişisel veri toplamayız. Reklamlar genel izleyiciye uygun içerikle sınırlıdır.
 
-**10. Verilerini silme** — canlı metne ek: "Reklam verilerini Google tutar: reklam kimliğini cihaz ayarlarından sıfırlayabilir ya da silebilirsin (Android: Ayarlar → Gizlilik → Reklamlar; iOS: Ayarlar → Gizlilik ve Güvenlik → İzleme). Google reklam ayarların: https://adssettings.google.com."
+**10. Verilerini silme** — canlı metne (rank kaydı dahil) ek: "Reklam verilerini Google tutar: reklam kimliğini cihaz ayarlarından sıfırlayabilir ya da silebilirsin (Android: Ayarlar → Gizlilik → Reklamlar; iOS: Ayarlar → Gizlilik ve Güvenlik → İzleme). Google reklam ayarların: https://adssettings.google.com."
 
 **12. İznin ve seçimlerin**
 - **AB, İngiltere ve İsviçre:** uygulama ilk açıldığında Google'ın izin formu, reklamların verilerini kişiselleştirme için kullanıp kullanamayacağını sorar. Seçimini istediğin zaman Ayarlar → "Gizlilik seçenekleri"nden değiştirebilirsin.

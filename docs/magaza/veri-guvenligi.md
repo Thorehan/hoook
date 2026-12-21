@@ -10,7 +10,7 @@
 |---|---|
 | Uygulama kullanıcı verisi topluyor ya da paylaşıyor mu? | Evet |
 | Toplanan bütün veriler aktarımda şifreleniyor mu? | Evet (HTTPS; WebSocket'ler WSS) |
-| Kullanıcı verilerinin silinmesini isteyebilir mi? | Evet: mağaza sayfasındaki geliştirici e-postası; sıralama ve istatistik 60 günde kendiliğinden silinir; arkadaş odası ve canlı maç verisi saklanmaz |
+| Kullanıcı verilerinin silinmesini isteyebilir mi? | Evet: mağaza sayfasındaki geliştirici e-postası; sıralama ve istatistik 60 günde, 60 gün güncellenmeyen rank kaydı kendiliğinden silinir; arkadaş odası ve canlı maç verisi saklanmaz (tırmanma Ranked'inin sonucu rank kaydına işlenir) |
 | Hesap oluşturma | Yok (anonim kimlik; kullanıcı adı/parola yok). Hesap silme bağlantısı sorusu: hesap oluşturulmadığı için "uygulama hesap oluşturmaz". |
 | Aileler politikası / çocuk hedefi | Hayır (13+) |
 
@@ -19,12 +19,14 @@
 | Veri türü | Toplanan | Paylaşılan | Amaç | İsteğe bağlı mı | Kaynak |
 |---|---|---|---|---|---|
 | Kişisel bilgi → Ad (takma ad) | ✔ | ✘ | Uygulama işlevi (sıralama, arkadaş odası, canlı maç rakibi görür) | Hayır (varsayılan "Climber"), değiştirilebilir | Oyun |
-| Uygulama etkinliği → Uygulama içi etkileşimler | ✔ | ✔ (reklam etkileşimleri, Google) | Analiz (bölüm toplamları), uygulama işlevi (puan, maç konumu), reklam (gösterim/izleme/tıklama) | İstatistik kapatılabilir; reklam yalnız izlenirse | Oyun + AdMob |
+| Uygulama etkinliği → Uygulama içi etkileşimler | ✔ | ✔ (reklam etkileşimleri, Google) | Analiz (bölüm toplamları), uygulama işlevi (puan, maç konumu, tırmanma Ranked'inin rank kaydı: puan, güç, maç sayıları, sezon), reklam (gösterim/izleme/tıklama) | İstatistik kapatılabilir; reklam yalnız izlenirse | Oyun + AdMob |
 | Uygulama bilgileri ve performans → Çökme kayıtları, Tanılama | ✔ | ✔ (Google) | Reklam (SDK tanılaması), sahtekârlık önleme | Yalnız reklam izlenirse | AdMob |
 | Cihaz ya da diğer kimlikler → Reklam kimliği / cihaz kimliği | ✔ | ✔ (Google) | Reklam, analiz (reklam ölçümü), sahtekârlık önleme ve güvenlik; kişiselleştirme yalnız rızayla | Reklam izlenirse; kullanıcı cihazda silebilir | AdMob |
-| Cihaz ya da diğer kimlikler → anonim Firebase kimliği | ✔ | ✘ | Uygulama işlevi, analiz | Çevrim içi özellikler | Oyun |
+| Cihaz ya da diğer kimlikler → anonim Firebase kimliği | ✔ | ✘ | Uygulama işlevi (sıralama, rank kaydı), analiz | Çevrim içi özellikler | Oyun |
 | Konum → Yaklaşık konum | ✔ ⚑ | ✔ (Google) | Reklam (IP'den ülke/bölge; rıza bölgesi) | — | AdMob |
 | Konum (kesin), kişiler, fotoğraf, ses, dosyalar, takvim, finans, sağlık, mesajlar, e-posta, web geçmişi | ✘ | ✘ | — | — | — |
+
+**Rank kaydı (v0.99.113–116, tırmanma Ranked denemesi; `privacy.html` §4):** anonim kimliğe bağlı satır (rank puanı, gizli güç, maç sayıları, en yüksek kademe, sezon, puan yazılmayan maç sayısı, son maçın rastgele kodu, güncelleme zamanı); 60 gün güncellenmezse silinir. Aynı iki oyuncunun günlük maç sayısı için iki kimlikten üretilen tek yönlü kod en çok 2 gün durur. IP adresi saklanmaz: özeti yalnız açık bağlantıyla birlikte tutulur. Yeni veri türü gerektirmez: yukarıdaki "uygulama içi etkileşimler" ve "anonim Firebase kimliği" satırları kapsar. Ranked mağaza sürümünde kapalıysa bu paragraf ve iki satırdaki rank sözü çıkarılır.
 
 ⚑ **Yaklaşık konum:** Google'ın rehberi, AdMob SDK'sının IP adresinden yaklaşık konum türettiğini ve bunun "yaklaşık konum" olarak bildirilmesini önerir (geçmiş sürümlerde böyleydi). Çıkıştan önce rehberle teyit edilir; bildirmemek ret sebebi olabilir, gereğinden fazla bildirmek değildir.
 
@@ -38,12 +40,13 @@
 |---|---|---|---|---|
 | Identifiers | Device ID (IDFA; yalnız ATT izni verilirse) | Hayır | **Evet** | Third-Party Advertising |
 | Identifiers | User ID (anonim Firebase kimliği) | Hayır | Hayır | App Functionality, Analytics |
-| Usage Data | Product Interaction (oyun toplamları, reklam etkileşimleri) | Hayır | Hayır (oyun) / Evet (reklam, izinle) | Analytics, App Functionality, Third-Party Advertising |
+| Usage Data | Product Interaction (oyun toplamları, rank kaydı, reklam etkileşimleri) | Hayır | Hayır (oyun) / Evet (reklam, izinle) | Analytics, App Functionality, Third-Party Advertising |
 | Usage Data | Advertising Data | Hayır | Evet (izinle) | Third-Party Advertising |
 | Diagnostics | Crash Data, Performance Data (SDK) | Hayır | Hayır | Third-Party Advertising (SDK), App Functionality |
 | Location | Coarse Location (IP'den, SDK) ⚑ | Hayır | Hayır | Third-Party Advertising |
 | User Content | Other User Content (takma ad) | Hayır | Hayır | App Functionality |
 
+- ⚑ **"Kullanıcıya bağlı mı: Hayır"** yanıtı çıkıştan önce yeniden bakılmalı: sıralama satırları ve rank kaydı anonim kimlikle birlikte saklanır (kimlik gerçek kişiyle eşleştirilmez).
 - **Tracking: Evet** (ATT izniyle IDFA → üçüncü taraf reklam). Bu yüzden ATT sorusu zorunlu ([App Store kuralı 5.1.2(i)](https://developer.apple.com/app-store/review/guidelines/)).
 - Gizlilik bildirimi: uygulama ve SDK'lar için `PrivacyInfo.xcprivacy` (Google Mobile Ads SDK kendi bildirimini taşır; uygulamanınki iOS aşamasında: `UserDefaults`/`localStorage` gerekçesi).
 

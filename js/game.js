@@ -4134,7 +4134,7 @@
   function yarisRankHtml() {
     if (!kap.ag.ranked) return '';
     var m = kap.agRank, not = function (t) { return '<p class="ag-rovans">' + dl(t) + '</p>'; };
-    return '<div id="yrRank" aria-live="polite">' + (!m ? not('Rank puanı yazılıyor') : m.supheli ? not('Bu maçta rank puanı yazılmadı') : !m.degisim ? not('Rank puanı birazdan işlenecek') : kapRankHtml(yarisRankSonuc(m))) + '</div>';
+    return '<div id="yrRank" aria-live="polite">' + (!m ? not('Rank puanı yazılıyor') : m.sinir ? '<p class="ag-rovans">' + dl('Aynı rakiple günde yalnız {n} maç puana sayılır', { n: +m.sinir || 3 }) + '</p>' : m.supheli ? not('Bu maçta rank puanı yazılmadı') : !m.degisim ? not('Rank puanı birazdan işlenecek') : kapRankHtml(yarisRankSonuc(m))) + '</div>';
   }
   function yarisRankSonuc(m) { return Object.assign({ gorevPuan: 0, gorevVar: false }, m.degisim); }
   function yarisRankYaz() { var el = $('yrRank'); if (!el || !kap) return; el.outerHTML = yarisRankHtml(); if (kap.agRank && kap.agRank.degisim) kapRankOynat(yarisRankSonuc(kap.agRank)); }
