@@ -55,14 +55,20 @@ Görev 37'nin tablosu (zinciri görmeyen botlarla, `GOR=0`):
 
 **Sınırdaki 11 bölüm (dokunulmadı).** Aynı ölçütle bakınca görev listesinde olmayan şu bölümlerde 16 koşuda 1–2 kez 3★ geliyor: 36, 42, 44, 52, 58, 79, 121, 123, 134, 140, 144. Bugünkü kuralda 44 ve 58 dışında hepsi 5–16. İmkânsız değiller.
 
-**Kapalı oyuncu için öneri (uygulanmadı, Törehan'ın kararı).** Bugünkü kuralda dört bölümde üç madalya aynı koşuda fiilen gelmiyor. Aynı ölçütle, bugünkü kuralla aranan en küçük taşımalar:
+## 3★ alınamayan dört bölüm: herkes için (Görev 46, v0.99.119)
 
-| Bölüm | Öneri | 32 koşuda 3★ |
-|---|---|---|
-| 49 | ikinci zincirin orta halkası 271,1065 → 299,714 | 0 → 16 |
-| 72 | zincirlerin ilk halkaları 56,4715 → 156,4908 · 112,2020 → 304,2402 | 0 → 15 |
-| 155 | zincirlerin ilk halkaları 304,4664 → 223,4876 · 56,1910 → 153,2112 | 0 → 22 |
-| 141 | fırlatma yolunun ucu 266,1459 → 56,1458 | 1 → 14 |
+Törehan 21/12'de onayladı. Bugünkü kuralda (hız 2 kapalı) dört bölümde üç madalya aynı koşuda fiilen gelmiyordu. Ateşböceği ya da parlak zincir halkası başka bir düz halkaya geçti (`bolumler.js` → `ZINCIR_YER`, 141 için `FF_YER` `'dal'` satırı; `gen.js` → `yerUygula`). Halkalar, atış hakkı, akış hedefi ve ateşböceği sayısı aynı; öbür 162 bölüm bayt bayt aynı.
+
+| Bölüm | Taşıma | 32 + 32 koşuda 3★ (kusursuz + akis), önce → sonra | Temkinli |
+|---|---|---|---|
+| 49 Parlak Zincir | ikinci zincirin orta halkası 271,1065 → 299,714 | 4 → 36 | 0 → 0 |
+| 72 Uzun Akış | zincirlerin ilk halkaları 56,4715 → 156,4908 · 112,2020 → 304,2402 | 0 → 36 | 0 → 0 |
+| 141 Kristal Çarkı II | fırlatma yolunun ucu 266,1459 → 56,1458 | 1 → 24 | 0 → 0 |
+| 155 Uzun Akış II | zincirlerin ilk halkaları 304,4664 → 223,4876 · 56,1910 → 153,2112 | 0 → 44 | 0 → 0 |
+
+- **Hız 2 örtüsü:** 49 yeni tabanla daha iyi (32 koşuda 3★ ortalama 18 → 26), örtüsü aynı kaldı. 72 ve 155'te yeni yerler hız 2'de 3★'ı kapatıyor (0 ve 3 / 32); örtü v0.99.117'deki yerleri korur. 141'in taşıması artık herkes için, örtüden çıktı. Hız 2 yerleşimi yalnız 49'da değişti.
+- **Kayıt:** yıldız ve ateşböceği sayıyla saklanır, konumla değil; eski kayıt aynı kalır. Altının kimliği konuma bağlıdır: 141'de eski yerde kalır (`ffEskiYer`), zincir halkaları altın taşımaz.
+- Test: `node tools/yer-test.js`. `?ffyer=0` eski yerleri açar.
 
 71 ve 135 bugünkü kuralda sağlam (zinciri gören botla 14 ve 28 / 32); öneri yok.
 
@@ -127,7 +133,6 @@ Kapak, oyuncu ikinci halkada asılıyken yana basıp raftaki kutuyu çekince aç
 | İp seni çekerken bırak: hız halkasından daha da hızlı fırlarsın. | Hız halkası seni hep yukarı atar. Havadayken sıradakine bas. |
 
 ## Açık işler
-- Kapalı oyuncu için 49, 72, 155, 141 önerisi (Törehan'ın kararı).
 - Sınırdaki 11 bölüm (36, 42, 44, 52, 58, 79, 121, 123, 134, 140, 144): istenirse aynı araçla.
 - 94 (11'in ikinci yolculuktaki eşi) hız 2'de hâlâ "Çekilirken Bırak" adını ve hız halkalarını taşıyor.
 - Hepsi botla ölçüldü; telefonda denenmedi (`docs/telefon-testi.md` §131).

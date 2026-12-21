@@ -832,7 +832,7 @@
     123: [[121, 5409, 304, 3762], [304, 3762, 276, 2800]], 125: [[56, 4498, 178, 4102], [304, 3020, 224, 2844]], 126: [[215, 2453, 69, 2453]], 127: [[256, 4887, 160, 5471], [280, 2829, 80, 2829]],
     128: [[304, 1594, 241, 2161]], 129: [[274, 4517, 114, 4517], [299, 3260, 237, 3788], [56, 1843, 139, 1833]], 130: [[260, 6276, 56, 6276]], 131: [[56, 3747, 192, 3376], [91, 2233, 89, 1848]],
     132: [[275, 1660, 171, 2566]], 134: [[170, 4910, 237, 5077], [172, 3458, 304, 4910]], 135: [[56, 6070, 159, 6095], [247, 2280, 238, 2098]], 137: [[293, 2112, 111, 2112], [56, 1555, 202, 2305], [56, 874, 134, 713]],
-    139: [[232, 3710, 56, 3710], [166, 2224, 201, 1668]], 140: [[220, 3580, 304, 4115]], 141: [[260, 4632, 237, 4242]], 142: [[176, 5015, 223, 3524], [133, 3499, 148, 3715]],
+    139: [[232, 3710, 56, 3710], [166, 2224, 201, 1668]], 140: [[220, 3580, 304, 4115]], 141: [[260, 4632, 237, 4242], [266, 1459, 56, 1458, 'dal']], 142: [[176, 5015, 223, 3524], [133, 3499, 148, 3715]],
     143: [[160, 3042, 304, 3042]], 144: [[199, 2490, 109, 2480], [196, 1422, 304, 895]], 145: [[244, 6201, 56, 1684], [198, 1659, 142, 1886]], 146: [[232, 3499, 147, 2967]],
     147: [[304, 3882, 164, 3293]], 148: [[304, 4138, 191, 4163], [218, 2183, 137, 2367]], 149: [[304, 6060, 185, 6629], [199, 3942, 77, 3942], [300, 2044, 160, 1489]], 150: [[219, 3773, 217, 4306], [160, 2062, 168, 2438]],
     151: [[72, 2582, 95, 2230]], 152: [[304, 1880, 241, 2420]], 153: [[302, 5251, 56, 5251], [304, 3580, 199, 3580], [262, 1902, 70, 1902]], 155: [[112, 6513, 304, 6513]],
@@ -840,12 +840,16 @@
     162: [[160, 6075, 232, 6271], [304, 4173, 148, 3786], [230, 2246, 192, 2066]], 163: [[56, 5784, 304, 3791], [138, 3791, 217, 3602], [112, 1843, 215, 1661]], 164: [[246, 4745, 238, 2423], [238, 2423, 147, 2598]], 165: [[255, 3570, 125, 4818], [304, 1883, 151, 1519]],
     166: [[148, 9688, 304, 9688], [106, 3465, 236, 3465]]
   };
+  // v0.99.119 (Görev 46, Törehan 21/12; docs/uyarlama.md → "3★ alınamayan dört bölüm"): parlak zincirin halkası başka bir düz halkaya geçer
+  // (gen.js → zincirTasi; sıra yeniden aşağıdan yukarı). Üç madalya aynı koşuda alınabilsin; halkalar, atış hakkı ve ateşböceği sayısı aynı.
+  // 141'de aynı iş FF_YER'de: fırlatma yolunun ucundaki ateşböceği ('dal') ana yola iner. ?ffyer=0 ikisini de kapatır.
+  var ZINCIR_YER = { 49: [[271, 1065, 299, 714]], 72: [[56, 4715, 156, 4908], [112, 2020, 304, 2402]], 155: [[304, 4664, 223, 4876], [56, 1910, 153, 2112]] };
   var FF_YER_ACIK = !(/[?&]ffyer=0(&|$)/.test(MAKARA_ARAMA) || (typeof process !== 'undefined' && process.env && process.env.FFYER === '0'));
   function kisaBul(no) { for (var i = 0; i < KISA.length; i++) if (KISA[i].no === no) return KISA[i]; return null; }
   // makaralı bölümler: ilk yolculuk numarası (ikinci yolculukta + 83)
   var MAKARA_BOLUM = Object.keys(MAKARA_TARIF).map(Number);
   var api = { BOLUMLER: BOLUMLER, bul: bul, sayi: BOLUMLER.length, KISA: KISA, kisaBul: kisaBul, kisaSayi: KISA.length,
-    MAKARA_YAYIN: MAKARA_YAYIN, MAKARA_DENEME: MAKARA_YAYIN !== MAKARA_VARSAYILAN, MAKARA_OGRET: MAKARA_OGRET, MAKARA_BOLUM: MAKARA_BOLUM, MAKARA_TARIF: MAKARA_TARIF, FF_YER: FF_YER, FF_YER_ACIK: FF_YER_ACIK };
+    MAKARA_YAYIN: MAKARA_YAYIN, MAKARA_DENEME: MAKARA_YAYIN !== MAKARA_VARSAYILAN, MAKARA_OGRET: MAKARA_OGRET, MAKARA_BOLUM: MAKARA_BOLUM, MAKARA_TARIF: MAKARA_TARIF, FF_YER: FF_YER, ZINCIR_YER: ZINCIR_YER, FF_YER_ACIK: FF_YER_ACIK };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuBolumler = api;
 })(typeof window !== 'undefined' ? window : this);

@@ -955,7 +955,7 @@
     var eski = [], yeni = [], i, k;
     for (k = 0; k < tab.length; k++) {
       var a = bul(tab[k][0], tab[k][1]), b = bul(tab[k][2], tab[k][3]);
-      if (a < 0 || b < 0 || !(d.rings[a].length === 3 || (ortu && d.rings[a][3] === 'dal')) || d.rings[a][2] !== 'ff') return d; // örtüde fırlatma yolunun ucu da taşınabilir
+      if (a < 0 || b < 0 || !(d.rings[a].length === 3 || ((ortu || tab[k][4] === 'dal') && d.rings[a][3] === 'dal')) || d.rings[a][2] !== 'ff') return d; // örtüde ve 'dal' yazan satırda (141) fırlatma yolunun ucu da taşınabilir
       eski.push(a); yeni.push(b);
     }
     for (k = 0; k < yeni.length; k++) if (d.rings[yeni[k]].length !== 2 && eski.indexOf(yeni[k]) < 0) return d;
@@ -981,7 +981,12 @@
     d.ffRoute = R; d.ffYer = true;
     return d;
   }
-  // v0.99.117 (Görev 44): parlak zincirin halkası başka bir düz halkaya geçer (yalnız örtü); sıra yeniden aşağıdan yukarıya
+  // v0.99.119 (Görev 46): herkes için taşınan ateşböcekleri (FF_YER) ve parlak zincir halkaları (ZINCIR_YER)
+  function yerUygula(d, no) {
+    var T = tarifler(); d = ffYerUygula(d, no);
+    return d && T && T.FF_YER_ACIK && T.ZINCIR_YER && T.ZINCIR_YER[no] ? zincirTasi(d, T.ZINCIR_YER[no]) : d;
+  }
+  // v0.99.117 (Görev 44): parlak zincirin halkası başka bir düz halkaya geçer (örtü ve ZINCIR_YER); sıra yeniden aşağıdan yukarıya
   function zincirTasi(d, tab) {
     var L = (d.fireflies || []).map(function (f) { return f.slice(); }), i;
     for (var k = 0; k < tab.length; k++) {
@@ -1026,7 +1031,7 @@
     var tarif = kisaUzat(T, t);
     var d = bolumKur(tarif, 100 + no, 900001 + no * 7919);
     d.kisa = no; d.fenerli = !!tarif.final; d.comboHang = AKIS_ASILI; // v0.99.8: Hikâye'de asılı kalma payı biraz geniş
-    return uyarla(ffYerUygula(d, no), no);
+    return uyarla(yerUygula(d, no), no);
   }
   // İkinci yolculuğun kısa bölümleri (v0.93, A5.3): ilk yolculuğun kısa tarifinden, uzun ikinci yolculuğun kurallarıyla (ikinciTarif):
   // yazı ve kutu yok, öğret → sına (en az 1 ateşböceği), su baştan ve daha yakından izler, halkalar biraz seyrek, not yok.
@@ -1076,7 +1081,7 @@
     d.kisa = no; d.kisaIkinci = no; d.fenerli = !!t.final; d.comboHang = AKIS_ASILI;
     if (AYNA_BOLGE.indexOf(t.bolge) >= 0) aynala(d);
     if (KARANLIK_BOLGE.indexOf(t.bolge) >= 0) d.karanlik = true;
-    return uyarla(ffYerUygula(d, T.kisaSayi + no), T.kisaSayi + no);
+    return uyarla(yerUygula(d, T.kisaSayi + no), T.kisaSayi + no);
   }
   var MK_RAY = 440, MK_OGRET_PAY = 110; // Hikâye makarası: ray boyu (birim; öğret dışında 400 ya da 440), öğret bölmesinde doğru an payı
   function bolumKur(tarif, no, tohum) {
