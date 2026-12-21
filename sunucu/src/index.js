@@ -17,6 +17,7 @@ import YARIS from '../../js/yaris.js'; // v0.99.127: /oda/saglik kuyu imzası
 import { ODA_AD } from './kuyruk-cekirdek.js';
 import { belgeDogrula } from './kimlik.js';
 import { tabloVar, rankOku, gecenOku, sezonAy, gorunum } from './tirman-rank.js';
+import { odulVar, kazanOku, odulAktar, odulTemizle } from './tirman-odul.js';
 
 const TAHTA = /^[hg]-\d{4}-\d{2}-\d{2}$/;
 const GUN_KAYMA = 3 * 3600e3; // oyunla aynı: gün ve hafta Türkiye saatine göre döner (js/game.js GUN_KAYMA)
@@ -151,11 +152,14 @@ async function temizle(env, simdi, zorla) {
   }
   await env.DB.prepare("INSERT INTO gonderim (uid, zaman) VALUES ('temizlik', ?) ON CONFLICT(uid) DO UPDATE SET zaman = excluded.zaman").bind(simdi).run();
   const eski = simdi - SAKLA_GUN * 864e5, sinir = gunKey(eski); let hata = 0;
+  let aktarildi = true; // v0.99.128 (Görev 51): silinecek rank satırlarının kazandırdığı ödüller önce kalıcı tabloya geçer; geçmediyse o satırlar silinmez
+  try { await odulAktar(env, eski, simdi); } catch (e) { aktarildi = false; hata++; }
+  try { await odulTemizle(env, simdi); } catch (e) { hata++; }
   for (const [sql, v] of [
     ['DELETE FROM olay_oyuncu WHERE gun < ?', sinir],
     ['DELETE FROM skorlar WHERE substr(tahta, 3) < ?', sinir],
     ["DELETE FROM gonderim WHERE uid != 'temizlik' AND zaman < ?", eski],
-    ['DELETE FROM tirman_rank WHERE guncel < ?', eski],            // göç 002
+    ...(aktarildi ? [['DELETE FROM tirman_rank WHERE guncel < ?', eski]] : []), // göç 002
     ['DELETE FROM tirman_cift WHERE gun < ?', gunKey(simdi)],      // göç 003: yalnız bugünün çift sayacı gerekir
     ['DELETE FROM oda WHERE bitis < ?', simdi],
     ['DELETE FROM oda_sinir WHERE pencere < ?', Math.floor(simdi / PENCERE) - 1]
@@ -253,8 +257,9 @@ async function tirmanRank(istek, env, dogrula, simdi) {
   const belge = (istek.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''), uid = belge ? await dogrula(belge) : null;
   if (!uid) return json({ hata: 'kimlik' }, 401);
   if (!await tabloVar(env)) return json({ hata: 'yakinda' }, 503);
-  const sezon = sezonAy(simdi);
-  return json(Object.assign(gorunum(await rankOku(env, uid, sezon)), { gecen: await gecenOku(env, uid, sezon) }));
+  const sezon = sezonAy(simdi), y = Object.assign(gorunum(await rankOku(env, uid, sezon)), { gecen: await gecenOku(env, uid, sezon) });
+  if (await odulVar(env)) y.kazan = await kazanOku(env, uid, simdi); // v0.99.128: başarım sayaçları ve kazanılan ödüller { mac, galip, enSeri, temiz, hizli, odul }
+  return json(y);
 }
 function kokenIzinli(istek, env) {
   const koken = istek.headers.get('Origin');
@@ -285,7 +290,7 @@ export async function isle(istek, env, ek) {
       if (engel) return engel;
       return env.ODA.get(env.ODA.idFromName(odaYol[1])).fetch(istek);
     }
-    if (istek.method === 'GET' && url.pathname === '/oda/saglik') yanit = json({ ok: true, protokol: Math.max(...AG.PROTOKOL_DESTEK), destek: AG.PROTOKOL_DESTEK, oda: !!env.ODA, eslesme: !!env.KUYRUK, eslesmeModlar: AG.ESLESME_MODLAR, tirmanRanked: !!env.KUYRUK && await tabloVar(env), kuyu: YARIS.imza() }); // v0.99.127: kuyu, tırmanma kuyularının imzası (istemcininki farklıysa canlı tırmanma kapalı görünür) // v0.99.113: tirmanRanked, D1 göçü 002 yapılmışsa true // v0.99.111: tirman varsa istemci canlı tırmanmayı açar // v0.99.56: dağıtılan sürüm görünsün
+    if (istek.method === 'GET' && url.pathname === '/oda/saglik') yanit = json({ ok: true, protokol: Math.max(...AG.PROTOKOL_DESTEK), destek: AG.PROTOKOL_DESTEK, oda: !!env.ODA, eslesme: !!env.KUYRUK, eslesmeModlar: AG.ESLESME_MODLAR, tirmanRanked: !!env.KUYRUK && await tabloVar(env), odul: await odulVar(env), kuyu: YARIS.imza() }); // v0.99.127: kuyu, tırmanma kuyularının imzası (istemcininki farklıysa canlı tırmanma kapalı görünür) // v0.99.113: tirmanRanked, D1 göçü 002 yapılmışsa true // v0.99.111: tirman varsa istemci canlı tırmanmayı açar // v0.99.56: dağıtılan sürüm görünsün
     else if (istek.method === 'GET' && url.pathname === '/tirman/rank') yanit = await tirmanRank(istek, env, dogrula, simdi);
     else if (istek.method === 'POST' && url.pathname === '/oda') yanit = await odaKur(istek, env, dogrula, simdi);
     else if (istek.method === 'GET' && odaYol) yanit = (await odaKapi(istek, env, odaYol[1], simdi)) || json({ var: true });

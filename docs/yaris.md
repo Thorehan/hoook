@@ -209,9 +209,24 @@ Satılmaz, yalnız yarışla kazanılır (Törehan 15/12 ve 21/12). Yalnız `?ya
 
 **Sezon sonu dağıtımı (v0.99.120; Worker 21/12/2026'da dağıtıldı).** `GET /tirman/rank` yanıtında `gecen: { sezon, mac, enIyi }`: `tirman_rank` tablosunda oyuncunun oynadığı en son eski sezon, yoksa `null`. Yeni tablo ve göç yok, yalnız okuma (istek başına bir satır daha). Oyuncu yeni sezonda Yarışma'yı açınca kostüm verilir; cihaz değişse de gelir. Sunucu dağıtılana dek istemci, sunucunun o sezon için verdiği son yanıtı kullanır. Sınır: 60 gün güncellenmeyen satır silinir (gizlilik temizliği), o yüzden 60 günden eski sonuç dönmez.
 
+### Sunucuda saklanan ödüller (v0.99.128, Görev 51)
+
+Kod `sunucu/src/tirman-odul.js`, kurallar istemciyle tek kaynaktan (`js/odul.js` → `artis`, `hak`), test `tools/tirman-odul-test.js`, göç `sunucu/goc/004-tirman-odul.sql`. Tablolar yokken (göç yapılmadan) her şey v0.99.127'deki gibi.
+
+- **Tablolar:** `tirman_sayac` (kimlik başına bir satır: maç, galibiyet, bir maçta en çok üç TAM, düşmeden bitirilen, en kısa bitiş, son maçın kodu, güncelleme anı) ve `tirman_odul` (kimlik, ödül, değer, kazanıldığı an). Biten sezon `sezon-2026-12` adıyla ve en yüksek kademeyle yazılır; hangi kostüm olduğu istemcide, yani yeni sezonun kostümü için Worker dağıtımı gerekmez.
+- **Sayım:** oda kararını verince yazar, istemcinin sayaç bildirdiği bir yol yok. Aynı maç iki kez sayılmaz; yazılamazsa 5, 10, 15 … sn sonra yeniden denenir. Rank yazımını ve sonuç iletisini bekletmez; oyuncuya ayrı `odul` iletisi gider. Ranked'de puan yazılmayan maç (şüpheli, günde 4. ve sonrası) sayılmaz.
+- **Düşüş ve üç TAM sayısı** istemcinin özetinden gelir (`ds`, `sr`; yalnız tırmanmada). Sunucu bunları kendisi göremez: yalnız sınır koyar (azalmaz, üç TAM saniyede 1'den sık olamaz). Oynanmış istemci "Üç TAM gözlüğü" ile "Tırmanıcı ipi"ni hâlâ alabilir; çözümü girdi kaydını sunucuda yeniden oynatmak (açık iş). Galibiyet, maç sayısı, süre ve sezon sunucunun kendi kararından.
+- **Sıradan maçlar:** hesabı olan oyuncunun araması kimlik belgesini de taşır (hesap burada açılmaz). Belge alınamaz ya da geçersizse hata yok, misafir gibi oynar ve o maç sayılmaz. Aynı ağdaki iki oyuncunun ya da aynı hesabın iki sekmesinin maçı oynanır ama **sayılmaz** (kendine karşı ödül toplanmasın); telefonla denerken biri Wi-Fi, öbürü mobil veride olmalı.
+- **Rakibe giden görünüm:** oda, kuşanılan eşyalardan sunucuda kayıtlı olmayan yarış ödüllerini atar. Rank çerçevesi ve rozeti yalnız bugünkü kademeyse geçer.
+- **İstemci:** Yarışma açılınca `GET /tirman/rank` → `kazan` okunur ve deneme kaydındaki kopyanın yerine geçer (`save.yaris.kazan`, `hesap` alanı hesabın kısa özeti; kimliğin kendisi yazılmaz). Çevrimdışıyken son bilinen kopya kullanılır.
+- **Misafir (Ranked'e giriş yapmamış):** sayaçlar ve başarımlar bugünkü gibi yalnız cihazda, Ödüller listesinin altında bu yazar. Kendi ekranında kuşanır, rakip görmez. Rank çerçevesi ve sezon kostümü zaten Ranked ister.
+- **Misafirken giriş yapınca** cihazdaki sayaçlar sunucuya taşınmaz (doğrulanamaz), sunucuda sıfırdan başlar. O ana dek kazanılan ödüller silinmez: `kazan.misafir`'de kalır, yalnız o cihazda görünür. Hesap değişince eski hesabın ödülleri de böyle kalır. Cihazda oturum yoksa (yedek koduyla başka telefon) son bilinen ödüller görünür, sayım misafirdeki gibi sürer.
+- **Saklama:** 60 günlük kural yalnız rank kaydında. Rank satırı silinmeden önce sezon kostümü ve Kuzey şeridi kalıcı tabloya geçer; geçmezse satır o gün silinmez. Sayaç ve ödüller **24 ay** hiç kıpırdamazsa silinir (`ODUL_SAKLA_GUN`); Yarışma'yı açmak süreyi yeniler. Silme isteğinde dört tablo temizlenir: `tirman_rank`, `tirman_sayac`, `tirman_odul`, `skorlar`.
+- **Sınır:** hesap bugün anonim ve cihazda durur. Uygulama silinirse ya da telefon değişirse sunucudaki ödüller durur ama oyuncu o hesaba dönemez; bunu kalıcı giriş (Google/Apple, açık iş) çözer.
+- **Dağıtım sırası:** önce göç 004 (`npx wrangler@4 d1 execute hoook-skor --remote --file=goc/004-tirman-odul.sql`), sonra Worker. Denetim: `/oda/saglik` → `odul: true`.
+
 ## Açık işler
 
-- **Gerçek açılıştan önce (karar 21/12):** başarım sayıları (galibiyet, üç TAM, düşmeden, süre) maç sonucunu yazan sunucuya taşınır; kazanılanlar sunucuda bir `odul` tablosunda (oyuncu, eşya, sezon) tutulur ve maç kurulurken gönderilen eşya kimlikleri bu tabloyla süzülür. Bugün ikisi de istemcinin deneme kaydında.
 - Uzunluk telefonda `?boy=` ile denenecek (§127 telefon testi).
 - Canlı maç iki telefonla denenecek (§128), Worker dağıtıldıktan sonra.
 - Süre tavanı değeri (90 sn başlangıç) telefon denemesinden sonra seçilecek.
@@ -221,6 +236,6 @@ Satılmaz, yalnız yarışla kazanılır (Törehan 15/12 ve 21/12). Yalnız `?ya
 - Göç 002, göç 003 ve v0.99.116 Worker'ı 21/12/2026'da dağıtıldı (`tirmanRanked: true`, günlük temizlik 04:17).
 - Mağaza başvurusundan önce: App Store etiketinde "kullanıcıya bağlı mı" yanıtına yeniden bakılacak (`docs/magaza/veri-guvenligi.md` §2).
 - Ranked'de kendine karşı oynama: temel önlemler var (v0.99.116); farklı ağdaki iki cihazla ya da yeni hesap açarak hâlâ aşılabilir.
-- Yarış ödülleri: sunucunun `gecen` alanı ve ödül tablosu (yukarıda öneri), Ocak sezonunun kostümü, telefonda deneme (§132).
+- Yarış ödülleri telefonda denenecek (§132).
 - Ranked herkese açılmadan: kalıcı giriş (Google/Apple; bugün yalnız anonim hesap, cihaz silinirse rank kaybolur), sezon sonu ödülü ve sıralama tablosu.
 - Öğretim yolu telefonda denenecek (§129): hangi derste takılınıyor, metinler anlaşılıyor mu.

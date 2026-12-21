@@ -112,11 +112,16 @@
     return !!(W && W.KuyuGorunum && W.KuyuGorunum.yaris && a.url && a.firebase) && !yerelKilit() && !pilotAcik();
   }
   function rankedGirisVar() { var o = oku(OTURUM); return !!(o && o.uid && (o.yenile || o.belge)); }
+  function hesapOzet() { // hesabın kısa özeti (kimliğin kendisi oyun kaydına yazılmaz): kayıttaki ödül kopyası hangi hesaba ait
+    var o = oku(OTURUM), h = 2166136261, s = o && o.uid ? String(o.uid) : ''; if (!s) return null;
+    for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
+    return h.toString(16);
+  }
   function rankedBelge(yeni) { // yeni: sunucu belgeyi reddetti, yenilenir
     var o = oku(OTURUM); if (yeni && o) { o.bitis = 0; yaz(OTURUM, o); }
     return oturum(true).then(function (x) { return x.belge; });
   }
-  // Kendi rankın: { sezon, puan, mac, galibiyet, yenilgi, berabere, enIyi }; tablo sunucuda yoksa null
+  // Kendi rankın: { sezon, puan, mac, galibiyet, yenilgi, berabere, enIyi, gecen, kazan (v0.99.128: sayaçlar ve ödüller) }; tablo sunucuda yoksa null
   function rankedOku() {
     var al = function (yeni) { return rankedBelge(yeni).then(function (b) { return getir(adres('/tirman/rank'), { method: 'GET', headers: { Authorization: 'Bearer ' + b } }, true); }); };
     return al(false).then(function (y) { return y.kod === 401 ? al(true) : y; }).then(function (y) {
@@ -363,7 +368,7 @@
   function denemeBildirimKapat() { var d = denemeDurum(); if (d) { d.not = 1; yaz(DENEME, d); } }
   if (typeof location !== 'undefined' && location && typeof location.search === 'string') denemeKur(location.search);
 
-  var api = { rankedAcik: rankedAcik, rankedGirisVar: rankedGirisVar, rankedBelge: rankedBelge, rankedOku: rankedOku, olcumIzin: olcumIzin, olcumIzinli: olcumIzinli, olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, yerelKilit: yerelKilit, kancaAcik: kancaAcik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
+  var api = { rankedAcik: rankedAcik, rankedGirisVar: rankedGirisVar, rankedBelge: rankedBelge, rankedOku: rankedOku, hesapOzet: hesapOzet, olcumIzin: olcumIzin, olcumIzinli: olcumIzinli, olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, yerelKilit: yerelKilit, kancaAcik: kancaAcik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
     gonder: gonder, tablo: tablo, ozet: ozet, tamTablo: tamTablo, benim: benim, meydanKodla: meydanKodla, meydanCoz: meydanCoz, meydanBaglanti: meydanBaglanti,
     denemeEtiket: denemeEtiket, denemeKur: denemeKur, denemeGrup: denemeGrup, denemeDurum: denemeDurum, denemeGonderilir: denemeGonderilir, denemeOlay: denemeOlay,
     denemeOturum: denemeOturum, denemeBolum: denemeBolum, denemeGecti: denemeGecti, denemeSoru: denemeSoru, denemeYanit: denemeYanit, SORULAR: SORULAR,

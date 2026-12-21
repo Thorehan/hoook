@@ -87,3 +87,22 @@ CREATE TABLE IF NOT EXISTS tirman_cift (
   gun  TEXT NOT NULL,   -- Türkiye günü: 2026-12-21
   PRIMARY KEY (cift, mac)
 );
+
+-- Yarış başarımları ve kazanılan ödüller (v0.99.128, göç goc/004-tirman-odul.sql). Yalnız sunucu yazar; Worker bu tabloları kendisi KURMAZ.
+CREATE TABLE IF NOT EXISTS tirman_sayac (
+  uid      TEXT    PRIMARY KEY,           -- Firebase kimliği (hiçbir yanıtta dönmez)
+  mac      INTEGER NOT NULL DEFAULT 0,    -- sayılan canlı maç
+  galip    INTEGER NOT NULL DEFAULT 0,    -- canlı galibiyet
+  en_seri  INTEGER NOT NULL DEFAULT 0,    -- bir maçta en çok üç TAM fırlatması
+  temiz    INTEGER NOT NULL DEFAULT 0,    -- hiç düşmeden bitirilen maç
+  hizli    REAL,                          -- en kısa bitiş (sn)
+  son_mac  TEXT,                          -- son yazılan maçın rastgele kodu (aynı maç iki kez sayılmasın)
+  guncel   INTEGER NOT NULL DEFAULT 0     -- ms; 24 ay kıpırdamazsa bu satır ve ödülleri silinir
+);
+CREATE TABLE IF NOT EXISTS tirman_odul (
+  uid    TEXT    NOT NULL,
+  odul   TEXT    NOT NULL,                -- eşya kimliği (js/odul.js) ya da 'sezon-2026-12'
+  deger  INTEGER NOT NULL DEFAULT 0,      -- sezonda: ulaşılan en yüksek kademe (0–6); öbürlerinde 0
+  zaman  INTEGER NOT NULL DEFAULT 0,      -- kazanıldığı an, ms
+  PRIMARY KEY (uid, odul)
+);

@@ -420,7 +420,7 @@
     return cv.toDataURL();
   }
   // Sunucunun rank yanıtı (tek giriş yeri): yeni açılan ödülleri döner
-  function odulRank(v) { if (!OD || !v) return []; var L = OD.rankYaz(save, v); GORUNUM = null; persist(); return L; }
+  function odulRank(v) { if (!OD || !v) return []; var L = (v.kazan ? OD.kazanYaz(save, v.kazan, window.KuyuOnline.hesapOzet()) : []).concat(OD.rankYaz(save, v)); GORUNUM = null; persist(); return L; }
   // Profil süsü (çerçeve, rozet): kuşanılanın küçük resmi (data URL); "Yok" ise null. Ana ekran, Profil, Kapışma VS kartı.
   var SUS_BELLEK = {};
   function profilSus(kusan) { // kusan: başkasının kuşandığı kimlikler (v0.99.61 canlı rakip); verilmezse oyuncununki
@@ -3786,6 +3786,10 @@
       return true;
     }
     if (m.t === 'rank') { if (kap.ag.ranked) { kap.agRank = m; if (OD) kap.odulRankYeni = odulRank(m); if (resultShown && M.sonuc) yarisRankYaz(); } return true; }
+    if (m.t === 'odul') { // v0.99.128: sunucu maçı saydı (hesaplı oyuncu); yeni ödüller sonuç kartına
+      if (OD) { kap.odulYeni = (kap.odulYeni || []).concat(OD.kazanYaz(save, m.kazan, window.KuyuOnline.hesapOzet())); GORUNUM = null; persist(); if (resultShown && $('yrOdul')) $('yrOdul').outerHTML = yarisOdulHtml(); }
+      return true;
+    }
     if (m.t === '_kopuk' || m.t === '_geri') { kap.benKopuk = m.t === '_kopuk'; lastHud = ''; return true; }
     if (m.t === 'kopuk' || m.t === 'geri') { M.rakip.kopuk = m.t === 'kopuk'; lastHud = ''; return true; }
     if (m.t === 'rovans' || m.t === 'odaya' || m.t === 'ayrildi') { kap.rovans = m; if (resultShown && M.bitti) kapAgRovans(); return true; }
@@ -4153,8 +4157,9 @@
     var once = yarisSira; yarisSira = d === 'mac' ? null : d; lastHud = '';
     if (d === 'bulundu' && once !== 'bulundu') { tone(880, 0.1, 'triangle', 0.04); buzz(8); }
   }
+  function odulHesap() { if (OD && !window.KuyuOnline.rankedGirisVar() && OD.ayril(save)) persist(); } // v0.99.128: oturum yoksa kayıt misafirinki
   function yarisCanli(ranked) {
-    yarisRanked = ranked === true;
+    yarisRanked = ranked === true; odulHesap();
     var C = window.KuyuCanli;
     if (C && C.tirmanAra) yarisSira = C.tirmanAra(yarisSiraDinle, yarisRanked) ? 'ara' : null;
     startKapisma('tirman', null, null, { deneme: true, ara: false });
@@ -4191,8 +4196,8 @@
     if (s && !kap.macSay) { // bir kez: ödül (deneme kaydı) ve sayaç
       kap.macSay = true;
       kap.agOdul = window.KuyuYaris.odulVer(yarisKayit(), todayKey(), s.neden === 'terk' && s.kazanan === 'rakip' ? 'terk' : s.kazanan === 'oy' ? 'galip' : s.kazanan === 'berabere' ? 'berabere' : 'yenik', kap.ag.ranked, PASS ? PASS.kapismaKat : function () { return 1; }); // v0.99.113
-      if (OD) kap.odulYeni = OD.macYaz(save, { canli: kap.ag.canli === true, kazandi: s.kazanan === 'oy', neden: s.neden, bitti: a.status === 'won' && a.bitisT != null, sure: a.bitisT, // v0.99.118: başarımlar
-        donus: M.oy.donus, seri: (M.oy.s.h2Say && M.oy.s.h2Say.seri) | 0 });
+      if (OD) kap.odulYeni = (kap.odulYeni || []).concat(OD.macYaz(save, { canli: kap.ag.canli === true, kazandi: s.kazanan === 'oy', neden: s.neden, bitti: a.status === 'won' && a.bitisT != null, sure: a.bitisT, // v0.99.118: başarımlar
+        donus: M.oy.donus, seri: (M.oy.s.h2Say && M.oy.s.h2Say.seri) | 0 }));
       persist();
       if (kap.ag.ranked) kapZam(function () { if (!kap.agRank) { kap.agRank = { bekliyor: true }; if (resultShown) yarisRankYaz(); } }, 8000); // ileti gelmedi (bağlantı koptu)
       if (!kap.ag.ranked && !(s.neden === 'terk' && s.kazanan === 'rakip')) { var ykm = yarisKayit(); ykm.mac = (ykm.mac | 0) + 1; persist(); } // v0.99.112: "Ranked: N maç sonra" sayacı (biten canlı Sıradan maçı); çıkılan maç sayılmaz
@@ -5755,7 +5760,7 @@
     sekmeGordu: function (tur) { EKO.sekmeGordu(save, tur, todayKey(), haftaKey()); persist(); },
     yeniVar: function (yer) { return EKO.yeniVarMi(save, todayKey(), haftaKey(), yer); },
     kusan: function (id) { var r = EKO.kusan(save, id); GORUNUM = null; persist(); return r; },
-    odulBirak: function (tur) { if (!OD) return; OD.birak(save, tur); GORUNUM = null; persist(); }, odulRank: odulRank, portre: portre, // v0.99.118 (Görev 45)
+    odulBirak: function (tur) { if (!OD) return; OD.birak(save, tur); GORUNUM = null; persist(); }, odulRank: odulRank, odulHesap: odulHesap, portre: portre, // v0.99.118 (Görev 45)
     gorunum: function () { return look(); },
     korCiz: function (c, x, y, r, t, r1, r2, sade) { korCiz(c, x, y, r, t, r1, r2, sade); },
     // v0.76: seçili (ya da ek ile değiştirilmiş) görünümle kahramanın tamamı; ek: { tur: id } önizleme

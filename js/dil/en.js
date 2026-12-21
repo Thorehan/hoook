@@ -1802,6 +1802,7 @@
     'Canlı maçta bitişe {n} sn altında var': 'Reach the finish of a live match in under {n} s',
     'Ranked\'de {k} kademesine ulaş': 'Reach {k} in Ranked',
     '{n} canlı maç': '{n} live matches',
+    'Girişsiz oynarken ödüllerin yalnız bu cihazda durur.': 'Without signing in, your rewards stay only on this device.',
     'Yeni ödül, Koleksiyon\'da': 'New reward, in your Collection',
     'Yeni ödül: {ad}': 'New reward: {ad}',
     '{s} sn': '{s} s',

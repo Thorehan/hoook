@@ -53,7 +53,7 @@
     h.ranked = !!o.belge;
     ws.onopen = function () {
       if (h.ws !== ws) return;
-      ws.send(JSON.stringify(o.belge ? { t: 'ara', p: AG.ISTEMCI_P || 1, mod: mod, belge: o.belge } : o.ayar ? { t: 'ara', p: AG.ISTEMCI_P || 1, mod: mod, ayar: o.ayar } : { t: 'ara', p: AG.ISTEMCI_P || 1, mod: mod }));
+      ws.send(JSON.stringify(o.belge ? { t: 'ara', p: AG.ISTEMCI_P || 1, mod: mod, belge: o.belge } : o.ayar ? { t: 'ara', p: AG.ISTEMCI_P || 1, mod: mod, ayar: o.ayar, belge: o.kimlik } : { t: 'ara', p: AG.ISTEMCI_P || 1, mod: mod }));
       if (o.belge) h.yokla = setInterval(function () { if (h.ws === ws && ws.readyState === 1) ws.send('{"t":"yokla"}'); }, AG.RANKED.yoklaMs);
     };
     ws.onerror = function () { /* onclose gelir */ };
@@ -107,7 +107,7 @@
           menu: function () { odaKapat(true); if (tir) tirmanBirak(); G.anaMenu(); } } });
         if (!m.geri && m.tur === 1 && !tir) G.kapOlay && G.kapOlay('k_eslesme', Math.round(c.beklendi / 1000)); // tırmanma denemesi ölçüme gitmez
         return;
-      case 'sonuc': case 'rank': case 'k': case 'kopuk': case 'geri': case 'rovans': case 'ayrildi': case '_kopuk': case '_geri':
+      case 'sonuc': case 'rank': case 'odul': case 'k': case 'kopuk': case 'geri': case 'rovans': case 'ayrildi': case '_kopuk': case '_geri':
         if (macta) G.kapAgIleti(m);
         return;
     }
@@ -117,12 +117,16 @@
   // TR: { durum: 'ara' | 'bulundu' | 'mac' | 'yok', h (arama), zam, deneme, dinle(durum) }. Arama düşerse (kuyruk süresi, ağ, rakip
   // odaya gelmedi) artan aralıkla (1–10 sn) yeniden girilir; "gecersiz"/"surum" (sunucu tanımıyor) → 'yok'.
   // v0.99.113: TR.ranked (Ranked kuyruğu); 'kimlik' = giriş olmadı. RSAGLIK: sunucuda Ranked var mı (null: bilinmiyor)
-  var TR = null, RSAGLIK = null, SAGLIK = null; // SAGLIK: null (sorulmadı) | 'soruluyor' | 'var' | 'yok'
+  var TR = null, RSAGLIK = null, OSAGLIK = false, SAGLIK = null; // SAGLIK: null (sorulmadı) | 'soruluyor' | 'var' | 'yok'
   function tirmanAyar() { var Y = W.KuyuYaris.AYAR; return AG.tirmanAyar({ tavan: Y.canliTavan, boy: Y.ozelBoy || Math.round(Y.hedefBoy / 20) }); }
   function trBildir() { if (TR && TR.dinle) try { TR.dinle(TR.durum); } catch (e) { /* */ } }
   function trGir() {
     var t = TR; if (!t || t.durum === 'yok' || t.durum === 'mac') return;
-    if (!t.ranked) { trAra(t, 'tirman', { surekli: true, ayar: tirmanAyar() }); return; }
+    if (!t.ranked) { // v0.99.128: hesabı olan oyuncu belgesini de gönderir (başarımları sunucu sayar); belge alınamazsa misafir gibi girer. Hesap burada açılmaz.
+      var gir = function (b) { if (TR === t && !t.h) trAra(t, 'tirman', { surekli: true, ayar: tirmanAyar(), kimlik: b || undefined }); };
+      if (OSAGLIK && ONL.rankedAcik && ONL.rankedAcik() && ONL.rankedGirisVar()) ONL.rankedBelge().then(gir, function () { gir(); }); else gir();
+      return;
+    }
     ONL.rankedBelge(t.belgeRed).then(function (b) { if (TR === t && !t.h) { t.belgeRed = false; trAra(t, AG.RANKED.mod, { surekli: true, belge: b }); } }, function () { if (TR === t) trTekrar(t); }); // ağ ya da Firebase yok: yeniden dene
   }
   function trTekrar(t) { t.h = null; t.deneme++; clearTimeout(t.zam); t.zam = setTimeout(function () { if (TR === t) trGir(); }, Math.min(10000, 1000 * t.deneme)); }
@@ -163,6 +167,7 @@
     try {
       fetch(ODA.adres('/oda/saglik'), { method: 'GET', credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (j) {
         var kuyu = !(j && typeof j.kuyu === 'string') || j.kuyu === W.KuyuYaris.imza(); // v0.99.127: sunucunun kuyuları başka sürümden → "yakında" (eski sunucu alanı göndermez)
+        OSAGLIK = !!(j && j.odul === true); // v0.99.128: sunucu ödülleri tutuyor mu
         RSAGLIK = j && j.tirmanRanked === true && kuyu ? 'var' : 'yok';
         son(kuyu && j && Array.isArray(j.eslesmeModlar) && j.eslesmeModlar.indexOf('tirman') >= 0 ? 'var' : 'yok', true);
       }, function () { son('yok', false); });

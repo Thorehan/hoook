@@ -10,7 +10,7 @@
 |---|---|
 | Uygulama kullanıcı verisi topluyor ya da paylaşıyor mu? | Evet |
 | Toplanan bütün veriler aktarımda şifreleniyor mu? | Evet (HTTPS; WebSocket'ler WSS) |
-| Kullanıcı verilerinin silinmesini isteyebilir mi? | Evet: mağaza sayfasındaki geliştirici e-postası; sıralama ve istatistik 60 günde, 60 gün güncellenmeyen rank kaydı kendiliğinden silinir; arkadaş odası ve canlı maç verisi saklanmaz (tırmanma Ranked'inin sonucu rank kaydına işlenir) |
+| Kullanıcı verilerinin silinmesini isteyebilir mi? | Evet: mağaza sayfasındaki geliştirici e-postası; sıralama ve istatistik 60 günde, 60 gün güncellenmeyen rank kaydı ve 24 ay hareketsiz kalan yarış sayaçları ile ödüller kendiliğinden silinir; arkadaş odası ve canlı maç verisi saklanmaz (tırmanma Ranked'inin sonucu rank kaydına işlenir) |
 | Hesap oluşturma | Yok (anonim kimlik; kullanıcı adı/parola yok). Hesap silme bağlantısı sorusu: hesap oluşturulmadığı için "uygulama hesap oluşturmaz". |
 | Aileler politikası / çocuk hedefi | Hayır (13+) |
 
@@ -19,7 +19,7 @@
 | Veri türü | Toplanan | Paylaşılan | Amaç | İsteğe bağlı mı | Kaynak |
 |---|---|---|---|---|---|
 | Kişisel bilgi → Ad (takma ad) | ✔ | ✘ | Uygulama işlevi (sıralama, arkadaş odası, canlı maç rakibi görür) | Hayır (varsayılan "Climber"), değiştirilebilir | Oyun |
-| Uygulama etkinliği → Uygulama içi etkileşimler | ✔ | ✔ (reklam etkileşimleri, Google) | Analiz (bölüm toplamları), uygulama işlevi (puan, maç konumu, tırmanma Ranked'inin rank kaydı: puan, güç, maç sayıları, sezon), reklam (gösterim/izleme/tıklama) | İstatistik kapatılabilir; reklam yalnız izlenirse | Oyun + AdMob |
+| Uygulama etkinliği → Uygulama içi etkileşimler | ✔ | ✔ (reklam etkileşimleri, Google) | Analiz (bölüm toplamları), uygulama işlevi (puan, maç konumu, tırmanma Ranked'inin rank kaydı: puan, güç, maç sayıları, sezon; yarış başarımlarının sayaçları ve kazanılan ödüller), reklam (gösterim/izleme/tıklama) | İstatistik kapatılabilir; reklam yalnız izlenirse | Oyun + AdMob |
 | Uygulama bilgileri ve performans → Çökme kayıtları, Tanılama | ✔ | ✔ (Google) | Reklam (SDK tanılaması), sahtekârlık önleme | Yalnız reklam izlenirse | AdMob |
 | Cihaz ya da diğer kimlikler → Reklam kimliği / cihaz kimliği | ✔ | ✔ (Google) | Reklam, analiz (reklam ölçümü), sahtekârlık önleme ve güvenlik; kişiselleştirme yalnız rızayla | Reklam izlenirse; kullanıcı cihazda silebilir | AdMob |
 | Cihaz ya da diğer kimlikler → anonim Firebase kimliği | ✔ | ✘ | Uygulama işlevi (sıralama, rank kaydı), analiz | Çevrim içi özellikler | Oyun |
@@ -27,6 +27,8 @@
 | Konum (kesin), kişiler, fotoğraf, ses, dosyalar, takvim, finans, sağlık, mesajlar, e-posta, web geçmişi | ✘ | ✘ | — | — | — |
 
 **Rank kaydı (v0.99.113–116, tırmanma Ranked denemesi; `privacy.html` §4):** anonim kimliğe bağlı satır (rank puanı, gizli güç, maç sayıları, en yüksek kademe, sezon, puan yazılmayan maç sayısı, son maçın rastgele kodu, güncelleme zamanı); 60 gün güncellenmezse silinir. Aynı iki oyuncunun günlük maç sayısı için iki kimlikten üretilen tek yönlü kod en çok 2 gün durur. IP adresi saklanmaz: özeti yalnız açık bağlantıyla birlikte tutulur. Yeni veri türü gerektirmez: yukarıdaki "uygulama içi etkileşimler" ve "anonim Firebase kimliği" satırları kapsar. Ranked mağaza sürümünde kapalıysa bu paragraf ve iki satırdaki rank sözü çıkarılır.
+
+**Yarış sayaçları ve ödüller (v0.99.128; `privacy.html` §4):** aynı anonim kimliğe bağlı bir sayaç satırı (maç, galibiyet, üç TAM, düşmeden bitirme, en kısa süre, son maçın rastgele kodu, güncelleme zamanı) ve kazanılan ödüllerin listesi (ad, değer, tarih). 24 ay hareketsizse silinir. Yeni veri türü yok: Uygulama etkinliği ve anonim kimlik satırlarına girer.
 
 ⚑ **Yaklaşık konum:** Google'ın rehberi, AdMob SDK'sının IP adresinden yaklaşık konum türettiğini ve bunun "yaklaşık konum" olarak bildirilmesini önerir (geçmiş sürümlerde böyleydi). Çıkıştan önce rehberle teyit edilir; bildirmemek ret sebebi olabilir, gereğinden fazla bildirmek değildir.
 

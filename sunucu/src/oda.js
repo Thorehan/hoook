@@ -8,6 +8,7 @@
 // nesne bu sırada uyumaz); diğer süreler (oda kapanışı, bekleme kopması, rövanş) depo alarmıyla.
 import { OdaCekirdek, ILETI_UST } from './oda-cekirdek.js';
 import { macYaz } from './tirman-rank.js';
+import { macSay, odaOyuncu } from './tirman-odul.js';
 
 const RANK_BEKLE = 3000, RANK_DENEME = 6; // sonuç iletisi rank yazımını en çok 3 sn bekler; yazılamazsa 5, 10, 15 … sn sonra yeniden
 
@@ -25,8 +26,10 @@ export class Oda {
       let b = {}; try { b = await istek.json(); } catch (e) { /* boş */ }
       for (const ws of this.ctx.getWebSockets()) { ws.serializeAttachment({ koltuk: null, eski: true }); try { ws.close(1000, 'yeni oda'); } catch (e) { /* */ } }
       await this.ctx.storage.deleteAll(); this.sonAlarm = undefined;
+      let oy = null; // v0.99.128: iki oyuncunun sunucudaki ödülleri (tablo ya da D1 yoksa null: ödüller sayılmaz ve süzülmez)
+      if (b.eslesme && b.oyuncu) try { oy = await odaOyuncu(this.env, b.oyuncu, Date.now()); } catch (e) { oy = null; }
       // v0.99.61: eşleşme odası (kuyruk.js kurar): iki koltuk jetonlu, iki jeton döner
-      const y = b.eslesme ? this.C.kurEslesme(String(b.kod || ''), b.mod, Date.now(), b.ayar, b.ranked) : [this.C.kur(String(b.kod || ''), b.mod, Date.now())];
+      const y = b.eslesme ? this.C.kurEslesme(String(b.kod || ''), b.mod, Date.now(), b.ayar, b.ranked, oy) : [this.C.kur(String(b.kod || ''), b.mod, Date.now())];
       await this._isle({ giden: [], kapat: [] });
       return new Response(JSON.stringify(b.eslesme ? { token: y[0], token2: y[1] } : { token: y[0] }), { headers: { 'Content-Type': 'application/json' } });
     }
@@ -79,11 +82,27 @@ export class Oda {
     } catch (e) { y = null; }
     clearTimeout(z); this.rankYaziyor = false; this.C.kalici = true;
     if (this.C.D !== D) return; // oda bu arada yeniden kuruldu
-    if (!y) { is.deneme++; if (is.deneme >= RANK_DENEME) { R.is = null; R.k = null; } else is.sonra = Date.now() + 5000 * is.deneme; }
+    const oi = D.odulIs; // v0.99.128: başarım sayımı rank yazılınca; puan yazılmayan (günde 4. ve sonraki) maç sayılmaz
+    if (oi && y) { oi.bekle = false; if (y.kuran.sinir || y.misafir.sinir) oi.L = []; }
+    if (!y) { is.deneme++; if (is.deneme >= RANK_DENEME) { R.is = null; R.k = null; if (oi) oi.L = []; } else is.sonra = Date.now() + 5000 * is.deneme; }
     else { R.is = null; R.k = null; } // gizlilik: yazılınca kimlikler silinir
     const L = ['kuran', 'misafir'].map(k => [k, y ? Object.assign({ t: 'rank' }, y[k]) : { t: 'rank', bekliyor: true }]);
     const i = c.giden.findIndex(x => x[1].t === 'sonuc');
     if (i >= 0) c.giden.splice(i + 1, 0, ...L); else if (y) c.giden.push(...L);
+  }
+  // Başarım sayımı (v0.99.128, tirman-odul.js): "sonuc" ve "rank" iletileri gittikten sonra; yazılamazsa alarmla yeniden denenir, aynı maç iki kez sayılmaz.
+  async _odulYaz() {
+    const D = this.C.D, oi = D && D.odulIs;
+    if (!oi || !oi.L.length || oi.bekle || this.odulYaziyor || Date.now() < oi.sonra) return;
+    this.odulYaziyor = true;
+    const c = { giden: [], kapat: [] };
+    try {
+      await this.ctx.storage.put('d', D); // iş kaybolmasın
+      while (oi.L.length) { const x = oi.L[0], K = await macSay(this.env, x.uid, x.mac, x.o, Date.now()); oi.L.shift(); if (K && this.C.D === D) c.giden.push([x.k, { t: 'odul', kazan: K }]); }
+      oi.deneme = 0; oi.sonra = 0;
+    } catch (e) { oi.deneme++; if (oi.deneme >= RANK_DENEME) { oi.L = []; oi.deneme = 0; oi.sonra = 0; } else oi.sonra = Date.now() + 5000 * oi.deneme; }
+    this.odulYaziyor = false; if (this.C.D !== D) return;
+    this.C.kalici = true; await this._isle(c);
   }
   async _isle(c) {
     if (this.C.D && this.C.D.ranked && this.C.D.ranked.is) await this._rankYaz(c);
@@ -95,5 +114,6 @@ export class Oda {
     if (al !== this.sonAlarm) { this.sonAlarm = al; if (al == null) await this.ctx.storage.deleteAlarm(); else await this.ctx.storage.setAlarm(al); }
     if (this.C.macta() && !this.tik) this.tik = setInterval(() => { this._isle(this.C.zaman(Date.now())); }, 1000);
     else if (!this.C.macta() && this.tik) { clearInterval(this.tik); this.tik = null; }
+    await this._odulYaz();
   }
 }

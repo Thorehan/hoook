@@ -3,6 +3,9 @@
    Saf kurallar: rank çerçevesi ve rozeti, sezon kostümü, dört başarım, kombo izleri. Çizimler js/odul-ciz.js.
    Sahiplik, kuşanma ve ilerleme yalnız deneme kaydında (save.yaris.kazan); gerçek koleksiyona (save.dolap) ve cüzdana yazılmaz.
      kazan: { mac, galip, enSeri, temiz, hizli, sahip: [kimlik], kusan: { tür: kimlik ya da aile }, gordu: [kimlik], rank: { sezon, puan, mac, enIyi } | null, sezon: { 'YYYY-MM': basamak } }
+   v0.99.128 (Görev 51, docs/yaris.md → "Sunucuda saklanan ödüller"): hesabı olan oyuncuda sayaçları ve ödülleri sunucu tutar (sunucu/src/tirman-odul.js, bu dosyanın
+   artis ve hak kurallarıyla); burada yalnız son bilinen kopya durur. kazan.hesap: kopyanın hangi hesaba ait olduğu (kısa özet; yoksa misafir), kazan.misafir:
+   hesap açılmadan önce ya da eski hesapla bu cihazda kazanılanlar { sahip, sezon } (yalnız bu cihazda görünür, sunucuya ve rakibe gitmez).
    Rank ve sezon bilgisi yalnız sunucunun yanıtından girer (rankYaz): GET /tirman/rank ya da maç sonundaki "rank" iletisi. */
 (function (root) {
   'use strict';
@@ -57,7 +60,7 @@
     { id: 'hizli', esya: 'bas-ruzgar', metin: 'Canlı maçta bitişe {n} sn altında var', hedef: AYAR.hizliSn }];
 
   // ---------- kayıt ----------
-  function bos() { return { mac: 0, galip: 0, enSeri: 0, temiz: 0, hizli: null, sahip: [], kusan: {}, gordu: [], rank: null, sezon: {} }; }
+  function bos() { return { mac: 0, galip: 0, enSeri: 0, temiz: 0, hizli: null, sahip: [], kusan: {}, gordu: [], rank: null, sezon: {}, hesap: null, misafir: null }; }
   function oku(save) { return (save && save.yaris && save.yaris.kazan) || bos(); } // yalnız okur, kayıt açmaz
   function kayit(save) {
     if (!save.yaris) save.yaris = { en: null, kos: 0 };
@@ -65,14 +68,16 @@
     for (var a in b) if (k[a] === undefined) k[a] = b[a];
     return k;
   }
+  // Sezon kostümünün basamağı: hesaptaki ile bu cihazda misafirken kazanılanın yükseği (yoksa null)
+  function sezonB(K, ay) { var a = K.sezon[ay], b = K.misafir && K.misafir.sezon ? K.misafir.sezon[ay] : null; return a == null ? (b == null ? null : b) : b == null ? a : Math.max(a, b); }
   function kademeNo(K) { return K.rank ? RNK.kademe(K.rank.puan) : 0; }
   function rankVar(K) { return !!(K.rank && K.rank.mac > 0); }
   function sahip(save, id) {
     var it = DIZIN[id], K = oku(save); if (!it) return false;
     if (it.yaris === 'bas') return true;
     if (it.yaris === 'rank') return rankVar(K) && it.kademe === kademeNo(K); // hep bugünkü kademenin çerçevesi ve rozeti
-    if (it.yaris === 'sezon') return K.sezon[it.yarisSezon] === it.kademe;
-    return K.sahip.indexOf(id) >= 0;
+    if (it.yaris === 'sezon') return sezonB(K, it.yarisSezon) === it.kademe;
+    return K.sahip.indexOf(id) >= 0 || !!(K.misafir && K.misafir.sahip.indexOf(id) >= 0);
   }
   // Kuşanılan ödüller: { tür: kimlik }. Rank çerçevesi ve rozeti aile olarak saklanır, kademe değişince görünüm de değişir.
   function kusanilan(save) {
@@ -95,7 +100,7 @@
     if (!it.aile) return true;
     var K = oku(save);
     if (it.yaris === 'rank') return it.kademe === kademeNo(K);
-    var v = K.sezon[it.yarisSezon];
+    var v = sezonB(K, it.yarisSezon);
     if (v == null && it.yarisSezon !== simdiSezon(K) && !(rankVar(K) && K.rank.sezon === it.yarisSezon)) return false; // gelecek sezon hiç görünmez; geçen sezon yalnız kazanıldıysa (ya da sonucu beklenirken)
     return it.kademe === (v != null ? v : adayBasamak(K, it.yarisSezon));
   }
@@ -109,23 +114,69 @@
   function ver(K, id, L) { if (K.sahip.indexOf(id) < 0) { K.sahip.push(id); L.push(id); } }
   // Canlı maç bitti. o: { canli, kazandi, neden: tepe|sure|terk|kopma|gecersiz, bitti (bitişe vardı), sure (sn), donus (düşüş), seri (üç TAM fırlatması) }
   // Galibiyet her canlı galibiyette, diğer üçü yalnız biten maçta (tepe ya da süre) sayılır. Dönüş: yeni açılan kimlikler
+  // Hesaplı oyuncuda (kazan.hesap) burada sayılmaz: sunucu sayar, kazanYaz okur.
   function macYaz(save, o) {
-    if (!o || o.canli !== true) return [];
-    var biten = o.neden === 'tepe' || o.neden === 'sure', K, L = [];
-    if (!biten && !o.kazandi) return L; // çıkılan, kopan ya da reddedilen maç
-    K = kayit(save); K.mac++;
-    if (o.kazandi) K.galip++;
-    if (biten) {
-      K.enSeri = Math.max(K.enSeri, o.seri | 0);
-      if (o.bitti && !(o.donus > 0)) K.temiz++;
-      if (o.bitti && o.sure > 0 && (K.hizli == null || o.sure < K.hizli)) K.hizli = Math.round(o.sure * 100) / 100;
+    var A = artis(o), K, L = [], h; if (!A || oku(save).hesap) return L;
+    K = kayit(save); K.mac++; K.galip += A.galip; K.enSeri = Math.max(K.enSeri, A.enSeri); K.temiz += A.temiz;
+    if (A.hizli != null && (K.hizli == null || A.hizli < K.hizli)) K.hizli = A.hizli;
+    h = hak(K, [], ''); for (var id in h) ver(K, id, L);
+    return L;
+  }
+  // Bir maçın sayaçlara katkısı ya da null (sayılmaz). İstemci (misafir) ve sunucu (tirman-odul.js) aynı kuralı kullanır.
+  function artis(o) {
+    if (!o || o.canli !== true) return null;
+    var biten = o.neden === 'tepe' || o.neden === 'sure';
+    if (!biten && !o.kazandi) return null; // çıkılan, kopan ya da reddedilen maç
+    return { galip: o.kazandi ? 1 : 0, enSeri: biten ? Math.max(0, o.seri | 0) : 0, temiz: biten && o.bitti && !(o.donus > 0) ? 1 : 0, hizli: biten && o.bitti && o.sure > 0 ? Math.round(o.sure * 100) / 100 : null };
+  }
+  // Hak edilen ödüller { kimlik: değer }: S sayaçlar (mac, galip, enSeri, temiz, hizli) ya da null; R rank satırları [{ sezon, mac, enIyi }]; sezon: şimdiki.
+  // Biten sezon 'sezon-YYYY-MM' olarak, değeri en yüksek kademe: sunucu kostümleri tanımak zorunda değil, yeni sezon Worker dağıtımı istemez.
+  function hak(S, R, sezon) {
+    var o = {};
+    if (S) { BASARIM.forEach(function (b) { if (tamam(S, b)) o[b.esya] = 0; }); if (S.mac >= AYAR.izMac) o['kombo-koz'] = 0; }
+    (R || []).forEach(function (r) {
+      if (!(r.mac > 0)) return;
+      if (r.enIyi >= AYAR.izKademe) o['kombo-serit'] = 0;
+      if (r.sezon < sezon && r.mac >= AYAR.sezonMac) o['sezon-' + r.sezon] = r.enIyi;
+    });
+    return o;
+  }
+  // Rakibe gösterilebilir mi (oda sunucusu, eşleşme odası): ödül olmayan eşya hep; ödül yalnız sunucudaki kayıtta varsa. b: { odul: { kimlik: değer }, puan, mac } ya da null (misafir)
+  function izinli(b, id) {
+    var it = DIZIN[id], o = b && b.odul; if (!it || it.yaris === 'bas') return true; if (!o) return false;
+    if (it.yaris === 'rank') return b.mac > 0 && RNK.kademe(b.puan) === it.kademe;
+    if (it.yaris === 'sezon') return o['sezon-' + it.yarisSezon] != null && basamak(o['sezon-' + it.yarisSezon]) === it.kademe;
+    return o[id] != null;
+  }
+  // Sunucudaki kayıt (GET /tirman/rank → kazan ya da maç sonundaki "odul" iletisi): { mac, galip, enSeri, temiz, hizli, odul: { kimlik: değer } }. hesap: hesabın kısa özeti.
+  // Kopyanın yerine geçer. Hesap ilk kez gelince ya da değişince bu cihazda o ana dek kazanılan ödüller kazan.misafir'e ayrılır (yalnız bu cihazda görünür).
+  // Dönüş: yeni açılan kimlikler
+  function kazanYaz(save, v, hesap) {
+    var L = [], s = function (x) { return typeof x === 'number' && isFinite(x) && x >= 0; };
+    if (!v || typeof v !== 'object' || !hesap || !s(v.mac) || !s(v.galip) || !s(v.enSeri) || !s(v.temiz) || !v.odul || typeof v.odul !== 'object') return L;
+    var K = kayit(save), once = {}, onceB = {}, id, ay;
+    for (ay in SEZON_KOSTUM) onceB[ay] = sezonB(K, ay);
+    ESYA.forEach(function (it) { if (it.yaris !== 'rank' && sahip(save, it.id)) once[it.id] = 1; });
+    if (K.hesap !== hesap && (K.sahip.length || Object.keys(K.sezon).length)) {
+      var M = K.misafir || (K.misafir = { sahip: [], sezon: {} });
+      K.sahip.forEach(function (q) { if (M.sahip.indexOf(q) < 0) M.sahip.push(q); });
+      for (ay in K.sezon) M.sezon[ay] = Math.max(K.sezon[ay], M.sezon[ay] == null ? 0 : M.sezon[ay]);
     }
-    BASARIM.forEach(function (b) { if (tamam(K, b)) ver(K, b.esya, L); });
-    if (K.mac >= AYAR.izMac) ver(K, 'kombo-koz', L);
+    if (K.hesap && K.hesap !== hesap) K.rank = null;
+    K.hesap = hesap; K.mac = v.mac; K.galip = v.galip; K.enSeri = v.enSeri; K.temiz = v.temiz; K.hizli = s(v.hizli) ? v.hizli : null; K.sahip = []; K.sezon = {};
+    for (id in v.odul) {
+      var m = /^sezon-(\d{4}-\d{2})$/.exec(id);
+      if (m) { if (SEZON_KOSTUM[m[1]] && s(v.odul[id])) K.sezon[m[1]] = basamak(v.odul[id]); }
+      else if (DIZIN[id] && (DIZIN[id].yaris === 'basarim' || DIZIN[id].yaris === 'iz')) K.sahip.push(id);
+    }
+    for (ay in SEZON_KOSTUM) { var a = SEZON_KOSTUM[ay] + '-'; if (onceB[ay] != null && K.kusan.atki === a + onceB[ay]) K.kusan.atki = a + sezonB(K, ay); } // basamak yükseldiyse kuşanılan da
+    ESYA.forEach(function (it) { if (it.yaris !== 'rank' && it.yaris !== 'bas' && !once[it.id] && sahip(save, it.id)) L.push(it.id); });
     return L;
   }
   function tamam(K, b) { return b.id === 'hizli' ? K.hizli != null && K.hizli < AYAR.hizliSn : deger(K, b) >= b.hedef; }
   function deger(K, b) { return b.id === 'galip' ? K.galip : b.id === 'seri' ? K.enSeri : b.id === 'temiz' ? K.temiz : K.hizli; }
+  // Bu cihazda artık oturum yok (oturum silindi ya da kayıt yedek koduyla başka cihaza geldi): son bilinen kopya kalır, sayım yeniden misafir gibi cihazda sürer
+  function ayril(save) { var K = oku(save); if (!K.hesap) return false; K.hesap = null; return true; }
   // Sunucunun rank yanıtı: { sezon: 'YYYY-MM', puan, mac, enIyi, gecen?: { sezon, mac, enIyi } }. Eksik ya da bozuk yanıt hiçbir şey vermez.
   // Sezon kostümü yalnız sunucu yeni sezona geçtiğini söyleyince verilir: biten sezonun sonucu "gecen" alanından (v0.99.120),
   // o alan yoksa sunucunun o sezon için verdiği son yanıttan. Dönüş: yeni açılan kimlikler
@@ -135,10 +186,11 @@
     if (!gecerli(v) || !(v.puan >= 0)) return L;
     var e = oku(save).rank; if (e && v.sezon < e.sezon) return L; // geciken eski yanıt
     var K = kayit(save);
-    if (gecerli(v.gecen) && v.gecen.sezon < v.sezon) sezonVer(K, v.gecen, L);
-    if (e && e.sezon < v.sezon && !(gecerli(v.gecen) && v.gecen.sezon === e.sezon)) sezonVer(K, e, L); // sunucunun o sezon için verdiği son yanıt
+    var yerel = !K.hesap && !v.kazan; // hesaplı kayıtta ödülü sunucu verir (kazanYaz); burada yalnız rank yazılır
+    if (yerel && gecerli(v.gecen) && v.gecen.sezon < v.sezon) sezonVer(K, v.gecen, L);
+    if (yerel && e && e.sezon < v.sezon && !(gecerli(v.gecen) && v.gecen.sezon === e.sezon)) sezonVer(K, e, L); // sunucunun o sezon için verdiği son yanıt
     K.rank = { sezon: v.sezon, puan: Math.floor(v.puan), mac: Math.floor(v.mac), enIyi: v.enIyi };
-    if (v.mac > 0 && Math.max(v.enIyi, kademeNo(K)) >= AYAR.izKademe) ver(K, 'kombo-serit', L);
+    if (yerel && v.mac > 0 && Math.max(v.enIyi, kademeNo(K)) >= AYAR.izKademe) ver(K, 'kombo-serit', L);
     return L;
   }
   function sezonVer(K, s, L) {
@@ -152,22 +204,22 @@
   // [{ id, esya, metin, v (metin değişkenleri), a, b (ilerleme), tamam }]: dört başarım ve iki kombo izi
   function liste(save) {
     var K = oku(save), L = BASARIM.map(function (b) {
-      var t = K.sahip.indexOf(b.esya) >= 0, d = deger(K, b);
+      var t = sahip(save, b.esya), d = deger(K, b);
       return { id: b.id, esya: b.esya, metin: b.metin, v: { n: b.hedef }, a: b.id === 'hizli' ? d : Math.min(b.hedef, d), b: b.hedef, tamam: t };
     });
-    L.push({ id: 'izKademe', esya: 'kombo-serit', metin: 'Ranked\'de {k} kademesine ulaş', v: { k: RNK.KADEMELER[AYAR.izKademe].ad }, a: K.sahip.indexOf('kombo-serit') >= 0 ? 1 : 0, b: 1, tamam: K.sahip.indexOf('kombo-serit') >= 0 });
-    L.push({ id: 'izMac', esya: 'kombo-koz', metin: '{n} canlı maç', v: { n: AYAR.izMac }, a: Math.min(AYAR.izMac, K.mac), b: AYAR.izMac, tamam: K.sahip.indexOf('kombo-koz') >= 0 });
+    L.push({ id: 'izKademe', esya: 'kombo-serit', metin: 'Ranked\'de {k} kademesine ulaş', v: { k: RNK.KADEMELER[AYAR.izKademe].ad }, a: sahip(save, 'kombo-serit') ? 1 : 0, b: 1, tamam: sahip(save, 'kombo-serit') });
+    L.push({ id: 'izMac', esya: 'kombo-koz', metin: '{n} canlı maç', v: { n: AYAR.izMac }, a: Math.min(AYAR.izMac, K.mac), b: AYAR.izMac, tamam: sahip(save, 'kombo-koz') });
     return L;
   }
   // Sezon kostümü vitrini: { sezon, aile, aday (şimdiki basamak ya da null), sahip (basamak ya da null), mac }
   function vitrin(save, sezon) {
     var K = oku(save), s = sezon || simdiSezon(K); if (!SEZON_KOSTUM[s]) return null;
-    return { sezon: s, aile: SEZON_KOSTUM[s], basamak: BASAMAK, sahip: K.sezon[s] != null ? K.sezon[s] : null, mac: K.rank && K.rank.sezon === s ? K.rank.mac : 0,
+    return { sezon: s, aile: SEZON_KOSTUM[s], basamak: BASAMAK, sahip: sezonB(K, s), mac: K.rank && K.rank.sezon === s ? K.rank.mac : 0,
       aday: K.rank && K.rank.sezon === s && K.rank.mac >= AYAR.sezonMac ? basamak(K.rank.enIyi) : null };
   }
 
   var api = { ay: function () { return new Date(Date.now() + 108e5).toISOString().slice(0, 7); }, ACIK: ACIK, AYAR: AYAR, ESYA: ESYA, BASARIM: BASARIM, SEZON_KOSTUM: SEZON_KOSTUM, KOMBO_BAS: KOMBO_BAS, basamak: basamak, basamakAd: basamakAd, benim: function (id) { return !!DIZIN[id]; },
-    oku: oku, sahip: sahip, kusanilan: kusanilan, kusan: kusan, birak: birak, gorunur: gorunur, goruldu: goruldu, gor: gor, macYaz: macYaz, rankYaz: rankYaz, liste: liste, vitrin: vitrin,
+    oku: oku, sahip: sahip, kusanilan: kusanilan, kusan: kusan, birak: birak, gorunur: gorunur, goruldu: goruldu, gor: gor, macYaz: macYaz, artis: artis, hak: hak, izinli: izinli, kazanYaz: kazanYaz, ayril: ayril, rankYaz: rankYaz, liste: liste, vitrin: vitrin,
     rank: function (save) { var K = oku(save); return rankVar(K) ? { kademe: kademeNo(K), puan: K.rank.puan, sezon: K.rank.sezon, enIyi: K.rank.enIyi } : null; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuOdul = api;

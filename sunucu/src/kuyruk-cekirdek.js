@@ -10,6 +10,7 @@
 // v0.99.113 (Görev 41): tırmanma Ranked denemesi: ara {p, mod: 'tirman-ranked', belge} (Firebase kimlik belgesi) · yokla (istemci 10 sn'de bir:
 // aralık genişledi, yeniden bak). Rank puanı en yakın olanla eşleşir (AG.RANKED.olcu), aralık bekledikçe genişler (AG.rankedAralik). Ek hata kodları:
 // kimlik (belge yok ya da geçersiz) · yakinda (rank tablosu yok).
+// v0.99.128 (Görev 51): mod 'tirman' aramasında belge isteğe bağlı: hesabı olan oyuncunun başarımları sunucuda sayılsın. Geçersizse hata yok, misafir gibi girer.
 import AG from '../../js/kapisma-ag.js';
 
 export const KUYRUK_OMUR = 60e3; // bir arama en çok 60 sn bekler (istemci 15 sn'de bota düşer; bu yalnız asılı kalmış soketler için)
@@ -24,7 +25,11 @@ export function araDogrula(m) {
   if (!AG.PROTOKOL_DESTEK.includes(m.p)) return { hata: 'surum' };
   if (m.mod === AG.RANKED.mod) return typeof m.belge === 'string' && m.belge ? { mod: 'tirman', p: m.p, ayar: AG.tirmanAyar({}), anahtar: AG.RANKED.mod, ranked: true, belge: m.belge } : { hata: 'kimlik' };
   if (!AG.ESLESME_MODLAR.includes(m.mod)) return { hata: 'gecersiz' };
-  if (m.mod === 'tirman') { const ayar = AG.tirmanAyar(m.ayar); return { mod: m.mod, p: m.p, ayar, anahtar: AG.kuyrukAnahtar(m.mod, ayar) }; }
+  if (m.mod === 'tirman') {
+    const ayar = AG.tirmanAyar(m.ayar), o = { mod: m.mod, p: m.p, ayar, anahtar: AG.kuyrukAnahtar(m.mod, ayar) };
+    if (typeof m.belge === 'string' && m.belge) o.belge = m.belge; // v0.99.128 (Görev 51): isteğe bağlı kimlik; yalnız başarımlar sayılsın diye
+    return o;
+  }
   return { mod: m.mod, p: m.p };
 }
 // Süresi dolmuş bekleyenler (kapatılacak)
@@ -63,6 +68,12 @@ export function esBulRanked(L, b, simdi) {
     if (!en || f < enF || (f === enF && a.t < en.a.t)) { en = x; enF = f; }
   }
   return en;
+}
+// Odaya giden kimlikler (v0.99.128, Görev 51; oda.js ödülleri okur): a kuran, b misafir. say: maç başarımlara sayılır mı; Sıradan'da aynı oyuncu ve
+// aynı ağdaki iki arama eşleşebilir ama sayılmaz (Ranked'de zaten eşleşmez).
+export function odaKimlik(a, b) {
+  const u = x => (x.ranked ? x.ranked.uid : x.uid) || null, g = x => x.ag || x.ip, ua = u(a), ub = u(b);
+  return { say: !(ua && ua === ub) && !(g(a) && g(a) === g(b)), kuran: ua, misafir: ub };
 }
 // Eşleşme odası adı: 24 onaltılık hane (96 bit; tahmin edilemez, D1'e yazılmaz)
 export function odaAdi() { return Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); }

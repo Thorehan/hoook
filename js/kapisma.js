@@ -299,7 +299,11 @@
     a.farkK = farkCarpan(this.fark, fb - fa); b.farkK = farkCarpan(this.fark, fa - fb);
   };
   // Ağ özeti (kapisma-ag.js ozet): sunucuya giden
-  Mac.prototype.ozet = function () { return AG.ozet(this.oy.durum()); };
+  Mac.prototype.ozet = function () {
+    var d = AG.ozet(this.oy.durum());
+    if (this.mod === 'tirman') { d.ds = this.oy.donus | 0; d.sr = (this.oy.s.h2Say && this.oy.s.h2Say.seri) | 0; } // v0.99.128: düşüş ve üç TAM sayısı (başarımları sunucu sayar)
+    return d;
+  };
   // Sunucunun kararı (ağ): kazanan 'oy' | 'rakip' | 'berabere'
   Mac.prototype.agSonuc = function (kazanan, neden) {
     if (this.bitti) return this.sonuc;

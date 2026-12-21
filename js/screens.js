@@ -1053,9 +1053,10 @@
       return '<button type="button" class="bugun-satir' + (r.tamam ? ' tamam' : '') + '" data-odul="' + it.id + '"><img class="yo-res" src="' + resim(it) + '" alt=""><span class="bg-yazi"><b>' + tx(it.ad) + '</b><small>' + tx(r.metin, r.v) + '</small></span>' +
         (r.tamam ? '<span class="bg-ik" aria-label="' + tx('kazanıldı') + '">' + IK.svg('tik') + '</span>' : '<span class="yo-say">' + i + '</span>') + '</button>';
     }).join('');
+    if (!OD.oku(save()).hesap) h += '<small class="yo-not">' + tx('Girişsiz oynarken ödüllerin yalnız bu cihazda durur.') + '</small>'; // v0.99.128
     $('odulIc').innerHTML = h;
   }
-  function odulAc() { odulKur(); odulCiz(); $('odulIc').scrollTop = 0; pencereAc('odulKatman'); $('odulBaslik').focus({ preventScroll: true }); }
+  function odulAc() { G.odulHesap(); odulKur(); odulCiz(); $('odulIc').scrollTop = 0; pencereAc('odulKatman'); $('odulBaslik').focus({ preventScroll: true }); }
   function odulYeniBildir(L) { if (L && L.length) toast(tx('Yeni ödül: {ad}', { ad: tx(window.KuyuEkonomi.item(L[0]).ad) }), 2200); }
   function openYarisma(tur) {
     home(true); // geçen haftanın lig ödülü ve sayılar tazelensin

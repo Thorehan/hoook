@@ -271,7 +271,7 @@ async function ucTesti() {
   ok(c[0][0] === 200 && c[0][1].tirmanRanked === false && c[0][1].eslesme === true && c[1][0] === 503, 'göç yapılmadan dağıtılırsa: Ranked kapalı görünür (503), öbür uçlar çalışır');
   ok(c[2][1].tirmanRanked === true, 'göç 002 (iki kez koşsa da) tabloyu kurar, yeniden dağıtım gerekmez');
   ok(c[3].join() === '25,50,75,100,125,150,175,200,200', 'göç 003 yokken puan bugünkü gibi yazılır, göçten sonra sınır başlar (' + c[3] + ')');
-  const cs = sql => sql.slice(sql.indexOf('CREATE TABLE IF NOT EXISTS tirman_cift')); ok(cs(oku('sunucu/schema.sql')).trim() === cs(oku('sunucu/goc/003-tirman-cift.sql')).trim(), 'schema.sql ile göç 003 aynı tablo');
+  const cs = sql => sql.slice(sql.indexOf('CREATE TABLE IF NOT EXISTS tirman_cift')).split('\n);')[0]; ok(cs(oku('sunucu/schema.sql')).trim() === cs(oku('sunucu/goc/003-tirman-cift.sql')).trim(), 'schema.sql ile göç 003 aynı tablo');
   const sutun = sql => sql.slice(sql.indexOf('CREATE TABLE IF NOT EXISTS tirman_rank')).split(');')[0];
   ok(sutun(oku('sunucu/schema.sql')) === sutun(oku('sunucu/goc/002-tirman-rank.sql')), 'schema.sql ile göç 002 aynı tablo');
 }
@@ -284,6 +284,7 @@ async function baytTesti() {
   try { kok = T.eskiKopya(ESKI); eskiOyun = git('js/game.js'); eskiEkran = git('js/screens.js'); eskiRank = git('js/rank.js'); eskiKap = git('js/kapisma.js'); } catch (e) { console.log('  atlandı: bayt karşılaştırması (' + ESKI + ' git ile alınamadı)'); atlanan++; return; }
   const E = { K: require(path.join(kok, 'sunucu/src/kuyruk.js')).Kuyruk, O: require(path.join(kok, 'sunucu/src/oda.js')).Oda, C: require(path.join(kok, 'sunucu/src/oda-cekirdek.js')).OdaCekirdek }, modlar = ['yaris', 'otuz', 'su', 'tirman'];
   const eski = await T.sabitRastgele(() => T.senaryo(E.K, E.O, E.C, modlar)), yeni = await T.sabitRastgele(() => T.senaryo(Kuyruk, Oda, OdaCekirdek, modlar));
+  const ic = ',"oyuncu":{"say":true,"kuran":null,"misafir":null}'; ok(yeni.filter(x => x.includes(ic)).length === 1, 'kuyruktan odaya giden iç istekte tek ek, tırmanmada: iki misafir (v0.99.128)'); yeni.forEach((x, i) => { yeni[i] = x.replace(ic, ''); });
   ok(eski.length === yeni.length && eski.every((x, i) => x === yeni[i]) && yeni.join('').length > 8000, 'sunucu iletileri (Yarış, 30 Saniye, Sudan Kaç, Sıradan tırmanma) v0.99.112 ile bayt bayt aynı');
   try { fs.rmSync(kok, { recursive: true, force: true }); } catch (e) { /* */ }
   const oyun = oku('js/game.js'), ekran = oku('js/screens.js');
@@ -293,7 +294,7 @@ async function baytTesti() {
   ok(!f1.length, 'bugünkü Ranked\'in oyun kodu aynı' + (f1.length ? ' (farklı: ' + f1 + ')' : ''));
   const f2 = farkli(ekran, eskiEkran, ['rankSayfa', 'rankProfil', 'sezonBak', 'kapRanked', 'kapBasla']);
   ok(!f2.length, 'bugünkü Ranked\'in ekran kodu aynı' + (f2.length ? ' (farklı: ' + f2 + ')' : ''));
-  ok(oku('js/rank.js') === eskiRank && oku('js/kapisma.js') === eskiKap, 'js/rank.js ve js/kapisma.js değişmedi');
+  ok(oku('js/rank.js') === eskiRank && oku('js/kapisma.js').replace(/  Mac\.prototype\.ozet = function \(\) \{\n    var d = AG\.ozet[^]*?\n  \};/, '  Mac.prototype.ozet = function () { return AG.ozet(this.oy.durum()); };') === eskiKap, 'js/rank.js değişmedi; js/kapisma.js\'de yalnız özet (tırmanmada iki sayaç)');
   // online kilidi
   const eskiW = global.window, yol = require.resolve('../js/online.js');
   const dene = g => { global.window = { KuyuGorunum: g }; delete require.cache[yol]; const O = require('../js/online.js'); return { r: O.rankedAcik() + ',' + O.acik(), O }; };
