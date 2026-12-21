@@ -34,6 +34,8 @@ v0.99.121 ile yeni sürüm, `?cila=0`, animasyonlar son hâlde, tuvaller gizli: 
 
 **v0.99.125'te bir istisna daha (Fable kararı, 21/12):** (6) Girişte ekran yüksekliği 480 px ve altındaysa logo 104 px'e küçülür, içerik üstten başlar ve kayar (`arayuz.css` → `#ekGiris`). Önce logonun üst 82–117 px'i kesikti ve kaydırınca da görünmüyordu. Kutu ve düğme boyları aynı; dört yatay boy, TR ve EN, kapalı ve açık denendi. Bu ekranın yatayı dışında fark yok (dikey 25 sahne × 2 boy: 50/50 aynı).
 
+**v0.99.126'da bir istisna daha (Fable Görev 49, 21/12):** (7) Dil seçiminde (`#ekDil`) aynı kural: yükseklik 480 px ve altındaysa logo 104 px, içerik üstten başlar ve kayar. Önce logo kutusu üstten 2–37 px, Ayarlar'dan açılınca (Geri düğmesiyle) 40–75 px taşıyordu. Kural yalnız kapalı görünüşte; dört yatay boy, Geri'li ve Geri'siz denendi. Dikey boylar ve açık görünüş piksel piksel aynı.
+
 ## 4. Kare süresi (tanıtım, ilk 4,5 sn; ortanca / p95 / 34 ms üstü; tek ölçüm)
 
 | CPU | kapalı | açık |
@@ -55,5 +57,5 @@ Duman denemesi (gerçek Chrome, konsol 0 hata, dış istek yok): **kapalı geçt
 
 - Yedi dilim tamam, hepsi anahtarın arkasında. Öntanımlı yapılması ayrı karar (Törehan'ın telefonda bakmasından sonra).
 - Rank ödülleri sayfası (`?yaris=2`) ve öğretim ekranları (`?yaris=2`) bu dizinin dışında kaldı.
-- **Yatay dil seçimi (kapalı görünüş, sıradaki bir sürüme katılacak; Fable 21/12):** ilk açılıştaki dil ekranında logo kutusu üstten 22 px (844×390) ya da 37 px (640×360) taşıyor; düğmeler kullanılabiliyor. Çözüm: `#ekGiris`'teki v0.99.125 kuralının `#ekDil`'e de yazılması.
+- ~~Yatay dil seçimi (kapalı görünüş)~~: v0.99.126'da yapıldı (§3, yedinci istisna).
 - Telefonda denenmedi.

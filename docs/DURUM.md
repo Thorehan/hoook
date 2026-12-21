@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.125)
+## Son durum (v0.99.126)
 
+- **v0.99.126** (21/12/2026, Fable Görev 49): yatay telefonda ilk açılıştaki dil seçimi ekranının logosu artık kesilmiyor (girişteki kuralın aynısı). Yedinci bilinçli istisna (`docs/gorsel-dil/asama6/dilim7.md` §3).
 - **v0.99.125** (21/12/2026, Fable kararı): yatay telefonda giriş ekranının logosu artık kesilmiyor: küçülür, ekran üstten başlar ve kayar. Altıncı bilinçli istisna (`docs/gorsel-dil/asama6/dilim7.md` §3).
 - **v0.99.124** (21/12/2026, Fable kararı): bugünkü görünüşte iki eski kusur düzeldi: Bugün'de "alındı" tiki elips yerine daire; yatay telefonda açılış logosu küçülür, yükleme çubuğu ve yazısı ekranda kalır. Dördüncü ve beşinci bilinçli istisna (`docs/gorsel-dil/asama6/dilim7.md` §3).
 - **v0.99.123** (21/12/2026): tırmanma Ranked'de (`?yaris=2`) dürüst kazananın maçı kuyuların yaklaşık %6'sında "şüpheli" sayılıyor, iki tarafa da puan yazılmıyordu (v0.99.113'ten beri); düzeltildi. Worker 21/12'de dağıtıldı (sürüm 6122d8f8), sunucuda da geçerli. Ayrıntı `docs/yaris.md` → Hile sınırı.
