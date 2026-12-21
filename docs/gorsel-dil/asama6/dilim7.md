@@ -32,6 +32,8 @@ v0.99.121 ile yeni sürüm, `?cila=0`, animasyonlar son hâlde, tuvaller gizli: 
 
 **v0.99.124'te iki istisna daha (Fable kararı, 21/12):** (4) Bugün'de günlük girişin "alındı" tiki satırda esneyip elips oluyordu (140×36), artık 36×36 daire (`arayuz.css` → `.giris-satir .g-alindi`). (5) Açılışta ekran yüksekliği 480 px ve altındaysa logo küçülür (`ekranlar.css`); 844×390, 667×375, 640×360 ve 932×430'da çubuk, yazı ve sürüm çakışmadan sığar. Dikey boylarda açılış aynı.
 
+**v0.99.125'te bir istisna daha (Fable kararı, 21/12):** (6) Girişte ekran yüksekliği 480 px ve altındaysa logo 104 px'e küçülür, içerik üstten başlar ve kayar (`arayuz.css` → `#ekGiris`). Önce logonun üst 82–117 px'i kesikti ve kaydırınca da görünmüyordu. Kutu ve düğme boyları aynı; dört yatay boy, TR ve EN, kapalı ve açık denendi. Bu ekranın yatayı dışında fark yok (dikey 25 sahne × 2 boy: 50/50 aynı).
+
 ## 4. Kare süresi (tanıtım, ilk 4,5 sn; ortanca / p95 / 34 ms üstü; tek ölçüm)
 
 | CPU | kapalı | açık |

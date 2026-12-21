@@ -1170,6 +1170,12 @@ button svg.ik { width: 22px; height: 22px; }
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48'%3E%3Cg fill='%232d3739'%3E%3Crect x='2' y='2' width='44' height='20' rx='3'/%3E%3Crect x='50' y='2' width='44' height='20' rx='3'/%3E%3Crect x='-22' y='26' width='44' height='20' rx='3'/%3E%3Crect x='26' y='26' width='44' height='20' rx='3'/%3E%3Crect x='74' y='26' width='44' height='20' rx='3'/%3E%3C/g%3E%3Cg fill='%23374245'%3E%3Crect x='4' y='2' width='40' height='2'/%3E%3Crect x='52' y='2' width='40' height='2'/%3E%3Crect x='-20' y='26' width='40' height='2'/%3E%3Crect x='28' y='26' width='40' height='2'/%3E%3Crect x='76' y='26' width='40' height='2'/%3E%3C/g%3E%3Cg fill='%23242d2f'%3E%3Crect x='4' y='20' width='40' height='2'/%3E%3Crect x='52' y='20' width='40' height='2'/%3E%3Crect x='-20' y='44' width='40' height='2'/%3E%3Crect x='28' y='44' width='40' height='2'/%3E%3Crect x='76' y='44' width='40' height='2'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 100% 100%, 100% 100%, 96px 48px; background-position: 0 0, 0 0, 50% 0; }
 #ekGiris .marka-logo.kucuk { margin-bottom: 0; }
+/* v0.99.125: yatay ya da çok kısa ekranda logo küçülür, içerik üstten başlar ve kayar (ortalama üstü kesiyordu, kaydırınca da görünmüyordu) */
+@media (max-height: 480px) {
+  #ekGiris { justify-content: flex-start; }
+  #ekGiris .marka-logo.kucuk { width: 104px; margin-top: auto; }
+  #ekGiris .giris-kart { margin-bottom: auto; }
+}
 #ekGiris .giris-kart { position: relative; overflow: visible; max-width: 360px; gap: 11px; padding: 40px 18px 16px; border-radius: 22px; background: var(--s-gece2);
   border: 3px solid var(--s-cizgi); box-shadow: 0 6px 0 var(--s-cizgi); text-align: center; transform-origin: 50% -30px;
   animation: girisIn .6s cubic-bezier(.3, 1.25, .5, 1) .1s both, panoSal 5s ease-in-out .7s infinite alternate; }
