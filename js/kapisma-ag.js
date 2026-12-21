@@ -39,14 +39,16 @@
   // v0.99.113 (Görev 41, docs/yaris.md → Ranked): tırmanma Ranked denemesi. Aramada mod adı RANKED.mod (ESLESME_MODLAR'da değil: eski sunucu
   // "gecersiz" der); odada mod yine 'tirman'. Tavan ve uzunluk sabit (TIRMAN varsayılanı). Eşleşme görünen rank puanına göre (Fable Görev 41);
   // olcu 'guc' yapılırsa gizli güce (Elo) göre. Aralık ±aralik, her adimMs'de +artis, herkesMs'den sonra sınırsız. yoklaMs: istemci bekleyeni bu aralıkla yeniden baktırır.
-  var RANKED = { mod: 'tirman-ranked', olcu: 'puan', aralik: 100, artis: 100, adimMs: 10000, herkesMs: 60000, yoklaMs: 10000, ciftUst: 3 }; // ciftUst (v0.99.116): aynı iki oyuncunun günde puana sayılan en çok maçı
+  var RANKED = { mod: 'tirman-ranked', olcu: 'puan', aralik: 100, artis: 100, adimMs: 10000, herkesMs: 60000, yoklaMs: 10000, ciftUst: 3, boyPay: 5 }; // ciftUst (v0.99.116): aynı iki oyuncunun günde puana sayılan en çok maçı
   function rankedAralik(ms) { return ms >= RANKED.herkesMs ? Infinity : RANKED.aralik + RANKED.artis * Math.floor(Math.max(0, ms) / RANKED.adimMs); }
   // Ranked'de makul()'e ek denetim: neden (metin) ya da null. onceki: aynı tarafın önceki özeti, n: gelen özet sayısı (bu dahil), boy: uzunluk m.
   // Yükseklik en yüksek noktadır, hiç azalmaz; bitiren en az uzunluk kadar yükselmiştir; istemci saniyede 2 özet yollar (en az 0,8 beklenir).
+  // boyPay (v0.99.123): bitiş çizgisi son halkanın altında; kuyuya göre istenen boydan en çok 4 m aşağıda kalır (1625'te kuyuların ~%6'sı). Paysız
+  // denetim o kuyularda her kazananı şüpheli sayıyordu.
   function rankedSupheli(d, onceki, n, boy) {
     if (onceki && d.m < onceki.m) return 'azalan';
     if (onceki && d.m - onceki.m > Math.max(0, d.T - onceki.T) * UST.tirmanis.diger + 60) return 'sicrama';
-    if (d.won && d.m < boy) return 'boy';
+    if (d.won && d.m < boy - RANKED.boyPay) return 'boy';
     if (d.won && n < d.bitisT * 0.8) return 'seyrek';
     return null;
   }

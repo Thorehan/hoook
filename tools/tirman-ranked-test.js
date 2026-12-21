@@ -46,6 +46,11 @@ function kuralTesti() {
   ok(sp(ozet(1, 20), null, 1, 1625) === null && sp(ozet(1.5, 40), ozet(1, 20), 2, 1625) === null, 'olağan akış şüpheli değil');
   ok(sp(ozet(2, 10), ozet(1, 20), 3, 1625) === 'azalan' && sp(ozet(2, 900), ozet(1.5, 20), 4, 1625) === 'sicrama', 'yükseklik azalırsa ya da sıçrarsa şüpheli');
   ok(sp(ozet(40, 1500, true, 40), ozet(39.5, 1490), 80, 1625) === 'boy' && sp(ozet(40, 1630, true, 40), ozet(39.5, 1600), 10, 1625) === 'seyrek' && sp(ozet(40, 1630, true, 40), ozet(39.5, 1600), 80, 1625) === null, 'bitiren kuyu boyunu tırmanmış ve akış göndermiş olmalı');
+  // v0.99.123: bitiş çizgisi kuyuya göre 1625'in birkaç m altında olabilir; hiçbir kuyuda çizgide biten şüpheli sayılmaz
+  let alt = 0, kotu = 0; const KY = require('../js/yaris.js');
+  for (let t = 1; t <= 3000; t++) { const b = Math.ceil(KY.kuyu((t * 2654435761) >>> 0, { hedefBoy: 1625 * 20 }).bitisM); if (b < 1625) alt++; if (sp(ozet(40, b, true, 40), ozet(39.5, b - 20), 80, 1625)) kotu++; }
+  ok(alt > 0 && kotu === 0, '3000 kuyuda bitiş çizgisine varan şüpheli değil (' + alt + ' kuyuda çizgi 1625 m altında, ' + kotu + ' yanlış)');
+  ok(sp(ozet(40, 1619, true, 40), ozet(39.5, 1600), 80, 1625) === 'boy', 'çizginin altında bitirdiğini söyleyen yine şüpheli');
 }
 
 // ---------- 2) puan ----------
