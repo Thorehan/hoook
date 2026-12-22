@@ -98,7 +98,7 @@ button.oyna {
   font-family: var(--font-oyun); font-weight: 800; font-size: 34px;
 }
 @media (hover: hover) { button.oyna:hover { background: #ff7c4d; } }
-button.oyna:active { transform: translateY(3px); box-shadow: 0 3px 0 #a83b16; }
+button.oyna.bas { transform: translateY(3px); box-shadow: 0 3px 0 #a83b16; }
 .bolum-rozet { display: flex; flex-direction: column; align-items: center; line-height: 1; background: rgba(255,255,255,.28); border-radius: 14px; padding: 6px 14px; }
 .bolum-rozet small { font-family: var(--font-metin); font-size: 11px; font-weight: 600; letter-spacing: .12em; }
 .bolum-rozet b { font-size: 26px; font-variant-numeric: tabular-nums; }
@@ -455,14 +455,14 @@ button.ana {
   transition: transform .08s, box-shadow .08s, filter .15s;
 }
 @media (hover: hover) { button.ana:hover { background: linear-gradient(180deg, #ff9862 0%, #ff7c4d 55%, #e65f31 100%); } }
-button.ana:active { transform: translateY(2px); box-shadow: 0 1px 0 #9c3a17, 0 4px 10px rgba(242,106,58,.2); }
-button:active { filter: brightness(.94); }
+button.ana.bas { transform: translateY(2px); box-shadow: 0 1px 0 #9c3a17, 0 4px 10px rgba(242,106,58,.2); }
+button.bas { filter: brightness(.94); }
 .katman > .kart button:not(.ana):not(.anahtar):not(.metin-btn), .katman-ust > .kart button:not(.ana):not(.anahtar):not(.metin-btn) {
   background: #222d2b; border-color: #3a4844;
 }
 @media (prefers-reduced-motion: reduce) {
   .katman > .kart, .katman-ust > .kart { animation: none; }
-  button.ana, button.ana:active { transition: none; transform: none; }
+  button.ana, button.ana.bas { transition: none; transform: none; }
 }
 /* iki düğmeli satırda biri gizliyse kalan tam genişlik (sıradan bağımsız) */
 .dur-iki:has(> button[hidden]) > button:not([hidden]) { grid-column: 1 / -1; }
@@ -491,7 +491,7 @@ button:active { filter: brightness(.94); }
   display: flex; align-items: flex-end; justify-content: center;
   background: none; border: none; box-shadow: none; border-radius: 0; color: inherit; -webkit-tap-highlight-color: transparent;
 }
-.dokun-alan:hover, .dokun-alan:active { background: none; transform: none; box-shadow: none; }
+.dokun-alan:hover, .dokun-alan:active, .dokun-alan.bas { background: none; transform: none; box-shadow: none; }
 .dokun-alan:focus-visible { outline: 2px solid var(--gok); outline-offset: -6px; border-radius: 20px; }
 .dokun-yazi { display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
 .dokun-yazi b {

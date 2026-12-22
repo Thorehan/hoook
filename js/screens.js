@@ -226,7 +226,23 @@
   function gecis(onceki, id) {
     var el = $(id); if (!el || reduceMotion || onceki === id || id === 'oyun' || id === 'ekAcilis') return;
     var a = SEKME_SIRA[onceki], b = SEKME_SIRA[id], sinif = a != null && b != null ? (b > a ? 'gec-sag' : 'gec-sol') : 'gec-pop';
+    if (CILA) sinif = altYon(onceki, id) || sinif;
     el.classList.remove('gec-sag', 'gec-sol', 'gec-pop'); void el.offsetWidth; el.classList.add(sinif);
+  }
+  // v0.99.131 (Fable Görev 56, yalnız ?cila=1): Oyna'nın alt sayfaları ve üst sayfaları. Girişte sağdan, dönüşte soldan kayar; Oyna sekmesi seçili
+  // kalır; başlığın solundaki ok ve telefonun geri tuşu üst sayfaya döner. İç sayfadan başka sekmeye geçiş Oyna'nın yerinden sayılır.
+  var UST = { ekHarita: 'ekAna', ekGorevler: 'ekAna', ekAyarlar: 'ekAna', ekBolumler: 'ekHarita', ekIstat: 'ekAyarlar', ekPass: 'ekGorevler' };
+  function derin(id) { var n = 0; while (UST[id]) { id = UST[id]; n++; } return n; }
+  function altYon(a, b) { // '' = bugünkü geçiş
+    if (!UST[a] && !UST[b]) return '';
+    if (a !== 'ekAna' && !UST[a] && SEKME_SIRA[a] == null) return ''; // koşudan ya da açılıştan gelen: eskisi gibi
+    if (!UST[b] && b !== 'ekAna') return SEKME_SIRA[b] == null ? '' : SEKME_SIRA[b] > SEKME_SIRA.ekAna ? 'gec-sag' : 'gec-sol';
+    return derin(b) > (UST[a] || a === 'ekAna' ? derin(a) : -1) ? 'gec-sag' : 'gec-sol';
+  }
+  function ustSayfa() {
+    var u = UST[current]; if (!CILA || !u) return false;
+    if (u === 'ekHarita') openHarita(); else if (u === 'ekAyarlar') openSettings(); else if (u === 'ekGorevler') openTasks(); else home();
+    return true;
   }
   var gecisSessiz = false; // v0.99.74: OYNA geçişinin sonunda ekran zaten yerinde (pop yok)
   function show(id) {
@@ -238,7 +254,7 @@
     // alt gezinme çubuğu yalnızca menü sekmelerinde
     $('altMenu').hidden = SEKMELER.indexOf(id) < 0;
     document.querySelectorAll('#altMenu [data-sekme]').forEach(function (b) {
-      if (b.dataset.sekme === id && (!b.dataset.mod || b.dataset.mod === dolapMod)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      if (b.dataset.sekme === (CILA && UST[id] ? 'ekAna' : id) && (!b.dataset.mod || b.dataset.mod === dolapMod)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     if (id === 'ekAna' || id === 'ekTanitim') startScene(); else stopScene();
     if (id !== 'ekDolap' && !$('urunKatman').hidden) urunKapat(true);
@@ -906,6 +922,13 @@
     passOdulGoster(r.verilen, document.querySelector('#passSerit [data-u="' + no + '"]'));
   });
   $('passGeri').addEventListener('click', function () { openTasks(); });
+  // v0.99.131 (Görev 56, yalnız ?cila=1): alt sayfaların başlığının solunda geri oku (Sezon'unki vardı)
+  if (CILA) ['ekHarita', 'ekBolumler', 'ekGorevler', 'ekAyarlar', 'ekIstat'].forEach(function (id) {
+    var h = $(id).querySelector('.hr-kiris > h2, .sayfa-ust > h2'), b = h && $('passGeri').cloneNode(true);
+    if (!h) return;
+    b.removeAttribute('id'); b.className = 'ps-geri c-geri'; b.setAttribute('aria-label', 'Geri'); // çeviren: js/dil.js
+    b.addEventListener('click', ustSayfa); h.parentNode.insertBefore(b, h);
+  });
   // d) kilitli sezon kartı: bu sezonun görünümleri (ön sezonda Ocak'ınkiler), toplamlar, "Mağaza sürümünde" (fiyat yok)
   function passKilitAc() {
     var d = G.passDurum(), S = d.onSezon ? G.passSezon(G.passIlk) : null, gor = S ? S.gorunum : d.gorunum, EK = window.KuyuEkonomi;
@@ -3742,6 +3765,7 @@
     }
     if (pencereAcik('girisKatman')) { $('girisKapat').click(); return true; }
     if (G.geri && G.geri()) return true;
+    if (ustSayfa()) return true; // v0.99.131, yalnız ?cila=1
     if (['ekAcilis', 'ekGiris', 'ekTanitim', 'ekAna', 'oyun'].indexOf(current) < 0) { home(); return true; }
     return false;
   }
@@ -3757,6 +3781,38 @@
     if (geriTusu(function () { try { history.back(); } catch (e) {} })) geriKur();
   });
   geriKur();
+
+  // v0.99.131 (Fable Görev 56; Törehan: herkes için): basılı görünüş dokunuş anında. Tarayıcı :active'i dokunmada kaydırma olabilir diye
+  // 100–200 ms bekletiyordu; artık "bas" sınıfını pointerdown koyar (css'te :active yok, yoksa kısa dokunuşta ikinci kez yanardı).
+  // Kalkar: parmak kalkınca, dokunuş iptal olunca, 10 px kayınca (farede düğmeden çıkınca), sayfa ya da pencere arka plana geçince.
+  // pointermove yalnız bir düğme basılıyken dinlenir; koşuda (tuval) hiçbir şey çalışmaz.
+  var BAS_KAY = 10, basili = {}, basiliSay = 0;
+  function basKalk(id) {
+    var b = basili[id]; if (!b) return;
+    delete basili[id]; b.el.classList.remove('bas');
+    if (!--basiliSay) window.removeEventListener('pointermove', basKay, true);
+  }
+  function basHepsi() { Object.keys(basili).forEach(basKalk); }
+  function basKay(e) {
+    var b = basili[e.pointerId]; if (!b) return;
+    if (e.pointerType === 'mouse' ? !e.buttons || !b.el.contains(document.elementFromPoint(e.clientX, e.clientY)) : Math.hypot(e.clientX - b.x, e.clientY - b.y) > BAS_KAY) basKalk(e.pointerId);
+  }
+  window.addEventListener('pointerdown', function (e) {
+    if (e.isPrimary) basHepsi(); // kaçmış bir "kalktı" olayı varsa burada temizlenir
+    var el = e.button > 0 || !e.target.closest ? null : e.target.closest('button, a[href], [role="button"], [role="tab"]');
+    if (!el || el.disabled) return;
+    basKalk(e.pointerId); basili[e.pointerId] = { el: el, x: e.clientX, y: e.clientY }; el.classList.add('bas');
+    if (++basiliSay === 1) window.addEventListener('pointermove', basKay, { capture: true, passive: true });
+  }, { capture: true, passive: true });
+  ['pointerup', 'pointercancel'].forEach(function (t) { window.addEventListener(t, function (e) { basKalk(e.pointerId); }, { capture: true, passive: true }); });
+  // klavye: boşluk tuşu basılıyken de basılı görünür
+  window.addEventListener('keydown', function (e) {
+    var el = document.activeElement; if (e.key !== ' ' || e.repeat || basili.tus || !el || el.tagName !== 'BUTTON' || el.disabled) return;
+    basili.tus = { el: el }; el.classList.add('bas'); if (++basiliSay === 1) window.addEventListener('pointermove', basKay, { capture: true, passive: true });
+  }, true);
+  window.addEventListener('keyup', function (e) { if (e.key === ' ') basKalk('tus'); }, true);
+  window.addEventListener('blur', basHepsi); window.addEventListener('pagehide', basHepsi);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) basHepsi(); });
 
   // Her düğmeye basınca kısa ses ve hafif titreşim; ana düğmelerde (OYNA, Al, GİY, sekmeler) daha dolgun
   document.addEventListener('pointerdown', function (e) {
