@@ -1,6 +1,6 @@
 # Kalıcı giriş · inceleme ve plan (Fable Görev 62, Basamak 1, 23/12/2026)
 
-**Durum:** plan. Oyunda ve sunucuda hiçbir şey değişmedi. Basamak 2 Fable'ın onayını bekliyor.
+**Durum:** Basamak 2 onaylı (23/12/2026). 2a v0.99.138'de yayında. Sırada 2b (sunucu), `?giris=1` arkasında.
 
 **Amaç:** oyunu silen ya da telefon değiştiren oyuncu ilerlemesini, rank'ini ve ödüllerini geri alabilsin.
 
@@ -38,7 +38,7 @@
 
 Pass'in sunucuda tablosu **yok**; cihazdaki kayıttadır. `golge_sayac`, `olay_sayac` ve `olay_grup` kimlik tutmaz.
 
-### 1.4 Bugünkü hata: geçici ret oyuncuyu yeni hesaba atıyor
+### 1.4 Hata: geçici ret oyuncuyu yeni hesaba atıyordu (v0.99.138'de düzeldi)
 `js/online.js` → `yenile`, oturum yenilenirken gelen **her 4xx** yanıtta oturumu siler ve yeni anonim hesap açar. Buna 429 (çok istek) ve anahtar ayarından gelen 403 de girer. Oyuncu haber almadan rank'ini ve ödüllerini kaybeder. Bağlı hesapta sonuç daha kötü olur: oyuncu Google'a bağlı sanırken anonim hesapta oynar.
 
 **Düzeltme:** yalnız Firebase'in kesin "bu oturum bitti" yanıtlarında (`TOKEN_EXPIRED`, `USER_NOT_FOUND`, `USER_DISABLED`, `INVALID_REFRESH_TOKEN`) oturum biter; öbürlerinde eski oturum saklanır ve sonra yeniden denenir. Bağlı hesapta oturum biterse yeni hesap açılmaz, "yeniden giriş yap" gösterilir.
@@ -196,7 +196,21 @@ Faz C'de ayrıca Android istemci kimliği (imza parmak iziyle), iOS'ta iOS istem
 4. **2d · Metinler:** gizlilik, veri güvenliği, `hesap-sil.html`.
 5. Törehan'ın adımları ve telefon denemesi, sonra herkese açılış.
 
-## 10 · Fable'a sorular
+## 10 · Kararlar (Törehan ve Fable, 23/12/2026)
+
+1. İlerleme bağlı hesapta sunucuya yazılır: **evet**.
+2. Çakışmada oyuncu iki karttan seçer (bölüm, yıldız, son oynama), öbürü 30 gün yedekte, kayıtlar birleşmez: **evet**.
+3. Rank'te Google hesabındaki kalır, yarış ödülleri birleşir: **evet**.
+4. Çıkışta cihaz temiz misafire döner; çıkış düğmesi bunu basmadan önce açıkça söyler: **evet**.
+5. Takma ad kayıtla birlikte sunucuda: **evet**.
+6. Saklama **öneriden farklı:** bağlı kayıt hareketsizlikten silinmez, oyuncu hesabını silene kadar durur. Yarış ödüllerindeki 24 ay kuralı yalnız anonim hesaplarda kalır. Yalnız çakışma yedeği 30 günde silinir.
+7. "Yakında" diyen Google ve Apple düğmeleri gizlenir (Görev 63).
+8. 2a hemen: **yayında (v0.99.138)**.
+9. Gerçek hesapla denemeyi yalnız Törehan yapar.
+
+**Şartlar:** hepsi `?giris=1` arkasında; rank, yarış ödülü ve pass'in sunucuda hesaplanan kısmı kayıttan asla okunmaz; uid başına yazma hızı ve kayıt boyutu sınırlı; iki cihazda sessiz ezme yok (§2.4); yazma anlamlı değişiklikte ve seyrek; hesap silme oyundan ve web'den, tablo tablo test edilir; her dilim ayrı sürüm.
+
+### Sorular (cevaplandı)
 
 1. Kayıt da sunucuya yazılsın mı (§3)? Önerim: evet. Yazılmazsa telefon değiştiren oyuncu bölümlerini yine kaybeder.
 2. Çakışmada soru, 30 gün yedek ve birleştirmeme uygun mu (§2.3)? Önerim: evet.

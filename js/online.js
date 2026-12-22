@@ -85,13 +85,20 @@
       return kaydet(y.veri.localId, y.veri.idToken, y.veri.refreshToken, y.veri.expiresIn);
     });
   }
+  // v0.99.138 (Görev 62 · 2a): Firebase'in "bu oturum bitti" yanıtları (belge: Auth REST → Exchange a refresh token for an ID token).
+  // 429, 408, ağ hatası, okunamayan gövde, anahtar ayarı (403) ve tanınmayan kod geçicidir: hesabı, rankı ve ödülleri düşürmez.
+  var BITEN = ['TOKEN_EXPIRED', 'USER_DISABLED', 'USER_NOT_FOUND', 'INVALID_REFRESH_TOKEN'];
+  function oturumBitti(y) {
+    var h = y.veri && y.veri.error, m = h && typeof h.message === 'string' ? h.message.split(/[\s:]/)[0] : '';
+    return y.kod >= 400 && y.kod < 500 && y.kod !== 408 && y.kod !== 429 && BITEN.indexOf(m) >= 0;
+  }
   function yenile(a, o, ranked) {
     return getir((a.yenileUrl || YENILE_URL) + '/v1/token?key=' + encodeURIComponent(a.firebase), {
       method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(o.yenile)
     }, ranked).then(function (y) {
-      if (y.kod === 200 && y.veri.id_token) return kaydet(y.veri.user_id, y.veri.id_token, y.veri.refresh_token, y.veri.expires_in);
-      if (y.kod >= 400 && y.kod < 500) { yaz(OTURUM, null); return yeniHesap(a, ranked); } // oturum geçersiz: yeni anonim hesap
+      if (y.kod === 200 && y.veri.id_token) return kaydet(y.veri.user_id || o.uid, y.veri.id_token, y.veri.refresh_token || o.yenile, y.veri.expires_in);
+      if (oturumBitti(y)) { yaz(OTURUM, null); return yeniHesap(a, ranked); } // yalnız kesin yanıtta yeni anonim hesap; öbürlerinde oturum yerinde kalır, sonraki istek yeniden dener
       throw new Error('yenileme ' + y.kod);
     });
   }
