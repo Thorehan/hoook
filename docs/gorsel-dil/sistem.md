@@ -573,3 +573,22 @@ Törehan 14/12: yön **C · Fener ışığı** (vitrin `vitrin/asama6.html`, Gö
 - Alt sayfada Oyna sekmesi seçili kalır.
 - İçeri girerken sağdan, dönerken soldan kayar (sekmelerdeki aynı 280 ms). Hareket azaltmada kayma yok. Koşudan gelen geçişler değişmedi.
 - Yeni alt sayfa eklenirse `screens.js` → `UST` listesine yazılır.
+
+## Yazı düzeni (v0.99.132, Görev 57, yalnız `?cila=1`)
+
+| px / satır | Kullanım |
+|---|---|
+| 32 / 36 | Bölüm adı (ana ekran), büyük ödül ve hız sayısı |
+| 28 / 32 | Sayfa başlığı, OYNA |
+| 24 / 28 | Pencere başlığı, öne çıkan ad ve sayı; kısa ekranda (yükseklik ≤ 700) sayfa başlığı |
+| 20 / 24 | **Bölüm başlığı 1** (sayfanın bölümleri, krem), pencere düğmesi, kart sayısı |
+| 17 / 22 | **Bölüm başlığı 2** (kartın kendi başlığı, amber), satır adı, ikincil düğme |
+| 15 / 20 | Açıklama paragrafı, küçük düğme |
+| 13 / 18 | Kısa açıklama, not |
+| 12 / 16 | Etiket, birim, ara bilgi; daha küçüğü yok |
+
+- **Sayfa başlığı:** ortası üstten 32 px (güvenli alandan sonra), solu 16 px, geri oku varsa 70 px. Şerit 64 px. Sekme değişince başlık yerinden oynamaz.
+- 28 ve 32 px'te harf aralığı −0,012em; öbürlerinde 0. Yazı tipleri aynı (Baloo 2, Figtree).
+- **Büyük yazı** ayarı aynı merdivende bir iki basamak yukarı çıkar (12 → 15, 13 → 15 ya da 17, 15 → 17).
+- **Dışarıda:** koşu içi, koşu içi pencereler, sonuç kartı (Görev 59) ve bekleme odasının geri sayım rakamı.
+- Yeni yazı `css/cila.css`'te bu basamaklardan birini kullanır; `tools/yazi-test.js` denetler.

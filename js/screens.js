@@ -922,6 +922,7 @@
     passOdulGoster(r.verilen, document.querySelector('#passSerit [data-u="' + no + '"]'));
   });
   $('passGeri').addEventListener('click', function () { openTasks(); });
+  if (CILA && $('ekYarisma').querySelector('h2')) $('ekYarisma').querySelector('h2').textContent = 'Yarışma'; // v0.99.132 (Görev 57): başlık sekmenin adıyla aynı (EN: js/dil.js)
   // v0.99.131 (Görev 56, yalnız ?cila=1): alt sayfaların başlığının solunda geri oku (Sezon'unki vardı)
   if (CILA) ['ekHarita', 'ekBolumler', 'ekGorevler', 'ekAyarlar', 'ekIstat'].forEach(function (id) {
     var h = $(id).querySelector('.hr-kiris > h2, .sayfa-ust > h2'), b = h && $('passGeri').cloneNode(true);
