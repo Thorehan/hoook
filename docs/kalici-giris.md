@@ -1,0 +1,209 @@
+# Kalıcı giriş · inceleme ve plan (Fable Görev 62, Basamak 1, 23/12/2026)
+
+**Durum:** plan. Oyunda ve sunucuda hiçbir şey değişmedi. Basamak 2 Fable'ın onayını bekliyor.
+
+**Amaç:** oyunu silen ya da telefon değiştiren oyuncu ilerlemesini, rank'ini ve ödüllerini geri alabilsin.
+
+**Kısa sonuç**
+- Google'a bağlamak tek başına yalnız **rank'i ve yarış ödüllerini** kurtarır. Bölüm, yıldız, altın, eşya ve pass sunucuda hiç durmuyor; bunlar için kaydın da sunucuya yazılması gerekir.
+- Bağlayınca oyuncu kimliği (uid) aynı kalır. Sunucudaki tabloların hiçbiri değişmez, yalnız bir tablo eklenir.
+- Ücretsiz planlar yetiyor. Ücretli tek kalem Apple hesabı; o da yalnız iOS'ta gerekiyor.
+- Bugünkü kodda, giriş gelmeden düzelmesi gereken bir hata var: **§1.4**.
+
+## 1 · Bugünkü durum
+
+### 1.1 Giriş ekranı
+- "Misafir olarak oyna" yalnız cihazdaki profili yazar, sunucuya gitmez (`js/screens.js` → `girisForm`).
+- "Google ile devam et" ve "Apple ile devam et" düğmeleri var ama yalnız "yakında" bildirimi gösterir.
+- Ayarlar → Hesap satırı düz yazıdır: "Misafir · ilerleme bu cihazda".
+
+### 1.2 Firebase
+- Kodda yalnız **anonim** giriş var. SDK yok, iki REST çağrısı var: `accounts:signUp` ve `token` (`js/online.js`).
+- Hesap ilk çevrimiçi işte arka planda açılır (istatistik, skor, oda kurma, tırmanma Ranked'i).
+- Oturum `kuyu.oturum` anahtarında durur. Kayda ve yedek koduna girmez; yedek koduyla taşınan oyuncu yeni cihazda **başka bir hesap** olur.
+- Worker belgeyi Google'ın açık anahtarıyla denetler ve yalnız uid'yi okur (`sunucu/src/kimlik.js`). Google ile bağlanan hesabın belgesi de aynı denetimden geçer; bu dosya değişmez.
+
+### 1.3 uid nerede anahtar
+
+| Tablo | Ne tutar | Saklama | Bağlayınca |
+|---|---|---|---|
+| `skorlar` | Günlük ve Haftalık puan, takma ad | 60 gün | aynı uid, sürer |
+| `tirman_rank` | sezon rank'i, gizli güç | 60 gün hareketsizse silinir | sürer |
+| `tirman_sayac`, `tirman_odul` | yarış başarımları, ödüller | 24 ay hareketsizse silinir | sürer |
+| `olay_oyuncu` | günlük etkin oyuncu | 60 gün | sürer |
+| `gonderim` | hız sınırı (`uid`, `olay:uid`) | 60 gün | sürer |
+| `oda_sinir` | oda kurma sınırı (`kur:uid`) | dakikalar | sürer |
+| `tirman_cift` | iki kimliğin tek yönlü özeti | en çok 2 gün | uid yazılmaz |
+| oda ve kuyruk nesneleri | maç sürerken bellekte ya da odada | oda kapanınca | uid rakibe gitmez |
+
+Pass'in sunucuda tablosu **yok**; cihazdaki kayıttadır. `golge_sayac`, `olay_sayac` ve `olay_grup` kimlik tutmaz.
+
+### 1.4 Bugünkü hata: geçici ret oyuncuyu yeni hesaba atıyor
+`js/online.js` → `yenile`, oturum yenilenirken gelen **her 4xx** yanıtta oturumu siler ve yeni anonim hesap açar. Buna 429 (çok istek) ve anahtar ayarından gelen 403 de girer. Oyuncu haber almadan rank'ini ve ödüllerini kaybeder. Bağlı hesapta sonuç daha kötü olur: oyuncu Google'a bağlı sanırken anonim hesapta oynar.
+
+**Düzeltme:** yalnız Firebase'in kesin "bu oturum bitti" yanıtlarında (`TOKEN_EXPIRED`, `USER_NOT_FOUND`, `USER_DISABLED`, `INVALID_REFRESH_TOKEN`) oturum biter; öbürlerinde eski oturum saklanır ve sonra yeniden denenir. Bağlı hesapta oturum biterse yeni hesap açılmaz, "yeniden giriş yap" gösterilir.
+
+### 1.5 Yerel kayıt ile sunucu
+- `kuyu.v2` bütün ilerlemeyi tutar: bölümler, yıldızlar, ateşböceği, altın, eşyalar, pass, görevler, seri, bot dönemi rank'i, ayarlar, takma ad. **Sunucuya gitmez.**
+- Yarış ödülleri tersine sunucudadır; kayıtta yalnız kopyası durur ve kopyanın hangi hesaba ait olduğu özetle işaretlidir (`hesapOzet`). Hesap değişince bu işaret zaten çalışır.
+- Tek taşıma yolu elle yedek kodudur (`KUYU1.`).
+
+## 2 · Önerilen akış
+
+### 2.1 Bağlama
+1. Yer: Ayarlar → Hesap ve Profil. Bir kez, sakin bir hatırlatma: oyuncu 20. bölümü geçince ya da tırmanma Ranked'ine ilk girişte. Açılışta zorunlu giriş yok.
+2. "Google ile bağla" → Google'ın kendi sayfası → oyuna dönüş → `accounts:signInWithIdp` çağrısı, o anki anonim belgeyle. uid aynı kalır.
+3. Hesap satırı "Google'a bağlı · son yedek: bugün 14.20" olur. E-posta gösterilmez, çünkü istenmez (§6).
+
+### 2.2 Yeni cihaz
+1. İlk açılışta "Misafir olarak oyna"nın altında "Google ile devam et".
+2. Hesapta kayıt varsa ve cihazda ilerleme yoksa kayıt **sorusuz** gelir. "Yok" sayılan durum: en çok 3 bölüm geçilmiş, hiçbir şey satın alınmamış.
+3. Hesapta kayıt yoksa oyuncu yeni başlar ve hesabı bağlanmış olur.
+
+### 2.3 Çakışma: bu Google hesabında zaten kayıt var
+Firebase bağlama çağrısını `FEDERATED_USER_ID_ALREADY_LINKED` ile reddeder. Oyuncuya iki kart gösterilir:
+
+> **Bu Google hesabında kayıtlı bir oyun var**
+> Hesaptaki: 84. bölüm · 201 yıldız · son oyun 12 Aralık
+> Bu telefondaki: 31. bölüm · 70 yıldız · bugün
+> [Hesaptakiyle devam et] [Bu telefondakiyle devam et] [Vazgeç]
+
+- Daha ileride olan kart üstte ve birincil düğmededir.
+- Seçilmeyen kayıt silinmez, sunucuda **30 gün yedek** durur ve Ayarlar'dan bir kez geri alınabilir.
+- İki kayıt birleştirilmez: harcanmış ateşböceği ve altın iki kez sayılır, alınmış pass ödülü yeniden alınır.
+- **Rank birleşmez**, Google hesabındaki geçerlidir. Yoksa zayıf bir yan hesapla rank taşınabilir.
+- **Yarış ödülleri birleşir** (yalnız görünüştür, kazanılmıştır), sayaçlarda büyük olan kalır. Bunun için sunucu iki belgeyi birden ister; oyuncu başkasının ödülünü alamaz.
+- "Vazgeç" hiçbir şeyi değiştirmez, oyuncu misafir kalır.
+
+### 2.4 İki cihazda aynı hesap
+Her kaydın bir sürüm numarası olur. Cihaz kaydı "ben 41'in üstüne yazıyorum" diye gönderir; sunucuda 42 varsa yazılmaz ve yeni kayıt cihaza iner. Cihazda da gönderilmemiş ilerleme varsa §2.3'teki iki kart çıkar.
+
+### 2.5 Çıkış
+- Çıkmadan önce son kayıt gönderilir. Gönderilemiyorsa (internet yok) çıkış yapılmaz ve nedeni yazılır.
+- Çıkınca cihaz temiz misafir kaydına döner; ilerleme hesapta durur. Böylece ortak kullanılan telefonda ilerleme başkasına kalmaz.
+
+### 2.6 Hesabı silme (iki mağazada da zorunlu)
+- Oyun içinde: Ayarlar → Hesap → "Hesabı sil" → ne silineceği → onay. Misafirde aynı satır "Çevrimiçi verilerimi sil" adıyla durur; anonim oyuncunun da sunucuda verisi var.
+- Sıra: önce sunucudaki satırlar (§1.3 tabloları ve kayıt), sonra Firebase hesabı (`accounts:delete`), en son cihaz. Yarıda kalırsa yeniden denenir. Firebase eski oturumda silmeyi reddedebilir; o zaman bir kez Google ile yeniden giriş istenir.
+- Cihazdaki oyun kalır mı diye ayrıca sorulur: "Bu telefondaki ilerlemeyi de sil".
+- [Google Play](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) ayrıca uygulama dışından açılan bir **web bağlantısı** ister. Web sürümü aynı hesaba girebildiği için `hesap-sil.html` hem anlatır hem oyunun silme ekranına götürür.
+- [Apple](https://developer.apple.com/app-store/review/guidelines/) (5.1.1(v)) silmenin uygulama içinden başlatılmasını ister.
+
+## 3 · Kaydın sunucuya yazılması
+
+- **Ne yazılır:** `kuyu.v2`'nin kendisi. Ayrı ayrı alan seçmek yeni bir özellik eklendiğinde unutulma riski taşır. Deneme kayıtları (`kuyu.kanca2`, `kuyu.pilot`) ve hayaletler (`kuyu.hayalet`) ayrı anahtarlarda durur, gitmez. Ses, titreşim ve büyük yazı ayarları gönderilmeden çıkarılır; bunlar cihazın tercihi.
+- **Kim:** yalnız Google'a (ileride Apple'a) bağlı oyuncu. Misafirin kaydı cihazda kalır; geri alamayacağı bir kaydı saklamanın yararı yok.
+- **Ne zaman:** bölüm bitince ya da satın almada, en sık 5 dakikada bir; oyun arka plana geçince bekleyen kayıt gider.
+- **Boyut (tahmin):** gerçek oyuncu kaydı elimizde yok; oyunun kendi kayıt alanlarıyla uydurma kayıtlar üretip ölçtüm.
+
+  | Oyuncu | Kayıt | Sıkıştırılmış |
+  |---|---|---|
+  | 40 bölüm, 12 eşya | 16 KB | 4 KB |
+  | 166 bölüm, 70 eşya | 55 KB | 11 KB |
+  | 206 bölüm, bütün eşyalar | 67 KB | 13 KB |
+
+  Sıkıştırma tarayıcının kendi özelliğiyle (`CompressionStream`) yapılır; olmayan eski telefonda kayıt düz gider.
+- **Yeni tablo (göç 006, henüz yazılmadı):** `kayit (uid, surum, veri, ozet, guncel, yedek, yedek_zaman)`. Bir güncelleme 1 satır yazma sayılır.
+
+**Ücretsiz plan** ([D1 sınırları](https://developers.cloudflare.com/d1/platform/limits/), [Workers ve D1 günlük sınırları](https://developers.cloudflare.com/workers/platform/pricing/)): günde 100 bin satır yazma, 5 milyon satır okuma, veritabanı başına 500 MB, satır en çok 2 MB, günde 100 bin Worker isteği.
+
+**Hesap (varsayım: bağlı oyuncu günde 8 kez yazar, kayıt 11 KB, başka kullanım yok sayılır):**
+
+| Sınır | Kaç oyuncuya yeter |
+|---|---|
+| Günde 100 bin Worker isteği ya da satır yazma | günde ~12.500 etkin bağlı oyuncu |
+| 500 MB veritabanı | ~45.000 kayıt (sıkıştırılmamış ~9.000) |
+
+İstek ve yazma sınırını skor, yarış ve ölçüm de kullanıyor, bu yüzden gerçek sayı daha düşüktür. Bugünkü ölçekte ücretsiz plan yeter. Yaklaşılırsa ilk adım yazma aralığını 5 dakikadan 15'e çıkarmaktır; ücretli plan Törehan'ın onayı olmadan açılmaz.
+
+**Güven:** kayıt istemcinin beyanıdır, sunucu içindeki altını denetlemez. Bugün de böyle (yedek kodu elle değiştirilebilir). Rank ve yarış ödülleri ayrı tablolarda, yalnız sunucu yazar; kayıttan oraya bilgi geçmez. Ranked girişi altınla olursa altının sunucuya geçmesi ayrı iştir (İstişare 11 §9).
+
+## 4 · Web ve mağaza paketi
+
+Google, uygulama içindeki WebView'de girişi [yasaklıyor](https://developers.google.com/identity/protocols/oauth2/policies). Paketlenmiş uygulamada giriş telefonun kendi hesap seçicisiyle yapılır. Yeniden yazılacak kısmı küçültmek için tek ayrım noktası konur:
+
+| Parça (`js/hesap.js`) | Web | Paket | Faz C'de |
+|---|---|---|---|
+| `kimlikAl()` → Google kimlik belgesi | Google sayfasına gidiş dönüş | native eklenti | **yalnız bu yazılır** |
+| Firebase'e bağlama, giriş, silme (REST) | ortak | ortak | aynı |
+| Çakışma, eşitleme, ekranlar | ortak | ortak | aynı |
+| Worker uçları ve tablo | ortak | ortak | aynı (köken eklenir) |
+
+- **Web'de açılır pencere değil, sayfa yönlendirmesi.** Açılır pencere iPhone'da ve ana ekrana eklenmiş oyunda güvenilir değil. Yönlendirme Google'ın standart adresiyle yapılır; oyuna dış betik girmez, "SDK yok" kuralı sürer. Dönüşte belge adres çubuğundan hemen silinir; `state` ve `nonce` denetlenir.
+- **Paket eklentisi:** iki aday var, ikisi de Capacitor 9 ile uyumlu: `@capgo/capacitor-social-login` 9.0.3 (Google ve Apple; Firebase SDK istemez) ve `@capacitor-firebase/authentication` 9.0.0 (Firebase JS SDK 13'ü de ister). Önerim ilki, çünkü bizim REST yolumuza yalnız belge gerekiyor. İkisi de denenmedi.
+- Paketin kökenleri (`https://localhost`, `capacitor://localhost`) Worker'ın izin listesine zaten Faz C'de eklenecekti (`docs/magaza/paket.md`).
+
+## 5 · Apple
+
+- [App Store kuralı 4.8](https://developer.apple.com/app-store/review/guidelines/): Google ile giriş sunan uygulama, veriyi ad ve e-postayla sınırlayan ve e-postayı gizleyebilen eşdeğer bir seçenek de sunmalı. Pratikte bu "Sign in with Apple".
+- Gereken: Apple Developer Program üyeliği, yılda 99 $ (~5.100 TL; 21/12/2026 [kuru ~51,45](https://doviz.day/doviz/usd-try), ödeme günü değişir). `docs/magaza/hesaplar.md`'ye göre **hesap yok**; açılması ortakların kararı. Web'deki Apple girişi de aynı üyeliği ister.
+- Hesap silinince Apple belgesinin de [iptal edilmesi](https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple) gerekir. Bu, Worker'da gizli anahtarla imza ister; Google'da böyle bir iş yok.
+- **Şimdi yapılabilecek:** `kimlikAl('apple')` yeri ve sağlayıcı adını parametre alan kod. Düğme Apple hesabı açılana kadar **gizlenir** (bugün "yakında" diyor).
+- Android ve web çıkışını Apple bekletmez.
+
+## 6 · Gizlilik ve mağaza formları
+
+**Google'dan ne istenir:** yalnız `openid`. Google'ın belgelerine göre e-posta ve profil ancak ayrıca istenirse gelir; böylece web'de e-posta ve ad bize **hiç ulaşmaz**. Google bağlantı kimliğini (sayı) Firebase saklar. ⚑ Firebase'in e-postasız belgeyi kabul ettiği Basamak 2'de gerçek girişle doğrulanmalı. Kabul etmezse e-posta Firebase'de durur, bizim sunucumuza yine yazılmaz; metin buna göre değişir. ⚑ Paketteki native giriş belgeye e-postayı kendisi koyabilir; Faz C'de bakılır.
+
+| | Saklanır mı | Nerede |
+|---|---|---|
+| Firebase uid | evet | D1 |
+| Oyun kaydı (takma ad içinde) | evet, yalnız bağlı oyuncuda | D1 |
+| Google bağlantı kimliği | evet | yalnız Firebase |
+| E-posta, gerçek ad, fotoğraf | hayır | istenmez |
+
+- **`privacy.html`:** §4'e bağlı hesap ve oyun kaydı, §8'e "Google'dan e-posta istemiyoruz", §10'a uygulama içi silme ve saklama süresi. "Adın ya da e-postanla bağlantılı değildir" cümlesi bağlı hesap için artık tam doğru değil, yeniden yazılır.
+- **Play veri güvenliği:** "Hesap oluşturma" yanıtı "Yok"tan **"Var (Google ile)"**e döner; hesap silme web bağlantısı zorunlu olur. "Kullanıcı kimlikleri" satırına bağlı hesap eklenir. Silme sorusunun yanıtı "uygulama içinden" olur.
+- **App Store:** User ID ve oyun kaydı "kullanıcıya bağlı: Evet".
+- **Saklama önerisi:** bağlı oyuncunun kaydı 24 ay hareketsizse silinir (yarış ödülleriyle aynı süre).
+
+## 7 · Törehan'ın yapacağı adımlar (sırayla)
+
+Hiçbiri ücretli değil. Hepsi stüdyonun Google hesabıyla. Basamak 2'nin kodu hazır olmadan yapmaya gerek yok.
+
+1. Firebase konsolu → `hoook-6fed5` → Authentication → Sign-in method → **Add new provider → Google → Enable**.
+2. Aynı pencerede herkese görünen ad: **Hoook!** Destek e-postası: stüdyonun adresi (oyuncu Google sayfasında görebilir).
+3. Kaydet. Pencerede "Web SDK configuration" altındaki **Web client ID**'yi Fable'a ver. Bu herkese açık bir değer. Yanındaki **client secret'ı kimseye verme**, gerekmiyor.
+4. Authentication → Settings → Authorized domains: `thorehan.github.io` listede mi bak, yoksa ekle.
+5. Google Cloud konsolu → aynı proje → Google Auth Platform → **Clients** → "Web client (auto created by Google Service)":
+   - Authorized JavaScript origins: `https://thorehan.github.io`
+   - Authorized redirect URIs: `https://thorehan.github.io/hoook/` (sondaki eğik çizgiyle, harfi harfine)
+6. Google Auth Platform → **Branding:** uygulama adı Hoook!, ana sayfa `https://thorehan.github.io/hoook/`, gizlilik `https://thorehan.github.io/hoook/privacy.html`. Logo şimdilik boş kalsın (logo, Google'ın marka incelemesini başlatabilir).
+7. Google Auth Platform → **Audience:** External ve **In production**. "Testing"de kalırsa yalnız listeye eklenen kişiler girebilir.
+8. Google Auth Platform → **Data access:** yeni izin ekleme.
+9. Google Cloud → APIs & Services → Credentials → tarayıcı anahtarı: HTTP yönlendiren kısıtı varsa bize yaz (pakette girişi engeller); değiştirme.
+10. Kod yayınlanınca (gizli, `?hesap=1`) kendi telefonunda bir kez gerçek hesapla dene. Bu deneme gerçek bir hesap açar; o yüzden senin elinden geçer.
+
+Faz C'de ayrıca Android istemci kimliği (imza parmak iziyle), iOS'ta iOS istemci kimliği ve Apple üyeliği gerekir.
+
+## 8 · Riskler
+
+| Risk | Önlem |
+|---|---|
+| Çakışmada yanlış kayıt seçilir | iki kartta bölüm, yıldız, tarih; 30 gün yedek |
+| Bozuk ya da boş kayıt iyisinin üstüne yazılır | sunucu boş kaydı ve belirgin gerilemeyi (daha az bölüm) onaysız yazmaz; son kayıt yedekte |
+| Eski sürümlü cihaz yeni kaydı açar | kayıtta biçim sürümü; cihaz eskiyse "sayfayı yenile" |
+| Ana ekrana eklenmiş oyunda (iPhone) Google'dan dönüş başka pencereye düşer | belirsiz, telefonda denenmeli; olmazsa oyuncuya "Safari'de bağla" yolu |
+| Adres değişir (kendi alan adı) | yeni adres Google ve Firebase listelerine eklenir, uid'ler aynı kalır |
+| `thorehan.github.io` altındaki öbür sayfalar aynı depoya erişir | bugün de böyle; oraya başkasının kodu konmamalı, kalıcı çözüm oyuna ayrı alan adı |
+| Ücretsiz yazma sınırı dolar | gönderim seyrekleşir, kayıt cihazda bekler; oyun durmaz |
+
+## 9 · Basamak 2 önerisi
+
+1. **2a · Oturum hatası (§1.4):** küçük, bağımsız ve herkes için. Girişten önce yayınlanabilir.
+2. **2b · Sunucu:** göç 006, `/hesap/kayit` (oku, yaz), `/hesap/tasi`, `/hesap/sil`, temizlik kuralı, uydurma kimliklerle test. Dağıtımı Fable yapar.
+3. **2c · Oyun:** `js/hesap.js` ve ekranlar, `?hesap=1` arkasında; sahte Google ve Firebase ile test, TR ve EN, dört ekran boyu.
+4. **2d · Metinler:** gizlilik, veri güvenliği, `hesap-sil.html`.
+5. Törehan'ın adımları ve telefon denemesi, sonra herkese açılış.
+
+## 10 · Fable'a sorular
+
+1. Kayıt da sunucuya yazılsın mı (§3)? Önerim: evet. Yazılmazsa telefon değiştiren oyuncu bölümlerini yine kaybeder.
+2. Çakışmada soru, 30 gün yedek ve birleştirmeme uygun mu (§2.3)? Önerim: evet.
+3. Rank'te Google hesabındaki kalsın, yarış ödülleri birleşsin mi? Önerim: evet.
+4. Çıkışta cihaz temiz misafire dönsün mü (§2.5)? Önerim: evet.
+5. Takma ad kayıtla birlikte sunucuda dursun mu? Önerim: evet; sıralamada zaten duruyor, oyuncunun kendi yazdığı ad.
+6. Bağlı kaydın saklama süresi 24 ay olsun mu? Önerim: evet.
+7. Çalışmayan "Google ile" ve "Apple ile" düğmeleri şimdiden gizlensin mi? Önerim: Google özellik açılana, Apple iOS'a kadar gizli.
+8. 2a (oturum hatası) hemen ayrı sürüm olarak çıksın mı? Önerim: evet.
+9. Gerçek hesapla tek deneme gerekiyor (§7 madde 10); bunu yalnız Törehan yapsın. Uygun mu?
