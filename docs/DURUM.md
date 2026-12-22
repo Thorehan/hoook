@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.134)
+## Son durum (v0.99.135)
 
+- **v0.99.135** (22/12/2026, Fable kararı): gizlilik metni (TR, EN) tırmanma yarışındaki koşu denetimini anlatıyor: dokunuş kaydı yalnız maç sırasında bellekte, geriye kimliksiz günlük toplamlar; bunlar 90 gün sonra silinir (Worker temizliğine kural eklendi). Mağaza veri güvenliği taslağı güncellendi. Oyunda değişen bir şey yok. **Worker henüz dağıtılmadı:** önce göç 005, sonra bu sürümden dağıtım.
 - **v0.99.134** (22/12/2026, Fable Görev 53 Basamak 2; yalnız `?yaris=2`): canlı tırmanma maçında dokunuş kaydı sunucuya gidiyor; sunucu koşuyu aynı motorla maç sürerken yeniden oynatıp özetle karşılaştırıyor. **Gölge kipi: yalnız sayar, maçın sonucuna karışmaz.** Yarış kuyularının sin/cos'u artık her tarayıcıda aynı. **Etkili olması için göç 005 ve Worker dağıtımı gerekir (yapılmadı).** Öğretimin 4. dersi "süzül" yerine "biraz düş" diyor. `docs/yaris.md` → Sunucuda oynatma. Test `tools/kayit-test.js`.
 - **v0.99.133** (22/12/2026, Fable Görev 58): herkes için: kayan listedeki kart ve satırda dokunma sesi ile titreşim, kaydırma olmadığı anlaşılınca. Yalnız `?cila=1`: ışıkta sert kenar yok, sekmeden dönüşte makara yok ve ikinci dokunuş yutulmuyor, yarıda kesilen pencere kaldığı yerden sürüyor, yüksek karşıtlıkta belirgin kenar çizgileri. `docs/gorsel-dil/sistem.md` → Dokunma sesi, ışık ve pencere.
 - **v0.99.132** (22/12/2026, Fable Görev 57; yalnız `?cila=1`): bütün sayfa başlıkları aynı boy ve yerde, iki bölüm başlığı düzeyi, menü yazıları sekiz basamakta (12–32 px), en küçük yazı 12 px; Yarışma sayfasının başlığı "Yarışma". `docs/gorsel-dil/sistem.md` → Yazı düzeni. Test `tools/yazi-test.js`.

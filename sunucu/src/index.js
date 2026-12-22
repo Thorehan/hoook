@@ -145,7 +145,8 @@ async function olay(istek, env, dogrula, simdi) {
 // Saklama süresi (v0.99.26, gizlilik politikası): 60 günden eski günlük oyuncu kimlikleri, sıralama satırları, hız sınırı kayıtları ve 60 gün
 // güncellenmeyen rank kayıtları silinir. v0.99.116 (Görev 43): asıl yol günlük tetikleyici (scheduled, wrangler.toml [triggers]); ölçüm
 // gönderimindeki eski yol yedek olarak sürer ve son temizlikten 24 saat geçmediyse çalışmaz ('temizlik' satırı).
-const SAKLA_GUN = 60;
+// v0.99.135: gölge kipinin kimliksiz günlük toplamları 90 gün.
+const SAKLA_GUN = 60, SAKLA_GOLGE_GUN = 90;
 async function temizle(env, simdi, zorla) {
   if (!zorla) {
     const son = await env.DB.prepare('SELECT zaman FROM gonderim WHERE uid = ?').bind('temizlik').first();
@@ -162,6 +163,7 @@ async function temizle(env, simdi, zorla) {
     ["DELETE FROM gonderim WHERE uid != 'temizlik' AND zaman < ?", eski],
     ...(aktarildi ? [['DELETE FROM tirman_rank WHERE guncel < ?', eski]] : []), // göç 002
     ['DELETE FROM tirman_cift WHERE gun < ?', gunKey(simdi)],      // göç 003: yalnız bugünün çift sayacı gerekir
+    ['DELETE FROM golge_sayac WHERE gun < ?', gunKey(simdi - SAKLA_GOLGE_GUN * 864e5)], // göç 005
     ['DELETE FROM oda WHERE bitis < ?', simdi],
     ['DELETE FROM oda_sinir WHERE pencere < ?', Math.floor(simdi / PENCERE) - 1]
   ]) try { await env.DB.prepare(sql).bind(v).run(); } catch (e) { hata++; } // tablo henüz yoksa (göç yapılmamış) öbürleri yine çalışır
