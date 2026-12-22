@@ -9,6 +9,7 @@
   var G = (root && root.KuyuGen) || (typeof require === 'function' ? require('./gen.js') : null);
   var AG = (root && root.KuyuKapismaAg) || (typeof require === 'function' ? require('./kapisma-ag.js') : null);
   var YR = (root && root.KuyuYaris) || (typeof require === 'function' ? require('./yaris.js') : null); // v0.99.110: tırmanma yarışı (?yaris=2)
+  var KY = (root && root.KuyuKayit) || (typeof require === 'function' ? require('./kayit.js') : null); // v0.99.134: canlı tırmanmanın dokunuş kaydı (Görev 53)
   var C = E.CFG, DT = C.DT;
 
   var MODLAR = ['yaris', 'otuz', 'su'];
@@ -274,18 +275,23 @@
     this.oyuncuBot = o.oyuncuBot || null;
     this.ag = !!o.ag; this.oySon = false; // ağ: oyuncu kendi maçını bitirdi (sim durur), karar sunucudan beklenir
     this.gunluk = []; // oyuncunun dokunuşları: [sim zamanı, 'b' | 'k', x, y, taraf] (Görev 5: sunucu doğrulaması; taraf v0.99.50: 0.25 sol, 0.75 sağ, giriş tamponu)
+    // v0.99.134 (Görev 53): canlı tırmanmada dokunuş kaydı ve motor imzası; k iletisinin g alanıyla sunucuya gider (js/kayit.js, js/game.js kapAgGonder)
+    this.kayit = this.ag && o.mod === 'tirman' && !this.oyuncuBot && KY ? new KY.Yazici() : null;
+    this.imza = this.kayit ? KY.imza(E, api, YR) : null;
   }
   Mac.prototype.sim = function () { return this.oy.s; };
+  // Canlı tırmanmada (v0.99.134) ekrana her basış, basıldığı anda kayda yazılır; bekleyen basışın kararı bas ile gelir (op.karar)
+  Mac.prototype.dokun = function (f) { if (this.kayit) this.kayit.dokun(f); };
   // Oyuncunun kancası ve bırakışı günlüğe yazılarak motora gider (oyun girişleri bunları çağırır)
-  Mac.prototype.bas = function (x, y, op) { var f = op && op.f != null ? (op.f < 0.5 ? 0.25 : 0.75) : null; this.gunluk.push([Math.round(this.oy.s.t * 1000) / 1000, 'b', Math.round(x), Math.round(y), f]); E.press(this.oy.s, x, y, op); };
-  Mac.prototype.birak = function () { this.gunluk.push([Math.round(this.oy.s.t * 1000) / 1000, 'k']); E.release(this.oy.s); };
+  Mac.prototype.bas = function (x, y, op) { var f = op && op.f != null ? (op.f < 0.5 ? 0.25 : 0.75) : null; this.gunluk.push([Math.round(this.oy.s.t * 1000) / 1000, 'b', Math.round(x), Math.round(y), f]); if (this.kayit && op && op.karar) this.kayit.ekle(KY.KARAR); E.press(this.oy.s, x, y, op); };
+  Mac.prototype.birak = function () { this.gunluk.push([Math.round(this.oy.s.t * 1000) / 1000, 'k']); if (this.kayit) this.kayit.ekle(KY.BIRAK); E.release(this.oy.s); };
   // Bir DT: iki taraf aynı sim zamanında ilerler, sonra mod kuralı bakılır
   Mac.prototype.adim = function () {
     if (this.bitti) return;
     if (this.fark && this.rakip.T) this.farkAyarla(); // v0.99.88 deneme: iki tarafın çarpanı (gerideki güçlenir)
     if (!this.oySon) {
       if (this.oyuncuBot && this.oy.s.status === 'play') this.oyuncuBot.adim(this.oy.s);
-      this.oy.adim();
+      this.oy.adim(); if (this.kayit) this.kayit.n++;
     }
     this.rakip.adim(); this.t += DT;
     if (this.ag) { if (!this.oySon && AG.sonMu(this.mod, this.ozet(), this.tavan)) this.oySon = true; return; }

@@ -133,7 +133,7 @@ Yarıştan önce yedi kısa ders (`js/ogretim.js`), yalnız `?yaris=2` ile. Ders
 | 1 Yukarı | Halka hangi yandaysa o yana bas | Her halkadan yalnız bir yanda halka var |
 | 2 Boşa atış | O yanda halka yoksa kanca boşa gider | İlk halkada boş yana basan yalnız yere iner |
 | 3 İki halka | Aynı yanda iki halka: kenara en yakın | Kenardaki kimi zaman alçak, kimi zaman yüksek |
-| 4 Süzül | Aşağı atış yok, bırak ve süzül | Altı yerde asılıyken hiçbir yanda hedef yok; aynı hizadaki halkaya ancak süzülünce basılır |
+| 4 Biraz düş | Aşağı atış yok, bırak ve biraz düş | Altı yerde asılıyken hiçbir yanda hedef yok; aynı hizadaki halkaya ancak süzülünce basılır |
 | 5 TAM | Varmadan hemen önce bırak | 200 birimlik düzenli zikzak: üç TAM üst üste fırlatır |
 | 6 Akış | Düşmeden zincirle | Uzun zikzak: akış fırlatması |
 | 7 Mini yarış | Hepsi bir arada | Yarışın dört parçası, süre sayacı; nişan çizgisi ve işaretler kuyunun yarısında kapanır |
@@ -149,7 +149,7 @@ Bot tablosu (`node tools/ogretim-test.js`, 40 koşu; hepsi 40/40 bitirir). Süre
 | 1 Yukarı | 20.8 (19.4–24.1) | 3.8 (3.2–10.1) | %98 | %93 |
 | 2 Boşa atış | 21.1 (19.6–27.4) | 4.2 (3.4–7.9) | %100 | %78 |
 | 3 İki halka | 20.5 (20.3–31.6) | 4.0 (3.1–7.8) | %100 | %85 |
-| 4 Süzül | 24.6 (24.6–35.6) | 5.5 (4.6–9.5) | %98 | %43 |
+| 4 Biraz düş | 24.6 (24.6–35.6) | 5.5 (4.6–9.5) | %98 | %43 |
 | 5 TAM | 21.0 (19.4–25.7) | 4.3 (3.6–15.1) | %98 | %80 |
 | 6 Akış | 22.2 (20.5–30.5) | 6.0 (3.7–11.1) | %78 | %73 |
 | 7 Mini yarış | 21.3 (21.3–29.1) | 6.0 (3.6–11.2) | %95 | %68 |
@@ -191,7 +191,7 @@ Yalnız `?yaris=2`. Tek tür: 1v1 tırmanma yarışı, yalnız canlı rakip; ça
 - **Protokol değişmedi (3):** iletiler aynı, eski istemci aynı biçimde oynar.
 - **Sürüm ayrılığı:** `/oda/saglik` artık `kuyu` (kuyuların kısa imzası, `js/yaris.js` → `imza`) döner. İstemcininki farklıysa canlı tırmanma "yakında" görünür; yoksa sunucu dürüst oyuncunun bitişini reddederdi. **`js/yaris-parca.js` ya da dizilim kuralı değişirse Worker da dağıtılmalı.**
 - **Dağıtım:** göç yok, yalnız Worker. Dağıtılana dek sunucuda v0.99.123 kuralı (5 m pay) sürer; istemci iki sunucuyla da çalışır.
-- **Kalan açık:** çizgiyi gerçekten geçmeden, akla yatkın sürede ve düzgün artan yüksekliklerle bitiş bildiren istemci yakalanmaz; bunun çözümü girdi kaydını sunucuda yeniden oynatmak (açık iş).
+- **Kalan açık:** çizgiyi gerçekten geçmeden, akla yatkın sürede ve düzgün artan yüksekliklerle bitiş bildiren istemci yakalanmaz; bunun çözümü girdi kaydını sunucuda yeniden oynatmak (v0.99.134'den beri gölge kipinde, aşağıda).
 
 ### Yarışla kazanılan ödüller (v0.99.118, Görev 45)
 
@@ -225,7 +225,7 @@ Kod `sunucu/src/tirman-odul.js`, kurallar istemciyle tek kaynaktan (`js/odul.js`
 
 - **Tablolar:** `tirman_sayac` (kimlik başına bir satır: maç, galibiyet, bir maçta en çok üç TAM, düşmeden bitirilen, en kısa bitiş, son maçın kodu, güncelleme anı) ve `tirman_odul` (kimlik, ödül, değer, kazanıldığı an). Biten sezon `sezon-2026-12` adıyla ve en yüksek kademeyle yazılır; hangi kostüm olduğu istemcide, yani yeni sezonun kostümü için Worker dağıtımı gerekmez.
 - **Sayım:** oda kararını verince yazar, istemcinin sayaç bildirdiği bir yol yok. Aynı maç iki kez sayılmaz; yazılamazsa 5, 10, 15 … sn sonra yeniden denenir. Rank yazımını ve sonuç iletisini bekletmez; oyuncuya ayrı `odul` iletisi gider. Ranked'de puan yazılmayan maç (şüpheli, günde 4. ve sonrası) sayılmaz.
-- **Düşüş ve üç TAM sayısı** istemcinin özetinden gelir (`ds`, `sr`; yalnız tırmanmada). Sunucu bunları kendisi göremez: yalnız sınır koyar (azalmaz, üç TAM saniyede 1'den sık olamaz). Oynanmış istemci "Üç TAM gözlüğü" ile "Tırmanıcı ipi"ni hâlâ alabilir; çözümü girdi kaydını sunucuda yeniden oynatmak (açık iş). Galibiyet, maç sayısı, süre ve sezon sunucunun kendi kararından.
+- **Düşüş ve üç TAM sayısı** istemcinin özetinden gelir (`ds`, `sr`; yalnız tırmanmada). Sunucu bunları kendisi göremez: yalnız sınır koyar (azalmaz, üç TAM saniyede 1'den sık olamaz). Oynanmış istemci "Üç TAM gözlüğü" ile "Tırmanıcı ipi"ni hâlâ alabilir; çözümü girdi kaydını sunucuda yeniden oynatmak (v0.99.134'den beri gölge kipinde). Galibiyet, maç sayısı, süre ve sezon sunucunun kendi kararından.
 - **Sıradan maçlar:** hesabı olan oyuncunun araması kimlik belgesini de taşır (hesap burada açılmaz). Belge alınamaz ya da geçersizse hata yok, misafir gibi oynar ve o maç sayılmaz. Aynı ağdaki iki oyuncunun ya da aynı hesabın iki sekmesinin maçı oynanır ama **sayılmaz** (kendine karşı ödül toplanmasın); telefonla denerken biri Wi-Fi, öbürü mobil veride olmalı.
 - **Rakibe giden görünüm:** oda, kuşanılan eşyalardan sunucuda kayıtlı olmayan yarış ödüllerini atar. Rank çerçevesi ve rozeti yalnız bugünkü kademeyse geçer.
 - **İstemci:** Yarışma açılınca `GET /tirman/rank` → `kazan` okunur ve deneme kaydındaki kopyanın yerine geçer (`save.yaris.kazan`, `hesap` alanı hesabın kısa özeti; kimliğin kendisi yazılmaz). Çevrimdışıyken son bilinen kopya kullanılır.
@@ -235,13 +235,46 @@ Kod `sunucu/src/tirman-odul.js`, kurallar istemciyle tek kaynaktan (`js/odul.js`
 - **Sınır:** hesap bugün anonim ve cihazda durur. Uygulama silinirse ya da telefon değişirse sunucudaki ödüller durur ama oyuncu o hesaba dönemez; bunu kalıcı giriş (Google/Apple, açık iş) çözer.
 - **Dağıtım sırası:** önce göç 004 (`npx wrangler@4 d1 execute hoook-skor --remote --file=goc/004-tirman-odul.sql`), sonra Worker. Denetim: `/oda/saglik` → `odul: true`.
 
+### Sunucuda oynatma, gölge kipi (v0.99.134, Görev 53)
+
+Kod: kayıt ve oynatma `js/kayit.js` (istemci, sunucu ve testler aynı dosya), gölge kipi `sunucu/src/golge.js`, test `tools/kayit-test.js`, göç `sunucu/goc/005-golge.sql`. Motor istemciyle tek kaynaktan (`js/engine.js`, `js/kapisma.js`, `js/yaris.js`). Sıradan ve Ranked tırmanma birlikte; arkadaş odası ve öbür modlar değişmedi.
+
+**Bugün ne yapar:** yalnız sayar. Maçın sonucunu, rankı ve ödülleri eskisi gibi istemcilerin özetleri ve `makul` denetimleri belirler. Oyunculara giden iletiler gölge kipi açık ve kapalıyken bayt bayt aynı.
+
+- **Kayıt:** her girdi, kaçıncı motor adımında geldiğiyle yazılır (sağ basış, sol basış, bekleyen basışın kararı, bırakış). Konum ve saat yok. `k` iletisinin `g` alanı `[baş, metin, adım, imza?]`; protokol 3 kalır, eski sunucu alanı yok sayar, alanı göndermeyen eski istemci "kayıt yok" sayılır. Son paket kaydı baştan yollar, bağlantı dönünce de baştan başlanır: yolda kaybolan ileti tamamlanır.
+- **Aynı sonuç:** motor sabit adımlı ve rastgele sayı çekmez. Tek fark `Math.sin` ve `Math.cos`'un son basamağıydı; yarış kuyuları (`def.yaris`) artık yalnız toplama ve çarpmayla hesaplayan kendi sin/cos'unu kullanır (`E.TRIG`, Math'ten farkı en çok 6e-12). Yarış dışı kuyularda motor v0.99.130 ile bit bit aynı: 181 kuyu (kısa bölümler iki yolculuk, Sonsuz, Kapışma modları), iki kural takımıyla.
+- **Bot süreleri** (60 kuyu; tek tek koşular salınıma duyarlı olduğundan 240'ın 57'si değişti, dağılım aynı): kusursuz ortanca 43,01 → 42,97 sn, akış 52,84 → 53,44, temkinli 238,94 → 238,94 (56/60 ve 56/60 bitiren), değişken tepkili 218,51 → 218,51.
+- **Dürüst koşuda yanlış ret:** 3000 gerçekçi koşuda (iki tepki profili, düşme ve boşa atışla; 2932'si bitirdi, 3895 düşüş, 19 560 üç TAM) 0. Aynı 3000 kayıt ikinci bir JS motorunda (Windows'un Chakra'sı; kendi `Math.sin`'i V8'inkinden 20 000 değerin 468'inde farklı) oynatıldı: 3000/3000 özet birebir aynı. Safari ve Firefox'un motorunda denenmedi. Kayıt ortanca 544, en çok 1189 harf; en uzun `k` iletisi 1348 bayt.
+- **Dilimler:** iki tarafın koşusu maç sürerken ileti başına en çok 90 adım oynatılır (ilk 60 adımda 15, 240'a dek 30). Karar anında geride kalan iş ölçümde hiç olmadı.
+- **Isınma:** 3-2-1 sayımında saniyede dört küçük dilimle motor imzası hesaplanır ve kod ısınır. Yerel `workerd`, 10 soğuk açılış, istek süresi (boş istek ≈2 ms dahil): ilk iki dilim ısıtmasız ortanca 15–23 ms, en çok 25–50; ısıtmalı ortanca 4, en çok 12. Isınma dilimleri ortanca 2–9, en çok 14. Sonraki dilimler ortanca 2,4, %99'u 6,6 ms altında. Bu bilgisayarın süreleri; Cloudflare'inki dağıtımdan sonra görülür.
+- **Motor imzası:** motorun sayıları ve bütün halka türlerinden geçen 600 adımlık sabit bir koşunun özeti. İki tarafınki farklıysa (eski sürüm, `?h2=` ya da `?suzul=` denemesi, yuvarlaması farklı tarayıcı) oynatma atlanır, ayrı sayılır.
+- **Maç bozulmaz:** oynatma, iletiler gittikten sonra ve hata yakalanarak çalışır. Hata olursa "oynatilamadi" sayılır. Oda nesnesi maç ortasında yeniden kurulursa (süre aşımı, dağıtım) o maçta bir daha denenmez; sessizlik saati ve Ranked özet sayısı düzeltilir, kimse yanlışlıkla kopmuş ya da şüpheli sayılmaz. Bir günde 20 başarısız taraf olursa ertesi güne dek hiç açılmaz. Elle kapatma: `wrangler.toml` → `[vars]` `GOLGE = "0"`.
+- **Sayaç** (`golge_sayac`): gün × sonuç × kaba neden × tarayıcı ailesi (Safari, Chrome, öbür). Kimlik, ad, oda kodu, IP, tarayıcı adının tamamı ve kayıt metni yazılmaz. Okuma: `GET /golge/saglik`.
+
+| Sonuç | Anlamı | Nedenler |
+|---|---|---|
+| `tuttu` | Her pakette özet sunucununkiyle aynı | |
+| `tutmadi` | Ayrıldı; o taraf artık oynatılmaz | `bitis` (süre dahil), `yukseklik`, `dusus`, `uctam` |
+| `kayit-yok` | Oynatılacak kayıt yok | `eski` (istemci göndermiyor), `eksik` (ileti kayboldu), `bozuk` |
+| `motor-farkli` | İmza farklı | |
+| `oynatilamadi` | Sunucu tarafı başaramadı | `hata`, `yeniden` (nesne düştü), `gec` |
+
+  `gec` alanı: karar anında oynatması bitmemiş taraf sayısı (kural devreye girerse kararın bekleyip beklemeyeceğini gösterir).
+
+- **Dağıtım sırası:** önce göç 005 (`npx wrangler@4 d1 execute hoook-skor --remote --file=goc/005-golge.sql`), sonra Worker. Tablo yokken oynatma hiç açılmaz. **`js/engine.js`, `js/kapisma.js`, `js/yaris*.js` ya da `js/kayit.js` değişince Worker da dağıtılmalı;** yoksa imzalar ayrılır ve maçlar `motor-farkli` sayılır (oyun etkilenmez).
+- **Dağıtımdan sonra bakılacaklar:** Cloudflare → Durable Objects → `Oda` → Metrics, dağıtımdan önceki günle karşılaştırılır. GraphQL'de işlemci toplamı `durableObjectsPeriodicGroups` → `sum { cpuTime }`, ileti sayısı `durableObjectsInvocationsAdaptiveGroups`; ikisinin oranı ileti başına ortalamadır. Süre aşımı kayıtta `exceededCpu`, bizde `oynatilamadi:yeniden` olarak görünür. Cloudflare belgesi Durable Object için ücretsiz planın sınırını açıkça yazmıyor (genel satır 30 sn, ücretsiz Worker satırı 10 ms).
+- **Gizlilik:** dokunuş kaydı sunucuya gider, yalnız maç sırasında bellekte durur, saklanmaz; geriye kimliksiz günlük toplamlar kalır. `privacy.html` bu sürümde değişmedi; önerilen cümleler Fable'da, Worker dağıtılmadan önce karara bağlanmalı.
+- **Karar (Fable, Basamak 1):** gölge kipi bitince sunucunun oynattığı sonuç geçerli olur; kaydı gelmeyen ya da okunamayan taraf terk etmiş sayılır. Bu kural henüz yok.
+
 ## Açık işler
 
 - Uzunluk telefonda `?boy=` ile denenecek (§127 telefon testi).
 - Canlı maç iki telefonla denenecek (§128), Worker dağıtıldıktan sonra.
 - Süre tavanı değeri (90 sn başlangıç) telefon denemesinden sonra seçilecek.
 - Yeniden: bugün yeni arama (aynı rakiple rövanş yok); rövanş istenirse ayrı iş.
-- Ranked için koşu doğrulaması: girdi kaydını sunucuda yeniden oynatma (bugün yalnız makul denetimleri ve akış denetimi var).
+- Ranked için koşu doğrulaması: sunucuda oynatma gölge kipinde (v0.99.134, yalnız sayar). Sayılar temizse kural devreye girer (Basamak 3).
+- Ağır çekim: oyununu yavaşlatıp oynayan yakalanmaz, çünkü kayıt adım sayar. Sunucu gerçek saatle koşu saatinin farkını ölçebilir; ayrı iş.
+- Geçerli girdi üreten bot: oynatma onu da doğrular. Tepki süresi ve düzen ölçümü gibi başka bir yol ister; ayrı iş.
 - Ranked iki telefonla denenecek (§130). v0.99.116 Worker'ından sonra telefonlar ayrı ağda olmalı (biri Wi-Fi, öbürü mobil veri).
 - Göç 002, göç 003 ve v0.99.116 Worker'ı 21/12/2026'da dağıtıldı (`tirmanRanked: true`, günlük temizlik 04:17).
 - Mağaza başvurusundan önce: App Store etiketinde "kullanıcıya bağlı mı" yanıtına yeniden bakılacak (`docs/magaza/veri-guvenligi.md` §2).

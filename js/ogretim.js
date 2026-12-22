@@ -22,10 +22,10 @@
       halka: [[180, 0], [120, 180], [300, 330], [200, 390], [150, 560], [50, 690], [90, 780], [260, 740], [160, 940], [310, 1130], [220, 1080], [190, 1310], [50, 1400], [120, 1520], [290, 1490],
         [170, 1680], [305, 1850], [230, 1900], [180, 2050], [45, 2130], [100, 2270], [290, 2230], [180, 2420], [180, 2600]],
       yazi: [[290, 98, 'Sağda iki halka: kenara yakın olana gidersin.'], [640, 262, 'Hangi yan daha yukarı götürür?']] },
-    { ad: 'Süzül', kural: 'Kanca aşağıya atılmaz. Halka senin hizandaysa bırak, biraz süzül, sonra bas.', isaretPay: 1, suzul: true,
+    { ad: 'Biraz düş', kural: 'Kanca aşağıya atılmaz. Halka senin hizandaysa bırak, biraz düş, sonra bas.', isaretPay: 1, suzul: true,
       // üçlü: kıyıdaki halkadan yukarısı menzil dışı; aynı hizadaki öbür halkaya ancak bırakıp süzülünce basılır, yol onun üstünden sürer
       halka: [[110, 0], [90, 230], [290, 230], [310, 430], [270, 630], [70, 630], [50, 830], [90, 1030], [290, 1030], [310, 1230], [270, 1430], [70, 1430], [50, 1630], [90, 1830], [290, 1830], [310, 2030], [270, 2230], [70, 2230], [50, 2430], [180, 2610]],
-      yazi: [[150, 262, 'Bırak, süzül, sonra bas.'], [740, 180, 'Aşağıdaki halkaya kanca atılmaz.']] },
+      yazi: [[150, 262, 'Bırak, biraz düş, sonra bas.'], [740, 180, 'Aşağıdaki halkaya kanca atılmaz.']] },
     { ad: 'TAM', kural: 'İp halkaya varmadan hemen önce bırak: TAM! Üç TAM üst üste seni fırlatır.', isaretPay: 1,
       halka: [[180, 0], [90, 200], [240, 400], [110, 600], [250, 800], [120, 1000], [260, 1200], [110, 1400], [250, 1600], [120, 1800], [260, 2000], [110, 2200], [240, 2400], [120, 2600], [250, 2800], [180, 2990]],
       yazi: [[100, 262, 'Varmadan hemen önce bırak: TAM!'], [500, 262, 'Üç TAM üst üste: fırlarsın.']] },

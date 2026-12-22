@@ -106,3 +106,14 @@ CREATE TABLE IF NOT EXISTS tirman_odul (
   zaman  INTEGER NOT NULL DEFAULT 0,      -- kazanıldığı an, ms
   PRIMARY KEY (uid, odul)
 );
+
+-- Gölge kipi sayacı (v0.99.134, göç goc/005-golge.sql): kimlik yok, yalnız gün × sonuç × kaba neden × tarayıcı ailesi
+CREATE TABLE IF NOT EXISTS golge_sayac (
+  gun    TEXT    NOT NULL,             -- Türkiye günü: 2026-12-22
+  sonuc  TEXT    NOT NULL,             -- tuttu | tutmadi | kayit-yok | motor-farkli | oynatilamadi
+  neden  TEXT    NOT NULL DEFAULT '',  -- kaba neden: bitis, yukseklik, dusus, uctam · eski, eksik, bozuk · hata, yeniden, gec
+  aile   TEXT    NOT NULL,             -- safari | chrome | obur
+  n      INTEGER NOT NULL DEFAULT 0,   -- taraf sayısı (bir maç en çok 2)
+  gec    INTEGER NOT NULL DEFAULT 0,   -- karar anında oynatması bitmemiş taraf sayısı
+  PRIMARY KEY (gun, sonuc, neden, aile)
+);

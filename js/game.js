@@ -3768,7 +3768,7 @@
     if (T + 1e-9 >= kap.ornekT) { kap.buf.push(AGM.ornek(M.oy.durum())); kap.ornekT = Math.floor(T * 10 + 1e-6) / 10 + 0.1; if (kap.buf.length > 20) kap.buf.shift(); }
     if (M.t - kap.paketT >= AGM.PAKET_MS / 1000 || M.oySon) {
       if (M.oySon && kap.buf.length && kap.buf[kap.buf.length - 1][0] < T) kap.buf.push(AGM.ornek(M.oy.durum()));
-      if (kap.ag.kanal.gonder({ t: 'k', tur: kap.ag.tur, o: kap.buf, d: M.ozet() })) { kap.buf = []; kap.paketT = M.t; if (M.oySon) kap.sonGitti = true; }
+      if (kap.ag.kanal.gonder({ t: 'k', tur: kap.ag.tur, o: kap.buf, d: M.ozet(), g: M.kayit ? M.kayit.paket(M.oySon, M.imza) : undefined })) { kap.buf = []; if (M.kayit) M.kayit.gitti(); kap.paketT = M.t; if (M.oySon) kap.sonGitti = true; }
     }
   }
   // Oda bağlantısından gelen (js/arkadas.js iletir): rakibin konumu, sunucunun kararı, kopma, rövanş
@@ -3790,7 +3790,7 @@
       if (OD) { kap.odulYeni = (kap.odulYeni || []).concat(OD.kazanYaz(save, m.kazan, window.KuyuOnline.hesapOzet())); GORUNUM = null; persist(); if (resultShown && $('yrOdul')) $('yrOdul').outerHTML = yarisOdulHtml(); }
       return true;
     }
-    if (m.t === '_kopuk' || m.t === '_geri') { kap.benKopuk = m.t === '_kopuk'; lastHud = ''; return true; }
+    if (m.t === '_kopuk' || m.t === '_geri') { if (M.kayit) M.kayit.bastan(); kap.benKopuk = m.t === '_kopuk'; lastHud = ''; return true; }
     if (m.t === 'kopuk' || m.t === 'geri') { M.rakip.kopuk = m.t === 'kopuk'; lastHud = ''; return true; }
     if (m.t === 'rovans' || m.t === 'odaya' || m.t === 'ayrildi') { kap.rovans = m; if (resultShown && M.bitti) kapAgRovans(); return true; }
     return false;
@@ -5563,6 +5563,7 @@
     dnmBasis(f); // v0.99.86: kapalı deneme nişan sayacı (atış, 200 ms'de hedef değişti)
     // Tutunurken yukarıda hedef yoksa ip bırakılmaz ve aşağı atılmaz; parmak kalkınca yine bırakılır.
 
+    if (mode === 'kapisma' && kap) kap.mac.dokun(f); // v0.99.134: canlı tırmanmanın dokunuş kaydı
     var hd = tgt.bekle || tgt, dx = hd.x - sim.p.x, dy = hd.y - sim.p.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
     aim = { x: dx / d, y: dy / d };
     // Yükselirken yukarıdaki hedef menzilin hemen ötesindeyse kanca kısa süre bekler (nişan kuralı: yukarısı öncelikli)
@@ -5581,7 +5582,7 @@
     var dx = a.x - sim.p.x, dy = a.y - sim.p.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
     aim = { x: dx / d, y: dy / d };
     dnmAtis(a); // v0.99.86: aşağı atış sayacı (bekleyen atış)
-    basK(a.x, a.y, { rescue: !!a.rescue, keep: !!a.miss, f: a.f });
+    basK(a.x, a.y, { rescue: !!a.rescue, keep: !!a.miss, f: a.f, karar: true });
   }
   // Kapışma'da kanca ve bırakış maçın dokunuş günlüğüne yazılarak gider (Görev 5: sunucu doğrulaması)
   function basK(x, y, op) { if (mode === 'kapisma' && kap) kap.mac.bas(x, y, op); else E.press(sim, x, y, op); }

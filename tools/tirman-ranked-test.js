@@ -294,7 +294,9 @@ async function baytTesti() {
   ok(!f1.length, 'bugünkü Ranked\'in oyun kodu aynı' + (f1.length ? ' (farklı: ' + f1 + ')' : ''));
   const f2 = farkli(ekran, eskiEkran, ['rankSayfa', 'rankProfil', 'sezonBak', 'kapRanked', 'kapBasla']);
   ok(!f2.length, 'bugünkü Ranked\'in ekran kodu aynı' + (f2.length ? ' (farklı: ' + f2 + ')' : ''));
-  ok(oku('js/rank.js') === eskiRank && oku('js/kapisma.js').replace(/  Mac\.prototype\.ozet = function \(\) \{\n    var d = AG\.ozet[^]*?\n  \};/, '  Mac.prototype.ozet = function () { return AG.ozet(this.oy.durum()); };') === eskiKap, 'js/rank.js değişmedi; js/kapisma.js\'de yalnız özet (tırmanmada iki sayaç)');
+  // v0.99.134: canlı tırmanmanın dokunuş kaydı (js/kayit.js) çıkarılınca kalanı aynı mı
+  const kayitsiz = s => s.replace(/  var KY = .*\n/, '').replace(/    \/\/ v0\.99\.\d+ \(Görev 53\).*\n    this\.kayit = .*\n    this\.imza = .*\n/, '').replace(/  \/\/ Canlı tırmanmada \(v0\.99\.\d+\).*\n  Mac\.prototype\.dokun = .*\n/, '').replace(/ if \(this\.kayit[^;]*;/g, '');
+  ok(oku('js/rank.js') === eskiRank && kayitsiz(oku('js/kapisma.js')).replace(/  Mac\.prototype\.ozet = function \(\) \{\n    var d = AG\.ozet[^]*?\n  \};/, '  Mac.prototype.ozet = function () { return AG.ozet(this.oy.durum()); };') === eskiKap, 'js/rank.js değişmedi; js/kapisma.js\'de yalnız özet (tırmanmada iki sayaç) ve dokunuş kaydı');
   // online kilidi
   const eskiW = global.window, yol = require.resolve('../js/online.js');
   const dene = g => { global.window = { KuyuGorunum: g }; delete require.cache[yol]; const O = require('../js/online.js'); return { r: O.rankedAcik() + ',' + O.acik(), O }; };

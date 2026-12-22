@@ -17,6 +17,7 @@ import YARIS from '../../js/yaris.js'; // v0.99.127: /oda/saglik kuyu imzası
 import { ODA_AD } from './kuyruk-cekirdek.js';
 import { belgeDogrula } from './kimlik.js';
 import { tabloVar, rankOku, gecenOku, sezonAy, gorunum } from './tirman-rank.js';
+import { golgeOku } from './golge.js';
 import { odulVar, kazanOku, odulAktar, odulTemizle } from './tirman-odul.js';
 
 const TAHTA = /^[hg]-\d{4}-\d{2}-\d{2}$/;
@@ -291,6 +292,7 @@ export async function isle(istek, env, ek) {
       return env.ODA.get(env.ODA.idFromName(odaYol[1])).fetch(istek);
     }
     if (istek.method === 'GET' && url.pathname === '/oda/saglik') yanit = json({ ok: true, protokol: Math.max(...AG.PROTOKOL_DESTEK), destek: AG.PROTOKOL_DESTEK, oda: !!env.ODA, eslesme: !!env.KUYRUK, eslesmeModlar: AG.ESLESME_MODLAR, tirmanRanked: !!env.KUYRUK && await tabloVar(env), odul: await odulVar(env), kuyu: YARIS.imza() }); // v0.99.127: kuyu, tırmanma kuyularının imzası (istemcininki farklıysa canlı tırmanma kapalı görünür) // v0.99.113: tirmanRanked, D1 göçü 002 yapılmışsa true // v0.99.111: tirman varsa istemci canlı tırmanmayı açar // v0.99.56: dağıtılan sürüm görünsün
+    else if (istek.method === 'GET' && url.pathname === '/golge/saglik') yanit = json(await golgeOku(env, simdi)); // v0.99.134 (Görev 53): gölge kipinin kimliksiz toplu sayımı
     else if (istek.method === 'GET' && url.pathname === '/tirman/rank') yanit = await tirmanRank(istek, env, dogrula, simdi);
     else if (istek.method === 'POST' && url.pathname === '/oda') yanit = await odaKur(istek, env, dogrula, simdi);
     else if (istek.method === 'GET' && odaYol) yanit = (await odaKapi(istek, env, odaYol[1], simdi)) || json({ var: true });

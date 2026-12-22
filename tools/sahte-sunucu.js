@@ -180,7 +180,7 @@ function kur(secenek) {
     };
     // Ranked'de aynı ağdan iki arama eşleşmez (v0.99.116); yerelde her şey aynı bilgisayardan geldiği için her bağlantı ayrı ağ sayılır.
     // Kuralı denemek için --ayni-ag (ya da secenek.ayniAg)
-    if (mk) oda.kabul(ws, String(req.socket.remoteAddress || 'yerel') + (req.headers['x-sahte-ip'] || ''), secenek.ayniAg || process.argv.includes('--ayni-ag') ? 'ayni' : 'ag' + (++baglanti)); else oda.kabul(ws);
+    if (mk) oda.kabul(ws, String(req.socket.remoteAddress || 'yerel') + (req.headers['x-sahte-ip'] || ''), secenek.ayniAg || process.argv.includes('--ayni-ag') ? 'ayni' : 'ag' + (++baglanti)); else oda.kabul(ws, require('../sunucu/src/golge.js').aile(req.headers['user-agent']));
     tel.onmesaj = veri => { sayim.gelen++; gelen(() => oda.webSocketMessage(ws, veri)); };
     tel.onkapat = kod => { gelen(() => { ws._ctx && ws._ctx._cik(ws); oda.webSocketClose(ws, kod); }); };
   });
@@ -205,4 +205,4 @@ if (require.main === module) {
     }
   });
 }
-module.exports = { kur };
+module.exports = { kur, d1 };

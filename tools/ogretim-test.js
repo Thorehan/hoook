@@ -53,7 +53,10 @@ try {
   const M = { exports: {} }; new Function('module', 'require', al('js/yaris.js'))(M, x => require(path.join(kok, 'js', x)));
   let ayni = true; for (let t = 1; t <= 60; t++) if (j(M.exports.kuyu(t)) !== j(YR.kuyu(t))) ayni = false; ok(ayni, 'yarış kuyuları (60 tohum) v0.99.111 ile aynı');
   const suzulsuz = k => k.replace(/\r\n/g, '\n').replace(/^ *K2_SUZUL_V: \d+,.*$/m, ''); // v0.99.130: yalnız süzülüş varsayılanı değişti (460 → 0)
-  ok(suzulsuz(al('js/engine.js')) === suzulsuz(lf('js/engine.js')), 'motor v0.99.111 ile aynı (süzülüş varsayılanı dışında)');
+  // v0.99.134: yarış kuyularının kendi sin/cos'u (TRIG) çıkarılınca kalanı aynı mı; davranış karşılaştırması tools/kayit-test.js'te
+  const trigsiz = s => s.replace(/  \/\/ Yarış kuyularının sin ve cos'u[^]*?\n  \}\)\(\);\n\n/, '').replace(/  \/\/ yaris \(yalnız def\.yaris kuyuları\).*\n/, '').replace('makeSwing(o, yaris) {', 'makeSwing(o) {').replace(/    if \(yaris === true\) o\.sw\.trig = TRIG;\n/, '')
+    .replace('var M = o.sw.trig || Math, th =', 'var th =').replace('makeSwing(o, def.yaris === true);', 'makeSwing(o);').replace(/    var M = s\.def\.yaris === true \? TRIG : Math;\n/, '').replace('var M = s.def.yaris === true ? TRIG : Math, a =', 'var a =').replace('TRIG: TRIG, ', '').replace(/\bM\.(sin|cos)\(/g, 'Math.$1(');
+  ok(suzulsuz(al('js/engine.js')) === suzulsuz(trigsiz(lf('js/engine.js'))), 'motor v0.99.111 ile aynı (süzülüş varsayılanı ve yarış sin/cos\'u dışında)');
 } catch (e) { atlanan++; console.log('atlandı: v0.99.111 karşılaştırması (git ya da etiket yok)'); }
 console.log(bad ? bad + ' hata / ' + say : 'Tamam: öğretim yolu, ' + say + ' denetim' + (atlanan ? ', ' + atlanan + ' atlandı' : ''));
 process.exit(bad ? 1 : 0);

@@ -167,16 +167,31 @@
   function firlatAday(k) { return k == null || k === '' || k === '0' ? null : typeof k === 'object' ? k : FIRLAT[k] || null; }
   var FIRLAT_ORTAM = typeof process !== 'undefined' && process.env ? firlatAday(process.env.FIRLAT) : null;
 
+  // Yarış kuyularının sin ve cos'u (v0.99.134, Görev 53; docs/yaris.md → Sunucuda oynatma). Math.sin ve Math.cos'un son basamağı tarayıcıdan tarayıcıya
+  // değişebilir; sunucu koşuyu oyuncununkiyle birebir aynı oynatabilsin diye yalnız + − × ile (IEEE: her yerde aynı). Math'ten farkı en çok 6e-12.
+  // Yalnız def.yaris: Hikâye, Günlük, Haftalık ve Kapışma bugünkü Math'le bit bit aynı (tools/kayit-test.js).
+  var TRIG = (function () {
+    var P2 = 2 * Math.PI, H = Math.PI / 2;
+    function sin(x) {
+      x = x - Math.round(x / P2) * P2; if (x > H) x = Math.PI - x; else if (x < -H) x = -Math.PI - x;
+      var z = x * x;
+      return x * (1 + z * (-1 / 6 + z * (1 / 120 + z * (-1 / 5040 + z * (1 / 362880 + z * (-1 / 39916800 + z * (1 / 6227020800 - z / 1307674368000)))))));
+    }
+    return { sin: sin, cos: function (x) { return sin(x + H); } };
+  })();
+
   // Sarkaç halka: (x, y) salınımın en alt noktası, pim onun SARKAC_L üstünde. Faz konumdan türetilir (deterministik).
-  function makeSwing(o) {
+  // yaris (yalnız def.yaris kuyuları): açı hesabı TRIG ile, her tarayıcıda aynı sonuç (aşağıda)
+  function makeSwing(o, yaris) {
     o.sw = { px: o.x, py: o.y - CFG.SARKAC_L, ph: ((o.x * 7 + o.y * 13) % 628) / 100 };
+    if (yaris === true) o.sw.trig = TRIG;
     swingAt(o, 0);
     return o;
   }
   function swingAt(o, t) {
-    var th = CFG.SARKAC_AMP * Math.PI / 180 * Math.sin(2 * Math.PI * t / CFG.SARKAC_T + o.sw.ph);
-    o.x = o.sw.px + CFG.SARKAC_L * Math.sin(th);
-    o.y = o.sw.py + CFG.SARKAC_L * Math.cos(th);
+    var M = o.sw.trig || Math, th = CFG.SARKAC_AMP * Math.PI / 180 * M.sin(2 * Math.PI * t / CFG.SARKAC_T + o.sw.ph);
+    o.x = o.sw.px + CFG.SARKAC_L * M.sin(th);
+    o.y = o.sw.py + CFG.SARKAC_L * M.cos(th);
   }
 
   // Döner çark (v0.70): (cx, cy) merkezli, CARK_R yarıçaplı çemberde dönen halkalar. Açı zamandan (deterministik).
@@ -240,7 +255,7 @@
         if (r[2] === 'yay') o.yay = r[3] || 0; // okun dikeyden açısı (derece, eksi sol)
         if (r[2] === 'gecit') o.gecitId = r[3];  // geçit girişi; çıkışı aynı numaralı 'cikis'
         if (r[2] === 'cikis') o.cikisId = r[3];
-        if (r[2] === 'sarkac') { o.sarkac = true; makeSwing(o); if (def.ayna) { o.sw.ph = (((CFG.W - r[0]) * 7 + r[1] * 13) % 628) / 100 + Math.PI; swingAt(o, 0); } } // v0.99.6: ayna = asıl bölümün yansıması
+        if (r[2] === 'sarkac') { o.sarkac = true; makeSwing(o, def.yaris === true); if (def.ayna) { o.sw.ph = (((CFG.W - r[0]) * 7 + r[1] * 13) % 628) / 100 + Math.PI; swingAt(o, 0); } } // v0.99.6: ayna = asıl bölümün yansıması
         if (r[2] === 'fener') o.fener = true; // Hikâye kontrol noktası (v0.57)
         if (r[2] === 'yuzen') o.yuzen = { y0: r[1], tavan: r[3] != null ? r[3] : -1e9 }; // yüzen halka (Sarnıç): [x, dinlenme y, 'yuzen', tavan y]
         if (r[2] === 'kor') o.kor = true; // kor halka (v0.69): 1,5 sn sonra söner ve bırakır
@@ -804,7 +819,8 @@
   function k2Hedef(c, f) { return { x: c.x, y: c.y, kind: c.kind, ref: c.ref, tier: 0, assisted: true, f: f, k2: true }; }
   function k2Bos(s, f) {
     var th = (f < 0.5 ? -120 : -60) * Math.PI / 180;
-    return { x: s.p.x + Math.cos(th) * CFG.HOOK_MAX, y: s.p.y + Math.sin(th) * CFG.HOOK_MAX, kind: 'none', miss: true, assisted: false, f: f, k2: true };
+    var M = s.def.yaris === true ? TRIG : Math;
+    return { x: s.p.x + M.cos(th) * CFG.HOOK_MAX, y: s.p.y + M.sin(th) * CFG.HOOK_MAX, kind: 'none', miss: true, assisted: false, f: f, k2: true };
   }
   function aimK2(s, f) {
     var side = f < 0.5 ? -1 : 1, yan = side < 0 ? 0.25 : 0.75, ignore = currentIgnore(s), list = candidates(s), refY = k2RefY(s);
@@ -1242,7 +1258,7 @@
   }
 
   function launchSpring(s, rg) {
-    var a = rg.yay * Math.PI / 180, vx = Math.sin(a) * CFG.YAY_V, vy = -Math.cos(a) * CFG.YAY_V, p = s.p;
+    var M = s.def.yaris === true ? TRIG : Math, a = rg.yay * Math.PI / 180, vx = M.sin(a) * CFG.YAY_V, vy = -M.cos(a) * CFG.YAY_V, p = s.p;
     detach(s, 'yay');               // asılı kalma 0: zincir sürer
     p.px = p.x - vx * CFG.DT; p.py = p.y - vy * CFG.DT;
     s.springs++;
@@ -1374,7 +1390,7 @@
     speedMult: speedMult, hizPay: hizPay, ustalikPay: ustalikPay, speedMs: speedMs, finalScore: finalScore,
     H2_ACIK: H2_ACIK, H2_AD: H2_AD, h2Deger: h2Deger,
     K2_ACIK: K2_ACIK, suzulOku: suzulOku, k2Bekle: k2Bekle, k2BekleKos: k2BekleKos,
-    FIRLAT: FIRLAT, firlatAday: firlatAday, FIRLAT_ORTAM: FIRLAT_ORTAM
+    TRIG: TRIG, FIRLAT: FIRLAT, firlatAday: firlatAday, FIRLAT_ORTAM: FIRLAT_ORTAM
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuEngine = api;

@@ -83,6 +83,13 @@ export class OdaCekirdek {
     this.kalici = true;
     return [a, b];
   }
+  // Nesne maç sürerken yeniden kuruldu (dağıtım, bellekten çıkma, süre aşımı; v0.99.134): depodaki maçın haber saatleri ve özet sayıları eskidir.
+  // Sessizlik saati şimdi başlar (kimse yanlışlıkla kopmuş sayılmasın), Ranked özet sayısı geçen süreye göre tamamlanır ('seyrek' yanlış işaretlenmesin).
+  uyan(simdi) {
+    const M = this.D && this.D.mac; if (!M || this.D.durum !== 'mac') return false;
+    for (const k of KOLTUK) { M.haber[k] = Math.max(M.haber[k], simdi); if (this.D.ranked) this.D.ranked.n[k] = Math.max(this.D.ranked.n[k], Math.floor((simdi - M.baslaAn) / 500)); }
+    return simdi > M.baslaAn;
+  }
   var() { return !!this.D && this.D.durum !== 'kapali'; }
 
   // ---- yardımcılar ----

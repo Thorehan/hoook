@@ -9,6 +9,7 @@
 import { OdaCekirdek, ILETI_UST } from './oda-cekirdek.js';
 import { macYaz } from './tirman-rank.js';
 import { macSay, odaOyuncu } from './tirman-odul.js';
+import { Golge, golgeAcik, golgeYaz, aile, ISIT_MS } from './golge.js';
 
 const RANK_BEKLE = 3000, RANK_DENEME = 6; // sonuç iletisi rank yazımını en çok 3 sn bekler; yazılamazsa 5, 10, 15 … sn sonra yeniden
 
@@ -17,8 +18,9 @@ const ek = ws => { try { return ws.deserializeAttachment() || {}; } catch (e) { 
 
 export class Oda {
   constructor(ctx, env) {
-    this.ctx = ctx; this.env = env; this.C = new OdaCekirdek(null); this.tik = null; this.sonAlarm;
-    ctx.blockConcurrencyWhile(async () => { this.C = new OdaCekirdek((await ctx.storage.get('d')) || null); });
+    this.ctx = ctx; this.env = env; this.C = new OdaCekirdek(null); this.tik = null; this.sonAlarm; this.G = null;
+    ctx.blockConcurrencyWhile(async () => { this.C = new OdaCekirdek((await ctx.storage.get('d')) || null); const D = this.C.D;
+      if (this.C.uyan(Date.now()) && D.golge) { this.G = new Golge(D.mac); this.G.hata = 'yeniden'; } }); // maç ortasında yeniden kurulan nesne oynatmayı bir daha denemez
   }
   async fetch(istek) {
     const u = new URL(istek.url);
@@ -30,18 +32,19 @@ export class Oda {
       if (b.eslesme && b.oyuncu) try { oy = await odaOyuncu(this.env, b.oyuncu, Date.now()); } catch (e) { oy = null; }
       // v0.99.61: eşleşme odası (kuyruk.js kurar): iki koltuk jetonlu, iki jeton döner
       const y = b.eslesme ? this.C.kurEslesme(String(b.kod || ''), b.mod, Date.now(), b.ayar, b.ranked, oy) : [this.C.kur(String(b.kod || ''), b.mod, Date.now())];
+      this.G = null; if (b.eslesme && b.mod === 'tirman' && await golgeAcik(this.env, Date.now())) this.C.D.golge = true; // v0.99.134: gölge kipi (golge.js), yalnız sayar
       await this._isle({ giden: [], kapat: [] });
       return new Response(JSON.stringify(b.eslesme ? { token: y[0], token2: y[1] } : { token: y[0] }), { headers: { 'Content-Type': 'application/json' } });
     }
     if (u.pathname.endsWith('/ws')) {
       if ((istek.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('websocket', { status: 426 });
       const pair = new WebSocketPair(), [istemci, sunucu] = Object.values(pair);
-      this.kabul(sunucu);
+      this.kabul(sunucu, aile(istek.headers.get('User-Agent')));
       return new Response(null, { status: 101, webSocket: istemci });
     }
     return new Response('yok', { status: 404 });
   }
-  kabul(ws) { this.ctx.acceptWebSocket(ws); ws.serializeAttachment({ koltuk: null }); }
+  kabul(ws, ail) { this.ctx.acceptWebSocket(ws); ws.serializeAttachment(ail ? { koltuk: null, aile: ail } : { koltuk: null }); }
 
   async webSocketMessage(ws, veri) {
     if (typeof veri !== 'string' || veri.length > ILETI_UST) return;
@@ -55,9 +58,27 @@ export class Oda {
       if (c.hata) { yaz(ws, { t: 'hata', kod: c.hata }); ws.serializeAttachment({ koltuk: null, eski: true }); try { ws.close(1000, c.hata); } catch (e) { /* */ } await this._isle(c); return; }
       // aynı koltuğun eski soketi (ikinci sekme ya da yarım kalmış bağlantı) kapanır
       for (const o of this.ctx.getWebSockets()) if (o !== ws && ek(o).koltuk === c.koltuk) { o.serializeAttachment({ koltuk: null, eski: true }); try { o.close(4001, 'baska'); } catch (e) { /* */ } }
-      ws.serializeAttachment({ koltuk: c.koltuk });
-    } else c = this.C.mesaj(a.koltuk, m, simdi);
+      ws.serializeAttachment(a.aile ? { koltuk: c.koltuk, aile: a.aile } : { koltuk: c.koltuk });
+    } else {
+      const M = this.C.D && this.C.D.mac;
+      if (m && m.t === 'k' && M && this.G && m.tur === M.tur && this.G.tur === M.tur) try { this.G.al(a.koltuk, m.g, m.d, simdi, a.aile); } catch (e) { this.G.hata = 'hata'; }
+      c = this.C.mesaj(a.koltuk, m, simdi);
+    }
     await this._isle(c);
+    await this._golge(a.koltuk, false); // iletiler gittikten sonra
+  }
+  // Gölge kipi (v0.99.134, golge.js): maçın kaydını dilim dilim oynatır, bitince D1'e sayar. Hiçbir hatası maça ya da iletilere geçmez.
+  async _golge(once, saat) {
+    try {
+      const D = this.C.D, M = D && D.mac;
+      if (M && D.golge && (!this.G || this.G.tur !== M.tur)) { // golgeMotor: yalnız test
+        const G0 = this.G = new Golge(M, this.golgeMotor), z = setInterval(() => { if (this.G !== G0 || Date.now() >= G0.an || !G0.isit()) clearInterval(z); }, ISIT_MS); // 3-2-1 sayımında ısınma
+      }
+      const G = this.G; if (!G || G.bitti || (M && Date.now() < G.an)) return; // sayımda yalnız ısınma
+      if (saat) G.saat(Date.now()); else G.dilim(once);
+      if (!M) G.kapan();
+      if (G.hazir()) { const L = G.sonuc(); await golgeYaz(this.env, L, Date.now()); }
+    } catch (e) { if (this.G) { this.G.hata = 'hata'; if (this.G.k == null) this.G.bitti = true; } }
   }
   async webSocketClose(ws, kod) {
     const a = ek(ws);
@@ -112,8 +133,8 @@ export class Oda {
     if (this.C.kalici) { this.C.kalici = false; await this.ctx.storage.put('d', this.C.D); }
     const al = this.C.alarm();
     if (al !== this.sonAlarm) { this.sonAlarm = al; if (al == null) await this.ctx.storage.deleteAlarm(); else await this.ctx.storage.setAlarm(al); }
-    if (this.C.macta() && !this.tik) this.tik = setInterval(() => { this._isle(this.C.zaman(Date.now())); }, 1000);
-    else if (!this.C.macta() && this.tik) { clearInterval(this.tik); this.tik = null; }
+    if (this.C.macta() && !this.tik) this.tik = setInterval(() => { this._isle(this.C.zaman(Date.now())).then(() => this._golge(null, true)); }, 1000);
+    else if (!this.C.macta() && this.tik && !(this.G && !this.G.bitti && this.C.D && this.C.D.golge)) { clearInterval(this.tik); this.tik = null; }
     await this._odulYaz();
   }
 }
