@@ -24,20 +24,22 @@
   // Yeni oyun içi görünüş <html class="oyun4"> altında (css/arayuz.css sonu), game.js ve ikon.js oyunEski'ye bakar.
   var oyunEski = eski || /[?&]eski=oyun(&|$)/.test(location.search);
   if (!oyunEski) document.documentElement.classList.add('oyun4');
-  // v0.99.100 (Görev 33, Fener ışığı C): ?cila=1 yeni arayüz cilasını açar ve bu cihazda kalır (localStorage 'hoook.cila',
-  // kayıttan ayrı: yedek kodu yalnız kuyu.v2'yi taşır), ?cila=0 kapatır. Açıkken <html class="cila"> ve css/cila.css yüklenir
-  // (kuralların hepsi html.cila altında). Kapalıyken dosya hiç yüklenmez: oyun bugünküyle aynı. ?eski=1 ile birlikte açılmaz.
-  var cila = false;
+  // v0.99.100 (Görev 33, Fener ışığı C), v0.99.137 (Görev 61, Törehan 23/12): Fener ışığı herkesin görünüşü. ?cila=0 bir önceki görünüşü
+  // açar ve bu cihazda kalır (localStorage 'hoook.cila' = '0'; kayıttan ayrı, yedek kodu yalnız kuyu.v2'yi taşır), ?cila=1 Fener'e döner.
+  // Fener'de <html class="cila"> ve css/cila.css yüklenir (kuralların hepsi html.cila altında); eskisinde dosya hiç yüklenmez.
+  // ?eski=1 ile birlikte açılmaz. v0.99.137'den önce ?cila=0 iz bırakmazdı (kayıt silinirdi): o cihazlar da Fener görür.
+  var cila = !eski, mc = /[?&]cila=(1|0)(&|$)/.exec(location.search);
+  if (mc && mc[1] === '0') cila = false;
   try {
-    var mc = /[?&]cila=(1|0)(&|$)/.exec(location.search);
-    if (mc) { if (mc[1] === '0') localStorage.removeItem('hoook.cila'); else localStorage.setItem('hoook.cila', '1'); }
-    cila = !eski && localStorage.getItem('hoook.cila') === '1';
-  } catch (e) { cila = false; }
+    if (mc) localStorage.setItem('hoook.cila', mc[1]);
+    if (localStorage.getItem('hoook.cila') === '0') cila = false;
+  } catch (e) { /* depo kapalı: adres geçerli, yoksa Fener */ }
   if (cila) {
     document.documentElement.classList.add('cila');
-    // ayrıştırıcıya yazılır: arayuz.css'ten sonra gelir ve ilk boyamayı bekletir (sonradan eklenen bağlantıda bir kare eski görünüş kalabilirdi)
+    // ayrıştırıcıya yazılır: arayuz.css'ten sonra gelir ve ilk boyamayı bekletir (sonradan eklenen bağlantıda bir kare eski görünüş kalabilirdi).
+    // Dosya alınamazsa (kopan ağ, önbellekte yok) oyun bu açılışta bir önceki görünüşle çalışır; yarım Fener görünmez.
     var sv = /[?&]v=([\d.]+)/.exec((document.currentScript && document.currentScript.src) || '');
-    document.write('<link rel="stylesheet" href="css/cila.css' + (sv ? '?v=' + sv[1] : '') + '">');
+    document.write('<link rel="stylesheet" href="css/cila.css' + (sv ? '?v=' + sv[1] : '') + '" onerror="KuyuGorunum.cila=false;document.documentElement.classList.remove(\'cila\')">');
   }
   // v0.99.105 (Görev 34, docs/kanca2.md): ?kanca=2 yeni kanca kuralı denemesi (bu cihazda kalır, localStorage
   // 'hoook.kanca'), ?kanca=0 kapatır. ?suzul=N yumuşak düşüş sınırı (öntanımlı yok; sekme boyunca, sessionStorage). Okuyanlar: engine, game, online, oda, canli.

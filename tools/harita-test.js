@@ -15,7 +15,7 @@ function harita(P, ad) {
   return { s, d };
 }
 // 1. harita ve sıradaki bölüm: bütün bağlantılar × ilerleme. Eski kayıt: önce ?hiz=2 ile oynanmış, sonra ?yaris=2
-const YOL = ['', '?kanca=2', '?hiz=2', '?yaris=2', '?yaris=2&ogretim=0', '?yaris=2&ogretim=1', '?yaris=2&ranked=1', '?cila=1'], P0 = [0, 1, 4, 9, 18, 35, 82, 83, 120, 165];
+const YOL = ['', '?kanca=2', '?hiz=2', '?yaris=2', '?yaris=2&ogretim=0', '?yaris=2&ogretim=1', '?yaris=2&ranked=1', '?cila=0'], P0 = [0, 1, 4, 9, 18, 35, 82, 83, 120, 165];
 for (const yol of YOL) {
   const P = sayfa(yol, {}), s = P.G.save(); let isaret = 0; P.kos(200);
   for (const kademe of ['yeni', 'hepsi']) for (const p of P0) { const ad = (yol || 'anahtarsız') + ' · ' + kademe + ' · ' + p + ' bölüm geçilmiş';

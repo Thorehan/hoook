@@ -495,6 +495,17 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 133. Fener ışığı herkeste (v0.99.137, Görev 61, 5 dk)
+
+Adres: https://thorehan.github.io/hoook/ (sonuna bir şey ekleme)
+
+- [ ] Oyun koyu, sıcak ışıklı yeni görünüşle açılıyor mu? İlk açılışta eski görünüş bir an bile görünüp kayboluyor mu?
+- [ ] Ana ekrandaki simgeden aç: yine yeni görünüş mü?
+- [ ] Bir kez açtıktan sonra uçak moduna al, oyunu kapatıp aç: yeni görünüş tam geliyor mu (yarısı eski, yarısı yeni değil)?
+- [ ] https://thorehan.github.io/hoook/?cila=0 aç: önceki görünüş geldi mi? Adresi `?` olmadan yeniden aç: önceki görünüş kaldı mı?
+- [ ] https://thorehan.github.io/hoook/?cila=1 aç: yeni görünüşe döndü mü ve kaldı mı?
+- [ ] Bilinen eksik: Kapışma maçının sonuç kartı hâlâ mor ve krem. Seni rahatsız ediyor mu?
+
 ## 132. Yarış ödülleri (v0.99.118, Görev 45, 5 dk)
 
 Adres: `https://thorehan.github.io/hoook/?yaris=2`
