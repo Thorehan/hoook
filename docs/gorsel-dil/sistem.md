@@ -592,3 +592,11 @@ Törehan 14/12: yön **C · Fener ışığı** (vitrin `vitrin/asama6.html`, Gö
 - **Büyük yazı** ayarı aynı merdivende bir iki basamak yukarı çıkar (12 → 15, 13 → 15 ya da 17, 15 → 17).
 - **Dışarıda:** koşu içi, koşu içi pencereler, sonuç kartı (Görev 59) ve bekleme odasının geri sayım rakamı.
 - Yeni yazı `css/cila.css`'te bu basamaklardan birini kullanır; `tools/yazi-test.js` denetler.
+
+## Dokunma sesi, ışık ve pencere (v0.99.133, Görev 58)
+
+- **Dokunma sesi ve titreşimi (herkes için):** kayan bir listedeki kart, satır ve küçük düğmede parmak yerinde kalkınca; ana düğmelerde (`.ana`, `.g-dugme`, OYNA), sekmelerde ve kaymayan yerlerde hemen. Farede hep hemen.
+- **Işık (yalnız `?cila=1`):** ışık konisi `cKoni` ile çizilir, aşağı doğru söner; altı ve yanları çizgiyle bitmez. Işık bir tuvalin kenarında kesilmez, tuval gerekirse kutusundan taşar.
+- **Koleksiyon geçişi (yalnız `?cila=1`):** makara yalnız Çıra'ya ya da Dolap'a basınca; sekmeden dönüş öbür sekmeler gibi kısa. Geçiş sürerken gelen dokunuş yutulmaz, dokunulan düğme çalışır.
+- **Pencere (yalnız `?cila=1`):** açılırken kapatılan ya da kapanırken açılan pencere bulunduğu görünürlük ve yerden sürer (`pencereSur`, `--p0`, `--p1`). Yeni pencere hareketi bu iki değerle başlar.
+- **Yüksek karşıtlık (yalnız `?cila=1`):** `prefers-contrast: more` iken `--c-kk` .45 olur ve kenar çizgilerinin saydamlığına eklenir. Yeni kenar rengi `rgba(…, calc(.14 + var(--c-kk)))` kalıbıyla yazılır.

@@ -36,6 +36,26 @@ for (const [ad, f] of [['pencere odağı gidince', T => T.w('blur')], ['sayfa ka
 { const T = kur(), a = T.dugme(); T.d.activeElement = a; T.w('keydown', { key: ' ' }); T.w('keydown', { key: ' ', repeat: true }); ok(a.bas(), 'boşluk tuşu'); T.w('keyup', { key: ' ' }); ok(!a.bas() && T.kay() === 0, 'boşluk kalkınca söner'); }
 for (const f of ['kuyu', 'ekranlar', 'arayuz', 'cila']) { const kal = oku('css/' + f + '.css').split('\n').filter(l => l.includes(':active') && !l.includes('.dokun-alan')); ok(!kal.length, f + '.css: :active kalmadı (kalırsa kısa dokunuşta ikinci kez yanar) ' + kal.slice(0, 2).join(' ').slice(0, 160)); }
 
+// ---------- 1b) dokunma sesi ve titreşimi (v0.99.133, Görev 58, herkes için) ----------
+function sesKur(kayar) {
+  const L = {}, D = {}, C = [], dinle = yer => (t, f) => (yer[t] = yer[t] || []).push(f);
+  const w = { addEventListener: dinle(L), removeEventListener: (t, f) => { L[t] = (L[t] || []).filter(x => x !== f); } }, body = {}, d = { hidden: false, body, addEventListener: dinle(D) };
+  const liste = { scrollHeight: kayar === 'y' ? 900 : 300, clientHeight: 300, scrollWidth: kayar === 'x' ? 900 : 300, clientWidth: 300, parentElement: body };
+  vm.runInNewContext(kes('  var BAS_KAY = 10', '  // savrulma bitince'), { window: w, document: d, Object, Math, reduceMotion: true, G: { dokunus: x => C.push(!!x) }, getComputedStyle: () => ({ overflowX: 'auto', overflowY: 'auto' }) });
+  const dugme = sinif => { const e = { tagName: 'BUTTON', parentElement: liste, classList: { add() {}, remove() {}, contains: () => false }, getAttribute: () => null, contains: () => true, matches: q => !!sinif && q.split(', ').includes('.' + sinif) }; e.closest = () => e; return e; };
+  const at = (t, o) => { const e = Object.assign({ pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, clientX: 100, clientY: 100 }, o); for (const y of [L, D]) (y[t] || []).slice().forEach(f => f(e)); };
+  return { C, dugme, at };
+}
+for (const yon of ['y', 'x']) {
+  { const T = sesKur(yon), a = T.dugme(); T.at('pointerdown', { target: a }); ok(!T.C.length, yon + ': kayan listede karta değince ses beklenir'); T.at('pointerup', { target: a }); ok(T.C.length === 1 && T.C[0] === false, yon + ': yerinde kalkınca bir ses'); }
+  { const T = sesKur(yon), a = T.dugme(); T.at('pointerdown', { target: a }); T.at('pointermove', { clientY: 115 }); T.at('pointerup', {}); ok(!T.C.length, yon + ': parmak kayınca ses yok'); }
+  { const T = sesKur(yon), a = T.dugme(); T.at('pointerdown', { target: a }); T.at('pointercancel', {}); T.at('pointerup', {}); ok(!T.C.length, yon + ': tarayıcı kaydırmaya başlayınca ses yok'); }
+  { const T = sesKur(yon), a = T.dugme('ana'); T.at('pointerdown', { target: a }); ok(T.C.length === 1 && T.C[0] === true, yon + ': ana düğmede hemen'); T.at('pointerup', {}); ok(T.C.length === 1, yon + ': ana düğmede ikinci ses yok'); }
+  { const T = sesKur(yon), a = T.dugme('m-haftalik'); T.at('pointerdown', { target: a }); T.at('pointerup', {}); ok(T.C.length === 1 && T.C[0] === true, yon + ': haftanın ürünü dolgun sesle, kalkınca'); }
+  { const T = sesKur(yon), a = T.dugme(); T.at('pointerdown', { target: a, pointerType: 'mouse' }); ok(T.C.length === 1, yon + ': farede hemen'); }
+}
+{ const T = sesKur(''), a = T.dugme(); T.at('pointerdown', { target: a }); ok(T.C.length === 1, 'kaymayan yerde hemen'); T.at('pointerup', {}); ok(T.C.length === 1, 'kaymayan yerde ikinci ses yok'); }
+
 // ---------- 2) yön (yalnız ?cila=1) ----------
 const Y = vm.runInNewContext('(function(){ var SEKME_SIRA = { ekDolap: 0, ekKoleksiyon: 1, ekAna: 2, ekYarisma: 3, ekProfil: 4 };' + kes('  var UST = {', '  function ustSayfa()') + ' return { UST: UST, altYon: altYon }; })()');
 const y = (a, b, s) => ok(Y.altYon(a, b) === s, a + ' → ' + b + ': ' + (s || 'bugünkü') + ' (gelen ' + Y.altYon(a, b) + ')');
@@ -43,5 +63,9 @@ for (const s of ['ekHarita', 'ekGorevler', 'ekAyarlar']) { y('ekAna', s, 'gec-sa
 y('ekAyarlar', 'ekIstat', 'gec-sag'); y('ekIstat', 'ekAyarlar', 'gec-sol'); y('ekIstat', 'ekAna', 'gec-sol'); y('ekHarita', 'ekBolumler', 'gec-sag'); y('ekBolumler', 'ekHarita', 'gec-sol'); y('ekGorevler', 'ekPass', 'gec-sag'); y('ekPass', 'ekGorevler', 'gec-sol');
 y('ekAna', 'ekProfil', ''); y('ekDolap', 'ekKoleksiyon', ''); y('oyun', 'ekAna', ''); y('ekGorevler', 'oyun', '');
 ok(/if \(CILA\) sinif = altYon\(onceki, id\) \|\| sinif;/.test(kod) && /if \(!CILA \|\| !u\) return false;/.test(kod) && /b\.dataset\.sekme === \(CILA && UST\[id\] \? 'ekAna' : id\)/.test(kod) && /if \(CILA\) \['ekHarita', 'ekBolumler', 'ekGorevler', 'ekAyarlar', 'ekIstat'\]/.test(kod), 'yön, ok ve seçili sekme yalnız ?cila=1\'de');
+
+// v0.99.133: pencere kaldığı yerden sürer, makara yalnız Çıra'ya basınca (yalnız ?cila=1)
+{ const css = oku('css/cila.css'); ok(/var L = CILA && !reduceMotion \?/.test(kod), 'pencereSur yalnız ?cila=1'); ok((css.match(/from \{ opacity: var\(--p0, [01]\)/g) || []).length === 6, 'altı açılma/kapanma hareketi --p0 ile başlar');
+  ok(/YENI && !CILA\) kolGecis\(-1\)/.test(kod), 'sekmeden dönüşte makara yok'); ok(/@media \(prefers-contrast: more\) \{ html\.cila \{ --c-kk: \.45; \} \}/.test(css) && /--c-kk: 0;/.test(css), 'yüksek karşıtlık payı'); }
 
 console.log(hata ? hata + ' HATA / ' + n : 'Tamam: basılı görünüş ve yön, ' + n + ' denetim'); process.exit(hata ? 1 : 0);

@@ -1245,7 +1245,7 @@
       var t = (now - t0) / 1000, dpr = Math.min(3, window.devicePixelRatio || 1), W = c.clientWidth || 72, H = c.clientHeight || 106;
       var pw = Math.round(W * dpr), ph = Math.round(H * dpr);
       if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }
-      var x = c.getContext('2d'), a = reduceMotion ? 0 : Math.sin(t * 1.9) * 0.06, hy = 7, gy = H - 30;
+      var x = c.getContext('2d'), a = reduceMotion ? 0 : Math.sin(t * 1.9) * 0.06, hy = 7, gy = (c.parentNode.clientHeight || 106) - 30; // v0.99.133: ?cila=1'de tuval kutusundan taşar (ışık kare kesilmesin), Çıra'nın yeri aynı
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
       x.save(); x.translate(W / 2, hy); x.rotate(-a);
       x.lineCap = 'butt'; x.lineWidth = 2.5;
