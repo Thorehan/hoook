@@ -4,7 +4,7 @@ Törehan'ın 15/12 nişan kararının ilk adımı: yeni kanca seçimi ve yumuşa
 
 ## Açma, kapama, kayıt
 - `?kanca=2` açar (bu cihazda kalır, `localStorage hoook.kanca`), `?kanca=0` kapatır. Node'da `KANCA=2`. Worker'da kapalı.
-- `?suzul=N` / `SUZUL=N` düşüş sınırı (60–2000 birim/sn, 0 kapatır; sekme boyunca). Geçersiz değer yok sayılır (460).
+- `?suzul=N` / `SUZUL=N` düşüş sınırı (60–2000 birim/sn, 0 kapatır; sekme boyunca). Öntanımlı: sınır yok (v0.99.130). Geçersiz değer yok sayılır.
 - Kayıt ayrı: `kuyu.kanca2`, ilk açılışta gerçek kaydın kopyası. Gerçek kayda, hayaletlere ve bekleyen gönderim kuyruklarına yazılmaz. Yedek kodu gerçek kayıttan alınır. Pilotla birlikte açılırsa `kuyu.kanca2.pilot`.
 - Sunucuya hiçbir şey gitmez (`js/online.js` → `kancaAcik`: `acik()` ve `getir()`; `js/oda.js`, `js/canli.js`): skor, tablo, ölçüm, deneme grubu, oda, canlı eşleşme. Sıradan Kapışma bota düşer, Sıralama "kapalı" görünür.
 
@@ -26,13 +26,31 @@ Karar tek yerden: `E.aim` + `E.k2Bekle` (oyun, bot, tampon); araçlar `E.k2Bekle
 | `K2_BEKLE_SN` | 0,08 |
 | `K2_YAKIN_V` | 40 |
 | `K2_YUKARI` | 30 |
-| `K2_SUZUL_V` | 460 (v0.99.107; önce 420) |
+| `K2_SUZUL_V` | 0: sınır yok (v0.99.130; önce 460, ilk 420) |
 
-**Süzülüş** (`k2Suzul`): ipsiz düşüşte yerçekimi `1 − (hız/sınır)²` ile azalır; sınırdan hızlıysa yumuşakça frenler. Yükseliş, yatay hız, ip ve yay süzülmesi aynı.
+**Süzülüş** (`k2Suzul`; öntanımlı kapalı, `?suzul=N` ile): ipsiz düşüşte yerçekimi `1 − (hız/sınır)²` ile azalır; sınırdan hızlıysa yumuşakça frenler. Yükseliş, yatay hız, ip ve yay süzülmesi aynı.
 
 **Nişan yardımı** (çizgi, halka işaretleri, boş yandaki ×, sıradaki halka önizlemesi): yalnız Hikâye 1–6 (`game.js` → `nisanYardim`, v0.99.106). Her yerde kalan: kurtarma kancasının işareti ve boşa atıştan sonraki "bu tarafta yok".
 
-## Süzülüş sınırı: neden 460 (v0.99.107)
+## Süzülüş kalktı (Görev 54, v0.99.130)
+Törehan 22/12'de telefonda denedi: "süzülme çok yavaş, eski hâline dönsün ya da eski hâline yakın hızda olsun." Sınır kalktı: ipsiz düşüş canlı oyununkiyle bit bit aynı (`tools/kanca2-test.js`), 1,2 sn'de 1000 birim/sn'yi geçer (460'ta takılıyordu).
+
+Sonsuz, ortalama metre (100 tohum ± standart hata; ayraçta ilk 8 tohum; düşünen 8 tohum):
+
+| Bot | Bugünkü kural | Kanca 2, 460 | **Kanca 2, sınırsız** |
+|---|---|---|---|
+| rastgele | 500 ± 33 (587) | 487 ± 35 (544) | **235 ± 18 (319)** |
+| sırayla | 1519 ± 126 (1161) | 1567 ± 110 (1274) | 910 ± 66 (1054) |
+| sırayla, uzun | 708 ± 55 (775) | 801 ± 58 (662) | 626 ± 59 (390) |
+| düşünerek | 16013 | 15569 | 15453 |
+
+Düşünmeden basan artık eski kuralın yarısı kadar ilerliyor, düşünen aynı yerde: Görev 34'ün hedefi süzülüş kalkınca tuttu. Yarış ve hız 2 ölçümleri: `docs/yaris.md`, `docs/uyarlama.md`.
+
+**Fener ışığı (`?cila=1`) fiziğe dokunmuyor:** aynı dokunuşlarla cila açık ve kapalı dört gerçek sayfa koşusu (13 ve 45, anahtarsız; 13 kanca 2, 45 hız 2) her adımda aynı konumda.
+
+**Dikkat:** denemeler cihazda kalır. Bir kez `?kanca=2`, `?hiz=2` ya da `?yaris=2` açılmışsa sonra yalnız `?cila=1` yazınca da açıktır. Hepsini kapatmak için `?kanca=0&hiz=0&yaris=0`; `?yaris=2` açıkken tek başına `?kanca=0` yetmez.
+
+## Süzülüş sınırı: önceki ölçüm, neden 460'tı (v0.99.107)
 Törehan telefonda denedi: boş atışlar iyi, spam azalmış, 420 ile 600 arasında karar vermedi. Fable'ın ölçütü: (1) düşünen bot bütün bölümleri bitirir, süresi ve Sonsuz mesafesi 420'dekinden en çok %3 kötü; (2) rastgele basanın Sonsuz mesafesi eski kuraldaki 587 m'nin altında; ikisini sağlayan en düşük değer.
 
 Sonsuz, ortalama metre, ilk 8 tohum (ayraçta 100 tohum ± standart hata; düşünen hep 8 tohum, 600 sn'de kesilir):

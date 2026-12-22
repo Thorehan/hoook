@@ -585,7 +585,7 @@ Kural: bastığın yanda, senden yukarıdaki halkalardan **o kenara en yakın ol
 - [ ] Boş yana basınca kanca gidip dönüyor, akış bitiyor. Cezası adil mi, az mı, çok mu?
 - [ ] Halka tam tependeyken iki yana da basıp tutunabildin mi?
 - [ ] Halka menzile girmeden biraz erken basınca: çoğu zaman tuttu mu, yoksa "bastım ama gitmedi" dediğin anlar oldu mu?
-- [ ] Düşüş: ipi bırakınca daha yavaş düşüyorsun. Toparlanmak için zaman veriyor mu, yoksa ağır mı? (Karşılaştır: ?kanca=2&suzul=300 daha yavaş, ?kanca=2&suzul=600 daha hızlı, ?kanca=2&suzul=0 bugünkü düşüş; sekmeyi kapatınca 460'a döner.)
+- [ ] v0.99.130: düşüş artık canlı oyundaki gibi hızlı. Eski hâline döndü mü, toparlanmaya zaman kalıyor mu? (Yumuşak düşüşle karşılaştır: ?kanca=2&suzul=460 önceki hâli, ?kanca=2&suzul=700 arası; sekmeyi kapatınca bugünkü düşüşe döner.)
 - [ ] Yukarıda halka kalmayıp aşağıda olunca kanca hiçbir yere gitmiyor. Böyle takılıp yandığın bölümün numarasını yaz.
 - [ ] 16. bölüm (kutu): halkada asılıyken kutunun olduğu yana basınca kutu geliyor mu?
 - [ ] Kapışma → Sıradan (bota karşı) ve Günlük: oynanıyor mu? Sıralama kapalı görünmeli.

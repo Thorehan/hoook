@@ -52,7 +52,8 @@ try {
   cp.execFileSync('git', ['rev-parse', '--verify', onceki], { cwd: kok, stdio: 'ignore' });
   const M = { exports: {} }; new Function('module', 'require', al('js/yaris.js'))(M, x => require(path.join(kok, 'js', x)));
   let ayni = true; for (let t = 1; t <= 60; t++) if (j(M.exports.kuyu(t)) !== j(YR.kuyu(t))) ayni = false; ok(ayni, 'yarış kuyuları (60 tohum) v0.99.111 ile aynı');
-  ok(al('js/engine.js').replace(/\r\n/g, '\n') === lf('js/engine.js'), 'motor v0.99.111 ile bayt bayt aynı');
+  const suzulsuz = k => k.replace(/\r\n/g, '\n').replace(/^ *K2_SUZUL_V: \d+,.*$/m, ''); // v0.99.130: yalnız süzülüş varsayılanı değişti (460 → 0)
+  ok(suzulsuz(al('js/engine.js')) === suzulsuz(lf('js/engine.js')), 'motor v0.99.111 ile aynı (süzülüş varsayılanı dışında)');
 } catch (e) { atlanan++; console.log('atlandı: v0.99.111 karşılaştırması (git ya da etiket yok)'); }
 console.log(bad ? bad + ' hata / ' + say : 'Tamam: öğretim yolu, ' + say + ' denetim' + (atlanan ? ', ' + atlanan + ' atlandı' : ''));
 process.exit(bad ? 1 : 0);

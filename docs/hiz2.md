@@ -34,7 +34,7 @@ Ayrıca: uzun kurtarma ipinde (520 birimden uzak halka) oyuncu tutunduğu an "d�
 
 **Geri bildirim** (`game.js` → `h2His`, `drawH2Seri`): kısa hız izi, akış ve kurtarışta tek ince halka ve bugünkü itiş sesi; üçlü TAM ve hız halkası bugünkü sesleriyle. Yeni ses, sarsıntı, yakınlaşma ve büyüyen yazı yok (TAM'daki kamera nefesi hız 2'de kapalı).
 
-## Ölçüm (`node tools/hiz2-olcum.js`; kapalı = Kanca 2, süzülüş 460; aynı tohumlar)
+## Ölçüm (`node tools/hiz2-olcum.js`; kapalı = Kanca 2, süzülüş 460; aynı tohumlar. v0.99.130'dan beri süzülüş yok, bu tablo o düzende yinelenmedi)
 Fırlatma yüksekliği (`YUKSEKLIK=1`): 260 birim alttan tutun, ip 60'a inince bırak, halkanın üstüne çıkılan yer.
 
 | Bırakış | Tepedeki halka: bugün → hız 2 | Yandaki halka |

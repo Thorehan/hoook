@@ -39,9 +39,12 @@ ok(K.MODLAR.indexOf('tirman') < 0 && ['yaris', 'su'].every(m => K.CARK_IKI.inclu
 { const T = new K.Taraf('tirman', Y.kuyu(1, { parcalar: ['zikzak', 'zikzak'] })), s = T.s; s.rope = null; s.p.y = s.p.py = -600; T.son = { x: 110, y: -370, ref: null, hedef: 'ring' }; s.dusTop = -900;
   for (let i = 0; i < 400 && T.donus === 0 && !T.bitti; i++) T.adim(); ok(T.donus === 1 && !T.bitti && s.status === 'play' && s.rope && s.rope.y === -370, 'düşüş: ~1 sn sonra son halkaya döner, koşu sürer'); }
 // her parça tek başına ve her komşulukla (önce A sonra B) bitirilebilir: hatasız iki bot
-const bit = def => ['kusursuz', 'hatasiz'].every(m => O.kos(def, m, 1).won);
+// v0.99.130 (süzülüş sınırı kalktı): tepkisi hep aynı olan bot bir çiftte aynı salınım anına kilitleniyor; orada tepkisi oynayan bot 5 koşunun 5'ini bitirmeli
+const kilit = [], bit = def => { if (!O.kos(def, 'kusursuz', 1).won) return false; if (O.kos(def, 'hatasiz', 1).won) return true;
+  kilit.push(def.parcalar.map(p => p.ad).join(' → ')); return [1, 2, 3, 4, 5].every(k => O.kos(def, 'degisken', k).won); };
 for (const p of L) ok(bit(Y.kuyu(1, { parcalar: [p.ad] })), p.ad + ': tek başına bitirilir');
 for (const a of L) for (const b of L) if (a !== b) ok(bit(Y.kuyu(1, { parcalar: [a.ad, b.ad] })), a.ad + ' → ' + b.ad + ': komşulukla bitirilir');
+ok(kilit.join() === 'hiz-yan → merdiven', 'sabit tepkili botun kilitlendiği tek yer hiz-yan → merdiven: ' + (kilit.join(', ') || 'yok'));
 // tarayıcı bağlantısı, anahtar ve metinler
 const html = lf('index.html'), yer = f => html.indexOf('js/' + f + '.js?v=');
 ok(yer('yaris-parca') > 0 && yer('yaris-parca') < yer('yaris') && yer('yaris') < yer('kapisma') && yer('kapisma-ag') < yer('kapisma'), 'index.html: parça, kuyu, kapışma sırası');

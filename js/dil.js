@@ -60,9 +60,7 @@
     'Çıra\'dan kancanın gideceği halkaya ince bir çizgi; aşağıdaki halkaya giden çizgi kesikli':
       'İlk 6 bölümde Çıra\'dan kancanın gideceği halkaya ince bir çizgi',
     'ekranın sol yarısına dokun, kanca turkuaz işaretli hedefe; sağ yarısına dokun, sarı işaretli hedefe atılır. O tarafta hedef yoksa (soluk ×) kanca boşa gider, ipin bırakılmaz.':
-      'ekranın sol yarısına dokun, kanca sol yukarıya; sağ yarısına dokun, sağ yukarıya atılır. O yanda birden fazla halka varsa kenara en yakın olana gider. O yanda yukarıda halka yoksa kanca boşa gider, akış biter. Aşağıya atılmaz.',
-    'ipten kopar, savrulursun.':
-      'ipten kopar, savrulursun; düşerken süzülürsün.'
+      'ekranın sol yarısına dokun, kanca sol yukarıya; sağ yarısına dokun, sağ yukarıya atılır. O yanda birden fazla halka varsa kenara en yakın olana gider. O yanda yukarıda halka yoksa kanca boşa gider, akış biter. Aşağıya atılmaz.'
   } : null;
   // v0.99.109 (Görev 37, docs/uyarlama.md): hız 2 denemesinde hız halkası ne zaman bırakılırsa bırakılsın aynı hızla atar; yalnız ?hiz=2 açıkken.
   var H2M = {

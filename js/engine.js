@@ -102,7 +102,7 @@
     K2_BEKLE_SN: 0.08,  // erken basış ve giriş tamponu: en çok bu kadar beklenir, daha erkeni boşa atış
     K2_YAKIN_V: 40,     // yatayda Çıra'ya bu kadar yakın hedef iki yanın da adayı (bugünkü NEAR_V)
     K2_YUKARI: 30,      // aday: tutunulan noktadan (havadaysan Çıra'dan) bundan fazla yukarıdaki hedef (bugünkü eşik)
-    K2_SUZUL_V: 460,    // ipsiz düşüşün yumuşakça yaklaştığı hız (birim/sn; v0.99.107 ölçümle 420 → 460); ?suzul=N / SUZUL=N ile denenir, 0 kapatır
+    K2_SUZUL_V: 0,      // ipsiz düşüşün yumuşakça yaklaştığı hız (birim/sn); 0: sınır yok, düşüş canlı oyunla aynı (v0.99.130, Törehan 22/12; önce 460). ?suzul=N / SUZUL=N ile denenir
     // Hız 2 denemesi (Görev 36, v0.99.108; ?hiz=2, Node'da HIZ=2; docs/hiz2.md). Kanca 2'yi de açar. Kapalıyken hiçbiri kullanılmaz.
     // ?h2=ad:deger,ad:deger (Node'da H2=…) ile denenir; kısa adlar H2_AD'da.
     H2_ASIM: 1.25,      // aşım tavanı: yukarı hız en çok MAXV × bu

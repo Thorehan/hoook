@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.129)
+## Son durum (v0.99.130)
 
+- **v0.99.130** (22/12/2026, Fable Görev 54; Törehan: "süzülme çok yavaş, eski hâline dönsün"): kanca 2, hız 2 ve yarış denemelerinde düşüş canlı oyunla aynı (yumuşak düşüş sınırı 460 → yok; `?suzul=N` duruyor). Yarış ortancası akış botunda 51,3 → 53,5 sn, hız eşiği aynı, Worker dağıtımı gerekmez. Anahtarlar kapalıyken oyun aynı. `docs/kanca2.md` → Süzülüş kalktı.
 - **v0.99.129** (22/12/2026, Fable Görev 52; yalnız `?hiz=2`): 3★'ı sınırda kalan 11 bölümde (36, 42, 44, 52, 58, 79, 121, 123, 134, 140, 144) ateşböceği ya da parlak zincir halkası taşındı; hepsi ölçütü geçiyor. Kapalı oyuncuda bölümler aynı. `docs/uyarlama.md` → Sınırdaki 11 bölüm.
 - **v0.99.128** (21/12/2026, Fable Görev 51; yalnız `?yaris=2`): hesabı olan oyuncunun başarım sayaçlarını ve kazandığı yarış ödüllerini sunucu tutuyor; istemci yalnız son bilineni saklıyor, rakibe yalnız sunucuda kayıtlı ödüller görünüyor. Göç 004 ve Worker 22/12/2026'da dağıtıldı (`odul: true`). `docs/yaris.md` → Sunucuda saklanan ödüller. Test `tools/tirman-odul-test.js`.
 - **v0.99.127** (21/12/2026, Fable Görev 50; yalnız `?yaris=2`): Ranked'de bitiş çizgisini sunucu biliyor (maçın tohumundan), altında "bitirdim" diyen reddedilir; çok hızlı bitiş (75 m/sn üstü) şüpheli sayılır. **Sunucuda etkili olması için Worker dağıtımı gerekir (yapılmadı, göç yok).** `docs/yaris.md` → Bitiş çizgisi.

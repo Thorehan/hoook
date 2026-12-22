@@ -25,7 +25,7 @@ ok(!kur([], { def: { hiz2: false } }).h2 && !E.createSim({ H: 9, start: [1, 1] }
 { const en = (as, x, y, def) => { const s = kur([], { def }); if (as && s.h2) s.h2As = as; hizla(s, x, y); E.step(s); return s; };
   ok(Math.abs(vy(en(0, 0, -2000)) + C.MAXV - C.G * C.DT) < 1, '1: ödül yokken yukarı hız MAXV');
   ok(Math.abs(vy(en(1, 0, -2000)) + C.MAXV * 1.25 - C.G * C.DT) < 1, '1: aşımda en çok MAXV × 1,25');
-  ok(vy(en(1, 0, 2000)) === vy(en(0, 0, 2000, { hiz2: false })) && vy(en(1, 0, 2000)) <= C.MAXV + 1, '1: aşağı hız tavanı ve süzülüş Kanca 2 ile aynı'); ok(Math.abs(vx(en(1, 2000, 0)) - C.MAXV) < 1, '1: yatay hız tavanı aynı');
+  ok(vy(en(1, 0, 2000)) === vy(en(0, 0, 2000, { hiz2: false })) && vy(en(1, 0, 2000)) <= C.MAXV + C.G * C.DT + 1, '1: aşağı hız tavanı ve süzülüş Kanca 2 ile aynı'); ok(Math.abs(vx(en(1, 2000, 0)) - C.MAXV) < 1, '1: yatay hız tavanı aynı');
   const a = en(1, 900, -1400), b = en(0, 900, -1400); ok(Math.abs(vx(a) - vx(b)) < 1e-6 && vy(a) < vy(b) - 100, '1: çaprazda yalnız yukarı bileşen aşar');
   const s = kur([]); s.h2As = H.sure + H.inis; let on = null, sicra = 0, son = 0;
   for (let i = 0; i < 180; i++) { s.p.y = 1000; hizla(s, 0, -3000); E.step(s); const v = -vy(s) + C.G * C.DT; if (on != null) sicra = Math.max(sicra, on - v); on = v; if (v > C.MAXV + 1) son = i * C.DT; }

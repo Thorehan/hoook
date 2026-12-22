@@ -76,6 +76,16 @@ Aynı ölçütle bakınca bu bölümlerde 16 koşuda 0–5 kez 3★ geliyordu; i
 - 36, 52, 58 ve 123'te daha iyi puanlı ama bir ekrandan uzağa taşıyan yerler elendi: ateşböceği eski yerinden en çok 320 birim yukarı ya da aşağı gider (72 dışında). Zincir halkaları bu sınıra bağlı değil: 79'da 387, 134'te 358 birim.
 - Halka yerleri, duvarlar, atış hakkı, akış hedefi ve ateşböceği sayısı aynı.
 
+### Süzülüş kalkınca (Görev 54, v0.99.130)
+
+Düşüş canlı oyununki gibi olunca Görev 44 ve 52'nin 25 bölümü yeniden ölçüldü (kusursuz ve akis botu 24'er koşu, aynı tohumlar). **Hepsi ölçütü geçiyor, onarım gerekmedi.** 48 koşuda 3★, 460 → sınırsız:
+
+16: 45 → 45 · 36: 19 → 20 · 42: 22 → 27 · 44: 33 → 31 · 49: 39 → 38 · 51: 19 → 15 · 52: 19 → 22 · 58: 32 → 32 · 59: 17 → 18 · 71: 22 → 15 · 72: 22 → 21 · 79: 15 → 11 · 82: 24 → 24 · 121: 14 → 8 · 123: 34 → 32 · 134: 17 → 16 · 135: 14 → 13 · 140: 17 → 15 · 141: 21 → 30 · 142: 21 → 28 · 144: 20 → 18 · 153: 22 → 22 · 155: 25 → 18 · 162: 18 → 14 · 165: 21 → 15
+
+- Ölçüt 48'de 9. 121 bu takımda 8'di; 192 koşuda 45 (16'da 3,8), 79 ise 44 (16'da 3,7). İkisi sınıra en yakın bölümler.
+- Hızlı botların bitirmesi 25 bölümde toplam 1190'dan 1142'ye indi (1200 koşuda). En çok düşen 155: 48 → 43.
+- Temkinli bot hiçbirinde 3★ almıyor.
+
 ## 3★ alınamayan dört bölüm: herkes için (Görev 46, v0.99.119)
 
 Törehan 21/12'de onayladı. Bugünkü kuralda (hız 2 kapalı) dört bölümde üç madalya aynı koşuda fiilen gelmiyordu. Ateşböceği ya da parlak zincir halkası başka bir düz halkaya geçti (`bolumler.js` → `ZINCIR_YER`, 141 için `FF_YER` `'dal'` satırı; `gen.js` → `yerUygula`). Halkalar, atış hakkı, akış hedefi ve ateşböceği sayısı aynı; öbür 162 bölüm bayt bayt aynı.

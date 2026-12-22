@@ -8,11 +8,11 @@
 // 0,10 · 0,14 · 0,18 sn). Asılıyken menzilde hedef yoksa hız halkasından bırakılır (oyuncu parmağını kaldırır). Bot yarışta çatalı kendi seçer (yükseğe giden yan); CATAL ölçümü yolu zorlar.
 process.env.YARIS = '2';
 const E = require('../js/engine.js'), K = require('../js/kapisma.js'), Y = require('../js/yaris.js'), C = E.CFG;
-const MOD = { kusursuz: ['akis', 0, 0.10], akis: ['akis', 0.05, 0.14], temkinli: ['temkinli', 0.05, 0.18] }, HATASIZ = { hatasiz: ['temkinli', 0, 0.18], hatali: ['akis', 0.2, 0.14] }, BIRAK = 55, MAXT = 300; // hatasiz: yalnız test (tools/yaris-test.js)
+const MOD = { kusursuz: ['akis', 0, 0.10], akis: ['akis', 0.05, 0.14], temkinli: ['temkinli', 0.05, 0.18] }, HATASIZ = { hatasiz: ['temkinli', 0, 0.18], degisken: ['temkinli', 0, 0.18, 1], hatali: ['akis', 0.2, 0.14] }, BIRAK = 55, MAXT = 300; // hatasiz ve degisken (tepkisi 0,11–0,25 sn arası oynar): yalnız test (tools/yaris-test.js)
 const rng = Y.rng, okA = a => (a.kind !== 'none' && !a.miss) || a.bekle;
 // Bir yarış koşusu. yol: { parça sırası: 'kolay' | 'zor' } çatalı zorlar. Döner: { won, t, donus, kanca }
 function kos(def, model, seed, yol) {
-  const [tarz, p, tepki] = MOD[model] || HATASIZ[model], r = rng(seed * 977 + 13), T = new K.Taraf('tirman', def), s = T.s;
+  const [tarz, p, tepki0, oynak] = MOD[model] || HATASIZ[model], r2 = rng(seed * 131 + 7), tepki = () => oynak ? tepki0 * (0.6 + 0.8 * r2()) : tepki0, r = rng(seed * 977 + 13), T = new K.Taraf('tirman', def), s = T.s;
   const adim = () => { T.adim(); return T.bitti; };
   const step = (sec, u) => { for (let i = 0; i < Math.round(sec / C.DT); i++) { if (adim()) return; if (s.status !== 'play') continue; if (u && u()) return; } };
   const bant = () => def.parcalar.find(b => b.catal && s.p.y <= b.catal.alt + 40 && s.p.y > b.catal.ust + 140); // çıkış halkasına yaklaşınca serbest (orta halka iki yandan da alınır)
@@ -30,9 +30,9 @@ function kos(def, model, seed, yol) {
     if (s.status !== 'play') { adim(); continue; }
     let f = taraf();
     if (f === 'bekle') { step(0.04); continue; }
-    if (f == null && def.suzul && s.rope && s.rope.kind === 'anchor') { step(tepki); E.release(s); step(0.12); continue; } // öğretim 4 (js/ogretim.js): asılıyken hedef yok, bırakıp süzülür
+    if (f == null && def.suzul && s.rope && s.rope.kind === 'anchor') { step(tepki()); E.release(s); step(0.12); continue; } // öğretim 4 (js/ogretim.js): asılıyken hedef yok, bırakıp süzülür
     if (f == null) { if (s.rope && s.rope.kind === 'anchor' && s.rope.ref && s.rope.ref.hiz) { E.release(s); step(0.3); continue; } step(0.1); continue; }
-    step(tepki); if (s.status !== 'play' || T.bitti) continue;
+    step(tepki()); if (s.status !== 'play' || T.bitti) continue;
     const havada = !s.rope;
     if (r() < p) { if (!havada || r() < 0.5) f = 1 - f; else step(0.9); }
     let a = E.aim(s, f); if (a.bekle && a.k2) a = E.k2BekleKos(s, a);

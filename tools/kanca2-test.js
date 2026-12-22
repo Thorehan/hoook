@@ -22,7 +22,7 @@ const adim = (s, sn) => { for (let i = 0; i < Math.round(sn / C.DT) && s.status 
 const bas = (s, f) => { const a = E.k2BekleKos(s, sec(s, f)); E.press(s, a.x, a.y, { f: a.f, keep: !!a.miss, rescue: !!a.rescue }); return a; };
 
 // ---- sabitler ----
-ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && C.K2_SUZUL_V === 460, 'sabitler');
+ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && C.K2_SUZUL_V === 0, 'sabitler');
 
 // ---- 1: yalnız yukarı ve menzil; aşağıya hiç atılmaz; sığ/yan kademe ve engel yedeği yok ----
 { let s = kur([[100, 1150], [100, 985], [60, 600]]); // aşağıda · 15 birim yukarıda (eşik altı) · menzil dışı
@@ -93,12 +93,14 @@ ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && 
 
 // ---- süzülüş ----
 { const dus = (def, vy, sn) => { const s = kur([], { vy, def: Object.assign({ H: 99999, kurtarmaYok: true }, def) }), iz = []; for (let i = 0; i < Math.round(sn / C.DT); i++) { E.step(s); iz.push((s.p.y - s.p.py) / C.DT); } return { s, iz }; };
-  const a = dus({}, 0, 2).iz, ivme = a.slice(1).map((v, i) => (v - a[i]) / C.DT);
+  for (const hiz2 of [false, true]) { const y = JSON.stringify(dus({ hiz2 }, 0, 2).iz); ok(y === JSON.stringify(dus({ kanca2: false }, 0, 2).iz) && JSON.stringify(dus({ hiz2 }, 900, 1).iz) === JSON.stringify(dus({ kanca2: false }, 900, 1).iz), 'öntanımlı düşüş canlı kuralla bit bit aynı (hız 2 ' + (hiz2 ? 'açık' : 'kapalı') + ')'); } // v0.99.130
+  const a = dus({ suzulV: 460 }, 0, 2).iz, ivme = a.slice(1).map((v, i) => (v - a[i]) / C.DT);
   ok(Math.max(...a) <= 461 && a[a.length - 1] > 435, 'süzülüş: düşüş 460 birim/sn\'ye yaklaşır, aşmaz (' + a[a.length - 1].toFixed(0) + ')');
   ok(ivme.every((v, i) => !i || v <= ivme[i - 1] + 2) && Math.max(...ivme.slice(1).map((v, i) => Math.abs(v - ivme[i]))) < 60, 'süzülüş: ivme yumuşakça azalır, sıçrama yok');
-  const h = dus({}, 900, 1.5).iz; ok(h.every((v, i) => !i || v <= h[i - 1] + 1e-6) && h[1] > 850 && h[h.length - 1] < 480, 'süzülüş: daha hızlı düşüyorsa yumuşakça iner');
+  const h = dus({ suzulV: 460 }, 900, 1.5).iz; ok(h.every((v, i) => !i || v <= h[i - 1] + 1e-6) && h[1] > 850 && h[h.length - 1] < 480, 'süzülüş: daha hızlı düşüyorsa yumuşakça iner');
   ok(dus({ suzulV: 250 }, 0, 2).iz.pop() < 251 && dus({ suzulV: 0 }, 0, 1.2).iz.pop() > 1000, 'süzülüş: sınır ayarlanır, 0 kapatır');
-  ok(E.suzulOku('300') === 300 && E.suzulOku('0') === 0 && ['abc', '', '-5', '12', '99999', null, '3.5'].every(v => E.suzulOku(v) === 460), 'SUZUL: geçersiz değer yok sayılır');
+  ok(!/\bcila\b/.test(lf('js/engine.js') + lf('js/kapisma.js')), 'Fener ışığı (cila) motorda geçmez');
+  ok(E.suzulOku('300') === 300 && E.suzulOku('0') === 0 && ['abc', '', '-5', '12', '99999', null, '3.5'].every(v => E.suzulOku(v) === 0), 'SUZUL: geçersiz değer yok sayılır');
   const yuk = (k2, vx, vy) => { const s = kur([], { vx, vy, def: { kanca2: k2, H: 99999, kurtarmaYok: true } }), o = []; while (s.p.y - s.p.py < 0) { E.step(s); o.push(s.p.x, s.p.y); } return JSON.stringify(o); };
   ok(yuk(true, 120, -900) === yuk(false, 120, -900), 'süzülüş: yükseliş birebir aynı');
   const yan = k2 => { const s = kur([], { vx: 90, vy: 10, def: { kanca2: k2, H: 99999, kurtarmaYok: true } }); adim(s, 0.5); return s.p.x; }; ok(yan(true) === yan(false), 'süzülüş: yatay hız aynı');
@@ -120,7 +122,7 @@ ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && 
 // ---- ortam anahtarı (ayrı süreçte): KANCA=2 açar, başka değer açmaz ----
 { const ko = (env, kod) => require('child_process').execFileSync(process.execPath, ['-e', kod], { cwd: path.join(__dirname, '..'), env: Object.assign({}, process.env, env) }).toString().trim();
   const kod = "const E=require('./js/engine.js');const s=E.createSim({H:9,start:[1,1]});console.log(E.K2_ACIK,s.k2,s.suzulV)";
-  ok(ko({ KANCA: '2' }, kod) === 'true true 460' && ko({ KANCA: '2', SUZUL: '300' }, kod) === 'true true 300' && ko({ KANCA: '2', SUZUL: 'x' }, kod) === 'true true 460', 'KANCA=2 ve SUZUL');
+  ok(ko({ KANCA: '2' }, kod) === 'true true 0' && ko({ KANCA: '2', SUZUL: '300' }, kod) === 'true true 300' && ko({ KANCA: '2', SUZUL: 'x' }, kod) === 'true true 0', 'KANCA=2 ve SUZUL');
   ok(ko({ KANCA: '1' }, kod) === 'false undefined undefined' && ko({}, kod) === 'false undefined undefined', 'KANCA yokken ya da başka değerken kapalı');
   const isci = "process.env={};const p=process;delete globalThis.process;const m={exports:{}};new Function('module','require',require('fs').readFileSync('./js/engine.js','utf8'))(m);p.stdout.write(String(m.exports.K2_ACIK))";
   ok(ko({ KANCA: '2' }, isci.replace('process.env={};', '')) === 'false', 'Worker benzeri ortamda (process ve window yok) kapalı'); }

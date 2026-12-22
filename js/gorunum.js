@@ -39,8 +39,8 @@
     var sv = /[?&]v=([\d.]+)/.exec((document.currentScript && document.currentScript.src) || '');
     document.write('<link rel="stylesheet" href="css/cila.css' + (sv ? '?v=' + sv[1] : '') + '">');
   }
-  // v0.99.105 (Görev 34, docs/kanca2.md): ?kanca=2 yeni kanca kuralı ve yumuşak düşüş denemesi (bu cihazda kalır, localStorage
-  // 'hoook.kanca'), ?kanca=0 kapatır. ?suzul=N düşüş sınırı (sekme boyunca, sessionStorage). Okuyanlar: engine, game, online, oda, canli.
+  // v0.99.105 (Görev 34, docs/kanca2.md): ?kanca=2 yeni kanca kuralı denemesi (bu cihazda kalır, localStorage
+  // 'hoook.kanca'), ?kanca=0 kapatır. ?suzul=N yumuşak düşüş sınırı (öntanımlı yok; sekme boyunca, sessionStorage). Okuyanlar: engine, game, online, oda, canli.
   // v0.99.108 (Görev 36, docs/hiz2.md): ?hiz=2 hız ve kombo denemesi (localStorage 'hoook.hiz'); kanca 2'yi de açar. ?hiz=0 (ya da
   // ?kanca=0) kapatır. ?h2=ad:deger,ad:deger değerleri dener (sekme boyunca, sessionStorage). Çevrimiçi kilidi ve ayrı kayıt kanca 2'nin.
   var kanca = false, suzul = null, hiz = false, h2 = null, yaris = false;

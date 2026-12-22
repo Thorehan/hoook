@@ -56,6 +56,16 @@ Botlar (`tools/yaris-olcum.js`): kusursuz = akış tarzı, hata yok, tepki 0,10 
 
 Fable 21/12 kararı A: uzunluk akış botuna göre (≈50 sn). Temkinli hedefi kalktı. Aynı ölçüm 579 m'de: kusursuz 14,5, akış 18,1, temkinli 80 sn (temkinli 45/50: takıldığı yer ahşap parçasıydı, onarıldı). Sapan tohumlarda tek bir parça suçlu çıkmadı: bir parçanın bulunduğu kuyularda 100 m başına süre parçadan parçaya en çok %2,5 değişiyor. Yayılımı biraz düşürmek için hız parçalarına aralık ve tekrar sınırı kondu.
 
+**v0.99.130 (Görev 54, düşüş canlı oyunla aynı), aynı 50 tohum:** kuyu boyu değişmedi.
+
+| bot | bitiren | ortanca (önce → şimdi) | en az–en çok | %10–%90 | koşu başına düşüş (önce → şimdi) |
+|---|---|---|---|---|---|
+| kusursuz | 50/50 | 41,3 → 43,0 sn | 36,6–53,4 | 38,5–47,9 | 0,02 → 0,48 |
+| akış | 50/50 | 51,3 → 53,5 sn | 41,5–67,2 | 47,9–62,7 | 0,14 → 1,28 |
+| temkinli | 47/50 (300 sn içinde) | 238 → 240 sn | 220–275 | | 0,40 → 3,92 |
+
+**Kilitlenen çift:** tepkisi hep 0,18 sn olan hatasız bot `hiz-yan → merdiven` geçişinde aynı salınım anına kilitlenip bitiremiyor (0,18–0,26 sn arası sabit tepkilerde; 460 ile bu 0,29–0,30'da oluyordu). Tepkisi 0,11–0,25 sn arası oynayan bot 20/20 bitiriyor, ortanca 25 sn (460 ile 24). Kusursuz ve akış botu 12/12. `tools/yaris-test.js` bu çifti oynayan tepkiyle sınar ve kilitlenen başka çift çıkarsa düşer.
+
 ### Akış ile asılarak oynama farkı (10 tohum, ≈1640 m)
 
 | kural | kusursuz | akış | temkinli |
@@ -176,7 +186,7 @@ Yalnız `?yaris=2`. Tek tür: 1v1 tırmanma yarışı, yalnız canlı rakip; ça
 
 - **Sunucu çizgiyi bilir.** Kuyuya göre çizgi 1621–1681 m arasında. Oda, "bitirdim" gelince maçın tohumundan çizgiyi hesaplar (`js/yaris.js` → `odaCizgi`; oyunla aynı dosya ve aynı dizilim kodu) ve altındaki bildirimi reddeder (`kapisma-ag.js` → `makul`, neden `cizgi`): o taraf kazanamaz, iki tarafa da puan yazılmaz, `supheli` sayacı artar. Eski 5 m'lik pay (`RANKED.boyPay`) kalktı; pay yok, çünkü motor koşuyu ancak tam metre çizgiye varınca bitirir. Kural canlı Sıradan tırmanmada da geçerli.
 - **Eşitlik:** 3000 oda tohumunda sunucunun çizgisi oyunun kurduğu kuyununkiyle aynı (0 fark); 100, 579 ve 3000 m'de 300'er tohum da. Tam çizgide biten geçer, 1 m altında biten reddedilir (`tools/tirman-ranked-test.js`).
-- **Süre akla yatkın mı:** ortalama hız (çizgi ÷ süre) 75 m/sn'yi geçerse maç şüpheli (`RANKED.hizUst`; 1625 m'de ≈22 sn altı). Ölçüm, 250 kuyu: tepki süresi sıfır olan hatasız bot ortanca 57,6, en çok 60,8 m/sn (en kısa 26,9 sn); 0,10 sn tepkili kusursuz bot ortanca 42,4, en çok 55,6 (en kısa 29,5 sn). Sınır, en hızlısının %23 üstünde. 110 m/sn'lik kesin ret aynı.
+- **Süre akla yatkın mı:** ortalama hız (çizgi ÷ süre) 75 m/sn'yi geçerse maç şüpheli (`RANKED.hizUst`; 1625 m'de ≈22 sn altı). Ölçüm, 250 kuyu: tepki süresi sıfır olan hatasız bot ortanca 57,6, en çok 60,8 m/sn (en kısa 26,9 sn); 0,10 sn tepkili kusursuz bot ortanca 42,4, en çok 55,6 (en kısa 29,5 sn). Sınır, en hızlısının %23 üstünde. v0.99.130'da (düşüş canlı oyunla aynı) aynı bot 250 kuyuda ortanca 57,6, en çok 61,3 (en kısa 26,5 sn): pay %22, eşik aynı kaldı. 110 m/sn'lik kesin ret aynı.
 - **İşlem süresi:** tam kuyu kurulmaz, yalnız dizilim ve son parçanın en üst halkası. Yerel `workerd`'de sıcakken 0,25 ms; dizilim kodu Worker yüklenirken ısıtıldığından yeni açılan nesnede ortanca 0,7 ms (ısıtmasız 7,8 ms). Maçta en çok bir kez hesaplanır. Ücretsiz sınır 10 ms. Paket 90 KB (sıkıştırılmış 25 KB).
 - **Protokol değişmedi (3):** iletiler aynı, eski istemci aynı biçimde oynar.
 - **Sürüm ayrılığı:** `/oda/saglik` artık `kuyu` (kuyuların kısa imzası, `js/yaris.js` → `imza`) döner. İstemcininki farklıysa canlı tırmanma "yakında" görünür; yoksa sunucu dürüst oyuncunun bitişini reddederdi. **`js/yaris-parca.js` ya da dizilim kuralı değişirse Worker da dağıtılmalı.**

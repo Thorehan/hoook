@@ -1753,7 +1753,6 @@
     'Bırakınca fazla düşmeden yukarıdaki halkanın yanına bas. Aşağıda tutunursan suya yaklaşırsın.': 'After you let go, tap the side of the ring above before you fall far. Grab on lower and you are closer to the water.',
     'İlk 6 bölümde Çıra\'dan kancanın gideceği halkaya ince bir çizgi': 'In the first 6 levels, a thin line from Ember to the ring your hook will go to',
     'ekranın sol yarısına dokun, kanca sol yukarıya; sağ yarısına dokun, sağ yukarıya atılır. O yanda birden fazla halka varsa kenara en yakın olana gider. O yanda yukarıda halka yoksa kanca boşa gider, akış biter. Aşağıya atılmaz.': 'tap the left half of the screen and your hook flies up left; tap the right half and it flies up right. If there are several rings on that side, it goes to the one nearest the edge. If there is no ring above on that side, the hook misses and your flow ends. It never goes down.',
-    'ipten kopar, savrulursun; düşerken süzülürsün.': 'you let go and swing free; as you fall, you glide.',
     'Pilot: skor tabloya gönderilmedi.': 'Pilot: score not sent to the leaderboard.',
     '{n} yıldız daha': '{n} more stars',
     'Bu bölüm {a}–{b}. bölümlerden {y} yıldızla açılır. Şimdi {s} yıldızın var.': 'This level opens with {y} stars from levels {a}–{b}. You have {s} stars now.',
