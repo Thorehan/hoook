@@ -1412,10 +1412,24 @@
     denemeNotBak(current); // v0.99.86: oyundan geçişle dönülünce deneme bildirimi yeniden bakılır
   }
   // ---------- pencereler (v0.90, İstişare 5 Aşama 3): yukarıdan iki iple inen pano; kapanınca yukarı çekilir ----------
-  // v0.99.133 (Görev 58, yalnız ?cila=1): kapanırken yeniden açılan (ya da açılırken kapanan) pencere bulunduğu görünürlük ve yerden sürer.
-  // --p0/--p1, css/cila.css'teki açılma ve kapanma hareketlerinin başlangıcı; başta silinir, yoksa olağan başlangıç geçerlidir.
+  // v0.99.133 (Görev 58), v0.99.136'ten beri herkeste (Görev 60, Törehan): kapanırken yeniden açılan (ya da açılırken kapanan) pencere bulunduğu
+  // görünürlük ve yerden sürer. ?cila=1: --p0/--p1, css/cila.css'teki açılma ve kapanma hareketlerinin başlangıcı; başta silinir, yoksa olağan
+  // başlangıç geçerlidir. Bugünkü görünüş (ipte inen pano, alttan gelen sayfa): o anki yerden hareketin bittiği yere kodla (pencereSurEski).
+  function surBirak(k) { (k._sur || []).forEach(function (a) { a.cancel(); }); k._sur = null; }
+  function pencereSurEski(k, degis) {
+    var L = !reduceMotion && k.animate && k.getAnimations ? [k].concat([].slice.call(k.querySelectorAll(':scope > .kart'))) : [];
+    var oku = function (e) { var c = getComputedStyle(e); return e === k ? { backgroundColor: c.backgroundColor } : { transform: c.transform, opacity: c.opacity }; };
+    var ara = k.hidden ? null : L.map(oku);
+    surBirak(k); degis(); if (!ara) return;
+    var cik = k.classList.contains('kapaniyor');
+    k._sur = L.map(function (e, i) {
+      e.getAnimations().forEach(function (a) { if (a.animationName && a.effect.getComputedTiming().iterations !== Infinity) a.finish(); }); // stil dosyasındaki hareket bitmiş sayılır: varılacak yer okunur
+      return e.animate([ara[i], oku(e)], { duration: cik ? 220 : e === k ? 250 : 320, easing: e === k ? 'ease' : cik ? 'ease-in' : 'cubic-bezier(.2, .8, .3, 1)', fill: cik ? 'both' : 'none' });
+    });
+  }
   function pencereSur(k, degis) {
-    var L = CILA && !reduceMotion ? [k].concat([].slice.call(k.querySelectorAll(':scope > .kart'))) : [], ara = !k.hidden && L.length ? L.map(function (e) { var c = getComputedStyle(e), m = c.transform.match(/matrix\(([^)]*)\)/); return [c.opacity, m ? parseFloat(m[1].split(',')[5]) : 0]; }) : null;
+    if (!CILA) { pencereSurEski(k, degis); return; }
+    var L = !reduceMotion ? [k].concat([].slice.call(k.querySelectorAll(':scope > .kart'))) : [], ara = !k.hidden && L.length ? L.map(function (e) { var c = getComputedStyle(e), m = c.transform.match(/matrix\(([^)]*)\)/); return [c.opacity, m ? parseFloat(m[1].split(',')[5]) : 0]; }) : null;
     degis();
     L.forEach(function (e, i) {
       if (ara) { e.style.setProperty('--p0', ara[i][0]); e.style.setProperty('--p1', ara[i][1] + 'px'); } else { e.style.removeProperty('--p0'); e.style.removeProperty('--p1'); }
@@ -1426,7 +1440,7 @@
     var k = $(id); if (k.hidden) return; clearTimeout(k._kapaT);
     if (reduceMotion) { k.hidden = true; return; }
     pencereSur(k, function () { k.classList.add('kapaniyor'); });
-    k._kapaT = setTimeout(function () { k.hidden = true; k.classList.remove('kapaniyor'); }, 230);
+    k._kapaT = setTimeout(function () { k.hidden = true; k.classList.remove('kapaniyor'); surBirak(k); }, 230);
   }
   function pencereAcik(id) { var k = $(id); return !k.hidden && !k.classList.contains('kapaniyor'); }
   // ---------- deneme hakkı penceresi (v0.64) ----------
@@ -1706,7 +1720,7 @@
     b.addEventListener('click', function () {
       var t = b.dataset.sekme;
       if (t === current && (t !== 'ekDolap' || b.dataset.mod === dolapMod)) return;
-      if (t === 'ekAna' && current === 'ekKoleksiyon' && YENI && !CILA) kolGecis(-1); else if (t === 'ekAna') home(); else if (t === 'ekBolumler') openLevels(); else if (t === 'ekGorevler') openTasks(); else if (t === 'ekDolap') openDolap(b.dataset.mod); else if (t === 'ekProfil') openProfile(); else if (t === 'ekYarisma') openYarisma(); else if (t === 'ekKoleksiyon') openKol(); else openSettings();
+      if (t === 'ekAna') home(); else if (t === 'ekBolumler') openLevels(); else if (t === 'ekGorevler') openTasks(); else if (t === 'ekDolap') openDolap(b.dataset.mod); else if (t === 'ekProfil') openProfile(); else if (t === 'ekYarisma') openYarisma(); else if (t === 'ekKoleksiyon') openKol(); else openSettings();
     });
   });
 
@@ -2750,7 +2764,7 @@
   // ---------- v0.99.78 · Çıra → Koleksiyon geçişi G2 "Makara" (tur4/rapor.md §5, sistem.md §14.2) ----------
   // Ana ekranda Çıra'ya ya da Dolap madalyonuna dokununca ana ekrandaki Çıra ipiyle yukarı çekilir (0–290 ms), yan girişler yanlara,
   // üst ve alt bloklar dışarı kayar. Koleksiyon'un büyük Çıra'sı yukarıdan ipiyle iner ve sönümlü salınımla oturur (300–680 ms).
-  // Hiçbir şey büyümez: boy farkı ekran dışında değişir. Koleksiyon'dan Oyna sekmesiyle dönüş aynı çizelge tersten.
+  // Hiçbir şey büyümez: boy farkı ekran dışında değişir. Koleksiyon'dan sekmeyle dönüş kısa sayfa geçişi (v0.99.136; eskiden aynı çizelge tersten, 346 ms).
   // İkinci dokunuş geçişi bitirir, hareket azaltmada geçiş yok (anlık).
   var KG_SURE = 680, kG = null;
   function kgYay(z) { return 1 - Math.exp(-6 * z) * Math.cos(z * 9); }
@@ -2790,10 +2804,10 @@
     cancelAnimationFrame(g.raf); kgGec(); kG = null; kgTemizle();
     document.removeEventListener('click', kgYut, true);
   }
-  // İkinci dokunuş sona atlar. v0.99.133 (Görev 58, yalnız ?cila=1): dokunuş yutulmaz, geçiş biter ve dokunulan düğme çalışır; ekran daha
+  // İkinci dokunuş sona atlar. v0.99.133 (Görev 58; v0.99.136'ten beri herkeste, Görev 60): dokunuş yutulmaz, geçiş biter ve dokunulan düğme çalışır; ekran daha
   // değişmeden ana ekranda başka bir düğmeye dokunulursa (ör. OYNA) geçiş geri alınır
   function kgYut(e) {
-    var b = CILA && e.target.closest ? e.target.closest('button, [role="tab"], a[href]') : null, kaydi = !b && CILA && basSon && $('ekAna').contains(basSon) ? basSon : null;
+    var b = e.target.closest ? e.target.closest('button, [role="tab"], a[href]') : null, kaydi = !b && basSon && $('ekAna').contains(basSon) ? basSon : null;
     if (kaydi) b = kaydi; // düğme geçişte parmağın altından kaydı: ilk değdiği düğme sayılır
     if (!b || b.id === 'eDolap' || b.classList.contains('e-cira')) { e.preventDefault(); e.stopPropagation(); kgBitir(); return; }
     if (!kG.gecti && $('ekAna').contains(b)) { cancelAnimationFrame(kG.raf); kG = null; kgTemizle(); document.removeEventListener('click', kgYut, true); } else { kgBitir(); if (kaydi) { e.preventDefault(); e.stopPropagation(); } return; }

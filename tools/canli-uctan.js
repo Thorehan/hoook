@@ -14,10 +14,13 @@
       tavanda yüksekte olan kazanır; tavanı farklı olan ve sıradan çıkan eşleşmez. Kanca 2 + hız 2 istediği için ayrı süreçte koşar
    6) Ranked (v0.99.113; yalnız bu: node tools/canli-uctan.js [canli] ranked; öbür koşulara girmez): yerelde iki sahte hesapla
       bir tam maç (en çok 90 sn) ve bir terk; puan GET /tirman/rank ile okunur. Canlıda (v0.99.116) yalnız sağlık ve kimliksiz okuma: aynı
-      ağdan iki Ranked araması eşleşmez, hesap da açılmaz. */
+      ağdan iki Ranked araması eşleşmez, hesap da açılmaz.
+   7) gölge kipi (v0.99.136; yalnız bu: node tools/canli-uctan.js [canli] golge; öbür koşulara girmez): Sıradan'da hesap açmadan eşleşen iki
+      istemci, tools/kayit-test.js'in "sayfadaki gibi oynanan" koşusunu dokunuş kaydıyla gerçek zamanında yollar; /golge/saglik'ta "tuttu"
+      iki artmalı. Öbür tırmanma koşuları kayıt yollamaz (oyuncu yerine bot var) ve "kayit-yok:eski" sayılır. */
 'use strict';
-const TIRMAN = process.argv.includes('tirman'), RANKED = process.argv.includes('ranked');
-if (TIRMAN || RANKED) process.env.YARIS = '2'; // motor yüklenmeden önce
+const TIRMAN = process.argv.includes('tirman'), RANKED = process.argv.includes('ranked'), GOLGE = process.argv.includes('golge');
+if (TIRMAN || RANKED || GOLGE) process.env.YARIS = '2'; // motor yüklenmeden önce
 const S = require('./sahte-sunucu.js');
 const K = require('../js/kapisma.js');
 const AG = require('../js/kapisma-ag.js');
@@ -239,6 +242,31 @@ async function rankedTesti(url, saglik) {
   clearInterval(A.iv); clearInterval(B.iv); A.C.tirmanBirak(); B.C.tirmanBirak(); N.C.tirmanBirak(); await bekle(300);
 }
 
+// 7) gölge kipi: tavan (43) ve uzunluk gerçek oyuncularınkinden farklı, gerçek biriyle eşleşilmez. Koşu geri sayımda üretilir, paketleri kendi anında gider.
+async function golgeTesti(url) {
+  const { Istemci: TI } = require('./yaris-canli-test.js'), { oyna } = require('./kayit-test.js');
+  console.log('7) Gölge kipi (dokunuş kayıtlı tırmanma, Sıradan, hesapsız):');
+  const oku = () => fetch(url + '/golge/saglik').then(r => r.json()), once = await oku();
+  ok(once.tablo === true && once.acik === true, '/golge/saglik: tablo ve acik true (göç 005 yapılmış, yeni Worker dağıtılmış)');
+  if (!once.acik) return;
+  const ay = { canliTavan: 43, ozelBoy: 400 }, L = [new TI(url, 'Ayla', 0, { ayar: ay }), new TI(url, 'Berk', 0, { ayar: ay })];
+  L.forEach((I, no) => { I.basla = g => {
+    const P = oyna(g.tohum, 11 + no * 12, { tavan: g.tavan, boy: g.boy }).P; I.mac = { g, sonuc: null, M: { rakip: { ekle() {} } } }; I.paket = P.length; I.giden = 0; I.son = P[P.length - 1].m.d; clearInterval(I.iv);
+    I.iv = setInterval(() => { while (P.length && Date.now() >= g.baslaAn + P[0].sn * 1000 + 40 && g.kanal.gonder(Object.assign({}, P[0].m, { tur: g.tur }))) { P.shift(); I.giden++; } }, 10);
+  }; });
+  const [A, B] = L; A.sira(); await bekle(1200); B.sira();
+  for (let i = 0; i < 60 && !(A.mac && B.mac); i++) await bekle(250);
+  ok(!!(A.mac && B.mac) && A.mac.g.tohum === B.mac.g.tohum, 'eşleşti, aynı tohum');
+  if (A.mac && B.mac) {
+    for (let i = 0; i < 90 * 4 && !(A.mac.sonuc && B.mac.sonuc); i++) await bekle(250);
+    ok(!!(A.mac.sonuc && B.mac.sonuc), 'maç bitti: ' + (A.mac.sonuc ? A.mac.sonuc.kazanan + '/' + A.mac.sonuc.neden : 'sonuç gelmedi') + ' · giden paket ' + A.giden + '/' + A.paket + ' ve ' + B.giden + '/' + B.paket + ' · ' + A.son.m + ' m ve ' + B.son.m + ' m');
+    let s = await oku(); for (let i = 0; i < 60 && s.taraf < once.taraf + 2; i++) { await bekle(500); s = await oku(); }
+    const fark = {}; for (const k in s.sonuc) fark[k] = s.sonuc[k] - (once.sonuc[k] || 0);
+    ok(fark.tuttu >= 2 && !fark.tutmadi && !fark['motor-farkli'] && !fark.oynatilamadi, 'sayaç farkı ' + JSON.stringify(fark) + ' (beklenen: tuttu 2; o sırada gerçek maç da bittiyse fazlası onundur)');
+  }
+  L.forEach(I => { clearInterval(I.iv); I.C.tirmanBirak(); if (I.mac) I.mac.g.menu(); }); await bekle(500);
+}
+
 // Tarayıcıda elle denemek için rakip: node -e "require('./tools/canli-uctan.js').rakip('http://localhost:8767', 'otuz')"
 module.exports = { Istemci, rakip: (url, mod, guc) => { const R = new Istemci(url, 'Deniz', guc == null ? 2 : guc); R.ara(mod || 'yaris'); return R; } };
 if (require.main === module) (async () => {
@@ -254,13 +282,15 @@ if (require.main === module) (async () => {
     url = 'http://127.0.0.1:' + k.sunucu.address().port; kapat = () => k.sunucu.close();
     console.log('Yerel sunucu: ' + url);
   }
-  if (RANKED) {
+  if (GOLGE) {
+    await golgeTesti(url);
+  } else if (RANKED) {
     await rankedTesti(url, saglik || await fetch(url + '/oda/saglik').then(r => r.json()));
   } else if (TIRMAN) {
     await tirmanTesti(url);
   } else await calistir(url);
   kapat();
-  if (!TIRMAN && !RANKED) try { require('child_process').execFileSync(process.execPath, [__filename, 'tirman'].concat(CANLI ? ['canli'] : []), { stdio: 'inherit' }); } catch (e) { hata++; }
+  if (!TIRMAN && !RANKED && !GOLGE) try { require('child_process').execFileSync(process.execPath, [__filename, 'tirman'].concat(CANLI ? ['canli'] : []), { stdio: 'inherit' }); } catch (e) { hata++; }
   console.log(hata ? hata + ' HATA' : 'Tamam: hata yok');
   process.exit(hata ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

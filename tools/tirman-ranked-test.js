@@ -157,7 +157,8 @@ async function oyna(H, bas, fa, fb, sn) { // iki taraf 0,5 sn'de bir özet yolla
   }
 }
 let CIZGI = 1630; // o maçın bitiş çizgisi (tam metre); odaTesti her odada ayarlar
-const tirman = (hiz, bit) => s => (bit && s >= bit ? ozet(bit, CIZGI, true, bit) : ozet(s, Math.min(1624, Math.round(s * hiz))));
+// v0.99.136: bitiren taraf çizgiye düzgün hızla varır; sabit 40 m/sn ile 1671 m'den uzun kuyuda (≈%3) son yarım saniyede 91 m sıçrıyor, sunucu haklı olarak reddediyordu
+const tirman = (hiz, bit) => s => (bit && s >= bit ? ozet(bit, CIZGI, true, bit) : ozet(s, Math.min(bit ? CIZGI - 1 : 1624, Math.round(s * (bit ? Math.max(hiz, CIZGI / bit) : hiz)))));
 async function odaTesti() {
   { const k = yeniDB(), H = odaKur(k, 40, 620), bas = await H.kur();
     ok(bas && bas.ranked === true && bas.puan.kuran === 40 && bas.puan.misafir === 620 && bas.tavan === 90 && bas.boy === 1625, 'basla: iki puan; tavan ve uzunluk sabit (URL ayarı yok sayılır)');
@@ -178,7 +179,7 @@ async function odaTesti() {
     await oyna(H, bas, tirman(15), tirman(15), 90.5);
     const s = H.bul(H.a, 'sonuc'), y = satirAl(k, 'oda-a'); ok(s && s.kazanan === 'berabere' && y.berabere === 1 && y.puan === 0 && y.guc === 1000 && H.bul(H.a, 'rank').degisim.kazanc === 0, 'tavanda eşit yükseklik: berabere, puan değişmez'); H.kapat(); }
   { const k = yeniDB(), H = odaKur(k), bas = await H.kur(); // akışta geriye giden yükseklik (oynanmış istemci)
-    await oyna(H, bas, s => (s === 20 ? ozet(20, 770) : tirman(40, 40)(s)), tirman(30), 41); const ra = H.bul(H.a, 'rank');
+    await oyna(H, bas, s => (s === 20 ? ozet(20, tirman(40, 40)(19).m) : tirman(40, 40)(s)), tirman(30), 41); const ra = H.bul(H.a, 'rank');
     ok(H.bul(H.a, 'sonuc').kazanan === 'kuran' && ra.supheli && !ra.degisim && satirAl(k, 'oda-a').supheli === 1 && satirAl(k, 'oda-a').mac === 0 && !satirAl(k, 'oda-b'), 'şüpheli akış: puan yazılmaz, sayaç 1; rakip etkilenmez'); H.kapat(); }
   { const k = yeniDB(), H = odaKur(k), bas = await H.kur(); // çizginin 1 m altında "bitirdim" (v0.99.127): reddedilir, puan yok
     await oyna(H, bas, s => (s >= 41 ? ozet(41, CIZGI - 1, true, 41) : tirman(40)(s)), tirman(30), 95); const y = satirAl(k, 'oda-a'), s = H.bul(H.b, 'sonuc');

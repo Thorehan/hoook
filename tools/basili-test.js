@@ -64,8 +64,25 @@ y('ekAyarlar', 'ekIstat', 'gec-sag'); y('ekIstat', 'ekAyarlar', 'gec-sol'); y('e
 y('ekAna', 'ekProfil', ''); y('ekDolap', 'ekKoleksiyon', ''); y('oyun', 'ekAna', ''); y('ekGorevler', 'oyun', '');
 ok(/if \(CILA\) sinif = altYon\(onceki, id\) \|\| sinif;/.test(kod) && /if \(!CILA \|\| !u\) return false;/.test(kod) && /b\.dataset\.sekme === \(CILA && UST\[id\] \? 'ekAna' : id\)/.test(kod) && /if \(CILA\) \['ekHarita', 'ekBolumler', 'ekGorevler', 'ekAyarlar', 'ekIstat'\]/.test(kod), 'yön, ok ve seçili sekme yalnız ?cila=1\'de');
 
-// v0.99.133: pencere kaldığı yerden sürer, makara yalnız Çıra'ya basınca (yalnız ?cila=1)
-{ const css = oku('css/cila.css'); ok(/var L = CILA && !reduceMotion \?/.test(kod), 'pencereSur yalnız ?cila=1'); ok((css.match(/from \{ opacity: var\(--p0, [01]\)/g) || []).length === 6, 'altı açılma/kapanma hareketi --p0 ile başlar');
-  ok(/YENI && !CILA\) kolGecis\(-1\)/.test(kod), 'sekmeden dönüşte makara yok'); ok(/@media \(prefers-contrast: more\) \{ html\.cila \{ --c-kk: \.45; \} \}/.test(css) && /--c-kk: 0;/.test(css), 'yüksek karşıtlık payı'); }
+// v0.99.133: pencere kaldığı yerden sürer, makara yalnız Çıra'ya ya da Dolap'a basınca. v0.99.136 (Görev 60): ikisi de herkeste
+{ const css = oku('css/cila.css'); ok((css.match(/from \{ opacity: var\(--p0, [01]\)/g) || []).length === 6, '?cila=1: altı açılma/kapanma hareketi --p0 ile başlar');
+  ok(!/kolGecis\(-1\)/.test(kod) && (kod.match(/kolGecis\(1\)/g) || []).length === 2, 'makara yalnız Çıra ve Dolap\'ta; sekmeden dönüşte yok');
+  ok(!/CILA/.test(kes('  function kgYut(e) {', '  function kolGecis(')), 'makara sürerken dokunuş kapalı oyunda da yutulmaz');
+  ok(/@media \(prefers-contrast: more\) \{ html\.cila \{ --c-kk: \.45; \} \}/.test(css) && /--c-kk: 0;/.test(css), 'yüksek karşıtlık payı'); }
+{ // bugünkü görünüş: sahte pencerede kapanırken aç, açılırken kapat
+  const kur3 = (az) => {
+    const P = []; const el = (ad, bas) => { const e = { ad, stil: Object.assign({}, bas), css: [{ animationName: 'panoIn', bitti: false, effect: { getComputedTiming: () => ({ iterations: 1 }) }, finish() { this.bitti = true; e.stil = Object.assign({}, e.son); } },
+        { animationName: 'panoSal', bitti: false, effect: { getComputedTiming: () => ({ iterations: Infinity }) }, finish() { this.bitti = true; } }], son: { backgroundColor: 'dolu', transform: 'none', opacity: '1' },
+      getAnimations: () => e.css, animate: (kare, o) => { const a = { ad, kare, o, iptal: false, cancel() { this.iptal = true; } }; P.push(a); return a; } }; return e; };
+    const kart = el('kart', { transform: 'matrix(1,0,0,1,0,-249)', opacity: '1' }), sinif = new Set(), k = Object.assign(el('zemin', { backgroundColor: 'yarim' }), { hidden: false, querySelectorAll: () => [kart],
+      classList: { add: x => sinif.add(x), remove: x => sinif.delete(x), contains: x => sinif.has(x) } });
+    let is = null; const F = vm.runInNewContext('(function (CILA, reduceMotion, $, setTimeout, clearTimeout, getComputedStyle) {' + kes('  function surBirak(k)', '  function pencereAcik(id)') + ' return { ac: pencereAc, kapat: pencereKapat }; })')(false, !!az, () => k, f => { is = f; return 1; }, () => { is = null; }, e => e.stil);
+    return { P, k, kart, F, sinif, is: () => is && is() }; };
+  let T = kur3(); T.sinif.add('kapaniyor'); T.F.ac('x'); let a = T.P.find(p => p.ad === 'kart'), z = T.P.find(p => p.ad === 'zemin');
+  ok(!T.sinif.has('kapaniyor') && a.kare[0].transform === 'matrix(1,0,0,1,0,-249)' && a.kare[1].transform === 'none', 'kapanırken açınca kart bulunduğu yerden iner');
+  ok(z.kare[0].backgroundColor === 'yarim' && z.kare[1].backgroundColor === 'dolu' && !('transform' in z.kare[0]), 'karartma da kaldığı koyuluktan sürer'); ok(a.o.fill === 'none' && T.kart.css[0].bitti && !T.kart.css[1].bitti, 'açılış bitince stil dosyasına döner; sonsuz salınım kesilmez');
+  T.F.kapat('x'); ok(T.P[0].iptal && T.P[1].iptal && T.P.length === 4 && T.P[2].o.fill === 'both' && T.P[2].o.duration === 220 && T.sinif.has('kapaniyor'), 'açılırken kapatınca öncekiler iptal, kapanış sürer');
+  T.is(); ok(T.k.hidden && !T.sinif.has('kapaniyor') && T.P.every(p => p.iptal), 'kapanınca geride hareket kalmaz'); const say = T.P.length; T.F.ac('x'); ok(!T.k.hidden && T.P.length === say, 'olağan açılış bugünkü stil hareketiyle');
+  T = kur3(true); T.F.kapat('x'); ok(T.k.hidden && !T.P.length, 'hareket azaltmada hemen kapanır'); T.F.ac('x'); ok(!T.k.hidden && !T.P.length, 'hareket azaltmada hemen açılır'); }
 
 console.log(hata ? hata + ' HATA / ' + n : 'Tamam: basılı görünüş ve yön, ' + n + ' denetim'); process.exit(hata ? 1 : 0);

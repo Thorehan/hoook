@@ -1512,3 +1512,61 @@ html.cila.oyun4 #oyunEkrani #kart.o4s .sonuc-cira canvas { inset: 0 -13px -19px;
 html.cila #ekAna.e2 .ep-odul b.eo-n { height: 18px; line-height: 14px; }
 /* telefonun "yüksek karşıtlık" ayarı açıksa bütün kenar çizgileri belirginleşir */
 @media (prefers-contrast: more) { html.cila { --c-kk: .45; } }
+
+/* ---------- v0.99.136 (Görev 59): sonuç kartı B · #kart.sk (js/game.js SK; docs/gorsel-dil/sistem.md "Sonuç kartı"). Etiket başlığın üstünde tek satır;
+   yıldız ile ödül yan yana, ışıklı tek panelde; madalya ve sayılar tek ızgarada; kazanımlar hap. Kapışma ve öğretim kartları (kap-sonuc) bu kalıpta değil. ---------- */
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-bas > span { font: 700 13px/18px var(--g-font-govde); letter-spacing: 0; text-transform: none; text-wrap: balance; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-bas h2 { font: 700 24px/28px var(--g-font-baslik); }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-bas { width: 100%; grid-template-columns: 72px minmax(0, 1fr); }
+html.cila.oyun4 #oyunEkrani #kart.sk .rekor-satir { text-wrap: balance; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-bas h2.uzun { font-size: 20px; line-height: 24px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-baslik { flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-baslik small { color: var(--c-soluk); font: 600 12px/16px var(--g-font-govde); white-space: nowrap; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-isik { position: relative; z-index: 1; display: flex; align-items: flex-start; width: 100%; box-sizing: border-box; padding: 12px 8px; border-radius: 16px;
+  background: radial-gradient(90% 140% at 50% 0%, rgba(255, 170, 90, .2), rgba(255, 140, 60, 0) 70%), var(--c-cukur); border: 1px solid rgba(255, 196, 128, calc(.3 + var(--c-kk))); }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-isik > * { flex: 1 1 0; min-width: 0; min-height: 36px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; padding: 0 4px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-isik > * + * { border-left: 1px solid var(--c-cizgi); }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-isik .o4y { gap: 3px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-isik .o4y .ik { width: 36px; height: 36px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-isik .rekor-etiket, html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-isik .yildiz-yeni { flex: none; padding: 1px 9px; }
+/* etiket sayının altında kendi satırında */
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-isik .odul-satir { row-gap: 0; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-isik .odul-satir::after { content: ''; order: 1; flex-basis: 100%; height: 0; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-isik .odul-satir .rekor-etiket { order: 2; margin-top: 4px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .pilot-satir small { font-size: 12px; line-height: 16px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-isik .si-yildiz .o4y { flex-basis: 100%; justify-content: center; }
+html.cila.oyun4 #oyunEkrani #kart.sk .odul-hesap { margin-top: -2px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .gun-hedef { margin: 0; color: var(--c-soluk); font: 600 12px/16px var(--g-font-govde); text-align: center; text-wrap: balance; }
+/* ızgara: çizgiler zeminin kendisi, hücreler üstünde */
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara { display: flex; flex-direction: column; gap: 1px; width: 100%; box-sizing: border-box; border-radius: 14px; overflow: hidden; background: rgba(255, 214, 170, calc(.1 + var(--c-kk))); border: 1px solid rgba(255, 214, 170, calc(.1 + var(--c-kk))); }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara .msik, html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara .istatistik { display: flex; flex-wrap: wrap; gap: 1px; width: 100%; margin: 0; padding: 0; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara .msik-o, html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara .cip.buyuk-cip { flex: 1 1 30%; min-width: 0; min-height: 34px; height: auto; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 0 6px; padding: 4px; border: 0; border-radius: 0; box-shadow: none; background: #120e17; color: var(--c-soluk); }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara .msik-o { min-height: 38px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara .msik-o.var { background: radial-gradient(110% 90% at 50% 0%, rgba(255, 150, 70, .14), rgba(255, 150, 70, 0) 70%), #171019; color: var(--c-yazi); }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara .msik-o .ik { width: 22px; height: 22px; margin: 0; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara .msik-o.yeni b { color: #ffbf7a; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara .yeni-etiket { display: none; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara .cip.buyuk-cip { gap: 0 4px; padding: 4px 2px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara .cip.buyuk-cip:not(.rekor-cip) { flex-wrap: nowrap; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara.cift .cip.buyuk-cip { flex-basis: 45%; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara .cip.buyuk-cip b { font: 700 13px/18px var(--g-font-govde); white-space: normal; text-align: center; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara .cip.rekor-cip b, html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara .cip.rekor-cip svg { color: #ffbf7a; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-izgara .cip.buyuk-cip em { padding: 0; background: none; border: 0; color: #ffbf7a; font: 600 12px/16px var(--g-font-govde); text-transform: lowercase; }
+/* kazanımlar: haplar yan yana; uzun metinli olanlar (görev, ilk akış) tam satır */
+html.cila.oyun4 #oyunEkrani #kart.sk .kazanimlar { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; width: 100%; }
+html.cila.oyun4 #oyunEkrani #kart.sk .kazanimlar li { flex: 1 1 auto; width: auto; max-width: 100%; min-height: 30px; box-sizing: border-box; justify-content: center; gap: 6px; padding: 4px 10px; border-radius: 16px; font: 700 13px/18px var(--g-font-govde); color: var(--c-yazi); }
+html.cila.oyun4 #oyunEkrani #kart.sk .kazanimlar li > span { flex: 0 1 auto; min-width: 0; }
+html.cila.oyun4 #oyunEkrani #kart.sk .kazanimlar li small { display: inline; font: 600 12px/16px var(--g-font-govde); }
+html.cila.oyun4 #oyunEkrani #kart.sk .kazanimlar li em { flex: none; font: 800 13px/18px var(--g-font-govde); }
+html.cila.oyun4 #oyunEkrani #kart.sk .kazanimlar li > svg, html.cila.oyun4 #oyunEkrani #kart.sk .kazanimlar li > i { width: 18px; height: 18px; flex: none; }
+html.cila.oyun4 #oyunEkrani #kart.sk .kazanimlar li.kz-gorev, html.cila.oyun4 #oyunEkrani #kart.sk .kazanimlar li.kz-akis { flex-basis: 100%; justify-content: flex-start; padding: 6px 12px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .kazanimlar li.kz-gorev > span, html.cila.oyun4 #oyunEkrani #kart.sk .kazanimlar li.kz-akis > span { flex: 1; }
+html.cila.oyun4 #oyunEkrani #kart.sk .kazanimlar li.kz-gorev small, html.cila.oyun4 #oyunEkrani #kart.sk .kazanimlar li.kz-akis small { display: block; }
+html.cila.oyun4 #oyunEkrani #kart.sk .kazanimlar .kz-daha { flex-basis: 100%; min-height: 0; padding: 0; background: none !important; border: 0; color: var(--c-soluk); font: 600 12px/16px var(--g-font-govde); }
+@media (max-width: 370px) {
+  html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-isik .o4y .ik { width: 32px; height: 32px; }
+  html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-bas > span.uzun { font-size: 12px; line-height: 18px; }
+}
+html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .sonuc-baslik small, html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .gun-hedef, html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .odul-hesap, html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .yildiz-ipucu, html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .rekor-satir, html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .kazanimlar li small { font-size: 13px; line-height: 18px; }
+html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .sonuc-bas > span:not(.uzun) { font-size: 15px; line-height: 20px; }

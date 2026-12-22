@@ -857,7 +857,7 @@ Adres: https://thorehan.github.io/hoook/ (karşılaştırma: `?eski=1` eski çiz
 ## 97. Yeni Koleksiyon ve Çıra geçişi (v0.99.78, Görev 20 Aşama 3, 8 dk)
 Adres: https://thorehan.github.io/hoook/ (karşılaştırma: `?eski=1` eski Koleksiyon)
 - [ ] Ana ekranda Çıra'ya dokun: Çıra ipiyle yukarı çekilip Koleksiyon'un büyük Çıra'sı yukarıdan inip sallanarak oturuyor mu? Takılma ya da sıçrama var mı? Dolap madalyonuyla da aynı mı?
-- [ ] Koleksiyon'dan alttaki Oyna'ya dokun: geçiş tersten mi oynuyor? Geçiş sürerken ikinci dokunuş hemen bitiriyor mu?
+- [ ] Koleksiyon'dan alttaki Oyna'ya dokun: öbür sekmeler gibi kısa mı (v0.99.136)? Dolap'a basınca makara sürerken bir sekmeye dokun: hemen oraya gidiyor mu?
 - [ ] Bir eşya seç: Çıra eşyayı üstünde deniyor mu? Çıra'ya dokununca savruluyor mu? Uçuş izi sekmesinde iz, Alev sekmesinde alev görünüyor mu?
 - [ ] Sende olan bir eşyada Kuşan, kuşanılı olanda Çıkar var mı? Çıkar başlangıç görünümüne döndürüyor mu? Oyunda görünüyor mu?
 - [ ] Sende olmayan, satılan eşyada "Market'te · fiyat" Market'te o ürünü açıyor mu? Işık kilidinde ilerleme çubuğu, lig kilidinde "Haftalık", sezonda "Sezona git" çalışıyor mu?

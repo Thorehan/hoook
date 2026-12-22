@@ -597,6 +597,15 @@ Törehan 14/12: yön **C · Fener ışığı** (vitrin `vitrin/asama6.html`, Gö
 
 - **Dokunma sesi ve titreşimi (herkes için):** kayan bir listedeki kart, satır ve küçük düğmede parmak yerinde kalkınca; ana düğmelerde (`.ana`, `.g-dugme`, OYNA), sekmelerde ve kaymayan yerlerde hemen. Farede hep hemen.
 - **Işık (yalnız `?cila=1`):** ışık konisi `cKoni` ile çizilir, aşağı doğru söner; altı ve yanları çizgiyle bitmez. Işık bir tuvalin kenarında kesilmez, tuval gerekirse kutusundan taşar.
-- **Koleksiyon geçişi (yalnız `?cila=1`):** makara yalnız Çıra'ya ya da Dolap'a basınca; sekmeden dönüş öbür sekmeler gibi kısa. Geçiş sürerken gelen dokunuş yutulmaz, dokunulan düğme çalışır.
-- **Pencere (yalnız `?cila=1`):** açılırken kapatılan ya da kapanırken açılan pencere bulunduğu görünürlük ve yerden sürer (`pencereSur`, `--p0`, `--p1`). Yeni pencere hareketi bu iki değerle başlar.
+- **Koleksiyon geçişi (v0.99.136'ten beri herkeste):** makara yalnız Çıra'ya ya da Dolap'a basınca; sekmeden dönüş öbür sekmeler gibi kısa. Geçiş sürerken gelen dokunuş yutulmaz, dokunulan düğme çalışır.
+- **Pencere (v0.99.136'ten beri herkeste):** açılırken kapatılan ya da kapanırken açılan pencere bulunduğu görünürlük ve yerden sürer. `?cila=1`: `pencereSur`, `--p0`, `--p1`; yeni pencere hareketi bu iki değerle başlar. Bugünkü görünüş: `pencereSurEski`, o anki yerden stil dosyasındaki hareketin bittiği yere kodla; olağan açılış ve kapanış stil dosyasında kalır, sonsuz salınım kesilmez. Hareket azaltmada ikisi de hareketsiz.
 - **Yüksek karşıtlık (yalnız `?cila=1`):** `prefers-contrast: more` iken `--c-kk` .45 olur ve kenar çizgilerinin saydamlığına eklenir. Yeni kenar rengi `rgba(…, calc(.14 + var(--c-kk)))` kalıbıyla yazılır.
+
+## Sonuç kartı B (v0.99.136, Görev 59, yalnız `?cila=1`)
+
+- **Kapsam:** `sonucSinif()` kullanan kartlar `sk` sınıfını alır: bölüm sonucu, Günlük, Haftalık, Meydan okuma, denemeler (Sarkıt, Sarnıç, makara, yüzen halka) ve pilot. Kullanmayanlar aynı kaldı: Kapışma, tırmanma yarışı ve öğretim kartları (`kap-sonuc`), "devam" teklifi (`devam-kart`). Hikâye'de ayrı bir başarısız kartı yok.
+- **Panel (`sonucPanel`):** solda yıldızlar, sağda puan ve ödül, tek ışıklı zemin. Yıldızsız kartta yalnız puan, pilotta yalnız yıldız.
+- **Izgara (`sonucIzgara`):** madalyalar ve sayılar tek ızgarada; 2 ya da 4 sayı ikişer dizilir.
+- **Başlık yanı (`sonucSoz`):** "ilk kez geçildi", "3. deneme"; EN "first clear", "2nd journey · try 12". Tek satır; 26 harften uzun etiket `uzun` sınıfıyla küçük boyda, sığmazsa başlığın üstünde.
+- **Ödül etiketleri:** ateşböceği, altın, başarım ve PP etiket olarak; "cüzdana eklendi" sözü bu kartta yok (Törehan'ın seçimi).
+- **Yazı:** yalnız merdiven boyları; büyüme hareketi yok. Denetim `tools/sonuc-karti-test.js`.
