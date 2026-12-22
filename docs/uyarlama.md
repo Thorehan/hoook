@@ -53,7 +53,28 @@ Görev 37'nin tablosu (zinciri görmeyen botlarla, `GOR=0`):
 - Taşınan kraliçe (59, 142, 162) yeni halkasında kraliçe kalır (`game.js` → `kraliceKur`, `ffEskiYer`); altın kimliği de eski yerinde.
 - Araç: `node tools/uyarlama-onar.js teshis 59` (hangi ateşböceği kaç koşuda alınıyor) · `node tools/uyarlama-onar.js ara 59` (en az taşımayı arar).
 
-**Sınırdaki 11 bölüm (dokunulmadı).** Aynı ölçütle bakınca görev listesinde olmayan şu bölümlerde 16 koşuda 1–2 kez 3★ geliyor: 36, 42, 44, 52, 58, 79, 121, 123, 134, 140, 144. Bugünkü kuralda 44 ve 58 dışında hepsi 5–16. İmkânsız değiller.
+### Sınırdaki 11 bölüm (Görev 52, v0.99.129)
+
+Aynı ölçütle bakınca bu bölümlerde 16 koşuda 0–5 kez 3★ geliyordu; imkânsız değil, sınırdaydı. Atış ve akış neredeyse her koşuda tamamdı, eksik kalan hep ateşböceği: hızlı oyuncu tek bir ateşböceğinin ya da zincir halkasının üstünden atlıyordu. Yalnız o taşındı. Hepsi onarıldı.
+
+| Bölüm | Değişen | 3★ / 48 taze koşu, önce → sonra | 16'ya oranla |
+|---|---|---|---|
+| 36 Maden Ağzı | 122,6530 → 232,6505 (aynı yükseklikte karşı yan) | 8 → 19 | 6,3 |
+| 42 Erken Bırak | fırlatma yolunun ucu 143,1599 → 189,1416 | 4 → 20 | 6,7 |
+| 44 Cesur Yol | yolun ucu 136,1800 → 56,1795 | 4 → 37 | 12,3 |
+| 52 Zincir Yolu | 112,4690 → 207,4855 | 10 → 25 | 8,3 |
+| 58 Kristal Çarkı | yolun ucu 304,1255 → 304,1059 | 15 → 27 | 9,0 |
+| 79 Fırtınanın Sonu | 154,1480 → 217,1275 · 233,4025 → 146,4197 · zincir 162,1855 → 157,2242 | 7 → 18 | 6,0 |
+| 121 Geçit ve Yay | 87,5722 → 223,5548 (Görev 37'deki taşımaya ek) | 2 → 14 | 4,7 |
+| 123 Mor Kestirme | 304,3762 → 180,3762 | 12 → 31 | 10,3 |
+| 134 Çark ve Zincir | zincir 198,2363 → 168,2721 (üçlü bir halka aşağıdan başlar) | 3 → 16 | 5,3 |
+| 140 Kristal Yolu | 304,4115 → 214,3946 | 6 → 20 | 6,7 |
+| 144 Eski Kule | 109,2480 → 199,2490 | 3 → 18 | 6,0 |
+
+- Ölçüm: kusursuz ve akis botu 24'er koşu, aramada kullanılmayan tohumlarla. Bitirme 134'te 48 koşudan 46'ya indi, öbürlerinde düşmedi. Temkinli bot hiçbirinde 3★ almıyor. 52, 58 ve 123 taze tohumlarda taşımadan önce de 16'da 3–5'ti; 36 hemen altındaydı (2,7).
+- 79 tek taşımayla ölçütün altında kalıyordu (2,3); üç taşıma gerekti.
+- 36, 52, 58 ve 123'te daha iyi puanlı ama bir ekrandan uzağa taşıyan yerler elendi: ateşböceği eski yerinden en çok 320 birim yukarı ya da aşağı gider (72 dışında). Zincir halkaları bu sınıra bağlı değil: 79'da 387, 134'te 358 birim.
+- Halka yerleri, duvarlar, atış hakkı, akış hedefi ve ateşböceği sayısı aynı.
 
 ## 3★ alınamayan dört bölüm: herkes için (Görev 46, v0.99.119)
 
@@ -133,7 +154,6 @@ Kapak, oyuncu ikinci halkada asılıyken yana basıp raftaki kutuyu çekince aç
 | İp seni çekerken bırak: hız halkasından daha da hızlı fırlarsın. | Hız halkası seni hep yukarı atar. Havadayken sıradakine bas. |
 
 ## Açık işler
-- Sınırdaki 11 bölüm (36, 42, 44, 52, 58, 79, 121, 123, 134, 140, 144): istenirse aynı araçla.
 - 94 (11'in ikinci yolculuktaki eşi) hız 2'de hâlâ "Çekilirken Bırak" adını ve hız halkalarını taşıyor.
 - Hepsi botla ölçüldü; telefonda denenmedi (`docs/telefon-testi.md` §131).
 - Temkinli bot 51, 82, 125, 127 ve 134'te yarıdan az 2★ alıyor; bugün de böyle, dokunulmadı.

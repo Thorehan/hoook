@@ -512,6 +512,7 @@ Adres: `https://thorehan.github.io/hoook/?hiz=2`
 - [ ] 49, 59, 71, 72: parlak zincirin üçünü ve bütün ateşböceklerini tek koşuda toplayabildin mi? Kaçan varsa hangisi?
 - [ ] Zincir halkaları sırayla, yolun üstünde mi görünüyor?
 - [ ] 141, 142, 155, 162 (ikinci yolculuk, açıksa): aynı sorular.
+- [ ] v0.99.129: 44, 79 ve 121 (`?hiz=2`): bütün ateşböcekleri hızlı koşuda da alınabiliyor mu, yeni yerleri doğal duruyor mu?
 
 ## 130. Tırmanma Ranked (v0.99.113, Görev 41, iki telefon, 10 dk; göç 002 ve Worker dağıtıldıktan sonra)
 
