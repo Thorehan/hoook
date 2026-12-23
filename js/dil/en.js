@@ -1911,6 +1911,9 @@
     'Ses': 'Sound',
     'Kancanın hedefi': 'Shows the target',
     'İpuçlarını yeniden göster': 'Show the tips again',
-    'Kişisel veri gönderilmez': 'No personal data is sent'
+    'Kişisel veri gönderilmez': 'No personal data is sent',
+    // v0.99.155
+    'Oynanış sayıların sıfırlanır. İlerlemen, rekorların ve ödüllerin kalır.': 'Your play statistics are reset. Your progress, records and rewards stay.',
+    'Sıfırla': 'Reset'
   });
 })(typeof window !== 'undefined' ? window : this);

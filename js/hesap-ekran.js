@@ -20,12 +20,12 @@
     $('hesapMetin').hidden = !d.metin;
     $('hesapIc').innerHTML = (d.ic || '') + (d.dugme || []).map(function (b, i) { return (b.not ? '<p class="hs-not" id="hsNot' + i + '">' + kacis(tx(b.not)) + '</p>' : '') + '<button type="button" class="' + (b.sinif || 'genis pano-dugme krem') + '" data-i="' + i + '"' + (b.not ? ' aria-describedby="hsNot' + i + '"' : '') + '>' + (b.logo ? LOGO : '') + kacis(tx(b.ad)) + '</button>'; }).join('');
     $('hesapIc').querySelectorAll('[data-i]').forEach(function (b) { b.addEventListener('click', function () { d.dugme[+b.dataset.i].is(); }); });
-    P.ac('hesapKatman'); var ilk = $('hesapIc').querySelector('button'); if (ilk) ilk.focus({ preventScroll: true });
+    P.ac('hesapKatman'); var ilk = $('hesapIc').querySelector('button'); if (ilk && ilk.matches('.hs-tehlike')) ilk = $('hesapIc').querySelector('.hs-tehlike ~ button') || ilk; /* son soruda odak "Vazgeç"te: Enter silmesin */ if (ilk) ilk.focus({ preventScroll: true });
   }
   function kapat() { hal = null; P.kapat('hesapKatman'); satir(); }
   function bekle(m) { goster('bekle', { bas: 'Bir saniye', metin: tx(m), ic: '<i class="hs-don" aria-hidden="true"></i>', geri: null }); }
   $('hesapKatman').addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (geriF) geriF(); } });
-  var KAPAT = { ad: 'Kapat', sinif: 'metin-btn', is: function () { geriF && geriF(); } };
+  var KAPAT = { ad: 'Kapat', sinif: 'metin-btn hs-kapat', is: function () { geriF && geriF(); } };
 
   // sayfa yenilenince gösterilecek kısa bildirim
   function yenile(m) { try { sessionStorage.setItem(MESAJ, m); } catch (e) {} location.reload(); }

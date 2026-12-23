@@ -803,7 +803,7 @@
       return '<button type="button" class="bugun-satir' + (x.tamam ? ' tamam' : '') + (x.kilit ? ' kilitli' : '') + (x.git && !x.kilit && !x.tamam ? ' gidilir' : '') + '" data-bugun="' + x.id + '">' +
         '<span class="bg-ik" aria-hidden="true">' + ik + '</span><span class="bg-yazi"><b>' + x.ad + '</b><small>' + alt + '</small></span>' +
         (x.git && !x.kilit && !x.tamam ? '<span class="bg-git" aria-hidden="true">›</span>' : '') + '</button>';
-    }).join('');
+    }).join(''); if (window.KuyuTakim) window.KuyuTakim.sayfa('bugun');
   }
   $('bugunListe').addEventListener('click', function (e) {
     var b = e.target.closest('[data-bugun]'); if (!b) return;
@@ -894,6 +894,7 @@
     el.innerHTML = '<span class="ps-halka">' + yay(acik ? d.oran : 0, 48, 5) + '<b>' + (acik ? d.basamak : IK.svg('kilit')) + '</b></span>' +
       '<span class="ps-sat-yazi"><b>' + tx(d.onSezon ? 'Ön sezon · {ad}' : 'Sezon · {ad}', { ad: tx(d.ad) }) + '</b><small>' + alt + '</small></span><span class="bg-git" aria-hidden="true">›</span>';
     el.setAttribute('aria-label', tx(d.onSezon ? 'Ön sezon · {ad}' : 'Sezon · {ad}', { ad: tx(d.ad) }) + ', ' + (acik ? tx('{b}. basamak', { b: d.basamak }) + ', ' : '') + alt);
+    if (window.KuyuTakim) window.KuyuTakim.sayfa('satir');
   }
   $('passSatir').addEventListener('click', function () {
     if (!passAcik()) { toast(tx('{ad} {n}. bölümü geçince açılır', { ad: tx('Sezon'), n: acilisBul('gorev').n }), 1800); return; }
@@ -927,7 +928,7 @@
         '</div>';
     });
     h += '</div><p class="not">' + tx('Sezon ayın son günü biter; alınmayan ödüller kaybolmaz, sezon sonunda verilir. Pass puanı (PP) her moddan gelir, en çok görevlerden.') + ' ' + tx(d.onSezon ? 'Ocak\'ta 30 basamaklı ilk sezon ve sezon kartı başlıyor.' : 'Sezon kartı (ücretli şerit) mağaza sürümünde gelecek.') + '</p>';
-    $('passIc').innerHTML = h;
+    $('passIc').innerHTML = h; if (window.KuyuTakim) window.KuyuTakim.sayfa('pass'); // v0.99.155, yalnız ?takim=1
   }
   function passOdulGoster(verilen, el) {
     var ates = 0, altin = 0, gor = [], kutu = null;
@@ -1469,7 +1470,7 @@
   }
   function pencereAc(id) { var k = $(id); clearTimeout(k._kapaT); if (window.KuyuTakim) window.KuyuTakim.donat(k); /* v0.99.148, yalnız ?takim=1 */ if (!k.hidden && !k.classList.contains('kapaniyor')) return; pencereSur(k, function () { k.classList.remove('kapaniyor'); k.hidden = false; }); }
   function pencereKapat(id) {
-    var k = $(id); if (k.hidden) return; clearTimeout(k._kapaT);
+    var k = $(id); if (k.hidden) return; clearTimeout(k._kapaT); if (window.KuyuTakim) window.KuyuTakim.kapandi(k);
     if (reduceMotion) { k.hidden = true; return; }
     pencereSur(k, function () { k.classList.add('kapaniyor'); });
     k._kapaT = setTimeout(function () { k.hidden = true; k.classList.remove('kapaniyor'); surBirak(k); }, 230);
@@ -1732,7 +1733,7 @@
     show('ekProfil'); $('ekProfil').scrollTop = 0;
   }
   // Ad değiştirme Ayarlar'da; kalem düğmesi oraya götürür ve ad kutusunu açar
-  $('prAdBtn').addEventListener('click', function () { openSettings(); setTimeout(function () { var a = $('adDegis'); a.scrollIntoView({ block: 'center' }); a.focus({ preventScroll: true }); }, 60); });
+  $('prAdBtn').addEventListener('click', function () { if (window.KuyuTakim && window.KuyuTakim.adAc(this)) { adHakYaz(); return; } openSettings(); setTimeout(function () { var a = $('adDegis'); a.scrollIntoView({ block: 'center' }); a.focus({ preventScroll: true }); }, 60); });
   // Profil panosundaki canlı Çıra: kuşandığın görünüşle halkada sallanır (Koleksiyon önizlemesi gibi)
   var prRaf = 0;
   function prBaslat() {
@@ -1765,7 +1766,7 @@
     $('girisSatir').innerHTML = '<i class="ikon-ates" aria-hidden="true"></i><span><b>' + tx('Günlük giriş · {n}. gün', { n: gd.gun + 1 }) + '</b><small>' +
       tx(gd.hazir ? 'Bugünün ödülü {n} ateşböceği' : 'Bugün alındı · yarın {n} ateşböceği', { n: gd.odul }) + '</small></span>' +
       (gd.hazir ? '<button type="button" class="ana g-al" id="girisSatirBtn">Aç</button>' : '<span class="g-alindi" aria-label="' + tx('alındı') + '">' + IK.svg('tik') + '</span>');
-    var b = $('girisSatirBtn'); if (b) b.onclick = openGiris;
+    var b = $('girisSatirBtn'); if (b) b.onclick = openGiris; if (window.KuyuTakim) window.KuyuTakim.sayfa('giris');
   }
   function renderTasks() {
     renderGirisSatir();
@@ -1781,7 +1782,7 @@
         '<div class="g-ic"><small class="g-zor z' + m.tier + '">' + tx(ZORLUK[m.tier]) + '</small><b>' + text + '</b>' +
         '<div class="cubuk ince" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
         '<span class="g-ilerleme">' + m.prog + ' / ' + m.target + '</span></div>' + sag + '</div>';
-    }).join('');
+    }).join(''); if (window.KuyuTakim) window.KuyuTakim.sayfa('gorev', ODUL);
     var list = G.basarimlar(), got = 0;
     list.forEach(function (a) { got += a.tier; });
     $('basarimSay').textContent = got + '/' + list.length * 3 + ' kademe';
@@ -3484,7 +3485,7 @@
     var s = save();
     s.profile = Object.assign({}, s.profile || { method: 'misafir', createdAt: Date.now() }, { name: name });
     G.persist(); adHakYaz(); if (window.KuyuTakim) window.KuyuTakim.ayar();
-    toast(tx('Adın kaydedildi: {ad}', { ad: name }));
+    toast(tx('Adın kaydedildi: {ad}', { ad: name })); if (current === 'ekProfil') openProfile(); // v0.99.155: ad penceresi Profil'den de açılır (?takim=1)
   }
   function adHakYaz() {
     var d = G.isimDurum ? G.isimDurum() : null, el = $('adHak'); if (!el || !d) return;
@@ -3570,7 +3571,7 @@
     K.hidden = hal === 'onay'; K.readOnly = hal === 'al'; if (kod != null) K.value = kod;
     $('yedekYapistir').hidden = hal !== 'yukle' || !(navigator.clipboard && navigator.clipboard.readText);
     $('yedekKatman').dataset.hal = hal; pencereAc('yedekKatman');
-    ($('yedekYapistir').hidden ? $('yedekTamam') : $('yedekYapistir')).focus({ preventScroll: true });
+    (hal === 'onay' ? $('yedekKapat') : $('yedekYapistir').hidden ? $('yedekTamam') : $('yedekYapistir')).focus({ preventScroll: true }); // v0.99.155: son soruda odak "Vazgeç"te, Enter kaydı ezmesin
   }
   function yedekKapat() { yedekHal = null; yedekGelen = ''; $('yedekKod').blur(); pencereKapat('yedekKatman'); }
   function yedekKopyalandi() { toast('Yedek kodu kopyalandı. Notlarına ya da kendine mesaj olarak sakla.', 3600, 'cevap'); }

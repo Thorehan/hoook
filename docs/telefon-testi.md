@@ -495,6 +495,15 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 141. Askıda takımı: sayfalar (v0.99.155, Görev 66 Dilim 4, 5 dk)
+`?takim=1` ile aç.
+- [ ] Profil: sayılar ilk bakışta okunuyor mu? Rekor duvarında oynadığın günler ayrılıyor mu?
+- [ ] Bugün: alınabilir ödül (ışıklı altın halka) ile alınmış (tik) ve süren (kül) tek bakışta ayrılıyor mu?
+- [ ] Sezon: şerit takılmadan kayıyor mu; başlık, "Ücretsiz / Sezon kartı" satırı ve alt sekme yerinde duruyor mu?
+- [ ] Sezonda "AL"a dokun: halka tike dönüyor, sayfa yerinden oynamıyor mu?
+- [ ] Profil'deki kaleme dokun: ad penceresi açılıyor mu? İstatistiği sıfırlaya dokun: "Emin misin?" soruyor mu?
+- [ ] ⓘ işaretli başlığa dokun: açıklama açılıyor, kapanınca aynı yere dönüyor mu?
+
 ## 140. Pencere ve bildirim sırası (v0.99.153, Görev 67, 2 dk)
 - [ ] Günün ilk açılışı: günlük giriş açıkken üstte bildirim yazısı çıkmıyor; "Al"dan sonra "+n ateşböceği" geliyor mu?
 - [ ] Kapışma'da kilitli Ranked'e ya da Market'te yetmeyen bir ürüne dokun: neden açılmadığı hemen yazıyor mu?

@@ -1,4 +1,4 @@
-# Askıda takımı (Görev 66, v0.99.148–152, yalnız `?takim=1`)
+# Askıda takımı (Görev 66, v0.99.148–155, yalnız `?takim=1`)
 
 Törehan 23/12'de vitrindeki B yönünü seçti (`vitrin/pencere-takimi.html`): arayüz oyunun halkası, kancası ve ipiyle kurulur. Kod `js/takim.js`, `css/takim.css`; anahtar `js/gorunum.js`; test `tools/takim-test.js`.
 
@@ -12,6 +12,23 @@ Törehan 23/12'de vitrindeki B yönünü seçti (`vitrin/pencere-takimi.html`): 
 - **Satır:** iki ipe asılı tek levhada, ince ayraçlarla. Halka ve perçin satırlarda yok.
 - **Kapatma:** halka ve geri tuşu her zaman; karartmaya dokunmak yalnız kaybedecek bir şey yoksa (harcama, silme, yazılmış yedek kodu ve kayıt seçimi dışında).
 - **Hareket:** açılışta tek küçük salınım; basınca iner. Az harekette yalnız solma. Yeni ses yok.
+
+## Ortak parçalar (v0.99.155): her iş için tek biçim
+Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
+
+| Parça | Sınıf | Yapı |
+|---|---|---|
+| Satır | `.tk-satir` (`.tk-obek` içinde) | solda simge ya da halka, `<b>` ad (altında `<small>`), sağda `.tk-dgr` değer, düğme ya da `.tk-ok` |
+| Çubuk | `.tk-cubuk > i` | genişliği `style="width:%"`; kanca halkaya gider, %100'de halka altına döner |
+| Halka | `.tk-h` + `altin`, `bakir`, `kul`, `bos` | çap `--h` (56, 52, 44); içinde simge ya da tik |
+| Rozet | `.tk-rozet`, `.tk-rozet.altin` | kısa sayı ya da durum; `altin` alınacak bir şey var demek |
+| Sekme | `.tk-sekmeler > button[aria-selected]` | seçili olan krem levha; 46 px |
+| Boş durum | `.tk-bos` | bir cümle; yapılacak bir şey varsa tek düğme |
+| Hata | `.tk-hata` | bir cümle ve "Yeniden dene" düğmesi |
+
+- **Renk ve gövde değişkenleri:** `--tk-bir`, `--tk-iki`, `--tk-teh` (düğme), `-4` ve `-3` (kalınlık gölgesi), `--tk-basik`, `--tk-ip-kenar` ile `--tk-ip-oru` (dik ip), `--tk-parilti` (ışıklı halka). Renk kodu yeniden yazılmaz.
+- **Odak:** pencere açılınca odak içeridedir, arkası `inert` olur, kapanınca odak açan öğeye döner; bunu `js/takim.js` kendisi yapar. Tehlikeli son soruda odak "Vazgeç"tedir.
+- **Düğme rolü** görünen yazıdan çıkarılmaz: `ana`, `metin-btn`, `hs-tehlike`; yalnız kapatan düğme `hs-kapat`.
 
 ## Simge ve iç boşluk kuralı (Törehan 23/12: "ikonlar halkanın içine sığmıyor gibi")
 İşaret, halkanın iç boşluğunun **en çok %60'ı** olur, ortada durur ve kenara değmez. Dokunma alanı en az 44 px. `tools/takim-test.js` css'ten ölçer.
@@ -27,6 +44,7 @@ Törehan 23/12'de vitrindeki B yönünü seçti (`vitrin/pencere-takimi.html`): 
 | Ödül halkası | 108 px geniş | 68,7 px | 40 px | %58 |
 | Bugünün ödülü | 76 px geniş | 48,3 px | 28 px | %58 |
 | Gün halkası | 56 px geniş | 35,6 px | 20 px | %56 |
+| Sezon basamağı etiketi | 54 px geniş | 34,3 px | 17 px (sayı) | %50 |
 
 - Geniş halkanın iç boşluğu çapın %64'ü (yarıçap 11, dış çizgi 4,2); asan halkanınki %41 (9 ve 6,4). Geniş halka bu yüzden koşudaki halkadan ince durur.
 - Üç tuşta geniş halka seçildi (Törehan 23/12, son karar; v0.99.149'daki asılı levha seçilmedi). Halka 84'ten 92 px'e çıktı: kenarı 18 px, koşudaki oranla 19 px olurdu; iç boşluk çapın %56'sı. Halka düğmenin dışına taşar, satır yüksekliği değişmez. Levha karşılaştırma için vitrinde: `vitrin/pencere-takimi.html?yon=b&tus=levha`.
@@ -55,6 +73,15 @@ Törehan 23/12'de vitrindeki B yönünü seçti (`vitrin/pencere-takimi.html`): 
 - **Sezon basamağı** etiketi aynı ahşap levha, iki ipten iner.
 - Bölüm, yıldız, sandık ve görev ödülünün ayrı penceresi yok: sonuç kartı ve bildirim yazısıyla gelir.
 - Stil notu: `:is(::before, ::after)` geçersizdir, tarayıcı kuralın tamamını atar; iki seçici yaz (test yakalar).
+
+## Dilim 4 (v0.99.155): sayfalar
+- Sayfa tek ahşap levhadır, iki ipe asılı. Öbekleri tahta ek yeri, satırları ince çizgi ayırır; kutu içinde kutu yok. Sayılar çerçevesiz: sayı büyük ve üstte, adı altında.
+- İlerleme ipi: kanca soldan halkaya gider, dolunca halka altına döner (`.cubuk`, `.isik-cubuk`, `.kr-cubuk`, `.ps-bar`). Ucundaki asan halkanın içinde işaret yoktur.
+- Ödül halkası `.tk-h`: altın ve ışıklı alınabilir, bakır ve tik alındı, kül (içi açık) kilitli ya da sürüyor, bakır ve boş yapılmadı. İşaret çapın %35,7'si (iç boşluğun %56'sı). Görünümler halkada değil plakada (`.tk-plaka`).
+- Sezon şeridi: ortada dikey ip, her basamak bir halka; sol ücretsiz, sağ sezon kartı. Sıradaki basamağın çevresinde ince krem çember.
+- Uzun açıklama sayfada durmaz: başlık ⓘ ile düğme olur, bilgi penceresini açar.
+- Uzun listede süzgeç (filter) ve sürekli hareket yok.
+- İstatistik sıfırlama satır içi "tekrar dokun" yerine son soru penceresini açar; Profil'deki kalem ad penceresini açar.
 
 ## Yeni pencere giydirmek
 `js/takim.js` → `PEN` listesine kimliği ve kapatma yolunu ekle; `pencereAc` her açılışta `KuyuTakim.donat` çağırır. `esc: true`, pencerenin kendi Esc'i yoksa; `kur`, her açılışta içeriği hazırlayan işlev. Düğme sınıfları: `ana` birincil, `metin-btn` vazgeç, `hs-tehlike` tehlikeli.
