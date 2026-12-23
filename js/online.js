@@ -22,9 +22,17 @@
   function depo() { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { return null; } }
   function oku(k) { var d = depo(); try { return d && JSON.parse(d.getItem(k) || 'null'); } catch (e) { return null; } }
   function yaz(k, v) { var d = depo(); try { if (d) { if (v == null) d.removeItem(k); else d.setItem(k, JSON.stringify(v)); } } catch (e) {} }
-  function ayar() { var o = oku(DEPO); return o && o.url && o.firebase ? o : AYAR; }
+  // v0.99.154 (Görev 68): yerel ayar yalnız geliştirme makinesinde geçer. Yayındaki adreste ve mağaza paketinde ?online= yok sayılır:
+  // yoksa bağlantıya dokunan oyuncunun oturumu silinir, uçlar localhost'a döner
+  function yerelKoken() {
+    if (typeof window !== 'undefined' && window.Capacitor) return false;
+    var h = typeof location !== 'undefined' && location ? String(location.hostname || '') : ''; return !h || yerelAdres(h);
+  }
+  function yerelUrl(u) { try { return yerelAdres(new URL(u).hostname); } catch (e) { return false; } }
+  function ayar() { var o = oku(DEPO); return o && o.url && o.firebase && (yerelKoken() || !yerelUrl(o.url)) ? o : AYAR; }
   // ?online=yerel → yerel sahte sunucu; ?online=kapat → varsayılana dön. Ayar değişince oturum da sıfırlanır.
   function ayarBaglanti(deger) {
+    if (!yerelKoken()) return;
     if (deger === 'yerel') { yaz(DEPO, YEREL); yaz(OTURUM, null); yaz(SEN_DEPO, null); }
     else if (deger === 'kapat') { yaz(DEPO, null); yaz(OTURUM, null); yaz(SEN_DEPO, null); }
   }

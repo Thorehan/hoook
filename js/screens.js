@@ -10,7 +10,7 @@
   var current = 'ekAcilis';
   var q = new URLSearchParams(location.search);
   var ONL = window.KuyuOnline;
-  if (q.get('online') && ONL) ONL.ayarBaglanti(q.get('online')); // ?online=yerel: yerel sahte skor sunucusu; ?online=kapat
+  if (q.get('online') && ONL) ONL.ayarBaglanti(q.get('online')); // ?online=yerel: yerel sahte skor sunucusu; ?online=kapat (yalnız geliştirme makinesinde)
   var meydanLink = ONL && q.get('meydan') ? ONL.meydanCoz(q.get('meydan')) : null;
   // v0.99.42 arkadaş odası daveti: ?oda=K7QF (dil seçiminden sonra doğrudan odaya; js/arkadas.js)
   var deepLink = /^[A-Za-z0-9]{4}$/.test(q.get('oda') || '') ? { mode: 'oda', kod: q.get('oda') } : q.get('deneme') === 'yuzen' ? { mode: 'yuzen', n: /^[1-9]$/.test(q.get('d') || '') ? +q.get('d') : 1 } : q.get('deneme') === 'tasiyici' ? { mode: 'makara', n: /^[1-9]$/.test(q.get('d') || '') ? +q.get('d') : 1 } : q.get('deneme') === 'sarnic' ? { mode: 'imza', no: /^\d{3}$/.test(q.get('b') || '') ? +q.get('b') : 0 } : meydanLink ? { mode: 'meydan', m: meydanLink } : /^(yaris|otuz|su|cark)$/.test(q.get('kapisma') || '') ? { mode: 'kapisma', m: q.get('kapisma'), bot: /^[0-4]$/.test(q.get('bot') || '') ? +q.get('bot') : 1, tohum: /^\d+$/.test(q.get('tohum') || '') ? +q.get('tohum') : null } : q.get('mod') === 'gunluk' ? { mode: 'daily' } : q.get('mod') === 'haftalik' ? { mode: 'weekly' } : q.get('mod') === 'sonsuz' ? { mode: 'endless' } : q.get('bolum') ? { mode: 'level', n: parseInt(q.get('bolum'), 10) || 1 } : q.get('hikaye') ? { mode: 'hikaye', n: parseInt(q.get('hikaye'), 10) || 1 } : null;

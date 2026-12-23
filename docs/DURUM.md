@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.153)
+## Son durum (v0.99.154)
 
+- **v0.99.154** (23/12/2026, Görev 68 madde 3, herkese açık): `?online=yerel` ve `?online=kapat` yalnız localhost'ta çalışır. Yayındaki adreste ve mağaza paketinde yok sayılır; eskiden oturumu siliyordu.
 - **v0.99.153** (23/12/2026, Görev 67, herkese açık): aynı anda tek ödül penceresi, ötekiler sırada (`js/sira.js`); bildirim yazısı pencere açıkken bekler, süresi pencereler bitince başlar. Ödülün verilişi ve kayıt aynı. Yeni ödül penceresi eklerken `SIRA.pencere(ad, aç, hangi ekranda)` ile aç.
 - **v0.99.152** (23/12/2026, Görev 66 Dilim 3, yalnız `?takim=1`): ödül pencereleri askıda (günlük giriş, kutu, altın hediyesi, sezon sonu, sezon basamağı etiketi). Ödülün verilişi aynı. Dilim 4 Fable'ın "başla"sını bekliyor.
 - **v0.99.151** (23/12/2026, Görev 66 Dilim 2, yalnız `?takim=1`): deneme hakkı ve video pencereleri, ayar açıklamalarının bilgi penceresi, ilk giriş (dil ve ad) askıda; kapalı Ses simgesi okunur. Dilim 3 Fable'ın "başla"sını bekliyor.

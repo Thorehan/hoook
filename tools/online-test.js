@@ -241,6 +241,13 @@ O.gonder({}, H, 'A', 10, 5).then(() => ok(false, 'kapalıyken gönderilmemeli'),
   ok(O.kimlik(a) !== uidA, 'geçersiz yenileme belgesinde yeni anonim hesap açılır');
   O.ayarBaglanti('kapat'); ok(!O.acik() && !kasa[OTURUM], '?online=kapat ile kapanır, oturum silinir');
   O.ayarBaglanti('yerel'); ok(O.ayar().url === O.YEREL.url, '?online=yerel ile yerel sunucu');
+  // v0.99.154 (Görev 68): yayındaki adreste ?online= yok sayılır; bağlantıya dokunan oyuncu kimliğini kaybetmesin
+  const eskiYer = globalThis.location, eskiPen = globalThis.window, kimlik0 = JSON.stringify({ uid: 'uydurma', belge: 'b', yenile: 'y', bitis: 9e15 });
+  for (const yer of ['thorehan.github.io', 'ornek.example.com', '192.168.1.20']) { globalThis.location = { search: '', hostname: yer }; kasa['kuyu.online'] = JSON.stringify(O.YEREL); ok(!/localhost/.test(O.ayar().url), yer + ': cihazda kalmış yerel ayar kullanılmaz'); delete kasa['kuyu.online'];
+    for (const deger of ['yerel', 'kapat']) { kasa[OTURUM] = kimlik0; O.ayarBaglanti(deger); ok(kasa[OTURUM] === kimlik0 && !kasa['kuyu.online'] && !/localhost/.test(O.ayar().url), yer + ' ?online=' + deger + ': oturum ve uçlar yerinde'); } }
+  globalThis.window = { Capacitor: {} }; globalThis.location = { search: '', hostname: 'localhost' }; kasa[OTURUM] = kimlik0; O.ayarBaglanti('kapat'); ok(kasa[OTURUM] === kimlik0, 'mağaza paketi (localhost): yok sayılır'); if (eskiPen) globalThis.window = eskiPen; else delete globalThis.window;
+  for (const yer of ['localhost', '127.0.0.1']) { globalThis.location = { search: '', hostname: yer }; kasa[OTURUM] = kimlik0; O.ayarBaglanti('yerel'); ok(!kasa[OTURUM] && O.ayar().url === O.YEREL.url, yer + ': yerel akış sürer'); O.ayarBaglanti('kapat'); ok(!kasa['kuyu.online'], yer + ': kapat sürer'); }
+  if (eskiYer) globalThis.location = eskiYer; else delete globalThis.location;
 }).catch(e => { bad++; console.log('HATA:', e.stack || e.message); }).then(() => {
   sunucu.close();
   console.log(bad ? bad + ' hata' : 'Tamam: meydan okuma bağlantısı, skor tablosu istemcisi, skor sunucusu (Worker + D1 kuralları, Firebase belgesi), ölçüm, kapalı deneme (etiket, grup alanı, yerelde gönderilmeme, eski Worker uyumu)');
