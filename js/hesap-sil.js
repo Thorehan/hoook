@@ -7,7 +7,7 @@
     tr: {
       baslik: 'Hoook! · Hesabını ve verilerini sil',
       kapali: 'Google ile bağlama henüz açık değil, bu yüzden silinecek bağlı hesap da yok. Misafir oynadıysan verini aşağıdan silebilirsin.',
-      acik: 'Oyunu Google\'a bağladıysan hesabını ve sunucudaki bütün verini buradan silebilirsin.', sil: 'Hesabımı sil',
+      acik: 'Oyunu Google\'a bağladıysan hesabını ve sunucudaki bütün verini buradan silebilirsin. Bağlama özelliği yavaş yavaş açılıyor: oyununda hiç bağlamadıysan silinecek bağlı hesabın yoktur, misafir verin aşağıda.', sil: 'Hesabımı sil',
       uyari: 'Hesabındaki oyun kaydı, sıralama puanların, rank\'in ve yarış ödüllerin kalıcı olarak silinir. Geri alınamaz. Önce hesabın sana ait olduğunu Google ile doğrula; son onayı ondan sonra isteyeceğiz.', dogrula: 'Google ile doğrula', vazgec: 'Vazgeç',
       onay: 'Bulunan hesap: {k}. Kalıcı olarak silinsin mi? Bu geri alınamaz.', onayBos: 'Hesabın bulundu, içinde oyun kaydı yok. Kalıcı olarak silinsin mi? Bu geri alınamaz.', kayit: '{b} bölüm, {y} yıldız', kalici: 'Kalıcı olarak sil',
       siliniyor: 'Siliniyor…', bakiliyor: 'Hesabına bakılıyor…', silindi: 'Hesabın ve sunucudaki verilerin silindi.', yarim: 'Oyun verilerin silindi, hesabın kapanmadı. Bitirmek için yeniden dene.', yeniden: 'Yeniden dene',
@@ -18,7 +18,7 @@
     en: {
       baslik: 'Hoook! · Delete your account and data',
       kapali: 'Linking with Google isn\'t available yet, so there is no linked account to delete. If you played as a guest, you can delete your data below.',
-      acik: 'If you linked the game to Google, you can delete your account and all its server data here.', sil: 'Delete my account',
+      acik: 'If you linked the game to Google, you can delete your account and all its server data here. Linking is being introduced gradually: if you never linked your game, you have no linked account to delete, and your guest data is below.', sil: 'Delete my account',
       uyari: 'Your saved game, leaderboard scores, rank and race rewards will be permanently deleted. This can\'t be undone. First confirm with Google that the account is yours; we ask for your final confirmation after that.', dogrula: 'Confirm with Google', vazgec: 'Cancel',
       onay: 'Account found: {k}. Delete it permanently? This can\'t be undone.', onayBos: 'Account found, with no saved game in it. Delete it permanently? This can\'t be undone.', kayit: '{b} levels, {y} stars', kalici: 'Delete permanently',
       siliniyor: 'Deleting…', bakiliyor: 'Looking up your account…', silindi: 'Your account and its server data were deleted.', yarim: 'Your game data is gone, but the account isn\'t closed yet. Try again to finish.', yeniden: 'Try again',

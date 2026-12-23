@@ -495,16 +495,16 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
-## 135. Kalıcı hesap (v0.99.141, `?giris=1`, 15 dk; önce `docs/kalici-giris.md` §7 adımları)
+## 135. Kalıcı hesap (v0.99.144, `?giris=1`, 15 dk; konsol adımları 23/12'de yapıldı)
 
 **İlk gerçek giriş (sırayla):**
-1. Tarayıcıda `thorehan.github.io/hoook/?giris=1` aç. Ana ekranda dişli düğmesine (Ayarlar) bas, **Hesap** satırına in. Yanında **Bağla** düğmesi olmalı. Düğme yoksa istemci kimliği henüz girilmemiştir, dur.
+1. Tarayıcıda `thorehan.github.io/hoook/?giris=1` aç. Ana ekranda dişli düğmesine (Ayarlar) bas, **Hesap** satırına in. Yanında **Bağla** düğmesi olmalı. Düğme yoksa sayfayı bir kez yenile; Ayarlar'ın altında v0.99.144 ya da yenisi yazmalı.
 2. **Bağla** → pencerede "İlerlemeni sakla" yazmalı → **Google ile bağla**.
 3. Google sayfasında hesabını seç. E-posta ya da ad paylaşma izni istenmemeli; istenirse ekran görüntüsü al.
 4. Oyuna dönünce sonuca bak:
    - "Google'a bağlandı. İlerlemen hesabında saklanıyor." → **tamam**, sunucu bağlantıyı tanıdı.
    - "Hesap sunucusu Google bağlantını tanımadı." → Fable'a yaz (Google bilgisi belgede beklediğimiz yerde değil).
-   - "Google girişi tamamlanamadı." → Fable'a yaz (konsol ayarı ya da izin).
+   - "Google girişi tamamlanamadı." → ekran görüntüsünü Fable'a yolla. Yanında parantez içinde büyük harfli bir kod varsa nedeni o söyler (konsol ayarı ya da izin); kod yoksa dönüş bu cihazda tanınmamıştır, bir kez daha dene.
    - "Google ile giriş henüz açık değil." → §7 madde 1 yapılmamış.
    - Google sayfasında "redirect_uri_mismatch" → §7 madde 5'teki adres harfi harfine değil.
 5. Ayarlar → Hesap: "Google'a bağlı · son kayıt bugün …" yazmalı.

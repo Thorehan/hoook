@@ -42,7 +42,8 @@
   function hata(e, tekrar) {
     if (e && e.tur === 'vazgecti') { kapat(); return; }
     var t = e && e.tur, yeniGiris = t === 'oturum' || t === 'google' || t === 'kimlik' || t === 'baska';
-    goster('hata', { bas: 'Olmadı', metin: tx(HATALAR[t] || HATALAR.ag), dugme: [tekrar && !yeniGiris && t !== 'bozuk' && t !== 'kapali' && t !== 'yedek-yok' && t !== 'misafir-bitti' ? { ad: 'Yeniden dene', sinif: 'ana buyuk genis', is: tekrar } : null, KAPAT].filter(Boolean), geri: function () { H.vazgec(); kapat(); } });
+    var kod = e && /^[A-Z_]{4,60}$/.test(e.m || '') ? ' (' + e.m + ')' : ''; // Firebase'in kısa hata adı: gerçek denemede nedeni ekran görüntüsünden okunsun
+    goster('hata', { bas: 'Olmadı', metin: tx(HATALAR[t] || HATALAR.ag) + kod, dugme: [tekrar && !yeniGiris && t !== 'bozuk' && t !== 'kapali' && t !== 'yedek-yok' && t !== 'misafir-bitti' ? { ad: 'Yeniden dene', sinif: 'ana buyuk genis', is: tekrar } : null, KAPAT].filter(Boolean), geri: function () { H.vazgec(); kapat(); } });
   }
   function calistir(m, f, tamam) { bekle(m); var is = function () { bekle(m); f().then(tamam || sonuc, function (e) { hata(e, is); }); }; is(); }
   function sonuc(r) {

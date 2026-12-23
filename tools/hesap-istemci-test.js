@@ -127,5 +127,13 @@ const bolum = s => H.ozetYap(s, 0).bolum;
   { const W = (g, ek) => { const w = Object.assign({ KuyuGorunum: g, KuyuOnline: A.O, localStorage: ls({}) }, ek); let istek = 0; new Function('window', 'location', 'module', 'fetch', 'history', fs.readFileSync(path.join(__dirname, '../js/hesap.js'), 'utf8'))(w, { origin: 'http://x', pathname: '/', hash: '', search: '' }, undefined, () => { istek++; }, {}); return w.KuyuHesap; };
     ok(W({ giris: false }).ACIK === false && !W({ giris: false }).esitle, 'anahtar kapalı: hiçbir iş yok'); ok(W({ giris: true }).ACIK === true, 'anahtar açık'); ok(!W({ giris: true, kanca: true }).ACIK && !W({ giris: true }, { KuyuPilot: { ACIK: true } }).ACIK && !W({ giris: true }, { KuyuPaket: { yerel: true } }).ACIK, 'deneme modlarında ve mağaza paketinde kapalı'); }
   { const s = fs.readFileSync(path.join(__dirname, '../js/hesap.js'), 'utf8') + src; ok(!/gsi\/client|gstatic|firebase-app/.test(s) && !/scope'?, '[^']*(email|profile)/.test(s), 'dış betik yok, e-posta ve profil istenmez'); }
+  // ---------- yayındaki ayar (v0.99.144): Google adresi yalnız kurulur, hiçbir yere istek atılmaz ----------
+  for (const yol of ['', 'hesap-sil.html']) {
+    const m = { exports: {} }, d = {}, L = ls(d); let git = null, istek = 0; new Function('localStorage', 'fetch', 'Date', 'module', 'window', 'document', src)(L, () => { istek++; throw new Error('istek yok'); }, Saat, m, undefined, undefined);
+    const kok = 'https://thorehan.github.io/hoook/' + yol, X = H.kur({ O: m.exports, acik: () => true, depo: L, kok, git: u => { git = u; }, adres: { hash: '', temizle() {} }, simdi: () => T, bekle: async () => {}, kilit() {}, musait: () => true, bicim: 8, rasgele: () => 'r' + (++sayac) });
+    ok(X.hal().google === true, 'yayın ayarı: istemci kimliği dolu'); X.googleGit(yol ? 'silweb' : 'bagla'); const u = new URL(git), q = u.searchParams;
+    ok(u.origin + u.pathname === 'https://accounts.google.com/o/oauth2/v2/auth' && /^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(q.get('client_id')) && q.get('redirect_uri') === kok && q.get('scope') === 'openid' && !istek, 'yayın ayarı: Google adresi ve dönüş adresi, ' + (yol || 'oyun'));
+    ok(fs.readFileSync(path.join(__dirname, '../docs/kalici-giris.md'), 'utf8').includes('`' + kok + '`'), 'dönüş adresi konsol adımlarındakiyle aynı');
+  }
   K.sunucu.close(); console.log(hata ? hata + ' HATA / ' + n : 'Tamam: kalıcı hesap (oyun tarafı), ' + n + ' denetim'); process.exit(hata ? 1 : 0);
 })().catch(e => { console.log('  HATA ' + (e.stack || e)); process.exit(1); });

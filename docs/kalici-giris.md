@@ -1,6 +1,6 @@
 # Kalıcı giriş · inceleme ve plan (Fable Görev 62, Basamak 1, 23/12/2026)
 
-**Durum:** Basamak 2 onaylı (23/12/2026). 2a v0.99.138'de yayında. 2b (sunucu) v0.99.140'ta yazıldı; göç 006 ve dağıtım 23/12'de yapıldı (§11). 2c (oyun) v0.99.141'de `?giris=1` arkasında yayında (§12); denemek için §7'deki konsol adımları gerekli. 2d (gizlilik metni, mağaza formu, web'den silme sayfası) v0.99.142'de yayında (§13).
+**Durum:** Basamak 2 onaylı (23/12/2026). 2a v0.99.138'de yayında. 2b (sunucu) v0.99.140'ta yazıldı; göç 006 ve dağıtım 23/12'de yapıldı (§11). 2c (oyun) v0.99.141'de `?giris=1` arkasında yayında (§12). Konsol adımları (§7, 1–9) 23/12'de yapıldı, istemci kimliği v0.99.144'te girildi; sırada madde 10, gerçek deneme. 2d (gizlilik metni, mağaza formu, web'den silme sayfası) v0.99.142'de yayında (§13).
 
 **Amaç:** oyunu silen ya da telefon değiştiren oyuncu ilerlemesini, rank'ini ve ödüllerini geri alabilsin.
 
@@ -159,7 +159,7 @@ Google, uygulama içindeki WebView'de girişi [yasaklıyor](https://developers.g
 
 ## 7 · Törehan'ın yapacağı adımlar (sırayla)
 
-Hiçbiri ücretli değil. Hepsi stüdyonun Google hesabıyla. **Şimdi gerekli** (v0.99.141): 1–9 yapılmadan `?giris=1` ile gerçek deneme olmaz.
+Hiçbiri ücretli değil. Hepsi stüdyonun Google hesabıyla. **1–9 yapıldı** (23/12, Törehan); kimlik v0.99.144'te girildi. **Şimdi gerekli: madde 10.**
 
 1. Firebase konsolu → `hoook-6fed5` → Authentication → Sign-in method → **Add new provider → Google → Enable**.
 2. Aynı pencerede herkese görünen ad: **Hoook!** Destek e-postası: stüdyonun adresi (oyuncu Google sayfasında görebilir).
@@ -267,7 +267,7 @@ Kod `js/hesap.js` (kurallar, ekransız) ve `js/hesap-ekran.js` (pencereler), tes
 ## 13 · Web'den silme, gizlilik, form (2d, v0.99.142)
 
 - **Sayfa** `hesap-sil.html` + `js/hesap-sil.js`; giriş ve silme `js/hesap.js` → `silWebBak`, `silWebOnay`. Oyunu açmaz, oyunun `?giris=1` anahtarına dokunmaz. Adımlar: uyarı → Google ile doğrulama → bulunan hesabın özeti ve son onay. Son düğmeye kadar hiçbir şey silinmez. Oyuna bağlı olmayan bir Google hesabı seçilirse girişin açtığı boş hesap hemen kaldırılır.
-- `AYAR.google` boşken sayfa bağlamanın henüz açık olmadığını söyler. Oyundaki Hesap düğmesi de anahtar arkasında olduğu için oyuncuyu olmayan bir düğmeye göndermez; misafir verisi sayfadan silinir.
+- `AYAR.google` boşken sayfa bağlamanın henüz açık olmadığını söylerdi; v0.99.144'ten beri dolu, sayfa "Hesabımı sil" düğmesini gösterir ve bağlamanın yavaş yavaş açıldığını yazar. Oyundaki Hesap düğmesi de anahtar arkasında olduğu için oyuncuyu olmayan bir düğmeye göndermez; misafir verisi sayfadan silinir.
 - **Misafir verisi** yalnız oynanan tarayıcıdan silinebilir. Eski anonim oturum bitmişse "silindi" denmez.
 - **Gizlilik metni** §1, §2, §4, §8, §10. **Play yanıtları** `docs/magaza/veri-guvenligi.md` §0.
 - **Dürüstlük notu:** D1'in otomatik geri yükleme geçmişi ücretsiz planda 7, ücretli planda 30 gün (Cloudflare "Time Travel"); metin "en çok 30 gün" der. Firebase silinen hesabı yedeklerinden 180 gün içinde kaldırır.
