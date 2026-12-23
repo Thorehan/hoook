@@ -75,8 +75,9 @@
   // ---------- hesap penceresi ----------
   function yonet() {
     var d = H.hal();
+    if (d.hal === 'misafir' && !d.google) return kapat(); // bağlanamıyorsa "İlerlemeni sakla" sözü verilmez (v0.99.145)
     if (d.hal === 'misafir') return goster('misafir', { bas: 'İlerlemeni sakla', metin: tx('Google hesabına bağla: telefon değiştirsen de oyunu silsen de kaldığın yerden sürer. E-postanı ve adını istemeyiz.'),
-      dugme: [d.google ? { ad: 'Google ile bağla', sinif: 'ana buyuk genis hs-google', logo: true, is: function () { googleAc('bagla'); } } : null, d.oturum ? { ad: 'Çevrimiçi verilerimi sil', is: misafirSil } : null, { ad: 'Sonra', sinif: 'metin-btn', is: kapat }].filter(Boolean) });
+      dugme: [{ ad: 'Google ile bağla', sinif: 'ana buyuk genis hs-google', logo: true, is: function () { googleAc('bagla'); } }, { ad: 'Sonra', sinif: 'metin-btn', is: kapat }] });
     if (d.hal === 'silYarim') return goster('silYarim', { bas: 'Silme yarım kaldı', metin: tx('Oyun verilerin silindi, hesabın kapanmadı. Bitirmek için Google ile bir kez daha doğrula.'), dugme: [{ ad: 'Silmeyi bitir', sinif: 'ana buyuk genis', is: function () { googleAc('sil', { telefon: false }); } }, KAPAT] });
     if (d.hal === 'bitti') return goster('bitti', { bas: 'Oturumun kapandı', metin: tx('İlerlemen bu telefonda duruyor. Hesabında saklanması için yeniden giriş yap.'),
       dugme: [{ ad: 'Google ile giriş yap', sinif: 'ana buyuk genis hs-google', logo: true, is: function () { googleAc('bagla'); } }, { ad: 'Misafir olarak sürdür', is: function () { calistir('Çıkış yapılıyor…', H.cik); } }, KAPAT] });
@@ -100,15 +101,17 @@
   }
   function misafirSil() {
     goster('misafirSil', { bas: 'Çevrimiçi verilerimi sil', metin: tx('Sıralama puanların, rank\'in ve yarış ödüllerin sunucudan silinir. Geri alınamaz. Bu telefondaki ilerlemen kalır; çevrimiçi oynarsan yeni veri oluşur.'),
-      dugme: [{ ad: 'Sil', sinif: 'genis pano-dugme krem hs-tehlike', is: function () { calistir('Siliniyor…', H.misafirSil); } }, { ad: 'Vazgeç', sinif: 'ana buyuk genis', is: yonet }], geri: yonet });
+      dugme: [{ ad: 'Sil', sinif: 'genis pano-dugme krem hs-tehlike', is: function () { calistir('Siliniyor…', H.misafirSil); } }, { ad: 'Vazgeç', sinif: 'ana buyuk genis', is: kapat }] });
   }
 
   // ---------- Ayarlar, Profil, giriş ekranı ----------
   var aySatir = $('hesapYazi').closest('.ayar-satir'); aySatir.insertAdjacentHTML('beforeend', '<button type="button" class="dil-btn" id="hesapBtn"></button>'); $('hesapBtn').addEventListener('click', yonet);
+  $('gizlilikBtn').insertAdjacentHTML('afterend', '<button type="button" class="ay-git" id="hesapVeriBtn" hidden></button>'); $('hesapVeriBtn').addEventListener('click', misafirSil); // misafirin verisini silme bağlama penceresinden ayrı, Ayarlar'ın sonunda (v0.99.145)
   $('girisSosyal').hidden = !H.hal().google; document.querySelectorAll('[data-saglayici]').forEach(function (b) { if (b.dataset.saglayici === 'Google') b.innerHTML = LOGO + '<span>' + b.innerHTML + '</span>'; else b.hidden = true; }); // Apple: iOS sürümüyle
   function satir() {
     var d = H.hal(), m = d.hal === 'bitti' ? tx('Oturumun kapandı') : d.hal === 'silYarim' ? tx('Silme yarım kaldı') : sonra ? tx('İki farklı kayıt var, seçim bekliyor') : d.hal === 'bagli' ? (d.son ? tx('Google\'a bağlı · son kayıt {t}', { t: zaman(d.son) }) : tx('Google\'a bağlı')) : tx('Misafir · ilerleme bu cihazda');
-    $('hesapYazi').textContent = m; $('hesapBtn').textContent = tx(d.hal === 'misafir' ? 'Bağla' : 'Yönet'); $('hesapBtn').hidden = d.hal === 'misafir' && !d.google && !d.oturum;
+    $('hesapYazi').textContent = m; $('hesapBtn').textContent = tx(d.hal === 'misafir' ? 'Bağla' : 'Yönet'); $('hesapBtn').hidden = d.hal === 'misafir' && !d.google;
+    $('hesapVeriBtn').textContent = tx('Çevrimiçi verilerimi sil'); $('hesapVeriBtn').hidden = d.hal !== 'misafir' || !d.oturum;
     $('pHesap').textContent = d.hal === 'bagli' ? tx('Google\'a bağlı') : m; $('girisSosyal').hidden = !d.google;
   }
 

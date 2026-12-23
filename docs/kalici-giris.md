@@ -83,7 +83,7 @@ Her kaydın bir sürüm numarası olur. Cihaz kaydı "ben 41'in üstüne yazıyo
 - Çıkınca cihaz temiz misafir kaydına döner; ilerleme hesapta durur. Böylece ortak kullanılan telefonda ilerleme başkasına kalmaz.
 
 ### 2.6 Hesabı silme (iki mağazada da zorunlu)
-- Oyun içinde: Ayarlar → Hesap → "Hesabı sil" → ne silineceği → onay. Misafirde aynı satır "Çevrimiçi verilerimi sil" adıyla durur; anonim oyuncunun da sunucuda verisi var.
+- Oyun içinde: Ayarlar → Hesap → "Hesabı sil" → ne silineceği → onay. Misafirde "Çevrimiçi verilerimi sil" Ayarlar'ın sonunda, bağlama penceresinden ayrı durur (v0.99.145); anonim oyuncunun da sunucuda verisi var.
 - Sıra: önce sunucudaki satırlar (§1.3 tabloları ve kayıt), sonra Firebase hesabı (`accounts:delete`), en son cihaz. Yarıda kalırsa yeniden denenir. Firebase eski oturumda silmeyi reddedebilir; o zaman bir kez Google ile yeniden giriş istenir.
 - Cihazdaki oyun kalır mı diye ayrıca sorulur: "Bu telefondaki ilerlemeyi de sil".
 - [Google Play](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) ayrıca uygulama dışından açılan bir **web bağlantısı** ister. Web sürümü aynı hesaba girebildiği için `hesap-sil.html` hem anlatır hem oyunun silme ekranına götürür.
@@ -272,4 +272,4 @@ Kod `js/hesap.js` (kurallar, ekransız) ve `js/hesap-ekran.js` (pencereler), tes
 - **Gizlilik metni** §1, §2, §4, §8, §10. **Play yanıtları** `docs/magaza/veri-guvenligi.md` §0.
 - **Dürüstlük notu:** D1'in otomatik geri yükleme geçmişi ücretsiz planda 7, ücretli planda 30 gün (Cloudflare "Time Travel"); metin "en çok 30 gün" der. Firebase silinen hesabı yedeklerinden 180 gün içinde kaldırır.
 - **Yeniden bakılacak:** çıkış, deneme modlarının kayıtlarını da siler (`kuyu.kanca2`, `kuyu.kanca2.hayalet`; `js/hesap.js` → `temizle`). Bugün modlar herkese kapalı olduğu için çıkış uyarısında yazmaz. Kanca 2, hız ya da yarış kaydı herkese açılmadan önce ya hesaba taşınmalı ya da uyarıya eklenmeli.
-- **Mağaza paketi:** yüklü uygulamadaki misafir verisine bu sayfadan ulaşılamaz. **Faz C maddesi (karar 23/12, Fable):** pakette Ayarlar → Hesap → "Çevrimiçi verilerimi sil" `?giris=1` olmadan herkese açılır.
+- **Mağaza paketi:** yüklü uygulamadaki misafir verisine bu sayfadan ulaşılamaz. **Faz C maddesi (karar 23/12, Fable):** pakette Ayarlar'ın sonundaki "Çevrimiçi verilerimi sil" `?giris=1` olmadan herkese açılır.

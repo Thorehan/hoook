@@ -513,6 +513,7 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] İkinci bir telefonda ya da gizli sekmede aynı adresle giriş yap: ilerlemen geldi mi?
 - [ ] İki yerde ayrı bölüm geç, sonra ikincisini aç: "Hangi oyunla devam?" yalnız ana ekranda mı çıktı, kartlar doğru mu? "Önceki kayda dön" çalışıyor mu?
 - [ ] Koşu sırasında uçak kipini aç, bölümü bitir: oyun kesintisiz sürüyor mu? İnternet gelince "son kayıt" yenileniyor mu?
+- [ ] (v0.99.145) Bağlamadan önce: Bağla penceresinde yalnız "Google ile bağla" ve "Sonra" mı var? "Çevrimiçi verilerimi sil" Ayarlar'ın en altında mı?
 - [ ] Çıkış yap: uyarı yazısı açık mı? Yeniden girince ilerlemen geliyor mu?
 - [ ] iPhone'da oyunu ana ekrana ekleyip oradan bağla: Google'dan oyuna geri dönebiliyor mu?
 - [ ] En son: Hesap → Hesabı sil → "Google ile doğrula ve sil". Yeniden bağlanınca eski kayıt gelmemeli.
