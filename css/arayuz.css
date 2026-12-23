@@ -3229,3 +3229,24 @@ html.oyun4.buyuk-yazi .hikaye-kart span { font-size: 16px; line-height: 22px; }
 #yedekKatman textarea[aria-invalid="true"] { border-color: #ff9a8a; }
 #yedekKatman .yedek-hata { margin: 0; color: #ffb3a6; font: 700 13px/18px var(--font-metin); text-align: center; }
 #yedekKatman .yedek-hata:empty { display: none; }
+
+/* ---------- v0.99.141 · kalıcı hesap penceresi (Görev 62 · 2c, yalnız ?giris=1; js/hesap-ekran.js) ---------- */
+.hs-ic { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 4px; }
+.hs-g { flex: none; width: 34px; height: 34px; padding: 7px; box-sizing: border-box; border-radius: 50%; background: #fff; }
+#girisSosyal:not([hidden]) { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+#girisSosyal button.sosyal[hidden] { display: none; }
+.hs-google, #girisSosyal button.sosyal:not([hidden]) { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; }
+.pano .hs-not { margin: 14px 0 -2px; color: #d9cfe6; font: 700 13px/18px var(--font-metin); text-align: center; }
+.hs-kartlar { display: flex; flex-direction: column; gap: 8px; }
+.pano button.hs-kart { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 44px; position: relative; padding: 10px 48px 10px 14px; border-radius: 14px; border: 3px solid var(--s-cizgi) !important; background: var(--s-gece) !important; color: #fff; text-align: left; box-shadow: none; }
+button.hs-kart small { color: #cfc4de; font: 700 13px/18px var(--font-metin); }
+button.hs-kart b { font: 700 17px/24px var(--font-metin); }
+button.hs-kart span { color: #cfc4de; font: 600 13px/18px var(--font-metin); }
+.pano button.hs-kart[aria-checked="true"] { border-color: #ffd36a !important; }
+button.hs-kart::after { content: ''; position: absolute; right: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px; box-sizing: border-box; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .4); }
+button.hs-kart[aria-checked="true"]::after { border: 6px solid #ffd36a; }
+.hs-satir { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 6px; text-align: left; font: 700 15px/20px var(--font-metin); }
+.katman-ust.pano button.pano-dugme.hs-tehlike { color: #b3261e; }
+.hs-don { align-self: center; width: 34px; height: 34px; margin: 8px 0; border-radius: 50%; border: 3px solid rgba(255, 214, 150, .22); border-top-color: #ffcf7a; animation: hsDon 1s linear infinite; }
+@keyframes hsDon { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .hs-don { animation-duration: 3s; } }

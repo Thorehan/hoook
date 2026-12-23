@@ -65,5 +65,13 @@
     yaris = localStorage.getItem('hoook.yaris') === '2';
     if (yaris) { hiz = true; kanca = true; }
   } catch (e) {}
-  window.KuyuGorunum = { eski: eski, afis: afis, oyunEski: oyunEski, cila: cila, kanca: kanca, suzul: suzul, hiz: hiz, h2: h2, yaris: yaris };
+  // v0.99.141 (Görev 62 · 2c, docs/kalici-giris.md): ?giris=1 kalıcı girişi (Google'a bağlama, kaydın hesapta durması) bu cihazda açar
+  // (localStorage 'hoook.giris'), ?giris=0 kapatır. Kapalıyken hiçbir ekranı görünmez, hesap uçlarına istek gitmez. Okuyan: js/hesap.js.
+  var giris = false;
+  try {
+    var mg = /[?&]giris=(1|0)(&|$)/.exec(location.search);
+    if (mg) { if (mg[1] === '0') localStorage.removeItem('hoook.giris'); else localStorage.setItem('hoook.giris', '1'); }
+    giris = localStorage.getItem('hoook.giris') === '1';
+  } catch (e) {}
+  window.KuyuGorunum = { eski: eski, afis: afis, oyunEski: oyunEski, cila: cila, kanca: kanca, suzul: suzul, hiz: hiz, h2: h2, yaris: yaris, giris: giris };
 })();

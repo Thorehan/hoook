@@ -1,0 +1,145 @@
+/* Hoook · kalıcı hesabın ekranları (Fable Görev 62 · 2c, v0.99.141; docs/kalici-giris.md §12). Mantık js/hesap.js'te.
+   Yalnız ?giris=1 açıkken: pencere (#hesapKatman), Ayarlar'daki düğme ve giriş ekranındaki Google düğmesi burada kurulur; kapalıyken sayfaya hiçbir şey eklenmez.
+   Eşitleme anları: açılış, sonuç kartı, menüde dakikada bir, arka plana geçerken, öne dönünce. Koşu sürerken pencere açılmaz, kayıt değişmez. */
+(function () {
+  'use strict';
+  var H = window.KuyuHesap, S = window.KuyuScreens, P = S && S.pencere; if (!H || !H.ACIK || !P) return;
+  var $ = function (id) { return document.getElementById(id); }, D = window.KuyuDil;
+  function tx(s, v) { return D ? D.T(s, v) : s; }
+  function kacis(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var MESAJ = 'hoook.hesapMesaj', HATIR = 'hoook.hesapHatir', HATIR_BOLUM = 20;
+  var hal = null, karar = null, sonra = false, mesgul = false, gizliT = 0, secili = null, telefonSil = false, geriF = null;
+  var LOGO = '<svg class="hs-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+
+  // ---------- pencere ----------
+  document.body.insertAdjacentHTML('beforeend', '<div class="katman-ust pano" id="hesapKatman" hidden role="dialog" aria-modal="true" aria-labelledby="hesapBaslik" aria-describedby="hesapMetin"><div class="kart"><h2 class="pano-tabela" id="hesapBaslik"></h2><p class="pano-bilgi" id="hesapMetin"></p><div class="hs-ic" id="hesapIc"></div></div></div>');
+  // d: { bas, metin, ic (html), dugme: [{ ad, sinif, logo, is }], geri (geri tuşu ve Escape; null: kapanmaz) }
+  function goster(ad, d) {
+    hal = ad; geriF = d.geri === undefined ? kapat : d.geri;
+    $('hesapBaslik').textContent = tx(d.bas); $('hesapMetin').textContent = (d.metin || '').replace(/(e-)(posta)/gi, '$1\u2060$2'); // "E-postanı" satır sonunda bölünmesin
+    $('hesapMetin').hidden = !d.metin;
+    $('hesapIc').innerHTML = (d.ic || '') + (d.dugme || []).map(function (b, i) { return (b.not ? '<p class="hs-not" id="hsNot' + i + '">' + kacis(tx(b.not)) + '</p>' : '') + '<button type="button" class="' + (b.sinif || 'genis pano-dugme krem') + '" data-i="' + i + '"' + (b.not ? ' aria-describedby="hsNot' + i + '"' : '') + '>' + (b.logo ? LOGO : '') + kacis(tx(b.ad)) + '</button>'; }).join('');
+    $('hesapIc').querySelectorAll('[data-i]').forEach(function (b) { b.addEventListener('click', function () { d.dugme[+b.dataset.i].is(); }); });
+    P.ac('hesapKatman'); var ilk = $('hesapIc').querySelector('button'); if (ilk) ilk.focus({ preventScroll: true });
+  }
+  function kapat() { hal = null; P.kapat('hesapKatman'); satir(); }
+  function bekle(m) { goster('bekle', { bas: 'Bir saniye', metin: tx(m), ic: '<i class="hs-don" aria-hidden="true"></i>', geri: null }); }
+  $('hesapKatman').addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (geriF) geriF(); } });
+  var KAPAT = { ad: 'Kapat', sinif: 'metin-btn', is: function () { geriF && geriF(); } };
+
+  // sayfa yenilenince gösterilecek kısa bildirim
+  function yenile(m) { try { sessionStorage.setItem(MESAJ, m); } catch (e) {} location.reload(); }
+  function mesajBak() { var m = null; try { m = sessionStorage.getItem(MESAJ); sessionStorage.removeItem(MESAJ); } catch (e) {} if (m) setTimeout(function () { S.toast(tx(m), 3600); }, 500); }
+  function zaman(t) {
+    var d = new Date(t), b = new Date(), yer = D && D.aktif() !== 'tr' ? 'en-US' : 'tr-TR';
+    return d.toDateString() === b.toDateString() ? tx('bugün {s}', { s: d.toLocaleTimeString(yer, { hour: '2-digit', minute: '2-digit' }) }) : d.toLocaleDateString(yer, { day: 'numeric', month: 'long' });
+  }
+  function kayitYazi(o) { return tx('{b} bölüm · {y} yıldız', { b: o.bolum, y: o.yildiz }); }
+
+  // ---------- işler ----------
+  var HATALAR = { ag: 'Bağlantı kurulamadı. İnternetini denetleyip yeniden dene.', sunucu: 'Hesap sunucusu şu an yanıt vermiyor. Biraz sonra yeniden dene.', google: 'Google girişi tamamlanamadı. Yeniden dene.', kimlik: 'Hesap sunucusu Google bağlantını tanımadı. İlerlemen telefonda duruyor.', kapali: 'Google ile giriş henüz açık değil.', oturum: 'Oturumun kapandı. Google ile yeniden giriş yap.',
+    depo: 'Telefonda yer kalmadı. Biraz yer açıp yeniden dene.', bozuk: 'Hesaptaki kayıt okunamadı. Telefondaki ilerlemen yerinde duruyor.', 'eski-tarayici': 'Bu tarayıcı hesaptaki kaydı açamıyor. Tarayıcıyı güncelle.', baska: 'Başka bir Google hesabı seçtin. Hiçbir şey silinmedi.', buyuk: 'Kayıt gönderilemedi. İlerlemen telefonda duruyor.', sik: 'Bugün çok sık kaydedildi. Biraz sonra yeniden dene.', 'yedek-yok': 'Önceki kaydın süresi dolmuş.' };
+  function hata(e, tekrar) {
+    if (e && e.tur === 'vazgecti') { kapat(); return; }
+    var t = e && e.tur, yeniGiris = t === 'oturum' || t === 'google' || t === 'kimlik' || t === 'baska';
+    goster('hata', { bas: 'Olmadı', metin: tx(HATALAR[t] || HATALAR.ag), dugme: [tekrar && !yeniGiris && t !== 'bozuk' && t !== 'kapali' && t !== 'yedek-yok' ? { ad: 'Yeniden dene', sinif: 'ana buyuk genis', is: tekrar } : null, KAPAT].filter(Boolean), geri: function () { H.vazgec(); kapat(); } });
+  }
+  function calistir(m, f, tamam) { bekle(m); var is = function () { bekle(m); f().then(tamam || sonuc, function (e) { hata(e, is); }); }; is(); }
+  function sonuc(r) {
+    var t = r && r.tur;
+    if (t === 'cakisma') { karar = r; kararSor(); return; }
+    if (t === 'indi') return yenile('İlerlemen hesabından geldi.');
+    if (t === 'cikti') return yenile(r.kaldi ? 'Çıkış yapıldı. İlerlemen bu telefonda.' : 'Çıkış yapıldı. İlerlemen hesabında duruyor.');
+    if (t === 'silindi') return yenile('Verilerin silindi.');
+    if (t === 'eski-surum') return goster('surum', { bas: 'Oyunu yenile', metin: tx('Hesabındaki kayıt oyunun daha yeni sürümünden. Sayfayı yenileyince açılır.'), dugme: [{ ad: 'Yenile', sinif: 'ana buyuk genis', is: function () { location.reload(); } }, KAPAT] });
+    if (t === 'silYarim') return yonet();
+    if (t === 'bitti') return yonet();
+    if (t === 'veri-yok') { kapat(); S.toast(tx('Sunucuda silinecek verin yok.')); return; }
+    karar = null;
+    if (t === 'bagli') { if (r.yenile) return yenile('Google\'a bağlandı. İlerlemen hesabında saklanıyor.'); kapat(); S.toast(tx(window.KuyuGame.save().profile ? 'Google\'a bağlandı. İlerlemen hesabında saklanıyor.' : 'Google\'a bağlandı. Adını yaz ve başla.'), 3600); return; }
+    kapat();
+  }
+  function googleAc(amac, ek) { try { H.googleGit(amac, ek); } catch (e) { hata(e); } }
+
+  // ---------- çakışma: iki kart ----------
+  function kararSor() {
+    var r = karar, L = [{ k: 'hesap', ad: 'Hesabındaki', o: r.hesap }, { k: 'telefon', ad: 'Bu telefondaki', o: r.telefon }]; if (r.telefon.bolum > r.hesap.bolum) L.reverse(); secili = L[0].k;
+    goster('karar', { bas: 'Hangi oyunla devam?', metin: tx('Hesabında ve bu telefonda iki farklı kayıt var. Seçmediğin 30 gün yedekte kalır; Ayarlar\'dan dönebilirsin.'),
+      ic: '<div class="hs-kartlar" role="radiogroup" aria-labelledby="hesapBaslik">' + L.map(function (x) { return '<button type="button" class="hs-kart" role="radio" aria-checked="' + (x.k === secili) + '" data-k="' + x.k + '"><small>' + kacis(tx(x.ad)) + '</small><b>' + kacis(kayitYazi(x.o)) + '</b><span>' + kacis(tx('Son oyun: {t}', { t: zaman(x.o.oyun) })) + '</span></button>'; }).join('') + '</div>',
+      dugme: [{ ad: 'Bununla devam et', sinif: 'ana buyuk genis', is: function () { var k = secili; calistir('Kayıt hazırlanıyor…', function () { return H.sec(k); }); } }, { ad: 'Şimdi değil', sinif: 'metin-btn', is: kararSonra }], geri: kararSonra });
+    $('hesapIc').querySelectorAll('.hs-kart').forEach(function (b) { b.addEventListener('click', function () { secili = b.dataset.k; $('hesapIc').querySelectorAll('.hs-kart').forEach(function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); }); }); });
+  }
+  function kararSonra() { H.vazgec(); sonra = H.hal().hal === 'bagli'; karar = null; kapat(); if (sonra) S.toast(tx('Sen seçene kadar yeni bölümlerin yalnız bu telefonda durur.'), 3600); }
+
+  // ---------- hesap penceresi ----------
+  function yonet() {
+    var d = H.hal();
+    if (d.hal === 'misafir') return goster('misafir', { bas: 'İlerlemeni sakla', metin: tx('Google hesabına bağla: telefon değiştirsen de oyunu silsen de kaldığın yerden sürer. E-postanı ve adını istemeyiz.'),
+      dugme: [d.google ? { ad: 'Google ile bağla', sinif: 'ana buyuk genis hs-google', logo: true, is: function () { googleAc('bagla'); } } : null, d.oturum ? { ad: 'Çevrimiçi verilerimi sil', is: misafirSil } : null, { ad: 'Sonra', sinif: 'metin-btn', is: kapat }].filter(Boolean) });
+    if (d.hal === 'silYarim') return goster('silYarim', { bas: 'Silme yarım kaldı', metin: tx('Oyun verilerin silindi, hesabın kapanmadı. Bitirmek için Google ile bir kez daha doğrula.'), dugme: [{ ad: 'Silmeyi bitir', sinif: 'ana buyuk genis', is: function () { googleAc('sil', { telefon: false }); } }, KAPAT] });
+    if (d.hal === 'bitti') return goster('bitti', { bas: 'Oturumun kapandı', metin: tx('İlerlemen bu telefonda duruyor. Hesabında saklanması için yeniden giriş yap.'),
+      dugme: [{ ad: 'Google ile giriş yap', sinif: 'ana buyuk genis hs-google', logo: true, is: function () { googleAc('bagla'); } }, { ad: 'Misafir olarak sürdür', is: function () { calistir('Çıkış yapılıyor…', H.cik); } }, KAPAT] });
+    var y = d.yedek;
+    goster('bagli', { bas: 'Hesabın', metin: (d.son ? tx('Google\'a bağlı · son kayıt {t}', { t: zaman(d.son) }) : tx('Google\'a bağlı')) + (d.bekliyor ? '. ' + tx('Yeni ilerlemen birazdan kaydedilecek.') : ''),
+      dugme: [sonra ? { ad: 'Kayıtları karşılaştır', sinif: 'ana buyuk genis', is: function () { sonra = false; calistir('Kayıtlar karşılaştırılıyor…', function () { return H.esitle('donus'); }); } } : null,
+        y ? { ad: 'Önceki kayda dön', is: geriSor } : null,
+        { ad: 'Çıkış yap', not: 'Çıkınca bu telefon sıfırdan başlayan misafir olur. İlerlemen hesabında durur.', is: function () { calistir('Son ilerlemen kaydediliyor…', H.cik); } },
+        { ad: 'Hesabı sil', sinif: 'metin-btn hs-sil', is: silSor }, KAPAT].filter(Boolean) });
+  }
+  function geriSor() {
+    var y = H.hal().yedek; if (!y) return yonet();
+    goster('geri', { bas: 'Önceki kayda dön', metin: tx('Yedekteki: {k}, {t}. Şimdiki kaydın onun yerine yedeğe geçer.', { k: kayitYazi(y.ozet), t: zaman(y.zaman) }), dugme: [{ ad: 'Geri dön', sinif: 'ana buyuk genis', is: function () { calistir('Kayıt hazırlanıyor…', H.geri); } }, { ad: 'Vazgeç', sinif: 'metin-btn', is: yonet }], geri: yonet });
+  }
+  function silSor() {
+    telefonSil = false;
+    goster('sil', { bas: 'Hesabı sil', metin: tx('Hesabındaki oyun kaydı, sıralama puanların, rank\'in ve yarış ödüllerin kalıcı olarak silinir. Geri alınamaz.'),
+      ic: '<div class="hs-satir"><span id="hsTel">' + kacis(tx('Bu telefondaki ilerlemeyi de sil')) + '</span><button type="button" class="anahtar" id="hsTelefon" role="switch" aria-checked="false" aria-labelledby="hsTel"><i></i></button></div>',
+      dugme: [{ ad: 'Google ile doğrula ve sil', sinif: 'genis pano-dugme krem hs-tehlike', is: function () { googleAc('sil', { telefon: telefonSil }); } }, { ad: 'Vazgeç', sinif: 'ana buyuk genis', is: yonet }], geri: yonet });
+    $('hsTelefon').addEventListener('click', function () { telefonSil = !telefonSil; $('hsTelefon').setAttribute('aria-checked', telefonSil ? 'true' : 'false'); });
+  }
+  function misafirSil() {
+    goster('misafirSil', { bas: 'Çevrimiçi verilerimi sil', metin: tx('Sıralama puanların, rank\'in ve yarış ödüllerin sunucudan silinir. Geri alınamaz. Bu telefondaki ilerlemen kalır; çevrimiçi oynarsan yeni veri oluşur.'),
+      dugme: [{ ad: 'Sil', sinif: 'genis pano-dugme krem hs-tehlike', is: function () { calistir('Siliniyor…', H.misafirSil); } }, { ad: 'Vazgeç', sinif: 'ana buyuk genis', is: yonet }], geri: yonet });
+  }
+
+  // ---------- Ayarlar, Profil, giriş ekranı ----------
+  var aySatir = $('hesapYazi').closest('.ayar-satir'); aySatir.insertAdjacentHTML('beforeend', '<button type="button" class="dil-btn" id="hesapBtn"></button>'); $('hesapBtn').addEventListener('click', yonet);
+  $('girisSosyal').hidden = !H.hal().google; document.querySelectorAll('[data-saglayici]').forEach(function (b) { if (b.dataset.saglayici === 'Google') b.innerHTML = LOGO + '<span>' + b.innerHTML + '</span>'; else b.hidden = true; }); // Apple: iOS sürümüyle
+  function satir() {
+    var d = H.hal(), m = d.hal === 'bitti' ? tx('Oturumun kapandı') : d.hal === 'silYarim' ? tx('Silme yarım kaldı') : sonra ? tx('İki farklı kayıt var, seçim bekliyor') : d.hal === 'bagli' ? (d.son ? tx('Google\'a bağlı · son kayıt {t}', { t: zaman(d.son) }) : tx('Google\'a bağlı')) : tx('Misafir · ilerleme bu cihazda');
+    $('hesapYazi').textContent = m; $('hesapBtn').textContent = tx(d.hal === 'misafir' ? 'Bağla' : 'Yönet'); $('hesapBtn').hidden = d.hal === 'misafir' && !d.google && !d.oturum;
+    $('pHesap').textContent = d.hal === 'bagli' ? tx('Google\'a bağlı') : m; $('girisSosyal').hidden = !d.google;
+  }
+
+  // ---------- eşitleme anları ----------
+  function menude() { return S.simdiki() !== 'oyun' && !document.hidden; }
+  function esitle(sebep) {
+    if (mesgul || hal || sonra) return; var d = H.hal(); if (d.hal !== 'bagli') return; mesgul = true;
+    H.esitle(sebep).then(function (r) { mesgul = false; if (hal) return;
+      if (r.tur === 'cakisma') { karar = r; bosBak(); } else if (r.tur === 'indi') { if (menude() || S.simdiki() === 'ekAcilis') yenile('İlerlemen hesabından geldi.'); else location.reload(); } else if (r.tur === 'eski-surum' && menude()) sonuc(r); else satir();
+    }, function () { mesgul = false; satir(); }); // sessiz: kayıt cihazda bekler, Ayarlar'da son kayıt zamanı görünür
+  }
+  function baskaPencere() { return [].some.call(document.querySelectorAll('.katman-ust'), function (k) { return !k.hidden && k.id !== 'hesapKatman'; }); }
+  var bosT = 0;
+  function bosBak() { // sorular yalnız ana ekranda ve başka pencere yokken
+    clearTimeout(bosT); if (S.simdiki() !== 'ekAna' || hal) return; if (baskaPencere()) { bosT = setTimeout(bosBak, 1200); return; }
+    if (karar) return kararSor();
+    var d = H.hal(), eski = null; try { eski = localStorage.getItem(HATIR); } catch (e) { return; }
+    if (!eski && d.hal === 'misafir' && d.google && window.KuyuGame.enYuksek() >= HATIR_BOLUM) { try { localStorage.setItem(HATIR, '1'); } catch (e) { return; } yonet(); } // bir kez
+  }
+  window.KuyuHesapEkran = {
+    geri: function () { if (!hal || !P.acik('hesapKatman')) return false; if (geriF) geriF(); return true; },
+    google: function (s) { if (s !== 'Google') return false; googleAc('bagla'); return true; },
+    satir: satir, ac: yonet,
+    ekran: function (id) { if (id === 'ekAna') { mesajBak(); clearTimeout(bosT); bosT = setTimeout(bosBak, 900); } else if (id === 'ekGiris') mesajBak(); },
+    an: function () { H.oynandi(); esitle('dakika'); } // sonuç kartı
+  };
+  setInterval(function () { if (menude()) { H.oynandi(); esitle('dakika'); } }, 60000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { gizliT = Date.now(); if (H.hal().hal === 'bagli' && !sonra && !karar && !hal) { H.oynandi(); H.esitle('arka').then(function (r) { if (r.tur === 'cakisma') karar = r; }, function () {}); } }
+    else if (gizliT && Date.now() - gizliT > 120000 && S.simdiki() !== 'oyun') esitle('donus');
+  });
+  window.addEventListener('online', function () { if (S.simdiki() !== 'oyun') esitle('donus'); });
+  H.oynandi(); satir();
+  if (H.hal().geldi) calistir(H.hal().amac === 'sil' ? 'Siliniyor…' : 'Hesabın açılıyor…', H.donus); else esitle('acilis');
+})();

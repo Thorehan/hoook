@@ -251,6 +251,7 @@
     if (!gecisSessiz) gecis(onceki, id);
     EKRANLAR.forEach(function (e) { $(e).hidden = e !== id; });
     $('oyunEkrani').hidden = id !== 'oyun';
+    if (window.KuyuHesapEkran) window.KuyuHesapEkran.ekran(id); // v0.99.141, yalnız ?giris=1
     // alt gezinme çubuğu yalnızca menü sekmelerinde
     $('altMenu').hidden = SEKMELER.indexOf(id) < 0;
     document.querySelectorAll('#altMenu [data-sekme]').forEach(function (b) {
@@ -386,7 +387,7 @@
     if (deepLink) openDeepLink(); else runIntro();
   });
   document.querySelectorAll('[data-saglayici]').forEach(function (b) {
-    b.addEventListener('click', function () { toast(tx('{s} ile giriş yakında. Şimdilik misafir olarak oynayabilirsin.', { s: b.dataset.saglayici }), 2800); });
+    b.addEventListener('click', function () { if (window.KuyuHesapEkran && window.KuyuHesapEkran.google(b.dataset.saglayici)) return; toast(tx('{s} ile giriş yakında. Şimdilik misafir olarak oynayabilirsin.', { s: b.dataset.saglayici }), 2800); });
   });
 
   // ---------- tanıtım ----------
@@ -1045,7 +1046,7 @@
   var AY_AD = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
   function odulSezonAd(s) { return tx(AY_AD[+s.slice(5) - 1]) + ' ' + s.slice(0, 4); }
   function odulVitrin() { return OD.vitrin(save()); }
-  function odulIlerle(r) { return r.id === 'hizli' ? (r.tamam || r.a == null ? '' : tx('{s} sn', { s: r.a.toFixed(1).replace('.', ',') })) : r.tamam ? '' : r.a + '/' + r.b; }
+  function odulIlerle(r) { return r.id === 'hizli' ? (r.tamam || r.a == null ? '' : tx('{s} sn', { s: window.KuyuDil.ondalik(r.a, 1) })) : r.tamam ? '' : r.a + '/' + r.b; }
   function odulKosul(it, has) {
     var o = { metin: '', alt: '' }, not = '<span>' + tx('Yarışla kazanılır, Market\'te satılmaz.') + '</span>';
     if (it.yaris === 'bas') o.metin = tx('Başlangıç görünümü.');
@@ -1486,7 +1487,7 @@
   // Senin satırın altta hep görünür (50 dışındaysan da); dokununca listede kendi yerine kayar. Durumlar: yükleniyor, boş, hata, kapalı.
   var tabloTur = 'haftalik', tabloIstek = 0, tabloBen = null;
   var KANCA_SVG = '<svg viewBox="0 0 40 64" aria-hidden="true"><path d="M20 2v30a10 10 0 1 1-10 10" fill="none" stroke="#15112a" stroke-width="9" stroke-linecap="round"/><path d="M20 2v30a10 10 0 1 1-10 10" fill="none" stroke="#d9dde0" stroke-width="4.5" stroke-linecap="round"/><path d="M10 42l-4-5" stroke="#15112a" stroke-width="9" stroke-linecap="round"/><path d="M10 42l-4-5" stroke="#d9dde0" stroke-width="4.5" stroke-linecap="round"/></svg>';
-  function sayi(n) { return (+n || 0).toLocaleString('tr-TR'); }
+  function sayi(n) { return window.KuyuDil.sayi(n); }
   // v0.99.76: kullanıcı girdisi (oyuncu adı) sözlük çevirisinden geçmez (dil.js → data-dil-yok); "Deneme" adı İngilizcede "Tries" olmasın
   function adEl(ad) { var e = document.createElement('bdi'); e.setAttribute('data-dil-yok', ''); e.textContent = adYazi(ad); return e; }
   function adYazi(ad) { ad = ad == null ? '' : String(ad); return ad === 'Tırmanıcı' ? tx(ad) : ad; } // varsayılan ad (boş bırakılınca) dile göre yazılır
@@ -1494,7 +1495,7 @@
   function oynaTur(tur) { if (tur === 'gunluk') G.startDaily(); else G.startWeekly(); }
   // v0.96: bitişli Günlük'te puan süreden gelir (10000 − süre × 10); listede süre yazılır, bitiremeyen metresiyle
   function gunBitisli() { var d = G.dailyInfo(); return !!(d.hedef && d.hedef.bitis); }
-  function sureYazi(sn) { var t = Math.max(0, Math.round(sn * 10)), dk = Math.floor(t / 600), k = t % 600; return dk + ':' + (k < 100 ? '0' : '') + Math.floor(k / 10) + ',' + (k % 10); }
+  function sureYazi(sn) { return window.KuyuDil.sure(sn); }
   function puanYazi(tur, p) { return tur === 'gunluk' && gunBitisli() ? (p >= 1000 ? sureYazi((10000 - p) / 10) : sayi(p) + ' m') : sayi(p); }
   function tabloSatir(sira, r, ben, tur) {
     var li = yeniEl('li', ben ? 'ben' : '');
@@ -1640,7 +1641,7 @@
   $('profilBtn').addEventListener('click', function () { openProfile(); });
 
   // ---------- profil kartı ----------
-  function fmt(n, d) { return Number(n || 0).toFixed(d).replace('.', ','); }
+  function fmt(n, d) { return window.KuyuDil.ondalik(n, d); }
   // Kişisel rekor duvarı (v0.64): son 28 günün Günlük Kuyu yıldızları, son 8 haftanın ligi
   function renderDuvar(bugun) {
     var g = G.gecmis(), gun = g.gunluk || {}, hf = g.haftalik || {}, h = '';
@@ -1663,7 +1664,7 @@
     keys.forEach(function (k) { var b = best[k]; ff += b.ff || 0; if (b.perfect) perfect++; if (b.flow) flow++; total += b.reward || 0; });
     $('pAd').textContent = adYazi((s.profile && s.profile.name) || 'Tırmanıcı');
     susUygula(); // v0.99.60: çerçeve ve rozet
-    $('pHesap').textContent = 'Misafir · ilerleme bu cihazda';
+    if (window.KuyuHesapEkran) window.KuyuHesapEkran.satir(); else $('pHesap').textContent = 'Misafir · ilerleme bu cihazda';
     $('pHiz').textContent = tx('{n} m/sn', { n: fmt(st.maxSpeed, 1) });
     var ik = G.isik();
     $('isikSeviye').textContent = tx('Işık {a}/{b}', { a: ik.seviye, b: ik.en });
@@ -3249,7 +3250,7 @@
     var ffVar = done && ffT > 0 && (b.ff || 0) >= ffT, pVar = done && !!b.perfect, aVar = done && !!b.flow, ip = G.yildizIpucu ? G.yildizIpucu(b, ffT) : '';
     var nxt = yolNext(G.yolOf ? G.yolOf(n) : 'kuyu');
     var bilgi = !done ? (n === nxt ? 'Sıradaki bölüm' : 'Henüz geçilmedi') :
-      (b.time ? tx('En iyi {t} sn', { t: b.time.toFixed(1).replace('.', yerKod() === 'tr-TR' ? ',' : '.') }) : tx('Geçildi')) + (ip ? ' · ' + ip : g.y >= 3 && ffVar && pVar && aVar ? ' · ' + tx('bütün madalyalar') : ''); // v0.99.98: zincirli bölümde eski 3★ korunur ama madalya eksikse yazmaz
+      (b.time ? tx('En iyi {t} sn', { t: window.KuyuDil.ondalik(b.time, 1) }) : tx('Geçildi')) + (ip ? ' · ' + ip : g.y >= 3 && ffVar && pVar && aVar ? ' · ' + tx('bütün madalyalar') : ''); // v0.99.98: zincirli bölümde eski 3★ korunur ama madalya eksikse yazmaz
     var aclA = n === nextLevel() ? aclBurada(n) : null, sy = !!d.sarnic;
     function md(ok, ik, ad, alt, e) { return '<div class="hr-madalya' + (ok ? ' var' : '') + '" style="--e:' + e + 'deg">' + (ik || '') + '<b>' + ad + '</b><span>' + alt + '</span></div>'; }
     $('hrSayfa').innerHTML =
@@ -3396,6 +3397,7 @@
     $('hayaletAnahtar').setAttribute('aria-checked', G.hayaletAcik() ? 'true' : 'false');
     $('nisanAnahtar').setAttribute('aria-checked', G.nisanAyar() ? 'true' : 'false'); // v0.99.91
     if (window.KuyuOnline && window.KuyuOnline.olcumIzinli) $('istatGonderAnahtar').setAttribute('aria-checked', window.KuyuOnline.olcumIzinli() ? 'true' : 'false'); // v0.99.11
+    if (window.KuyuHesapEkran) window.KuyuHesapEkran.satir(); // v0.99.141
     adHakYaz();
     $('adDegis').value = (s.profile && s.profile.name) || '';
     show('ekAyarlar');
@@ -3473,7 +3475,7 @@
   function openIstat() {
     var o = G.istatOzet(), b = o.bolumler, h = o.halka;
     $('istatBas').textContent = tx('{t} tarihinden beri bu cihazda oynadıkların. Hiçbir yere gönderilmez.', { t: o.baslangic });
-    $('istatGenel').innerHTML = kutu('Oynama süresi', tx('{n} dk', { n: String(o.toplamSureDk).replace('.', yerKod() === 'tr-TR' ? ',' : '.') })) + kutu('Bölüm denemesi', b.deneme) +
+    $('istatGenel').innerHTML = kutu('Oynama süresi', tx('{n} dk', { n: window.KuyuDil.ondalik(o.toplamSureDk, o.toplamSureDk % 1 ? 1 : 0) })) + kutu('Bölüm denemesi', b.deneme) +
       kutu('Geçiş', b.gecis) + kutu('Ölüm', b.olum) + kutu('Atlanan', b.atla) + kutu('Yarıda bırakılan', b.terk);
     $('istatZor').innerHTML = o.zorlanilan.length ? o.zorlanilan.map(function (z) {
       var parca = [tx('{n} deneme', { n: z.deneme }), tx('{n} geçiş', { n: z.gecis })];
@@ -3818,6 +3820,7 @@
     // arkadaş maçı başlarken: ana ekranda açık kalan pencereler (günlük giriş kartı gibi) maçın üstünde kalmasın
     ustleriKapat: function () { document.querySelectorAll('.katman-ust').forEach(function (k) { if (!k.hidden && k.id) pencereKapat(k.id); }); },
     girisAc: function () { show('ekGiris'); $('oyuncuAd').focus({ preventScroll: true }); },
+    pencere: { ac: pencereAc, kapat: pencereKapat, acik: pencereAcik }, simdiki: function () { return current; }, // v0.99.141 (js/hesap-ekran.js)
     video: video, // video(bitti, adet, iptal)
   };
 
@@ -3836,6 +3839,7 @@
   function geriIsle() {
     if (gB) { G.gecisAtla(); return true; } // v0.99.74: OYNA geçişi sürerken geri: geçiş biter
     if (pencereAcik('videoKatman')) { if (videoAcik) videoAcik.iptal(); else videoTamam(); return true; } // geri: video sürerken keser (ödül yok), onayda Tamam gibi // v0.96: geri videoyu keser, ödül yok
+    if (window.KuyuHesapEkran && window.KuyuHesapEkran.geri()) return true; // v0.99.141
     if (pencereAcik('kutuKatman')) { if ($('kutuSahne').classList.contains('acik')) kutuKapat(); else kutuAcilsin(); return true; }
     if (pencereAcik('secimKatman')) { pencereKapat('secimKatman'); return true; }
     if (pencereAcik('yedekKatman')) { yedekKapat(); return true; } // v0.99.139

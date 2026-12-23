@@ -495,6 +495,28 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 135. Kalıcı hesap (v0.99.141, `?giris=1`, 15 dk; önce `docs/kalici-giris.md` §7 adımları)
+
+**İlk gerçek giriş (sırayla):**
+1. Tarayıcıda `thorehan.github.io/hoook/?giris=1` aç. Ana ekranda dişli düğmesine (Ayarlar) bas, **Hesap** satırına in. Yanında **Bağla** düğmesi olmalı. Düğme yoksa istemci kimliği henüz girilmemiştir, dur.
+2. **Bağla** → pencerede "İlerlemeni sakla" yazmalı → **Google ile bağla**.
+3. Google sayfasında hesabını seç. E-posta ya da ad paylaşma izni istenmemeli; istenirse ekran görüntüsü al.
+4. Oyuna dönünce sonuca bak:
+   - "Google'a bağlandı. İlerlemen hesabında saklanıyor." → **tamam**, sunucu bağlantıyı tanıdı.
+   - "Hesap sunucusu Google bağlantını tanımadı." → Fable'a yaz (Google bilgisi belgede beklediğimiz yerde değil).
+   - "Google girişi tamamlanamadı." → Fable'a yaz (konsol ayarı ya da izin).
+   - "Google ile giriş henüz açık değil." → §7 madde 1 yapılmamış.
+   - Google sayfasında "redirect_uri_mismatch" → §7 madde 5'teki adres harfi harfine değil.
+5. Ayarlar → Hesap: "Google'a bağlı · son kayıt bugün …" yazmalı.
+
+**Sonra:**
+- [ ] İkinci bir telefonda ya da gizli sekmede aynı adresle giriş yap: ilerlemen geldi mi?
+- [ ] İki yerde ayrı bölüm geç, sonra ikincisini aç: "Hangi oyunla devam?" yalnız ana ekranda mı çıktı, kartlar doğru mu? "Önceki kayda dön" çalışıyor mu?
+- [ ] Koşu sırasında uçak kipini aç, bölümü bitir: oyun kesintisiz sürüyor mu? İnternet gelince "son kayıt" yenileniyor mu?
+- [ ] Çıkış yap: uyarı yazısı açık mı? Yeniden girince ilerlemen geliyor mu?
+- [ ] iPhone'da oyunu ana ekrana ekleyip oradan bağla: Google'dan oyuna geri dönebiliyor mu?
+- [ ] En son: Hesap → Hesabı sil → "Google ile doğrula ve sil". Yeniden bağlanınca eski kayıt gelmemeli.
+
 ## 134. Kapışma kartı, yedek kodu, küçük yerler (v0.99.139, Görev 63, 6 dk)
 
 - [ ] Kapışma'da bir maç kazan, bir maç kaybet. Karta bakar bakmaz hangisi olduğu belli mi? Kaybedince ışık sönük mü?

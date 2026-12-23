@@ -14,7 +14,8 @@
   // Hesaplar açılınca doldurulur. url: Worker adresi; firebase: Firebase web apiKey (herkese açık olacak şekilde
   // tasarlanmıştır, gizli anahtar değildir). Boşken online kapalıdır.
   var AYAR = { url: 'https://hoook-skor.fundaymorninggames.workers.dev', firebase: 'AIzaSyB4PlqU2y8fzorDA8cDaGJt0_C0MboReJM', olcum: true }; // olcum: v0.99.11 açıldı (30/11); url: v0.99.90 stüdyo Cloudflare hesabı (Görev 27, 13/12)
-  var YEREL = { url: 'http://localhost:8767', firebase: 'yerel-deneme', kimlikUrl: 'http://localhost:8767', yenileUrl: 'http://localhost:8767' };
+  AYAR.google = ''; // Google istemci kimliği (herkese açık değer; docs/kalici-giris.md §7 madde 3). Boşken bağlama düğmesi görünmez.
+  var YEREL = { url: 'http://localhost:8767', firebase: 'yerel-deneme', kimlikUrl: 'http://localhost:8767', yenileUrl: 'http://localhost:8767', google: 'yerel-istemci', googleUrl: 'http://localhost:8767/sahte-google' };
   var KIMLIK_URL = 'https://identitytoolkit.googleapis.com', YENILE_URL = 'https://securetoken.googleapis.com';
   var DEPO = 'kuyu.online', OTURUM = 'kuyu.oturum', SEN_DEPO = 'kuyu.online.sen'; // SEN_DEPO: tahta başına son gönderimin sırası ve puanı (v0.73)
 
@@ -48,7 +49,8 @@
     if (typeof window !== 'undefined') return !!(window.KuyuGorunum && window.KuyuGorunum.kanca);
     return typeof process !== 'undefined' && !!process.env && (process.env.KANCA === '2' || process.env.HIZ === '2'); // hız 2 (v0.99.108) kanca 2'yi açar
   }
-  function acik() { var a = ayar(); return !!(a.url && a.firebase) && !yerelKilit() && !kancaAcik(); }
+  var kapali = false; // v0.99.141 (js/hesap.js): çıkış ve silme sürerken bu sayfadan başka çevrimiçi iş başlamaz (silinen satırlar geri yazılmasın)
+  function acik() { var a = ayar(); return !!(a.url && a.firebase) && !kapali && !yerelKilit() && !kancaAcik(); }
 
   function uuid() {
     var c = typeof crypto !== 'undefined' ? crypto : null;
@@ -76,7 +78,8 @@
 
   // ---------- Firebase anonim oturum (REST) ----------
   var bekleyen = null;
-  function kaydet(uid, belge, yenileBelge, sn) { var o = { uid: uid, belge: belge, yenile: yenileBelge, bitis: Date.now() + (+sn || 3600) * 1000 }; yaz(OTURUM, o); return o; }
+  function yap(uid, belge, yenileBelge, sn, bagli) { var o = { uid: uid, belge: belge, yenile: yenileBelge, bitis: Date.now() + (+sn || 3600) * 1000 }; if (bagli) o.bagli = 1; return o; }
+  function kaydet(uid, belge, yenileBelge, sn, bagli) { var o = yap(uid, belge, yenileBelge, sn, bagli); yaz(OTURUM, o); return o; }
   function yeniHesap(a, ranked) {
     return getir((a.kimlikUrl || KIMLIK_URL) + '/v1/accounts:signUp?key=' + encodeURIComponent(a.firebase), {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true })
@@ -92,20 +95,30 @@
     var h = y.veri && y.veri.error, m = h && typeof h.message === 'string' ? h.message.split(/[\s:]/)[0] : '';
     return y.kod >= 400 && y.kod < 500 && y.kod !== 408 && y.kod !== 429 && BITEN.indexOf(m) >= 0;
   }
-  function yenile(a, o, ranked) {
+  // v0.99.141 (Görev 62 · 2c): Google'a bağlı oturum (o.bagli) biterse YENİ HESAP AÇILMAZ: oyuncu bağlı sanırken anonim hesapta oynamasın.
+  // Oturum "bitti" diye işaretlenir, çevrimiçi istekler reddedilir, Ayarlar → Hesap yeniden girişi önerir. Giriş anahtarından (?giris=1) bağımsızdır.
+  function yenileIste(a, o, ranked) { // depoya yazmaz: { oturum } ya da { bitti: true }; geçici hatada reddedilir
     return getir((a.yenileUrl || YENILE_URL) + '/v1/token?key=' + encodeURIComponent(a.firebase), {
       method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(o.yenile)
     }, ranked).then(function (y) {
-      if (y.kod === 200 && y.veri.id_token) return kaydet(y.veri.user_id || o.uid, y.veri.id_token, y.veri.refresh_token || o.yenile, y.veri.expires_in);
-      if (oturumBitti(y)) { yaz(OTURUM, null); return yeniHesap(a, ranked); } // yalnız kesin yanıtta yeni anonim hesap; öbürlerinde oturum yerinde kalır, sonraki istek yeniden dener
+      if (y.kod === 200 && y.veri.id_token) return { oturum: yap(y.veri.user_id || o.uid, y.veri.id_token, y.veri.refresh_token || o.yenile, y.veri.expires_in, o.bagli) };
+      if (oturumBitti(y)) return { bitti: true };
       throw new Error('yenileme ' + y.kod);
+    });
+  }
+  function yenile(a, o, ranked) {
+    return yenileIste(a, o, ranked).then(function (r) {
+      if (r.oturum) { yaz(OTURUM, r.oturum); return r.oturum; }
+      if (o.bagli) { o.bitti = 1; yaz(OTURUM, o); throw new Error('oturum bitti'); }
+      yaz(OTURUM, null); return yeniHesap(a, ranked); // yalnız kesin yanıtta yeni anonim hesap; öbürlerinde oturum yerinde kalır, sonraki istek yeniden dener
     });
   }
   // Geçerli kimlik belgesi; gerekirse yeniler ya da ilk kez anonim hesap açar. Aynı anda tek istek.
   function oturum(ranked) {
     if (!(ranked === true ? rankedAcik() : acik())) return Promise.reject(new Error('online kapalı'));
     var a = ayar(), o = oku(OTURUM);
+    if (o && o.bitti) return Promise.reject(new Error('oturum bitti'));
     if (o && o.belge && o.bitis - 60000 > Date.now()) return Promise.resolve(o);
     if (!bekleyen) bekleyen = (o && o.yenile ? yenile(a, o, ranked) : yeniHesap(a, ranked)).then(function (x) { bekleyen = null; return x; }, function (e) { bekleyen = null; throw e; });
     return bekleyen;
@@ -375,7 +388,10 @@
   function denemeBildirimKapat() { var d = denemeDurum(); if (d) { d.not = 1; yaz(DENEME, d); } }
   if (typeof location !== 'undefined' && location && typeof location.search === 'string') denemeKur(location.search);
 
-  var api = { rankedAcik: rankedAcik, rankedGirisVar: rankedGirisVar, rankedBelge: rankedBelge, rankedOku: rankedOku, hesapOzet: hesapOzet, olcumIzin: olcumIzin, olcumIzinli: olcumIzinli, olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, yerelKilit: yerelKilit, kancaAcik: kancaAcik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
+  // js/hesap.js'in kullandığı iç kısım (bağlama, kayıt eşitleme, silme)
+  var ic = { getir: getir, adres: adres, yap: yap, yenileIste: function (o) { return yenileIste(ayar(), o); }, oturumOku: function () { return oku(OTURUM); }, oturumYaz: function (o) { yaz(OTURUM, o); },
+    senSil: function () { yaz(SEN_DEPO, null); sonSen = {}; }, kapat: function (k) { kapali = !!k; }, KIMLIK_URL: KIMLIK_URL };
+  var api = { ic: ic, rankedAcik: rankedAcik, rankedGirisVar: rankedGirisVar, rankedBelge: rankedBelge, rankedOku: rankedOku, hesapOzet: hesapOzet, olcumIzin: olcumIzin, olcumIzinli: olcumIzinli, olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, yerelKilit: yerelKilit, kancaAcik: kancaAcik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
     gonder: gonder, tablo: tablo, ozet: ozet, tamTablo: tamTablo, benim: benim, meydanKodla: meydanKodla, meydanCoz: meydanCoz, meydanBaglanti: meydanBaglanti,
     denemeEtiket: denemeEtiket, denemeKur: denemeKur, denemeGrup: denemeGrup, denemeDurum: denemeDurum, denemeGonderilir: denemeGonderilir, denemeOlay: denemeOlay,
     denemeOturum: denemeOturum, denemeBolum: denemeBolum, denemeGecti: denemeGecti, denemeSoru: denemeSoru, denemeYanit: denemeYanit, SORULAR: SORULAR,

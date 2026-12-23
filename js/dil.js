@@ -90,6 +90,17 @@
     return doldur(o, v);
   }
 
+  // ---------- sayı ve süre yazımı (v0.99.141) ----------
+  // Ekrandaki her ondalık, süre ve binlik buradan: Türkçede 0:41,3 · 1.234, öbür dillerde 0:41.3 · 1,234
+  function yer() { return aktif() === 'tr' ? 'tr-TR' : 'en-US'; }
+  function ondalik(n, d) { var s = (+n || 0).toFixed(d); return aktif() === 'tr' ? s.replace('.', ',') : s; }
+  // sn → 0:41,3; tam: yalnız saniye (0:41)
+  function sure(sn, tam) {
+    var t = Math.max(0, Math.round(sn * 10)), dk = Math.floor(t / 600), k = t % 600, s = Math.floor(k / 10);
+    return dk + ':' + (s < 10 ? '0' : '') + s + (tam ? '' : (aktif() === 'tr' ? ',' : '.') + k % 10);
+  }
+  function sayi(n) { return (+n || 0).toLocaleString(yer()); }
+
   // ---------- sayfa çevirisi ----------
   var ATTR = ['aria-label', 'title', 'placeholder', 'alt'], izci = null;
   var KAYIT = typeof WeakMap === 'function' ? new WeakMap() : null; // düğüm → { kaynak, cikti }
@@ -153,6 +164,6 @@
     sayfa(); return true;
   }
 
-  root.KuyuDil = { K2_METIN: K2M, DILLER: DILLER, T: T, aktif: aktif, secildi: secildi, sec: sec, sayfa: sayfa, onerilen: onerilen };
+  root.KuyuDil = { K2_METIN: K2M, DILLER: DILLER, T: T, aktif: aktif, secildi: secildi, sec: sec, sayfa: sayfa, onerilen: onerilen, ondalik: ondalik, sure: sure, sayi: sayi };
   sayfa();
 })(typeof window !== 'undefined' ? window : this);

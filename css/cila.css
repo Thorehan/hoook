@@ -1683,3 +1683,15 @@ html.cila #yedekKatman textarea:focus-visible { outline: 2px solid var(--c-odak)
 html.cila #yedekKatman textarea::placeholder { color: var(--c-edilgen); }
 html.cila #yedekKatman textarea[aria-invalid="true"] { border-color: #ff9f8c; }
 html.cila #yedekKatman .yedek-hata { color: #ff9f8c; font: 600 13px/18px var(--g-font-govde); }
+
+/* ---------- v0.99.141 · kalıcı hesap penceresi (Görev 62 · 2c) ---------- */
+html.cila #hesapKatman .kart { max-height: calc(100% - 24px); overflow-y: auto; }
+html.cila .pano .hs-not { color: var(--c-soluk); font: 600 13px/18px var(--g-font-govde); }
+html.cila .pano button.hs-kart { border: 1px solid var(--c-cizgi) !important; background: var(--c-cukur) !important; color: var(--c-yazi); }
+html.cila button.hs-kart small, html.cila button.hs-kart span { color: var(--c-soluk); font: 600 13px/18px var(--g-font-govde); }
+html.cila button.hs-kart b { font: 700 17px/24px var(--g-font-baslik); }
+html.cila .pano button.hs-kart[aria-checked="true"] { border-color: #ffcf7a !important; box-shadow: 0 0 0 1px #ffcf7a, 0 0 18px rgba(255, 190, 110, .16); }
+html.cila button.hs-kart:focus-visible { outline: 2px solid var(--c-odak); outline-offset: 3px; }
+html.cila .hs-satir { color: var(--c-yazi); font: 600 15px/20px var(--g-font-govde); }
+html.cila .katman-ust.pano button.pano-dugme.hs-tehlike, html.cila #hesapKatman .hs-sil { color: #ff9f8c; }
+html.cila.buyuk-yazi .pano .hs-not, html.cila.buyuk-yazi button.hs-kart small, html.cila.buyuk-yazi button.hs-kart span { font-size: 15px; line-height: 20px; }

@@ -1,6 +1,6 @@
 # Kalıcı giriş · inceleme ve plan (Fable Görev 62, Basamak 1, 23/12/2026)
 
-**Durum:** Basamak 2 onaylı (23/12/2026). 2a v0.99.138'de yayında. 2b (sunucu) v0.99.140'ta yazıldı, göç 006 ve dağıtım bekliyor (§11). Sırada 2c (oyun), `?giris=1` arkasında.
+**Durum:** Basamak 2 onaylı (23/12/2026). 2a v0.99.138'de yayında. 2b (sunucu) v0.99.140'ta yazıldı; göç 006 ve dağıtım 23/12'de yapıldı (§11). 2c (oyun) v0.99.141'de `?giris=1` arkasında yayında (§12); denemek için §7'deki konsol adımları gerekli. Sırada 2d (gizlilik metni, mağaza formu, web'den silme sayfası).
 
 **Amaç:** oyunu silen ya da telefon değiştiren oyuncu ilerlemesini, rank'ini ve ödüllerini geri alabilsin.
 
@@ -159,7 +159,7 @@ Google, uygulama içindeki WebView'de girişi [yasaklıyor](https://developers.g
 
 ## 7 · Törehan'ın yapacağı adımlar (sırayla)
 
-Hiçbiri ücretli değil. Hepsi stüdyonun Google hesabıyla. Basamak 2'nin kodu hazır olmadan yapmaya gerek yok.
+Hiçbiri ücretli değil. Hepsi stüdyonun Google hesabıyla. **Şimdi gerekli** (v0.99.141): 1–9 yapılmadan `?giris=1` ile gerçek deneme olmaz.
 
 1. Firebase konsolu → `hoook-6fed5` → Authentication → Sign-in method → **Add new provider → Google → Enable**.
 2. Aynı pencerede herkese görünen ad: **Hoook!** Destek e-postası: stüdyonun adresi (oyuncu Google sayfasında görebilir).
@@ -172,7 +172,7 @@ Hiçbiri ücretli değil. Hepsi stüdyonun Google hesabıyla. Basamak 2'nin kodu
 7. Google Auth Platform → **Audience:** External ve **In production**. "Testing"de kalırsa yalnız listeye eklenen kişiler girebilir.
 8. Google Auth Platform → **Data access:** yeni izin ekleme.
 9. Google Cloud → APIs & Services → Credentials → tarayıcı anahtarı: HTTP yönlendiren kısıtı varsa bize yaz (pakette girişi engeller); değiştirme.
-10. Kod yayınlanınca (gizli, `?hesap=1`) kendi telefonunda bir kez gerçek hesapla dene. Bu deneme gerçek bir hesap açar; o yüzden senin elinden geçer.
+10. Kod yayınlanınca (gizli, `?giris=1`) kendi telefonunda bir kez gerçek hesapla dene. Bu deneme gerçek bir hesap açar; o yüzden senin elinden geçer.
 
 Faz C'de ayrıca Android istemci kimliği (imza parmak iziyle), iOS'ta iOS istemci kimliği ve Apple üyeliği gerekir.
 
@@ -192,7 +192,7 @@ Faz C'de ayrıca Android istemci kimliği (imza parmak iziyle), iOS'ta iOS istem
 
 1. **2a · Oturum hatası (§1.4):** küçük, bağımsız ve herkes için. Girişten önce yayınlanabilir.
 2. **2b · Sunucu:** göç 006, `/hesap/kayit` (oku, yaz), `/hesap/tasi`, `/hesap/sil`, temizlik kuralı, uydurma kimliklerle test. Dağıtımı Fable yapar.
-3. **2c · Oyun:** `js/hesap.js` ve ekranlar, `?hesap=1` arkasında; sahte Google ve Firebase ile test, TR ve EN, dört ekran boyu.
+3. **2c · Oyun:** `js/hesap.js` ve ekranlar, `?giris=1` arkasında; sahte Google ve Firebase ile test, TR ve EN, dört ekran boyu.
 4. **2d · Metinler:** gizlilik, veri güvenliği, `hesap-sil.html`.
 5. Törehan'ın adımları ve telefon denemesi, sonra herkese açılış.
 
@@ -242,3 +242,24 @@ Kod `sunucu/src/hesap.js`, göç `sunucu/goc/006-kayit.sql` (tablolar `kayit`, `
 - **Sınırlar:** kayıt en çok 160 bin harf (bugünkü en büyüğü düz 67 bin), iki yazma arası en az 20 sn, günde en çok 80 yazma. İstemci (2c) bundan seyrek yazar: bölüm bitince ya da satın almada, en sık 5 dakikada bir, bir de oyun arka plana geçince. Günde 8 yazma varsayımıyla ücretsiz sınır ~12.500 etkin bağlı oyuncuya yeter.
 - **Saklama:** kayıt ve bağlı hesabın yarış ödülleri hareketsizlikten silinmez. Misafirin ödüllerinde 24 ay sürer. Yedek 30 günde silinir. Geçmiş sezonun rank satırı (60 gün) ve eski sıralama tahtaları (60 gün) bağlı hesapta da silinir; rank satırı silinmeden önce kazandırdığı ödüller kalıcı tabloya geçer.
 - **Bilinen sınır:** hesap silindikten sonra başka bir açık cihazın belgesi en çok 1 saat daha geçerlidir; o sürede çevrimiçi koşu bitirirse yeni satır yazılabilir. Süren maçın sonucu da silmeden sonra yazılabilir. İstemci maç sırasında silmeye izin vermeyecek (2c).
+
+## 12 · Oyun (2c, v0.99.141)
+
+Kod `js/hesap.js` (kurallar, ekransız) ve `js/hesap-ekran.js` (pencereler), test `tools/hesap-istemci-test.js`. Adresin sonuna `?giris=1` açar (cihazda kalır), `?giris=0` kapatır. Kapalıyken ekrana hiçbir şey eklenmez, sunucuya istek gitmez.
+
+| Durum | Ne olur |
+|---|---|
+| Misafir bağlar, hesap yeni | Aynı kimlik kalır; kayıt hesaba yazılır |
+| Yeni telefon, boş oyun | Hesaptaki kayıt gelir, soru çıkmaz |
+| Telefonda da hesapta da ilerleme var | İki kart (bölüm, yıldız, son oyun); ileride olan üstte ve seçili. Seçilmeyen 30 gün yedekte, Ayarlar → Hesap → "Önceki kayda dön" |
+| "Şimdi değil" | Oyun telefondaki kayıtla sürer, hesaba yazılmaz; Ayarlar'da seçim bekler |
+| Çıkış | Önce son ilerleme hesaba yazılır; yazılamazsa çıkılmaz. Telefon sıfırdan başlayan misafir olur (bunu düğmenin üstündeki yazı söyler). `?kanca` gibi deneme modlarının kayıtları da silinir |
+| Hesabı sil | Google ile yeniden doğrulama ister; başka hesap seçilirse hiçbir şey silinmez. Telefondaki ilerleme yalnız anahtar açılırsa silinir |
+| Oturum bitti / hesap başka yerden silindi | Yeni hesap açılmaz, ilerleme telefonda durur, yeniden giriş istenir |
+
+- **Ne zaman yazılır:** sonuç kartında ve menüde en sık 5 dakikada bir, arka plana geçince en sık 1 dakikada bir, yalnız anlamlı değişiklikte (bölüm, yıldız, altın, eşya, pass, rank). Günde 40 yazmadan sonra 15 dakikada bir.
+- **Koşu bölünmez:** başka telefondan yeni kayıt geldiyse yalnız menüde alınır; sorular yalnız ana ekranda çıkar.
+- **Cihazda kalan:** ses, titreşim, müzik, yazı boyu, dil ve öbür tercihler hesaba gitmez.
+- **Google'dan istenen:** yalnız `openid`; e-posta, ad ve fotoğraf istenmez. Google'ın betiği yüklenmez, sayfa yönlendirmesi kullanılır.
+- **Kapalı olduğu yerler:** deneme modları (`?kanca`, `?hiz`, `?yaris`, `?pilot`) ve mağaza paketi (orada giriş eklentiyle, Faz C).
+- **Gerçek Google ile denenmedi:** e-postasız belgenin Firebase'de kabulü, iPhone'da ana ekrana eklenmiş oyunda dönüş, bağlı oturumun yenilenmesi. Bunlar Törehan'ın §7 madde 10 denemesinde görülecek.

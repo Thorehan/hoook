@@ -120,7 +120,8 @@
   // v0.99.5: bölge sonu ödülleri geriye dönük (bölgenin son bölümü geçilmişse; sessiz, Koleksiyon'da görünür)
   var bolgeOdulGeri = 0;
   IST.ensure(save);
-  function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+  var kayitKilitli = false; // v0.99.141 (js/hesap.js): hesaptan gelen kayıt yazıldı ya da çıkış yapıldı, sayfa yenileniyor; bellekteki eski kayıt üstüne yazılmaz
+  function persist() { if (kayitKilitli) return; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
 
   // ---------- dolap görünümü (js/ekonomi.js) ----------
   var GORUNUM = null;
@@ -1307,7 +1308,7 @@
       var hd = sn <= ss[1] ? dl('3 yıldız için {n} sn', { n: ss[1] }) : sn <= ss[0] ? dl('2 yıldız için {n} sn', { n: ss[0] }) : dl('1 yıldız için tepeye çık');
       var keyB = 'b' + Math.floor(sn) + '|' + m + '|' + combo + '|' + sim.alev;
       if (keyB === lastHud && !force) return; lastHud = keyB;
-      $('puan').innerHTML = sureYazi(sn).replace(/,\d$/, '') + '<small>' + dl('süre') + '</small>';
+      $('puan').innerHTML = window.KuyuDil.sure(sn, true) + '<small>' + dl('süre') + '</small>';
       hudHedef(IKS('yildiz') + hd);
       $('cipler').innerHTML = rozet('r-metre' + (m >= BM ? ' tam' : ''), 'metre', Math.min(m, BM) + '/' + BM, dl('tepe'), dl('tepeye {n} metre kaldı', { n: Math.max(0, BM - m) })) +
         rozet('r-akis' + (combo >= 2 ? ' aktif' : ''), 'akis', 'x' + combo, dl('akış'), dl('akış x{n}', { n: combo }), alevPip(combo));
@@ -1321,7 +1322,7 @@
       if (key === lastHud && !force) return; lastHud = key;
       $('cipler').innerHTML = rozet('r-metre', 'metre', m + ' m', dl('yükseklik'), dl('{n} metre', { n: m })) +
         rozet('r-akis' + (combo >= 2 ? ' aktif' : ''), 'akis', 'x' + combo, dl('akış'), dl('akış x{n}', { n: combo }), alevPip(combo)) +
-        rozet('r-hiz' + (mult > 1 ? ' aktif' : ''), 'hiz', 'x' + fmt(mult, 2), dl('çarpan'), dl('çarpan x{n} (hız ve ustalık)', { n: mult.toFixed(2) }));
+        rozet('r-hiz' + (mult > 1 ? ' aktif' : ''), 'hiz', 'x' + fmt(mult, 2), dl('çarpan'), dl('çarpan x{n} (hız ve ustalık)', { n: fmt(mult, 2) }));
     } else {
       hudHedef((PILOT ? '<span class="kg-mini su-deneme">' + dl('deneme: ilk bölge pilotu') + '</span>' : '') + (firlatKosu() ? '<span class="kg-mini su-deneme">' + dl('deneme: fırlatma {s}', { s: sim.firlat.ad }) + '</span>' : '')); // v0.99.72: fırlatma denemesi işareti (yoksa bugünkü gibi boş); v0.99.92: ilk bölge pilotu işareti
       var n = E.fireflyCount(sim), ffT = sim.fireflies.length, shots = sim.shots - sim.misses, kalan = def.par - shots;
@@ -4056,7 +4057,7 @@
         rk(fmt(E.speedMs(b.maxVy), 0), dl('rakibin en yüksek hızı {n} m/sn', { n: fmt(E.speedMs(b.maxVy), 0) }));
       if (hz > kap.rekorVy) { if (kap.rekorVy > 0 && M.t - kap.ziplaT > 0.6) { rozetZipla('#cipler .r-hiz'); kap.ziplaT = M.t; } kap.rekorVy = hz; } // yeni en yüksek hız: rozet zıplar
     } else {
-      $('puan').innerHTML = sureYazi(M.t).replace(/,\d$/, '') + '<small>' + dl('süre') + '</small>';
+      $('puan').innerHTML = window.KuyuDil.sure(M.t, true) + '<small>' + dl('süre') + '</small>';
       if (kap.mod === 'tirman' && M.tavan) $('puan').classList.toggle('son5', M.tavan - M.t <= 10 && kap.faz === 'mac'); // canlı: tavanın son 10 sn'si renk değiştirir
       if (kap.mod === 'su') {
         $('cipler').innerHTML = rozet('r-su' + (su <= 10 ? ' yakin' : ''), 'su', su + ' m', dl('suya'), dl('suya {n} metre', { n: su })) +
@@ -4510,9 +4511,9 @@
     return '<div class="madalya' + (ok ? ' var' : '') + (isNew ? ' yeni' : '') + '" style="--i:' + (i || 0) + '">' +
       (isNew ? '<span class="yeni-etiket">' + dl('YENİ') + '</span>' : '') + icon + '<b>' + title + '</b><span>' + sub + '</span></div>';
   }
-  function fmt(n, d) { return dlYer() === 'tr-TR' ? n.toFixed(d).replace('.', ',') : n.toFixed(d); }
-  // Günlük bitiş süresi (v0.96): 0:42,3
-  function sureYazi(sn) { var t = Math.max(0, Math.round(sn * 10)), dk = Math.floor(t / 600), k = t % 600; return dk + ':' + (k < 100 ? '0' : '') + Math.floor(k / 10) + ',' + (k % 10); }
+  function fmt(n, d) { return window.KuyuDil.ondalik(n, d); }
+  // Günlük bitiş süresi (v0.96): 0:42,3 (öbür dillerde 0:42.3)
+  function sureYazi(sn) { return window.KuyuDil.sure(sn); }
   function stat(icon, text, label, rec) {
     return '<span class="cip buyuk-cip' + (rec ? ' rekor-cip' : '') + '" aria-label="' + label + '">' + icon + '<b>' + text + '</b>' + (rec ? '<em>REKOR</em>' : '') + '</span>';
   }
@@ -4590,6 +4591,7 @@
     MZ.kis(true);
     $('katman').classList.add('alt');
     $('katman').hidden = false;
+    if (window.KuyuHesapEkran) setTimeout(window.KuyuHesapEkran.an, 1500); // v0.99.141, yalnız ?giris=1: bölüm bitince kayıt hesaba
   }
   function showLevelResult() {
     kartlariGoster(700, true); setTimeout(kagitIceri, 0);
@@ -5813,7 +5815,7 @@
     basarimlar: function () { return GOREV.achList(save); },
     yeniGune: msToNextDay,
     pause: function () { paused = true; },
-    save: function () { return save; },
+    save: function () { return save; }, kayitKilit: function (k) { kayitKilitli = !!k; },
     persist: persist,
     levelDef: levelDef,
     bolumSayi: BOLUM_SAYI, kisaSayi: KISA_SAYI, bolgeAraliklari: BOLGE_ARALIK, bolgeAraligi: bolgeAraligi,
