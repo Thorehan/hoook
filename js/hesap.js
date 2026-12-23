@@ -11,6 +11,7 @@
   var KAYIT = 'kuyu.v2', DURUM = 'hoook.hesap', BEKLE = 'hoook.girisBekle', OYUN = 'hoook.sonOyun';
   var DK = 60e3, ARALIK = 5 * DK, ARKA = DK, SEYREK = 15 * DK, GUN_COK = 40; // bağlı kayıt: en sık 5 dakikada bir, arka plana geçerken en az 1 dk arayla; günde 40'tan sonra 15 dk
   var BEKLE_OMUR = 15 * DK;
+  var TASI_COK = 5, TASI_ARA = 60 * DK; // sunucu taşımayı reddederse (400): en sık saatte bir, en çok 5 kez denenir
   // cihazın tercihleri: sunucuya gitmez, gelen kayıtta bu cihazınki kalır ("online": eski cihaz kimliği)
   var CIHAZ = ['mute', 'haptics', 'muzik', 'hayalet', 'nisan', 'buyukYazi', 'online'];
   // anlamlı değişiklik: bunlardan biri değişmediyse kayıt gönderilmez ve iki cihaz arasında soru çıkmaz
@@ -87,7 +88,7 @@
         var y = await ag(ic.getir(ic.adres('/hesap' + yol), s));
         if (y.kod === 401 && !i) { if (X) X.bitis = 0; else { var o = ic.oturumOku(); if (o) { o.bitis = 0; ic.oturumYaz(o); } } continue; }
         if (y.kod === 200 || y.kod === 409 || y.kod === 404) return y;
-        throw Hata(y.kod === 401 ? 'oturum' : y.kod === 429 ? 'sik' : y.kod === 413 ? 'buyuk' : y.kod === 403 ? 'kimlik' : 'sunucu', { bekle: y.veri.bekle, kod: y.kod });
+        throw Hata(y.veri.hata === 'yeniden-giris' ? 'eski-giris' : y.kod === 401 ? 'oturum' : y.kod === 429 ? 'sik' : y.kod === 413 ? 'buyuk' : y.kod === 403 ? 'kimlik' : 'sunucu', { bekle: y.veri.bekle, kod: y.kod });
       }
     }
     async function sabirla(f) { // sunucunun 20 saniyelik arası: oyuncu başlattıysa beklenir
@@ -101,6 +102,7 @@
       var a = O.ayar(), b = { amac: amac, ek: ek || null, durum: E.rasgele(), tek: E.rasgele(), zaman: E.simdi() };
       try { koy(BEKLE, b); } catch (e) { throw Hata('depo'); }
       E.git((a.googleUrl || 'https://accounts.google.com/o/oauth2/v2/auth') + '?' + [['client_id', a.google], ['redirect_uri', E.kok], ['response_type', 'id_token'], ['scope', 'openid'], ['prompt', 'select_account'], ['state', b.durum], ['nonce', b.tek]]
+        .concat(amac === 'sil' || amac === 'silweb' ? [['max_age', '0']] : []) // silerken Google'dan yeni giriş istenir
         .map(function (x) { return x[0] + '=' + encodeURIComponent(x[1]); }).join('&'));
     }
     // Google'dan dönüş: belge adres çubuğundan hemen silinir. state ve nonce bu cihazın başlattığı girişle eşleşmeli.
@@ -135,22 +137,34 @@
       durumYaz({ hesap: O.hesapOzet(), surum: surum, imza: im || '', son: surum ? E.simdi() : null, tasi: eski && eski.uid !== X.uid ? eski : undefined });
       return !ayni;
     }
-    async function tasi() { // yarım kalırsa sonraki açılışta yeniden dener; sunucuda ikinci kez zararsızdır
+    // Yarım kalırsa sonraki açılışta yeniden dener; sunucuda ikinci kez zararsızdır. Misafir hesabı ve not yalnız sunucu "taşındı" (200) deyince silinir.
+    // Dönüş: false yalnız ağ ya da sunucu hatasında; ret (400) çıkışı ve eşitlemeyi durdurmaz, not durur, sınırlı sayıda yeniden denenir.
+    async function tasi() {
       var d = durum(), T = d.tasi; if (!T || !bagliMi()) return true;
+      if (d.tasiN >= TASI_COK || (d.tasiZ && E.simdi() - d.tasiZ < TASI_ARA)) return true;
       try {
         var b = null; try { b = await belge(T); } catch (e) { if (e.tur !== 'oturum') throw e; }
-        if (b) { try { await uc('POST', '/tasi', { eski: b }); } catch (e) { if (e.kod !== 400) throw e; } await firebaseSil(b).catch(function () {}); }
+        if (b) { // b yoksa misafir oturumu bitmiş: eski ödüllere artık ulaşılamaz, not düşer
+          var y; try { y = await uc('POST', '/tasi', { eski: b }); } catch (e) { if (e.kod !== 400) throw e; y = { kod: 400 }; }
+          if (y.kod !== 200) { d = durum(); d.tasiN = (d.tasiN || 0) + 1; d.tasiZ = E.simdi(); durumYaz(d); return true; }
+          await firebaseSil(b).catch(function () {});
+        }
       } catch (e) { return false; }
-      d = durum(); delete d.tasi; durumYaz(d); return true;
+      d = durum(); delete d.tasi; delete d.tasiN; delete d.tasiZ; durumYaz(d); return true;
     }
 
     // ---- gönder, al ----
+    // Telefondaki kayıt hesaptakiyle değişmeden önce yedeğe. Yazıldığı kesinleşmezse hata: çağıran telefondakini ezmez.
+    async function yedegeKoy(s, X) {
+      var v = await paketle(s), oz = ozetYap(s, sonOyun()), y = await sabirla(function () { return uc('POST', '/yedek', { veri: v, ozet: oz }, X); });
+      if (y.kod !== 200) throw Hata('yedek');
+    }
     // Yazmadan önce ne gönderildiği not edilir (d.giden): yanıt yolda kaybolursa (sayfa kapandı) kendi yazdığımız çakışma sanılmaz.
     async function gonder(o) {
       o = o || {}; var X = o.X || null, s = kayit(), d = X ? null : durum(), taban = o.taban != null ? o.taban : d.surum || 0;
       if (!s || !s.profile) return { tur: 'bos' };
       var im = imza(s), v = await paketle(s); if (d) { d.giden = { taban: taban, imza: im }; durumYaz(d); }
-      var y = await uc('POST', '/kayit', { taban: taban, veri: v, ozet: ozetYap(s, sonOyun()), sec: o.sec || undefined }, X, o.kalsin);
+      var y = await uc('POST', '/kayit', { taban: taban, veri: v, ozet: ozetYap(s, sonOyun()), sec: o.sec || undefined, elle: o.elle || undefined }, X, o.kalsin);
       if (y.kod !== 200) return { tur: y.veri.hata === 'eski-bicim' ? 'eski-surum' : 'cakisma', surum: y.veri.surum };
       if (X) return { tur: 'gitti', surum: y.veri.surum, imza: im };
       var gun = Math.floor(E.simdi() / 864e5); d = durum(); delete d.giden; d.surum = y.veri.surum; d.imza = im; d.son = E.simdi(); d.gunN = d.gun === gun ? (d.gunN || 0) + 1 : 1; d.gun = gun; durumYaz(d);
@@ -176,8 +190,11 @@
       if (d.giden && d.giden.imza === hi && y.surum === d.giden.taban + 1) { d.surum = y.surum; d.imza = hi; d.son = y.guncel; delete d.giden; durumYaz(d); return { tur: 'ayni' }; } // kendi son yazdığımız
       if (hi === imza(s)) { if (X) degisti = kabul(X, eski, y.surum, hi); else { d.surum = y.surum; d.imza = hi; delete d.giden; durumYaz(d); } await tasi(); return { tur: 'bagli', yenile: degisti }; }
       if (bosMu(s) || (!X && temizMi(d, s))) {
-        if (!X && !E.musait()) return { tur: 'mesgul' }; // koşu sürüyor: ana ekrana dönünce yeniden bakılır
-        uygula(h, y.surum, y.ozet, X, eski); await tasi(); return { tur: 'indi', yenile: true };
+        if (X) { uygula(h, y.surum, y.ozet, X, eski); await tasi(); return { tur: 'indi', yenile: true }; }
+        if (!E.musait()) return { tur: 'mesgul' }; // koşu sürüyor: ana ekrana dönünce yeniden bakılır
+        if (d.surum > 0 && s && s.profile && imza(s) !== d.imza) await yedegeKoy(s, null); // oynanmamış ama gönderilmemiş bir şey var (alınan ödül, altın, ad): soru çıkmaz, yedekte durur
+        await tasi(); if (!E.musait() || imza(kayit()) !== imza(s)) return { tur: 'mesgul' }; // beklerken koşu başladı ya da kayıt değişti
+        uygula(h, y.surum, y.ozet); return { tur: 'indi', yenile: true }; // yazma ile dönüş arasında bekleme yok: kilitli kayıtla koşuya başlanamaz
       }
       sonuc = { X: X, eski: eski, surum: y.surum, kayit: h, ozet: y.ozet };
       return { tur: 'cakisma', hesap: y.ozet, telefon: ozetYap(s, sonOyun()) };
@@ -206,7 +223,7 @@
     async function sec(hangi) { // çakışma kartı: 'hesap' ya da 'telefon'; seçilmeyen 30 gün yedekte
       var c = sonuc, s = kayit(), degisti = false; if (!c) throw Hata('bozuk');
       if (hangi === 'hesap') {
-        if (s && s.profile) { var v = await paketle(s), oz = ozetYap(s, sonOyun()); await sabirla(function () { return uc('POST', '/yedek', { veri: v, ozet: oz }, c.X); }); }
+        if (s && s.profile) await yedegeKoy(s, c.X);
         uygula(c.kayit, c.surum, c.ozet, c.X, c.eski); sonuc = null; await tasi(); return { tur: 'indi', yenile: true };
       }
       var r = await sabirla(function () { return gonder({ X: c.X, taban: c.surum, sec: true }); });
@@ -229,7 +246,7 @@
         if (d.surum == null || y.surum !== d.surum) return karsilastir(null, null);
         if (!kirli) return { tur: 'ayni' };
       }
-      var r; try { r = await (sebep === 'elle' ? sabirla(function () { return gonder(); }) : gonder({ kalsin: sebep === 'arka' })); } catch (e) { if (e.tur === 'sik' && sebep !== 'elle') return { tur: 'yok' }; throw e; }
+      var r; try { r = await (sebep === 'elle' ? sabirla(function () { return gonder({ elle: true }); }) : gonder({ kalsin: sebep === 'arka' })); } catch (e) { if (e.tur === 'sik' && sebep !== 'elle') return { tur: 'yok' }; throw e; }
       return r.tur === 'cakisma' ? karsilastir(null, null) : r;
     }
     function temizle(tamami) { // cihaz: oturum ve hesap bilgisi; tamami: ilerleme de
@@ -245,22 +262,37 @@
       ic.kapat(true); E.kilit(true); temizle(true); return { tur: 'cikti', yenile: true };
     }
     async function geri() { // yedek ile hesaptaki kayıt yer değiştirir; önce bu cihazdaki son hâl gider
-      var r = await esitle('elle'); if (r.tur !== 'gitti' && r.tur !== 'ayni' && r.tur !== 'bagli') return r;
-      var y = await sabirla(function () { return uc('POST', '/geri', { taban: durum().surum }); }); if (y.kod === 404) throw Hata('yedek-yok'); if (y.kod === 409) return karsilastir(null, null);
-      var k = (await uc('GET', '/kayit')).veri; uygula(await ac(k.veri), k.surum, k.ozet); return { tur: 'indi', yenile: true };
+      var gorulen = durum().yedek, r = await esitle('elle'); if (r.tur !== 'gitti' && r.tur !== 'ayni' && r.tur !== 'bagli') return r;
+      var q = (await uc('GET', '/kayit?ozet=1&yedek=1')).veri.yedek, k = null, d; if (!q) throw Hata('yedek-yok');
+      if (gorulen && gorulen.zaman !== q.zaman) throw Hata('yedek-degisti'); // öbür cihaz bu arada başka bir yedek yazmış: oyuncu gördüğüne dönsün
+      if (q.ozet.bicim > E.bicim) return { tur: 'eski-surum' };
+      if (q.veri) try { k = await ac(q.veri); } catch (e) { throw e.tur === 'eski-tarayici' ? e : Hata('yedek-bozuk'); } // takastan önce: bu cihazda açılabiliyor mu (eski sunucu veriyi göndermez, denenemez)
+      var y = await sabirla(function () { return uc('POST', '/geri', { taban: durum().surum, zaman: q.zaman }); });
+      if (y.kod === 404) throw Hata('yedek-yok'); if (y.kod === 409) { if (y.veri.hata === 'yedek') throw Hata('yedek-degisti'); return karsilastir(null, null); }
+      if (k) uygula(k, y.veri.surum, q.ozet); else { var g = (await uc('GET', '/kayit')).veri; uygula(await ac(g.veri), g.surum, g.ozet); }
+      d = durum(); delete d.yedek; durumYaz(d); return { tur: 'indi', yenile: true }; // yeni yedeğin bilgisi sonraki eşitlemede gelir
     }
-    // Silme: önce sunucudaki satırlar, sonra Firebase hesabı, en son cihaz. Bağlı hesapta az önce Google ile giriş yapılmış olmalı.
+    // Silme: önce sunucudaki satırlar, sonra Firebase hesabı, en son cihaz. Bağlı hesapta son 10 dakikada Google ile giriş yapılmış olmalı (sunucu denetler).
+    // Dönüş: true her şey silindi; satırlar silindi ama giriş hesabı kapanmadıysa false (Firebase yeni giriş istiyor) ya da null (yanıt alınamadı)
     async function satirlariSil(X) {
       ic.kapat(true);
       try { await uc('POST', '/sil', { onay: true }, X); } catch (e) { ic.kapat(false); throw e; }
-      var oldu = false; try { oldu = await firebaseSil(await belge(X)); } catch (e) { /* aşağıda */ }
+      var oldu = null; try { oldu = await firebaseSil(await belge(X)); } catch (e) { /* aşağıda */ }
       return oldu;
     }
     async function silGoogle(g) {
-      var o = oturum(), telefon = !!(g.ek && g.ek.telefon), r = await idp(g.belge, null); if (r.baskasina) throw Hata('google');
+      var o = oturum(), telefon = !!(g.ek && g.ek.telefon), oz = null, r = await idp(g.belge, null); if (r.baskasina) throw Hata('google');
       if (!o || r.oturum.uid !== o.uid) { if (r.yeni) await firebaseSil(r.oturum.belge).catch(function () {}); throw Hata('baska'); } // başka Google hesabı seçildi: hiçbir şey silinmez, yanlışlıkla açılan boş hesap kaldırılır
       ic.oturumYaz(r.oturum);
-      if (!await satirlariSil(r.oturum)) { var d = durum(); d.silYarim = 1; durumYaz(d); ic.kapat(false); return { tur: 'silYarim' }; }
+      if (durum().silYarim) return silBitir(r.oturum, telefon); // son onay daha önce verildi, satırlar silindi: yalnız giriş hesabı kaldı
+      try { var y = (await uc('GET', '/kayit?ozet=1')).veri; oz = y.surum ? y.ozet : null; } catch (e) { /* özet yalnız pencerede görünür, silmeyi engellemez */ }
+      silBekle = { X: r.oturum, telefon: telefon }; return { tur: 'silOnay', telefon: telefon, ozet: oz };
+    }
+    var silBekle = null; // Google doğrulaması yapıldı, oyuncunun son onayı bekleniyor (yalnız bellekte: sayfa kapanırsa hiçbir şey silinmez)
+    async function silOnay() { if (!silBekle) throw Hata('google'); return silBitir(silBekle.X, silBekle.telefon); }
+    async function silBitir(X, telefon) {
+      var oldu = await satirlariSil(X); silBekle = null;
+      if (!oldu) { var d = durum(); d.silYarim = 1; d.silTelefon = telefon ? 1 : 0; durumYaz(d); ic.kapat(false); return { tur: 'silYarim' }; }
       E.kilit(true); temizle(telefon); return { tur: 'silindi', telefon: telefon, yenile: true };
     }
     // Web'den silme sayfası (hesap-sil.html, v0.99.142): oyun açılmadan, bu tarayıcıda oturum olmasa da. Google girişi hesabı bulur, silme ayrı onayla olur.
@@ -280,17 +312,18 @@
     async function misafirSil() { // misafirin çevrimiçi verisi (skor, rank, ödül); ilerleme cihazda kalır
       var o = oturum(); if (!o) return { tur: 'veri-yok' }; if (o.bagli) throw Hata('bozuk');
       var b = await belge(null), X = oturum(); if (!X || X.uid !== o.uid) throw Hata('misafir-bitti'); // eski anonim oturum bitmiş, oyun yeni kimlik almış: eski satırlara artık ulaşılamaz, "silindi" denmez
-      await satirlariSil(Object.assign({}, X, { belge: b })); E.kilit(true); temizle(false); return { tur: 'silindi', yenile: true };
+      var oldu = await satirlariSil(Object.assign({}, X, { belge: b })); if (oldu === null) { ic.kapat(false); return { tur: 'misafirYarim' }; } // oturum durur, yeniden denenebilir
+      E.kilit(true); temizle(false); return { tur: 'silindi', kimlik: oldu, yenile: true }; // kimlik false: Firebase eski misafir girişini kapatmıyor, veriler silindi ama boş kimlik orada kaldı
     }
     function hal() {
       var o = oturum(), d = durum(), s = kayit();
-      return { acik: hazir(), google: googleVar(), hal: o && o.bagli ? (o.bitti ? 'bitti' : d.silYarim ? 'silYarim' : 'bagli') : 'misafir', oturum: !!o, son: d.son || null, bekliyor: !!s && imza(s) !== d.imza, yedek: d.yedek && d.yedek.biter > E.simdi() ? d.yedek : null, geldi: !!gelen, amac: gelen ? gelen.amac : null };
+      return { acik: hazir(), google: googleVar(), hal: o && o.bagli ? (o.bitti ? 'bitti' : d.silYarim ? 'silYarim' : 'bagli') : 'misafir', oturum: !!o, son: d.son || null, bekliyor: !!s && imza(s) !== d.imza, silTelefon: !!d.silTelefon, yedek: d.yedek && d.yedek.biter > E.simdi() ? d.yedek : null, geldi: !!gelen, amac: gelen ? gelen.amac : null };
     }
     function oynandi() { var i = imza(kayit(), OYNANAN); if (i !== oynanan) { oynanan = i; koyRahat(OYUN, E.simdi()); } else if (al(OYUN) == null && gecilen(ACILIS).length) koyRahat(OYUN, E.simdi()); }
-    return { hal: hal, googleGit: googleGit, oynandi: oynandi, vazgec: function () { sonuc = null; gelen = null; },
+    return { hal: hal, googleGit: googleGit, oynandi: oynandi, vazgec: function () { sonuc = null; gelen = null; silBekle = null; },
       donus: function () { return tek(donus); }, sec: function (h) { return tek(function () { return sec(h); }); }, esitle: function (s) { return tek(function () { return esitle(s); }); },
       cik: function () { return tek(cik); }, geri: function () { return tek(geri); }, misafirSil: function () { return tek(misafirSil); },
-      silWebBak: function () { return tek(silWebBak); }, silWebOnay: function () { return tek(silWebOnay); } };
+      silOnay: function () { return tek(silOnay); }, silWebBak: function () { return tek(silWebBak); }, silWebOnay: function () { return tek(silWebOnay); } };
   }
 
   var saf = { kur: kur, imza: imza, ozetYap: ozetYap, bosMu: bosMu, paketle: paketle, ac: ac, ANLAMLI: ANLAMLI, CIHAZ: CIHAZ, ARALIK: ARALIK, ARKA: ARKA };

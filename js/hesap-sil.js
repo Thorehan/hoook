@@ -13,7 +13,8 @@
       siliniyor: 'Siliniyor…', bakiliyor: 'Hesabına bakılıyor…', silindi: 'Hesabın ve sunucudaki verilerin silindi.', yarim: 'Oyun verilerin silindi, hesabın kapanmadı. Bitirmek için yeniden dene.', yeniden: 'Yeniden dene',
       yok: 'Bu Google hesabı oyuna bağlı değil. Silinecek bir şey yok.', vazgecti: 'Google doğrulaması tamamlanmadı. Hiçbir şey silinmedi.', ag: 'Bağlantı kurulamadı. Hiçbir şey silinmedi. İnternetini denetleyip yeniden dene.', agSil: 'Bağlantı koptu, silme tamamlanmamış olabilir. Yeniden dene.', google: 'Google girişi tamamlanamadı. Hiçbir şey silinmedi.', oturum: 'Bu tarayıcıdaki misafir oturumu bitmiş, veriler buradan silinemiyor. Kendiliğinden silinme süreleri aşağıda.',
       mVar: 'Bu tarayıcıda misafir olarak çevrimiçi oynanmış.', mYok: 'Bu tarayıcıda çevrimiçi misafir verisi yok. Misafir verisi yalnız oynadığın tarayıcıdan silinebilir: onu bulmanın tek yolu o tarayıcıdaki rastgele kimlik.', mBagli: 'Bu tarayıcıda oyun Google\'a bağlı. Hesabını yukarıdan sil.', mSil: 'Misafir verimi sil',
-      mUyari: 'Sıralama puanların, rank\'in ve yarış ödüllerin sunucudan kalıcı olarak silinir. Geri alınamaz. Bu tarayıcıdaki bölüm ilerlemen kalır.', mSilindi: 'Misafir verilerin sunucudan silindi.'
+      mUyari: 'Sıralama puanların, rank\'in ve yarış ödüllerin sunucudan kalıcı olarak silinir. Geri alınamaz. Bu tarayıcıdaki bölüm ilerlemen kalır.', mSilindi: 'Misafir verilerin sunucudan silindi.',
+      mYarim: 'Misafir verilerin silindi, misafir kimliğin henüz kapanmadı. Bitirmek için yeniden dene.', mKimlik: 'Misafir verilerin sunucudan silindi. Boş misafir kimliğin Google\'ın giriş hizmetinde (Firebase) kaldı.', eskiGiris: 'Google doğrulamasının süresi doldu. Silmek için yeniden doğrula.'
     },
     en: {
       baslik: 'Hoook! · Delete your account and data',
@@ -24,7 +25,8 @@
       siliniyor: 'Deleting…', bakiliyor: 'Looking up your account…', silindi: 'Your account and its server data were deleted.', yarim: 'Your game data is gone, but the account isn\'t closed yet. Try again to finish.', yeniden: 'Try again',
       yok: 'This Google account isn\'t linked to the game. There is nothing to delete.', vazgecti: 'Google confirmation wasn\'t completed. Nothing was deleted.', ag: 'No connection. Nothing was deleted. Check your internet and try again.', agSil: 'The connection dropped, so deletion may not be complete. Try again.', google: 'Google sign-in didn\'t finish. Nothing was deleted.', oturum: 'The guest session in this browser has ended, so its data can\'t be deleted from here. Automatic deletion times are listed below.',
       mVar: 'This browser has been used to play online as a guest.', mYok: 'There is no online guest data in this browser. Guest data can only be deleted from the browser you played in: the random ID stored there is the only way to find it.', mBagli: 'In this browser the game is linked to Google. Delete your account above.', mSil: 'Delete my guest data',
-      mUyari: 'Your leaderboard scores, rank and race rewards will be permanently deleted from the server. This can\'t be undone. Your level progress in this browser stays.', mSilindi: 'Your guest data was deleted from the server.'
+      mUyari: 'Your leaderboard scores, rank and race rewards will be permanently deleted from the server. This can\'t be undone. Your level progress in this browser stays.', mSilindi: 'Your guest data was deleted from the server.',
+      mYarim: 'Your guest data was deleted, but your guest ID isn\'t closed yet. Try again to finish.', mKimlik: 'Your guest data was deleted from the server. Your empty guest ID remains in Google\'s sign-in service (Firebase).', eskiGiris: 'Your Google confirmation has expired. Confirm again to delete.'
     }
   };
   function t(k, v) { var s = M[dil][k]; for (var i in v || {}) s = s.replace('{' + i + '}', v[i]); return s; }
@@ -43,7 +45,8 @@
   }
 
   function hesapBas(odak) { yaz('hesap', H && H.ACIK && H.hal().google ? { m: 'acik', d: [['sil', hesapUyari, 'tehlike']] } : { m: 'kapali' }, odak); }
-  function hesapUyari() { yaz('hesap', { m: 'uyari', d: [['dogrula', function () { try { H.googleGit('silweb'); } catch (e) { yaz('hesap', { m: 'google', d: [['yeniden', hesapUyari]] }, true); } }, 'tehlike'], ['vazgec', function () { hesapBas(true); }]] }, true); }
+  function googleGit() { try { H.googleGit('silweb'); } catch (e) { yaz('hesap', { m: 'google', d: [['yeniden', hesapUyari]] }, true); } }
+  function hesapUyari() { yaz('hesap', { m: 'uyari', d: [['dogrula', googleGit, 'tehlike'], ['vazgec', function () { hesapBas(true); }]] }, true); }
   function bak() {
     yaz('hesap', { m: 'bakiliyor' }, true);
     H.silWebBak().then(function (r) {
@@ -54,7 +57,7 @@
   function onayla() {
     yaz('hesap', { m: 'siliniyor' }, true);
     H.silWebOnay().then(function (r) { if (r.tur === 'silYarim') return yaz('hesap', { m: 'yarim', d: [['yeniden', onayla, 'tehlike']] }, true); yaz('hesap', { m: 'silindi' }, true); misafirBas(); },
-      function () { yaz('hesap', { m: 'agSil', d: [['yeniden', onayla, 'tehlike']] }, true); });
+      function (e) { if (e.tur === 'eski-giris') return yaz('hesap', { m: 'eskiGiris', d: [['dogrula', googleGit, 'tehlike']] }, true); yaz('hesap', { m: 'agSil', d: [['yeniden', onayla, 'tehlike']] }, true); });
   }
 
   function misafirBas(odak) {
@@ -64,7 +67,7 @@
   function misafirUyari() { yaz('misafir', { m: 'mUyari', d: [['kalici', misafirSil, 'tehlike'], ['vazgec', function () { misafirBas(true); }]] }, true); }
   function misafirSil() {
     yaz('misafir', { m: 'siliniyor' }, true);
-    H.misafirSil().then(function (r) { yaz('misafir', { m: r.tur === 'silindi' ? 'mSilindi' : 'mYok' }, true); }, function (e) { yaz('misafir', e.tur === 'misafir-bitti' ? { m: 'oturum' } : { m: 'agSil', d: [['yeniden', misafirSil, 'tehlike']] }, true); });
+    H.misafirSil().then(function (r) { if (r.tur === 'misafirYarim') return yaz('misafir', { m: 'mYarim', d: [['yeniden', misafirSil, 'tehlike']] }, true); yaz('misafir', { m: r.kimlik === false ? 'mKimlik' : r.tur === 'silindi' ? 'mSilindi' : 'mYok' }, true); }, function (e) { yaz('misafir', e.tur === 'misafir-bitti' ? { m: 'oturum' } : { m: 'agSil', d: [['yeniden', misafirSil, 'tehlike']] }, true); });
   }
 
   var kayitli = null; try { kayitli = localStorage.getItem('kuyu.dil'); } catch (e) { /* depo kapalı */ }

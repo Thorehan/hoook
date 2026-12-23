@@ -140,3 +140,16 @@ CREATE TABLE IF NOT EXISTS kayit_yedek (
   bicim  INTEGER NOT NULL,
   zaman  INTEGER NOT NULL
 );
+
+-- Göç 007 (goc/007-hesap-sinir.sql): bağlı hesap işareti (yarış ödülleri hareketsizlikten silinmesin) ve silmeyle sıfırlanmayan günlük sınır
+CREATE TABLE IF NOT EXISTS hesap_bagli (
+  uid   TEXT    PRIMARY KEY,            -- Google'a bağlı hesabın Firebase kimliği; hesap silinince silinir
+  zaman INTEGER NOT NULL                -- ilk görüldüğü an, ms
+);
+CREATE TABLE IF NOT EXISTS hesap_sinir (
+  anahtar TEXT    PRIMARY KEY,          -- kimliğin ve günün tek yönlü özeti (kimlik yazılmaz); hesap silinince de kalır, en çok 2 gün sonra silinir
+  gun     INTEGER NOT NULL,             -- gün no
+  n       INTEGER NOT NULL,             -- o günkü yazma, yedekleme, taşıma ve silme sayısı
+  zaman   INTEGER NOT NULL DEFAULT 0,   -- son kayıt yazma, ms (silinip yeniden yazılan hesapta en az ara)
+  silindi INTEGER NOT NULL DEFAULT 0    -- hesap silme anı, ms (öbür cihazdaki eski oturum hesap_bagli satırını geri yazmasın)
+);

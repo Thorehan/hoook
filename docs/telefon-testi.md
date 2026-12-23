@@ -495,6 +495,16 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 142. Kalıcı giriş düzeltmeleri (v0.99.156, Görev 68, 10 dk; göç 007 ve Worker dağıtıldıktan sonra)
+
+Adres `?giris=1`. Gerçek hesapla denendiği için yalnız Fable haber verince.
+
+1. Ayarlar → Hesabı sil → Google ile doğrula ve sil: Google'dan dönünce hemen silinmez, "Son onay" çıkar. "Vazgeç"e bas: hesap yerinde mi?
+2. Aynısını yap, onay penceresinde 10 dakikadan uzun bekle, sonra "Kalıcı olarak sil": yeniden doğrulama istemeli.
+3. Google hesap seçtirirken parola soruyor mu, yoksa yalnız seçtiriyor mu? (Not al, ikisi de olabilir.)
+4. İkinci telefonda bölüm geç, birinciye dön: oyun kendiliğinden yenilenip yeni ilerlemeyi göstermeli; koşu ortasında yenilenmemeli.
+5. "Önceki kayda dön": yedek açılıyor mu, bir kez daha basınca eskisine dönüyor mu?
+
 ## 141. Askıda takımı: sayfalar (v0.99.155, Görev 66 Dilim 4, 5 dk)
 `?takim=1` ile aç.
 - [ ] Profil: sayılar ilk bakışta okunuyor mu? Rekor duvarında oynadığın günler ayrılıyor mu?

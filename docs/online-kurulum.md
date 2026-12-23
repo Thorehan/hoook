@@ -132,3 +132,17 @@ Geri dönüş: `npx wrangler@4 rollback`. Bu, tetikleyiciyi kaldırmaz; eski sü
 3. `/hesap/saglik` yanıtı `{"ok":true,"kayit":true}` olmalı; `/oda/saglik` eskisi gibi.
 
 Ters sırada bozulan yok: tablo yokken kayıt uçları 503 döner. Geri dönüş: `npx wrangler@4 rollback`. Tabloları silmek oyuncuların sunucudaki kayıtlarını da siler. Ayrıntı [kalici-giris.md](kalici-giris.md) §11.
+
+## Göç 007 · hesap sınırı ve bağlı hesap işareti
+
+`sunucu/` klasöründe, bu sırayla:
+
+1. `npx wrangler@4 d1 execute hoook-skor --remote --file=goc/007-hesap-sinir.sql` (yalnız iki yeni tablo ekler, iki kez koşsa da olur)
+2. `npx wrangler@4 deploy`
+3. `/hesap/saglik` eskisi gibi `{"ok":true,"kayit":true}` olmalı; sonra oyun yayınlanır.
+
+Ters sırada bozulan yok: tablolar yokken sınırlar ve bağlı hesap eskisi gibi yalnız `kayit` satırından okunur. Ayrıntı [kalici-giris.md](kalici-giris.md) §14.
+
+## Yerelde Worker
+
+Üretim ayarında (`wrangler.toml` → `KOKENLER`) yalnız yayındaki sayfa izinli. Yerel sayfa (`http://localhost:8766`) gerçek Worker'ın yanıtlarını okuyamaz. `npm run yerel` (`sunucu/`) kökeni komut satırından verir; `tools/sahte-sunucu.js` kendi listesini kullanır.

@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Hoook skor sunucusu (Cloudflare Worker + D1)",
   "scripts": {
-    "yerel": "npx wrangler@4 dev",
+    "yerel": "npx wrangler@4 dev --var KOKENLER:http://localhost:8766",
     "yayinla": "npx wrangler@4 deploy"
   }
 }

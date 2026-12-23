@@ -69,7 +69,7 @@ Firebase bağlama çağrısını `FEDERATED_USER_ID_ALREADY_LINKED` ile reddeder
 > [Hesaptakiyle devam et] [Bu telefondakiyle devam et] [Vazgeç]
 
 - Daha ileride olan kart üstte ve birincil düğmededir.
-- Seçilmeyen kayıt silinmez, sunucuda **30 gün yedek** durur ve Ayarlar'dan bir kez geri alınabilir.
+- Seçilmeyen kayıt silinmez, sunucuda **30 gün yedek** durur ve Ayarlar'dan geri alınabilir. Yedek tek yuvalıdır: yalnız sonuncusu durur, yeni yedek ya da geri alma öncekinin yerine geçer.
 - İki kayıt birleştirilmez: harcanmış ateşböceği ve altın iki kez sayılır, alınmış pass ödülü yeniden alınır.
 - **Rank birleşmez**, Google hesabındaki geçerlidir. Yoksa zayıf bir yan hesapla rank taşınabilir.
 - **Yarış ödülleri birleşir** (yalnız görünüştür, kazanılmıştır), sayaçlarda büyük olan kalır. Bunun için sunucu iki belgeyi birden ister; oyuncu başkasının ödülünü alamaz.
@@ -232,9 +232,9 @@ Kod `sunucu/src/hesap.js`, göç `sunucu/goc/006-kayit.sql` (tablolar `kayit`, `
 | `GET /hesap/kayit` (`?ozet=1`) | hesaptaki kayıt ya da yalnız kart bilgisi |
 | `POST /hesap/kayit` `{ taban, veri, ozet, sec }` | yazar; `taban` hesaptaki sürüm değilse 409, hiçbir şey yazılmaz |
 | `POST /hesap/yedek` | hesaptaki seçildi: telefondaki kayıt yedeğe |
-| `POST /hesap/geri` | yedek ile kayıt yer değiştirir (plandaki "bir kez"in yerine: hiçbiri kaybolmaz, 30 gün içinde yine dönülebilir) |
+| `POST /hesap/geri` | yedek ile kayıt yer değiştirir (plandaki "bir kez"in yerine: ikisi de durur, 30 gün içinde yine dönülebilir; araya yeni bir çakışma girerse eski yedek gider) |
 | `POST /hesap/tasi` `{ eski }` | misafirin yarış ödülleri ve açık tahtadaki puanı bağlı hesaba; rank taşınmaz; misafirin satırları silinir |
-| `POST /hesap/sil` `{ onay: true }` | bu kimliğin bütün satırları (bağlı ve misafir) |
+| `POST /hesap/sil` `{ onay: true }` | bu kimliğin bütün satırları (bağlı ve misafir); bağlı hesapta son 10 dakikada giriş şart (§14) |
 
 - **Kim:** kayıt uçları yalnız bağlı hesaba açık. "Bağlı" bilgisi Firebase'in imzaladığı belgeden okunur, istemcinin sözünden değil.
 - **Ezme yok:** sürüm tutmazsa, bölüm sayısı geri gidiyorsa ya da eski sürümlü sayfa yeni biçimli kaydı yazıyorsa 409. Oyuncu kartta seçtiyse (`sec`) eski kayıt aynı işlemde yedeğe geçer.
@@ -251,10 +251,10 @@ Kod `js/hesap.js` (kurallar, ekransız) ve `js/hesap-ekran.js` (pencereler), tes
 |---|---|
 | Misafir bağlar, hesap yeni | Aynı kimlik kalır; kayıt hesaba yazılır |
 | Yeni telefon, boş oyun | Hesaptaki kayıt gelir, soru çıkmaz |
-| Telefonda da hesapta da ilerleme var | İki kart (bölüm, yıldız, son oyun); ileride olan üstte ve seçili. Seçilmeyen 30 gün yedekte, Ayarlar → Hesap → "Önceki kayda dön" |
+| Telefonda da hesapta da ilerleme var | İki kart (bölüm, yıldız, son oyun); ileride olan üstte ve seçili. Seçilmeyen 30 gün yedekte (yalnız sonuncusu), Ayarlar → Hesap → "Önceki kayda dön" |
 | "Şimdi değil" | Oyun telefondaki kayıtla sürer, hesaba yazılmaz; Ayarlar'da seçim bekler |
 | Çıkış | Önce son ilerleme hesaba yazılır; yazılamazsa çıkılmaz. Telefon sıfırdan başlayan misafir olur (bunu düğmenin üstündeki yazı söyler). `?kanca` gibi deneme modlarının kayıtları da silinir |
-| Hesabı sil | Google ile yeniden doğrulama ister; başka hesap seçilirse hiçbir şey silinmez. Telefondaki ilerleme yalnız anahtar açılırsa silinir |
+| Hesabı sil | Google ile yeniden doğrulama ister, dönünce son onayı sorar; başka hesap seçilirse hiçbir şey silinmez. Telefondaki ilerleme yalnız anahtar açılırsa silinir |
 | Oturum bitti / hesap başka yerden silindi | Yeni hesap açılmaz, ilerleme telefonda durur, yeniden giriş istenir |
 
 - **Ne zaman yazılır:** sonuç kartında ve menüde en sık 5 dakikada bir, arka plana geçince en sık 1 dakikada bir, yalnız anlamlı değişiklikte (bölüm, yıldız, altın, eşya, pass, rank). Günde 40 yazmadan sonra 15 dakikada bir.
@@ -273,3 +273,26 @@ Kod `js/hesap.js` (kurallar, ekransız) ve `js/hesap-ekran.js` (pencereler), tes
 - **Dürüstlük notu:** D1'in otomatik geri yükleme geçmişi ücretsiz planda 7, ücretli planda 30 gün (Cloudflare "Time Travel"); metin "en çok 30 gün" der. Firebase silinen hesabı yedeklerinden 180 gün içinde kaldırır.
 - **Yeniden bakılacak:** çıkış, deneme modlarının kayıtlarını da siler (`kuyu.kanca2`, `kuyu.kanca2.hayalet`; `js/hesap.js` → `temizle`). Bugün modlar herkese kapalı olduğu için çıkış uyarısında yazmaz. Kanca 2, hız ya da yarış kaydı herkese açılmadan önce ya hesaba taşınmalı ya da uyarıya eklenmeli.
 - **Mağaza paketi:** yüklü uygulamadaki misafir verisine bu sayfadan ulaşılamaz. **Faz C maddesi (karar 23/12, Fable):** pakette Ayarlar'ın sonundaki "Çevrimiçi verilerimi sil" `?giris=1` olmadan herkese açılır.
+
+## 14 · Güvenlik incelemesi düzeltmeleri
+
+Göç `sunucu/goc/007-hesap-sinir.sql` (tablolar `hesap_bagli`, `hesap_sinir`). Göç yokken Worker önceki gibi çalışır.
+
+**Sunucu**
+- **Sayaç silmeyle sıfırlanmaz.** Yazma, yedekleme, geri alma, taşıma ve silme aynı günlük sayaçta (`hesap_sinir`): kendiliğinden yazma 80'e, oyuncunun başlattığı yazma (çakışma seçimi, çıkıştan önceki son kayıt, geri alma) ve yedekleme 90'a, taşıma 100'e, silme 120'ye kadar. Üstteki paylar, sınırı dolan oyuncu yine çıkabilsin ve hesabını silebilsin diye.
+- **Karar, silinince sayaç ne olur:** satır durur ama kimliği içermez; anahtar `kimlik + gün`ün tek yönlü özetidir, ertesi gün başka anahtar oluşur. Satır günlük temizlikte, en çok 2 gün sonra silinir. Gizlilik metninde ve silme sayfasında yazar.
+- **Okuma** (`GET /hesap/kayit`): 10 dakikada en çok 60. Bellekte, Worker örneği başına sayılır (her okuma için veritabanına yazmak ücretsiz yazma sınırını yerdi); bu yüzden kesin değil, kaba bir sınırdır.
+- **Yazma maliyeti:** her kayıt artık 2 satır yazar (kayıt ve sayaç). §3'teki günde ~12.500 etkin bağlı oyuncu tahmini satır yazmada ~6.250'ye iner.
+- **Bağlı işareti** (`hesap_bagli`): bağlı hesabın ilk `/hesap/` isteğinde yazılır. Kaydı hiç yazılmamış bağlı hesabın ödülleri de hareketsizlikten silinmez. Hesapla birlikte silinir; silinen hesabın öbür cihazdaki eski oturumu işareti geri yazamaz.
+- **Silme için yeni giriş:** bağlı hesapta belgenin `auth_time` değeri en çok 10 dakika önce olmalı, yoksa 403 `yeniden-giris`. Belge yenilenince `auth_time` değişmez, bu yüzden oyuncu yeniden Google'a gider. Misafirde şart yok.
+- **Geri alma** tek işlemdir: yedek okunduktan sonra değiştiyse takas olmaz (409 `yedek`).
+- **Google anahtarları:** listede olmayan `kid` gelirse anahtarlar bir kez yeniden çekilir, Worker örneği başına en sık 5 dakikada bir.
+- **Köken:** üretimde yalnız `https://thorehan.github.io`. Yerel çalıştırma `docs/online-kurulum.md` → Yerelde Worker.
+
+**Oyun**
+- Hesaptan kayıt inince sayfa her yolda yenilenir: arka plandaysa öne dönünce, hesap penceresi açıksa kapanınca, koşu sürüyorsa bitince. Yenileme beklerken koşuya başlanabilen bir ara kalmadı.
+- Hesaptaki kayıt telefondakinin yerine geçmeden önce yedeğin yazıldığı (200) kesinleşir; yazılamazsa telefondaki kayıt durur. Soru çıkmayan yolda da, telefonda gönderilmemiş bir şey (alınan ödül, altın, ad) varsa önce yedeğe yazılır. Bu otomatik yedek de aynı tek yuvaya gider, önceki yedeğin yerine geçer.
+- Google'dan silmek için dönünce son onay penceresi çıkar. Onay 10 dakikayı geçerse yeniden Google. İstek `max_age=0` taşır; Google'ın OpenID belgesindeki parametre listesinde bu yok (23/12/2026), yok sayılabilir. Asıl denetim Firebase'in `auth_time` değeridir; Google parola sormadan hesap seçtirirse yine yeni giriş sayılır.
+- Taşımayı sunucu reddederse (400) misafir hesabı silinmez, not durur; en sık saatte bir, en çok 5 kez denenir. Ret çıkışı engellemez.
+- Silme yarım kalırsa "silindi" denmez; "telefondakini de sil" seçimi saklanır.
+- Geri almadan önce yedeğin bu cihazda açılabildiği denenir (`GET /hesap/kayit?ozet=1&yedek=1`).

@@ -8,8 +8,9 @@ compatibility_date = "2026-11-01"
 [vars]
 # Firebase proje kimliği (Project settings → General → Project ID). Herkese açık bir değerdir.
 FIREBASE_PROJE = "hoook-6fed5"
-# İstek kabul edilen sayfalar (virgülle)
-KOKENLER = "https://thorehan.github.io,http://localhost:8766"
+# İstek kabul edilen sayfalar (virgülle). Yerel adres buraya yazılmaz: yerelde sunucu/package.json → "yerel" komutu kendi kökenini verir
+# (tools/sahte-sunucu.js bu dosyayı okumaz).
+KOKENLER = "https://thorehan.github.io"
 
 # v0.99.116 (Görev 43): günlük saklama temizliği (src/index.js scheduled → temizle). Saat UTC: her gün 01:17 = Türkiye 04:17. Ücretsiz katman
 # hesap başına 5 tetikleyici verir. Kapatmak için crons = [] yazıp dağıtılır (satırı silmek ya da "wrangler rollback" tetikleyiciyi kaldırmaz).

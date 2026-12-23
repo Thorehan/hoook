@@ -115,7 +115,7 @@ function kur(secenek) {
   // --koken <adres>: başka bir yerel sayfaya da izin (ör. ayrı çalışma ağacı http://localhost:8768)
   const ek = process.argv.indexOf('--koken') > 0 ? ',' + process.argv[process.argv.indexOf('--koken') + 1] : '';
   const ag = secenek.ag || { gecikme: +arg('--gecikme', 0), titreme: +arg('--titreme', 0), kayip: +arg('--kayip', 0) };
-  const belgeOku = b => { const m = /^(sahte|bagli)\.([\w-]{1,64})$/.exec(b); return m ? { uid: m[2], bagli: m[1] === 'bagli' } : null; }; // "bagli.<uid>": Google'a bağlı hesap (v0.99.140)
+  const belgeOku = b => { const m = /^(sahte|bagli)\.([\w-]{1,64})(?:\.(\d+))?$/.exec(b); return m ? { uid: m[2], bagli: m[1] === 'bagli', giris: +m[3] || 0 } : null; }; // "bagli.<uid>.<giriş anı, sn>": Google'a bağlı hesap (v0.99.140); belge yenilenince giriş anı aynı kalır (auth_time)
   const DB = d1(db), dogrula = async b => { const k = belgeOku(b); return k ? k.uid : null; }; // sahte Firebase: belge "sahte.<uid>", yenileme belgesi "yenile.<uid>"
   const N = sahteNesneler(secenek.odaModul || require('../sunucu/src/oda.js'), { DB }, dogrula);
   const env = { DB, FIREBASE_PROJE: 'yerel', KOKENLER: 'http://localhost:8766,http://127.0.0.1:8766' + ek, ODA: N.ODA, KUYRUK: N.KUYRUK };
@@ -144,8 +144,8 @@ function kur(secenek) {
           let b, g; try { b = JSON.parse(govde); g = JSON.parse(Buffer.from(new URLSearchParams(b.postBody).get('id_token').split('.')[1], 'base64url').toString()); } catch (e) { return fbHata(res, 'INVALID_IDP_RESPONSE : okunamadı'); }
           const mis = b.idToken ? belgeOku(b.idToken) : null, var_ = google.get(g.sub); if (b.idToken && (!mis || silinen.has(mis.uid))) return fbHata(res, 'USER_NOT_FOUND');
           if (mis && var_ && var_ !== mis.uid) return fbHata(res, 'FEDERATED_USER_ID_ALREADY_LINKED');
-          const uid = var_ || (mis ? mis.uid : 'google-' + g.sub + '-' + (++sayac)); google.set(g.sub, uid); eskiGiris.delete(uid);
-          return yanit(res, 200, { localId: uid, idToken: 'bagli.' + uid, refreshToken: 'yenileb.' + uid, expiresIn: '3600', isNewUser: !var_ && !mis });
+          const uid = var_ || (mis ? mis.uid : 'google-' + g.sub + '-' + (++sayac)); google.set(g.sub, uid); eskiGiris.delete(uid); const an = '.' + Math.floor(saat() / 1000);
+          return yanit(res, 200, { localId: uid, idToken: 'bagli.' + uid + an, refreshToken: 'yenileb.' + uid + an, expiresIn: '3600', isNewUser: !var_ && !mis });
         }
         if (u.pathname === '/v1/accounts:delete') {
           let k = null; try { k = belgeOku(JSON.parse(govde).idToken); } catch (e) { /* */ } if (!k) return fbHata(res, 'INVALID_ID_TOKEN'); if (silinen.has(k.uid)) return fbHata(res, 'USER_NOT_FOUND');
@@ -154,8 +154,8 @@ function kur(secenek) {
         }
         if (u.pathname === '/v1/token') {
           const rt = new URLSearchParams(govde).get('refresh_token') || '';
-          const rb = /^yenileb\.(.+)$/.exec(rt); if (silinen.has(rb ? rb[1] : rt.slice(7))) return fbHata(res, 'USER_NOT_FOUND');
-          if (rb) return yanit(res, 200, { id_token: 'bagli.' + rb[1], refresh_token: rt, expires_in: '3600', user_id: rb[1] });
+          const rb = /^yenileb\.([\w-]+)(\.\d+)?$/.exec(rt); if (silinen.has(rb ? rb[1] : rt.slice(7))) return fbHata(res, 'USER_NOT_FOUND');
+          if (rb) return yanit(res, 200, { id_token: 'bagli.' + rb[1] + (rb[2] || ''), refresh_token: rt, expires_in: '3600', user_id: rb[1] });
           if (!rt.startsWith('yenile.')) return yanit(res, 400, { error: { message: 'INVALID_REFRESH_TOKEN' } });
           const uid = rt.slice(7); return yanit(res, 200, { id_token: 'sahte.' + uid, refresh_token: rt, expires_in: '3600', user_id: uid });
         }
