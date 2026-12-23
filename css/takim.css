@@ -1,6 +1,7 @@
 /* =====================================================================
    v0.99.148 · Askıda takımı (Fable Görev 66; vitrin/pencere-takimi.html yön B). Yalnız ?takim=1'de yüklenir (js/gorunum.js), her kural
    html.takim altındadır. Yapıyı js/takim.js kurar. Nesneler (--tk-halka, --tk-kanca, --tk-ip) koşudaki halka, kanca ve ipin aynısıdır.
+   v0.99.149: içinde işaret olan halka --tk-genis'tir (ince kenar); işaret iç boşluğun en çok %60'ı. Oranı tools/takim-test.js ölçer.
    Renk: levhalar koyu ahşap, ışığı Fener'in zeminindeki gibi üstten alır; ekranın zemini Fener'de kalır.
    #tk diye bir öğe yok: :is(.tk-pen, #tk) seçiciyi Fener'in kimlikli kurallarının (html.cila #ekAyarlar …) önüne geçirir.
    Hareket: açılışta tek küçük salınım (döner, büyümez), basınca iner, kanca ipi gerer. Hareket azaltmada yalnız solma.
@@ -25,8 +26,8 @@ html.takim .katman-ust.pano:is(.tk-pen, #tk) .pano-tabela::after, html.takim .ek
 
 /* ---------- kapatma ve geri: bakır halka, içinde kalın işaret ---------- */
 html.takim .katman-ust.pano:is(.tk-pen, #tk) .kart > button.tk-kapat, html.takim .ekran:is(.tk-sayfa, #tk) .sayfa-ust > button.ps-geri { display: grid; place-items: center; width: 54px; min-width: 54px; height: 54px; min-height: 54px; margin: 0; padding: 0; border: 0 !important; border-radius: 50%;
-  background: var(--tk-halka) center / contain no-repeat, radial-gradient(circle, #2a1a17 0 17px, transparent 18px) !important; box-shadow: none; color: var(--tk-krem); transition: transform 80ms; }
-html.takim :is(.tk-pen, #tk) .kart > button.tk-kapat svg, html.takim :is(.tk-sayfa, #tk) .sayfa-ust > button.ps-geri svg { width: 20px; height: 20px; }
+  background: var(--tk-genis) center / contain no-repeat, radial-gradient(circle at 50% 28px, #2a1a17 0 18px, transparent 19px) !important; box-shadow: none; color: var(--tk-krem); transition: transform 80ms; }
+html.takim :is(.tk-pen, #tk) .kart > button.tk-kapat svg, html.takim :is(.tk-sayfa, #tk) .sayfa-ust > button.ps-geri svg { width: 20px; height: 20px; margin-top: 2px; }
 html.takim .katman-ust.pano:is(.tk-pen, #tk) .kart > button.tk-kapat { position: absolute; z-index: 3; right: -8px; top: -30px; }
 html.takim .katman-ust.pano:is(.tk-pen, #tk) .kart > button.tk-kapat[hidden] { display: none; }
 html.takim :is(.tk-pen, #tk) .kart > button.tk-kapat.bas, html.takim :is(.tk-sayfa, #tk) .sayfa-ust > button.ps-geri.bas { transform: translateY(3px); }
@@ -59,12 +60,12 @@ html.takim .katman-ust.pano:is(.tk-pen, #tk) .tk-serit .hs-not { margin: 0 0 -4p
 html.takim .katman-ust.pano:is(.tk-pen, #tk) .hs-ic, html.takim .katman-ust.pano:is(.tk-pen, #tk) .tk-form { display: block; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
 
 /* ---------- anahtar: iki halka; kanca karşı halkaya geçince ip gerilir, halka TAM altını olur ---------- */
-html.takim :is(.tk-an, #tk) .anahtar, html.takim :is(.tk-pen, #tk) .anahtar { position: relative; flex: none; width: 70px; height: 44px; margin: 0; padding: 0; border: 0 !important; border-radius: 12px; background: none !important; box-shadow: none !important; transform: none; }
-html.takim :is(.tk-an, #tk) .anahtar i, html.takim :is(.tk-pen, #tk) .anahtar i { position: absolute; left: 0; top: 5px; width: 70px; height: 34px; border-radius: 0; box-shadow: none; transform: none !important; background: var(--tk-halka) 0 50% / 34px 34px no-repeat, var(--tk-halka-kul) 100% 50% / 34px 34px no-repeat; }
-html.takim :is(.tk-an, #tk) .anahtar i::before, html.takim :is(.tk-pen, #tk) .anahtar i::before { content: ''; position: absolute; z-index: 1; left: 3px; top: 4px; width: 26px; height: 26px; background: var(--tk-kanca) center / contain no-repeat; transition: transform 200ms cubic-bezier(.3, .7, .3, 1); }
-html.takim :is(.tk-an, #tk) .anahtar i::after, html.takim :is(.tk-pen, #tk) .anahtar i::after { content: ''; position: absolute; left: 16px; top: 13px; width: 38px; height: 8px; background: linear-gradient(var(--tk-k) 0 1.6px, #eadfc4 1.6px 6.4px, var(--tk-k) 6.4px); clip-path: inset(0 100% 0 0); transition: clip-path 200ms cubic-bezier(.3, .7, .3, 1); }
-html.takim :is(.tk-an, #tk) .anahtar[aria-checked="true"] i, html.takim :is(.tk-pen, #tk) .anahtar[aria-checked="true"] i { background-image: var(--tk-halka), var(--tk-halka-tam); filter: drop-shadow(0 0 5px rgba(255, 211, 106, .6)); }
-html.takim :is(.tk-an, #tk) .anahtar[aria-checked="true"] i::before, html.takim :is(.tk-pen, #tk) .anahtar[aria-checked="true"] i::before { transform: translateX(38px); }
+html.takim :is(.tk-an, #tk) .anahtar, html.takim :is(.tk-pen, #tk) .anahtar { position: relative; flex: none; width: 80px; height: 44px; margin: 0; padding: 0; border: 0 !important; border-radius: 12px; background: none !important; box-shadow: none !important; transform: none; }
+html.takim :is(.tk-an, #tk) .anahtar i, html.takim :is(.tk-pen, #tk) .anahtar i { position: absolute; left: 0; top: 2px; width: 80px; height: 40px; border-radius: 0; box-shadow: none; transform: none !important; background: var(--tk-genis) 0 50% / 40px 40px no-repeat, var(--tk-genis-kul) 100% 50% / 40px 40px no-repeat; }
+html.takim :is(.tk-an, #tk) .anahtar i::before, html.takim :is(.tk-pen, #tk) .anahtar i::before { content: ''; position: absolute; z-index: 1; left: 12.5px; top: 13px; width: 15px; height: 15px; background: var(--tk-kanca) center / contain no-repeat; transition: transform 200ms cubic-bezier(.3, .7, .3, 1); }
+html.takim :is(.tk-an, #tk) .anahtar i::after, html.takim :is(.tk-pen, #tk) .anahtar i::after { content: ''; position: absolute; left: 31px; top: 17px; width: 24px; height: 7px; background: linear-gradient(var(--tk-k) 0 1.4px, #eadfc4 1.4px 5.6px, var(--tk-k) 5.6px); clip-path: inset(0 100% 0 0); transition: clip-path 200ms cubic-bezier(.3, .7, .3, 1); }
+html.takim :is(.tk-an, #tk) .anahtar[aria-checked="true"] i, html.takim :is(.tk-pen, #tk) .anahtar[aria-checked="true"] i { background-image: var(--tk-genis), var(--tk-genis-tam); filter: drop-shadow(0 0 5px rgba(255, 211, 106, .6)); }
+html.takim :is(.tk-an, #tk) .anahtar[aria-checked="true"] i::before, html.takim :is(.tk-pen, #tk) .anahtar[aria-checked="true"] i::before { transform: translateX(40px); }
 html.takim :is(.tk-an, #tk) .anahtar[aria-checked="true"] i::after, html.takim :is(.tk-pen, #tk) .anahtar[aria-checked="true"] i::after { clip-path: inset(0); }
 
 /* ---------- ekran: Fener zemini, tepede kirişe asılı başlık ---------- */
@@ -75,21 +76,22 @@ html.takim .ekran:is(.tk-sayfa, #tk) .sayfa-ust > h2 { grid-column: 2; justify-s
 html.takim .ekran:is(.tk-sayfa, #tk) .sayfa-ust > button.ps-geri { grid-column: 1; grid-row: 1; margin: 0; }
 html.takim .tk-eski[hidden] { display: none; }
 
-/* ---------- üç büyük halka: ses, müzik, titreşim (kapalıyken ip kopuk, halka kül) ---------- */
+/* ---------- asılı üç küçük levha: ses, müzik, titreşim. Kapalı: ip kopuk, levha düşmüş, eğik ve kül rengi, simgenin üstü çizili ---------- */
 html.takim :is(.tk-ayar, #tk) { position: relative; width: 100%; max-width: 420px; margin: 0 auto; isolation: isolate; }
 html.takim .tk-tuslar { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 32px 6px 18px; }
 html.takim .tk-tuslar::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 14px; border-radius: 4px; background: linear-gradient(180deg, #8a5733, #54331f); box-shadow: 0 0 0 3px var(--tk-k), inset 0 2px 0 rgba(255, 214, 160, .3); }
 html.takim :is(.tk-tus, #tk) { position: relative; display: grid; justify-items: center; gap: 4px; cursor: pointer; }
 html.takim :is(.tk-tus, #tk)::before { content: ''; position: absolute; top: -12px; left: 50%; width: 8px; height: 22px; margin-left: -4px; background: var(--tk-ip) 0 0 / 8px 12px; }
-html.takim :is(.tk-tus, #tk) .anahtar { position: relative; display: grid; place-items: center; width: 84px; height: 84px; margin: 0; padding: 0; border: 0 !important; border-radius: 50%; box-shadow: none !important; transition: transform 160ms cubic-bezier(.3, .7, .3, 1);
-  background: var(--tk-halka) center / contain no-repeat, radial-gradient(circle, #ffe0a0, #f58a35 23px, transparent 24px) !important; }
-html.takim :is(.tk-tus, #tk) .anahtar > i { display: none; } html.takim :is(.tk-tus, #tk) .tk-ik { position: absolute; left: 25px; top: 26px; width: 34px; height: 34px; }
-html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="true"] { filter: drop-shadow(0 0 9px rgba(255, 150, 64, .55)); }
-html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="false"] { background: var(--tk-halka-kul) center / contain no-repeat, radial-gradient(circle, #2a1d1b 23px, transparent 24px) !important; transform: translateY(7px) rotate(9deg); }
-html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="false"]::after { content: ''; position: absolute; left: 50%; top: 50%; width: 42px; height: 5px; margin: -4px 0 0 -21px; border-radius: 3px; background: var(--tk-krem); box-shadow: 0 0 0 2.5px var(--tk-k); transform: rotate(-45deg); }
+html.takim :is(.tk-tus, #tk) .anahtar { position: relative; display: block; width: 84px; height: 84px; margin: 0; padding: 0; border: 0 !important; border-radius: 12px; box-shadow: none !important; background: var(--tk-halka) 50% 0 / 26px 26px no-repeat !important; transform-origin: 50% 12px; transition: transform 160ms cubic-bezier(.3, .7, .3, 1); }
+html.takim :is(.tk-tus, #tk) .anahtar > i { display: none; } html.takim :is(.tk-tus, #tk) .tk-ik { position: absolute; left: 23px; top: 27px; width: 38px; height: 38px; }
+html.takim :is(.tk-tus, #tk) .anahtar::before { content: ''; position: absolute; left: 3px; top: 18px; width: 78px; height: 56px; border-radius: 12px; background: radial-gradient(70% 80% at 50% 48%, rgba(255, 200, 120, .85), rgba(255, 160, 80, 0) 100%), linear-gradient(180deg, #a9703f, #7c4a2a); box-shadow: 0 0 0 3px var(--tk-k), 0 4px 0 1px #45271a, 0 4px 0 4px var(--tk-k), inset 0 2px 0 rgba(255, 232, 190, .55); }
+html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="true"] { filter: drop-shadow(0 0 9px rgba(255, 150, 64, .5)); }
+html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="false"] { background-image: var(--tk-halka-kul) !important; transform: translateY(3px) rotate(7deg); }
+html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="false"]::before { background: linear-gradient(180deg, #5a534e, #403a37); box-shadow: 0 0 0 3px var(--tk-k), 0 4px 0 1px #262220, 0 4px 0 4px var(--tk-k), inset 0 2px 0 rgba(255, 245, 235, .16); }
+html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="false"]::after { content: ''; position: absolute; left: 50%; top: 46px; width: 50px; height: 5px; margin: -2.5px 0 0 -25px; border-radius: 3px; background: var(--tk-krem); box-shadow: 0 0 0 2.5px var(--tk-k); transform: rotate(-45deg); }
 html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="false"] .tk-ik { opacity: .6; }
 html.takim :is(.tk-tus, #tk):has([aria-checked="false"])::before { height: 11px; border-radius: 0 0 4px 1px; }
-html.takim :is(.tk-tus, #tk) .anahtar.bas { transform: translateY(4px); }
+html.takim :is(.tk-tus, #tk) .anahtar.bas { transform: translateY(4px); } html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="false"].bas { transform: translateY(6px) rotate(7deg); }
 html.takim :is(.tk-tus, #tk) b { padding: 0 6px; color: var(--tk-krem); font: 700 17px/22px var(--g-font-baslik); }
 
 /* ---------- tek büyük levha: iki ipe asılı, satırlar ince ayraçla, öbekler tahta ek yeriyle ayrılır ---------- */
@@ -120,8 +122,8 @@ html.takim .katman-ust.pano:is(.tk-pen, #tk) #adHak { display: block; margin: 14
 html.takim :is(.tk-pen, #tk) .yedek-hata { margin: 10px 0 0; color: #ffc0ae; } html.takim :is(.tk-pen, #tk) .yedek-hata:empty { display: none; }
 html.takim .tk-diller { display: grid; gap: 4px; } html.takim .katman-ust.pano:is(.tk-pen, #tk) .tk-diller button.dil-sec { display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; min-height: 56px; margin: 0; padding: 4px 8px; border: 0 !important; border-radius: 10px; background: none !important; box-shadow: none; color: var(--tk-krem); transform: none; }
 html.takim .katman-ust.pano:is(.tk-pen, #tk) .tk-diller button.dil-sec.bas { background: rgba(20, 9, 8, .3) !important; }
-html.takim .tk-diller b { font: 700 20px/26px var(--g-font-baslik); } html.takim .tk-diller i { flex: none; width: 42px; height: 42px; background: var(--tk-halka-kul) center / contain no-repeat; }
-html.takim .tk-diller [aria-checked="true"] i { background: radial-gradient(circle, #ffe9b0, #f58a35 9px, transparent 10px), var(--tk-halka-tam) center / contain no-repeat; filter: drop-shadow(0 0 5px rgba(255, 211, 106, .6)); } html.takim .tk-diller [aria-checked="true"] b { color: #ffd98c; }
+html.takim .tk-diller b { font: 700 20px/26px var(--g-font-baslik); } html.takim .tk-diller i { flex: none; width: 42px; height: 42px; background: var(--tk-genis-kul) center / contain no-repeat; }
+html.takim .tk-diller [aria-checked="true"] i { background: radial-gradient(circle at 50% 21.8px, #ffe9b0, #f58a35 7px, transparent 7.8px), var(--tk-genis-tam) center / contain no-repeat; filter: drop-shadow(0 0 5px rgba(255, 211, 106, .6)); } html.takim .tk-diller [aria-checked="true"] b { color: #ffd98c; }
 html.takim .tk-kay { max-height: min(56vh, 420px); max-height: min(56dvh, 420px); margin: 0 -6px; padding: 4px 6px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: #a06a43 transparent; }
 html.takim .tk-kay .nasil { margin: 0; padding: 0 0 0 20px; color: var(--tk-krem); font: 600 15px/21px var(--g-font-govde); text-align: left; } html.takim .tk-kay .nasil li + li { margin-top: 10px; } html.takim .tk-kay .nasil b { color: #ffd98c; }
 html.takim .katman-ust.pano:is(.tk-pen, #tk) button.hs-kart { border: 0 !important; background: #2b1a17 !important; box-shadow: 0 0 0 3px var(--tk-k); } html.takim .katman-ust.pano:is(.tk-pen, #tk) button.hs-kart[aria-checked="true"] { background: #55331c !important; box-shadow: 0 0 0 3px #ffcf7a, 0 0 18px rgba(255, 190, 110, .3); }

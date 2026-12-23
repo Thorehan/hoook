@@ -33,6 +33,22 @@ ok(typeof yukle(true) === 'string', 'açık: belgeye dokunur (deneme gerçekten 
   const boy = [...s.matchAll(/font: \d+ ([\d.]+)px|font-size: ([\d.]+)px/g)].map(m => +(m[1] || m[2])); ok(boy.length > 20 && boy.every(x => [12, 13, 15, 17, 20, 24, 28, 32].includes(x)), 'yazı basamakları: ' + boy.filter(x => ![12, 13, 15, 17, 20, 24, 28, 32].includes(x)));
   ok(/\.tk-kapat[^{]*\{[^}]*width: 54px;[^}]*height: 54px/.test(s), 'kapatma halkası 54 px'); }
 
+// ---------- 3b) halka içindeki işaret: iç boşluğun en çok %60'ı, kenara değmez; asan halka oyundaki oranda ----------
+{ const s = css.replace(/\/\*[\s\S]*?\*\//g, ''), g = oku('js/game.js'), govde = (son, ek) => { const L = [...s.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => m[1].trim().endsWith(son) && (!ek || ek.test(m[2]))); return L.length ? L[L.length - 1][2] : ''; };
+  const px = (b, ad) => { const m = new RegExp('(?:^|[;\\s])' + ad + ': (-?[\\d.]+)px').exec(b); return m ? +m[1] : NaN; }, H = TK.HALKA, isaret = [];
+  const koy = (ad, halka, ic) => { const d = TK.bosluk('genis', halka), o = ic / d; isaret.push(ad + ' %' + Math.round(o * 100)); ok(o > .4 && o <= .6, ad + ': işaret / iç boşluk ' + ic + ' / ' + d.toFixed(1) + ' = %' + (o * 100).toFixed(0) + ', en çok %60'); };
+  ok(H.kosu.r === 9 && H.kosu.a === 4 && H.kosu.u === 2.8 && new RegExp('RING_R: ' + (H.kosu.r + 1) + '\\b').test(oku('js/engine.js')) && /lineWidth = 4; ctx\.strokeStyle = COL\.bakirKoyu;\s+ctx\.beginPath\(\); ctx\.arc\(x, y \+ 1, CFG\.RING_R - 1,/.test(g), 'asan halka koşudaki ölçüde (yarıçap 9)'); ok(TK.bosluk('kosu', 84) < 36 && TK.bosluk('genis', 84) > 53, 'geniş halkanın boşluğu 84 px\'te 35 yerine 53 px');
+  const kap = govde('button.ps-geri', /--tk-genis/), svg = govde('button.ps-geri svg'); ok(kap && px(kap, 'width') === 54 && px(svg, 'width') === px(svg, 'height'), 'kapatma ve geri geniş halkada, 54 px'); koy('kapatma ve geri', px(kap, 'width'), px(svg, 'width'));
+  const an = govde('.anahtar i', /--tk-genis/), kn = govde('.anahtar i::before'), h = +(/(\d+)px \d+px no-repeat/.exec(an) || [])[1], w = px(kn, 'width'); ok(px(an, 'width') === 2 * h && px(an, 'height') === h && px(govde('.anahtar', /flex: none/), 'height') >= 44, 'anahtar: iki halka yan yana, dokunma alanı 44 px'); koy('kanca', h, w);
+  ok(Math.abs(px(kn, 'left') + w / 2 - h / 2) <= .5 && Math.abs(px(kn, 'top') + w / 2 - (h / 2 + h / 56)) <= .5, 'kanca halkanın ortasında'); ok(new RegExp('translateX\\(' + h + 'px\\)').test(govde('.anahtar[aria-checked="true"] i::before')), 'açıkken öteki halkanın tam ortasında');
+  const dil = govde('.tk-diller i'), kor = +(/#f58a35 [\d.]+px, transparent ([\d.]+)px/.exec(govde('.tk-diller [aria-checked="true"] i')) || [])[1]; ok(/--tk-genis-kul/.test(dil), 'dil halkası geniş'); koy('dil koru', px(dil, 'width'), 2 * kor);
+  const dar = [...s.matchAll(/([^{}]+)\{[^{}]*var\(--tk-halka(?:-tam|-kul)?\)/g)].map(m => m[1].trim().split(/, (?=html)/).pop()); ok(dar.length === 3 && dar.every(q => /h2::after$|\.tk-tus, #tk\) \.anahtar(\[aria-checked="false"\])?$/.test(q)), 'kalın halka yalnız asar (başlık, tuş levhası): ' + dar.join(' | '));
+  // üç tuş: simge levhanın üstünde, dört yanda en az 8 px pay; kapalı hâl biçimle ayrılır
+  const T = '.tk-tus, #tk) .anahtar', b = govde(T + '::before', /content/), ik = govde('.tk-tus, #tk) .tk-ik', /left/), pay = [px(ik, 'left') - px(b, 'left'), px(b, 'left') + px(b, 'width') - px(ik, 'left') - px(ik, 'width'), px(ik, 'top') - px(b, 'top'), px(b, 'top') + px(b, 'height') - px(ik, 'top') - px(ik, 'height')];
+  ok(pay.every(x => x >= 8), 'tuş simgesinin çevresinde en az 8 px: ' + pay); ok(px(govde(T, /84px/), 'width') === 84, 'tuş 84 px');
+  const K = T + '[aria-checked="false"]'; ok(/content/.test(govde(K + '::after')) && /rotate\(-45deg\)/.test(govde(K + '::after')) && /rotate\(7deg\)/.test(govde(K)) && px(govde('.tk-tus, #tk):has([aria-checked="false"])::before'), 'height') < px(govde('.tk-tus, #tk)::before', /content/), 'height'), 'kapalı: üstü çizili, eğik, ipi kopuk (yalnız renk değil)');
+  if (!bad) console.log('  işaret / iç boşluk: ' + isaret.join(', ')); }
+
 // ---------- 4) anatomi: düğme düzeni ----------
 const D = (L, onay) => TK.duzen(L.map(x => Object.assign({ gizli: false, not: false, simge: false }, x)), onay, 'Kapat'), son = d => d.sira[d.sira.length - 1];
 const denet = (ad, L, onay) => { const d = D(L, onay), P = d.rol.filter(x => x === 'birincil').length; ok(P <= 1, ad + ': en çok bir birincil');

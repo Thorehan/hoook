@@ -3,7 +3,7 @@
   'use strict';
   var Q = new URLSearchParams(location.search), H = document.documentElement;
   var hal = { dil: Q.get('dil') === 'en' ? 'en' : 'tr', buyuk: Q.get('yazi') === 'buyuk', az: Q.get('hareket') === 'az', gizle: Q.get('sinama') === '1', kucuk: Q.get('boy') === 'kucuk',
-    ses: true, muzik: true, titresim: false, nisan: true, ad: 'Çıracı' };
+    ses: true, muzik: true, titresim: false, nisan: true, ad: 'Çıracı', tus: Q.get('tus') === 'genis' ? 'genis' : 'levha' }; // tus: Askıda'nın üç büyük tuşu (oyunda levha)
 
   // ---------- metin ----------
   var M = {
@@ -56,7 +56,9 @@
     return uri('-14 -14 28 28', (kelepce === false ? '' : '<rect x="-4.6" y="-13.6" width="9.2" height="7" rx="1" fill="' + COL.demir + '" stroke="#4a372a" stroke-width="1"/>') +
       '<g fill="none"><circle cy=".5" r="9" stroke="#0e0914" stroke-width="6.4"/><circle cy="1" r="9" stroke="' + alt + '" stroke-width="4"/><circle r="9" stroke="' + ust + '" stroke-width="2.8"/><path d="M-6.64-6.080A9 9 0 0 1 3.26-8.390" stroke="#ffe6be" stroke-opacity=".75" stroke-width="1.1" stroke-linecap="round"/></g>');
   }
-  var KANCA = '<path d="M-7 0H4M0-5L4 0L0 5" fill="none" stroke="#0e0914" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-7 0H4M0-5L4 0L0 5" fill="none" stroke="' + COL.celik + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+  // İçinde işaret taşıyan halka (v0.99.149, js/takim.js ile aynı): kenar ince, iç boşluk çapın %64'ü
+  function genis(ust, alt) { return uri('-14 -14 28 28', '<rect x="-4" y="-13.7" width="8" height="5" rx="1" fill="' + COL.demir + '" stroke="#4a372a" stroke-width=".8"/><g fill="none"><circle cy=".5" r="11" stroke="#0e0914" stroke-width="4.2"/><circle cy=".9" r="11" stroke="' + alt + '" stroke-width="2.7"/><circle cy=".2" r="11" stroke="' + ust + '" stroke-width="1.8"/><path d="M-8.1-7.24A11 11 0 0 1 4-10.05" stroke="#ffe6be" stroke-opacity=".75" stroke-width=".8" stroke-linecap="round"/></g>'); }
+  var KANCA = '<path d="M-7 0H4M0-5L4 0L0 5" fill="none" stroke="#0e0914" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-7 0H4M0-5L4 0L0 5" fill="none" stroke="#e4eae7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
   function kor(yan) { return uri('-14 -17 28 28', (yan ? '<path d="M0-16c3 4.500 7 6 6 11H-6c-1-5 3-7 6-11z" fill="#ffb03f" stroke="#0e0914" stroke-width="2"/>' : '<path d="M0-8v-4" stroke="#0e0914" stroke-width="3" stroke-linecap="round"/>') + '<circle r="8.600" fill="' + (yan ? '#ff7a2f' : COL.kul) + '" stroke="#0e0914" stroke-width="2.2"/><path d="M-5-3A6 6 0 0 1-1-6" fill="none" stroke="#fff" stroke-opacity="' + (yan ? .8 : .35) + '" stroke-width="1.8" stroke-linecap="round"/>'); }
   function duvar() { // kuyunun duvarı: screens.js → bricks ile aynı örgü, aynı yosun
     var w = 460, h = 900, c = document.createElement('canvas'), x = c.getContext('2d'), s = 11, R = 26; c.width = w; c.height = h;
@@ -66,7 +68,7 @@
     return 'url("' + c.toDataURL() + '")';
   }
   var NESNE = { '--halka': halka(COL.bakir, COL.bakirKoyu), '--halka-tam': halka(COL.tam, '#a8661e'), '--halka-kul': halka(COL.kul, '#3a3532'), '--halka-pirinc': halka(COL.pirinc, COL.pirincKoyu, false), '--halka-altin': halka('#ffe27a', '#a8661e', false),
-    '--kanca': uri('-11 -11 22 22', KANCA), '--kor-yan': kor(true), '--kor-kul': kor(false), '--duvar': duvar(),
+    '--genis': genis(COL.bakir, COL.bakirKoyu), '--genis-tam': genis(COL.tam, '#a8661e'), '--genis-kul': genis('#7d766f', '#3a3532'), '--kanca': uri('-9.8 -8.3 16.6 16.6', KANCA), '--kor-yan': kor(true), '--kor-kul': kor(false), '--duvar': duvar(),
     '--ates': uri('-10 -10 20 20', '<circle r="9.500" fill="#e8f27c" opacity=".22"/><circle r="6.500" fill="#e8f27c" opacity=".45"/><circle r="3.400" fill="#fbffd8"/>'),
     '--ip': uri('0 0 8 12', '<path fill="#0e0914" d="M0 0h8v12H0z"/><path fill="' + COL.ip + '" d="M1.6 0h4.800v12H1.600z"/><path d="M1.600 8L6.400 4M1.600 14L6.400 10M1.600 2L6.400-2" stroke="#b9a882" stroke-width="1"/>') };
   Object.keys(NESNE).forEach(function (k) { H.style.setProperty(k, NESNE[k]); });
@@ -154,8 +156,8 @@
   var gozcu = 'ResizeObserver' in window ? new ResizeObserver(function (L) { L.forEach(function (e) { var k = e.target.querySelector(':scope > .deko'); if (k) tasCiz(k); }); }) : null;
 
   // ---------- telefon ----------
-  function telefon(yon, ornek) {
-    var T = document.createElement('div'); T.className = 'tel yon-' + yon; T.dataset.yon = yon; T.dataset.ornek = ornek;
+  function telefon(yon, ornek, tus) {
+    var T = document.createElement('div'); T.className = 'tel yon-' + yon + ' tus-' + (tus || hal.tus); T.dataset.tus = tus || ''; T.dataset.yon = yon; T.dataset.ornek = ornek;
     var acik = null;
     function taslar() { if (yon === 'c') T.querySelectorAll('.pn').forEach(function (p) { tasCiz(p.querySelector('.deko')); if (gozcu) gozcu.observe(p); }); }
     function ciz() {
@@ -198,14 +200,16 @@
     c: { ad: 'Kuyu duvarı', ait: 'pencere, tırmandığın yosunlu duvarda açılmış bir oyuk. Tuğla, makara, su.', ozet: 'Çerçeve kuyunun tuğlası; içinden fener ışığı vurur.',
       m: [['Tuğla', 'sınır ve ilerleme: çerçeve, satır arası derz, dolan günler için yanan tuğlalar.'], ['Makara halkası', 'anahtar: halka rayda kayar, altın parçada açık.'], ['Su', 'geri dönüş yok: yalnız silme penceresinde yükselir. Oyunda da tek tehlike sudur.']],
       n: ['Kontrollerin maddesi en belirgin yön: taş tuş basılır, açılınca oyuğundan ışık sızar. Tehlike oyunun diliyle anlatılır.', 'En ağır görünen yön; her ekranda olursa göz yorar. Tuğla tuvalle çizildiği için çok kartlı ekranda pahalı.', 'Yaklaşık 6 dilim: duvar çerçevesi · düğmeler · pencereler · Ayarlar · Market ve Koleksiyon · Yarışma ve sonuç kartı.'] } };
+  var TUS = [['levha', 'Asılı levha', 'Oyundaki hâli (?takim=1). Simge 38 px, levhanın üstünde; halka yalnız asar ve oyundaki kalınlığını korur.'], ['genis', 'Geniş halka', 'Simge 31 px, halkanın içinde. Kenar inceldi: halka oyundakinden ince duruyor.']];
   var BOLUM = [['ayar', '1 · Ayarlar', 'Tuşlara, anahtara ve satırlara dokun. "Bağla" ve "Çevrimiçi verilerimi sil" kendi penceresini açar.'], ['sakla', '2 · Onay penceresi', 'Karartmaya ya da köşedeki çarpıya dokununca kapanır.'], ['sil', '3 · Tehlikeli onay', 'Silme sakin yerde ve ayrı renkte. Karartmaya dokunmak kapatmaz.'], ['odul', '4 · Ödül', 'Tek eylem, tek düğme.']];
   function sayfa() {
     var v = document.getElementById('vitrin');
     v.innerHTML = '<header class="v-ust"><h1>Pencere takımı</h1><p>Ayarlar ve pencereler için üç yön. Telefonda yana kaydır; "Tam ekran" ile gerçek boyunda dene.</p><div class="v-secim">' +
       [['dil', 'TR / EN'], ['buyuk', 'Büyük yazı'], ['az', 'Az hareket'], ['kucuk', '360×640'], ['gizle', 'Adı ve Çıra\'yı gizle']].map(function (s) { return '<button type="button" class="v-d" data-v="' + s[0] + '" aria-pressed="false">' + s[1] + '</button>'; }).join('') + '</div></header>' +
+      '<section class="v-bolum"><h2>Askıda · Ses, Müzik, Titreşim: iki çözüm</h2><p>Simge halkaya sıkışıyordu. Tuşlara dokun: kapanınca ip kopar, tuş eğilir, simgenin üstü çizilir. 360×640 düğmesi küçük ekranı gösterir.</p><div class="uc" tabindex="0" aria-label="İki tuş çözümü">' + TUS.map(function (u) { return '<figure><figcaption><b>' + u[1] + '</b><button type="button" class="v-d" data-tam="b" data-or="ayar" data-tus="' + u[0] + '">Tam ekran</button></figcaption><p class="v-ait">' + u[2] + '</p><div class="yuva" data-y="b" data-o="ayar" data-t="' + u[0] + '"></div></figure>'; }).join('') + '</div></section>' +
       BOLUM.map(function (b) { return '<section class="v-bolum"><h2>' + b[1] + '</h2><p>' + b[2] + '</p><div class="uc" tabindex="0" aria-label="' + b[1] + ', üç yön">' + Object.keys(YON).map(function (y) { return '<figure><figcaption><b>' + y.toUpperCase() + ' · ' + YON[y].ad + '</b><button type="button" class="v-d" data-tam="' + y + '" data-or="' + b[0] + '">Tam ekran</button></figcaption>' + (b[0] === 'ayar' ? '<p class="v-ait"><b>Hoook\'a neyle ait:</b> ' + YON[y].ait + '</p>' : '') + '<div class="yuva" data-y="' + y + '" data-o="' + b[0] + '"></div></figure>'; }).join('') + '</div></section>'; }).join('') +
       '<section class="v-bolum"><h2>Notlar</h2><div class="v-not">' + Object.keys(YON).map(function (y) { var n = YON[y].n; return '<article><h3>' + y.toUpperCase() + ' · ' + YON[y].ad + '</h3><p>' + YON[y].ozet + '</p><h4>Hangi nesne neyi gösteriyor</h4><ul>' + YON[y].m.map(function (m) { return '<li><b>' + m[0] + ':</b> ' + m[1] + '</li>'; }).join('') + '</ul><h4>Neyi çözüyor</h4><p>' + n[0] + '</p><h4>Zayıf yanı</h4><p>' + n[1] + '</p><h4>Oyuna yayma</h4><p>' + n[2] + '</p></article>'; }).join('') + '</div></section>';
-    v.querySelectorAll('.yuva').forEach(function (y) { y.appendChild(telefon(y.dataset.y, y.dataset.o)); });
+    v.querySelectorAll('.yuva').forEach(function (y) { y.appendChild(telefon(y.dataset.y, y.dataset.o, y.dataset.t)); });
     ayna();
   }
   function hepsi() { document.querySelectorAll('.tel').forEach(function (T) { T.ciz(); }); ayna(); }
@@ -215,14 +219,14 @@
   }
   function tamAc(yon, ornek) {
     var k = document.getElementById('tam'), sade = Q.get('sade') === '1'; k.hidden = false; H.classList.add('tamda');
-    k.innerHTML = sade ? '' : '<nav class="v-cubuk"><button type="button" class="v-d" data-don aria-label="Vitrine dön">' + CARPI + '</button>' + ['a', 'b', 'c'].map(function (y) { return '<button type="button" class="v-d" data-gec="' + y + '" aria-pressed="' + (y === yon) + '">' + y.toUpperCase() + '</button>'; }).join('') + '<button type="button" class="v-d" data-odul>Ödül</button></nav>';
+    k.innerHTML = sade ? '' : '<nav class="v-cubuk"><button type="button" class="v-d" data-don aria-label="Vitrine dön">' + CARPI + '</button>' + ['a', 'b', 'c'].map(function (y) { return '<button type="button" class="v-d" data-gec="' + y + '" aria-pressed="' + (y === yon) + '">' + y.toUpperCase() + '</button>'; }).join('') + '<button type="button" class="v-d" data-odul>Ödül</button>' + (yon === 'b' ? '<button type="button" class="v-d" data-tusgec>' + (hal.tus === 'levha' ? 'Levha' : 'Halka') + '</button>' : '') + '</nav>';
     k.dataset.yon = yon; k.appendChild(telefon(yon, ornek)); document.getElementById('vitrin').inert = true;
   }
   function tamKapat() { var k = document.getElementById('tam'); k.hidden = true; k.innerHTML = ''; H.classList.remove('tamda'); var v = document.getElementById('vitrin'); v.inert = false; if (!v.innerHTML) sayfa(); }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.v-d'); if (!b) return; var D = b.dataset;
     if (D.v) { if (D.v === 'dil') hal.dil = hal.dil === 'tr' ? 'en' : 'tr'; else hal[D.v] = !hal[D.v]; hepsi(); }
-    else if (D.tam) tamAc(D.tam, D.or); else if ('don' in D) tamKapat();
+    else if (D.tam) { if (D.tus) hal.tus = D.tus; tamAc(D.tam, D.or); } else if ('tusgec' in D) { hal.tus = hal.tus === 'levha' ? 'genis' : 'levha'; tamAc('b', document.querySelector('#tam .tel').acikMi() || 'ayar'); } else if ('don' in D) tamKapat();
     else if (D.gec) { var a = document.querySelector('#tam .tel').acikMi(); tamAc(D.gec, a || 'ayar'); } else if ('odul' in D) document.querySelector('#tam .tel').ac('odul');
   });
   document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ptMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f6034"/><stop offset="1" stop-color="#5b3a20"/></linearGradient><radialGradient id="ptIsik"><stop offset="0" stop-color="#ffb45e" stop-opacity=".62"/><stop offset=".6" stop-color="#ff8f43" stop-opacity=".2"/><stop offset="1" stop-color="#ff8f43" stop-opacity="0"/></radialGradient><radialGradient id="ptCam" cx=".5" cy=".6" r=".7"><stop offset="0" stop-color="#ffd98a"/><stop offset="1" stop-color="#d9782a"/></radialGradient></defs></svg>');
