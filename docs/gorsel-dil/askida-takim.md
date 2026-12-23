@@ -1,4 +1,4 @@
-# Askıda takımı (Görev 66, v0.99.148–150, yalnız `?takim=1`)
+# Askıda takımı (Görev 66, v0.99.148–151, yalnız `?takim=1`)
 
 Törehan 23/12'de vitrindeki B yönünü seçti (`vitrin/pencere-takimi.html`): arayüz oyunun halkası, kancası ve ipiyle kurulur. Kod `js/takim.js`, `css/takim.css`; anahtar `js/gorunum.js`; test `tools/takim-test.js`.
 
@@ -22,6 +22,8 @@ Törehan 23/12'de vitrindeki B yönünü seçti (`vitrin/pencere-takimi.html`): 
 | Anahtardaki kanca | 40 px geniş | 25,4 px | 15 px | %59 |
 | Dil seçimindeki kor | 42 px geniş | 26,7 px | 15,6 px | %58 |
 | Ses, müzik, titreşim | 92 px (düğme 84 px) | 52 px | 31 px | %60 |
+| Video sayacı ve onayı | 108 px | 61 / 69 px | 32 / 38 px | %52 / %55 |
+| Yenileme noktası | 26 px geniş | 16,5 px | 9,6 px | %58 |
 
 - Geniş halkanın iç boşluğu çapın %64'ü (yarıçap 11, dış çizgi 4,2); asan halkanınki %41 (9 ve 6,4). Geniş halka bu yüzden koşudaki halkadan ince durur.
 - Üç tuşta geniş halka seçildi (Törehan 23/12, son karar; v0.99.149'daki asılı levha seçilmedi). Halka 84'ten 92 px'e çıktı: kenarı 18 px, koşudaki oranla 19 px olurdu; iç boşluk çapın %56'sı. Halka düğmenin dışına taşar, satır yüksekliği değişmez. Levha karşılaştırma için vitrinde: `vitrin/pencere-takimi.html?yon=b&tus=levha`.
@@ -33,11 +35,19 @@ Törehan 23/12'de vitrindeki B yönünü seçti (`vitrin/pencere-takimi.html`): 
 - İki ana düğmeli pencerede ayrı "Vazgeç" yok; köşe halkası, geri tuşu ve Esc kapatır.
 - Karartma; harcama, silme, kayıt seçimi ve elle yazılan yedek kodunda kapatmaz, ötekilerde kapatır.
 
+## Dilim 2 (v0.99.151)
+- **Bilgi penceresi:** adının yanında küçük "i" olan satırda ada dokununca açıklama açılır, anahtara dokununca ayar değişir. Metin `index.html`'deki açıklamanın kendisidir, kısaltılmaz. Ses, Müzik, Titreşim ve Dil'in açıklaması yok: adı yetiyor.
+- **Deneme hakkı:** birincil "Video izle"; video kalmayınca tek düğme "Hikâye'ye devam" birincil olur. Yenilemeler küçük geniş halkalarda birikir.
+- **Video:** süren videoda "Vazgeç (ödül yok)" görünür kalır, köşe halkası aynı işi yapar, karartma kapatmaz (yanlış dokunuş ödülü yakmasın). Bitince ve "reklam yok"ta karartma da kapatır.
+- **İlk giriş:** dil ve ad aynı askıda; kapatma halkası yok, çünkü bu adım geçilmez. "Misafir olarak oyna" tek birincildir, Google (açıksa) üstünde ikincildir.
+- **Kapalı Ses:** ayrı, daha büyük gövdeli hoparlör; üstündeki çizgi inceldi (4 → 3 px), üç tuşta da aynı.
+- **Az hareket:** pencereler yalnız solar, ilk giriş hareketsiz açılır, anahtarlar geçişsiz değişir (ekranda bakıldı).
+
 ## Yeni pencere giydirmek
-`js/takim.js` → `PEN` listesine kimliği ve kapatma yolunu ekle; `pencereAc` her açılışta `KuyuTakim.donat` çağırır. Düğme sınıfları: `ana` birincil, `metin-btn` vazgeç, `hs-tehlike` tehlikeli.
+`js/takim.js` → `PEN` listesine kimliği ve kapatma yolunu ekle; `pencereAc` her açılışta `KuyuTakim.donat` çağırır. `esc: true`, pencerenin kendi Esc'i yoksa. Düğme sınıfları: `ana` birincil, `metin-btn` vazgeç, `hs-tehlike` tehlikeli.
 
 ## Önerilen sıra (Törehan'ın Dilim 1 tepkisine göre)
-2. Onay, bilgi ve video pencereleri; ilk giriş (dil, ad).
+2. Onay, bilgi ve video pencereleri; ilk giriş (dil, ad). **Yapıldı (v0.99.151).**
 3. Ödül: günlük giriş, kutu, altın, sezon sonu, Ranked açıldı.
 4. Profil, İstatistikler, Görevler ve pass sayfaları.
 5. Market ve Koleksiyon'un ürün sayfası, bölüm sayfası.

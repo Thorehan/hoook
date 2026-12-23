@@ -1,5 +1,6 @@
 /* Hoook · Askıda takımı (Fable Görev 66, Törehan 23/12: "bakınca bu oyunla ilgili olduğu anlaşılmalı"; vitrin/pencere-takimi.html, yön B).
    Yalnız ?takim=1 açıkken (js/gorunum.js, bu cihazda kalır; ?takim=0 kapatır); kapalıyken burada hiçbir şey çalışmaz, css/takim.css yüklenmez.
+   Dilim 2 (v0.99.151): deneme hakkı ve video pencereleri, ayar açıklamalarının bilgi penceresi, ilk giriş (dil ve ad).
    Dilim 1: ortak takım (pencere kabuğu, başlık levhası, kapatma halkası, düğme türleri, anahtar, satır levhası) + Ayarlar + Ayarlar'dan açılan pencereler.
    Halka, kanca ve ip koşudaki ölçü ve renklerle çizilir (game.js drawRing, kancaCiz, drawTamBolge). Mantık yerinde durur: var olan düğmeler yeni
    levhaya TAŞINIR (kimlikleri ve dinleyicileri aynı), hesap akışına dokunulmaz (js/hesap-ekran.js). */
@@ -14,6 +15,7 @@
     var rol = B.map(function (b, n) { return b.not ? 'not' : var_(b, 'hs-tehlike') || var_(b, 'hs-sil') || (onay && var_(b, 'ana')) ? 'tehlike' : var_(b, 'ana') || (onay && vaz[n]) ? 'birincil' : 'ikincil'; });
     // köşedeki halka "Kapat"ın yerini tutar; "Vazgeç / Sonra" yalnız tek düğmenin yanında durur
     var gor = B.map(function (b, n) { return n; }).filter(function (n) { return !B[n].not && !B[n].gizli; }), asil = gor.filter(function (n) { return !vaz[n]; });
+    if (asil.length === 1 && rol[asil[0]] === 'ikincil') rol[asil[0]] = 'birincil'; // görünen tek eylem birincildir (deneme bitti, video kalmadı: "Hikâye")
     var fazla = B.map(function (b, n) { return vaz[n] && rol[n] !== 'birincil' && asil.length > 0 && (asil.length > 1 || b.yazi === kapat); });
     var G = gor.filter(function (n) { return !fazla[n]; }), sira = B.map(function (b, n) { return n; });
     if (G.length <= 2 && !B.some(function (b) { return b.not; })) sira = sira.filter(function (n) { return rol[n] !== 'birincil'; }).concat(sira.filter(function (n) { return rol[n] === 'birincil'; }));
@@ -50,7 +52,7 @@
   function c(x, y, r) { return 'M' + (x - r) + ' ' + y + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0z'; }
   function i(p) { return '<path d="' + p + '" fill="none" stroke="' + K + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'; }
   var IK = {
-    ses: d('M7 18.500h8L26 9v30l-11-9.500H7z', KR) + l('M32 18q4 6 0 12', AM) + l('M38 12.500q8 11.500 0 23', AM),
+    ses: d('M7 18.500h8L26 9v30l-11-9.500H7z', KR) + l('M32 18q4 6 0 12', AM) + l('M38 12.500q8 11.500 0 23', AM), sesK: d('M4.500 15h12L33 4v40L16.500 33h-12z', KR) + l('M40 17q4 7 0 14', AM),
     muzik: l('M18 34V13l20-4v21', KR, 4.4) + d(c(13.5, 35, 6), AM) + d(c(33.5, 31, 6), AM),
     titresim: d('M18.500 7h11q3.500 0 3.500 3.500v27q0 3.500-3.500 3.500h-11q-3.500 0-3.500-3.500v-27q0-3.500 3.500-3.500z', KR) + i('M21.500 35h5') + l('M8.500 17q-4 7 0 14', AM) + l('M39.500 17q4 7 0 14', AM),
     ad: d('M10 13h28q4 0 4 4v17q0 4-4 4H10q-4 0-4-4V17q0-4 4-4z', KR) + d(c(24, 12.5, 4), KM, 2.8) + i('M14 24.500h20M14 31h12'),
@@ -67,6 +69,7 @@
     yedek: d('M7 27h9q1 5 8 5t8-5h9v9q0 5-5 5H12q-5 0-5-5z', KR) + l('M24 7v15M17 16l7 7 7-7', AM, 4),
     anonim: d('M8 10h32q3 0 3 3v22q0 3-3 3H8q-3 0-3-3V13q0-3 3-3z', KR) + l('M11.500 29l7-7 6 5 11-11', TU, 3.6),
     gizli: d('M24 6l16 5-1 14c-1 8-6 13-15 17-9-4-14-9-15-17L8 11z', TU) + '<circle cx="24" cy="21" r="4" fill="' + K + '"/>' + i('M24 23v7') };
+  var BIL = '<svg class="tk-i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.200" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.200v5" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/><circle cx="10" cy="5.900" r="1.400" fill="currentColor"/></svg>';
   function ik(ad) { return '<svg class="tk-ik" viewBox="3 2.500 42 43" aria-hidden="true">' + IK[ad] + '</svg>'; }
   var OK = '<svg class="tk-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var CARPI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11" fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round"/></svg>';
@@ -74,7 +77,9 @@
   // ---------- pencere kabuğu ----------
   // Dilim 1'in pencereleri. kapat: köşedeki halka (ve karartma) hangi yolu izler; karartma: false ise dışarı dokunmak kapatmaz.
   var PEN = {
-    secimKatman: { kapat: function () { $('secimKapat').click(); }, karartma: false }, // harcama: yanlış dokunuş kapatmasın
+    hakKatman: { esc: true, kapat: function () { $('hakKapat').click(); } },
+    videoKatman: { esc: true, kapat: function () { $($('videoVazgec').hidden ? 'videoTamam' : 'videoVazgec').click(); }, karartma: function () { return $('videoVazgec').hidden; } }, // süren video yanlış dokunuşla yanmasın; onay ve "reklam yok" kapanır
+    secimKatman: { esc: true, kapat: function () { $('secimKapat').click(); }, karartma: false }, // harcama: yanlış dokunuş kapatmasın
     yedekKatman: { kapat: function () { $('yedekKapat').click(); }, karartma: function () { return !$('yedekKod').value; } },
     hesapKatman: { kapat: function () { if (window.KuyuHesapEkran) window.KuyuHesapEkran.geri(); }, karartma: function (k) { return !k.querySelector('.tk-tehlike, .hs-kart, .hs-don'); } } };
   // Pencere her açılışta (ve hâli her değiştiğinde) aynı anatomiye girer: başlık levhası · sağ üstte kapatma halkası · içerik · altta düğme şeridi.
@@ -86,6 +91,7 @@
       kart.querySelector('.pano-tabela').insertAdjacentHTML('afterend', '<button type="button" class="tk-kapat" aria-label="Kapat">' + CARPI + '</button>'); x = kart.querySelector('.tk-kapat');
       x.addEventListener('click', p.kapat);
       k.addEventListener('click', function (e) { if (e.target !== k) return; if (typeof p.karartma === 'function' ? p.karartma(k) : p.karartma !== false) p.kapat(); });
+      if (p.esc) k.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); p.kapat(); } }); // ötekilerin kendi Escape'i var
     }
     x.hidden = !!kart.querySelector('.hs-don'); // iş sürerken kapanmaz
     var yer = kart.querySelector('.tk-form, .hs-ic') || kart, serit = yer.querySelector('.tk-serit');
@@ -110,7 +116,7 @@
   }
   function ac(id, b, odak) { don = b; P.ac(id); (odak || $(id).querySelector('.tk-kapat')).focus({ preventScroll: true }); }
   function kapat(id) { P.kapat(id); TK.ayar(); if (don && don.isConnected) don.focus({ preventScroll: true }); don = null; }
-  TK.geri = function () { return ['tkAd', 'tkDil', 'tkYedek', 'tkNasil'].some(function (id) { if (!P.acik(id)) return false; kapat(id); return true; }); };
+  TK.geri = function () { return ['tkBilgi', 'tkAd', 'tkDil', 'tkYedek', 'tkNasil'].some(function (id) { if (!P.acik(id)) return false; kapat(id); return true; }); };
 
   kur('tkAd', 'Oyuncu adı', '');
   (function () { // var olan form taşınır (gönderme mantığı screens.js'te); ad değiştiyse ya da ücret penceresi açıldıysa bu pencere kapanır
@@ -131,21 +137,27 @@
   kur('tkNasil', 'Nasıl oynanır', '<div class="tk-kay" tabindex="0"></div>');
   $('tkNasil').querySelector('.tk-kay').appendChild(document.querySelector('#ekAyarlar .nasil'));
 
+  // Ayar açıklamaları: metin index.html'deki uzun açıklamanın kendisidir (kısaltılmaz), satırın adına dokununca açılır
+  kur('tkBilgi', 'Bilgi', '<p class="pano-bilgi" id="tkBilgiM"></p><button type="button" class="ana">Tamam</button>');
+  $('tkBilgi').querySelector('.ana').addEventListener('click', function () { kapat('tkBilgi'); });
+  var ACIKLAMA = {}; ['nisanAnahtar', 'hayaletAnahtar', 'yaziAnahtar', 'istatGonderAnahtar', 'tamEkranBtn'].forEach(function (id) { ACIKLAMA[id] = $(id).parentNode.querySelector('div > span'); });
+
   // ---------- Ayarlar: üstte üç halka, altında iki ipe asılı tek levha ----------
   var EK = $('ekAyarlar'), IC = EK.querySelector('.sayfa-ic'), eski = document.createElement('div'); eski.className = 'tk-eski'; eski.hidden = true;
   function tus(id, ad, ikon) { return '<div class="tk-tus" data-yer="' + id + '"><b aria-hidden="true">' + ad + '</b></div>'; }
-  function an(id, ad, ikon, alt) { return '<div class="tk-satir tk-an" data-yer="' + id + '">' + ik(ikon) + '<b>' + ad + (alt ? '<small>' + alt + '</small>' : '') + '</b></div>'; }
+  function an(id, ad, ikon, alt) { return '<div class="tk-satir tk-an" data-yer="' + id + '">' + bil(id, ad, ikon, alt) + '</div>'; }
+  function bil(id, ad, ikon, alt) { return '<button type="button" class="tk-bil" data-bil="' + id + '" aria-haspopup="dialog">' + ik(ikon) + '<b><span>' + ad + '</span>' + (alt ? '<small>' + alt + '</small>' : '') + '</b>' + BIL + '</button>'; }
   function git(is, ad, ikon) { return '<button type="button" class="tk-satir" data-tk="' + is + '">' + ik(ikon) + '<b>' + ad + '</b><span class="tk-dgr" data-dgr="' + is + '" data-dil-yok></span>' + OK + '</button>'; }
   var yeni = document.createElement('div'); yeni.className = 'tk-ayar';
   yeni.innerHTML = '<div class="tk-tuslar">' + tus('sesAnahtar', 'Ses') + tus('muzikAnahtar', 'Müzik') + tus('titresimAnahtar', 'Titreşim') + '</div><div class="tk-tahta">' +
     '<div class="tk-obek">' + git('ad', 'Oyuncu adı', 'ad') + '<div class="tk-satir" data-yer="hesap">' + ik('hesap') + '<b>Hesap</b></div>' + git('dil', 'Dil', 'dil') + '</div>' +
-    '<div class="tk-obek">' + an('nisanAnahtar', 'Nişan çizgisi', 'nisan', 'Kancanın hedefi') + an('hayaletAnahtar', 'Hayalet ve rekor', 'hayalet') + an('yaziAnahtar', 'Büyük yazı', 'yazi') + '<div class="tk-satir" id="tkEkran">' + ik('ekran') + '<b>Tam ekran</b></div></div>' +
+    '<div class="tk-obek">' + an('nisanAnahtar', 'Nişan çizgisi', 'nisan', 'Kancanın hedefi') + an('hayaletAnahtar', 'Hayalet ve rekor', 'hayalet') + an('yaziAnahtar', 'Büyük yazı', 'yazi') + '<div class="tk-satir" id="tkEkran">' + bil('tamEkranBtn', 'Tam ekran', 'ekran') + '</div></div>' +
     '<div class="tk-obek">' + git('nasil', 'Nasıl oynanır', 'nasil') + git('tanitim', 'Tanıtımı yeniden izle', 'tanitim') + git('ipucu', 'İpuçlarını yeniden göster', 'ipucu') + git('istat', 'İstatistikler', 'istat') + '</div>' +
     '<div class="tk-obek">' + git('yedek', 'Yedek', 'yedek') + an('istatGonderAnahtar', 'Anonim istatistik', 'anonim', 'Kişisel veri gönderilmez') + '</div></div>';
   while (IC.firstChild) eski.appendChild(IC.firstChild);
   IC.appendChild(yeni); IC.appendChild(eski);
-  yeni.querySelectorAll('.tk-tus, .tk-an').forEach(function (y) { var a = $(y.dataset.yer); if (y.matches('.tk-tus')) { a.insertAdjacentHTML('beforeend', ik({ sesAnahtar: 'ses', muzikAnahtar: 'muzik', titresimAnahtar: 'titresim' }[a.id])); y.insertBefore(a, y.firstChild); } else y.appendChild(a);
-    y.addEventListener('click', function (e) { if (!e.target.closest('button')) a.click(); }); }); // satırın tamamı dokunulur
+  yeni.querySelectorAll('.tk-tus, .tk-an').forEach(function (y) { var a = $(y.dataset.yer); if (y.matches('.tk-tus')) { a.insertAdjacentHTML('beforeend', (a.id === 'sesAnahtar' ? ik('sesK') : '') + ik({ sesAnahtar: 'ses', muzikAnahtar: 'muzik', titresimAnahtar: 'titresim' }[a.id])); y.insertBefore(a, y.firstChild); } else y.appendChild(a);
+    y.addEventListener('click', function (e) { if (!e.target.closest('button')) a.click(); }); }); // anahtarın çevresi de çevirir; ad açıklamayı açar
   var hs = yeni.querySelector('[data-yer="hesap"]'), hy = $('hesapYazi'), hb = $('hesapBtn'); hs.querySelector('b').appendChild(hy); if (hb) { hb.className = 'tk-kucuk'; hs.appendChild(hb); }
   $('tamEkranBtn').className = 'tk-kucuk'; $('tkEkran').appendChild($('tamEkranBtn'));
   var gz = $('gizlilikBtn'), vb = $('hesapVeriBtn'); gz.className = 'tk-satir'; gz.innerHTML = ik('gizli') + '<b>Gizlilik politikası</b>' + OK; yeni.querySelector('.tk-obek:last-child').appendChild(gz);
@@ -156,12 +168,21 @@
     dil: function (b) { var k = D.aktif(); $('tkDil').querySelector('.tk-diller').innerHTML = D.DILLER.map(function (x) { return '<button type="button" class="dil-sec" role="radio" aria-checked="' + (x.kod === k) + '" data-dil="' + x.kod + '"><i></i><b>' + x.ad + '</b></button>'; }).join(''); ac('tkDil', b, $('tkDil').querySelector('[aria-checked="true"]')); },
     yedek: function (b) { ac('tkYedek', b); }, nasil: function (b) { $('tkNasil').querySelector('.tk-kay').scrollTop = 0; ac('tkNasil', b); },
     tanitim: function () { $('tanitimBtn').click(); }, ipucu: function () { $('ipucuSifirBtn').click(); }, istat: function () { $('istatBtn').click(); } };
-  yeni.addEventListener('click', function (e) { var b = e.target.closest('[data-tk]'); if (b) IS[b.dataset.tk](b); });
+  yeni.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tk]'), g = e.target.closest('[data-bil]'); if (b) IS[b.dataset.tk](b); if (!g) return;
+    $('tkBilgiB').textContent = g.querySelector('span').textContent; $('tkBilgiM').textContent = ACIKLAMA[g.dataset.bil].textContent.trim().replace(/([^.!?])$/, '$1.'); ac('tkBilgi', g, $('tkBilgi').querySelector('.ana'));
+  });
   function yaz(ad, m) { yeni.querySelector('[data-dgr="' + ad + '"]').textContent = m; }
   TK.ayar = function () { // Ayarlar açılınca, ad değişince ve pencere kapanınca (screens.js openSettings, adUygula)
     yaz('ad', (window.KuyuGame.save().profile || {}).name || ''); if (D) yaz('dil', (D.DILLER.filter(function (x) { return x.kod === D.aktif(); })[0] || {}).ad || '');
     $('tkEkran').hidden = $('tamEkranSatir').hidden || $('tamEkranBtn').hidden;
   };
+  // ---------- ilk giriş: dil ve ad aynı askıda; kapatma halkası yok (bu adım geçilmez) ----------
+  $('ekDil').classList.add('tk-ilk'); $('ekGiris').classList.add('tk-ilk');
+  (function () { // düğmeler levhanın alt şeridine: Google (açıksa) üstte, tek birincil "Misafir olarak oyna" en altta
+    var f = $('girisForm'), sos = $('girisSosyal'), s = document.createElement('div'); s.className = 'tk-serit'; var b = f.querySelector('button[type="submit"]');
+    sos.appendChild(sos.querySelector('.veya')); s.appendChild(sos); s.appendChild(b); f.appendChild(s);
+  })();
   EK.classList.add('tk-sayfa'); TK.ayar();
   document.querySelectorAll('.katman-ust:not([hidden])').forEach(TK.donat); // açılışta (Google'dan dönüş) bu dosyadan önce açılmış pencere
 })();

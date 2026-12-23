@@ -495,6 +495,14 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 138. Askıda takımı: pencereler ve ilk giriş (v0.99.151, Görev 66 Dilim 2, 5 dk)
+Aç: https://thorehan.github.io/hoook/?takim=1
+- [ ] Ayarlar'da adının yanında "i" olan satırın adına dokun: açıklama açılıyor mu? Anahtara dokununca yalnız ayar mı değişiyor? Yanlışlıkla açtığın oldu mu?
+- [ ] Sesi kapat: üstü çizili hoparlör, kapalı Titreşim kadar okunuyor mu?
+- [ ] Günlük Kuyu'da denemelerini bitir: "Denemeler bitti" penceresinde ne yapacağın belli mi?
+- [ ] Video izle: sürerken dışarı dokun (kapanmamalı), sonra "Vazgeç"e bas. Bir kez de sonuna kadar izle.
+- [ ] Gizli sekmede aynı adresi aç: dil seçimi ve ad ekranı oyunun parçası gibi mi? Klavye açılınca "Misafir olarak oyna" görünüyor mu?
+
 ## 137. Askıda takımı: Ayarlar (v0.99.150, Görev 66 Dilim 1, 10 dk)
 Aç: https://thorehan.github.io/hoook/?takim=1 (bu telefonda açık kalır; kapatmak için `?takim=0`). Asıl soru: **bakınca bu oyunun parçası gibi duruyor mu?**
 - [ ] Ana ekrandan çarka bas: ana ekrandan Ayarlar'a geçiş aynı oyun gibi mi, yoksa ahşap yabancı mı duruyor?

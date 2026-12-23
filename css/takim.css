@@ -16,13 +16,13 @@ html.takim {
 html.takim .tk-ik { flex: none; width: 34px; height: 34px; display: block; overflow: visible; }
 
 /* ---------- başlık levhası: iki halkadan asılı, her ekranda ve pencerede ortada ---------- */
-html.takim .katman-ust.pano:is(.tk-pen, #tk) .pano-tabela, html.takim .ekran:is(.tk-sayfa, #tk) .sayfa-ust > h2 { position: relative; box-sizing: border-box; width: auto; padding: 8px 32px 10px; border-radius: 12px; background: var(--tk-levha); color: var(--tk-yazi-koyu);
+html.takim .katman-ust.pano:is(.tk-pen, #tk) .pano-tabela, html.takim .ekran:is(.tk-ilk, #tk) .giris-kart > h2, html.takim .ekran:is(.tk-sayfa, #tk) .sayfa-ust > h2 { position: relative; box-sizing: border-box; width: auto; padding: 8px 32px 10px; border-radius: 12px; background: var(--tk-levha); color: var(--tk-yazi-koyu);
   box-shadow: var(--tk-levha-golge); font: 700 24px/28px var(--g-font-baslik); letter-spacing: 0; text-align: center; text-shadow: none; }
-html.takim .katman-ust.pano:is(.tk-pen, #tk) .pano-tabela::before, html.takim .katman-ust.pano:is(.tk-pen, #tk) .pano-tabela::after, html.takim .ekran:is(.tk-sayfa, #tk) .sayfa-ust > h2::before, html.takim .ekran:is(.tk-sayfa, #tk) .sayfa-ust > h2::after {
-  content: ''; position: absolute; z-index: -1; top: auto; bottom: calc(100% - 12px); width: 34px; height: 620px; margin: 0; pointer-events: none; box-shadow: none; animation: none; transform: none;
+html.takim .katman-ust.pano:is(.tk-pen, #tk) .pano-tabela::before, html.takim .katman-ust.pano:is(.tk-pen, #tk) .pano-tabela::after, html.takim .ekran:is(.tk-ilk, #tk) .giris-kart > h2::before, html.takim .ekran:is(.tk-ilk, #tk) .giris-kart > h2::after, html.takim .ekran:is(.tk-sayfa, #tk) .sayfa-ust > h2::before, html.takim .ekran:is(.tk-sayfa, #tk) .sayfa-ust > h2::after {
+  content: ''; position: absolute; z-index: -1; top: auto; bottom: calc(100% - 10px); width: 34px; height: 620px; margin: 0; pointer-events: none; box-shadow: none; animation: none; transform: none;
   background: var(--tk-halka) 50% 100% / 34px 34px no-repeat, linear-gradient(90deg, var(--tk-k) 0 1.6px, transparent 1.6px 6.4px, var(--tk-k) 6.4px) 50% 0 / 8px calc(100% - 29px) no-repeat, repeating-linear-gradient(140deg, #b9a882 0 1.2px, #eadfc4 1.2px 7px) 50% 0 / 8px calc(100% - 29px) no-repeat; }
-html.takim .katman-ust.pano:is(.tk-pen, #tk) .pano-tabela::before, html.takim .ekran:is(.tk-sayfa, #tk) .sayfa-ust > h2::before { left: 8px; right: auto; }
-html.takim .katman-ust.pano:is(.tk-pen, #tk) .pano-tabela::after, html.takim .ekran:is(.tk-sayfa, #tk) .sayfa-ust > h2::after { left: auto; right: 8px; }
+html.takim .katman-ust.pano:is(.tk-pen, #tk) .pano-tabela::before, html.takim .ekran:is(.tk-ilk, #tk) .giris-kart > h2::before, html.takim .ekran:is(.tk-sayfa, #tk) .sayfa-ust > h2::before { left: 8px; right: auto; }
+html.takim .katman-ust.pano:is(.tk-pen, #tk) .pano-tabela::after, html.takim .ekran:is(.tk-ilk, #tk) .giris-kart > h2::after, html.takim .ekran:is(.tk-sayfa, #tk) .sayfa-ust > h2::after { left: auto; right: 8px; }
 
 /* ---------- kapatma ve geri: bakır halka, içinde kalın işaret ---------- */
 html.takim .katman-ust.pano:is(.tk-pen, #tk) .kart > button.tk-kapat, html.takim .ekran:is(.tk-sayfa, #tk) .sayfa-ust > button.ps-geri { display: grid; place-items: center; width: 54px; min-width: 54px; height: 54px; min-height: 54px; margin: 0; padding: 0; border: 0 !important; border-radius: 50%;
@@ -51,7 +51,7 @@ html.takim .katman-ust.pano:is(.tk-pen, #tk) > .kart { box-sizing: border-box; f
 html.takim .katman-ust.pano:is(.tk-pen, #tk).kapaniyor > .kart { animation: cPencereCik var(--c-t-cikis) var(--c-e-giris) both; }
 @keyframes tkSal { 0% { transform: rotate(-1.3deg); } 38% { transform: rotate(.7deg); } 70% { transform: rotate(-.25deg); } 100% { transform: none; } }
 html.takim .katman-ust.pano:is(.tk-pen, #tk) > .kart::before { content: none; }
-html.takim .katman-ust.pano:is(.tk-pen, #tk) .pano-tabela { width: fit-content; min-width: 170px; max-width: calc(100% - 76px); padding-left: 18px; padding-right: 18px; margin: 0 auto; top: -24px; margin-bottom: -4px; }
+html.takim .katman-ust.pano:is(.tk-pen, #tk) .pano-tabela { width: fit-content; min-width: 214px; max-width: calc(100% - 76px); padding-left: 18px; padding-right: 18px; margin: 0 auto; top: -24px; margin-bottom: -4px; }
 html.takim .katman-ust.pano:is(.tk-pen, #tk) .pano-bilgi { margin: 0 0 14px; color: var(--tk-krem); font: 600 15px/21px var(--g-font-govde); text-align: center; text-wrap: pretty; }
 html.takim .katman-ust.pano:is(.tk-pen, #tk) .pano-bilgi:empty { display: none; }
 html.takim .tk-serit { display: grid; gap: 14px; margin: 18px -16px -20px; padding: 17px 19px 23px; border-radius: 0 0 14px 14px; background: rgba(20, 9, 8, .3); box-shadow: inset 0 2px 0 rgba(20, 8, 6, .5), inset 0 3px 0 rgba(255, 214, 160, .1); }
@@ -88,8 +88,8 @@ html.takim :is(.tk-tus, #tk) .anahtar::before { content: ''; position: absolute;
 html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="true"] { filter: drop-shadow(0 0 9px rgba(255, 150, 64, .5)); }
 html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="false"] { transform: translateY(5px) rotate(9deg); }
 html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="false"]::before { background: var(--tk-tus-kul) center / contain no-repeat; }
-html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="false"]::after { content: ''; position: absolute; left: 50%; top: 40.6px; width: 38px; height: 4px; margin: -2px 0 0 -19px; border-radius: 3px; background: var(--tk-krem); box-shadow: 0 0 0 2.5px var(--tk-k); transform: rotate(-45deg); }
-html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="false"] .tk-ik { opacity: .8; }
+html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="false"]::after { content: ''; position: absolute; left: 50%; top: 40.6px; width: 40px; height: 3px; margin: -1.5px 0 0 -20px; border-radius: 2px; background: var(--tk-krem); box-shadow: 0 0 0 1.6px var(--tk-k); transform: rotate(-45deg); }
+html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="false"] .tk-ik { opacity: .85; } html.takim .tk-tus .anahtar[aria-checked="false"] .tk-ik:nth-of-type(2), html.takim .tk-tus .anahtar[aria-checked="true"] .tk-ik:nth-last-of-type(2) { display: none; } /* Ses: sesli ve sessiz hoparlör ayrı çizim */
 html.takim :is(.tk-tus, #tk):has([aria-checked="false"])::before { height: 7px; border-radius: 0 0 4px 1px; }
 html.takim :is(.tk-tus, #tk) .anahtar.bas { transform: translateY(4px); } html.takim :is(.tk-tus, #tk) .anahtar[aria-checked="false"].bas { transform: translateY(8px) rotate(9deg); }
 html.takim :is(.tk-tus, #tk) b { padding: 0 6px; color: var(--tk-krem); font: 700 17px/22px var(--g-font-baslik); }
@@ -130,13 +130,49 @@ html.takim .katman-ust.pano:is(.tk-pen, #tk) button.hs-kart { border: 0 !importa
 html.takim :is(.tk-pen, #tk) .hs-kartlar { display: grid; gap: 14px; margin: 0; padding: 3px; }
 html.takim :is(.tk-pen, #tk) button.hs-kart :is(small, span) { color: var(--tk-soluk); } html.takim :is(.tk-pen, #tk) .hs-satir { display: flex; align-items: center; gap: 10px; text-align: left; color: var(--tk-krem); }
 
+/* ---------- ayar açıklaması: satırın adı düğmedir, yanında küçük "i"; metin bilgi penceresinde ---------- */
+html.takim :is(.tk-ayar, #tk) button.tk-bil { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-start; gap: inherit; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 8px; background: none; box-shadow: none; color: var(--tk-krem); text-align: left; text-shadow: none; transform: none; }
+html.takim .tk-bil > b { flex: 0 1 auto; min-width: 0; color: var(--tk-krem); font: 700 17px/22px var(--g-font-baslik); letter-spacing: 0; } html.takim .tk-i { flex: none; width: 18px; height: 18px; margin-left: -4px; color: #ffcf8f; }
+html.takim :is(.tk-ayar, #tk) button.tk-bil.bas { background: rgba(20, 9, 8, .28); box-shadow: 0 0 0 5px rgba(20, 9, 8, .28); }
+
+/* ---------- deneme hakkı ve video ---------- */
+html.takim .katman-ust.pano:is(.tk-pen, #tk) .hak-video { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 0; margin: 0; color: var(--tk-soluk); font: 700 15px/20px var(--g-font-govde); } html.takim .katman-ust.pano:is(.tk-pen, #tk) .hak-video:empty { display: none; }
+html.takim .katman-ust.pano:is(.tk-pen, #tk) .hak-video i { width: 26px; height: 26px; border: 0; border-radius: 0; background: var(--tk-genis-kul) center / contain no-repeat; box-shadow: none; }
+html.takim .katman-ust.pano:is(.tk-pen, #tk) .hak-video i.var { background: radial-gradient(circle at 50% 13.5px, #ffe9b0, #f58a35 4px, transparent 4.8px), var(--tk-genis-tam) center / contain no-repeat; }
+html.takim .katman-ust.pano:is(.tk-pen, #tk) :is(.video-sayac, .video-tik) { box-sizing: border-box; display: grid; place-items: center; width: 108px; height: 108px; margin: 0 auto 10px; padding: 4px 0 0; border: 0; border-radius: 0; background: var(--tk-tus) center / contain no-repeat, radial-gradient(circle at 50% 56px, #2a1a17 0 32px, transparent 33px); box-shadow: none; color: #ffd98c; font: 700 32px/36px var(--g-font-baslik); text-shadow: none; }
+html.takim .katman-ust.pano:is(.tk-pen, #tk) .video-tik { background: var(--tk-genis-tam) center / contain no-repeat, radial-gradient(circle at 50% 56px, #2a1a17 0 36px, transparent 37px); } html.takim .katman-ust.pano:is(.tk-pen, #tk) .video-tik .ik { width: 38px; height: 38px; }
+html.takim .katman-ust.pano:is(.tk-pen, #tk) :is(.video-sayac, .video-tik, .video-sira)[hidden] { display: none; }
+html.takim .katman-ust.pano:is(.tk-pen, #tk) .video-sira { display: block; margin: 0 0 6px; color: #ffcf8f; font: 700 15px/20px var(--g-font-govde); text-align: center; text-shadow: none; }
+
+/* ---------- ilk giriş: dil ve ad; logo iki ipin arasında, altında asılı levha ---------- */
+html.takim .ekran:is(.tk-ilk, #tk) { justify-content: safe center; gap: 0; padding-left: 20px; padding-right: 20px; overflow: hidden auto; }
+html.takim .ekran:is(.tk-ilk, #tk) .marka-logo.kucuk { flex: none; width: 128px; margin: 0 0 58px; }
+html.takim .ekran:is(.tk-ilk, #tk) .giris-kart { box-sizing: border-box; position: relative; flex: none; display: block; width: 100%; max-width: 350px; margin: 0; padding: 0 16px 20px; overflow: visible; isolation: isolate; border: 0; border-radius: 14px; background: var(--tk-ahsap); box-shadow: var(--tk-ahsap-golge); color: var(--tk-krem); transform-origin: 50% -380px; animation: tkSal 900ms cubic-bezier(.35, 0, .35, 1) both; }
+html.takim .ekran:is(.tk-ilk, #tk) .giris-kart > h2 { width: fit-content; min-width: 226px; max-width: 100%; margin: 0 auto -8px; top: -24px; padding-left: 18px; padding-right: 18px; }
+html.takim .ekran:is(.tk-ilk, #tk) .giris-kart > p { margin: 0 0 16px; color: var(--tk-krem); font: 600 15px/21px var(--g-font-govde); text-align: center; text-wrap: pretty; }
+html.takim .ekran:is(.tk-ilk, #tk) .alan { display: grid; gap: 8px; color: var(--tk-soluk); font: 700 15px/20px var(--g-font-govde); text-align: left; }
+html.takim .ekran:is(.tk-ilk, #tk) .alan input { box-sizing: border-box; width: 100%; min-height: 50px; margin: 0; padding: 10px 12px; border: 0 !important; border-radius: 10px; background: #1d1113; color: var(--tk-krem); box-shadow: 0 0 0 3px var(--tk-k), inset 0 3px 0 rgba(0, 0, 0, .45); font: 700 20px/26px var(--g-font-baslik); text-align: center; }
+html.takim .ekran:is(.tk-ilk, #tk) .alan input::placeholder { color: #b59c84; opacity: 1; } html.takim .ekran:is(.tk-ilk, #tk) :is(input, button):focus-visible { outline: 3px solid #ffe28a; outline-offset: 4px; }
+html.takim .ekran:is(.tk-ilk, #tk) .tk-serit button { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; margin: 0; padding: 6px 12px; border: 0 !important; border-radius: 11px; font: 700 20px/24px var(--g-font-baslik); letter-spacing: 0; text-shadow: none; transition: transform 80ms, box-shadow 80ms; }
+html.takim .ekran:is(.tk-ilk, #tk) .tk-serit button[hidden], html.takim .ekran:is(.tk-ilk, #tk) #girisSosyal[hidden] { display: none; }
+html.takim .ekran:is(.tk-ilk, #tk) .tk-serit button.ana { background: linear-gradient(180deg, #ffbd6c, #f98232); color: #2a1006; box-shadow: 0 0 0 3px var(--tk-k), 0 4px 0 2px #9c4319, 0 4px 0 5px var(--tk-k), inset 0 2px 0 rgba(255, 246, 225, .65), 0 6px 26px -4px rgba(255, 122, 47, .6); }
+html.takim .ekran:is(.tk-ilk, #tk) .tk-serit button.sosyal { min-height: 50px; background: linear-gradient(180deg, #8d5b3c, #6c422c); color: var(--tk-krem); font-size: 17px; line-height: 22px; box-shadow: 0 0 0 3px var(--tk-k), 0 4px 0 2px #3a2116, 0 4px 0 5px var(--tk-k), inset 0 2px 0 rgba(255, 220, 170, .34); }
+html.takim .ekran:is(.tk-ilk, #tk) .tk-serit button.bas { transform: translateY(4px); box-shadow: 0 0 0 3px var(--tk-k), inset 0 2px 0 rgba(255, 246, 225, .3); }
+html.takim .ekran:is(.tk-ilk, #tk) #girisSosyal { display: grid; gap: 14px; } html.takim .ekran:is(.tk-ilk, #tk) .veya { margin: 0 0 -2px; color: var(--tk-soluk); font: 700 13px/18px var(--g-font-govde); } html.takim .ekran:is(.tk-ilk, #tk) .veya:is(::before, ::after) { height: 1px; background: rgba(255, 220, 176, .3); }
+html.takim .ekran:is(.tk-ilk, #tk) .dil-liste { display: grid; gap: 4px; }
+html.takim .ekran:is(.tk-ilk, #tk) .dil-liste button.dil-sec { display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; min-height: 56px; margin: 0; padding: 4px 8px; border: 0 !important; border-radius: 10px; background: none; box-shadow: none; color: var(--tk-krem); font: 700 20px/26px var(--g-font-baslik); text-shadow: none; transform: none; }
+html.takim .ekran:is(.tk-ilk, #tk) .dil-liste button.dil-sec::before { content: ''; flex: none; width: 42px; height: 42px; background: var(--tk-genis-kul) center / contain no-repeat; }
+html.takim .ekran:is(.tk-ilk, #tk) .dil-liste button.dil-sec.secili { color: #ffd98c; } html.takim .ekran:is(.tk-ilk, #tk) .dil-liste button.dil-sec.secili::before { background: radial-gradient(circle at 50% 21.8px, #ffe9b0, #f58a35 7px, transparent 7.8px), var(--tk-genis-tam) center / contain no-repeat; filter: drop-shadow(0 0 5px rgba(255, 211, 106, .6)); }
+html.takim .ekran:is(.tk-ilk, #tk) .dil-liste button.dil-sec.bas { background: rgba(20, 9, 8, .3); }
+@media (max-height: 560px) { html.takim .ekran:is(.tk-ilk, #tk) .marka-logo.kucuk { width: 84px; margin-bottom: 46px; } }
+
 /* ---------- büyük yazı · hareket azaltma · yüksek karşıtlık ---------- */
 html.takim.buyuk-yazi .tk-satir small, html.takim.buyuk-yazi .tk-satir #hesapYazi, html.takim.buyuk-yazi .katman-ust.pano:is(.tk-pen, #tk) :is(.hs-not, #adHak), html.takim.buyuk-yazi :is(.tk-ayar, #tk) .surum { font-size: 15px; line-height: 20px; }
-html.takim.buyuk-yazi .tk-satir > b, html.takim.buyuk-yazi :is(.tk-tus, #tk) b { font-size: 20px; line-height: 25px; } html.takim.buyuk-yazi .katman-ust.pano:is(.tk-pen, #tk) .pano-bilgi, html.takim.buyuk-yazi .tk-kay .nasil { font-size: 17px; line-height: 23px; }
+html.takim.buyuk-yazi :is(.tk-satir, .tk-bil) > b, html.takim.buyuk-yazi :is(.tk-tus, #tk) b { font-size: 20px; line-height: 25px; } html.takim.buyuk-yazi .katman-ust.pano:is(.tk-pen, #tk) .pano-bilgi, html.takim.buyuk-yazi .ekran:is(.tk-ilk, #tk) :is(.giris-kart > p, .alan), html.takim.buyuk-yazi .katman-ust.pano:is(.tk-pen, #tk) :is(.hak-video, .video-sira), html.takim.buyuk-yazi .tk-kay .nasil { font-size: 17px; line-height: 23px; }
 html.takim.buyuk-yazi .katman-ust.pano:is(.tk-pen, #tk) #adHak { font-size: 15px; line-height: 20px; }
 @media (max-width: 374px) { html.takim :is(.tk-ayar, #tk) .tk-satir { gap: 9px; } html.takim :is(.tk-ayar, #tk) .tk-satir + .tk-satir::before { left: 43px; } }
 @media (prefers-reduced-motion: reduce) {
-  html.takim .katman-ust.pano:is(.tk-pen, #tk), html.takim .katman-ust.pano:is(.tk-pen, #tk).kapaniyor > .kart { animation: cSolGir 160ms linear both; } html.takim .katman-ust.pano:is(.tk-pen, #tk) > .kart { animation: none; }
+  html.takim .katman-ust.pano:is(.tk-pen, #tk), html.takim .katman-ust.pano:is(.tk-pen, #tk).kapaniyor > .kart { animation: cSolGir 160ms linear both; } html.takim .katman-ust.pano:is(.tk-pen, #tk) > .kart, html.takim .ekran:is(.tk-ilk, #tk) .giris-kart { animation: none; }
   html.takim :is(.tk-an, #tk) .anahtar i::before, html.takim :is(.tk-an, #tk) .anahtar i::after, html.takim :is(.tk-pen, #tk) .anahtar i::before, html.takim :is(.tk-pen, #tk) .anahtar i::after, html.takim :is(.tk-tus, #tk) .anahtar { transition: none; }
 }
 @media (prefers-contrast: more) { html.takim { --tk-soluk: #ffeccd; --tk-ahsap: linear-gradient(180deg, #4a2d1e, #3a2217); } html.takim :is(.tk-ayar, #tk) .tk-satir + .tk-satir::before { background: rgba(255, 220, 176, .5); } }
