@@ -412,10 +412,13 @@
   }
   // v0.99.118 (Görev 45, js/odul.js): yarışla kazanılan ödüller, yalnız ?yaris=2 açıkken; kayıt save.yaris.kazan
   var OD = window.KuyuOdul && window.KuyuOdul.ACIK ? window.KuyuOdul : null;
+  // v0.99.146 (Görev 64): kart ve pencere tuvalleri ekranın gerçek piksel oranında (en çok 3); koşu içi çizimin sınırı (DPR) ayrı
+  function ekranOrani() { return Math.min(3, window.devicePixelRatio || 1); }
+  function tuvalBoy(c, birim) { var px = Math.ceil((c.clientWidth || birim) * ekranOrani()); if (c.width !== px || c.height !== px) c.width = c.height = px; return px / birim; } // kare tuval; dönen: çizim birimi başına piksel
   // Küçük portre: karakter ve kademenin çerçevesi (Yarışma şeridi, sonuç kartı). gor: rakibin kuşandığı kimlikler (yoksa oyuncu)
   function portre(kademe, gor) {
     if (!KK) return '';
-    var S = 96, cv = document.createElement('canvas'), c = cv.getContext('2d'), L = gor ? EKO.gorunum(save, gor) : look(); cv.width = cv.height = S;
+    var S = 96, cv = document.createElement('canvas'), c = cv.getContext('2d'), L = gor ? EKO.gorunum(save, gor) : look(), px = Math.max(S, Math.ceil(48 * ekranOrani())); cv.width = cv.height = px; c.scale(px / S, px / S); // 48: en büyük gösterim
     c.save(); c.beginPath(); c.arc(S / 2, S * 0.51, S * 0.35, 0, 6.29); c.fillStyle = '#241d42'; c.fill(); c.clip(); KK.ciz(c, S / 2, S * 0.55, S * 0.2, 0, L, { x: 0.3, y: -0.5 }); c.restore();
     if (kademe != null) KK.cerceve(c, 'rank-' + kademe, S * 0.16, S * 0.16, S * 0.68, 0);
     return cv.toDataURL();
@@ -430,7 +433,7 @@
       var it = EKO.item(k[t]); if (!it || !it.renk || !KK) return;
       if (it.yaris && t === 'rozet') { out[t] = window.KuyuOdulCiz.rozetSrc(it.kademe); return; }
       if (!SUS_BELLEK[it.id]) {
-        var cv = document.createElement('canvas'), S = 96; cv.width = cv.height = S; var c = cv.getContext('2d');
+        var cv = document.createElement('canvas'), S = 96, px = Math.max(S, Math.ceil((t === 'cerceve' ? 104 : 32) * ekranOrani())); cv.width = cv.height = px; var c = cv.getContext('2d'); c.scale(px / S, px / S); // Kapışma kartında çerçeve 104 px
         if (t === 'cerceve') KK.cerceve(c, it.renk, S * 0.14, S * 0.12, S * 0.72, 0.6); else KK.rozet(c, it.renk, S / 2, S * 0.4, S * 0.3, 0.6);
         SUS_BELLEK[it.id] = cv.toDataURL();
       }
@@ -3904,10 +3907,10 @@
   // Maç kartı: Sen (karakterin) ve Rakip (karakteri silik)
   function kapKartCiz() {
     var a = $('kpSenC'), b = $('kpRakipC'); if (!a || !b) return;
-    var xa = a.getContext('2d'), xb = b.getContext('2d');
+    var ka = tuvalBoy(a, 96), kb = tuvalBoy(b, 96), xa = a.getContext('2d'), xb = b.getContext('2d'); xa.setTransform(ka, 0, 0, ka, 0, 0); xb.setTransform(kb, 0, 0, kb, 0, 0); xa.clearRect(0, 0, 96, 96); xb.globalAlpha = 1; xb.clearRect(0, 0, 96, 96);
     if (KK) KK.ciz(xa, 48, 52, 28, 0, look(), { x: 0.3, y: -0.6 }); else { xa.fillStyle = '#ff7a2f'; xa.beginPath(); xa.arc(48, 52, 28, 0, 7); xa.fill(); }
     if (kap && kap.ag && KK) { KK.ciz(xb, 48, 52, 28, 0, EKO.gorunum(save, kap.ag.gor || {}), { x: -0.3, y: -0.6 }); return; } // arkadaş: kendi karakteri
-    var s = kapSiluet(2.2); if (s) { xb.globalAlpha = 0.85; xb.drawImage(s.c, 48 - s.c.width / 2, 52 - s.c.height / 2); }
+    var s = kapSiluet(2.2 * kb), sw = s && s.c.width / kb; if (s) { xb.globalAlpha = 0.85; xb.drawImage(s.c, 48 - sw / 2, 52 - sw / 2, sw, sw); }
   }
   // Silik siluet: karakterin dış hattı, renksiz (ölçek: dünya birimi başına piksel). Bot döneminde rakip varsayılan Çıra.
   var silBellek = {};

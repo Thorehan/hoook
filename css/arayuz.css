@@ -2665,7 +2665,7 @@ html.e2 { --a-alt-boy: 60px; } /* yeni sekme çubuğu (screens.js → eDuzenKur)
 .nd.hap-ic { position: absolute; left: 6px; top: 6px; z-index: 1; height: 24px; padding: 0 8px 0 5px; border-radius: var(--g-r-hap); background: rgba(16,11,29,.82); border: 1.5px solid var(--g-k); }
 .m3-tur { font: var(--g-yazi-etiket); color: var(--g-soluk); white-space: nowrap; }
 .m3-res { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 12px; border: var(--g-kontur) solid var(--g-k); background: #2c2448; }
-.m3-res img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.m3-res img, .m3-res canvas[data-res] { width: 100%; height: 100%; object-fit: contain; display: block; }
 .m3-res.n-nadir { background: linear-gradient(160deg, #26406a, #232042); } .m3-res.n-destansi { background: linear-gradient(160deg, #46306e, #231e45); }
 .m3-res.n-efsane { background: linear-gradient(160deg, #6a5222, #2b2140); } .m3-res.n-bolge { background: linear-gradient(160deg, #31502e, #211d3a); }
 /* fiyat hapı: krem zemin (vurgu değil; tek vurgu ürün sayfasındaki AL); yetmez soluk; satılmaz kilitli; sende çizgili */
@@ -2713,8 +2713,8 @@ html.e2 { --a-alt-boy: 60px; } /* yeni sekme çubuğu (screens.js → eDuzenKur)
 .m3-urun .m3-ad { font: 800 15px/20px var(--g-font-govde); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .m3-urun .m3-tur { margin-top: -4px; }
 .m3-urun .fy { align-self: flex-start; margin-top: auto; }
-.m3-urun.sahip .m3-res img { opacity: .8; }
-.m3-urun.kilitli .m3-res img { opacity: .55; filter: saturate(.6); }
+.m3-urun.sahip .m3-res img, .m3-urun.sahip .m3-res canvas[data-res] { opacity: .8; }
+.m3-urun.kilitli .m3-res img, .m3-urun.kilitli .m3-res canvas[data-res] { opacity: .55; filter: saturate(.6); }
 .m3-hafta, .m3-urun, .m3-ek { transition: transform var(--g-sure-dokun) var(--g-egri), box-shadow var(--g-sure-dokun) var(--g-egri); }
 .m3-hafta.bas, .m3-urun.bas, .m3-ek.bas { transform: translateY(2px); box-shadow: var(--g-taban-bas), var(--g-isik-panel); }
 .m3-yeni { position: absolute; z-index: 3; top: -5px; right: -5px; }
@@ -2863,7 +2863,7 @@ button.g-dugme.k3-eylem-d svg { width: 20px; height: 20px; }
 .k3-yeni { position: absolute; z-index: 3; top: -6px; left: 50%; margin-left: -6px; }
 .k3-neden { display: inline-flex; align-items: center; gap: 2px; font: 800 10px/12px var(--g-font-govde); letter-spacing: .06em; color: var(--g-soluk); text-transform: uppercase; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .k3-neden svg { width: 14px; height: 14px; }
-.k3-kart.kilitli .m3-res img { opacity: .45; filter: saturate(.5); }
+.k3-kart.kilitli .m3-res img, .k3-kart.kilitli .m3-res canvas[data-res] { opacity: .45; filter: saturate(.5); }
 .k3-kart.kilitli .k3-ad { color: var(--g-soluk); }
 .k3-kart.kusanili .m3-res { border-color: var(--g-krem); }
 .k3-kart[aria-selected="true"] { box-shadow: 0 0 0 3px var(--g-kor), var(--g-taban-panel); }

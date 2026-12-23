@@ -947,7 +947,7 @@
     var al = d.onSezon ? 200 : d.toplamP.al, at = d.onSezon ? 810 : d.toplamP.a;
     $('passKilitMetin').textContent = d.onSezon ? tx('Sezon kartı Ocak\'ta başlıyor: {g} görünüm, {al} altın ve {a} ateşböceği.', { g: gor.length, al: al, a: at })
       : tx('{ay} sezonunun {g} görünümü, {al} altın ve {a} ateşböceği ücretli şeritte.', { ay: ayAd(d.ay), g: gor.length, al: al, a: at });
-    $('passKilitIzgara').innerHTML = gor.map(function (id) { var it = EK.item(id); return it ? '<button type="button" class="pk-gor" data-kol="' + id + '" aria-label="' + tx('{ad}, önizle', { ad: it.ad }) + '"><img src="' + resim(it) + '" alt=""><small>' + it.ad + '</small></button>' : ''; }).join('');
+    $('passKilitIzgara').innerHTML = gor.map(function (id) { var it = EK.item(id); return it ? '<button type="button" class="pk-gor" data-kol="' + id + '" aria-label="' + tx('{ad}, önizle', { ad: it.ad }) + '"><img src="' + resim(it, 54) + '" alt=""><small>' + it.ad + '</small></button>' : ''; }).join('');
     $('passKilitListe').innerHTML = '<li>' + IK.svg('kilit') + tx('Kartı alınca geçtiğin basamakların ödülleri hemen verilir') + '</li>' +
       '<li><i class="ikon-ates" aria-hidden="true"></i>' + tx('Günlük ve Haftalık Kuyu\'da deneme sınırı ve hak videosu yok') + '</li>' +
       '<li>' + KAR_SVG + tx('Sezon görünümleri Market\'te satılmaz') + '</li>';
@@ -1080,7 +1080,7 @@
     if (V) {
       var su = V.sahip != null ? V.sahip : V.aday, i, git = V.aile + '-' + (su == null ? 0 : su);
       h += '<button type="button" class="yo-vitrin" data-odul="' + git + '"><span class="yo-vb"><b>' + tx(EK.item(git).ad) + '</b><small>' + odulSezonAd(V.sezon) + ' · ' + tx(V.sahip != null ? 'kazanıldı' : 'kazanılacak') + '</small></span><span class="yo-basamak">';
-      for (i = 0; i < V.basamak; i++) h += '<span class="' + (i === su ? 'su' : '') + '"><img src="' + resim(EK.item(V.aile + '-' + i)) + '" alt=""><small>' + (i ? OD.basamakAd(i) : 'Bronze Silver') + '</small></span>';
+      for (i = 0; i < V.basamak; i++) h += '<span class="' + (i === su ? 'su' : '') + '"><img src="' + resim(EK.item(V.aile + '-' + i), 64) + '" alt=""><small>' + (i ? OD.basamakAd(i) : 'Bronze Silver') + '</small></span>';
       h += '</span><small class="yo-not">' + odulKosul(EK.item(git), V.sahip != null).metin + '</small></button>';
     }
     h += OD.liste(save()).map(function (r) {
@@ -1715,7 +1715,7 @@
   // Profil panosundaki canlı Çıra: kuşandığın görünüşle halkada sallanır (Koleksiyon önizlemesi gibi)
   var prRaf = 0;
   function prBaslat() {
-    var cv = $('prCira'), dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 320, h = window.innerHeight <= 700 ? 130 : 150;
+    var cv = $('prCira'), dpr = ekranOrani(), w = cv.clientWidth || 320, h = window.innerHeight <= 700 ? 130 : 150;
     cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
     var c = cv.getContext('2d'), L = G.gorunum();
     cancelAnimationFrame(prRaf);
@@ -1871,9 +1871,9 @@
     sahne.classList.remove('sallan'); sahne.classList.add('acik');
     if (s.tur === 'esya') {
       var it = EK.item(s.id);
-      $('kutuCikan').innerHTML = '<img src="' + resim(it) + '" alt="">';
+      $('kutuCikan').innerHTML = '<img src="' + resim(it, 104) + '" alt="">';
       $('kutuNadir').textContent = tx(EK.NADIRLIK[s.nadir]) + ' · ' + tx(EK.TURLER[it.tur]); $('kutuNadir').className = 'n-yazi n-' + s.nadir;
-      if (YENI) { $('kutuNadir').innerHTML = ndRozet(it) + '<span class="m3-tur">· ' + turAd(it.tur) + '</span>'; $('kutuNadir').className = 'n-yazi m3-nd-satir'; $('kutuCikan').innerHTML = '<span class="m3-res n-' + ndOf(it) + '"><img src="' + resim(it) + '" alt=""></span>'; $('kutuGiy').textContent = tx('KUŞAN'); }
+      if (YENI) { $('kutuNadir').innerHTML = ndRozet(it) + '<span class="m3-tur">· ' + turAd(it.tur) + '</span>'; $('kutuNadir').className = 'n-yazi m3-nd-satir'; $('kutuCikan').innerHTML = '<span class="m3-res n-' + ndOf(it) + '"><img src="' + resim(it, 104) + '" alt=""></span>'; $('kutuGiy').textContent = tx('KUŞAN'); }
       $('kutuMetin').textContent = s.yinelenen ? tx('{ad} sende vardı: +{n} ateşböceği', { ad: tx(it.ad), n: s.ates }) : tx('Yeni: {ad}', { ad: tx(it.ad) });
       $('kutuGiy').hidden = !!s.yinelenen; $('kutuGiy').dataset.urun = it.id;
     } else {
@@ -1942,7 +1942,7 @@
   // Haftanın ürünü (Destansı/Efsane, pazartesi döner), günlük vitrin (4 ürün, biri video ile %50), kategoriler.
   // Ürüne dokunmak ürün kartını açar: büyük önizleme, nadirlik, fiyat; Al ya da (sende varsa) Giy. Rastgele kutu yok.
   var dolapTur = 'karakter', dolapMod = 'market', urunId = null, urunRaf = 0;
-  function openDolap() { renderMarket(); show('ekDolap'); $('ekDolap').scrollTop = 0; if ($('m3Kay')) { $('m3Kay').scrollTop = 0; m3Baslat(); } G.vitrinGordu(); $('marketNokta').hidden = true; }
+  function openDolap() { renderMarket(); show('ekDolap'); $('ekDolap').scrollTop = 0; if ($('m3Kay')) { $('m3Kay').scrollTop = 0; m3Baslat(); kartResimleri('m3Ic'); } G.vitrinGordu(); $('marketNokta').hidden = true; }
   // alt menüdeki Market noktası (v0.97): bugün Market'e girilmedi ve görülmemiş yeni ürün var; Market'e girmek siler
   function marketNoktaYaz(id) { $('marketNokta').hidden = !G.vitrinYeni() || (id || current) === 'ekDolap'; }
   function urunDurum(it) {
@@ -2133,7 +2133,7 @@
     setTimeout(function () { document.querySelectorAll('#ekDolap [data-urun="' + id + '"]').forEach(kutla); }, 180);
   }
   function urunOnizle() {
-    var cv = $('urunOnizleme'), dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 300, h = window.innerHeight <= 700 ? 150 : 180; // v0.84: sayfa küçük ekrana sığsın
+    var cv = $('urunOnizleme'), dpr = ekranOrani(), w = cv.clientWidth || 300, h = window.innerHeight <= 700 ? 150 : 180; // v0.84: sayfa küçük ekrana sığsın
     cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
     var c = cv.getContext('2d');
     cancelAnimationFrame(urunRaf);
@@ -2267,7 +2267,7 @@
     var aria = it.ad + (yeni ? ', ' + tx('yeni') : '') + ', ' + ndAd(it) + ', ' + turAd(it.tur) + ', ' + st.metin;
     return '<button type="button" class="g-kart m3-urun' + (st.sahip ? ' sahip' : '') + (st.kilit ? ' kilitli' : '') + '" data-urun="' + it.id + '" aria-label="' + aria.replace(/"/g, '&quot;') + '">' +
       (yeni ? '<i class="g-rozet-nokta m3-yeni" aria-hidden="true"></i>' : '') + serit +
-      '<span class="m3-res n-' + n + '"><img src="' + resim(it) + '" alt="">' + ndRozet(it, 'hap-ic') + '</span>' +
+      '<span class="m3-res n-' + n + '">' + kartResim(it) + ndRozet(it, 'hap-ic') + '</span>' +
       '<span class="m3-ad">' + it.ad + '</span><span class="m3-tur">' + turAd(it.tur) + '</span>' + st.hap + '</button>';
   }
   function kutuKart3() {
@@ -2322,7 +2322,7 @@
       .map(function (it) { return urunKart3(it, false); }).join('') + '</div>';
     h += '<p class="m3-not">' + tx('Hepsi yalnızca görünüş; güçlendirme satılmaz; kutunun olasılıkları üstünde yazar. Ateşböceği bölümlerden, Günlük ve Haftalık Kuyu\'dan, görevlerden ve günlük girişten gelir. Efsane ürünler yalnız haftanın ürünü oldukları hafta satılır; "Işık", lig ve etkinlik ürünleri satılmaz.') + '</p>';
     $('m3Ic').innerHTML = h;
-    kay.scrollTop = y;
+    kay.scrollTop = y; kartResimleri('m3Ic');
     m3Cv = $('m3HaftaCv'); m3Baslat();
     kilitleriUygula(); // kutunun kademeli açılış kilidi (mKutu) yeniden çizilen kartta da
   }
@@ -2429,7 +2429,7 @@
     c.save(); c.beginPath(); c.moveTo(-20, -5.5); c.lineTo(-5.5, -20); c.lineTo(-3.5, -20); c.lineTo(-20, -3.5); c.closePath(); c.clip(); G.kancaCiz(c, bicim, '#ffffff', aci); c.restore();
     c.restore();
   }
-  function resimYeni(c, S, it) {
+  function resimYeni(c, S, it, d) {
     if (it.tur === 'kanca') {
       var kcy = S / 2 - 2, kuc = kcy + (KR_KANCA_UC[it.renk] || 14) - 2;
       c.lineCap = 'round'; c.beginPath(); c.moveTo(S / 2, kuc); c.quadraticCurveTo(S / 2 + 6, (kuc + S) / 2, S / 2 - 2, S - 2);
@@ -2455,7 +2455,7 @@
     }
     if (it.tur === 'iz') {
       var izR = it.renk === 'atki' ? G.gorunum().atki : it.renk, tc = document.createElement('canvas'), x2, hx = 52, hy = 26, N = 24, yolN = [];
-      tc.width = tc.height = S * 2; x2 = tc.getContext('2d'); x2.scale(2, 2);
+      tc.width = tc.height = Math.ceil(S * d); x2 = tc.getContext('2d'); x2.scale(d, d);
       for (var k = 0; k <= N; k++) { var u = k / N; yolN.push([8 + (hx - 8) * u, 68 + (hy - 68) * u + Math.sin(u * Math.PI) * 9, 0.8 + 8.4 * u]); }
       var serit = function (kat) {
         x2.beginPath();
@@ -2468,7 +2468,7 @@
       x2.globalCompositeOperation = 'destination-in';
       var mg = x2.createLinearGradient(8, 68, hx, hy); mg.addColorStop(0, 'rgba(0,0,0,0)'); mg.addColorStop(0.4, 'rgba(0,0,0,.4)'); mg.addColorStop(1, 'rgba(0,0,0,1)');
       x2.fillStyle = mg; x2.fillRect(0, 0, S, S);
-      c.drawImage(tc, 0, 0, S, S);
+      c.drawImage(tc, 0, 0, tc.width / d, tc.height / d);
       G.kahramanCiz(c, hx, hy, 11, 0.6, G.gorunumIle({}), { x: 0.6, y: -0.6 });
       return true;
     }
@@ -2484,13 +2484,36 @@
     return false;
   }
   // küçük resim (data URL); görünüm değişince bellek temizlenir (takılar seçili karakterin üstünde görünür)
-  function resim(it) {
-    if (resimBellek[it.id]) return resimBellek[it.id];
-    var cv = document.createElement('canvas'), d = 2, S = 76; cv.width = cv.height = S * d;
-    var c = cv.getContext('2d'); c.scale(d, d);
-    if (it.yaris === 'rank' && it.tur === 'rozet') return (resimBellek[it.id] = window.KuyuOdulCiz.rozetSrc(it.kademe));
-    if (it.tur === 'kombo') { window.KuyuOdulCiz.kombo(c, it.renk, S * 0.64, S * 0.32, 0.62, -0.78, 0.8, 12); G.kahramanCiz(c, S * 0.64, S * 0.32, 12, 0.6, G.gorunumIle({}), { x: 0.5, y: -0.6 }); return (resimBellek[it.id] = cv.toDataURL()); }
-    if (YENI && resimYeni(c, S, it)) return (resimBellek[it.id] = cv.toDataURL());
+  // css: gösterildiği en büyük boy (px). v0.99.146 (Görev 64): resim ekranın piksel oranında üretilir, büyütülerek gösterilmez
+  function rozetDosya(it) { return it.yaris === 'rank' && it.tur === 'rozet' ? window.KuyuOdulCiz.rozetSrc(it.kademe) : null; }
+  function resim(it, css) {
+    var r = rozetDosya(it); if (r) return r;
+    var px = Math.max(152, Math.ceil((css || 50) * ekranOrani())), k = it.id + '|' + px; if (resimBellek[k]) return resimBellek[k];
+    var cv = document.createElement('canvas'); resimBas(cv, it, px);
+    return (resimBellek[k] = cv.toDataURL());
+  }
+  function resimBas(cv, it, px) { var S = 76, d = px / S, c; cv.width = cv.height = px; c = cv.getContext('2d'); c.scale(d, d); resimCiz(c, S, it, d); }
+  // Market ve Koleksiyon kartlarının resmi: tuvale doğrudan çizilir (büyük resmi PNG'ye çevirmek yavaş). Ekranda görünen kart hemen, öbürleri yaklaşınca
+  function kartResim(it) { var r = rozetDosya(it); return r ? '<img src="' + r + '" alt="">' : '<canvas data-res="' + it.id + '" width="76" height="76" aria-hidden="true"></canvas>'; }
+  function kartResimBas(cv) {
+    var s = getComputedStyle(cv), px = Math.ceil(Math.min(parseFloat(s.width) || 0, parseFloat(s.height) || 0) * ekranOrani() - 0.01), it = window.KuyuEkonomi.item(cv.dataset.res);
+    if (!it || !(px > 0) || cv.dataset.px === String(px)) return; cv.dataset.px = px; resimBas(cv, it, px);
+  }
+  var resimGoz = {};
+  // Kaydırılan kutu kök olmalı: pay (500 px) yalnız köke uygulanır, kart ekrana girmeden çizilmiş olur
+  function kaydirKok(e) { for (; e && e !== document.body; e = e.parentElement) { var s = getComputedStyle(e); if (/auto|scroll/.test(s.overflowX + s.overflowY)) return e; } return null; }
+  function kartResimleri(id) {
+    var kok = $(id), goz = resimGoz[id], L = kok ? [].slice.call(kok.querySelectorAll('canvas[data-res]')) : [];
+    if (goz) goz.disconnect(); if (!L.length) return;
+    if (!('IntersectionObserver' in window)) { L.forEach(kartResimBas); return; }
+    goz = resimGoz[id] = new IntersectionObserver(function (E) { E.forEach(function (e) { if (e.isIntersecting) { goz.unobserve(e.target); kartResimBas(e.target); } }); }, { root: kaydirKok(kok), rootMargin: '500px' });
+    L.map(function (cv) { return [cv, cv.getBoundingClientRect()]; }).forEach(function (x) { var r = x[1]; if (r.width && r.top < innerHeight && r.bottom > 0 && r.left < innerWidth && r.right > 0) kartResimBas(x[0]); else goz.observe(x[0]); });
+  }
+  var resimBoyT = 0;
+  window.addEventListener('resize', function () { clearTimeout(resimBoyT); resimBoyT = setTimeout(function () { ['m3Ic', 'kolIzgara'].forEach(kartResimleri); }, 200); });
+  function resimCiz(c, S, it, d) {
+    if (it.tur === 'kombo') { window.KuyuOdulCiz.kombo(c, it.renk, S * 0.64, S * 0.32, 0.62, -0.78, 0.8, 12); G.kahramanCiz(c, S * 0.64, S * 0.32, 12, 0.6, G.gorunumIle({}), { x: 0.5, y: -0.6 }); return; }
+    if (YENI && resimYeni(c, S, it, d)) return;
     if (it.tur === 'kanca') { c.translate(S / 2, S / 2 + 4); c.scale(3, 3); G.kancaCiz(c, it.renk, '#e6eeec', -Math.PI / 2); }
     else if (it.tur === 'cerceve') { G.kahramanCiz(c, S / 2, S / 2 + 6, 17, 0.6, G.gorunumIle({ cerceve: it.id }), { x: 0.2, y: -0.3 }); if (it.renk && window.KuyuKarakter) window.KuyuKarakter.cerceve(c, it.renk, S * 0.17, S * 0.15, S * 0.66, 0.6); } // v0.99.60
     else if (it.tur === 'rozet') { if (it.renk && window.KuyuKarakter) window.KuyuKarakter.rozet(c, it.renk, S / 2, S * 0.4, S * 0.27, 0.6); else { c.setLineDash([5, 5]); c.strokeStyle = 'rgba(255,244,220,.5)'; c.lineWidth = 3; c.beginPath(); for (var hx = 0; hx < 6; hx++) { var ha = hx / 6 * 6.283 - Math.PI / 2; c.lineTo(S / 2 + Math.cos(ha) * 20, S / 2 + Math.sin(ha) * 20); } c.closePath(); c.stroke(); } }
@@ -2499,7 +2522,6 @@
     else if (it.tur === 'iz') { var iz = it.renk === 'atki' ? G.renk(G.gorunum().atki, 900) : G.renk(it.renk, 900); c.strokeStyle = iz; c.lineCap = 'round'; for (var q = 0; q < 5; q++) { c.globalAlpha = 1 - q * 0.17; c.lineWidth = 12 - q * 2; c.beginPath(); c.moveTo(14 + q * 10, 60 - q * 9); c.lineTo(24 + q * 10, 50 - q * 9); c.stroke(); } c.globalAlpha = 1; }
     else if (it.tur === 'alev') G.alevCiz(c, S / 2, S / 2 + 8, 15, 400, 2, it.renk, it.renk2);
     else G.kahramanCiz(c, S / 2, S / 2 + (it.tur === 'bas' ? 10 : 6), it.tur === 'bas' ? 19 : 21, 0.6, G.gorunumIle(kolEk(it)), { x: 0.25, y: -0.3 });
-    return (resimBellek[it.id] = cv.toDataURL());
   }
   function sahipMi(id) { return OD && OD.benim(id) ? OD.sahip(save(), id) : save().dolap.sahip.indexOf(id) >= 0; }
   function kusOlan() { return OD ? window.KuyuEkonomi.kusanilan(save()) : save().dolap.kusan; }
@@ -2509,7 +2531,7 @@
     kolSecili = id || null;
     if (YENI && id) kolGordu(id);
     renderKol(); show('ekKoleksiyon'); $('ekKoleksiyon').scrollTop = 0;
-    if (YENI) k3SecGor();
+    if (YENI) { k3SecGor(); kartResimleri('kolIzgara'); }
   }
   function renderKol() {
     if (YENI) { k3Render(); return; } // v0.99.78: Koleksiyon A (eskisi ?eski=1)
@@ -2552,7 +2574,7 @@
   });
   function kolBaslat() {
     if (YENI) { k3Baslat(); return; }
-    var cv = $('kolOnizleme'), dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth || 320, h = window.innerHeight <= 700 ? 150 : 170; // v0.84: ad şeridi altta, pano biraz kısaldı
+    var cv = $('kolOnizleme'), dpr = ekranOrani(), w = cv.clientWidth || 320, h = window.innerHeight <= 700 ? 150 : 170; // v0.84: ad şeridi altta, pano biraz kısaldı
     cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
     var c = cv.getContext('2d');
     cancelAnimationFrame(kolRaf);
@@ -2608,7 +2630,7 @@
       '<span class="k3-nd nd-' + n + '" aria-hidden="true">' + ndSvg(n) + '</span>' +
       (on ? '<span class="k3-isaret" aria-hidden="true">' + ikE('tik', 16) + '</span>' : !has ? '<span class="k3-isaret" aria-hidden="true">' + ikE('kilit', 16) + '</span>' : '') +
       (yeni ? '<i class="g-rozet-nokta k3-yeni" aria-hidden="true"></i>' : '') +
-      '<span class="m3-res n-' + n + '"><img src="' + resim(it) + '" alt=""></span><span class="k3-ad">' + it.ad + '</span>' + (neden ? '<span class="k3-neden">' + neden + '</span>' : '') + '</button>';
+      '<span class="m3-res n-' + n + '">' + kartResim(it) + '</span><span class="k3-ad">' + it.ad + '</span>' + (neden ? '<span class="k3-neden">' + neden + '</span>' : '') + '</button>';
   }
   // bilgi satırı: nadirlik · tür, ad, eylem. Altında her zaman bir açıklama kutusu (kilit nedeni ya da kısa not)
   function k3Bilgi(it) {
@@ -2659,7 +2681,7 @@
     $('kolIzgara').setAttribute('aria-label', turAd(kolTur));
     var bos = (kolTur === 'cerceve' || kolTur === 'rozet') && !liste.some(function (x) { return x.fiyat !== 0 && sahipMi(x.id); }) ? '<p class="k3-bos">' + tx(OD ? 'Rank çerçevesi ve rozeti ilk Ranked maçınla gelir.' : kolTur === 'cerceve' ? 'Henüz çerçeven yok. Çerçeve ve rozetler sezon şeridinden gelir.' : 'Henüz rozetin yok. Çerçeve ve rozetler sezon şeridinden gelir.') + '</p>' : '';
     $('kolIzgara').innerHTML = liste.map(k3Kart).join('') + bos;
-    $('kolIzgara').scrollLeft = sx; $('kolSekmeler').scrollLeft = cx;
+    $('kolIzgara').scrollLeft = sx; $('kolSekmeler').scrollLeft = cx; kartResimleri('kolIzgara');
     var it = EK.item(kolSecili); if (it) $('k3Bilgi').innerHTML = k3Bilgi(it);
     if (current === 'ekKoleksiyon') k3Olcu();
   }
@@ -3072,12 +3094,12 @@
   function hrDongu() {
     cancelAnimationFrame(hrRaf);
     var c = $('hrCira'); if (!c) return;
-    var ctx = c.getContext('2d'), L = G.gorunum();
+    var hk = ekranOrani(), ctx = c.getContext('2d'), L = G.gorunum(); c.width = Math.round(64 * hk); c.height = Math.round(84 * hk);
     (function kare(now) {
       if (current !== 'ekHarita' || !document.body.contains(c)) return;
       var t = now / 1000, a = reduceMotion ? 0 : Math.sin(t * 1.8) * 0.07, s = (now - hrSavrulT) / 1000;
       if (!reduceMotion && s >= 0 && s < 1.2) a += Math.sin(s * 9) * 0.45 * Math.exp(-s * 3.2); // ipinde savrulma, sönerek
-      ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 64, 84);
+      ctx.setTransform(hk, 0, 0, hk, 0, 0); ctx.clearRect(0, 0, 64, 84);
       ctx.save(); ctx.translate(32, 0); ctx.rotate(hrUcus ? 0 : a); ctx.translate(-32, 0);
       if (!hrUcus) { ctx.strokeStyle = '#efe2c4'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(32, 0); ctx.lineTo(32, 30); ctx.stroke(); }
       G.kahramanCiz(ctx, 32, 46, 14, t, L, { x: 0, y: -0.6 });
@@ -3581,8 +3603,10 @@
   }
   function stopScene() { if (sceneRaf) cancelAnimationFrame(sceneRaf); sceneRaf = 0; }
 
+  // v0.99.146 (Görev 64): menülerdeki tuvaller ekranın gerçek piksel oranında çizilir (en çok 3); koşu içi çizimin sınırı ayrı (js/game.js DPR)
+  function ekranOrani() { return Math.min(3, window.devicePixelRatio || 1); }
   function fitCanvas(c) {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight;
+    var dpr = ekranOrani(), w = c.clientWidth, h = c.clientHeight;
     if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
     var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { ctx: ctx, w: w, h: h, dpr: dpr };

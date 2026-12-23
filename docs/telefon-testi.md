@@ -495,6 +495,13 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 136. Keskin ürün resimleri (v0.99.146, Görev 64, 2 dk)
+
+- [ ] Market: haftanın ürünü, vitrin ve raf resimleri kenarları net mi, bulanıklık kaldı mı?
+- [ ] Bir ürüne dokun: önizlemedeki karakter keskin mi?
+- [ ] Rafı hızlı kaydır: boş gelen kart ya da takılma var mı?
+- [ ] Koleksiyon, Profil ve sezon sayfasındaki resimler de net mi?
+
 ## 135. Kalıcı hesap (v0.99.144, `?giris=1`, 15 dk; konsol adımları 23/12'de yapıldı)
 
 **İlk gerçek giriş (sırayla):**

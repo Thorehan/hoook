@@ -34,16 +34,18 @@
   function perdeAc() { var P = $('odaPerde'); if (P.hidden) { P.hidden = false; P.classList.remove('kapaniyor'); if (window.KuyuScreens && window.KuyuScreens.hikayeKapat) window.KuyuScreens.hikayeKapat(); } } // v0.99.44: bekleme odasının üstünde Hikâye kartı kalmasın
   function perdeKapat() { $('odaPerde').hidden = true; cancelAnimationFrame(A.raf); clearInterval(A.sayacT); }
   function perdeAcik() { return !$('odaPerde').hidden; }
+  // v0.99.146 (Görev 64): oda kartının tuvali ekranın gerçek piksel oranında (en çok 3); çizim birimi 96, dönen: birim başına piksel
+  function boyla(c) { var px = Math.ceil((c.clientWidth || 96) * Math.min(3, window.devicePixelRatio || 1)); if (c.width !== px || c.height !== px) c.width = c.height = px; return px / 96; }
   // Kancada salınan Çıra (yükleniyor ve boş yuva)
   function salinanCira(c, t0) {
     if (!c) return;
-    var x = c.getContext('2d'), W = c.width, H = c.height, L = G.gorunumAl(G.kusanilan());
+    var ipli = /kp-cira-ip/.test(c.className), k = ipli ? 1 : boyla(c), x = c.getContext('2d'), W = ipli ? c.width : 96, H = ipli ? c.height : 96, L = G.gorunumAl(G.kusanilan());
     var ip = G.askiCiraCiz && /kp-cira-ip/.test(c.className); // v0.99.68: askıda Çıra tek parça halatla (game.js)
     var ciz = function (now) {
       if (!c.isConnected) return;
       if (ip) { G.askiCiraCiz(c, (now - t0) / 1000, L); if (!reduceMotion) A.raf = requestAnimationFrame(ciz); return; }
       var t = (now - t0) / 1000, a = reduceMotion ? 0 : Math.sin(t * 2.4) * 0.3, r = W * 0.12, uz = H * 0.55;
-      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
+      x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, W, H);
       var px = W / 2 + Math.sin(a) * uz, py = Math.cos(a) * uz;
       x.strokeStyle = '#efe2c4'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(W / 2, 0); x.lineTo(px, py); x.stroke();
       if (KK) KK.ciz(x, px, py + r * 0.9, r, t, L, { x: Math.sin(a) * 0.6, y: -0.8 }); else { x.fillStyle = '#ff7a2f'; x.beginPath(); x.arc(px, py + r, r, 0, 7); x.fill(); }
@@ -52,7 +54,7 @@
     cancelAnimationFrame(A.raf); A.raf = requestAnimationFrame(ciz); ciz(t0);
   }
   function karakterCiz(c, gor, yon) {
-    if (!c) return; var x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
+    if (!c) return; boyla(c); var x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
     if (KK) KK.ciz(x, c.width / 2, c.height * 0.54, c.width * 0.29, 0, G.gorunumAl(gor || {}), { x: yon || 0.3, y: -0.6 });
   }
   // Yükleniyor: "Oda kuruluyor…" / "Odaya katılıyor…" + Vazgeç
