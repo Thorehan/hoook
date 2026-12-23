@@ -73,5 +73,17 @@
     if (mg) { if (mg[1] === '0') localStorage.removeItem('hoook.giris'); else localStorage.setItem('hoook.giris', '1'); }
     giris = localStorage.getItem('hoook.giris') === '1';
   } catch (e) {}
-  window.KuyuGorunum = { eski: eski, afis: afis, oyunEski: oyunEski, cila: cila, kanca: kanca, suzul: suzul, hiz: hiz, h2: h2, yaris: yaris, giris: giris };
+  // v0.99.148 (Görev 66): ?takim=1 Askıda takımını (halka, kanca, ip; css/takim.css, js/takim.js) bu cihazda açar (localStorage 'hoook.takim'), ?takim=0 kapatır.
+  // Fener'in üstünde çalışır (?cila=0'da açılmaz). Dosya alınamazsa bu açılışta Fener kalır; yarım takım görünmez.
+  var takim = false;
+  try {
+    var mt = /[?&]takim=(1|0)(&|$)/.exec(location.search);
+    if (mt) { if (mt[1] === '0') localStorage.removeItem('hoook.takim'); else localStorage.setItem('hoook.takim', '1'); }
+    takim = cila && localStorage.getItem('hoook.takim') === '1';
+  } catch (e) {}
+  if (takim) {
+    document.documentElement.classList.add('takim');
+    document.write('<link rel="stylesheet" href="css/takim.css' + (sv ? '?v=' + sv[1] : '') + '" onerror="KuyuGorunum.takim=false;document.documentElement.classList.remove(\'takim\')">');
+  }
+  window.KuyuGorunum = { takim: takim, eski: eski, afis: afis, oyunEski: oyunEski, cila: cila, kanca: kanca, suzul: suzul, hiz: hiz, h2: h2, yaris: yaris, giris: giris };
 })();

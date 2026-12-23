@@ -76,7 +76,7 @@ ok(/if \(CILA\) sinif = altYon\(onceki, id\) \|\| sinif;/.test(kod) && /if \(!CI
       getAnimations: () => e.css, animate: (kare, o) => { const a = { ad, kare, o, iptal: false, cancel() { this.iptal = true; } }; P.push(a); return a; } }; return e; };
     const kart = el('kart', { transform: 'matrix(1,0,0,1,0,-249)', opacity: '1' }), sinif = new Set(), k = Object.assign(el('zemin', { backgroundColor: 'yarim' }), { hidden: false, querySelectorAll: () => [kart],
       classList: { add: x => sinif.add(x), remove: x => sinif.delete(x), contains: x => sinif.has(x) } });
-    let is = null; const F = vm.runInNewContext('(function (CILA, reduceMotion, $, setTimeout, clearTimeout, getComputedStyle) {' + kes('  function surBirak(k)', '  function pencereAcik(id)') + ' return { ac: pencereAc, kapat: pencereKapat }; })')(false, !!az, () => k, f => { is = f; return 1; }, () => { is = null; }, e => e.stil);
+    let is = null; const F = vm.runInNewContext('(function (window, CILA, reduceMotion, $, setTimeout, clearTimeout, getComputedStyle) {' + kes('  function surBirak(k)', '  function pencereAcik(id)') + ' return { ac: pencereAc, kapat: pencereKapat }; })')({}, false, !!az, () => k, f => { is = f; return 1; }, () => { is = null; }, e => e.stil);
     return { P, k, kart, F, sinif, is: () => is && is() }; };
   let T = kur3(); T.sinif.add('kapaniyor'); T.F.ac('x'); let a = T.P.find(p => p.ad === 'kart'), z = T.P.find(p => p.ad === 'zemin');
   ok(!T.sinif.has('kapaniyor') && a.kare[0].transform === 'matrix(1,0,0,1,0,-249)' && a.kare[1].transform === 'none', 'kapanırken açınca kart bulunduğu yerden iner');

@@ -1903,6 +1903,11 @@
     'Bağla': 'Link',
     'Yönet': 'Manage',
     'İki farklı kayıt var, seçim bekliyor': 'Two different saves, waiting for your choice',
-    'Hesabın açılıyor…': 'Opening your account…'
+    'Hesabın açılıyor…': 'Opening your account…',
+    // v0.99.148 · Askıda takımı (Görev 66, js/takim.js)
+    'Ses': 'Sound',
+    'Kancanın hedefi': 'Shows the target',
+    'İpuçlarını yeniden göster': 'Show the tips again',
+    'Kişisel veri gönderilmez': 'No personal data is sent'
   });
 })(typeof window !== 'undefined' ? window : this);

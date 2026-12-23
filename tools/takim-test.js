@@ -1,0 +1,57 @@
+// v0.99.148 (Fable Görev 66): Askıda takımı yalnız ?takim=1'de. Anahtar, stil sınırı ve pencere anatomisi: başlık levhası, kapatma halkası,
+// birincil düğme sağda/altta, tehlikeli eylem hiçbir pencerede birincil değil. Düğmeler js/hesap-ekran.js ve index.html'den okunur.
+const fs = require('fs'), path = require('path');
+const oku = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n'), gor = oku('js/gorunum.js'), kod = oku('js/takim.js'), css = oku('css/takim.css');
+let bad = 0, say = 0; const ok = (c, m) => { say++; if (!c) { bad++; console.log('HATA: ' + m); } };
+
+// ---------- 1) anahtar ----------
+const ac = (ara, kasa0, kapali) => { const kasa = Object.assign({}, kasa0), sinif = new Set(), yazi = [], w = {};
+  const depo = { getItem: a => { if (kapali) throw 0; return a in kasa ? kasa[a] : null; }, setItem: (a, v) => { if (kapali) throw 0; kasa[a] = String(v); }, removeItem: a => { if (kapali) throw 0; delete kasa[a]; } };
+  const d = { documentElement: { classList: { add: x => sinif.add(x), remove: x => sinif.delete(x) } }, write: x => yazi.push(x), head: { appendChild() {} }, createElement: () => ({}), currentScript: { src: 'js/gorunum.js?v=1.2.3' } };
+  new Function('window', 'location', 'localStorage', 'sessionStorage', 'document', gor)(w, { search: ara }, depo, depo, d);
+  return { g: w.KuyuGorunum, kasa, sinif, yazi, d }; };
+const kapaliMi = (r, m) => ok(!r.g.takim && !r.sinif.has('takim') && !r.yazi.some(x => x.includes('takim.css')), m + ': kapalı, takim.css yüklenmez');
+const acikMi = (r, m) => ok(r.g.takim === true && r.sinif.has('takim') && r.sinif.has('cila') && r.yazi.length === 2 && r.yazi[1].includes('css/takim.css?v=1.2.3"'), m + ': açık, cila.css\'ten sonra');
+kapaliMi(ac('', {}), 'sorgusuz'); ok(!('hoook.takim' in ac('', {}).kasa), 'sorgusuz açılış iz bırakmaz');
+let r = ac('?takim=1', {}); acikMi(r, '?takim=1'); acikMi(ac('?bolum=3', r.kasa), 'cihazda kalır'); kapaliMi(ac('?cila=0', r.kasa), 'eski görünüşte'); kapaliMi(ac('?eski=1', r.kasa), '?eski=1');
+r = ac('?takim=0', r.kasa); kapaliMi(r, '?takim=0'); kapaliMi(ac('', r.kasa), 'kapanınca'); kapaliMi(ac('?takim=11', {}), 'tanınmayan değer'); kapaliMi(ac('?takim=1', {}, true), 'depo kapalı');
+{ const f = ac('?takim=1', {}), m = /onerror="([^"]+)"/.exec(f.yazi[1]); ok(m, 'bağlantıda hata yolu'); new Function('KuyuGorunum', 'document', m[1])(f.g, f.d); ok(!f.g.takim && f.g.cila && !f.sinif.has('takim') && f.sinif.has('cila'), 'takim.css alınamayınca Fener kalır'); }
+
+// ---------- 2) kapalıyken etkisiz ----------
+const yukle = takim => { const w = { KuyuGorunum: { takim }, KuyuScreens: { pencere: {} } }, yasak = new Proxy({}, { get() { throw new Error('belgeye dokundu'); } });
+  try { new Function('window', 'document', kod)(w, yasak); } catch (e) { return e.message; } return w.KuyuTakim; };
+const TK = yukle(false); ok(TK && TK.ACIK === false && TK.geri() === false && TK.donat({}) === undefined && TK.ayar() === undefined, 'kapalı: belgeye dokunmaz, kancalar boş');
+ok(typeof yukle(true) === 'string', 'açık: belgeye dokunur (deneme gerçekten ayırt ediyor)');
+{ const h = oku('index.html'), sw = oku('sw.js'); ok(h.indexOf('js/takim.js') > h.indexOf('js/hesap-ekran.js') && h.indexOf('js/hesap-ekran.js') > 0, 'takim.js ekranlardan sonra'); ok(sw.includes("'css/takim.css'") && sw.includes("'js/takim.js'"), 'internetsiz açılış listesinde'); }
+
+// ---------- 3) stil: yalnız html.takim, büyüme yok, belgedeki yazı basamakları ----------
+{ const s = css.replace(/\/\*[\s\S]*?\*\//g, ''), kural = []; let der = 0, bas = '', kare = 0;
+  for (const c of s) { if (c === '{') { if (/@keyframes/.test(bas)) kare = der + 1; else if (!/^\s*@/.test(bas) && !kare) kural.push(bas.trim()); der++; bas = ''; } else if (c === '}') { der--; if (der < kare) kare = 0; bas = ''; } else if (c === ';' ) bas = ''; else bas += c; }
+  const bol = q => { let d = 0, p = '', L = []; for (const c of q) { if (c === '(') d++; if (c === ')') d--; if (c === ',' && !d) { L.push(p); p = ''; } else p += c; } return L.concat(p); };
+  ok(kural.length > 80 && der === 0, 'stil ayrıştı (' + kural.length + ' kural)'); const dis = kural.flatMap(bol).map(q => q.trim()).filter(q => !/^html\.takim[ .{]?/.test(q) && q !== 'html.takim'); ok(!dis.length, 'html.takim dışında kural: ' + dis[0]);
+  ok(!/scale|zoom/.test(s), 'büyüme yok'); ok(!/:hover/.test(s), 'fare üstü kuralı yok'); ok(/prefers-reduced-motion: reduce/.test(s), 'hareket azaltma var');
+  const boy = [...s.matchAll(/font: \d+ ([\d.]+)px|font-size: ([\d.]+)px/g)].map(m => +(m[1] || m[2])); ok(boy.length > 20 && boy.every(x => [12, 13, 15, 17, 20, 24, 28, 32].includes(x)), 'yazı basamakları: ' + boy.filter(x => ![12, 13, 15, 17, 20, 24, 28, 32].includes(x)));
+  ok(/\.tk-kapat[^{]*\{[^}]*width: 54px;[^}]*height: 54px/.test(s), 'kapatma halkası 54 px'); }
+
+// ---------- 4) anatomi: düğme düzeni ----------
+const D = (L, onay) => TK.duzen(L.map(x => Object.assign({ gizli: false, not: false, simge: false }, x)), onay, 'Kapat'), son = d => d.sira[d.sira.length - 1];
+const denet = (ad, L, onay) => { const d = D(L, onay), P = d.rol.filter(x => x === 'birincil').length; ok(P <= 1, ad + ': en çok bir birincil');
+  L.forEach((b, n) => { if (/hs-tehlike|hs-sil/.test(b.sinif)) ok(d.rol[n] === 'tehlike', ad + ': "' + b.yazi + '" tehlikeli, birincil değil'); });
+  if (P && d.say <= 2 && !L.some(b => b.not)) ok(d.rol[son(d)] === 'birincil', ad + ': birincil en sağda / altta'); ok(L.every((b, n) => !d.fazla[n] || d.rol[n] === 'ikincil'), ad + ': yalnız vazgeç gizlenir'); return d; };
+{ // hesap pencereleri: bütün hâller
+  const H = oku('js/hesap-ekran.js').replace("var KAPAT = { ad: 'Kapat', sinif: 'metin-btn'", 'var KAPAT = {'), hal = {}; H.split("goster('").slice(1).forEach(p => { const ad = p.slice(0, p.indexOf("'")), g = p.split(/\n  (?:function|\/\/|\})/)[0].split("goster('")[0], L = [];
+    for (const m of g.matchAll(/\{ ad: (?:[^',]*\? )?'((?:[^'\\]|\\.)*)'((?:, (?:not|sinif): '(?:[^'\\]|\\.)*'|, logo: true)*)/g)) { const s = /sinif: '([^']*)'/.exec(m[2]); if (/not: '/.test(m[2])) L.push({ sinif: 'hs-not', yazi: 'x', not: true }); L.push({ sinif: s ? s[1] : 'genis pano-dugme krem', yazi: m[1], simge: /logo/.test(m[2]) }); }
+    if (/KAPAT\]|KAPAT,/.test(g)) L.push({ sinif: 'metin-btn', yazi: 'Kapat' }); hal[ad] = L; });
+  const bekle = ['hata', 'surum', 'karar', 'misafir', 'silYarim', 'bitti', 'bagli', 'geri', 'sil', 'misafirSil']; ok(bekle.every(k => hal[k] && hal[k].length), 'hesap hâlleri okundu: ' + Object.keys(hal).map(k => k + ' ' + hal[k].length).join(', '));
+  for (const k of bekle) if (hal[k]) denet('hesap/' + k, hal[k]);
+  for (const k of ['sil', 'misafirSil']) { const d = D(hal[k]); ok(hal[k][son(d)].yazi === 'Vazgeç' && d.rol[son(d)] === 'birincil', k + ': birincil "Vazgeç"'); }
+  { const d = D(hal.bagli); ok(d.fazla[hal.bagli.length - 1] && d.fazla.filter(Boolean).length === 1, 'Hesabın: "Kapat" yerine köşedeki halka'); } }
+{ // yedek ve ad değiştirme: düğmeler sayfadaki sırayla
+  const h = oku('index.html'), al = id => { const p = h.slice(h.indexOf('id="' + id + '"')), q = p.slice(0, p.indexOf('\n</div>')); return [...q.matchAll(/<button type="button" class="([^"]*)" id="([^"]+)"[^>]*>([^<]*)/g)].map(m => ({ sinif: m[1], id: m[2], yazi: m[3] })); };
+  const y = al('yedekKatman'), s = al('secimKatman'); ok(y.length === 3 && s.length === 3, 'yedek ' + y.length + ', seçim ' + s.length + ' düğme');
+  denet('yedekten yükle', y); denet('ad değiştirme', s); const d = denet('yedek son soru', y.map(b => Object.assign({}, b, { gizli: b.id === 'yedekYapistir' })), true);
+  ok(y[son(d)].id === 'yedekKapat' && d.rol[y.findIndex(b => b.id === 'yedekTamam')] === 'tehlike', 'yedek son soru: birincil "Vazgeç", "Yükle" tehlikeli'); }
+ok(D([{ sinif: 'metin-btn', yazi: 'Vazgeç' }, { sinif: 'ana', yazi: 'Kaydet' }]).cift && !D([{ sinif: 'metin-btn', yazi: 'Sonra' }, { sinif: 'ana', yazi: 'Google ile bağla', simge: true }]).cift, 'kısa düğmeler yan yana, uzunlar alt alta');
+// ---------- 5) yeni metinler çevrili ----------
+{ const en = oku('js/dil/en.js'); for (const m of ['Ses', 'Müzik', 'Titreşim', 'Oyuncu adı', 'Hesap', 'Dil', 'Nişan çizgisi', 'Kancanın hedefi', 'Hayalet ve rekor', 'Büyük yazı', 'Tam ekran', 'Nasıl oynanır', 'Tanıtımı yeniden izle', 'İpuçlarını yeniden göster', 'İstatistikler', 'Yedek', 'Anonim istatistik', 'Kişisel veri gönderilmez', 'Gizlilik politikası', 'Kapat', 'Vazgeç']) ok(kod.includes("'" + m) || kod.includes('>' + m) ? en.includes("'" + m + "':") : false, 'çeviri: ' + m); }
+console.log(bad ? bad + ' hata / ' + say : 'Tamam: Askıda takımı, ' + say + ' denetim'); process.exit(bad ? 1 : 0);

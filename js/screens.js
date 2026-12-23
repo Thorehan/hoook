@@ -1446,7 +1446,7 @@
       if (ara) { e.style.setProperty('--p0', ara[i][0]); e.style.setProperty('--p1', ara[i][1] + 'px'); } else { e.style.removeProperty('--p0'); e.style.removeProperty('--p1'); }
     });
   }
-  function pencereAc(id) { var k = $(id); clearTimeout(k._kapaT); if (!k.hidden && !k.classList.contains('kapaniyor')) return; pencereSur(k, function () { k.classList.remove('kapaniyor'); k.hidden = false; }); }
+  function pencereAc(id) { var k = $(id); clearTimeout(k._kapaT); if (window.KuyuTakim) window.KuyuTakim.donat(k); /* v0.99.148, yalnız ?takim=1 */ if (!k.hidden && !k.classList.contains('kapaniyor')) return; pencereSur(k, function () { k.classList.remove('kapaniyor'); k.hidden = false; }); }
   function pencereKapat(id) {
     var k = $(id); if (k.hidden) return; clearTimeout(k._kapaT);
     if (reduceMotion) { k.hidden = true; return; }
@@ -3422,6 +3422,7 @@
     if (window.KuyuHesapEkran) window.KuyuHesapEkran.satir(); // v0.99.141
     adHakYaz();
     $('adDegis').value = (s.profile && s.profile.name) || '';
+    if (window.KuyuTakim) window.KuyuTakim.ayar(); // v0.99.148
     show('ekAyarlar');
   }
   $('muzikAnahtar').addEventListener('click', function () {
@@ -3461,7 +3462,7 @@
   function adUygula(name) {
     var s = save();
     s.profile = Object.assign({}, s.profile || { method: 'misafir', createdAt: Date.now() }, { name: name });
-    G.persist(); adHakYaz();
+    G.persist(); adHakYaz(); if (window.KuyuTakim) window.KuyuTakim.ayar();
     toast(tx('Adın kaydedildi: {ad}', { ad: name }));
   }
   function adHakYaz() {
@@ -3547,7 +3548,7 @@
     $('yedekBaslik').textContent = tx(H[0]); $('yedekMetin').textContent = tx(H[1]); $('yedekTamam').textContent = tx(H[2]); $('yedekKapat').textContent = tx(H[3]);
     K.hidden = hal === 'onay'; K.readOnly = hal === 'al'; if (kod != null) K.value = kod;
     $('yedekYapistir').hidden = hal !== 'yukle' || !(navigator.clipboard && navigator.clipboard.readText);
-    pencereAc('yedekKatman');
+    $('yedekKatman').dataset.hal = hal; pencereAc('yedekKatman');
     ($('yedekYapistir').hidden ? $('yedekTamam') : $('yedekYapistir')).focus({ preventScroll: true });
   }
   function yedekKapat() { yedekHal = null; yedekGelen = ''; $('yedekKod').blur(); pencereKapat('yedekKatman'); }
@@ -3864,6 +3865,7 @@
     if (gB) { G.gecisAtla(); return true; } // v0.99.74: OYNA geçişi sürerken geri: geçiş biter
     if (pencereAcik('videoKatman')) { if (videoAcik) videoAcik.iptal(); else videoTamam(); return true; } // geri: video sürerken keser (ödül yok), onayda Tamam gibi // v0.96: geri videoyu keser, ödül yok
     if (window.KuyuHesapEkran && window.KuyuHesapEkran.geri()) return true; // v0.99.141
+    if (window.KuyuTakim && window.KuyuTakim.geri()) return true; // v0.99.148
     if (pencereAcik('kutuKatman')) { if ($('kutuSahne').classList.contains('acik')) kutuKapat(); else kutuAcilsin(); return true; }
     if (pencereAcik('secimKatman')) { pencereKapat('secimKatman'); return true; }
     if (pencereAcik('yedekKatman')) { yedekKapat(); return true; } // v0.99.139

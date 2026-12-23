@@ -495,6 +495,19 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 137. Askıda takımı: Ayarlar (v0.99.148, Görev 66 Dilim 1, 10 dk)
+Aç: https://thorehan.github.io/hoook/?takim=1 (bu telefonda açık kalır; kapatmak için `?takim=0`). Asıl soru: **bakınca bu oyunun parçası gibi duruyor mu?**
+- [ ] Ana ekrandan çarka bas: ana ekrandan Ayarlar'a geçiş aynı oyun gibi mi, yoksa ahşap yabancı mı duruyor?
+- [ ] Ses, Müzik, Titreşim: kapatınca halka sönüp ipi kopuyor. Açık mı kapalı mı bir bakışta belli mi?
+- [ ] Anahtarlar (Nişan çizgisi, Hayalet, Büyük yazı): kancanın karşı halkaya geçmesi "açıldı" diye okunuyor mu?
+- [ ] Satırlar rahat okunuyor ve parmakla kolay basılıyor mu? Levha fazla koyu ya da fazla turuncu mu?
+- [ ] Oyuncu adı, Dil, Yedek ve Nasıl oynanır pencerelerini aç. Açılıştaki küçük salınım hoş mu, uzun mu?
+- [ ] Pencereyi üç yolla kapat: köşedeki halka, dışarı dokunmak, telefonun geri tuşu.
+- [ ] Yedekten yükle: kodu yapıştır, son soruda dur. "Vazgeç" parlak, "Yükle" kırmızı mı?
+- [ ] "Çevrimiçi verilerimi sil"i aç ve Vazgeç de: silmenin tehlikeli olduğu belli mi?
+- [ ] Büyük yazıyı açıp aynı ekranlara bak: kesilen yazı var mı?
+- **Karar:** kalan pencerelere yayılsın mı? Evet / Hayır / Değişiklikle: …
+
 ## 136. Keskin ürün resimleri (v0.99.146, Görev 64, 2 dk)
 
 - [ ] Market: haftanın ürünü, vitrin ve raf resimleri kenarları net mi, bulanıklık kaldı mı?
