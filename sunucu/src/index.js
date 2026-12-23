@@ -5,6 +5,8 @@
 //   POST /skor  { tahta, ad, puan, metre } → { yazildi, sira, toplam, puan }             (Firebase kimlik belgesi gerekir)
 //   POST /olay  { sayaclar: [[tur, bolum, sayi, sure, ilerleme], …] } → { ok }         (ölçüm; kimlik gerekir, 20 sn'de bir)
 //
+//   /hesap/…                               → bağlı oyuncunun kaydı, hesap silme (hesap.js)
+//
 // Kimlik: istemci Firebase'de anonim giriş yapar, "Authorization: Bearer <idToken>" gönderir. Belge burada Google'ın
 // açık anahtarlarıyla (RS256) denetlenir; oyuncu kimliği belgenin "sub" alanıdır. Listede kimlik dönmez.
 // Kurallar: oyuncu başına tahtada tek satır, yalnız daha iyi puan yazılır (ad her gönderimde güncellenir);
@@ -15,7 +17,8 @@ import { temizAd } from './ad.js';
 import AG from '../../js/kapisma-ag.js'; // v0.99.56: /oda/saglik protokol listesi
 import YARIS from '../../js/yaris.js'; // v0.99.127: /oda/saglik kuyu imzası
 import { ODA_AD } from './kuyruk-cekirdek.js';
-import { belgeDogrula } from './kimlik.js';
+import { belgeDogrula, belgeOku } from './kimlik.js';
+import { hesapYol, hesapTemizle } from './hesap.js';
 import { tabloVar, rankOku, gecenOku, sezonAy, gorunum } from './tirman-rank.js';
 import { golgeOku } from './golge.js';
 import { odulVar, kazanOku, odulAktar, odulTemizle } from './tirman-odul.js';
@@ -157,6 +160,7 @@ async function temizle(env, simdi, zorla) {
   let aktarildi = true; // v0.99.128 (Görev 51): silinecek rank satırlarının kazandırdığı ödüller önce kalıcı tabloya geçer; geçmediyse o satırlar silinmez
   try { await odulAktar(env, eski, simdi); } catch (e) { aktarildi = false; hata++; }
   try { await odulTemizle(env, simdi); } catch (e) { hata++; }
+  try { await hesapTemizle(env, simdi); } catch (e) { hata++; } // göç 006: 30 günü dolan çakışma yedekleri
   for (const [sql, v] of [
     ['DELETE FROM olay_oyuncu WHERE gun < ?', sinir],
     ['DELETE FROM skorlar WHERE substr(tahta, 3) < ?', sinir],
@@ -294,6 +298,7 @@ export async function isle(istek, env, ek) {
       return env.ODA.get(env.ODA.idFromName(odaYol[1])).fetch(istek);
     }
     if (istek.method === 'GET' && url.pathname === '/oda/saglik') yanit = json({ ok: true, protokol: Math.max(...AG.PROTOKOL_DESTEK), destek: AG.PROTOKOL_DESTEK, oda: !!env.ODA, eslesme: !!env.KUYRUK, eslesmeModlar: AG.ESLESME_MODLAR, tirmanRanked: !!env.KUYRUK && await tabloVar(env), odul: await odulVar(env), kuyu: YARIS.imza() }); // v0.99.127: kuyu, tırmanma kuyularının imzası (istemcininki farklıysa canlı tırmanma kapalı görünür) // v0.99.113: tirmanRanked, D1 göçü 002 yapılmışsa true // v0.99.111: tirman varsa istemci canlı tırmanmayı açar // v0.99.56: dağıtılan sürüm görünsün
+    else if (url.pathname.startsWith('/hesap/')) yanit = await hesapYol(istek, env, url, ek.belgeOku || (b => belgeOku(b, env.FIREBASE_PROJE)), simdi); // v0.99.140 (Görev 62 · 2b)
     else if (istek.method === 'GET' && url.pathname === '/golge/saglik') yanit = json(await golgeOku(env, simdi)); // v0.99.134 (Görev 53): gölge kipinin kimliksiz toplu sayımı
     else if (istek.method === 'GET' && url.pathname === '/tirman/rank') yanit = await tirmanRank(istek, env, dogrula, simdi);
     else if (istek.method === 'POST' && url.pathname === '/oda') yanit = await odaKur(istek, env, dogrula, simdi);

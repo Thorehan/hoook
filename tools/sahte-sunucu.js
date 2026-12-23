@@ -25,7 +25,9 @@ function d1(db) {
         async run() { const r = st.run(...args); return { success: true, meta: { changes: Number(r.changes) } }; }
       };
       return o;
-    }
+    },
+    // D1 batch: tek işlem, biri hata verirse hiçbiri yazılmaz
+    async batch(L) { db.exec('BEGIN'); try { const r = []; for (const o of L) r.push(await o.run()); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } }
   };
 }
 
@@ -111,7 +113,8 @@ function kur(secenek) {
   // --koken <adres>: başka bir yerel sayfaya da izin (ör. ayrı çalışma ağacı http://localhost:8768)
   const ek = process.argv.indexOf('--koken') > 0 ? ',' + process.argv[process.argv.indexOf('--koken') + 1] : '';
   const ag = secenek.ag || { gecikme: +arg('--gecikme', 0), titreme: +arg('--titreme', 0), kayip: +arg('--kayip', 0) };
-  const DB = d1(db), dogrula = async b => (/^sahte\.[\w-]{1,64}$/.test(b) ? b.slice(6) : null); // sahte Firebase: belge "sahte.<uid>", yenileme belgesi "yenile.<uid>"
+  const belgeOku = b => { const m = /^(sahte|bagli)\.([\w-]{1,64})$/.exec(b); return m ? { uid: m[2], bagli: m[1] === 'bagli' } : null; }; // "bagli.<uid>": Google'a bağlı hesap (v0.99.140)
+  const DB = d1(db), dogrula = async b => { const k = belgeOku(b); return k ? k.uid : null; }; // sahte Firebase: belge "sahte.<uid>", yenileme belgesi "yenile.<uid>"
   const N = sahteNesneler(secenek.odaModul || require('../sunucu/src/oda.js'), { DB }, dogrula);
   const env = { DB, FIREBASE_PROJE: 'yerel', KOKENLER: 'http://localhost:8766,http://127.0.0.1:8766' + ek, ODA: N.ODA, KUYRUK: N.KUYRUK };
   const saat = secenek.saat || Date.now;
@@ -122,7 +125,7 @@ function kur(secenek) {
   const sunucu = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://localhost');
     let govde = '';
-    req.on('data', c => { govde += c; if (govde.length > 8192) req.destroy(); });
+    req.on('data', c => { govde += c; if (govde.length > 400000) req.destroy(); });
     req.on('end', async () => {
       if (u.pathname.startsWith('/v1/')) { // sahte Firebase
         if (req.method === 'OPTIONS') { res.writeHead(204, CORS); return res.end(); }
@@ -135,7 +138,7 @@ function kur(secenek) {
         return yanit(res, 404, {});
       }
       const istek = new Request('http://localhost' + req.url, { method: req.method, headers: req.headers, body: req.method === 'POST' ? govde : undefined });
-      const r = await WK.isle(istek, env, { dogrula, simdi: saat() });
+      const r = await WK.isle(istek, env, { dogrula, belgeOku, simdi: saat() });
       const baslik = {}; r.headers.forEach((v, k) => { baslik[k] = v; });
       res.writeHead(r.status, baslik); res.end(await r.text());
     });

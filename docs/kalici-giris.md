@@ -1,6 +1,6 @@
 # Kalıcı giriş · inceleme ve plan (Fable Görev 62, Basamak 1, 23/12/2026)
 
-**Durum:** Basamak 2 onaylı (23/12/2026). 2a v0.99.138'de yayında. Sırada 2b (sunucu), `?giris=1` arkasında.
+**Durum:** Basamak 2 onaylı (23/12/2026). 2a v0.99.138'de yayında. 2b (sunucu) v0.99.140'ta yazıldı, göç 006 ve dağıtım bekliyor (§11). Sırada 2c (oyun), `?giris=1` arkasında.
 
 **Amaç:** oyunu silen ya da telefon değiştiren oyuncu ilerlemesini, rank'ini ve ödüllerini geri alabilsin.
 
@@ -221,3 +221,24 @@ Faz C'de ayrıca Android istemci kimliği (imza parmak iziyle), iOS'ta iOS istem
 7. Çalışmayan "Google ile" ve "Apple ile" düğmeleri şimdiden gizlensin mi? Önerim: Google özellik açılana, Apple iOS'a kadar gizli.
 8. 2a (oturum hatası) hemen ayrı sürüm olarak çıksın mı? Önerim: evet.
 9. Gerçek hesapla tek deneme gerekiyor (§7 madde 10); bunu yalnız Törehan yapsın. Uygun mu?
+
+## 11 · Sunucu (2b, v0.99.140)
+
+Kod `sunucu/src/hesap.js`, göç `sunucu/goc/006-kayit.sql` (tablolar `kayit`, `kayit_yedek`), test `tools/hesap-test.js`.
+
+| Uç | İş |
+|---|---|
+| `GET /hesap/saglik` | göç yapılmış mı: `{ ok, kayit }` |
+| `GET /hesap/kayit` (`?ozet=1`) | hesaptaki kayıt ya da yalnız kart bilgisi |
+| `POST /hesap/kayit` `{ taban, veri, ozet, sec }` | yazar; `taban` hesaptaki sürüm değilse 409, hiçbir şey yazılmaz |
+| `POST /hesap/yedek` | hesaptaki seçildi: telefondaki kayıt yedeğe |
+| `POST /hesap/geri` | yedek ile kayıt yer değiştirir (plandaki "bir kez"in yerine: hiçbiri kaybolmaz, 30 gün içinde yine dönülebilir) |
+| `POST /hesap/tasi` `{ eski }` | misafirin yarış ödülleri ve açık tahtadaki puanı bağlı hesaba; rank taşınmaz; misafirin satırları silinir |
+| `POST /hesap/sil` `{ onay: true }` | bu kimliğin bütün satırları (bağlı ve misafir) |
+
+- **Kim:** kayıt uçları yalnız bağlı hesaba açık. "Bağlı" bilgisi Firebase'in imzaladığı belgeden okunur, istemcinin sözünden değil.
+- **Ezme yok:** sürüm tutmazsa, bölüm sayısı geri gidiyorsa ya da eski sürümlü sayfa yeni biçimli kaydı yazıyorsa 409. Oyuncu kartta seçtiyse (`sec`) eski kayıt aynı işlemde yedeğe geçer.
+- **Hile yüzeyi:** kayıt istemcinin beyanıdır; altın ve eşya şişirilebilir. Rank, yarış ödülü, sayaç ve puan kayıttan okunmaz (test bütün sunucu dosyalarını tarar).
+- **Sınırlar:** kayıt en çok 160 bin harf (bugünkü en büyüğü düz 67 bin), iki yazma arası en az 20 sn, günde en çok 80 yazma. İstemci (2c) bundan seyrek yazar: bölüm bitince ya da satın almada, en sık 5 dakikada bir, bir de oyun arka plana geçince. Günde 8 yazma varsayımıyla ücretsiz sınır ~12.500 etkin bağlı oyuncuya yeter.
+- **Saklama:** kayıt ve bağlı hesabın yarış ödülleri hareketsizlikten silinmez. Misafirin ödüllerinde 24 ay sürer. Yedek 30 günde silinir. Geçmiş sezonun rank satırı (60 gün) ve eski sıralama tahtaları (60 gün) bağlı hesapta da silinir; rank satırı silinmeden önce kazandırdığı ödüller kalıcı tabloya geçer.
+- **Bilinen sınır:** hesap silindikten sonra başka bir açık cihazın belgesi en çok 1 saat daha geçerlidir; o sürede çevrimiçi koşu bitirirse yeni satır yazılabilir. Süren maçın sonucu da silmeden sonra yazılabilir. İstemci maç sırasında silmeye izin vermeyecek (2c).

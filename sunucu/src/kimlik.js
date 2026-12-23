@@ -12,7 +12,9 @@ async function googleAnahtarlari(getir) {
   return anahtarBellek.keys;
 }
 // Geçerliyse oyuncu kimliğini (uid) döner, değilse null. anahtarlar: test için verilebilir (yoksa Google'dan alınır).
-export async function belgeDogrula(belge, proje, anahtarlar, simdi) {
+export async function belgeDogrula(belge, proje, anahtarlar, simdi) { const k = await belgeOku(belge, proje, anahtarlar, simdi); return k ? k.uid : null; }
+// Aynı denetim, bağlı mı bilgisiyle (v0.99.140, hesap.js): { uid, bagli } ya da null. bagli: hesaba Google ya da Apple eklenmiş (Firebase'in imzaladığı alan).
+export async function belgeOku(belge, proje, anahtarlar, simdi) {
   try {
     const p = String(belge || '').split('.');
     if (p.length !== 3 || !proje) return null;
@@ -27,6 +29,7 @@ export async function belgeDogrula(belge, proje, anahtarlar, simdi) {
     if (icerik.aud !== proje || icerik.iss !== 'https://securetoken.google.com/' + proje) return null;
     if (!(icerik.exp > sn) || !(icerik.iat <= sn + 60) || !(icerik.auth_time <= sn + 60)) return null;
     if (typeof icerik.sub !== 'string' || !icerik.sub || icerik.sub.length > 128) return null;
-    return icerik.sub;
+    const f = icerik.firebase || {}, id = f.identities || {};
+    return { uid: icerik.sub, bagli: ['google.com', 'apple.com'].some(s => f.sign_in_provider === s || (Array.isArray(id[s]) && id[s].length > 0)) };
   } catch (e) { return null; }
 }

@@ -122,3 +122,13 @@ Geri dönüş: `npx wrangler@4 rollback`, sonra istenirse `DROP TABLE IF EXISTS 
 Ters sırada bozulan yok: tablo yokken Ranked'de günlük 3 maç sınırı uygulanmaz. Ücretsiz katman: hesap başına 5 tetikleyici, çalışma başına 10 ms işlemci (veritabanı beklemesi sayılmaz).
 
 Geri dönüş: `npx wrangler@4 rollback`. Bu, tetikleyiciyi kaldırmaz; eski sürümde her gün zararsız bir hata kaydı düşer. Kaldırmak için `wrangler.toml` içinde `crons = []` yazıp dağıtın. Tablo istenirse: `DROP TABLE IF EXISTS tirman_cift;`.
+
+## Göç 006 · kalıcı hesap (v0.99.140)
+
+`sunucu/` klasöründe, bu sırayla:
+
+1. `npx wrangler@4 d1 execute hoook-skor --remote --file=goc/006-kayit.sql` (yalnız iki yeni tablo ekler, iki kez koşsa da olur)
+2. `npx wrangler@4 deploy`
+3. `/hesap/saglik` yanıtı `{"ok":true,"kayit":true}` olmalı; `/oda/saglik` eskisi gibi.
+
+Ters sırada bozulan yok: tablo yokken kayıt uçları 503 döner. Geri dönüş: `npx wrangler@4 rollback`. Tabloları silmek oyuncuların sunucudaki kayıtlarını da siler. Ayrıntı [kalici-giris.md](kalici-giris.md) §11.

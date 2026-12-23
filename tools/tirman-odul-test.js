@@ -32,7 +32,7 @@ async function sayacTesti() {
   for (let i = 0; i < 13; i++) K = await OD.macSay(D, 'u', 'c' + i, mac({ bitti: false, neden: 'sure', sure: null }), t); ok(K.mac === 25 && 'kombo-koz' in K.odul && K.temiz === 1, '25 maç: köz izi; tavanda biten maç düşmeden bitirme sayılmaz');
   const L = O.liste(Object.assign({}, { yaris: { kazan: Object.assign({}, K, { hesap: 'x', sahip: Object.keys(K.odul), sezon: {}, kusan: {}, gordu: [], rank: null }) } })); ok(L.filter(r => r.tamam).length === 5, 'sunucu ve istemci aynı kuralı uygular');
   const g = f => f.slice(f.indexOf('CREATE TABLE IF NOT EXISTS tirman_sayac')).split('\n-- Gölge kipi sayacı')[0].trim(); ok(g(oku('sunucu/schema.sql')) === g(oku('sunucu/goc/004-tirman-odul.sql')), 'schema.sql ile göç 004 aynı');
-  const g5 = f => f.slice(f.indexOf('CREATE TABLE IF NOT EXISTS golge_sayac')).trim(); ok(g5(oku('sunucu/schema.sql')) === g5(oku('sunucu/goc/005-golge.sql')) && g5(oku('sunucu/schema.sql')).length > 200, 'schema.sql ile göç 005 aynı');
+  const g5 = f => f.slice(f.indexOf('CREATE TABLE IF NOT EXISTS golge_sayac')).split('\n\n-- Bağlı oyuncunun')[0].trim(); ok(g5(oku('sunucu/schema.sql')) === g5(oku('sunucu/goc/005-golge.sql')) && g5(oku('sunucu/schema.sql')).length > 200, 'schema.sql ile göç 005 aynı');
   k.db.exec(oku('sunucu/goc/004-tirman-odul.sql')); ok(satir(k, 'u').mac === 25, 'göç ikinci kez çalışırsa veri kalır');
 }
 

@@ -117,3 +117,26 @@ CREATE TABLE IF NOT EXISTS golge_sayac (
   gec    INTEGER NOT NULL DEFAULT 0,   -- karar anında oynatması bitmemiş taraf sayısı
   PRIMARY KEY (gun, sonuc, neden, aile)
 );
+
+-- Bağlı oyuncunun kaydı ve çakışma yedeği (v0.99.140, göç goc/006-kayit.sql). Kayıt hareketsizlikten silinmez, oyuncu hesabını silene kadar durur.
+CREATE TABLE IF NOT EXISTS kayit (
+  uid    TEXT    PRIMARY KEY,           -- Firebase kimliği (hiçbir yanıtta dönmez)
+  surum  INTEGER NOT NULL,              -- her yazmada bir artar; cihaz bildiği sürümü söyler, tutmazsa yazılmaz
+  veri   TEXT    NOT NULL,              -- oyun kaydı (istemcinin beyanı; rank, ödül ve puan buradan okunmaz)
+  bolum  INTEGER NOT NULL,              -- çakışma kartı için özet: geçilen bölüm
+  yildiz INTEGER NOT NULL,
+  oyun   INTEGER NOT NULL,              -- son oynama, ms
+  bicim  INTEGER NOT NULL,              -- kayıt biçimi; eski sayfa yeni kaydı ezmesin
+  guncel INTEGER NOT NULL,              -- son yazma, ms
+  gun    INTEGER NOT NULL,              -- günlük yazma sınırı: gün no ve o günkü yazma
+  gun_n  INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS kayit_yedek (
+  uid    TEXT    PRIMARY KEY,           -- çakışmada seçilmeyen kayıt; 30 gün sonra silinir
+  veri   TEXT    NOT NULL,
+  bolum  INTEGER NOT NULL,
+  yildiz INTEGER NOT NULL,
+  oyun   INTEGER NOT NULL,
+  bicim  INTEGER NOT NULL,
+  zaman  INTEGER NOT NULL
+);

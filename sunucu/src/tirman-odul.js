@@ -53,6 +53,8 @@ export async function odulAktar(env, eski, simdi) {
 export async function odulTemizle(env, simdi) {
   if (!await odulVar(env)) return;
   const e = simdi - ODUL_SAKLA_GUN * 864e5;
-  await env.DB.prepare('DELETE FROM tirman_odul WHERE uid IN (SELECT uid FROM tirman_sayac WHERE guncel < ?)').bind(e).run();
-  await env.DB.prepare('DELETE FROM tirman_sayac WHERE guncel < ?').bind(e).run();
+  // v0.99.140 (Görev 62): bağlı hesabın ödülleri hareketsizlikten silinmez, hesap silinene kadar durur. Bağlı: kayit satırı var (göç 006 yoksa herkes misafir sayılır)
+  let b = ''; try { await env.DB.prepare('SELECT uid FROM kayit LIMIT 1').first(); b = ' AND uid NOT IN (SELECT uid FROM kayit)'; } catch (x) { /* tablo yok */ }
+  await env.DB.prepare('DELETE FROM tirman_odul WHERE uid IN (SELECT uid FROM tirman_sayac WHERE guncel < ?' + b + ')').bind(e).run();
+  await env.DB.prepare('DELETE FROM tirman_sayac WHERE guncel < ?' + b).bind(e).run();
 }
