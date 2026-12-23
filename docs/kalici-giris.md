@@ -276,7 +276,7 @@ Kod `js/hesap.js` (kurallar, ekransız) ve `js/hesap-ekran.js` (pencereler), tes
 
 ## 14 · Güvenlik incelemesi düzeltmeleri
 
-Göç `sunucu/goc/007-hesap-sinir.sql` (tablolar `hesap_bagli`, `hesap_sinir`). Göç yokken Worker önceki gibi çalışır.
+Göç `sunucu/goc/007-hesap-sinir.sql` (tablolar `hesap_bagli`, `hesap_sinir`). Göç yokken Worker önceki gibi çalışır. Göç ve Worker 24/12/2026'da dağıtıldı (Fable, sürüm d8b39712).
 
 **Sunucu**
 - **Sayaç silmeyle sıfırlanmaz.** Yazma, yedekleme, geri alma, taşıma ve silme aynı günlük sayaçta (`hesap_sinir`): kendiliğinden yazma 80'e, oyuncunun başlattığı yazma (çakışma seçimi, çıkıştan önceki son kayıt, geri alma) ve yedekleme 90'a, taşıma 100'e, silme 120'ye kadar. Üstteki paylar, sınırı dolan oyuncu yine çıkabilsin ve hesabını silebilsin diye.

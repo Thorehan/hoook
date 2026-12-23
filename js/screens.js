@@ -15,6 +15,7 @@
   // v0.99.42 arkadaş odası daveti: ?oda=K7QF (dil seçiminden sonra doğrudan odaya; js/arkadas.js)
   var deepLink = /^[A-Za-z0-9]{4}$/.test(q.get('oda') || '') ? { mode: 'oda', kod: q.get('oda') } : q.get('deneme') === 'yuzen' ? { mode: 'yuzen', n: /^[1-9]$/.test(q.get('d') || '') ? +q.get('d') : 1 } : q.get('deneme') === 'tasiyici' ? { mode: 'makara', n: /^[1-9]$/.test(q.get('d') || '') ? +q.get('d') : 1 } : q.get('deneme') === 'sarnic' ? { mode: 'imza', no: /^\d{3}$/.test(q.get('b') || '') ? +q.get('b') : 0 } : meydanLink ? { mode: 'meydan', m: meydanLink } : /^(yaris|otuz|su|cark)$/.test(q.get('kapisma') || '') ? { mode: 'kapisma', m: q.get('kapisma'), bot: /^[0-4]$/.test(q.get('bot') || '') ? +q.get('bot') : 1, tohum: /^\d+$/.test(q.get('tohum') || '') ? +q.get('tohum') : null } : q.get('mod') === 'gunluk' ? { mode: 'daily' } : q.get('mod') === 'haftalik' ? { mode: 'weekly' } : q.get('mod') === 'sonsuz' ? { mode: 'endless' } : q.get('bolum') ? { mode: 'level', n: parseInt(q.get('bolum'), 10) || 1 } : q.get('hikaye') ? { mode: 'hikaye', n: parseInt(q.get('hikaye'), 10) || 1 } : null;
   var save = function () { return G.save(); };
+  function takim() { var T = window.KuyuTakim; return T && T.ACIK ? T : null; } // Askıda takımı, yalnız ?takim=1 (js/takim.js bu dosyadan sonra yüklenir)
   var IK = window.KuyuIkon; // v0.90: çizilmiş SVG ikonlar (js/ikon.js), yazı simgeleri yerine
   function yildizTekrar(n) { var h = ''; for (var i = 0; i < n; i++) h += IK.svg('yildiz'); return h; }
 
@@ -786,7 +787,7 @@
     var L = [
       { id: 'giris', ad: 'Günlük giriş', alt: gi.hazir ? 'Ödül hazır · aşağıda' : 'Alındı', tamam: !gi.hazir },
       { id: 'gunluk', oz: 'yarisma', ad: 'Günlük Kuyu', alt: di.playedToday ? tx('{n} yıldız', { n: di.yildiz }) : 'Bugün oynanmadı', tamam: !!di.playedToday, git: function () { G.startDaily(); } },
-      { id: 'gorev', ad: 'Görevler', alt: gb + '/' + gl.length + ' tamam', tamam: gb === gl.length },
+      { id: 'gorev', ad: 'Görevler', alt: tx('{a}/{b} tamam', { a: gb, b: gl.length }), tamam: gb === gl.length },
       { id: 'vitrin', oz: 'market', ad: 'Günlük vitrin', alt: vb ? 'Bakıldı' : 'Bugünün ürünleri', tamam: vb, git: function () { openDolap('market'); } },
       { id: 'kutu', oz: 'kutu', ad: 'Kutu', alt: tx('{a}/{b} açıldı', { a: kd.acilan, b: kd.gunluk }), tamam: kd.kalan === 0, git: function () { openDolap('market'); } }
     ];
@@ -821,7 +822,7 @@
       cubuk += '<i class="' + (m.claimed ? 'alindi' : m.done ? 'bitti' : '') + '"><i style="width:' + Math.round(m.prog / m.target * 100) + '%"></i></i>';
     });
     var alt;
-    if (bekleyen) alt = bekleyen === 1 ? 'Ödül hazır · almak için dokun' : tx('{n} ödül hazır · almak için dokun', { n: bekleyen });
+    if (bekleyen) alt = bekleyen === 1 ? tx('Ödül hazır · almak için dokun') : tx('{n} ödül hazır · almak için dokun', { n: bekleyen });
     else if (bitti === list.length) {
       var left = G.yeniGune(), hh = Math.floor(left / 3600000), mm = Math.floor(left % 3600000 / 60000);
       alt = tx('Hepsi tamam · yenileri {t} sonra', { t: zm((hh ? hh + ' sa ' : '') + mm + ' dk') });
@@ -1723,7 +1724,7 @@
     renderDuvar(di.key);
     // v0.89: kimlik panosunun rozetleri (lig, seri), haftanın en iyisi, defterdeki bulunan not sayısı
     var hf = G.haftalikInfo();
-    $('prLig').textContent = hf.ligAd ? hf.ligAd + ' ligi' : 'Lig yok'; $('prLig').className = 'pr-rozet lig' + hf.lig;
+    $('prLig').textContent = hf.ligAd ? tx('{lig} ligi', { lig: tx(hf.ligAd) }) : 'Lig yok'; $('prLig').className = 'pr-rozet lig' + hf.lig;
     $('prSeri').textContent = di.streak ? tx('{n} gün seri', { n: di.streak }) + (di.donmada ? ' · ' + tx('donmada') : '') : 'Seri yok';
     $('prSeri').className = 'pr-rozet' + (di.streak ? ' seri' : '');
     $('pHafta').textContent = hf.best;
@@ -1775,7 +1776,7 @@
     $('gorevListe').innerHTML = G.gorevler().map(function (m, i) {
       var pct = Math.round(m.prog / m.target * 100), text = window.KuyuGorev.missionText(m);
       var sag = m.claimed ? '<span class="g-alindi">' + IK.svg('tik') + 'Alındı</span>'
-        : m.done ? '<span class="g-al-ikili"><button type="button" class="ana g-al" data-al="' + i + '">Al +' + ODUL[m.tier] + '</button>' +
+        : m.done ? '<span class="g-al-ikili"><button type="button" class="ana g-al" data-al="' + i + '">' + tx('Al +{n}', { n: ODUL[m.tier] }) + '</button>' +
           '<button type="button" class="g-al video-btn" data-al2="' + i + '" aria-label="' + tx('Video izle, {n} ateşböceği al', { n: ODUL[m.tier] * 2 }) + '">' + IK.svg('video') + '+' + ODUL[m.tier] * 2 + '</button></span>'
         : '<span class="g-odul"><i class="ikon-ates" aria-hidden="true"></i>' + ODUL[m.tier] + '</span>';
       return '<div class="gorev' + (m.done ? ' tamam' : '') + (m.claimed ? ' alindi' : '') + '">' +
@@ -1785,7 +1786,7 @@
     }).join(''); if (window.KuyuTakim) window.KuyuTakim.sayfa('gorev', ODUL);
     var list = G.basarimlar(), got = 0;
     list.forEach(function (a) { got += a.tier; });
-    $('basarimSay').textContent = got + '/' + list.length * 3 + ' kademe';
+    $('basarimSay').textContent = tx('{a}/{b} kademe', { a: got, b: list.length * 3 });
     $('basarimListe').innerHTML = list.map(function (a) {
       var pct = a.next == null ? 100 : Math.round(Math.max(0, a.val - a.prev) / (a.next - a.prev) * 100);
       var pips = '';
@@ -2096,6 +2097,7 @@
     var uk = $('urunKatman'), uAc = function () { uk.classList.remove('kapaniyor'); $('urunSayfa').style.transition = ''; $('urunSayfa').style.transform = ''; uk.hidden = false; };
     if (uk.hidden || uk.classList.contains('kapaniyor')) pencereSur(uk, uAc); else uAc();
     if (YENI) urunAc3(it, d, has, on);
+    if (takim()) takim().sayfa('urun', { it: it, d: d, has: has, on: on }); // v0.99.157, yalnız ?takim=1
     urunOnizle();
     urunBasOdak(); // v0.99.104 (Görev 33, Fable): odak ürün adında (tabindex −1), hiçbir düğme seçili görünmez; Tab ile ilk düğme gelir
   }
@@ -2105,7 +2107,7 @@
   function urunKapat(hemen) {
     var k = $('urunKatman');
     cancelAnimationFrame(urunRaf); urunId = null; clearTimeout(urunKapTimer);
-    if (k.hidden) return;
+    if (k.hidden) return; if (takim()) takim().kapandi(k);
     if (hemen === true || reduceMotion) { k.hidden = true; k.classList.remove('kapaniyor'); return; }
     pencereSur(k, function () { k.classList.add('kapaniyor'); });
     urunKapTimer = setTimeout(function () { k.hidden = true; k.classList.remove('kapaniyor'); $('urunSayfa').style.transform = ''; }, 220);
@@ -2113,7 +2115,7 @@
   // aşağı çekerek kapatma: düğmeler dışında bir yerden tutulur; 90 px'ten fazla çekilirse kapanır, azsa geri yerine oturur
   var surukle = null;
   $('urunSayfa').addEventListener('pointerdown', function (e) {
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button') || takim()) return; // askıdaki pencere çekilmez
     surukle = { y: e.clientY, dy: 0 }; this.setPointerCapture(e.pointerId); this.style.transition = 'none';
   });
   $('urunSayfa').addEventListener('pointermove', function (e) {
@@ -2155,7 +2157,7 @@
     setTimeout(function () { document.querySelectorAll('#ekDolap [data-urun="' + id + '"]').forEach(kutla); }, 180);
   }
   function urunOnizle() {
-    var cv = $('urunOnizleme'), dpr = ekranOrani(), w = cv.clientWidth || 300, h = window.innerHeight <= 700 ? 150 : 180; // v0.84: sayfa küçük ekrana sığsın
+    var cv = $('urunOnizleme'), dpr = ekranOrani(), w = cv.clientWidth || 300, h = window.innerHeight <= 700 ? (takim() ? 160 : 150) : takim() ? 220 : 180; // v0.84: sayfa küçük ekrana sığsın
     cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
     var c = cv.getContext('2d');
     cancelAnimationFrame(urunRaf);
@@ -2169,11 +2171,13 @@
   }
   // v0.99.80: ürün sayfası önizlemesi Koleksiyon sahnesinin çizimiyle (asiliCira), panele sığan en büyük boyda. Büyüme animasyonu yok
   function urunOnizle3(c, w, h, now, L, it) {
-    var t = now / 1000, iz = it.tur === 'iz', r = Math.max(18, Math.min((h - 43) / 3.3, w * 0.2));
-    var ay = 14, cy = h - 8 - r * 1.25, Y = { ax: w / 2, ay: ay, ip: Math.max(r * 1.4, cy - ay), r: r };
+    var A5 = !!takim(), alt = A5 && it.tur === 'karakter' ? 1.75 : 1.25; // askıda: Kibrit ve Mum'un gövdesi alt kenarda kesilmesin
+    var t = now / 1000, iz = it.tur === 'iz', r = Math.max(18, Math.min((h - 43) / (alt + 2.05), w * 0.2));
+    var ay = 14, cy = h - 8 - r * alt, Y = { ax: w / 2, ay: ay, ip: Math.max(r * 1.4, cy - ay), r: r };
     c.fillStyle = CILA ? '#0a080e' : '#1c1838'; c.fillRect(0, 0, w, h); // v0.99.139: Fener'de Koleksiyon'un zemini (css/cila.css #ekKoleksiyon)
     if (CILA) cKoni(c, w / 2, w * 0.1, w * 0.35, h, '255,222,170', 0.066);
     else { c.fillStyle = 'rgba(255,222,170,.055)'; c.beginPath(); c.moveTo(w * 0.4, 0); c.lineTo(w * 0.6, 0); c.lineTo(w * 0.85, h); c.lineTo(w * 0.15, h); c.closePath(); c.fill(); }
+    if (A5 && (it.tur === 'cerceve' || it.tur === 'rozet')) { susOnizle(c, w, h, now, it, true, true); return; } // profil süsü kahramanın üstünde görünmez: Koleksiyon'daki çizimi
     var genlik = reduceMotion ? 0 : iz ? 0.42 : 0.06, aci = genlik * Math.sin(t * (iz ? 1.7 : 1.9));
     asiliCira(c, Y, aci, L, now, { iz: iz && !reduceMotion, genlik: genlik, izHiz: 1.7, alev: it.tur === 'alev', bak: { x: Math.sin(t * 0.8) * 0.5, y: -0.3 } });
   }
@@ -2190,7 +2194,7 @@
     urunAc(it.id);
   });
   $('urunVideo').addEventListener('click', function () {
-    var id = urunId; $('urunKatman').hidden = true; cancelAnimationFrame(urunRaf);
+    var id = urunId; $('urunKatman').hidden = true; if (takim()) takim().kapandi($('urunKatman')); cancelAnimationFrame(urunRaf);
     video(function () { G.vitrinVideo(); toast('Bugün %50 indirimli', 1600, 'cevap'); renderMarket(); urunAc(id); });
   });
   $('urunKapat').addEventListener('click', urunKapat);
@@ -2424,7 +2428,7 @@
     $('urunAl').hidden = true; $('urunVideo').hidden = true; $('urunBakiye').hidden = true; $('urunYardim').hidden = true; $('urunVates').hidden = true; $('urunNot').textContent = '';
     $('urunBasari').hidden = false; $('urunBasari').innerHTML = ikE('tik', 28) + tx('Alındı ve kuşanıldı');
     $('urunKolGit').hidden = false; $('urunKapat').textContent = tx('Tamam');
-    bocekUcur($('urunSayfa'));
+    bocekUcur($('urunSayfa')); if (takim()) takim().sayfa('urun', { it: it, basari: true });
     urunBasOdak(); // v0.99.104: başarıda da odak başlıkta ("Koleksiyon'da gör" çerçevesiz; Tab ile ilk gelir)
   }
   if (YENI) m3Kur();
@@ -2611,11 +2615,11 @@
   }
   function kolDur() { cancelAnimationFrame(kolRaf); }
   // Çerçeve ve rozet önizlemesi: profil düğmesi gibi; çerçevenin içinde kahraman, rozet adın yanında
-  function susOnizle(c, w, h, now, it, seffaf) {
-    var t = now / 1000, KKr = window.KuyuKarakter, s = Math.min(h * 0.62, 110), x = w / 2 - s / 2, y = h * 0.14;
+  function susOnizle(c, w, h, now, it, seffaf, askida) { // askida (v0.99.157, ?takim=1 ürün sayfası): çerçeve ortada ve büyük, uzun ad sığana dek küçülür
+    var t = now / 1000, KKr = window.KuyuKarakter, s = Math.min(h * 0.62, 110), x = w / 2 - s / 2, y = h * 0.14; if (askida) { s = Math.min(h * 0.72, 160); x = w / 2 - s / 2; y = (h - s) / 2; }
     if (!seffaf) { c.fillStyle = '#1c1838'; c.fillRect(0, 0, w, h); } // v0.99.78: Koleksiyon A sahnesinde zemin yok
     var L = G.gorunumIle(it ? (function () { var e = {}; e[it.tur] = it.id; return e; })() : {}), sus = it && it.renk;
-    if (kolTur === 'cerceve') {
+    if ((it ? it.tur : kolTur) === 'cerceve') {
       c.save(); c.beginPath(); c.arc(w / 2, y + s / 2, s * 0.46, 0, 6.29); c.fillStyle = '#2a2350'; c.fill(); c.clip();
       G.kahramanCiz(c, w / 2, y + s * 0.56, s * 0.26, t, L, { x: Math.sin(t * 0.8) * 0.5, y: -0.3 }); c.restore();
       if (sus && KKr) KKr.cerceve(c, it.renk, x, y, s, t);
@@ -2623,6 +2627,7 @@
       var ad = (save().profile && save().profile.name) || tx('Tırmanıcı'), r = h * 0.2;
       c.font = window.KuyuGorunum ? KuyuGorunum.afis(Math.round(h * 0.15)) : '800 ' + Math.round(h * 0.15) + 'px "Baloo 2", sans-serif'; c.textBaseline = 'middle'; // v0.99.73
       var tw = c.measureText(ad).width, bx = w / 2 - (tw + r * 2.4) / 2;
+      if (askida && tw + r * 2.4 > w - 32) { var kc = (w - 32) / (tw + r * 2.4); c.translate(w / 2, h / 2); c.scale(kc, kc); c.translate(-w / 2, -h / 2); }
       if (it && it.yaris) window.KuyuOdulCiz.rozetCiz(c, it.kademe, bx + r, h * 0.44, r); else if (sus && KKr) KKr.rozet(c, it.renk, bx + r, h * 0.44, r, t); else { c.setLineDash([5, 5]); c.strokeStyle = 'rgba(255,244,220,.45)'; c.lineWidth = 3; c.beginPath(); c.arc(bx + r, h * 0.44, r * 0.8, 0, 6.29); c.stroke(); c.setLineDash([]); }
       c.fillStyle = '#fff4dc'; c.fillText(ad, bx + r * 2.4, h * 0.46);
     }
@@ -2949,7 +2954,7 @@
       }
       if (cards) {
         var pct = gTot ? Math.round(gGot / gTot * 100) : 0;
-        h += '<div class="bgrup" data-bolge="' + gr.bolge + '"><div class="bgrup-ust"><b>' + (gr.ad ? tx(gr.ad) + ' · ' : '') + gr.a + '–' + gr.b + '</b><span>' + tx('{a}/{b} geçildi', { a: gDone, b: gr.b - gr.a + 1 }) + ' · ' + gY + '/' + (gr.b - gr.a + 1) * 3 + IK.svg('yildiz') + '</span></div>' +
+        h += '<div class="bgrup" data-bolge="' + gr.bolge + '"><div class="bgrup-ust"><b>' + (gr.ad ? gr.ad.split(' · ').map(function (p) { return tx(p); }).join(' · ') + ' · ' : '') + gr.a + '–' + gr.b + '</b><span>' + tx('{a}/{b} geçildi', { a: gDone, b: gr.b - gr.a + 1 }) + ' · ' + gY + '/' + (gr.b - gr.a + 1) * 3 + IK.svg('yildiz') + '</span></div>' +
           '<div class="cubuk ince" aria-hidden="true"><i style="width:' + pct + '%"></i></div><div class="liste">' + cards + '</div></div>';
       }
       ga = gr.b + 1;
@@ -3289,7 +3294,8 @@
   function hrAc(n) {
     var PK = G.pilot ? G.pilot() : null, kb = save().best || {};
     if (PK && n === PK.kapi.bolum && !(kb[n] && kb[n].done) && PK.eksik > 0 && kb[n - 1] && kb[n - 1].done) { hrKapiAc(n, PK); return; } // v0.99.92: pilotun yıldız kapısı
-    if (!G.acikMi(n)) { toast(tx('Önce {n}. bölümü geç', { n: n - 1 }), 1800); return; } // v0.94: sıralı ilerleme
+    var ilkAcik = yolNext(G.yolOf ? G.yolOf(n) : 'kuyu');
+    if (!G.acikMi(n)) { if (takim() && ilkAcik < n) hrKilitAc(n, ilkAcik); else toast(tx('Önce {n}. bölümü geç', { n: n - 1 }), 1800); return; } // v0.94: sıralı ilerleme
     var g = goalsOf(n), b = g.b, d = g.d, ffT = g.ff, done = !!b.done, IK = G.madalyaIkon || {};
     var ffVar = done && ffT > 0 && (b.ff || 0) >= ffT, pVar = done && !!b.perfect, aVar = done && !!b.flow, ip = G.yildizIpucu ? G.yildizIpucu(b, ffT) : '';
     var nxt = yolNext(G.yolOf ? G.yolOf(n) : 'kuyu');
@@ -3310,6 +3316,7 @@
       (d.hint ? '<p class="hr-s-ipucu">' + (sy ? tx(d.hint) : d.hint) + '</p>' : '') + // v0.94: oyundaki alt yazı kalktı, bölümün ipucu burada
       '<button type="button" class="ana buyuk genis" id="hrOyna">' + (done ? 'Tekrar oyna' : 'OYNA') + '</button>' +
       '<button type="button" class="metin-btn" id="hrVazgec">Vazgeç</button>';
+    if (takim()) takim().sayfa('bolum', { n: n, hal: done ? 'gecildi' : n === nxt ? 'siradaki' : 'acik' });
     hrAcikN = n;
     hrKatmanAc();
     $('hrOyna').onclick = function () { hrKapat(true); G.startLevel(n); };
@@ -3330,20 +3337,31 @@
       '<p class="pk-alt">' + tx('Bu bölüm {a}–{b}. bölümlerden {y} yıldızla açılır. Şimdi {s} yıldızın var.', { a: K.ilk, b: K.son, y: K.yildiz, s: PK.yildiz }) + '</p>' +
       (liste ? '<p class="pk-alt">' + tx('Yıldızı eksik bölümler:') + '</p><ul class="pk-liste">' + liste + '</ul>' : '') + '</div>' +
       '<button type="button" class="metin-btn" id="hrVazgec">Vazgeç</button>';
+    if (takim()) takim().sayfa('bolum', { n: n, hal: 'kapi', eksik: PK.eksik, yildiz: PK.yildiz, gerek: K.yildiz });
     hrAcikN = n;
     hrKatmanAc();
     Array.prototype.forEach.call($('hrSayfa').querySelectorAll('.pk-bolum'), function (b) { b.onclick = function () { hrAc(+b.dataset.n); }; });
     $('hrVazgec').onclick = function () { hrKapat(); };
     $('hrVazgec').focus({ preventScroll: true });
   }
+  // v0.99.157, yalnız ?takim=1: kilitli bölüm bildirim yerine sayfa açar: neden kilitli ve sıradaki bölüme tek dokunuş (anahtar kapalıyken bildirim)
+  function hrKilitAc(n, sira) {
+    $('hrSayfa').innerHTML = '<div class="hr-s-ust"><div class="hr-s-ad"><small>' + bolgeAd(n) + '</small><h2 id="hrAd">' + tx('Bölüm {n}', { n: n }) + '</h2></div></div>' +
+      '<button type="button" class="ana buyuk genis" id="hrGit">' + tx('{n}. bölüme git', { n: sira }) + '</button><button type="button" class="metin-btn" id="hrVazgec">Vazgeç</button>';
+    takim().sayfa('bolum', { n: n, hal: 'kilitli' });
+    hrAcikN = n; hrKatmanAc();
+    $('hrGit').onclick = function () { hrKaydir(sira, !reduceMotion); hrAc(sira); }; $('hrVazgec').onclick = function () { hrKapat(); };
+    $('hrGit').focus({ preventScroll: true });
+  }
   var hrKapT = 0;
   function hrKatmanAc() {
+    if (takim()) takim().donat($('hrKatman'));
     var k = $('hrKatman'), ac = function () { k.classList.remove('kapaniyor'); $('hrSayfa').style.transition = ''; $('hrSayfa').style.transform = ''; k.hidden = false; };
     clearTimeout(hrKapT); if (k.hidden || k.classList.contains('kapaniyor')) pencereSur(k, ac); else ac();
   }
   function hrKapat(hemen) {
     var k = $('hrKatman'), n = hrAcikN; hrAcikN = 0; clearTimeout(hrKapT);
-    if (k.hidden) return;
+    if (k.hidden) return; if (takim()) takim().kapandi(k);
     var odak = function () { var b = n && $('hrDuvar').querySelector('.hr-halka[data-n="' + n + '"]'); if (b && current === 'ekHarita') b.focus({ preventScroll: true }); };
     if (hemen === true || reduceMotion) { k.hidden = true; k.classList.remove('kapaniyor'); odak(); if (hemen !== true) hrGeriDon(); return; }
     pencereSur(k, function () { k.classList.add('kapaniyor'); });

@@ -412,3 +412,51 @@ html.takim #passKatman.katman-ust.pano.tk-pen #passKilitAl { display: block; wid
 html.takim.buyuk-yazi .ekran.tk-sayfa:is(#ekProfil, #ekGorevler, #ekPass, #ekIstat) :is(.pr-uclu small, .pr-izgara small, .profil-izgara small, .kpr-sayilar small, .kpr-yazi small, .kpr-gecmis, .pr-defter > summary small, .ps-sat-yazi small, .giris-satir small, .bg-yazi small, .g-zor, .basarim small, .ps-kaynak > span, .istat-satir small, .not) { font-size: 15px; line-height: 20px; }
 html.takim.buyuk-yazi .ekran.tk-sayfa:is(#ekProfil, #ekGorevler, #ekPass, #ekIstat) :is(.pr-ad span, .pr-rozet, .isik-yazi, .duvar-hafta li, .istat-satir span, .pr-defter-not, .ps-bas small, .bos) { font-size: 17px; line-height: 22px; }
 html.takim.buyuk-yazi .ekran.tk-sayfa:is(#ekGorevler, #ekProfil) :is(.ps-sat-yazi b, .giris-satir b, .bg-yazi b, .g-ic b, .b-ust b, .pr-defter > summary b) { font-size: 20px; line-height: 25px; } html.takim.buyuk-yazi #passKatman.katman-ust.pano.tk-pen :is(.pk-liste li, .pk-gor small) { font-size: 15px; line-height: 20px; }
+
+/* =====================================================================
+   Dilim 5 (v0.99.157): ürün sayfası (#urunKatman) ve bölüm sayfası (#hrKatman)
+   ===================================================================== */
+/* fiyat ve bakiye: tek bileşen; ateşböceği ve sayı. yetmez: bakiye fiyata yetmiyor (rengin yanında üstünde "Bakiyen" yazar, düğmede kaç eksik olduğu) */
+html.takim:is(*, #tk.a.b) .tk-para { display: inline-flex; align-items: center; gap: 5px; color: #ffd98c; }
+html.takim:is(*, #tk.a.b) .tk-para > .ik { flex: none; display: block; width: 24px; height: 24px; margin: 0; }
+html.takim:is(*, #tk.a.b) .tk-para > b { color: inherit; font: 700 24px/28px var(--g-font-baslik); letter-spacing: 0; text-shadow: 0 2px 0 var(--tk-k); font-variant-numeric: tabular-nums; }
+html.takim:is(*, #tk.a.b) .tk-para.yetmez { color: #ffb3a0; }
+/* hesap satırı: solda fiyat, sağda bakiye */
+html.takim:is(*, #tk.a.b) .tk-hesap { display: grid; grid-template-columns: 1fr 1fr; padding: 2px 0; } html.takim:is(*, #tk.a.b) .tk-hesap > span { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; justify-content: center; gap: 0 8px; min-width: 0; padding: 0 6px; }
+html.takim:is(*, #tk.a.b) .tk-hesap > span + span { box-shadow: -2px 0 0 rgba(20, 8, 6, .4), inset 1px 0 0 rgba(255, 214, 160, .12); }
+html.takim:is(*, #tk.a.b) .tk-hesap small { width: 100%; color: var(--tk-soluk); font: 600 13px/17px var(--g-font-govde); text-align: center; } html.takim:is(*, #tk.a.b) .tk-hesap s { color: var(--tk-soluk); font: 700 15px/20px var(--g-font-baslik); }
+
+html.takim :is(#urunKatman, #hrKatman).tk-pen [hidden] { display: none !important; }
+html.takim :is(#urunKatman, #hrKatman).tk-pen .tk-obek { padding: 0; } html.takim :is(#urunKatman, #hrKatman).tk-pen .tk-satir > b { overflow-wrap: anywhere; }
+html.takim :is(#urunKatman, #hrKatman).tk-pen .tk-cubuk { margin-bottom: 6px; }
+html.takim :is(#urunKatman, #hrKatman).tk-pen .tk-serit { position: sticky; z-index: 2; bottom: -24px; background: linear-gradient(rgba(20, 9, 8, .3), rgba(20, 9, 8, .3)), #472b1d; }
+html.takim :is(#urunKatman, #hrKatman).tk-pen .pano-tabela { overflow-wrap: anywhere; }
+
+/* ürün: çizim levhaya gömülü, pencerenin en büyük parçası */
+html.takim #urunKatman.katman-ust.pano.tk-pen .m3-tutamak { display: none; }
+html.takim #urunKatman.katman-ust.pano.tk-pen #urunOnizleme { display: block; box-sizing: border-box; width: 100%; margin: 0 0 10px; border: 0; border-radius: 10px; background: #0a080e; box-shadow: 0 0 0 3px var(--tk-k), 0 5px 0 rgba(255, 214, 160, .14); }
+html.takim #urunKatman.katman-ust.pano.tk-pen #urunNadir { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 20px; margin: 0 0 8px; color: var(--tk-soluk); font: 700 15px/20px var(--g-font-govde); } html.takim #urunKatman.katman-ust.pano.tk-pen #urunNadir .m3-tur { color: var(--tk-soluk); font: 700 15px/20px var(--g-font-govde); }
+html.takim #urunKatman.katman-ust.pano.tk-pen #urunNot { margin: 8px 0 0; color: var(--tk-soluk); font-size: 13px; line-height: 18px; }
+html.takim #urunKatman.katman-ust.pano.tk-pen .m3-yardim { display: block; margin: 8px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--tk-soluk); font: 600 13px/18px var(--g-font-govde); text-align: center; }
+html.takim #urunKatman.katman-ust.pano.tk-pen .m3-yardim b { display: inline; margin: 0 4px 0 0; color: var(--tk-krem); font: inherit; font-weight: 700; } html.takim #urunKatman.katman-ust.pano.tk-pen .m3-yardim span { display: inline; }
+html.takim #urunKatman.katman-ust.pano.tk-pen .tk-serit button :is(svg, .ik) { flex: none; width: 24px; height: 24px; margin: 0; }
+
+/* bölüm: durum satırı, yıldızlar, üç hedef halkası */
+html.takim #hrKatman.katman-ust.pano.tk-pen .hr-s-yildiz { display: flex; justify-content: center; gap: 10px; margin: 6px 0 12px; } html.takim #hrKatman.katman-ust.pano.tk-pen .hr-s-yildiz svg { width: 44px; height: 44px; margin: 0; filter: none; overflow: visible; } html.takim #hrKatman.katman-ust.pano.tk-pen .hr-s-yildiz svg:nth-child(2) { margin-top: -5px; }
+html.takim #hrKatman.katman-ust.pano.tk-pen .hr-s-yildiz path { fill: #2b1a17; stroke: var(--tk-k); stroke-width: 1.6px; } html.takim #hrKatman.katman-ust.pano.tk-pen .hr-s-yildiz svg.dolu path { fill: #ffc857; }
+html.takim #hrKatman.katman-ust.pano.tk-pen .hr-madalyalar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0; }
+html.takim #hrKatman.katman-ust.pano.tk-pen .hr-madalya { display: flex; flex-direction: column; align-items: center; gap: 0; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; opacity: 1; color: var(--tk-krem); text-align: center; transform: none; filter: none; }
+html.takim #hrKatman.katman-ust.pano.tk-pen .hr-madalya b { margin: 2px 0 0; color: var(--tk-krem); font: 700 15px/20px var(--g-font-baslik); } html.takim #hrKatman.katman-ust.pano.tk-pen .hr-madalya > span:last-child { color: var(--tk-soluk); font: 600 13px/17px var(--g-font-govde); }
+html.takim #hrKatman.katman-ust.pano.tk-pen .hr-s-bilgi { margin: 12px 0 0; color: var(--tk-krem); font: 600 15px/20px var(--g-font-govde); text-align: center; }
+html.takim #hrKatman.katman-ust.pano.tk-pen :is(.hr-s-ipucu, .hr-s-kralice, .acl-sayfa) { display: block; margin: 8px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--tk-soluk); font: 600 13px/18px var(--g-font-govde); text-align: center; }
+html.takim #hrKatman.katman-ust.pano.tk-pen :is(.hr-s-kralice, .acl-sayfa) { display: flex; align-items: center; justify-content: center; gap: 8px; } html.takim #hrKatman.katman-ust.pano.tk-pen .hr-s-kralice svg { flex: none; width: 24px; height: 24px; }
+html.takim #hrKatman.katman-ust.pano.tk-pen .pilot-kapi { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; } html.takim #hrKatman.katman-ust.pano.tk-pen .pk-alt { margin: 8px 0 0; color: var(--tk-krem); font: 600 15px/20px var(--g-font-govde); text-align: center; }
+html.takim #hrKatman.katman-ust.pano.tk-pen .pk-bolum { min-height: 52px; border: 0; border-radius: 10px; background: var(--tk-iki); box-shadow: var(--tk-iki-3); color: var(--tk-krem); } html.takim #hrKatman.katman-ust.pano.tk-pen .pk-bolum.bas { transform: translateY(3px); box-shadow: var(--tk-basik); }
+html.takim #hrKatman.katman-ust.pano.tk-pen .pk-liste { gap: 14px 12px; margin: 10px 3px 6px; } html.takim #hrKatman.katman-ust.pano.tk-pen .pk-no { color: var(--tk-krem); font: 700 17px/20px var(--g-font-baslik); }
+
+@media (max-height: 700px) { html.takim .katman-ust.pano.tk-pen:is(#urunKatman, #hrKatman):is(*, #tk) { padding-top: 72px; } html.takim #hrKatman.katman-ust.pano.tk-pen .hr-s-yildiz { margin: 0 0 8px; } html.takim #hrKatman.katman-ust.pano.tk-pen .hr-s-yildiz svg { width: 36px; height: 36px; } }
+html.takim.buyuk-yazi :is(#urunKatman, #hrKatman).tk-pen:is(*, #tk.a.b) :is(#urunNot, .m3-yardim, .tk-satir small, .tk-hesap small, .hr-madalya > span:last-child, .hr-s-ipucu, .hr-s-kralice, .acl-sayfa) { font-size: 15px; line-height: 20px; }
+html.takim.buyuk-yazi :is(#urunKatman, #hrKatman).tk-pen:is(*, #tk.a.b) :is(.hr-s-bilgi, .pk-alt) { font-size: 17px; line-height: 22px; }
+
+/* bildirim şeridi, takım sayfasında: alt sekmenin hemen üstünde ve basık, listeyi en az örtsün (yeniden tasarımı ayrı dilim) */
+html.takim body:has(.ekran.tk-sayfa:not([hidden])):not(:has(.katman-ust:not([hidden]))) .bildirim { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 16px); padding: 6px 14px 6px 30px; border-radius: 12px; }

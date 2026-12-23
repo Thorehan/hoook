@@ -495,6 +495,18 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 143. Ürün ve bölüm sayfası, askıda (v0.99.157, Görev 66 Dilim 5, 6 dk)
+
+Adres `?takim=1`.
+
+1. Market'te bir ürüne dokun: ürün, fiyat ve bakiyen bir bakışta anlaşılıyor mu? Boşluğa dokununca kapanmamalı, sağ üstteki halka kapatır.
+2. Ucuz bir şey al, "Satın al"a hızlıca iki kez bas: bir kez ödenmeli, "Alındı ve kuşanıldı" görünmeli.
+3. Sende olan ama kuşanmadığın ve kuşandığın iki ürüne bak: fark halkadan belli oluyor mu?
+4. Bakiyen yetmeyen bir ürün: "N eksik" ve video düğmesi doğru anlaşılıyor mu?
+5. Haritada geçtiğin, sıradaki ve kilitli bir bölüme dokun: üçü ayırt ediliyor mu? Kilitli bölümdeki "N. bölüme git" işe yarıyor mu?
+6. Bugün sayfasında bildirim çıkınca listeyi örtüyor mu, okunuyor mu?
+7. Dili İngilizce yap: Bugün'de ve bölüm listesinde Türkçe kalan bir şey var mı?
+
 ## 142. Kalıcı giriş düzeltmeleri (v0.99.156, Görev 68, 10 dk; göç 007 ve Worker dağıtıldıktan sonra)
 
 Adres `?giris=1`. Gerçek hesapla denendiği için yalnız Fable haber verince.

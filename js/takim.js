@@ -1,5 +1,6 @@
 /* Hoook · Askıda takımı (Fable Görev 66, Törehan 23/12: "bakınca bu oyunla ilgili olduğu anlaşılmalı"; vitrin/pencere-takimi.html, yön B).
    Yalnız ?takim=1 açıkken (js/gorunum.js, bu cihazda kalır; ?takim=0 kapatır); kapalıyken burada hiçbir şey çalışmaz, css/takim.css yüklenmez.
+   Dilim 5 (v0.99.157): ürün sayfası (urunKatman) ve bölüm sayfası (hrKatman, yıldız kapısı ve kilitli bölüm dahil).
    Dilim 3 (v0.99.152): ödül pencereleri (günlük giriş, kutu, altın hediyesi, sezon sonu) ve sezon basamağı etiketi. Ödülün ne zaman, ne kadar verildiği screens.js'te; burada yalnız görünüş.
    Dilim 2 (v0.99.151): deneme hakkı ve video pencereleri, ayar açıklamalarının bilgi penceresi, ilk giriş (dil ve ad).
    Dilim 1: ortak takım (pencere kabuğu, başlık levhası, kapatma halkası, düğme türleri, anahtar, satır levhası) + Ayarlar + Ayarlar'dan açılan pencereler.
@@ -89,6 +90,9 @@
     secimKatman: { esc: true, kapat: function () { $('secimKapat').click(); }, karartma: false }, // harcama: yanlış dokunuş kapatmasın
     passKatman: { esc: true, kapat: function () { $('passKilitTamam').click(); }, karartma: false, kur: function () { $('passKilitTamam').className = 'ana'; } }, // bilgi penceresi: karartmayı screens.js dinler; satın alma yok
     yedekKatman: { kapat: function () { $('yedekKapat').click(); }, karartma: function () { return !$('yedekKod').value; } },
+    // Dilim 5: ikisinin de karartması ve ürün sayfasının Escape'i screens.js'te; harcama varken karartma kapatmaz (aşağıda)
+    urunKatman: { kapat: function () { $('urunKapat').click(); }, karartma: false },
+    hrKatman: { esc: true, kapat: function () { $('hrVazgec').click(); }, karartma: false },
     hesapKatman: { kapat: function () { if (window.KuyuHesapEkran) window.KuyuHesapEkran.geri(); }, karartma: function (k) { return !k.querySelector('.tk-tehlike, .hs-kart, .hs-don'); } } };
   // ---------- ödül: ipten sarkan geniş halka, içinde ödülün simgesi; miktar pencerenin en büyük yazısı ----------
   function sim(ad) { return window.KuyuIkon.e(ad, 24); } // 24'lük çizim: kendi küçük halkası olmayan kırpım
@@ -104,6 +108,9 @@
     if (k._izci) return;
     k._izci = new MutationObserver(function () { if (!$('kutuTamam').hidden && !k.hidden && !k.classList.contains('kapaniyor')) TK.donat(k); }); k._izci.observe($('kutuTamam'), { attributes: true, attributeFilter: ['hidden'] }); // kutu açılınca düğmeler yerini alır
   }
+  // satın alma açıkken yanlış dokunuş kapatmasın; açık pencerenin içeriği değişince (alındı, başka bölüme geçildi) aynı yerdeki yeni düğmeye çift dokunuş gitmesin
+  var degisti = 0;
+  document.addEventListener('click', function (e) { var u = $('urunKatman'); if ((e.target === u && u.dataset.harca) || (Date.now() - degisti < 450 && (u.contains(e.target) || $('hrKatman').contains(e.target)))) { e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener('click', function (e) { if (e.target === $('altinKatman') && e.target.dataset.hediye === '1') e.stopPropagation(); }, true); // hediye kartını karartma kapatmaz (altın bilgisi kapanır)
   // ---------- odak ve arka plan ----------
   // Açık pencere odağı içinde tutar, arkasındaki her şey etkisizdir (inert); kapanınca odak, pencereyi açan öğeye döner. İç içe pencerede yalnız en üstteki etkindir.
@@ -125,7 +132,7 @@
     if (e && e !== document.body && gorunur(e)) e.focus({ preventScroll: true });
     if (e && e !== document.body) SONRA.then(function () { // kapanışın ardından liste yeniden çizildiyse açan düğme gitmiş olur: aynı kimlikli yenisi, yoksa aynı kutudaki ilk düğme
       var o = document.activeElement, y = k._yer; if (YIGIN.length || (o && o !== document.body && o.isConnected && !k.contains(o)) || gorunur(e)) return;
-      var h = e.id && $(e.id); if (!gorunur(h)) h = y && y.isConnected ? [].filter.call(y.querySelectorAll('button'), gorunur)[0] : null; if (h) h.focus({ preventScroll: true });
+      var u = e.dataset && e.dataset.urun, h = e.id ? $(e.id) : u && y && y.isConnected ? y.querySelector('[data-urun="' + u + '"]') : null; if (!gorunur(h)) h = y && y.isConnected ? [].filter.call(y.querySelectorAll('button'), gorunur)[0] : null; if (h) h.focus({ preventScroll: true });
     });
   };
   function kapatMi(k, b) { return b.id === 'hakKapat' || b.id === 'sezonKapat' || (b.id === 'yedekKapat' && k.dataset.hal === 'al') || b.matches('.hs-kapat'); }
@@ -146,7 +153,7 @@
     if (p.kur) p.kur(k);
     x.hidden = !!kart.querySelector('.hs-don'); // iş sürerken kapanmaz
     var yer = kart.querySelector('.tk-form, .hs-ic') || kart, serit = yer.querySelector('.tk-serit');
-    var B = [].filter.call(yer.querySelectorAll('button, .hs-not'), function (b) { return !b.matches('.anahtar, .hs-kart, .tk-kapat, .dil-sec, .pk-gor, .pk-magaza'); });
+    var B = [].filter.call(yer.querySelectorAll('button, .hs-not'), function (b) { return !b.matches('.anahtar, .hs-kart, .tk-kapat, .dil-sec, .pk-gor, .pk-magaza, .pk-bolum'); });
     if (!serit) { serit = document.createElement('div'); serit.className = 'tk-serit'; }
     if (serit.parentNode !== yer || serit !== yer.lastElementChild) yer.appendChild(serit);
     var odakta = serit.contains(document.activeElement) ? document.activeElement : null;
@@ -297,6 +304,51 @@
     bugun: function () { [].forEach.call($('bugunListe').querySelectorAll('.bugun-satir'), function (b) { var t = b.classList.contains('tamam'), k = b.classList.contains('kilitli'); b.querySelector('.bg-ik').innerHTML = hlk(t ? 'bakir' : k ? 'kul' : 'bos', t ? TIK : k ? sim('kilit') : ''); }); },
     giris: function () { var g = $('girisSatir'), i = g.querySelector('.ikon-ates'), v = g.querySelector('.g-alindi'); if (i) i.outerHTML = hlk(v ? 'bakir' : 'altin', v ? TIK : sim('ates')); },
     gorev: function (O) { var L = window.KuyuGame.gorevler(); [].forEach.call($('gorevListe').children, function (g, n) { var m = L[n], v = m.claimed; g.insertAdjacentHTML('afterbegin', '<span class="tk-odl">' + hlk(v ? 'bakir' : m.done ? 'altin' : 'kul', v ? TIK : sim('ates')) + '<b>' + O[m.tier] + '</b></span>'); if (v) g.setAttribute('aria-label', tx('alındı')); }); }
+  };
+  // ---------- Dilim 5: ürün sayfası ve bölüm sayfası. Alttan gelen sayfa yerine askıdaki pencere; mantık ve metinler screens.js'te ----------
+  // Fiyat ve bakiye: tek bileşen (.tk-para). ek: 'yetmez' (sönük), 'eski' (üstü çizili)
+  function para(n, ek) { return '<span class="tk-para' + (ek ? ' ' + ek : '') + '">' + sim('ates') + '<b>' + n + '</b></span>'; }
+  function durum(halka, ad, alt, cubuk) { return '<div class="tk-satir">' + halka + '<b>' + ad + (alt ? '<small>' + alt + '</small>' : '') + '</b></div>' + (cubuk == null ? '' : '<span class="tk-cubuk" aria-hidden="true"><i style="width:' + cubuk + '%"></i></span>'); }
+  (function () { // iskelet bir kez: ad levhada, altında çizim, sonra tür, durum
+    var k = $('urunKatman'), s = $('urunSayfa'), h = $('urunAd'); k.classList.remove('alt-sayfa', 'e3'); k.classList.add('pano'); s.className = 'kart tk-urun'; h.className = 'pano-tabela'; s.insertBefore(h, s.firstChild);
+    $('urunNadir').insertAdjacentHTML('afterend', '<div class="tk-obek" id="tkUrun"></div>'); $('urunNot').className = 'pano-bilgi'; $('urunBasari').className = 'tk-obek';
+    k = $('hrKatman'); k.classList.remove('alt-sayfa'); k.classList.add('pano'); $('hrSayfa').className = 'kart tk-bolum';
+  })();
+  SAYFA.urun = function (x) {
+    var it = x.it, EK = window.KuyuEkonomi, G = window.KuyuGame, ates = G.cuzdan().ates, D5 = $('tkUrun'), kp = $('urunKapat'), al = $('urunAl'), n = $('urunNot'), dur = x.on || x.has || x.basari, sat = !dur && x.d.fiyat != null;
+    if (x.basari) degisti = Date.now(); // çift dokunuş "Tamam"a gitmesin
+    if (YIGIN.indexOf($('urunKatman')) < 0 && (document.activeElement === document.body || !gorunur(document.activeElement))) { var krt = [].filter.call(document.querySelectorAll('.ekran [data-urun="' + it.id + '"]'), gorunur)[0]; if (krt) krt.focus({ preventScroll: true }); } // "yeni" rozeti silinirken Market yeniden çizildi: kapanınca odak yeni karta dönsün
+    delete $('urunKatman').dataset.harca; D5.hidden = !!x.basari; al.setAttribute('aria-label', ''); al.removeAttribute('aria-label');
+    if (x.basari) $('urunBasari').innerHTML = durum(hlk('altin', sim('kanca')), tx('Alındı ve kuşanıldı'));
+    else if (dur) { // sende: bakır halka ve tik; kuşanıldı: kanca altın halkada
+      D5.innerHTML = durum(x.on ? hlk('altin', sim('kanca')) : hlk('bakir', TIK), tx(x.on ? 'Kuşanıldı' : 'Sende'), x.on ? '' : tx(it.tur === 'karakter' ? 'Aynı boyut ve hız, yalnız görünüş.' : it.tur === 'cerceve' || it.tur === 'rozet' ? 'Profilinde ve Kapışma kartında görünür.' : 'Kuşanınca oyunda da görünür.')); n.textContent = '';
+    } else if (sat) {
+      var f = x.d.fiyat, yet = ates >= f;
+      D5.innerHTML = '<div class="tk-hesap"><span><small>' + tx('Fiyat') + '</small>' + para(f) + (f < it.fiyat ? '<s aria-label="' + tx('Eski fiyat {n}', { n: it.fiyat }) + '">' + it.fiyat + '</s>' : '') + '</span><span><small>' + tx('Bakiyen') + '</small>' + para(ates, yet ? '' : 'yetmez') + (yet ? '<small>' + tx('Alınca {n} kalır', { n: ates - f }) + '</small>' : '') + '</span></div>';
+      if (yet) { al.textContent = tx('SATIN AL'); al.setAttribute('aria-label', tx('Al, {n} ateşböceği', { n: f })); $('urunKatman').dataset.harca = '1'; }
+    } else { // kilitli: neden ve varsa ilerleme
+      var ad = n.textContent, alt = '', c = null;
+      if (it.isik) { var hedef = EK.ISIK[it.isik] || 1, top = Math.min(hedef, (G.save().cuzdan || {}).kazanilan || 0); ad = tx('Işık {n}. seviyede açılır', { n: it.isik }); alt = tx('{a} / {b} ateşböceği toplandı', { a: top, b: hedef }); c = Math.floor(top / hedef * 100); }
+      if (it.sezon) ad = tx(it.pass === 'u' ? '{e} · ücretsiz şerit, {n}. basamak. Market\'te satılmaz.' : '{e} · sezon kartı, {n}. basamak. Market\'te satılmaz.', { e: tx(it.etkinlik), n: it.basamak });
+      D5.innerHTML = durum(hlk('kul', sim('kilit')), ad, alt, c); n.textContent = '';
+    }
+    $('urunBakiye').hidden = true; al.hidden = !!(x.basari || x.on || (!dur && !sat)); // yapılacak bir şey yoksa sönük düğme yerine tek "Tamam"
+    kp.className = al.hidden ? 'ana' : 'metin-btn'; kp.textContent = tx(al.hidden ? 'Tamam' : 'Vazgeç');
+    TK.donat($('urunKatman'));
+  };
+  SAYFA.bolum = function (x) { // screens.js sayfayı her açılışta yeniden yazar: burada parçalar takımın satırına ve halkalarına geçer
+    var s = $('hrSayfa'), h = $('hrAd'), ust = s.querySelector('.hr-s-ust'), bolge = s.querySelector('.hr-s-ad small').textContent, y = s.querySelector('.hr-s-yildiz'), kapi = s.querySelector('.pilot-kapi'), H5 = x.hal, o = document.createElement('div');
+    if (!$('hrKatman').hidden) degisti = Date.now(); // açık sayfada başka bölüme geçildi
+    h.className = 'pano-tabela'; s.insertBefore(h, s.firstChild); o.className = 'tk-obek';
+    var kapali = H5 === 'kapi' || H5 === 'kilitli', e = { gecildi: 'Geçildi', siradaki: 'Sıradaki' }[H5];
+    o.innerHTML = H5 === 'kapi' ? durum(hlk('kul', sim('kilit')), tx('{n} yıldız daha', { n: x.eksik }), tx('Bölüm {n}', { n: x.n }) + ' · ' + bolge, Math.floor(x.yildiz / x.gerek * 100)) :
+      H5 === 'kilitli' ? durum(hlk('kul', sim('kilit')), tx('Önce {n}. bölümü geç', { n: x.n - 1 }), bolge) :
+      durum(hlk(H5 === 'gecildi' ? 'bakir' : H5 === 'siradaki' ? 'altin' : 'bos', '<b>' + x.n + '</b>'), tx('Bölüm {n}', { n: x.n }), bolge);
+    if (H5 === 'siradaki') s.querySelector('.hr-s-bilgi').remove(); // "Sıradaki" rozette yazıyor
+    if (e) o.firstChild.insertAdjacentHTML('beforeend', '<span class="tk-rozet' + (H5 === 'siradaki' ? ' altin' : '') + '">' + (H5 === 'gecildi' ? TIK : '') + tx(e) + '</span>');
+    s.insertBefore(o, ust); if (y && !kapali) s.insertBefore(y, ust); ust.remove();
+    if (kapi) { kapi.querySelector('.pk-bas').remove(); kapi.className = 'pilot-kapi'; s.querySelector('#hrVazgec').className = 'ana'; s.querySelector('#hrVazgec').textContent = tx('Tamam'); }
+    [].forEach.call(s.querySelectorAll('.hr-madalya'), function (m) { var i = m.querySelector('svg'), v = m.classList.contains('var'); m.removeAttribute('style'); if (!i) return; var k = document.createElement('span'); k.innerHTML = hlk(v ? 'bakir' : 'kul', v ? TIK : ''); k = k.firstChild; if (!v) { i.setAttribute('class', 'ik'); k.appendChild(i); } else i.remove(); m.insertBefore(k, m.firstChild); });
   };
   TK.sayfa = function (ad, x) { SAYFA[ad](x); };
   EK.classList.add('tk-sayfa'); TK.ayar();

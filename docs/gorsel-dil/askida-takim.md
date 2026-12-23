@@ -1,4 +1,4 @@
-# Askıda takımı (Görev 66, v0.99.148–155, yalnız `?takim=1`)
+# Askıda takımı (Görev 66, v0.99.148–157, yalnız `?takim=1`)
 
 Törehan 23/12'de vitrindeki B yönünü seçti (`vitrin/pencere-takimi.html`): arayüz oyunun halkası, kancası ve ipiyle kurulur. Kod `js/takim.js`, `css/takim.css`; anahtar `js/gorunum.js`; test `tools/takim-test.js`.
 
@@ -25,6 +25,7 @@ Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
 | Sekme | `.tk-sekmeler > button[aria-selected]` | seçili olan krem levha; 46 px |
 | Boş durum | `.tk-bos` | bir cümle; yapılacak bir şey varsa tek düğme |
 | Hata | `.tk-hata` | bir cümle ve "Yeniden dene" düğmesi |
+| Fiyat ve bakiye | `.tk-para` + `yetmez`; yan yana `.tk-hesap` (v0.99.157) | ateşböceği ve sayı (24 px); `.tk-hesap` içinde üstte küçük adı ("Fiyat", "Bakiyen"), eski fiyat `<s>`; `js/takim.js` → `para()`. Fiyat gereken her yerde bu kullanılır, yenisi yazılmaz |
 
 - **Renk ve gövde değişkenleri:** `--tk-bir`, `--tk-iki`, `--tk-teh` (düğme), `-4` ve `-3` (kalınlık gölgesi), `--tk-basik`, `--tk-ip-kenar` ile `--tk-ip-oru` (dik ip), `--tk-parilti` (ışıklı halka). Renk kodu yeniden yazılmaz.
 - **Odak:** pencere açılınca odak içeridedir, arkası `inert` olur, kapanınca odak açan öğeye döner; bunu `js/takim.js` kendisi yapar. Tehlikeli son soruda odak "Vazgeç"tedir.
@@ -82,6 +83,16 @@ Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
 - Uzun açıklama sayfada durmaz: başlık ⓘ ile düğme olur, bilgi penceresini açar.
 - Uzun listede süzgeç (filter) ve sürekli hareket yok.
 - İstatistik sıfırlama satır içi "tekrar dokun" yerine son soru penceresini açar; Profil'deki kalem ad penceresini açar.
+
+## Dilim 5 (v0.99.157): ürün sayfası ve bölüm sayfası
+
+- `#urunKatman` ve `#hrKatman` alttan gelen sayfa yerine askıdaki pencere. Mantık `js/screens.js`'te; `SAYFA.urun` ve `SAYFA.bolum` yalnız biçimi kurar. Aşağı çekerek kapatma takımda yok (pencere ipte asılı).
+- Ürün çizimi pencerenin en büyük parçası: 220 px (kısa ekranda 160), canvas CSS × `ekranOrani()`. Çerçeve ve rozet Koleksiyon'daki çizimiyle gösterilir.
+- Durumlar hem halkayla hem yazıyla ayrılır: satılık (halka yok, fiyat ve bakiye) · sende (bakır halka, tik) · kuşanıldı (altın halka, kanca) · kilitli (kül halka, kilit; ışık ödülünde ilerleme ipi). Yapılacak bir şey yoksa sönük düğme değil, tek "Tamam".
+- Harcama varken karartma kapatmaz (`data-harca`); öbür durumlarda kapatır. Escape her zaman kapatır.
+- Açık pencerenin içeriği değişince (alındı, başka bölüme geçildi) 450 ms dokunuş alınmaz: çift dokunuş aynı yerdeki yeni düğmeye gitmesin.
+- Bölüm: geçildi (bakır) · sıradaki (altın) · yıldız kapısı ve kilitli (kül halka). Kilitli bölüm bildirim yerine sayfa açar: neden ve "N. bölüme git". Anahtar kapalıyken bildirim sürer.
+- **Bildirim şeridi (geçici):** takım sayfalarında alt sekmenin hemen üstünde ve basık durur, listenin son satırını birkaç saniye örtebilir. Bildirimlerin yeniden tasarımı ayrı dilim.
 
 ## Yeni pencere giydirmek
 `js/takim.js` → `PEN` listesine kimliği ve kapatma yolunu ekle; `pencereAc` her açılışta `KuyuTakim.donat` çağırır. `esc: true`, pencerenin kendi Esc'i yoksa; `kur`, her açılışta içeriği hazırlayan işlev. Düğme sınıfları: `ana` birincil, `metin-btn` vazgeç, `hs-tehlike` tehlikeli.

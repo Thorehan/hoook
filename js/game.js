@@ -1102,7 +1102,7 @@
     ctx.globalAlpha = a; ctx.strokeStyle = '#ffd36a'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 8]);
     ctx.beginPath(); ctx.moveTo(CFG.WALL + 4, y); ctx.lineTo(CFG.W - CFG.WALL - 4, y); ctx.stroke(); ctx.setLineDash([]);
     ctx.font = '700 10px "Figtree", system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-    ctx.fillStyle = '#ffd36a'; ctx.fillText('rekor ' + rm + ' m', CFG.W - CFG.WALL - 6, y - 3);
+    ctx.fillStyle = '#ffd36a'; ctx.fillText(dl('rekor {n} m', { n: rm }), CFG.W - CFG.WALL - 6, y - 3);
     ctx.restore();
   }
   function drawHayalet(t) {
@@ -1902,7 +1902,7 @@
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.font = afisYazi(20); ctx.lineWidth = 4; ctx.strokeStyle = '#15112a'; ctx.fillStyle = '#ffe066'; // v0.99.73: Lilita One yerine Baloo 2 800 (js/gorunum.js)
     var tx = CFG.W / 2, ty = y - 2 * kare - 10;
-    ctx.strokeText('TEPE · ' + BM + ' m', tx, ty); ctx.fillText('TEPE · ' + BM + ' m', tx, ty);
+    ctx.strokeText(dl('TEPE · {n} m', { n: BM }), tx, ty); ctx.fillText(dl('TEPE · {n} m', { n: BM }), tx, ty);
     ctx.restore();
   }
 
