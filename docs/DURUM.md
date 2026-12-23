@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.146)
+## Son durum (v0.99.147)
 
+- **v0.99.147** (23/12/2026, Görev 65): yalnız vitrin, oyun aynı. `vitrin/pencere-takimi.html`: Ayarlar ve pencereler için üç yön (A Fener, B Askıda, C Kuyu duvarı), canlı denenir; halka, kanca, ip, duvar koşudaki ölçü ve renklerle (Törehan 23/12: "bakınca bu oyunla ilgili olduğu anlaşılmalı"). Yön seçimi Törehan'da.
 - **v0.99.146** (23/12/2026, Görev 64, Törehan'ın telefon bulgusu): Market, Koleksiyon, Profil, sezon, ödül ve maç kartı çizimleri ekranın gerçek piksel oranında (en çok 3) üretilir; büyütülüp bulanık gösterilen ürün resmi kalmadı. Market açılışı yavaş işlemcide eskisinden hızlı. Koşu içi çizim ve HUD aynı.
 - İlk gerçek Google girişi v0.99.144'te Törehan'ın telefonunda çalıştı (23/12/2026); kalan deneme `docs/telefon-testi.md` §135.
 - **v0.99.145** (23/12/2026, Törehan'ın telefon bulgusu): bağlama penceresinde yalnız "Google ile bağla" ve "Sonra" var; "Çevrimiçi verilerimi sil" Ayarlar'ın sonuna, Diğer bölümüne taşındı. İstemci kimliği boşsa Bağla düğmesi ve pencere hiç çıkmaz. Hepsi `?giris=1` arkasında.
