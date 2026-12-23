@@ -495,6 +495,16 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 144. Dokunuş ve ses denemesi (v0.99.158, Görev 69 Aşama 1, 5 dk)
+
+Adres `https://thorehan.github.io/hoook/vitrin/his.html`. Telefonun sesi açık, sessiz anahtarı kapalı olsun.
+
+1. Üstten Ahşap, Metal, Karışık arasında geç; her birinde "OYNA", halka, anahtar ve pencereye bas. Hangisi oyuna uyuyor? "Bugünkü" ile karşılaştır.
+2. Aynı düğmeye hızlı hızlı bas: ses rahatsız ediyor mu?
+3. "Satın al" ve "Al +10": uçan ateşböcekleri anlaşılıyor mu, fazla mı?
+4. "Hız 1x"e dokununca 0,25x olur: hareketleri yavaş izle. Beğenmediğin var mı?
+5. "İkinci tur" altındaki üç efektten hangisi gelsin?
+
 ## 143. Ürün ve bölüm sayfası, askıda (v0.99.157, Görev 66 Dilim 5, 6 dk)
 
 Adres `?takim=1`.

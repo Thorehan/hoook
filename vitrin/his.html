@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr" class="cila takim">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c0911">
+<link rel="icon" href="../assets/icons/icon-192.png">
+<title>Hoook! · Dokunuş ve ses denemesi (Görev 69)</title>
+<!-- Yalnız deneme tahtası: oyunun sayfası bu dosyaları yüklemez, servis çalışanı listesinde değil; kayda dokunmaz, hiçbir yere istek atmaz.
+     Bileşenler oyunun gerçek stilleriyle çizilir (css/takim.css). Adres: ?set=a|b|c|eski &hiz=1|0.25 &hareket=az -->
+<link rel="stylesheet" href="../css/kuyu.css">
+<link rel="stylesheet" href="../css/ekranlar.css">
+<link rel="stylesheet" href="../css/arayuz.css">
+<link rel="stylesheet" href="../css/cila.css">
+<link rel="stylesheet" href="../css/takim.css">
+<link rel="stylesheet" href="his-nesne.css">
+<link rel="stylesheet" href="his.css">
+</head>
+<body>
+<div id="his">
+  <header class="his-ust">
+    <div class="his-set" role="radiogroup" aria-label="Ses takımı" id="setler">
+      <button type="button" role="radio" data-set="a">Ahşap</button>
+      <button type="button" role="radio" data-set="b">Metal</button>
+      <button type="button" role="radio" data-set="c">Karışık</button>
+      <button type="button" role="radio" data-set="eski">Bugünkü</button>
+    </div>
+    <div class="his-ayar">
+      <button type="button" id="hizBtn" aria-pressed="false">Yavaş</button>
+      <button type="button" id="azBtn" aria-pressed="false">Az hareket</button>
+      <button type="button" id="sesBtn" aria-pressed="true">Ses</button>
+      <button type="button" id="titBtn" aria-pressed="true">Titreşim</button>
+    </div>
+  </header>
+  <main>
+    <p class="his-giris" id="setNot"></p>
+
+    <section data-bolum="levha"><h2>Levha düğme</h2><p>Basınca ipinde çöker, bırakınca bir kez yaylanıp oturur.</p>
+      <div class="his-sahne"><div class="his-asma"><i></i><i></i><div class="tk-kabuk katman-ust pano tk-pen"><div class="tk-serit"><button type="button" class="tk-ikincil" id="levhaBtn">Koleksiyon'da gör</button></div></div></div></div></section>
+
+    <section data-bolum="birincil"><h2>Birincil düğme</h2><p>Aynı çöküş, daha dolgun ses ve ipin hafif gerilmesi.</p>
+      <div class="his-sahne"><div class="his-asma"><i></i><i></i><div class="tk-kabuk katman-ust pano tk-pen"><div class="tk-serit"><button type="button" class="tk-birincil" id="oynaBtn">OYNA</button></div></div></div></div></section>
+
+    <section data-bolum="halka"><h2>Halka düğme</h2><p>Kısa bir ışık halkası, metal sesi.</p>
+      <div class="his-sahne"><button type="button" class="his-halka" id="halkaBtn" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg><i class="his-isik"></i></button></div></section>
+
+    <section data-bolum="kilitli"><h2>Kilitli düğme</h2><p>İki kısa sallanma: "olmaz". Boğuk, çınlamasız ses.</p>
+      <div class="his-sahne"><div class="tk-kabuk katman-ust pano tk-pen" id="kilitliSar"><div class="tk-serit"><button type="button" class="his-soluk" id="kilitliBtn" aria-disabled="true"><span data-ik="kilit"></span>Kilitli</button></div></div></div></section>
+
+    <section data-bolum="anahtar"><h2>Kanca anahtarı</h2><p>Kanca öteki halkaya geçerken ip gerilir, halka bir kez parlar. Aç ve kapa sesi farklı.</p>
+      <div class="his-sahne tk-an"><span class="his-ad" id="anAd">Titreşim</span><span class="his-an"><button type="button" class="anahtar" role="switch" aria-checked="false" aria-labelledby="anAd" id="anahtar"><i></i></button><i class="his-isik"></i></span></div></section>
+
+    <section data-bolum="pencere"><h2>Pencere</h2><p>Levha yukarıdan iple iner, bir kez sallanıp durur. Kapanınca yukarı çekilir.</p>
+      <div class="his-sahne"><div class="tk-kabuk katman-ust pano tk-pen"><div class="tk-serit"><button type="button" class="tk-ikincil" id="pencereBtn">Pencereyi aç</button></div></div></div></section>
+
+    <section data-bolum="urun"><h2>Satın alma ve kuşanma</h2><p>Ateşböcekleri bakiyeden ürüne uçar, ürünün çevresi bir kez fener gibi aydınlanır.</p>
+      <div class="his-sahne genis"><div class="tk-kabuk katman-ust pano tk-pen kart-sar"><div class="kart tk-urun" id="urunKart">
+        <div class="his-cizim"><canvas id="cizim" aria-hidden="true"></canvas><i class="his-nabiz"></i></div>
+        <div class="tk-obek"><div class="tk-hesap" id="hesap"><span><small>Fiyat</small><span class="tk-para"><span data-ik="ates"></span><b>240</b></span></span><span><small>Bakiyen</small><span class="tk-para" id="bakiye"><span data-ik="ates"></span><b>900</b><i class="his-yan"></i></span></span></div>
+          <div class="tk-satir" id="durumSat" hidden><span class="tk-h bakir" id="durumHalka"></span><b id="durumAd">Sende</b></div></div>
+        <div class="tk-serit"><button type="button" class="tk-birincil" id="alBtn">SATIN AL</button></div></div></div></div></section>
+
+    <section data-bolum="yetmez"><h2>Bakiye yetmiyor</h2><p>Düğme "olmaz" der, eksik olan bakiye bir kez yanar.</p>
+      <div class="his-sahne genis"><div class="tk-kabuk katman-ust pano tk-pen kart-sar"><div class="kart tk-urun">
+        <div class="tk-obek"><div class="tk-hesap"><span><small>Fiyat</small><span class="tk-para"><span data-ik="ates"></span><b>240</b></span></span><span><small>Bakiyen</small><span class="tk-para yetmez" id="azBakiye"><span data-ik="ates"></span><b>17</b><i class="his-yan"></i></span></span></div></div>
+        <div class="tk-serit"><button type="button" class="his-soluk" id="yetmezBtn" aria-disabled="true"><span data-ik="ates"></span>223 eksik</button></div></div></div></div></section>
+
+    <section data-bolum="odul"><h2>Ödül alma</h2><p>Ateşböcekleri halkadan üst sayaca uçar, sayaç sayarak artar. Bugünkü ateşböceği sesi kalır, yanına sayaç tıkırtısı gelir.</p>
+      <div class="his-sahne genis"><div class="tk-kabuk katman-ust pano tk-pen kart-sar"><div class="kart tk-urun">
+        <div class="his-sayac"><span class="tk-para" id="sayac"><span data-ik="ates"></span><b>120</b></span></div>
+        <div class="his-odul"><span class="tk-h altin" id="odulHalka" style="--h:76px"><span data-ik="ates"></span></span></div>
+        <div class="tk-serit"><button type="button" class="tk-birincil" id="odulBtn">Al +10</button></div></div></div></div></section>
+
+    <h2 class="his-ara">İkinci tur</h2>
+    <p class="his-giris">Gerekli değil; istersen eklenir.</p>
+
+    <section data-bolum="sekme"><h2>Sekme değişimi</h2><p>Seçilen simge kısaca ışır.</p>
+      <div class="his-sahne genis"><div class="his-nav" role="tablist" aria-label="Örnek sekmeler" id="nav"></div></div></section>
+
+    <section data-bolum="cubuk"><h2>İlerleme çubuğu</h2><p>Çubuk ilerleyince ucunda küçük bir kor yanıp söner.</p>
+      <div class="his-sahne genis"><div class="his-cubuk"><span class="tk-cubuk" id="cubuk"><i style="width:35%"></i></span><i class="his-kor" id="kor"></i></div></div></section>
+
+    <section data-bolum="tik"><h2>Görev tiki</h2><p>Tik soldan sağa çizilerek belirir.</p>
+      <div class="his-sahne"><span class="tk-h bakir" style="--h:56px" id="tikHalka"><span class="his-sil"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12.500l5 5L19.500 7" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></span></div></section>
+  </main>
+</div>
+
+<div class="katman-ust pano tk-pen" id="ornekPencere" hidden role="dialog" aria-modal="true" aria-labelledby="ornekBaslik"><div class="kart">
+  <h2 class="pano-tabela" id="ornekBaslik">Dil</h2><button type="button" class="tk-kapat" id="ornekKapat" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></button>
+  <p class="pano-bilgi">Bu bir örnek pencere. Kapatınca levha yukarı çekilir.</p>
+  <div class="tk-serit"><button type="button" class="tk-birincil" id="ornekTamam">Tamam</button></div></div></div>
+<script src="../js/karakter.js"></script>
+<script src="../js/ikon.js"></script>
+<script src="his-ses.js"></script>
+<script src="his.js"></script>
+</body>
+</html>

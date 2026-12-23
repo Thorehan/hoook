@@ -1,0 +1,55 @@
+/* Hoook! · Görev 69 · dokunuş ve ses denemesi. Bileşenlerin görünüşü css/takim.css'ten; burada yalnız sayfa düzeni ve efekt öğeleri var.
+   Efekt öğeleri (his-isik, his-nabiz, his-yan, his-kor, his-ucan) durağanken görünmez; hareketi his.js verir (yalnız transform ve opacity). */
+html, html body { position: static; width: auto; height: auto; min-height: 100%; overflow: visible; margin: 0; background: #0c0911; color: #f3e7d3; font: 500 15px/21px var(--g-font-govde); user-select: none; -webkit-user-select: none; touch-action: manipulation; overscroll-behavior: auto; }
+#his { max-width: 430px; margin: 0 auto; } #his button { cursor: pointer; touch-action: manipulation; } #his [hidden] { display: none !important; }
+#his .his-ust { position: sticky; z-index: 20; top: 0; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 10px; background: #120e17; box-shadow: 0 2px 0 #2a2033, 0 10px 14px rgba(12, 9, 17, .8); }
+#his .his-set, #his .his-ayar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+#his .his-ayar { margin-top: 6px; }
+#his :is(.his-set, .his-ayar) button { min-height: 44px; margin: 0; padding: 4px 2px; border: 0; border-radius: 9px; background: #1d1626; color: #cdbfd4; font: 700 15px/18px var(--g-font-baslik); box-shadow: none; text-shadow: none; }
+#his .his-ayar button { font: 600 13px/17px var(--g-font-govde); }
+#his .his-set button[aria-checked="true"] { background: linear-gradient(180deg, #ffe7bb, #ecc283); color: #2c1410; } #his .his-ayar button[aria-pressed="true"] { background: #3a2b1f; color: #ffd98c; box-shadow: inset 0 0 0 1.5px #a8661e; }
+#his button:focus-visible { outline: 3px solid #ffe28a; outline-offset: 2px; }
+#his main { padding: 4px 16px calc(40px + env(safe-area-inset-bottom, 0px)); }
+#his .his-giris { margin: 12px 0 0; color: #cdbfd4; }
+#his section { position: relative; padding: 18px 0 20px; border-bottom: 1px solid #241b2d; } #his section > h2, #his .his-ara { margin: 0 104px 0 0; color: #ffeccd; font: 700 20px/24px var(--g-font-baslik); letter-spacing: 0; text-align: left; text-shadow: none; }
+#his .his-ara { margin: 28px 0 0; font-size: 24px; line-height: 28px; } #his section > p { margin: 4px 104px 12px 0; color: #b7a9be; font: 500 15px/20px var(--g-font-govde); text-align: left; }
+#his .his-tekrar { position: absolute; right: 0; top: 16px; min-width: 88px; min-height: 44px; margin: 0; padding: 6px 12px; border: 0; border-radius: 9px; background: #1d1626; color: #ffd98c; font: 700 15px/18px var(--g-font-baslik); box-shadow: inset 0 0 0 1.5px #57401f; text-shadow: none; }
+#his .his-sahne { display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 84px; }
+
+/* takım bileşenleri pencere dışında: kabuk yalnız seçicileri sağlar, kendisi görünmez */
+#his .tk-kabuk.katman-ust.pano.tk-pen { position: static; inset: auto; z-index: auto; display: block; width: 100%; max-width: 300px; min-height: 0; margin: 0; padding: 0; overflow: visible; background: none; opacity: 1; animation: none; backdrop-filter: none; }
+#his .tk-kabuk::before, #his .tk-kabuk::after { content: none; } #his .tk-kabuk > .tk-serit { margin: 0; padding: 6px 5px 11px; background: none; box-shadow: none; }
+#his .tk-kabuk.kart-sar { max-width: 350px; } #his .tk-kabuk.kart-sar > .kart { max-width: none; margin: 0; padding: 18px 16px 20px !important; animation: none; transform: none; } #his .kart-sar > .kart::before { content: none; }
+#his .kart-sar .tk-serit { display: grid; } #his .kart-sar .tk-obek { padding: 0; } #his .tk-serit button.his-soluk { background: #4a3429 !important; color: #b59c84; box-shadow: 0 0 0 3px var(--tk-k), 0 4px 0 2px #2c1d16, 0 4px 0 5px var(--tk-k); }
+#his .tk-serit button :is(.ik, svg) { flex: none; width: 24px; height: 24px; margin: 0; } #his [data-ik] { display: contents; }
+#his .his-asma { position: relative; width: 280px; padding-top: 26px; clip-path: inset(0 -8px -12px); } /* ipler sahnenin üstünde biter; çöküşte boşluk açılmaz */
+#his .his-asma > i { position: absolute; z-index: 0; top: -20px; left: 36px; width: 8px; height: 58px; background: var(--tk-ip-kenar), var(--tk-ip-oru); } #his .his-asma > i + i { left: auto; right: 36px; } #his .his-asma .tk-kabuk { position: relative; z-index: 1; }
+
+/* halka düğme: pencerenin köşesindeki kapatma halkası */
+#his .his-halka { position: relative; display: grid; place-items: center; width: 54px; height: 54px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--tk-genis) center / contain no-repeat, radial-gradient(circle at 50% 28px, #2a1a17 0 18px, transparent 19px); color: var(--tk-krem); box-shadow: none; }
+#his .his-halka svg { width: 20px; height: 20px; margin-top: 2px; }
+#his .his-isik { position: absolute; inset: 1px; border-radius: 50%; box-shadow: 0 0 0 3px rgba(255, 226, 150, .95), 0 0 16px 5px rgba(255, 186, 90, .8); opacity: 0; pointer-events: none; }
+#his .his-ad { color: var(--tk-krem); font: 700 17px/22px var(--g-font-baslik); } #his .his-an { position: relative; display: inline-flex; } #his .his-an .his-isik { inset: 4px 2px 4px auto; width: 36px; }
+#his.az .anahtar i::before, #his.az .anahtar i::after { transition: none; }
+#his.yavas .anahtar i::before, #his.yavas .anahtar i::after { transition-duration: 800ms; }
+
+/* ürün */
+#his .his-cizim { position: relative; height: 150px; border-radius: 10px; background: radial-gradient(60% 70% at 50% 60%, #241912, #0a080e); box-shadow: 0 0 0 3px var(--tk-k), 0 5px 0 rgba(255, 214, 160, .14); overflow: hidden; } #his .his-cizim canvas { position: relative; z-index: 1; display: block; width: 100%; height: 150px; }
+#his .his-nabiz { position: absolute; inset: 0; background: radial-gradient(closest-side at 50% 56%, rgba(255, 206, 120, .85), rgba(255, 150, 70, .35) 55%, rgba(255, 150, 70, 0)); opacity: 0; }
+#his .kart .tk-obek { margin-top: 12px; } #his .tk-obek .tk-satir { min-height: 56px; } #his .tk-para { position: relative; }
+#his .his-yan { position: absolute; z-index: -1; inset: -8px -14px; border-radius: 14px; background: radial-gradient(closest-side, rgba(255, 110, 70, .9), rgba(255, 90, 60, 0)); opacity: 0; } #his .tk-obek { isolation: isolate; }
+#his .tk-satir > b { font-size: 17px; }
+
+/* ödül */
+#his .his-sayac { display: flex; justify-content: flex-end; min-height: 32px; } #his .his-odul { display: grid; place-items: center; min-height: 92px; }
+.his-ucan { position: fixed; z-index: 60; left: 0; top: 0; width: 24px; height: 24px; margin: -12px 0 0 -12px; pointer-events: none; opacity: 0; } .his-ucan svg { display: block; width: 24px; height: 24px; }
+
+/* ikinci tur */
+#his .his-nav { display: grid; grid-template-columns: repeat(5, 1fr); width: 100%; padding: 4px 0; border-radius: 12px; background: #120e17; box-shadow: inset 0 2px 0 #241b2d; }
+#his .his-nav button { position: relative; display: grid; justify-items: center; gap: 2px; min-width: 0; min-height: 56px; margin: 0; padding: 6px 0; border: 0; background: none; color: #a99bb1; font: 600 12px/15px var(--g-font-govde); box-shadow: none; } #his .his-nav button[aria-selected="true"] { color: #ffd98c; }
+#his .his-nav svg { position: relative; z-index: 1; width: 26px; height: 26px; } #his .his-nav i { position: absolute; left: 50%; top: 19px; width: 52px; height: 52px; margin: -26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 170, 80, .75), rgba(255, 150, 70, 0)); opacity: 0; }
+#his .his-cubuk { position: relative; width: 100%; padding: 6px 12px 6px 4px; } #his .his-kor { position: absolute; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: radial-gradient(closest-side, #ffe9b0, rgba(255, 140, 60, .75) 40%, rgba(255, 120, 50, 0)); opacity: 0; }
+#his .his-sil { display: block; width: 24px; height: 24px; overflow: hidden; } #his .his-sil > span { display: block; } #his .his-sil svg { display: block; width: 24px; height: 24px; color: #ffe28a; }
+
+/* örnek pencere: hareketi his.js verir */
+#ornekPencere.katman-ust.pano.tk-pen > .kart { animation: none; } #ornekPencere.katman-ust.pano.tk-pen { animation: none; }
