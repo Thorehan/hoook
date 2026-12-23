@@ -29,7 +29,7 @@ Forma girerken bu tablo esas alınır; ayrıntı ve gerekçe §1'de. "Bağlı he
 |---|---|---|
 | Hesap oluşturma yöntemi | Uygulama hesap oluşturmaz | Var: Google ile giriş (OAuth) |
 | Hesap silme bağlantısı | gerekmez | `https://thorehan.github.io/hoook/hesap-sil.html` |
-| Hesabı silmeden veri silme yolu | aynı sayfa (misafir verisi, web) ve geliştirici e-postası | aynı |
+| Hesabı silmeden veri silme yolu | aynı sayfa (misafir verisi, web) ve `privacy.html`'de yazan stüdyo e-postası (mağaza sayfasına da aynı adres girilir) | aynı |
 | Uygulama içi silme | — | Ayarlar → Hesap → Yönet → Hesabı sil (Play ikisini de ister: [hesap silme kuralı](https://support.google.com/googleplay/android-developer/answer/13327111)) |
 
 ⚑ Formdaki hesap sorularının birebir metni okunamadı (sayfanın o bölümü gelmedi); doldururken Play Console'daki seçeneklerle karşılaştırılmalı. ⚑ Yüklü uygulamada misafir verisi web sayfasından silinemez (kimlik uygulamanın içinde durur); mağaza sürümünde Hesap düğmesi misafire de açılmalı ya da e-posta yolu kalmalı.
@@ -42,7 +42,7 @@ Forma girerken bu tablo esas alınır; ayrıntı ve gerekçe §1'de. "Bağlı he
 |---|---|
 | Uygulama kullanıcı verisi topluyor ya da paylaşıyor mu? | Evet |
 | Toplanan bütün veriler aktarımda şifreleniyor mu? | Evet (HTTPS; WebSocket'ler WSS) |
-| Kullanıcı verilerinin silinmesini isteyebilir mi? | Evet: mağaza sayfasındaki geliştirici e-postası; sıralama ve istatistik 60 günde, 60 gün güncellenmeyen rank kaydı ve 24 ay hareketsiz kalan yarış sayaçları ile ödüller kendiliğinden silinir; arkadaş odası ve canlı maç verisi saklanmaz (tırmanma Ranked'inin sonucu rank kaydına işlenir) |
+| Kullanıcı verilerinin silinmesini isteyebilir mi? | Evet: `hesap-sil.html` ve `privacy.html`'de yazan stüdyo e-postası; sıralama ve istatistik 60 günde, 60 gün güncellenmeyen rank kaydı ve 24 ay hareketsiz kalan yarış sayaçları ile ödüller kendiliğinden silinir; arkadaş odası ve canlı maç verisi saklanmaz (tırmanma Ranked'inin sonucu rank kaydına işlenir) |
 | Hesap oluşturma | (Google ile giriş açılınca değişir, bkz. §0.) Yok (anonim kimlik; kullanıcı adı/parola yok). Hesap silme bağlantısı sorusu: hesap oluşturulmadığı için "uygulama hesap oluşturmaz". |
 | Aileler politikası / çocuk hedefi | Hayır (13+) |
 

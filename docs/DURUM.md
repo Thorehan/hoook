@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.142)
+## Son durum (v0.99.143)
 
+- **v0.99.143** (23/12/2026, Törehan'ın kararı): stüdyonun iletişim e-postası gizlilik metninde (TR, EN) ve web'den silme sayfasında açıkça yazar. Adres yalnız bu iki sayfada durur; başka dosyaya, teste ya da commit mesajına yazılmaz. Oyunda değişen yok.
 - **v0.99.142** (23/12/2026, Fable Görev 62 · 2d): **web'den hesap ve veri silme sayfası** `hesap-sil.html` (oyunu açmadan; Google ile doğrulama + son onay; misafir verisi aynı tarayıcıdan bugün de silinebilir). Gizlilik metni (TR, EN) "Google'a bağlarsan" koşuluyla genişledi. Play formu için hazır yanıt tablosu `docs/magaza/veri-guvenligi.md` §0. Oyunun ekranlarında değişen yok. Konsol adımı 5'e ikinci dönüş adresi eklendi (`docs/kalici-giris.md` §7).
 - **v0.99.141** (23/12/2026, Fable Görev 62 · 2c): kalıcı hesabın **oyun yarısı**, yalnız `?giris=1` arkasında: Google'a bağlama, yeni telefonda kaydın gelmesi, iki farklı kayıtta seçim kartları, önceki kayda dönüş, çıkış, hesap silme (Ayarlar → Hesap). Google düğmesi **istemci kimliği girilene kadar görünmez** (`js/online.js` → `AYAR.google`, Törehan'ın konsol adımları `docs/kalici-giris.md` §7). Herkes için tek değişiklik: İngilizcede süreler ve sayılar noktayla (0:41.3), Türkçede virgülle. Testler `tools/hesap-istemci-test.js`, `tools/sayi-test.js`.
 - **v0.99.140** (23/12/2026, Fable Görev 62 · 2b): kalıcı hesabın **sunucu yarısı** hazır (bağlı oyuncunun kaydı, 30 günlük çakışma yedeği, ödül taşıma, hesap silme). Oyunda değişen bir şey yok, oyun bu uçları henüz çağırmıyor. Göç 006 ve Worker dağıtımı 23/12'de yapıldı (Fable). Test `tools/hesap-test.js`, plan `docs/kalici-giris.md` §11.
