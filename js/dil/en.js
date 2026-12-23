@@ -184,6 +184,8 @@
     'Deneme sürümünde reklam yok; burada ödüllü video oynayacak. Video bitince ödülün gelir.': 'No ads in the test version; a rewarded video will play here. Your reward arrives when the video ends.',
     'Tamam': 'OK',
     'Bilgi': 'Info',
+    'Bugünün ödülü': "Today's reward",
+    'Yarının ödülü': "Tomorrow's reward",
     'Vazgeç (ödül yok)': 'Cancel (no reward)',
     'Dokun, kutu açılsın': 'Tap to open the box',
     'Hoook! Bir noktaya bas ve basılı tut: kanca oraya fırlar, ipe sarılırsın. Bırakınca düşersin.': 'Hoook! Press and hold a point: the hook flies there and you reel in. Let go and you fall.',

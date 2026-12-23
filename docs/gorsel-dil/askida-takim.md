@@ -1,4 +1,4 @@
-# Askıda takımı (Görev 66, v0.99.148–151, yalnız `?takim=1`)
+# Askıda takımı (Görev 66, v0.99.148–152, yalnız `?takim=1`)
 
 Törehan 23/12'de vitrindeki B yönünü seçti (`vitrin/pencere-takimi.html`): arayüz oyunun halkası, kancası ve ipiyle kurulur. Kod `js/takim.js`, `css/takim.css`; anahtar `js/gorunum.js`; test `tools/takim-test.js`.
 
@@ -24,11 +24,13 @@ Törehan 23/12'de vitrindeki B yönünü seçti (`vitrin/pencere-takimi.html`): 
 | Ses, müzik, titreşim | 92 px (düğme 84 px) | 52 px | 31 px | %60 |
 | Video sayacı ve onayı | 108 px | 61 / 69 px | 32 / 38 px | %52 / %55 |
 | Yenileme noktası | 26 px geniş | 16,5 px | 9,6 px | %58 |
+| Ödül halkası | 108 px geniş | 68,7 px | 40 px | %58 |
+| Bugünün ödülü | 76 px geniş | 48,3 px | 28 px | %58 |
+| Gün halkası | 56 px geniş | 35,6 px | 20 px | %56 |
 
 - Geniş halkanın iç boşluğu çapın %64'ü (yarıçap 11, dış çizgi 4,2); asan halkanınki %41 (9 ve 6,4). Geniş halka bu yüzden koşudaki halkadan ince durur.
 - Üç tuşta geniş halka seçildi (Törehan 23/12, son karar; v0.99.149'daki asılı levha seçilmedi). Halka 84'ten 92 px'e çıktı: kenarı 18 px, koşudaki oranla 19 px olurdu; iç boşluk çapın %56'sı. Halka düğmenin dışına taşar, satır yüksekliği değişmez. Levha karşılaştırma için vitrinde: `vitrin/pencere-takimi.html?yon=b&tus=levha`.
 - Açık ve kapalı yalnız renkle ayrılmaz: ip, eğim ve çizgi de değişir; anahtarda kanca yer değiştirir.
-- Dilim 3'te günlük girişin gün halkaları da geniş halkayla kurulur (vitrindeki ateşböceği kalın halkaya sığmıyor).
 
 ## Kararlar (Fable, 23/12)
 - Uzun ayar açıklamaları Dilim 2'de bilgi penceresine taşınır, satırda en çok bir kısa satır kalır. Anonim istatistik metni kısaltılmaz, tek dokunuşla tamamı açılır.
@@ -43,12 +45,23 @@ Törehan 23/12'de vitrindeki B yönünü seçti (`vitrin/pencere-takimi.html`): 
 - **Kapalı Ses:** ayrı, daha büyük gövdeli hoparlör; üstündeki çizgi inceldi (4 → 3 px), üç tuşta da aynı.
 - **Az hareket:** pencereler yalnız solar, ilk giriş hareketsiz açılır, anahtarlar geçişsiz değişir (ekranda bakıldı).
 
+## Dilim 3 (v0.99.152): ödül
+- **Ödül halkası:** ödül başlık levhasından kısa bir ipe asılı altın halkada gelir, arkasında durağan fener ışığı. Konfeti, savrulan parça ve büyüme yok. Miktar pencerenin en büyük yazısı (32 px; sezon listesinde 28).
+- **Günlük giriş:** günler iki ipe asılı halkalar. Alınan bakır ve tikli, bugün altın ve ışıklı, gelecek kül rengi. "Al" birincil, "Video izle" ikincil.
+- **Kutu:** ipte bir kez sallanır, solar; yerine eşya iki ipe asılı levhada ya da ateşböceği halkada belirir. Kapalı kutuda köşe halkası ve geri tuşu önce kutuyu açar, içindeki görülmeden kapanmaz.
+- **Altın ve sezon sonu:** hediye halkada; sezonda en iyi kademeden yenisine oyunun kancası gösterir.
+- **Karartma ödül penceresini kapatmaz.** Üst şeritteki sikkeden açılan altın bilgisi ödül değildir, orada kapatır. Ödülün ne zaman ve ne kadar verildiği `js/screens.js`'te, değişmedi.
+- **Uzun pencere:** giriş ve sezonda içerik kayar, düğme şeridi altta tutunur.
+- **Sezon basamağı** etiketi aynı ahşap levha, iki ipten iner.
+- Bölüm, yıldız, sandık ve görev ödülünün ayrı penceresi yok: sonuç kartı ve bildirim yazısıyla gelir.
+- Stil notu: `:is(::before, ::after)` geçersizdir, tarayıcı kuralın tamamını atar; iki seçici yaz (test yakalar).
+
 ## Yeni pencere giydirmek
-`js/takim.js` → `PEN` listesine kimliği ve kapatma yolunu ekle; `pencereAc` her açılışta `KuyuTakim.donat` çağırır. `esc: true`, pencerenin kendi Esc'i yoksa. Düğme sınıfları: `ana` birincil, `metin-btn` vazgeç, `hs-tehlike` tehlikeli.
+`js/takim.js` → `PEN` listesine kimliği ve kapatma yolunu ekle; `pencereAc` her açılışta `KuyuTakim.donat` çağırır. `esc: true`, pencerenin kendi Esc'i yoksa; `kur`, her açılışta içeriği hazırlayan işlev. Düğme sınıfları: `ana` birincil, `metin-btn` vazgeç, `hs-tehlike` tehlikeli.
 
 ## Önerilen sıra (Törehan'ın Dilim 1 tepkisine göre)
 2. Onay, bilgi ve video pencereleri; ilk giriş (dil, ad). **Yapıldı (v0.99.151).**
-3. Ödül: günlük giriş, kutu, altın, sezon sonu, Ranked açıldı.
+3. Ödül: günlük giriş, kutu, altın, sezon sonu, Ranked açıldı. **Yapıldı (v0.99.152).**
 4. Profil, İstatistikler, Görevler ve pass sayfaları.
 5. Market ve Koleksiyon'un ürün sayfası, bölüm sayfası.
 6. Yarışma, Kapışma ve arkadaş odası pencereleri.

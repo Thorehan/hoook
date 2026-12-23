@@ -495,6 +495,15 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 139. Askıda takımı: ödül pencereleri (v0.99.152, Görev 66 Dilim 3, 5 dk)
+Aç: https://thorehan.github.io/hoook/?takim=1
+- [ ] Günlük giriş: bugünkü halka ve alacağın miktar ilk bakışta belli mi? Alınan günler ile gelecek günler ayrılıyor mu?
+- [ ] Pencerenin dışına dokun: kapanmamalı. "Al"a bas: ateşböceği üstteki sayıya eklendi mi?
+- [ ] Bir kutu aç (Market'te 3 video ya da 7. gün): sallanma ve açılış sakin mi, sönük mü kaldı?
+- [ ] Üst şeritteki sikkeye dokun: altın bilgisi açılıyor, dışarı dokununca kapanıyor mu?
+- [ ] Sezon basamağı geçince inen levha: "Al" rahat basılıyor mu?
+- **Karar:** ödül anı yeterince sevindiriyor mu? Evet / Biraz daha ışık / Biraz daha hareket: …
+
 ## 138. Askıda takımı: pencereler ve ilk giriş (v0.99.151, Görev 66 Dilim 2, 5 dk)
 Aç: https://thorehan.github.io/hoook/?takim=1
 - [ ] Ayarlar'da adının yanında "i" olan satırın adına dokun: açıklama açılıyor mu? Anahtara dokununca yalnız ayar mı değişiyor? Yanlışlıkla açtığın oldu mu?

@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.151)
+## Son durum (v0.99.152)
 
+- **v0.99.152** (23/12/2026, Görev 66 Dilim 3, yalnız `?takim=1`): ödül pencereleri askıda (günlük giriş, kutu, altın hediyesi, sezon sonu, sezon basamağı etiketi). Ödülün verilişi aynı. Dilim 4 Fable'ın "başla"sını bekliyor.
 - **v0.99.151** (23/12/2026, Görev 66 Dilim 2, yalnız `?takim=1`): deneme hakkı ve video pencereleri, ayar açıklamalarının bilgi penceresi, ilk giriş (dil ve ad) askıda; kapalı Ses simgesi okunur. Dilim 3 Fable'ın "başla"sını bekliyor.
 - **v0.99.150** (23/12/2026, Görev 66 Dilim 1 eki 2, yalnız `?takim=1`): Törehan'ın son kararı: ses, müzik ve titreşim geniş halka; kenarı koşudaki halkaya yakın kalınlıkta. Asılı levha vitrinde "seçilmedi" diye duruyor. Dilim 2 Fable'ın "başla"sını bekliyor.
 - **v0.99.149** (23/12/2026, Görev 66 Dilim 1 eki, yalnız `?takim=1`): halka içi simgeler rahatladı. Ses, müzik ve titreşim asılı küçük levha oldu; kapatma, geri, anahtar ve dil halkaları genişledi (işaret iç boşluğun en çok %60'ı). İki çözüm yan yana: `vitrin/pencere-takimi.html`. Dilim 2, Törehan'ın telefon denemesini bekliyor (`docs/telefon-testi.md` §137).

@@ -1,5 +1,6 @@
 /* Hoook · Askıda takımı (Fable Görev 66, Törehan 23/12: "bakınca bu oyunla ilgili olduğu anlaşılmalı"; vitrin/pencere-takimi.html, yön B).
    Yalnız ?takim=1 açıkken (js/gorunum.js, bu cihazda kalır; ?takim=0 kapatır); kapalıyken burada hiçbir şey çalışmaz, css/takim.css yüklenmez.
+   Dilim 3 (v0.99.152): ödül pencereleri (günlük giriş, kutu, altın hediyesi, sezon sonu) ve sezon basamağı etiketi. Ödülün ne zaman, ne kadar verildiği screens.js'te; burada yalnız görünüş.
    Dilim 2 (v0.99.151): deneme hakkı ve video pencereleri, ayar açıklamalarının bilgi penceresi, ilk giriş (dil ve ad).
    Dilim 1: ortak takım (pencere kabuğu, başlık levhası, kapatma halkası, düğme türleri, anahtar, satır levhası) + Ayarlar + Ayarlar'dan açılan pencereler.
    Halka, kanca ve ip koşudaki ölçü ve renklerle çizilir (game.js drawRing, kancaCiz, drawTamBolge). Mantık yerinde durur: var olan düğmeler yeni
@@ -79,9 +80,30 @@
   var PEN = {
     hakKatman: { esc: true, kapat: function () { $('hakKapat').click(); } },
     videoKatman: { esc: true, kapat: function () { $($('videoVazgec').hidden ? 'videoTamam' : 'videoVazgec').click(); }, karartma: function () { return $('videoVazgec').hidden; } }, // süren video yanlış dokunuşla yanmasın; onay ve "reklam yok" kapanır
+    // ödül: karartma hiçbirinde kapatmaz (yanlış dokunuşla ödül kaçmış gibi olmasın); halka, geri tuşuyla aynı yolu izler
+    girisKatman: { esc: true, kapat: function () { $('girisKapat').click(); }, karartma: false, kur: girisKur },
+    kutuKatman: { esc: true, kapat: function () { $($('kutuSahne').classList.contains('acik') ? 'kutuTamam' : 'kutuSahne').click(); }, karartma: false, kur: kutuKur }, // kapalı kutuda önce açar: içindeki görülsün
+    altinKatman: { esc: true, kapat: function () { $('altinTamam').click(); }, karartma: false, kur: function (k) { odulHalka(k.querySelector('.altin-buyuk'), 'altin'); } },
+    sezonKatman: { esc: true, kapat: function () { $('sezonKapat').click(); }, karartma: false }, // ödül kapatınca da verilir (sezonAl)
     secimKatman: { esc: true, kapat: function () { $('secimKapat').click(); }, karartma: false }, // harcama: yanlış dokunuş kapatmasın
     yedekKatman: { kapat: function () { $('yedekKapat').click(); }, karartma: function () { return !$('yedekKod').value; } },
     hesapKatman: { kapat: function () { if (window.KuyuHesapEkran) window.KuyuHesapEkran.geri(); }, karartma: function (k) { return !k.querySelector('.tk-tehlike, .hs-kart, .hs-don'); } } };
+  // ---------- ödül: ipten sarkan geniş halka, içinde ödülün simgesi; miktar pencerenin en büyük yazısı ----------
+  function sim(ad) { return window.KuyuIkon.e(ad, 24); } // 24'lük çizim: kendi küçük halkası olmayan kırpım
+  function odulHalka(e, ad) { var v = e && e.querySelector(':scope > svg'); if (!v) return; e.classList.add('tk-odul'); v.outerHTML = '<span class="tk-oh" aria-hidden="true">' + sim(ad) + '</span>'; }
+  function girisKur(k) {
+    var g = window.KuyuGame.giris(), kutu = g.gun === g.takvim.length - 1, o = $('tkGiris'), T = $('girisTakvim');
+    if (!o) { o = document.createElement('div'); o.id = 'tkGiris'; o.className = 'tk-odul yan'; T.parentNode.insertBefore(o, $('girisAlt')); T.parentNode.insertBefore(T, $('girisAlt')); }
+    o.innerHTML = '<span class="tk-oh" aria-hidden="true">' + sim(kutu ? 'hediye' : 'ates') + '</span><span class="tk-om"><small>' + tx(g.hazir ? 'Bugünün ödülü' : 'Yarının ödülü') + '</small><b>' + (kutu ? tx('Kutu') : '+' + g.takvim[g.gun]) + '</b></span>';
+    var m = T.querySelector('.kutu-cizim'); if (m) m.innerHTML = sim('hediye');
+    setTimeout(function () { var b = [].filter.call(k.querySelectorAll('.tk-serit button'), function (b) { return b.offsetWidth; }).pop(); if (P.acik('girisKatman') && b && !k.contains(document.activeElement)) b.focus({ preventScroll: true }); }, 0); // Escape ve klavye için
+  }
+  function kutuKur(k) {
+    var C = $('kutuCikan'); if (C.querySelector(':scope > .ik')) odulHalka(C, 'ates'); else if (!C.querySelector('.tk-oh')) C.classList.remove('tk-odul');
+    if (k._izci) return;
+    k._izci = new MutationObserver(function () { if (!$('kutuTamam').hidden) TK.donat(k); }); k._izci.observe($('kutuTamam'), { attributes: true, attributeFilter: ['hidden'] }); // kutu açılınca düğmeler yerini alır
+  }
+  document.addEventListener('click', function (e) { if (e.target === $('altinKatman') && e.target.dataset.hediye === '1') e.stopPropagation(); }, true); // hediye kartını karartma kapatmaz (altın bilgisi kapanır)
   // Pencere her açılışta (ve hâli her değiştiğinde) aynı anatomiye girer: başlık levhası · sağ üstte kapatma halkası · içerik · altta düğme şeridi.
   TK.donat = function (k) {
     var p = PEN[k.id], kart = k.querySelector('.kart'); if (!p || !kart) return;
@@ -93,18 +115,20 @@
       k.addEventListener('click', function (e) { if (e.target !== k) return; if (typeof p.karartma === 'function' ? p.karartma(k) : p.karartma !== false) p.kapat(); });
       if (p.esc) k.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); p.kapat(); } }); // ötekilerin kendi Escape'i var
     }
+    if (p.kur) p.kur(k);
     x.hidden = !!kart.querySelector('.hs-don'); // iş sürerken kapanmaz
     var yer = kart.querySelector('.tk-form, .hs-ic') || kart, serit = yer.querySelector('.tk-serit');
     var B = [].filter.call(yer.querySelectorAll('button, .hs-not'), function (b) { return !b.matches('.anahtar, .hs-kart, .tk-kapat, .dil-sec'); });
     if (!serit) { serit = document.createElement('div'); serit.className = 'tk-serit'; }
-    yer.appendChild(serit);
+    if (serit.parentNode !== yer || serit !== yer.lastElementChild) yer.appendChild(serit);
+    var odakta = serit.contains(document.activeElement) ? document.activeElement : null;
     var L = TK.duzen(B.map(function (b) { return { sinif: b.className, yazi: b.textContent, gizli: b.hidden, not: b.matches('.hs-not'), simge: !!b.querySelector('svg') }; }), k.id === 'yedekKatman' && k.dataset.hal === 'onay', tx('Kapat'));
     L.sira.forEach(function (n) {
       var b = B[n], rol = L.rol[n]; serit.appendChild(b); if (rol === 'not') return;
       ['birincil', 'ikincil', 'tehlike'].forEach(function (r) { b.classList.toggle('tk-' + r, r === rol); }); b.classList.toggle('tk-fazla', L.fazla[n]);
     });
     serit.classList.toggle('cift', L.cift);
-    serit.hidden = !L.say;
+    if (odakta && document.activeElement !== odakta) odakta.focus({ preventScroll: true }); // düğme yer değiştirince odak kaybolmasın
   };
 
   // ---------- Dilim 1'in yeni pencereleri (Ayarlar satırlarından) ----------
