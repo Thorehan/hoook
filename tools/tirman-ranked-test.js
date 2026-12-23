@@ -308,7 +308,10 @@ async function baytTesti() {
   ok(KABUK.every(([y, , v]) => !v || govde(oyun, 'kapSonuc').includes(y) || govde(oyun, 'kapAgSonuc').includes(y)), 'sonuç kartı kabuğu bilinen satırlarda');
   const f1 = farkli(kabuksuz, eskiOyun, ['startKapisma', 'kapKur', 'kapBasla', 'kapSonuc', 'kapAgSonuc', 'kapRankHtml', 'kapRankOynat', 'kapAtlamaAni', 'kapRankAlt', 'kapSezonYazi', 'rankAcik', 'rankKayit', 'kapCarkCevir', 'kapTerk']);
   ok(!f1.length, 'bugünkü Ranked\'in oyun kodu aynı' + (f1.length ? ' (farklı: ' + f1 + ')' : ''));
-  const f2 = farkli(ekran, eskiEkran, ['rankSayfa', 'rankProfil', 'sezonBak', 'kapRanked', 'kapBasla']);
+  // v0.99.153 (Görev 67): sezon sonu kartının yalnız açılış sırası değişti (js/sira.js); bilinen iki satır geri çevrilir, kalan kod donmuş sürümle aynı olmalı
+  const SIRA = [['function sezonBak(sirada) {', 'function sezonBak() {'], ["    if (!o && !ps) { anBak(); return; }\n    if (sirada !== true) { if (anada()) SIRA.pencere('sezon', function () { sezonBak(true); }, anada); return; } // v0.99.153: açık pencere kapanınca\n", "    if ((!o && !ps) || current !== 'ekAna' || pencereAcik('girisKatman') || pencereAcik('altinKatman') || pencereAcik('sezonKatman') || pencereAcik('kutuKatman')) { if (!o && !ps) anBak(); return; }\n"]];
+  ok(SIRA.every(([y]) => ekran.split(y).length === 2), 'sezon sonu sırası bilinen satırlarda');
+  const f2 = farkli(SIRA.reduce((x, [y, e]) => x.replace(y, () => e), ekran), eskiEkran, ['rankSayfa', 'rankProfil', 'sezonBak', 'kapRanked', 'kapBasla']);
   ok(!f2.length, 'bugünkü Ranked\'in ekran kodu aynı' + (f2.length ? ' (farklı: ' + f2 + ')' : ''));
   // v0.99.134: canlı tırmanmanın dokunuş kaydı (js/kayit.js) çıkarılınca kalanı aynı mı
   const kayitsiz = s => s.replace(/  var KY = .*\n/, '').replace(/    \/\/ v0\.99\.\d+ \(Görev 53\).*\n    this\.kayit = .*\n    this\.imza = .*\n/, '').replace(/  \/\/ Canlı tırmanmada \(v0\.99\.\d+\).*\n  Mac\.prototype\.dokun = .*\n/, '').replace(/ if \(this\.kayit[^;]*;/g, '');

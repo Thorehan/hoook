@@ -9,7 +9,7 @@
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function tx(s, v) { return window.KuyuDil ? window.KuyuDil.T(s, v) : (v ? s.replace(/\{(\w+)\}/g, function (m, k) { return v[k] != null ? v[k] : m; }) : s); }
   function S() { return window.KuyuScreens || {}; }
-  function toast(m, ms) { if (S().toast) S().toast(m, ms); }
+  function toast(m, ms, tur) { if (S().toast) S().toast(m, ms, tur); }
   function esc(s) { return String(s || '').replace(/[<>&"]/g, ''); }
   var MODLAR = [{ id: 'yaris', ad: 'Yarış', renk: '#5ec8ff' }, { id: 'otuz', ad: '30 Saniye', renk: '#ffe066' }, { id: 'su', ad: 'Sudan Kaç', renk: '#5fd38d' }];
   var modAd = function (id) { for (var i = 0; i < MODLAR.length; i++) if (MODLAR[i].id === id) return tx(MODLAR[i].ad); return id; };
@@ -161,7 +161,7 @@
     return ONL.ayar().url === ONL.YEREL.url ? u + '&online=yerel' : u; // yerel denemede bağlantıyı açan da yerel sunucuya gider
   }
   function kopyala(metin, bildirim) {
-    var bitti = function () { toast(tx(bildirim), 1800); };
+    var bitti = function () { toast(tx(bildirim), 1800, 'cevap'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(metin).then(bitti, bitti); else bitti();
   }
   function kodKopyala() { kopyala(A.kod, 'Kod kopyalandı'); }

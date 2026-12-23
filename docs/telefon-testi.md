@@ -495,6 +495,11 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 140. Pencere ve bildirim sırası (v0.99.153, Görev 67, 2 dk)
+- [ ] Günün ilk açılışı: günlük giriş açıkken üstte bildirim yazısı çıkmıyor; "Al"dan sonra "+n ateşböceği" geliyor mu?
+- [ ] Kapışma'da kilitli Ranked'e ya da Market'te yetmeyen bir ürüne dokun: neden açılmadığı hemen yazıyor mu?
+- [ ] Hiçbir an iki pencere üst üste gelmiyor mu?
+
 ## 139. Askıda takımı: ödül pencereleri (v0.99.152, Görev 66 Dilim 3, 5 dk)
 Aç: https://thorehan.github.io/hoook/?takim=1
 - [ ] Günlük giriş: bugünkü halka ve alacağın miktar ilk bakışta belli mi? Alınan günler ile gelecek günler ayrılıyor mu?

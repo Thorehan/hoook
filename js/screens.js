@@ -267,6 +267,7 @@
     if (SEKMELER.indexOf(id) >= 0) kilitleriUygula(); // v0.99.4: kademeli açılış
     if (id === 'ekAna') acilisDuyur();
     denemeNotBak(id); // v0.99.86: kapalı deneme bildirimi
+    SIRA.degisti(); // v0.99.153: bu ekranı bekleyen pencere ya da bildirim
   }
   // v0.99.86 (Fable Görev 24, docs/kapali-deneme.md): ?deneme= ile gelen cihazda tek cümlelik bildirim. Menü ekranlarında, "Tamam"a
   // basılana kadar; açılış, dil seçimi, tanıtım ve oyun ekranında gizli (koşuyu durdurmaz, dokunuş almaz).
@@ -302,7 +303,23 @@
   var toastT = null;
   // v0.99.100: Fener ışığı (html.cila, ?cila=1) açıkken bildirim solarak çıkar ve kısa bir ses verir (bugün sessiz bir an); kapalıyken aynı
   var CILA = !!(window.KuyuGorunum && window.KuyuGorunum.cila);
-  function toast(msg, ms) {
+  // v0.99.153 (Görev 67, js/sira.js): duyurular pencere açıkken bekler. tur 'cevap': dokunuşun karşılığı, açık sayfanın üstünde de hemen
+  // görünür (kilitli Ranked, yetmeyen ateşböceği); 'bekle': ödül yazısı; dokunuşla gelse de sırasını bekler, duyuruların önünde. Verilmezse dokunuş anında cevap sayılır.
+  var dokunusta = false;
+  window.addEventListener('click', function () { dokunusta = true; setTimeout(function () { dokunusta = false; }, 0); }, true);
+  function acikPencere() { return !!document.querySelector('.katman-ust:not([hidden]):not(.kapaniyor)'); }
+  function anada() { return current === 'ekAna'; }
+  var SIRA = window.KuyuSira.kur({
+    acik: acikPencere, menude: function () { return current !== 'oyun' && !gB; }, goster: toastGoster,
+    gizle: function () { clearTimeout(toastT); $('bildirim').hidden = true; $('bildirim').classList.remove('cik'); },
+    simdi: function () { return performance.now(); }, bekle: function (f, ms) { return setTimeout(f, ms); }, birak: function (t) { clearTimeout(t); }
+  });
+  // pencerelerin açılıp kapandığı tek yerden izlenir (hepsi .katman-ust; sonradan eklenenler sayfa yüklenince)
+  var pencereIzci = new MutationObserver(function (L) { L.forEach(function (m) { if (m.target.hidden) SIRA.degisti(); else if (m.oldValue !== null) SIRA.acildi(); }); });
+  function pencereIzle() { document.querySelectorAll('.katman-ust').forEach(function (k) { pencereIzci.observe(k, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true }); }); }
+  window.addEventListener('load', pencereIzle);
+  function toast(msg, ms, tur) { SIRA.bildirim(msg, ms || 2400, tur ? tur === 'cevap' : dokunusta, tur === 'bekle'); }
+  function toastGoster(msg, ms) {
     var b = $('bildirim');
     b.textContent = msg; b.hidden = false;
     clearTimeout(toastT);
@@ -496,7 +513,7 @@
     if (girisErtelendi) { girisErtelendi = false; return; }
     // günlük giriş: bugün alınmadıysa ana menüye ilk gelişte bir kez göster
     var gd = G.giris();
-    if (gd.hazir && girisSorulan !== G.dailyInfo().key) { girisSorulan = G.dailyInfo().key; openGiris(); }
+    if (gd.hazir && girisSorulan !== G.dailyInfo().key) { girisSorulan = G.dailyInfo().key; SIRA.pencere('giris', openGiris, anada); }
     else hediyeBak();
   }
   // ---------- Kapışma girişi ve altın (v0.99.35, İstişare 11: docs/istisare-11-ana-ekran.md §1–§6) ----------
@@ -573,9 +590,10 @@
   // ("ay bitti"): pass bölümü (sezon rozeti, çıkılan basamak, alınmayan ödüller "çantana kondu") ve rank satırı; ödüller kartı
   // kapatınca (ya da yeni sezona bakınca) verilir. Ücretsiz oyuncunun kilitli ücretli ödülleri yazılmaz (kayıp hissi yerine yeni sezon).
   var sezonKart = null;
-  function sezonBak() {
+  function sezonBak(sirada) {
     var R = G.rankDurum ? G.rankDurum() : null, o = R && R.bekleyen, ps = passAcik() ? G.passSon() : null;
-    if ((!o && !ps) || current !== 'ekAna' || pencereAcik('girisKatman') || pencereAcik('altinKatman') || pencereAcik('sezonKatman') || pencereAcik('kutuKatman')) { if (!o && !ps) anBak(); return; }
+    if (!o && !ps) { anBak(); return; }
+    if (sirada !== true) { if (anada()) SIRA.pencere('sezon', function () { sezonBak(true); }, anada); return; } // v0.99.153: açık pencere kapanınca
     var K = window.KuyuRank.KADEMELER, EK = window.KuyuEkonomi, d = ps ? G.passDurum() : null;
     sezonKart = { rank: !!o, pass: ps };
     $('sezonRank').hidden = !o;
@@ -618,6 +636,7 @@
     sezonKart = null;
     pencereKapat('sezonKatman'); kapEtiket(); renderAnaGorev();
     if (n && !reduceMotion) { var b = $('altinBtn'); b.classList.remove('salla'); void b.offsetWidth; b.classList.add('salla'); }
+    if (git !== true || !k.pass) SIRA.yolda(450);
     if (pr && pr.verilen.length) passOdulGoster(pr.verilen, null);
     if (git === true && k.pass) { openPass(); return; }
     setTimeout(sezonBak, 450); // birden çok bekleyen sezon varsa sıradaki
@@ -630,7 +649,7 @@
     if (!ozAcik('ranked') || G.altin().hediyeVerildi) { sezonBak(); return; } // v0.99.60: ranked kapalıyken de (aylık pass sezon sonu)
     if (pencereAcik('girisKatman') || pencereAcik('altinKatman')) return;
     G.altinHediye(); kapEtiket();
-    setTimeout(function () { altinKartAc(true); }, 700);
+    SIRA.yolda(700); setTimeout(function () { SIRA.pencere('hediye', function () { altinKartAc(true); }, anada); }, 700); // altın yukarıda yazıldı; kart sırasını bekler
   }
   function altinKartAc(hediye) {
     var A = G.altin();
@@ -650,6 +669,7 @@
     var h = $('altinKatman').dataset.hediye === '1';
     pencereKapat('altinKatman');
     // v0.99.41 açılış yolu (e): sikkeler hapa uçar, hap sayar; ardından Kapışma etiketi parlar ve salınır
+    if (h) SIRA.yolda(1800);
     if (h) aclSikke(function () { setTimeout(function () { aclParla($('kapismaBtn')); setTimeout(sezonBak, 900); }, 150); });
   }
   $('altinBtn').addEventListener('click', function () { altinKartAc(false); });
@@ -916,10 +936,11 @@
     if (ates) L.push(tx('+{n} ateşböceği', { n: ates }));
     if (altin) L.push(tx('+{n} altın', { n: altin }));
     if (gor.length) L.push(tx('{ad} Koleksiyon\'da', { ad: gor.join(', ') }));
-    if (L.length) toast(L.join(' · '), gor.length ? 3200 : 2000);
+    if (kutu) SIRA.yolda(500);
+    if (L.length) toast(L.join(' · '), gor.length ? 3200 : 2000, 'bekle');
     if (ates || altin || gor.length) { if (G.sfx) G.sfx.firefly(); if (el) kutla(el); }
     if (gor.length) resimBellek = {};
-    if (kutu) setTimeout(function () { kutuGoster(kutu, tx('Sezon kutusu')); }, ates || altin ? 500 : 0);
+    if (kutu) setTimeout(function () { SIRA.pencere('kutu', function () { kutuGoster(kutu, tx('Sezon kutusu')); }); }, ates || altin ? 500 : 0);
   }
   $('passIc').addEventListener('click', function (e) {
     var u = e.target.closest('[data-u]'), p = e.target.closest('[data-p]');
@@ -964,7 +985,7 @@
   var anT = 0;
   function anBak() {
     if (current !== 'ekAna' || !passAcik() || !$('passAn').hidden) return;
-    if (['girisKatman', 'altinKatman', 'sezonKatman', 'kapKatman', 'kutuKatman', 'passKatman', 'hakKatman', 'secimKatman'].some(function (k) { return $(k) && pencereAcik(k); })) return;
+    if (acikPencere()) { SIRA.pencere('basamak', anBak, anada); return; } // v0.99.153: pencere kapanınca iner
     var a = G.passAn(); if (!a || a.yeni <= 0) return;
     G.passAnGordu();
     var ilk = a.d.adimlar.filter(function (x) { return x.gecti && !x.uAlindi; })[0];
@@ -1476,7 +1497,7 @@
     pencereKapat('hakKatman');
     video(function () {
       var r = G.hakVideo(hakTur);
-      if (r && r.yenilendi) { toast('+1 deneme', 1800); if (hakTur === 'gunluk') G.startDaily(); else G.startWeekly(); }
+      if (r && r.yenilendi) { toast('+1 deneme', 1800, 'cevap'); if (hakTur === 'gunluk') G.startDaily(); else G.startWeekly(); }
       else openHak(hakTur);
     });
   });
@@ -1890,7 +1911,7 @@
   function kutuKapat() { kutuSonuc = null; clearTimeout(kutuT1); clearTimeout(kutuT2); pencereKapat('kutuKatman'); if (current === 'ekDolap') renderMarket(); else if (current === 'ekAna') home2(); }
   $('kutuSahne').addEventListener('click', kutuAcilsin);
   $('kutuTamam').addEventListener('click', kutuKapat);
-  $('kutuGiy').addEventListener('click', function () { var id = $('kutuGiy').dataset.urun; if (id && G.kusan(id)) toast(YENI ? tx('{ad} kuşanıldı', { ad: tx(window.KuyuEkonomi.item(id).ad) }) : tx('Giyildi: {ad}', { ad: tx(window.KuyuEkonomi.item(id).ad) })); kutuKapat(); });
+  $('kutuGiy').addEventListener('click', function () { var id = $('kutuGiy').dataset.urun; if (id && G.kusan(id)) toast(YENI ? tx('{ad} kuşanıldı', { ad: tx(window.KuyuEkonomi.item(id).ad) }) : tx('Giyildi: {ad}', { ad: tx(window.KuyuEkonomi.item(id).ad) }), 0, 'bekle'); kutuKapat(); });
 
   // ---------- seçim panosu (v0.96): ad değiştirme hakkı ----------
   function secimAc(baslik, metin, videoYazi, atesYazi, atesOk, onVideo, onAtes) {
@@ -1924,11 +1945,11 @@
     $('girisKapat').textContent = gd.hazir ? 'Sonra' : 'Kapat';
     pencereAc('girisKatman');
   }
-  function closeGiris() { pencereKapat('girisKatman'); if (current === 'ekAna') { home2(); setTimeout(hediyeBak, 450); } else if (current === 'ekGorevler') renderTasks(); }
+  function closeGiris() { pencereKapat('girisKatman'); if (current === 'ekAna') { home2(); SIRA.yolda(450); setTimeout(hediyeBak, 450); } else if (current === 'ekGorevler') renderTasks(); }
   function home2() { $('toplamAtes').textContent = G.cuzdan().ates; }
   function girisAl(kat) {
     var r = G.girisAl(kat);
-    if (r) { if (G.sfx) G.sfx.firefly(); toast(tx('+{n} ateşböceği', { n: r })); }
+    if (r) { if (G.sfx) G.sfx.firefly(); toast(tx('+{n} ateşböceği', { n: r }), 0, 'bekle'); }
     closeGiris();
   }
   $('girisAlBtn').addEventListener('click', function () {
@@ -2010,7 +2031,7 @@
   function vatesTikla(acId) {
     if (!G.videoAtesDurum().kalan) { toast(tx('Bugünün videoları tamam · yarın yeniden'), 2000); return; } // son basamaktan sonra video açılmaz
     if (acId) urunKapat(true);
-    video(function () { var n = G.videoAtesAl(); if (n) { if (G.sfx) G.sfx.firefly(); toast(tx('+{n} ateşböceği', { n: n })); } renderMarket(); if (acId) urunAc(acId); });
+    video(function () { var n = G.videoAtesAl(); if (n) { if (G.sfx) G.sfx.firefly(); toast(tx('+{n} ateşböceği', { n: n }), 0, acId ? 'cevap' : 'bekle'); } renderMarket(); if (acId) urunAc(acId); });
   }
   $('mVideoAtes').addEventListener('click', function () { vatesTikla(); });
   function renderMarket() {
@@ -2169,7 +2190,7 @@
   });
   $('urunVideo').addEventListener('click', function () {
     var id = urunId; $('urunKatman').hidden = true; cancelAnimationFrame(urunRaf);
-    video(function () { G.vitrinVideo(); toast('Bugün %50 indirimli', 1600); renderMarket(); urunAc(id); });
+    video(function () { G.vitrinVideo(); toast('Bugün %50 indirimli', 1600, 'cevap'); renderMarket(); urunAc(id); });
   });
   $('urunKapat').addEventListener('click', urunKapat);
   $('urunKatman').addEventListener('click', function (e) { if (e.target === $('urunKatman')) urunKapat(); });
@@ -3552,7 +3573,7 @@
     ($('yedekYapistir').hidden ? $('yedekTamam') : $('yedekYapistir')).focus({ preventScroll: true });
   }
   function yedekKapat() { yedekHal = null; yedekGelen = ''; $('yedekKod').blur(); pencereKapat('yedekKatman'); }
-  function yedekKopyalandi() { toast('Yedek kodu kopyalandı. Notlarına ya da kendine mesaj olarak sakla.', 3600); }
+  function yedekKopyalandi() { toast('Yedek kodu kopyalandı. Notlarına ya da kendine mesaj olarak sakla.', 3600, 'cevap'); }
   $('yedekAlBtn').addEventListener('click', function () {
     var kod = G.yedekAl(), elle = function () { yedekGoster('al', kod); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(kod).then(yedekKopyalandi, elle); else elle();
@@ -3894,7 +3915,7 @@
     if (geriIsle()) return true;
     var t = Date.now();
     if (t - cikisT < 2000) { cik(); return false; } // ikinci geri: çık
-    cikisT = t; toast('Çıkmak için tekrar geri', 2000); return true;
+    cikisT = t; toast('Çıkmak için tekrar geri', 2000, 'cevap'); return true;
   }
   window.KuyuScreens.geriTusu = geriTusu;
   window.addEventListener('popstate', function () {
