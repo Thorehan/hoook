@@ -1937,6 +1937,12 @@
     'Kişisel veri gönderilmez': 'No personal data is sent',
     // v0.99.155
     'Oynanış sayıların sıfırlanır. İlerlemen, rekorların ve ödüllerin kalır.': 'Your play statistics are reset. Your progress, records and rewards stay.',
-    'Sıfırla': 'Reset'
+    'Sıfırla': 'Reset',
+    // v0.99.159
+    'Sıradaki bölümün {n}': 'Your next level is {n}',
+    'Bu bölüm {n} geçilince açılır': 'This level opens after level {n}',
+    '{a} / {b} altın': '{a} / {b} gold',
+    'Sıralama nasıl işler': 'How the leaderboard works',
+    'İnternet yok. Puanların bu cihazda durur; bağlantı gelince sıralama açılır.': 'No internet. Your scores stay on this device; the leaderboard opens when you are back online.'
   });
 })(typeof window !== 'undefined' ? window : this);

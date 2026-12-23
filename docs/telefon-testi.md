@@ -495,6 +495,19 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 145. Askıda takımı: yarışma ve kapışma (v0.99.159, Görev 66 Dilim 6, 10 dk)
+
+Adres `https://thorehan.github.io/hoook/?takim=1` (geri dönüş `?takim=0`). İki telefon olursa 4. madde de denenir.
+
+1. Yarışma: Haftalık ve Günlük arasında geç, listeyi kaydır. Kendi satırın altta okunuyor mu, bir şeyin üstünü kapatıyor mu?
+2. Uçak modunda Yarışma'yı aç: "İnternet yok" yazmalı. Uçak modunu kapat: sıralama kendiliğinden gelmeli.
+3. Kapışma: mod seç, geri halkası, köşe halkası. Geri tuşu her adımda beklediğin yere mi dönüyor?
+4. Arkadaşla: bir telefon oda kurar, öbürü kodla katılır. Mod değiştir, başlat, maç bitince Rövanş ve "Odaya dön".
+5. Maç öncesi: iki oyuncu, mod ve sayım tek bakışta okunuyor mu?
+6. Sonuç kartı: kazandığın ya da kaybettiğin ilk anda belli mi? Ranked'de altın ve puan değişimi göze ilk çarpan sayı mı?
+7. Maçta duraklat düğmesi: "Maçtan çık?" açılır, "Maça dön" ile oyun sürer.
+8. Alt panel ve bildirim: beş sekmede de gez. Seçili sekme belli mi, panel oyuna uyuyor mu? Yukarıdan inen bildirim okunacak kadar kalıyor mu?
+
 ## 144. Dokunuş ve ses denemesi (v0.99.158, Görev 69 Aşama 1, 5 dk)
 
 Adres `https://thorehan.github.io/hoook/vitrin/his.html`. Telefonun sesi açık, sessiz anahtarı kapalı olsun.

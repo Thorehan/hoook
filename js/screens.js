@@ -690,6 +690,7 @@
       el.hidden = !ac;
       if (ac && !reduceMotion && !$('kapKatman').hidden) { el.classList.remove('kay'); void el.offsetWidth; el.classList.add('kay'); }
     });
+    if (takim()) takim().sayfa('kap', { g: id });
     var bas = id !== 'kapKod' ? $(id).querySelector('h2') : null; // v0.99.102 (Görev 33, Fable): odak sayfanın başlığına (tabindex −1), hiçbir kart seçili görünmez; Tab ile ilk kart (Sıradan) gelir. Kod girişinde bugünkü gibi
     if (bas) { if (!bas.hasAttribute('tabindex')) bas.setAttribute('tabindex', '-1'); bas.focus({ preventScroll: true }); return; }
     var ilk = $(id).querySelector('button:not([hidden])'); if (ilk) ilk.focus({ preventScroll: true });
@@ -711,7 +712,7 @@
         '<span class="km-ik">' + IK.svg(m.ik) + '</span><span class="km-yazi"><b>' + tx(m.ad) + '</b><small>' + tx(m.id === 'otuz' && (kapModAmac === 'oda' ? window.KuyuKapismaAg && window.KuyuKapismaAg.ODA_PUAN : window.KuyuKapisma && window.KuyuKapisma.OTUZ && window.KuyuKapisma.OTUZ.acik) ? 'Hız + yükseklik puanı · 30 sn' : m.kural) + '</small></span>' + // v0.99.55: bot maçında varsayılan; odada Worker dağıtılınca (ODA_PUAN)
         (m.id === son ? '<em class="km-son">' + tx('Son oynanan') + '</em>' : '') + '</button></div>';
     });
-    $('kapModlar').innerHTML = h;
+    $('kapModlar').innerHTML = h; if (takim()) takim().sayfa('modlar');
     $('kapArkAski').hidden = !(window.KuyuArkadas && window.KuyuArkadas.acik()); // v0.99.42: yalnız sunucu hazırken (v0.99.43'ten beri canlıda; arkadas.js → CANLI)
   }
   function kapAc(gorunum) {
@@ -731,6 +732,7 @@
     $('kapEksikMetin').textContent = tx('Ranked için {n} altın daha gerek.', { n: A.eksik });
     $('kapYonGunlukAlt').textContent = tx('altının ana kaynağı · bugün {a}/{b}', { a: A.bugun, b: A.tavan });
     $('kapYonHikayeAlt').textContent = G.hikayeBitti() ? tx('Bölümler') : tx('{n}. bölüm', { n: G.siradakiOyna ? G.siradakiOyna() : G.siradaki() });
+    if (takim()) takim().sayfa('eksik', { A: A });
   }
   function kapRanked() {
     if (!ozAcik('ranked')) return;
@@ -756,7 +758,7 @@
   $('kapSiradanBtn').addEventListener('click', function () { kapGorunum('kapMod'); });
   $('kapRankedBtn').addEventListener('click', kapRanked);
   $('kapModlar').addEventListener('click', function (e) {
-    var b = e.target.closest('.kap-mod-kart'); if (!b) return;
+    var b = e.target.closest('[data-mod]'); if (!b) return;
     if (kapModAmac === 'oda') { setTimeout(function () { window.KuyuArkadas.kur(b.dataset.mod); }, reduceMotion ? 0 : 160); return; } // arkadaş odası: modu kuran seçer
     setTimeout(function () { kapBasla(b.dataset.mod); }, reduceMotion ? 0 : 160); // kart kısa salınır, sonra rakip aranıyor
   });
@@ -1112,7 +1114,7 @@
         (r.tamam ? '<span class="bg-ik" aria-label="' + tx('kazanıldı') + '">' + IK.svg('tik') + '</span>' : '<span class="yo-say">' + i + '</span>') + '</button>';
     }).join('');
     if (!OD.oku(save()).hesap) h += '<small class="yo-not">' + tx('Girişsiz oynarken ödüllerin yalnız bu cihazda durur.') + '</small>'; // v0.99.128
-    $('odulIc').innerHTML = h;
+    $('odulIc').innerHTML = h; if (takim()) takim().sayfa('oduller');
   }
   function odulAc() { G.odulHesap(); odulKur(); odulCiz(); $('odulIc').scrollTop = 0; pencereAc('odulKatman'); $('odulBaslik').focus({ preventScroll: true }); }
   function odulYeniBildir(L) { if (L && L.length) toast(tx('Yeni ödül: {ad}', { ad: tx(window.KuyuEkonomi.item(L[0]).ad) }), 2200); }
@@ -1544,6 +1546,7 @@
     if (tur === 'haftalik') {
       var hf = G.haftalikInfo(), alt = hf.lig < 0 ? 0 : L[hf.lig].puan, ust = hf.sonraki ? hf.sonraki.puan : 0;
       var oran = ust ? Math.max(0, Math.min(1, (hf.best - alt) / (ust - alt))) : 1;
+      if (takim()) { takim().sayfa('lig', { hf: hf, oran: oran }); return; }
       k.className = 'sr-kart lig' + hf.lig;
       k.innerHTML = '<span class="sr-rozet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6.2c0 4.6-3.3 8.3-8 9.8-4.7-1.5-8-5.2-8-9.8V5.5z"/><path class="yildiz" d="M12 7l1.5 3.1 3.4.4-2.5 2.3.7 3.4L12 14.5l-3.1 1.7.7-3.4-2.5-2.3 3.4-.4z"/></svg></span>' +
         '<span class="sr-kart-yazi"><small>Bu haftaki ligin</small><b>' + (hf.ligAd || 'Lig yok') + '</b>' +
@@ -1552,6 +1555,7 @@
         '<span class="sr-odul"><small>Lig ödülü</small><b><i class="ikon-ates" aria-hidden="true"></i>' + (hf.odul || 0) + '</b><small>pazartesi</small></span>';
     } else {
       var di = G.dailyInfo();
+      if (takim()) { takim().sayfa('lig', { di: di, en: di.best ? (di.hedef.bitis ? puanYazi('gunluk', di.best) : tx('{p} puan', { p: sayi(di.best) })) : tx('Henüz yok') }); return; }
       k.className = 'sr-kart gun';
       k.innerHTML = '<span class="sr-rozet gun" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path class="cizgi" d="M3 10h18M8 3v4M16 3v4"/></svg></span>' +
         '<span class="sr-kart-yazi"><small>Bugünkü en iyin</small><b>' + (di.best ? (di.hedef.bitis ? puanYazi('gunluk', di.best) : tx('{p} puan', { p: sayi(di.best) })) : 'Henüz yok') + '</b>' +
@@ -1562,6 +1566,7 @@
   }
   function srDurum(tur, metin, dugme) {
     var d = $('srDurum');
+    if (takim()) { takim().sayfa('tablo', { tur: tur, metin: metin, dugme: dugme }); return; }
     if (!tur) { d.hidden = true; d.innerHTML = ''; return; }
     d.hidden = false; d.className = 'sr-durum ' + tur;
     d.innerHTML = '<span class="sr-kanca" aria-hidden="true"><i class="ip"></i>' + KANCA_SVG + '</span>';
@@ -1580,7 +1585,7 @@
     } else {
       b.appendChild(yeniEl('b', 'sr-halka', '–'));
       b.appendChild(yeniEl('span', 'sr-ad', tx(tur === 'haftalik' ? 'Bu hafta henüz puanın yok' : 'Bugün henüz puanın yok')));
-      b.appendChild(yeniEl('em', 'sr-oyna', 'Oyna ›'));
+      b.appendChild(yeniEl('em', 'sr-oyna', takim() ? tx('Oyna') + ' ›' : 'Oyna ›'));
       b.setAttribute('aria-label', tx(tur === 'haftalik' ? 'Haftalık Kuyu\'yu oyna: henüz puanın yok' : 'Günlük Kuyu\'yu oyna: henüz puanın yok'));
     }
   }
@@ -3348,7 +3353,7 @@
   function hrKilitAc(n, sira) {
     $('hrSayfa').innerHTML = '<div class="hr-s-ust"><div class="hr-s-ad"><small>' + bolgeAd(n) + '</small><h2 id="hrAd">' + tx('Bölüm {n}', { n: n }) + '</h2></div></div>' +
       '<button type="button" class="ana buyuk genis" id="hrGit">' + tx('{n}. bölüme git', { n: sira }) + '</button><button type="button" class="metin-btn" id="hrVazgec">Vazgeç</button>';
-    takim().sayfa('bolum', { n: n, hal: 'kilitli' });
+    takim().sayfa('bolum', { n: n, sira: sira, hal: 'kilitli' });
     hrAcikN = n; hrKatmanAc();
     $('hrGit').onclick = function () { hrKaydir(sira, !reduceMotion); hrAc(sira); }; $('hrVazgec').onclick = function () { hrKapat(); };
     $('hrGit').focus({ preventScroll: true });

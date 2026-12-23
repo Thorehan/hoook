@@ -1,4 +1,4 @@
-# Askıda takımı (Görev 66, v0.99.148–157, yalnız `?takim=1`)
+# Askıda takımı (Görev 66, v0.99.148–159, yalnız `?takim=1`)
 
 Törehan 23/12'de vitrindeki B yönünü seçti (`vitrin/pencere-takimi.html`): arayüz oyunun halkası, kancası ve ipiyle kurulur. Kod `js/takim.js`, `css/takim.css`; anahtar `js/gorunum.js`; test `tools/takim-test.js`.
 
@@ -10,6 +10,7 @@ Törehan 23/12'de vitrindeki B yönünü seçti (`vitrin/pencere-takimi.html`): 
 - **Düğme:** birincil sağda, sığmazsa en altta; ikincil solda. Tehlikeli eylem kızıldır ve birincil olamaz: silmede ve yedek yüklemede birincil "Vazgeç"tir. Kuralı `KuyuTakim.duzen` uygular.
 - **Anahtar:** kanca karşı halkaya geçer, ip gerilir, halka altına döner. Ses, müzik ve titreşim kirişten sarkan üç büyük halkadır. Kapalıyken ip kopar, halka düşüp eğilir, kül rengi olur ve simgenin üstü çizilir.
 - **Satır:** iki ipe asılı tek levhada, ince ayraçlarla. Halka ve perçin satırlarda yok.
+- **Tek kapatma (Fable 24/12):** köşe halkası kapatır. Silme ya da harcama sormayan pencerede ayrıca "Vazgeç", "Sonra" ya da "Kapat" düğmesi olmaz; şeritte tek birincil kalır. Silme, harcama ve maçtan çıkma sorusunda güvenli cevap yazılı düğmedir. Kapatılamayan an (bağlanıyor, "Odadan çıkılsın mı?") halkayı gizler.
 - **Kapatma:** halka ve geri tuşu her zaman; karartmaya dokunmak yalnız kaybedecek bir şey yoksa (harcama, silme, yazılmış yedek kodu ve kayıt seçimi dışında).
 - **Hareket:** açılışta tek küçük salınım; basınca iner. Az harekette yalnız solma. Yeni ses yok.
 
@@ -25,6 +26,11 @@ Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
 | Sekme | `.tk-sekmeler > button[aria-selected]` | seçili olan krem levha; 46 px |
 | Boş durum | `.tk-bos` | bir cümle; yapılacak bir şey varsa tek düğme |
 | Hata | `.tk-hata` | bir cümle ve "Yeniden dene" düğmesi |
+| Yükleniyor | `.tk-bos.yukleniyor` + `.tk-bekle` (v0.99.159) | ipte sallanan kanca, 6 saniyede durulur; bir cümle. Sürekli dönen çark yok |
+| Çevrimdışı | `.tk-hata.cevrimdisi` (v0.99.159) | "İnternet yok" ve verinin nerede durduğu; bağlantı gelince kendiliğinden yeniden dener |
+| Bağlantı koptu | `.tk-hata.kopuk` + `.tk-kopuk` (v0.99.159) | kopmuş ip ve düşmüş kül halka |
+| İki satırlı düğme | `.tk-2` (v0.99.159) | solda halka ya da rank rozeti, sağda ad (20 px) ve açıklama; şeritteki düğmenin aynı gövdesi |
+| Geri halkası | `.tk-kapat.tk-geri` (v0.99.159) | köşe halkasının soldaki eşi; yalnız pencerenin içinde bir önceki görünüme döner |
 | Fiyat ve bakiye | `.tk-para` + `yetmez`; yan yana `.tk-hesap` (v0.99.157) | ateşböceği ve sayı (24 px); `.tk-hesap` içinde üstte küçük adı ("Fiyat", "Bakiyen"), eski fiyat `<s>`; `js/takim.js` → `para()`. Fiyat gereken her yerde bu kullanılır, yenisi yazılmaz |
 
 - **Renk ve gövde değişkenleri:** `--tk-bir`, `--tk-iki`, `--tk-teh` (düğme), `-4` ve `-3` (kalınlık gölgesi), `--tk-basik`, `--tk-ip-kenar` ile `--tk-ip-oru` (dik ip), `--tk-parilti` (ışıklı halka). Renk kodu yeniden yazılmaz.
@@ -92,7 +98,21 @@ Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
 - Harcama varken karartma kapatmaz (`data-harca`); öbür durumlarda kapatır. Escape her zaman kapatır.
 - Açık pencerenin içeriği değişince (alındı, başka bölüme geçildi) 450 ms dokunuş alınmaz: çift dokunuş aynı yerdeki yeni düğmeye gitmesin.
 - Bölüm: geçildi (bakır) · sıradaki (altın) · yıldız kapısı ve kilitli (kül halka). Kilitli bölüm bildirim yerine sayfa açar: neden ve "N. bölüme git". Anahtar kapalıyken bildirim sürer.
-- **Bildirim şeridi (geçici):** takım sayfalarında alt sekmenin hemen üstünde ve basık durur, listenin son satırını birkaç saniye örtebilir. Bildirimlerin yeniden tasarımı ayrı dilim.
+
+## Dilim 6 (v0.99.159): yarışma, kapışma, oda, sonuç
+
+- **Mantık yerinde:** eşleşme, oda iletileri, zamanlayıcılar, altın ve rank `game.js`, `arkadas.js`, `canli.js`'te. Takım yalnız çizilmiş öğeleri dizer. `arkadas.js` perdeyi her yazışta `sayfa('oda', …)` çağırır. Maç öncesi perde ve sonuç kartı yalnız css'tir (`.kap-perde`, `#kart.kap-b`).
+- **Yarışma:** tek levhada Kapışma, lig (Günlük'te bugünkü en iyi ve üç yıldız), sıralama ve açıklama. İlk üç kirişten sarkan halkada, birinci altın. Uzun ad alt satıra iner, kesilmez. Kendi satırın listede krem levha, altta tutunan düğmede turuncu.
+- **Kapışma:** Sıradan birincil. Kilitli Ranked kül halkada kilit ve ilerleme ipi gösterir. Görünüm değişince 350 ms ikinci dokunuş alınmaz.
+- **Oda:** kod koyu yuvada (dokununca kopyalanır), iki oyuncu tek levhada ince ayraçla, modlar sekme. Misafirde modlar kapalıdır ve neden yazılır. Son dakikada sayaç büyür ve turuncu olur.
+- **Maç öncesi:** iki oyuncu iki ahşap levhada, aralarında halka; mod krem levhada; sayım altın halkada. Koşunun üstünü kapattığı için zemini opaktır.
+- **Sonuç:** kazanma altın başlık, altın halka ve ışık; kaybetme kül rengi; berabere ve bekleme krem. Sonuç yalnız renkle değil başlıkla da söylenir. Altın ve rank değişimi 28 px; başka hiçbir sayı bu boyda değil. Rank rozeti kodla çizilmiş hâliyle.
+- **Dar ekran:** 640 px boyda uzun Ranked kartı kayar, düğmeler altta tutunur.
+
+## Alt panel ve bildirim (v0.99.159, Törehan 24/12: "oyuna uygun durmuyor")
+
+- **Alt panel (`#altMenu`):** ahşap kiriş, üst kenarında gerili ip. Seçili sekme ipe asılı altın halka (48 px, kirişten 10 px yukarı taşar), öbürleri krem çizgi simge. Boy (60 px), sıra ve dokunma alanı değişmedi. Seçilince tek küçük salınım.
+- **Bildirim (`#bildirim`):** yukarıdan iki iple inen ahşap levha; solda halkada çan. Ana ekran, Market ve Koleksiyon'da cüzdanın, takım sayfalarında başlık levhasının altında; pencere açıkken en üstte. `pointer-events: none`: altındaki düğmeye dokunulabilir. Sıra ve süre `js/sira.js`'te, aynı.
 
 ## Yeni pencere giydirmek
 `js/takim.js` → `PEN` listesine kimliği ve kapatma yolunu ekle; `pencereAc` her açılışta `KuyuTakim.donat` çağırır. `esc: true`, pencerenin kendi Esc'i yoksa; `kur`, her açılışta içeriği hazırlayan işlev. Düğme sınıfları: `ana` birincil, `metin-btn` vazgeç, `hs-tehlike` tehlikeli.
@@ -100,6 +120,6 @@ Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
 ## Önerilen sıra (Törehan'ın Dilim 1 tepkisine göre)
 2. Onay, bilgi ve video pencereleri; ilk giriş (dil, ad). **Yapıldı (v0.99.151).**
 3. Ödül: günlük giriş, kutu, altın, sezon sonu, Ranked açıldı. **Yapıldı (v0.99.152).**
-4. Profil, İstatistikler, Görevler ve pass sayfaları.
-5. Market ve Koleksiyon'un ürün sayfası, bölüm sayfası.
-6. Yarışma, Kapışma ve arkadaş odası pencereleri.
+4. Profil, İstatistikler, Görevler ve pass sayfaları. **Yapıldı (v0.99.155).**
+5. Market ve Koleksiyon'un ürün sayfası, bölüm sayfası. **Yapıldı (v0.99.157).**
+6. Yarışma, Kapışma, arkadaş odası ve maç sonucu. **Yapıldı (v0.99.159).**

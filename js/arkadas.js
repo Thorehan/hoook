@@ -10,6 +10,7 @@
   function tx(s, v) { return window.KuyuDil ? window.KuyuDil.T(s, v) : (v ? s.replace(/\{(\w+)\}/g, function (m, k) { return v[k] != null ? v[k] : m; }) : s); }
   function S() { return window.KuyuScreens || {}; }
   function toast(m, ms, tur) { if (S().toast) S().toast(m, ms, tur); }
+  function takim(hal, bas) { var T = window.KuyuTakim; if (T && T.ACIK) T.sayfa('oda', { hal: hal, bas: bas }); } // Askıda takımı, yalnız ?takim=1: çizilen perde askıya dizilir
   function esc(s) { return String(s || '').replace(/[<>&"]/g, ''); }
   var MODLAR = [{ id: 'yaris', ad: 'Yarış', renk: '#5ec8ff' }, { id: 'otuz', ad: '30 Saniye', renk: '#ffe066' }, { id: 'su', ad: 'Sudan Kaç', renk: '#5fd38d' }];
   var modAd = function (id) { for (var i = 0; i < MODLAR.length; i++) if (MODLAR[i].id === id) return tx(MODLAR[i].ad); return id; };
@@ -32,7 +33,7 @@
 
   // ---------- perde (bekleme odası ve yükleniyor / hata durumları) ----------
   function perdeAc() { var P = $('odaPerde'); if (P.hidden) { P.hidden = false; P.classList.remove('kapaniyor'); if (window.KuyuScreens && window.KuyuScreens.hikayeKapat) window.KuyuScreens.hikayeKapat(); } } // v0.99.44: bekleme odasının üstünde Hikâye kartı kalmasın
-  function perdeKapat() { $('odaPerde').hidden = true; cancelAnimationFrame(A.raf); clearInterval(A.sayacT); }
+  function perdeKapat() { $('odaPerde').hidden = true; if (window.KuyuTakim) window.KuyuTakim.kapandi($('odaPerde')); cancelAnimationFrame(A.raf); clearInterval(A.sayacT); }
   function perdeAcik() { return !$('odaPerde').hidden; }
   // v0.99.146 (Görev 64): oda kartının tuvali ekranın gerçek piksel oranında (en çok 3); çizim birimi 96, dönen: birim başına piksel
   function boyla(c) { var px = Math.ceil((c.clientWidth || 96) * Math.min(3, window.devicePixelRatio || 1)); if (c.width !== px || c.height !== px) c.width = c.height = px; return px / 96; }
@@ -65,7 +66,7 @@
       '<button type="button" class="kp-vazgec" id="odaVazgec">' + tx('Vazgeç') + '</button>';
     salinanCira($('odaCira'), performance.now());
     $('odaVazgec').onclick = function () { sifirla(); perdeKapat(); if (A.link) G.anaMenu(); };
-    $('odaVazgec').focus({ preventScroll: true });
+    $('odaVazgec').focus({ preventScroll: true }); takim('yukleniyor');
   }
   // Durum kartı (§8): başlık, açıklama, birincil ve ikincil düğme
   function durumGoster(baslik, metin, bir, iki) {
@@ -75,7 +76,7 @@
       '<div class="oda-dugmeler">' + (bir ? '<button type="button" class="ana buyuk genis" id="odaBir">' + tx(bir.ad) + '</button>' : '') +
       (iki ? '<button type="button" class="oda-ikincil" id="odaIki">' + tx(iki.ad) + '</button>' : '') + '</div>';
     if (bir) { $('odaBir').onclick = bir.f; $('odaBir').focus({ preventScroll: true }); }
-    if (iki) $('odaIki').onclick = iki.f;
+    if (iki) $('odaIki').onclick = iki.f; takim('durum', baslik);
   }
   function sayfaya(gorunum) { perdeKapat(); if (S().arkadasSayfa) S().arkadasSayfa(gorunum); }
   var TAMAM = function () { return { ad: 'Tamam', f: function () { sifirla(); sayfaya('kapArk'); } }; };
@@ -146,6 +147,7 @@
     sureYaz(); clearInterval(A.sayacT); A.sayacT = setInterval(sureYaz, 1000);
     var f = $('odaBaslat') && !$('odaBaslat').disabled ? $('odaBaslat') : $('odaDavet');
     if (f && !A.sorCik && document.activeElement && !$('odaIc').contains(document.activeElement)) f.focus({ preventScroll: true });
+    takim('oda');
   }
   var TAC = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 14l1.5-8 4 4L10 4l1.5 6 4-4L17 14z" fill="#ffd24a" stroke="#15112a" stroke-width="1.8" stroke-linejoin="round"/><rect x="3" y="14.5" width="14" height="3" rx="1" fill="#ffd24a" stroke="#15112a" stroke-width="1.6"/></svg>';
   // "Oda 10 dk açık kalır · 9:41"; son dakika sarı. Süre yalnız beklerken işler (maç başlayınca durur).
@@ -288,7 +290,7 @@
     var b = $('odaVazgec') || $('odaIki') || $('odaBir'); if (b) b.click(); return true;
   }
 
-  window.KuyuArkadas = { acik: acik, kur: kur, katil: katil, geri: geri, kodGirisAc: kodGirisAc,
+  window.KuyuArkadas = { acik: acik, kur: kur, katil: katil, geri: geri, vazgec: function () { TAMAM().f(); }, kodGirisAc: kodGirisAc,
     // ?oda=K7QF bağlantısı: dil seçiminden sonra doğrudan "Odaya katılıyor" (ad sorulmaz; maçtan sonra olağan ilk açılış)
     link: function (kod) { kod = AG.kodTemiz(kod); if (!acik() || !AG.kodGecerli(kod)) return false; katil(kod, 'link'); return true; },
     // sayfa yenilendi (bu sekmede açık oda vardı): aynı koltuğa döner; oda kapandıysa olağan durum kartı

@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.158)
+## Son durum (v0.99.159)
 
+- **v0.99.159** (24/12/2026, Görev 66 Dilim 6, yalnız `?takim=1`): Yarışma sayfası, Kapışma penceresi, arkadaş odası, maç öncesi perde, "Maçtan çık?", yarış ödülleri ve Kapışma sonuç kartları askıda takımına geçti. Eşleşme, oda, altın ve rank aynı; sunucu değişmedi. Köşe halkası olan pencerede artık "Vazgeç" yok. Alt panel ve bildirim de Törehan'ın isteğiyle (24/12) aynı dile geçti: ahşap kiriş ve yukarıdan inen levha. Kural ve parçalar `docs/gorsel-dil/askida-takim.md`. Kalan: koşu içi göstergeler, bölüm ve Günlük/Haftalık sonuç kartları.
 - **v0.99.158** (24/12/2026, Görev 69 Aşama 1): yalnız vitrin, oyun aynı. `vitrin/his.html`: düğme, anahtar, pencere, satın alma ve ödül için üç ses takımı (Ahşap, Metal, Karışık; karşılaştırma için Bugünkü) ve dokunuş efektleri. Sesler kodla üretilir, dosya yok. Karar Törehan'da: hangi takım. Aşama 2 (oyuna alma, `?takim=1` arkasında) Fable'ın "takım X" yazmasını bekliyor.
 - **v0.99.157** (24/12/2026, Görev 66 Dilim 5, `?takim=1`): ürün sayfası ve bölüm sayfası askıdaki pencere oldu; fiyat ve bakiye tek bileşen; kilitli bölüm sayfa açıyor. Herkese açık değişiklik yalnız İngilizcede çevrilmemiş parçalar. Ayrıntı [askida-takim.md](gorsel-dil/askida-takim.md). Sırada Fable'ın Dilim 6 görevi; Market ve Koleksiyon gövdeleri ayrı dilim.
 - **v0.99.156** (24/12/2026, Görev 68'in kalanı, `?giris=1`): kalıcı giriş incelemesinin düzeltmeleri; ayrıntı [kalici-giris.md](kalici-giris.md) §14. Göç 007 ve Worker 24/12'de dağıtıldı (Fable, sürüm d8b39712). **Ön şart: `hikayeV`'yi yükselten ilk görevden önce, biçim yükselmeden, eski biçimli yedeğin geri alınması çözülür** (Fable kararı, 24/12). Google düğmesi kapalı.
