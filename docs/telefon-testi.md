@@ -516,6 +516,7 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Çıkış yap: uyarı yazısı açık mı? Yeniden girince ilerlemen geliyor mu?
 - [ ] iPhone'da oyunu ana ekrana ekleyip oradan bağla: Google'dan oyuna geri dönebiliyor mu?
 - [ ] En son: Hesap → Hesabı sil → "Google ile doğrula ve sil". Yeniden bağlanınca eski kayıt gelmemeli.
+- [ ] Web'den silme (v0.99.142): yeniden bağlan, sonra başka bir tarayıcıda `thorehan.github.io/hoook/hesap-sil.html` aç → Hesabımı sil → Google ile doğrula → bölüm ve yıldız sayın doğru mu → Kalıcı olarak sil. Telefondaki oyun en geç 1 saat içinde "Oturumun kapandı" demeli, ilerlemen telefonda durmalı.
 
 ## 134. Kapışma kartı, yedek kodu, küçük yerler (v0.99.139, Görev 63, 6 dk)
 

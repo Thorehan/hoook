@@ -263,9 +263,24 @@
       if (!await satirlariSil(r.oturum)) { var d = durum(); d.silYarim = 1; durumYaz(d); ic.kapat(false); return { tur: 'silYarim' }; }
       E.kilit(true); temizle(telefon); return { tur: 'silindi', telefon: telefon, yenile: true };
     }
+    // Web'den silme sayfası (hesap-sil.html, v0.99.142): oyun açılmadan, bu tarayıcıda oturum olmasa da. Google girişi hesabı bulur, silme ayrı onayla olur.
+    var web = null;
+    async function silWebBak() {
+      var g = gelen; gelen = null; if (!g) return null; if (g.hata) throw Hata(g.hata);
+      try {
+        var r = await idp(g.belge, null); if (r.baskasina) throw Hata('google');
+        if (r.yeni) { await firebaseSil(r.oturum.belge).catch(function () {}); return { tur: 'hesap-yok' }; } // bu Google hesabı oyuna hiç bağlanmamış: girişin açtığı boş hesap kaldırılır
+        var y = (await uc('GET', '/kayit?ozet=1', null, r.oturum)).veri; web = r.oturum; return { tur: 'onay', ozet: y.surum ? y.ozet : null };
+      } catch (e) { if (e.tur === 'ag' || e.tur === 'sunucu') gelen = g; throw e; }
+    }
+    async function silWebOnay() { // sonuç silYarim ise yeniden çağrılabilir: satırların ikinci silinişi zararsız
+      if (!web) throw Hata('google'); var X = web, oldu = await satirlariSil(X); ic.kapat(false); if (!oldu) return { tur: 'silYarim' };
+      var o = oturum(); web = null; if (o && o.uid === X.uid) temizle(false); return { tur: 'silindi' };
+    }
     async function misafirSil() { // misafirin çevrimiçi verisi (skor, rank, ödül); ilerleme cihazda kalır
       var o = oturum(); if (!o) return { tur: 'veri-yok' }; if (o.bagli) throw Hata('bozuk');
-      var b = await belge(null), X = oturum(); await satirlariSil(Object.assign({}, X, { belge: b })); E.kilit(true); temizle(false); return { tur: 'silindi', yenile: true };
+      var b = await belge(null), X = oturum(); if (!X || X.uid !== o.uid) throw Hata('misafir-bitti'); // eski anonim oturum bitmiş, oyun yeni kimlik almış: eski satırlara artık ulaşılamaz, "silindi" denmez
+      await satirlariSil(Object.assign({}, X, { belge: b })); E.kilit(true); temizle(false); return { tur: 'silindi', yenile: true };
     }
     function hal() {
       var o = oturum(), d = durum(), s = kayit();
@@ -274,7 +289,8 @@
     function oynandi() { var i = imza(kayit(), OYNANAN); if (i !== oynanan) { oynanan = i; koyRahat(OYUN, E.simdi()); } else if (al(OYUN) == null && gecilen(ACILIS).length) koyRahat(OYUN, E.simdi()); }
     return { hal: hal, googleGit: googleGit, oynandi: oynandi, vazgec: function () { sonuc = null; gelen = null; },
       donus: function () { return tek(donus); }, sec: function (h) { return tek(function () { return sec(h); }); }, esitle: function (s) { return tek(function () { return esitle(s); }); },
-      cik: function () { return tek(cik); }, geri: function () { return tek(geri); }, misafirSil: function () { return tek(misafirSil); } };
+      cik: function () { return tek(cik); }, geri: function () { return tek(geri); }, misafirSil: function () { return tek(misafirSil); },
+      silWebBak: function () { return tek(silWebBak); }, silWebOnay: function () { return tek(silWebOnay); } };
   }
 
   var saf = { kur: kur, imza: imza, ozetYap: ozetYap, bosMu: bosMu, paketle: paketle, ac: ac, ANLAMLI: ANLAMLI, CIHAZ: CIHAZ, ARALIK: ARALIK, ARKA: ARKA };

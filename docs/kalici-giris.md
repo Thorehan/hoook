@@ -1,6 +1,6 @@
 # Kalıcı giriş · inceleme ve plan (Fable Görev 62, Basamak 1, 23/12/2026)
 
-**Durum:** Basamak 2 onaylı (23/12/2026). 2a v0.99.138'de yayında. 2b (sunucu) v0.99.140'ta yazıldı; göç 006 ve dağıtım 23/12'de yapıldı (§11). 2c (oyun) v0.99.141'de `?giris=1` arkasında yayında (§12); denemek için §7'deki konsol adımları gerekli. Sırada 2d (gizlilik metni, mağaza formu, web'den silme sayfası).
+**Durum:** Basamak 2 onaylı (23/12/2026). 2a v0.99.138'de yayında. 2b (sunucu) v0.99.140'ta yazıldı; göç 006 ve dağıtım 23/12'de yapıldı (§11). 2c (oyun) v0.99.141'de `?giris=1` arkasında yayında (§12); denemek için §7'deki konsol adımları gerekli. 2d (gizlilik metni, mağaza formu, web'den silme sayfası) v0.99.142'de yayında (§13).
 
 **Amaç:** oyunu silen ya da telefon değiştiren oyuncu ilerlemesini, rank'ini ve ödüllerini geri alabilsin.
 
@@ -167,7 +167,7 @@ Hiçbiri ücretli değil. Hepsi stüdyonun Google hesabıyla. **Şimdi gerekli**
 4. Authentication → Settings → Authorized domains: `thorehan.github.io` listede mi bak, yoksa ekle.
 5. Google Cloud konsolu → aynı proje → Google Auth Platform → **Clients** → "Web client (auto created by Google Service)":
    - Authorized JavaScript origins: `https://thorehan.github.io`
-   - Authorized redirect URIs: `https://thorehan.github.io/hoook/` (sondaki eğik çizgiyle, harfi harfine)
+   - Authorized redirect URIs, iki adres, harfi harfine: `https://thorehan.github.io/hoook/` (sondaki eğik çizgiyle) ve `https://thorehan.github.io/hoook/hesap-sil.html` (web'den silme sayfası)
 6. Google Auth Platform → **Branding:** uygulama adı Hoook!, ana sayfa `https://thorehan.github.io/hoook/`, gizlilik `https://thorehan.github.io/hoook/privacy.html`. Logo şimdilik boş kalsın (logo, Google'ın marka incelemesini başlatabilir).
 7. Google Auth Platform → **Audience:** External ve **In production**. "Testing"de kalırsa yalnız listeye eklenen kişiler girebilir.
 8. Google Auth Platform → **Data access:** yeni izin ekleme.
@@ -263,3 +263,13 @@ Kod `js/hesap.js` (kurallar, ekransız) ve `js/hesap-ekran.js` (pencereler), tes
 - **Google'dan istenen:** yalnız `openid`; e-posta, ad ve fotoğraf istenmez. Google'ın betiği yüklenmez, sayfa yönlendirmesi kullanılır.
 - **Kapalı olduğu yerler:** deneme modları (`?kanca`, `?hiz`, `?yaris`, `?pilot`) ve mağaza paketi (orada giriş eklentiyle, Faz C).
 - **Gerçek Google ile denenmedi:** e-postasız belgenin Firebase'de kabulü, iPhone'da ana ekrana eklenmiş oyunda dönüş, bağlı oturumun yenilenmesi. Bunlar Törehan'ın §7 madde 10 denemesinde görülecek.
+
+## 13 · Web'den silme, gizlilik, form (2d, v0.99.142)
+
+- **Sayfa** `hesap-sil.html` + `js/hesap-sil.js`; giriş ve silme `js/hesap.js` → `silWebBak`, `silWebOnay`. Oyunu açmaz, oyunun `?giris=1` anahtarına dokunmaz. Adımlar: uyarı → Google ile doğrulama → bulunan hesabın özeti ve son onay. Son düğmeye kadar hiçbir şey silinmez. Oyuna bağlı olmayan bir Google hesabı seçilirse girişin açtığı boş hesap hemen kaldırılır.
+- `AYAR.google` boşken sayfa bağlamanın henüz açık olmadığını söyler. Oyundaki Hesap düğmesi de anahtar arkasında olduğu için oyuncuyu olmayan bir düğmeye göndermez; misafir verisi sayfadan silinir.
+- **Misafir verisi** yalnız oynanan tarayıcıdan silinebilir. Eski anonim oturum bitmişse "silindi" denmez.
+- **Gizlilik metni** §1, §2, §4, §8, §10. **Play yanıtları** `docs/magaza/veri-guvenligi.md` §0.
+- **Dürüstlük notu:** D1'in otomatik geri yükleme geçmişi ücretsiz planda 7, ücretli planda 30 gün (Cloudflare "Time Travel"); metin "en çok 30 gün" der. Firebase silinen hesabı yedeklerinden 180 gün içinde kaldırır.
+- **Yeniden bakılacak:** çıkış, deneme modlarının kayıtlarını da siler (`kuyu.kanca2`, `kuyu.kanca2.hayalet`; `js/hesap.js` → `temizle`). Bugün modlar herkese kapalı olduğu için çıkış uyarısında yazmaz. Kanca 2, hız ya da yarış kaydı herkese açılmadan önce ya hesaba taşınmalı ya da uyarıya eklenmeli.
+- **Mağaza paketi:** yüklü uygulamadaki misafir verisine bu sayfadan ulaşılamaz. Pakette uygulama içi silme yolu Faz C'de açılmalı.

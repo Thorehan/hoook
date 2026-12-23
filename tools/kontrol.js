@@ -40,6 +40,10 @@ for (const r of refs) {
   if (!fs.existsSync(path.join(root, r.file))) fail(`index.html'deki ${r.file} diskte yok`);
   if (!sw.includes(`'${r.file}'`)) fail(`${r.file} sw.js listesinde yok (internetsiz açılmaz)`);
 }
+// 2b) web'den silme sayfası (v0.99.142): betikleri diskte, sürüm etiketi oyunla aynı, dış betik yok
+const silS = fs.readFileSync(path.join(root, 'hesap-sil.html'), 'utf8'), silB = [...silS.matchAll(/<script src="([^"?]+)(?:\?v=([\d.]+))?"/g)];
+if (!silB.length || silB.some(m => !versions.has(m[2]) || !fs.existsSync(path.join(root, m[1])))) fail('hesap-sil.html betikleri: dosya yok ya da sürüm etiketi farklı');
+if (/<(?:script|link|img)[^>]+https?:/.test(silS)) fail('hesap-sil.html başka bir sunucudan dosya yüklüyor');
 // 3) servis çalışanı listesindeki her dosya diskte mi
 for (const m of sw.matchAll(/'([^'\s]+\.(?:js|css|html|webmanifest|png|webp|woff2))'/g)) {
   if (!fs.existsSync(path.join(root, m[1]))) fail(`sw.js listesindeki ${m[1]} diskte yok`);

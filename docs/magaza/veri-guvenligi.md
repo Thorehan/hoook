@@ -2,6 +2,38 @@
 
 > `metinler.md` §5–6'daki reklamsız taslağın yerini alır (çıkışta). Kaynak: oyunun bugünkü veri akışı (`privacy.html`) + AdMob SDK'sının topladıkları. ⚑ Google'ın AdMob için yayımladığı veri güvenliği rehberi çıkıştan önce yeniden okunmalı (SDK sürümüne göre değişebiliyor): https://developers.google.com/admob/android/privacy/play-data-disclosure
 
+## 0 · Hazır yanıt tablosu (v0.99.142, Görev 62 · 2d)
+
+Forma girerken bu tablo esas alınır; ayrıntı ve gerekçe §1'de. "Bağlı hesap" satırları yalnız Google ile giriş mağaza sürümünde **açıksa** işaretlenir (bugün `?giris=1` arkasında, pakette kapalı). "Reklam" satırları yalnız AdMob'lu sürümde.
+
+| Play'deki veri türü | Bizde ne | Toplanıyor mu | Paylaşılıyor mu | Geçici işleme mi | Zorunlu mu | Amaç (formdaki adıyla) | Silinebilir mi |
+|---|---|---|---|---|---|---|---|
+| Kişisel bilgi → Ad | takma ad (sıralama, maç; bağlı hesapta kaydın içinde) | Evet | Hayır | Hayır | Evet | App functionality | Evet; sıralamada 60 günde kendiliğinden |
+| Kişisel bilgi → User IDs | bağlı hesabın Firebase kimliği | Evet, **bağlı hesap** | Hayır | Hayır | İsteğe bağlı | App functionality, Account management | Evet, hesap silinince |
+| Kişisel bilgi → E-posta ve öbürleri | — | Hayır (Google'dan yalnız `openid` istenir) | Hayır | — | — | — | — |
+| Uygulama etkinliği → App interactions | bölüm toplamları, günlük dönüş, puan, maç konumu, rank kaydı, yarış sayaçları ve ödülleri | Evet | Hayır (**reklam:** Evet, Google) | Hayır | İstatistik kapatılabilir, puan ve maç çevrimiçi oyunda zorunlu | App functionality, Analytics (**reklam:** Advertising or marketing) | Evet; 60 gün / 24 ay |
+| Uygulama etkinliği → App interactions (koşu denetimi, gölge kipi) | tırmanma maçında dokunuş anları ve ekran yarısı | Evet | Hayır | **Evet**: yalnız maç sırasında bellekte | Evet, o modda | App functionality, **Fraud prevention, security, and compliance** | Saklanmaz; kimliksiz toplamlar 90 günde |
+| Uygulama etkinliği → Other actions | oyun kaydı (bölüm, yıldız, eşya, istatistik) | Evet, **bağlı hesap** | Hayır | Hayır | İsteğe bağlı | App functionality | Evet, hesap silinince; çakışma yedeği 30 gün |
+| Cihaz ya da diğer kimlikler | anonim Firebase kimliği (misafir) | Evet | Hayır (**reklam:** reklam kimliği Google'a, Evet) | Hayır | Çevrimiçi oyunda evet | App functionality, Analytics, Fraud prevention, security, and compliance | Evet; 60 gün / 24 ay |
+| Konum (kesin ya da yaklaşık) | — | Hayır (**reklam:** yaklaşık, Google ⚑) | Hayır (**reklam:** Evet) | — | — | (**reklam:** Advertising or marketing) | — |
+| Tanılama, çökme | — | Hayır (**reklam:** SDK, Google) | Hayır (**reklam:** Evet) | — | — | (**reklam:** Advertising or marketing) | — |
+| Finans, sağlık, mesaj, fotoğraf, ses, dosya, takvim, kişiler, web geçmişi | — | Hayır | Hayır | — | — | — | — |
+
+- **Bir veri türünün iki satırı varsa** formda tek kez işaretlenir, amaçlar birleştirilir. Aynı türün bir kısmı saklandığı için "App interactions" için "geçici" yanıtı **Hayır** seçilir.
+- **IP adresi:** adres saklanmaz; oda kodu denemelerinde tek yönlü özeti en çok ~20 dk, eşleşmede yalnız açık bağlantıyla birlikte tutulur. Amaç güvenlik; "Cihaz ya da diğer kimlikler" satırının güvenlik amacı bunu kapsar.
+- **Hizmet sağlayıcı paylaşım sayılmaz** (Firebase ve Cloudflare bizim adımıza işler; [Play yardım sayfası](https://support.google.com/googleplay/android-developer/answer/10787469), 23/12/2026'da okundu). Geçici işlenen veri mağaza sayfasında görünmez ama formda bildirilir.
+
+**Hesap ve silme soruları**
+
+| Soru | Giriş kapalıyken | Giriş açılınca |
+|---|---|---|
+| Hesap oluşturma yöntemi | Uygulama hesap oluşturmaz | Var: Google ile giriş (OAuth) |
+| Hesap silme bağlantısı | gerekmez | `https://thorehan.github.io/hoook/hesap-sil.html` |
+| Hesabı silmeden veri silme yolu | aynı sayfa (misafir verisi, web) ve geliştirici e-postası | aynı |
+| Uygulama içi silme | — | Ayarlar → Hesap → Yönet → Hesabı sil (Play ikisini de ister: [hesap silme kuralı](https://support.google.com/googleplay/android-developer/answer/13327111)) |
+
+⚑ Formdaki hesap sorularının birebir metni okunamadı (sayfanın o bölümü gelmedi); doldururken Play Console'daki seçeneklerle karşılaştırılmalı. ⚑ Yüklü uygulamada misafir verisi web sayfasından silinemez (kimlik uygulamanın içinde durur); mağaza sürümünde Hesap düğmesi misafire de açılmalı ya da e-posta yolu kalmalı.
+
 ## 1 · Google Play veri güvenliği
 
 **Genel sorular**
@@ -11,7 +43,7 @@
 | Uygulama kullanıcı verisi topluyor ya da paylaşıyor mu? | Evet |
 | Toplanan bütün veriler aktarımda şifreleniyor mu? | Evet (HTTPS; WebSocket'ler WSS) |
 | Kullanıcı verilerinin silinmesini isteyebilir mi? | Evet: mağaza sayfasındaki geliştirici e-postası; sıralama ve istatistik 60 günde, 60 gün güncellenmeyen rank kaydı ve 24 ay hareketsiz kalan yarış sayaçları ile ödüller kendiliğinden silinir; arkadaş odası ve canlı maç verisi saklanmaz (tırmanma Ranked'inin sonucu rank kaydına işlenir) |
-| Hesap oluşturma | Yok (anonim kimlik; kullanıcı adı/parola yok). Hesap silme bağlantısı sorusu: hesap oluşturulmadığı için "uygulama hesap oluşturmaz". |
+| Hesap oluşturma | (Google ile giriş açılınca değişir, bkz. §0.) Yok (anonim kimlik; kullanıcı adı/parola yok). Hesap silme bağlantısı sorusu: hesap oluşturulmadığı için "uygulama hesap oluşturmaz". |
 | Aileler politikası / çocuk hedefi | Hayır (13+) |
 
 **Veri türleri** ("Paylaşılan": üçüncü tarafa aktarım. Hizmet sağlayıcıya (Firebase, Cloudflare) giden ve bizim adımıza işlenen veri Play'in tanımında paylaşım sayılmaz; AdMob SDK'sının Google adına topladığı veri ise **paylaşılan** olarak bildirilir.)
@@ -43,7 +75,7 @@
 | Kategori | Veri | Kullanıcıya bağlı mı | İzleme için mi | Amaç |
 |---|---|---|---|---|
 | Identifiers | Device ID (IDFA; yalnız ATT izni verilirse) | Hayır | **Evet** | Third-Party Advertising |
-| Identifiers | User ID (anonim Firebase kimliği) | Hayır | Hayır | App Functionality, Analytics |
+| Identifiers | User ID (anonim Firebase kimliği) | Hayır (Google ile giriş açılınca **Evet**; oyun kaydı da "Gameplay Content" olarak kullanıcıya bağlı: Evet) | Hayır | App Functionality, Analytics |
 | Usage Data | Product Interaction (oyun toplamları, rank kaydı, reklam etkileşimleri) | Hayır | Hayır (oyun) / Evet (reklam, izinle) | Analytics, App Functionality, Third-Party Advertising |
 | Usage Data | Advertising Data | Hayır | Evet (izinle) | Third-Party Advertising |
 | Diagnostics | Crash Data, Performance Data (SDK) | Hayır | Hayır | Third-Party Advertising (SDK), App Functionality |

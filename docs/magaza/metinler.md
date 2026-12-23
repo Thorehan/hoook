@@ -94,6 +94,9 @@ Kısa ya da uzun, internetsiz bile oyna. Hikâyede seni acele ettiren sayaç yok
 - Beklenen sonuç: PEGI 3 / ESRB Everyone, rastgele ödül notuyla.
 
 ## 5 · Google Play veri güvenliği formu (taslak)
+
+> Güncel yanıtlar `veri-guvenligi.md` §0'da (v0.99.142); aşağıdaki tablo ilk taslaktır.
+
 | Soru | Yanıt |
 |---|---|
 | Veri toplanıyor ya da paylaşılıyor mu? | Toplanıyor; üçüncü taraflarla **paylaşılmıyor** (Firebase ve Cloudflare hizmet sağlayıcı sayılır). |

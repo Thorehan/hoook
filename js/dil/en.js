@@ -1839,6 +1839,7 @@
     'Hesap sunucusu şu an yanıt vermiyor. Biraz sonra yeniden dene.': 'The account server isn\'t responding. Try again in a little while.',
     'Google girişi tamamlanamadı. Yeniden dene.': 'Google sign-in didn\'t finish. Try again.',
     'Hesap sunucusu Google bağlantını tanımadı. İlerlemen telefonda duruyor.': 'The account server didn\'t recognise your Google link. Your progress is still on this phone.',
+    'Misafir oturumun bitmiş. Eski çevrimiçi verilerin süresi dolunca kendiliğinden silinir.': 'Your guest session has ended. Your old online data will be deleted automatically when it expires.',
     'Google ile giriş henüz açık değil.': 'Google sign-in isn\'t available yet.',
     'Oturumun kapandı. Google ile yeniden giriş yap.': 'You were signed out. Sign in with Google again.',
     'Telefonda yer kalmadı. Biraz yer açıp yeniden dene.': 'Your phone is out of space. Free some up and try again.',

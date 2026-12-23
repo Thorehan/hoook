@@ -38,11 +38,11 @@
 
   // ---------- işler ----------
   var HATALAR = { ag: 'Bağlantı kurulamadı. İnternetini denetleyip yeniden dene.', sunucu: 'Hesap sunucusu şu an yanıt vermiyor. Biraz sonra yeniden dene.', google: 'Google girişi tamamlanamadı. Yeniden dene.', kimlik: 'Hesap sunucusu Google bağlantını tanımadı. İlerlemen telefonda duruyor.', kapali: 'Google ile giriş henüz açık değil.', oturum: 'Oturumun kapandı. Google ile yeniden giriş yap.',
-    depo: 'Telefonda yer kalmadı. Biraz yer açıp yeniden dene.', bozuk: 'Hesaptaki kayıt okunamadı. Telefondaki ilerlemen yerinde duruyor.', 'eski-tarayici': 'Bu tarayıcı hesaptaki kaydı açamıyor. Tarayıcıyı güncelle.', baska: 'Başka bir Google hesabı seçtin. Hiçbir şey silinmedi.', buyuk: 'Kayıt gönderilemedi. İlerlemen telefonda duruyor.', sik: 'Bugün çok sık kaydedildi. Biraz sonra yeniden dene.', 'yedek-yok': 'Önceki kaydın süresi dolmuş.' };
+    depo: 'Telefonda yer kalmadı. Biraz yer açıp yeniden dene.', bozuk: 'Hesaptaki kayıt okunamadı. Telefondaki ilerlemen yerinde duruyor.', 'eski-tarayici': 'Bu tarayıcı hesaptaki kaydı açamıyor. Tarayıcıyı güncelle.', baska: 'Başka bir Google hesabı seçtin. Hiçbir şey silinmedi.', buyuk: 'Kayıt gönderilemedi. İlerlemen telefonda duruyor.', 'misafir-bitti': 'Misafir oturumun bitmiş. Eski çevrimiçi verilerin süresi dolunca kendiliğinden silinir.', sik: 'Bugün çok sık kaydedildi. Biraz sonra yeniden dene.', 'yedek-yok': 'Önceki kaydın süresi dolmuş.' };
   function hata(e, tekrar) {
     if (e && e.tur === 'vazgecti') { kapat(); return; }
     var t = e && e.tur, yeniGiris = t === 'oturum' || t === 'google' || t === 'kimlik' || t === 'baska';
-    goster('hata', { bas: 'Olmadı', metin: tx(HATALAR[t] || HATALAR.ag), dugme: [tekrar && !yeniGiris && t !== 'bozuk' && t !== 'kapali' && t !== 'yedek-yok' ? { ad: 'Yeniden dene', sinif: 'ana buyuk genis', is: tekrar } : null, KAPAT].filter(Boolean), geri: function () { H.vazgec(); kapat(); } });
+    goster('hata', { bas: 'Olmadı', metin: tx(HATALAR[t] || HATALAR.ag), dugme: [tekrar && !yeniGiris && t !== 'bozuk' && t !== 'kapali' && t !== 'yedek-yok' && t !== 'misafir-bitti' ? { ad: 'Yeniden dene', sinif: 'ana buyuk genis', is: tekrar } : null, KAPAT].filter(Boolean), geri: function () { H.vazgec(); kapat(); } });
   }
   function calistir(m, f, tamam) { bekle(m); var is = function () { bekle(m); f().then(tamam || sonuc, function (e) { hata(e, is); }); }; is(); }
   function sonuc(r) {
