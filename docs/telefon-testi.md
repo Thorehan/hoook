@@ -495,6 +495,17 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 134. Kapışma kartı, yedek kodu, küçük yerler (v0.99.139, Görev 63, 6 dk)
+
+- [ ] Kapışma'da bir maç kazan, bir maç kaybet. Karta bakar bakmaz hangisi olduğu belli mi? Kaybedince ışık sönük mü?
+- [ ] Rövanş ve Menü düğmelerine kaydırmadan ulaşılıyor mu?
+- [ ] Ayarlar → Yedek kodu al: "kopyalandı" yazısı çıktı mı? Kodu bir nota yapıştır.
+- [ ] Ayarlar → Yedekten yükle → Yapıştır: telefon izin sorarsa ver. Kod kutuya geldi mi? Kutuya uzun basıp yapıştırmak da oluyor mu?
+- [ ] Yanlış bir şey yaz, Devam: hata kutunun altında yazıyor mu? Geri tuşu yalnız pencereyi kapatıyor mu?
+- [ ] Hikâye'de bir bölümde birkaç kez sön: yeniden başlayınca çıkan küçük hatırlatma dikkatini dağıtıyor mu?
+- [ ] Yeni bir cihazda (ya da gizli sekmede) aç: giriş ekranında yalnız ad ve "Misafir olarak oyna" var mı, düzen toplu mu?
+- [ ] Market'te bir ürüne dokun: önizlemenin arkası Koleksiyon'daki gibi koyu mu?
+
 ## 133. Fener ışığı herkeste (v0.99.137, Görev 61, 5 dk)
 
 Adres: https://thorehan.github.io/hoook/ (sonuna bir şey ekleme)
@@ -504,7 +515,6 @@ Adres: https://thorehan.github.io/hoook/ (sonuna bir şey ekleme)
 - [ ] Bir kez açtıktan sonra uçak moduna al, oyunu kapatıp aç: yeni görünüş tam geliyor mu (yarısı eski, yarısı yeni değil)?
 - [ ] https://thorehan.github.io/hoook/?cila=0 aç: önceki görünüş geldi mi? Adresi `?` olmadan yeniden aç: önceki görünüş kaldı mı?
 - [ ] https://thorehan.github.io/hoook/?cila=1 aç: yeni görünüşe döndü mü ve kaldı mı?
-- [ ] Bilinen eksik: Kapışma maçının sonuç kartı hâlâ mor ve krem. Seni rahatsız ediyor mu?
 
 ## 132. Yarış ödülleri (v0.99.118, Görev 45, 5 dk)
 

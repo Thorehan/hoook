@@ -3220,3 +3220,12 @@ html.oyun4.buyuk-yazi .hikaye-kart span { font-size: 16px; line-height: 22px; }
 .yo-yeni span { display: flex; flex-direction: column; }
 .yo-yeni b { font: 700 16px/1.2 var(--g-font-baslik, var(--font-afis)); color: #ffe9c4; }
 .yo-yeni small { font: 700 12.5px var(--font-metin); color: #d9cfe6; }
+
+/* ---------- v0.99.139 · yedek kodu penceresi (Görev 63): kod kutusu ve hata satırı (iki görünüşte) ---------- */
+#yedekKatman textarea { display: block; width: 100%; box-sizing: border-box; min-height: 88px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--s-cizgi); background: var(--s-gece); color: #fff; font: 600 16px/22px ui-monospace, Consolas, monospace;
+  text-align: left; word-break: break-all; resize: none; -webkit-user-select: text; user-select: text; touch-action: pan-y; }
+#yedekKatman textarea[hidden] { display: none; }
+#yedekKatman textarea::placeholder { color: rgba(255, 255, 255, .45); }
+#yedekKatman textarea[aria-invalid="true"] { border-color: #ff9a8a; }
+#yedekKatman .yedek-hata { margin: 0; color: #ffb3a6; font: 700 13px/18px var(--font-metin); text-align: center; }
+#yedekKatman .yedek-hata:empty { display: none; }

@@ -1260,7 +1260,7 @@
       var t = (now - t0) / 1000, dpr = Math.min(3, window.devicePixelRatio || 1), W = c.clientWidth || 72, H = c.clientHeight || 106;
       var pw = Math.round(W * dpr), ph = Math.round(H * dpr);
       if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }
-      var x = c.getContext('2d'), a = reduceMotion ? 0 : Math.sin(t * 1.9) * 0.06, hy = 7, gy = (c.parentNode.clientHeight || 106) - 30; // v0.99.133: ?cila=1'de tuval kutusundan taşar (ışık kare kesilmesin), Çıra'nın yeri aynı
+      var x = c.getContext('2d'), a = reduceMotion ? 0 : Math.sin(t * 1.9) * 0.06, hy = 7, gy = ((c.parentNode || c).clientHeight || 106) - 30; // v0.99.133: ?cila=1'de tuval kutusundan taşar (ışık kare kesilmesin), Çıra'nın yeri aynı
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
       x.save(); x.translate(W / 2, hy); x.rotate(-a);
       x.lineCap = 'butt'; x.lineWidth = 2.5;
@@ -4093,6 +4093,19 @@
   }
 
   // ---------- sonuç (§9) ----------
+  // v0.99.139 (Fable Görev 63): Kapışma, oda, canlı, tırmanma ve öğretim kartları Fener'de sonuç kartı B'nin kalıbında (css/cila.css #kart.kap-b).
+  // d: 'kazandi' | 'kayip' | 'berabere' | 'bekle'; ışık buna göre sıcak, sönük ya da nötr. İçerik ve sıra aynı; ?cila=0'da çıktı eskisiyle harfi harfine aynı.
+  function kapSinif(d) { return 'kart sonuc kap-sonuc' + (d === 'kazandi' ? ' kazandi' : d === 'bekle' ? ' ag-bekliyor' : '') + (SK ? sonucSinif() + ' kap-b d-' + d : ''); }
+  function kapBas(baslik, mod, neden) {
+    if (!SK) return '<div class="sonuc-bas"><h2>' + baslik + '</h2><span>' + mod + (neden == null ? '' : ' · ' + neden) + '</span></div>';
+    return '<div class="sonuc-bas">' + sonucCira() + '<div class="sonuc-baslik"><h2>' + baslik + '</h2>' + (neden ? '<small>' + neden + '</small>' : '') + '</div><span' + sonucUzun(mod) + '>' + mod + '</span></div>';
+  }
+  function kapBekleBas(neden, ad) {
+    if (!SK) return '<div class="sonuc-bas"><span class="ag-kanca" aria-hidden="true"><i></i></span><span>' + dl(neden) + ' · ' + dl('{ad} bekleniyor', { ad: ad }) + '</span></div>';
+    return '<div class="sonuc-bas">' + sonucCira() + '<div class="sonuc-baslik" role="status"><h2>' + dl(neden) + '</h2><small>' + dl('{ad} bekleniyor', { ad: ad }) + '<i class="kb-nefes" aria-hidden="true"></i></small></div></div>';
+  }
+  function kapDugmeler(h) { return SK ? sonucDugme(h) : h; }
+  function kapGoster() { showSheet(); if (SK) sonucCiraBasla(); }
   var KAP_NEDEN = { tepe: 'Tepeye ilk varan kazanır', hiz: 'En yüksek hıza ulaşan kazanır', yukseklik: 'Hızlar eşit: yüksekte olan kazandı', puan: 'Puanı yüksek olan kazanır', su: 'İlk sönen kaybeder',
     ikisi: 'İkiniz de söndünüz: yüksekte olan kazandı', sure: 'Süre doldu: yüksekte olan kazandı', terk: 'Maçtan çıktın: yenilmiş sayılırsın' };
   function kapSonuc() {
@@ -4136,16 +4149,16 @@
     if (R && kap.ucret) altinHtml = ben ? '<div class="kap-altin arti">' + IKS('sikke') + '<b>' + dl('+{n} altın', { n: altin }) + '</b></div>'
       : ber ? '<div class="kap-altin">' + IKS('sikke') + '<b>' + dl('Giriş altını geri verildi') + '</b></div>'
       : '<div class="kap-altin eksi">' + IKS('sikke') + '<b>' + dl('−{n} altın', { n: EKO.ALTIN.giris }) + '</b></div>';
-    $('kart').className = 'kart sonuc kap-sonuc' + (ben ? ' kazandi' : '');
+    $('kart').className = kapSinif(ben ? 'kazandi' : ber ? 'berabere' : 'kayip');
     $('kart').innerHTML =
-      '<div class="sonuc-bas"><h2>' + title + '</h2><span>' + dl(KAP_AD[kap.mod]) + (R ? ' · ' + dl('Ranked') : '') + ' · ' + dl(KAP_NEDEN[s.neden] || '') + '</span></div>' +
+      kapBas(title, dl(KAP_AD[kap.mod]) + (R ? ' · ' + dl('Ranked') : ''), dl(KAP_NEDEN[s.neden] || '')) +
       '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, ben) + satir('rakip', M.ag ? adBdi(kapAdTemiz(M.rakip.ad)) : dl(M.rakip.ad), ' <small class="kp-yapay">' + dl('yapay') + '</small>', b, s.kazanan === 'rakip') + '</div>' +
       altinHtml + kapRankHtml(rankSonuc) + passSatir() +
-      (R ? '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeni maç') + '</button>' +
+      kapDugmeler(R ? '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeni maç') + '</button>' +
         '<div class="dur-iki"><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>'
         : '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Rövanş') + '</button>' +
         '<div class="dur-iki"><button type="button" id="kapModBtn">' + dl('Mod değiştir') + '</button><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>');
-    showSheet();
+    kapGoster();
     kapRankOynat(rankSonuc);
     passOynat();
     $('menuDonBtn').onclick = function () { goHome(); };
@@ -4218,23 +4231,23 @@
       if (!kap.ag.ranked && !(s.neden === 'terk' && s.kazanan === 'rakip')) { var ykm = yarisKayit(); ykm.mac = (ykm.mac | 0) + 1; persist(); } // v0.99.112: "Ranked: N maç sonra" sayacı (biten canlı Sıradan maçı); çıkılan maç sayılmaz
     }
     if (!s) { // karar bekleniyor (önce biten taraf)
-      $('kart').className = 'kart sonuc kap-sonuc ag-bekliyor';
-      $('kart').innerHTML = '<div class="sonuc-bas"><span class="ag-kanca" aria-hidden="true"><i></i></span><span>' + dl(a.status === 'won' ? 'Bitişe vardın' : 'Süre doldu') + ' · ' + dl('{ad} bekleniyor', { ad: ad }) + '</span></div>' +
+      $('kart').className = kapSinif('bekle');
+      $('kart').innerHTML = kapBekleBas(a.status === 'won' ? 'Bitişe vardın' : 'Süre doldu', ad) +
         '<div class="kap-satirlar">' + satir('sen', dl('Sen'), a, false) + satir('rakip', adBdi(ad), null, false) + '</div>';
-      showSheet();
+      kapGoster();
       return;
     }
     var ben = s.kazanan === 'oy', ber = s.kazanan === 'berabere';
     if (ben) SFX.won(); else tone(330, 0.25, 'triangle', 0.05, 220);
     var nd = s.neden === 'kopma' ? (ben ? dl('{ad} bağlantıyı kaybetti', { ad: ad }) : dl('Bağlantı koptu')) : s.neden === 'terk' && ben ? dl('{ad} maçtan çıktı', { ad: ad }) : dl(YARIS_NEDEN[s.neden] || '');
-    $('kart').className = 'kart sonuc kap-sonuc' + (ben ? ' kazandi' : '');
+    $('kart').className = kapSinif(ben ? 'kazandi' : ber ? 'berabere' : 'kayip');
     $('kart').innerHTML =
-      '<div class="sonuc-bas"><h2>' + dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin') + '</h2><span>' + dl(KAP_AD.tirman) + (kap.ag.ranked ? ' · ' + dl('Ranked') : '') + ' · ' + nd + '</span></div>' +
+      kapBas(dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin'), dl(KAP_AD.tirman) + (kap.ag.ranked ? ' · ' + dl('Ranked') : ''), nd) +
       '<div class="kap-satirlar">' + satir('sen', dl('Sen'), a, ben) + satir('rakip', adBdi(ad), s.rakip, s.kazanan === 'rakip') + '</div>' +
       (kap.agOdul ? '<div class="kap-altin arti">' + IKS('atesbocegi') + '<b>' + dl('+{n} ateşböceği', { n: kap.agOdul }) + '</b><small>' + dl('deneme') + '</small></div>' : '') + yarisOdulHtml() + yarisRankHtml() +
-      '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeniden') + '</button>' +
-      '<div class="dur-iki"><button type="button" id="menuDonBtn">' + dl('Çık') + '</button></div>';
-    showSheet();
+      kapDugmeler('<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeniden') + '</button>' +
+      '<div class="dur-iki"><button type="button" id="menuDonBtn">' + dl('Çık') + '</button></div>');
+    kapGoster();
     if (kap.agRank && kap.agRank.degisim) kapRankOynat(yarisRankSonuc(kap.agRank));
     $('menuDonBtn').onclick = function () { var g = kap && kap.ag; if (g) g.menu(); else goHome(); };
     $('yenidenBtn').onclick = function () { var g = kap && kap.ag; if (g) g.yeni(); }; // yeniden: ısınma koşusu ve sıra
@@ -4251,14 +4264,14 @@
     var n = kap.ders, DR = OGR.ders(n), s = kap.mac.sonuc, gecti = s.neden === 'tepe', yk = yarisKayit(), son = n >= OGR.SAYI;
     if (gecti && (yk.ders | 0) < n) { yk.ders = n; persist(); }
     if (gecti) SFX.won(); else tone(330, 0.25, 'triangle', 0.05, 220);
-    $('kart').className = 'kart sonuc kap-sonuc' + (gecti ? ' kazandi' : '');
+    $('kart').className = kapSinif(gecti ? 'kazandi' : 'kayip');
     $('kart').innerHTML =
-      '<div class="sonuc-bas"><h2>' + dl(gecti ? (son ? 'Öğretim bitti' : 'Tamam!') : s.neden === 'terk' ? 'Çıktın' : 'Süre doldu') + '</h2><span>' + dl('Öğretim {a}/{b}', { a: n, b: OGR.SAYI }) + ' · ' + dl(DR.ad) + '</span></div>' +
+      kapBas(dl(gecti ? (son ? 'Öğretim bitti' : 'Tamam!') : s.neden === 'terk' ? 'Çıktın' : 'Süre doldu'), dl('Öğretim {a}/{b}', { a: n, b: OGR.SAYI }) + ' · ' + dl(DR.ad)) +
       (DR.sure && gecti ? '<div class="kap-satirlar"><div class="kap-satir sen"><b>' + dl('Süren') + '</b><span>' + sureYazi(s.oy.bitisT) + '</span></div></div>' : '') +
       (gecti && son ? '<p class="ag-rovans">' + dl('Tırmanma yarışı açıldı.') + '</p>' : '') +
-      '<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (!gecti ? dl('Yeniden') : son ? dl('Yarışa geç') : dl('Sıradaki: {ad}', { ad: dl(OGR.ders(n + 1).ad) })) + '</button>' +
-      '<div class="dur-iki">' + (gecti ? '<button type="button" id="yenidenBtn">' + dl('Yeniden') + '</button>' : '') + '<button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>';
-    showSheet();
+      kapDugmeler('<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (!gecti ? dl('Yeniden') : son ? dl('Yarışa geç') : dl('Sıradaki: {ad}', { ad: dl(OGR.ders(n + 1).ad) })) + '</button>' +
+      '<div class="dur-iki">' + (gecti ? '<button type="button" id="yenidenBtn">' + dl('Yeniden') + '</button>' : '') + '<button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>');
+    kapGoster();
     $('menuDonBtn').onclick = function () { goHome(); };
     if (gecti) $('yenidenBtn').onclick = function () { yarisDers(n); };
     $('sonrakiBtn').onclick = function () { if (!gecti) yarisDers(n); else if (!son) yarisDers(n + 1); else { if (window.KuyuScreens && window.KuyuScreens.girisErtele) window.KuyuScreens.girisErtele(); goHome(); if (window.KuyuScreens && window.KuyuScreens.tablo) window.KuyuScreens.tablo(); } }; // v0.99.113: günlük giriş penceresi ana ekrana sonraki gelişte
@@ -4274,15 +4287,15 @@
     yk.kos++; if (rekor) yk.en = a.bitisT; persist();
     if (bitti) SFX.won(); else tone(330, 0.25, 'triangle', 0.05, 220);
     var kal = Math.max(0, Math.floor(sim.def.bitisM) - a.m);
-    $('kart').className = 'kart sonuc kap-sonuc' + (bitti ? ' kazandi' : '');
+    $('kart').className = kapSinif(bitti ? 'kazandi' : 'kayip');
     $('kart').innerHTML =
-      '<div class="sonuc-bas"><h2>' + dl(bitti ? 'Bitiş!' : s.neden === 'terk' ? 'Çıktın' : 'Süre doldu') + '</h2><span>' + dl(KAP_AD.tirman) + ' · ' + dl('deneme') + '</span></div>' +
+      kapBas(dl(bitti ? 'Bitiş!' : s.neden === 'terk' ? 'Çıktın' : 'Süre doldu'), dl(KAP_AD.tirman) + ' · ' + dl('deneme')) +
       '<div class="kap-satirlar"><div class="kap-satir sen' + (rekor ? ' kazanan' : '') + '"><b>' + dl('Süren') + (rekor && once != null ? ' <small>' + dl('yeni en iyi') + '</small>' : '') + '</b><span>' + (bitti ? sureYazi(a.bitisT) : dl('{n} m kaldı', { n: kal })) + '</span></div>' +
       '<div class="kap-satir"><b>' + dl('En iyi süren') + '</b><span>' + (yk.en != null ? sureYazi(yk.en) : '–') + '</span></div></div>' +
       (yarisSira === 'ara' ? '<p class="ag-rovans" aria-live="polite">' + dl('rakip aranıyor') + '</p>' : '') + // v0.99.111: sıra sürüyor
-      '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeniden') + '</button>' +
-      '<div class="dur-iki"><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>';
-    showSheet();
+      kapDugmeler('<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeniden') + '</button>' +
+      '<div class="dur-iki"><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>');
+    kapGoster();
     $('menuDonBtn').onclick = function () { goHome(); };
     $('yenidenBtn').onclick = function () { kapAyar.ara = false; reset(); }; // yeni tohum: yeni kuyu (sıra sürer)
     $('yenidenBtn').focus({ preventScroll: true });
@@ -4310,24 +4323,24 @@
     var arkEk = ' <small class="' + kapEtiketSinif(kap.ag) + '">' + dl(kapEtiket(kap.ag)) + '</small>', canli = !!kap.ag.canli;
     if (!s) { // karar bekleniyor
       var neden = kap.mod === 'yaris' && a.status === 'won' ? 'Tepeye vardın' : a.sondu ? 'Söndün' : 'Süre doldu';
-      $('kart').className = 'kart sonuc kap-sonuc ag-bekliyor';
-      $('kart').innerHTML = '<div class="sonuc-bas"><span class="ag-kanca" aria-hidden="true"><i></i></span><span>' + dl(neden) + ' · ' + dl('{ad} bekleniyor', { ad: ad }) + '</span></div>' +
+      $('kart').className = kapSinif('bekle');
+      $('kart').innerHTML = kapBekleBas(neden, ad) +
         '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, false) + satir('rakip', adBdi(ad), arkEk, null, false) + '</div>';
-      showSheet();
+      kapGoster();
       return;
     }
     var ben = s.kazanan === 'oy', ber = s.kazanan === 'berabere';
     if (!kap.passVerildi) { kap.passVerildi = true; passKos = null; passOlay('kapisma', { sonuc: s.neden === 'terk' && !ben ? 'terk' : ben ? 'galip' : ber ? 'berabere' : 'yenik' }); } // v0.99.60: oda maçı da PP
     if (ben) SFX.won(); else tone(330, 0.25, 'triangle', 0.05, 220);
     var nd = s.neden === 'kopma' ? (ben ? dl('{ad} bağlantıyı kaybetti', { ad: ad }) : dl('Bağlantı koptu')) : s.neden === 'terk' && ben ? dl('{ad} maçtan çıktı', { ad: ad }) : dl(KAP_AG_NEDEN[s.neden] || KAP_NEDEN[s.neden] || '');
-    $('kart').className = 'kart sonuc kap-sonuc' + (ben ? ' kazandi' : '');
+    $('kart').className = kapSinif(ben ? 'kazandi' : ber ? 'berabere' : 'kayip');
     $('kart').innerHTML =
-      '<div class="sonuc-bas"><h2>' + dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin') + '</h2><span>' + dl(KAP_AD[kap.mod]) + ' · ' + dl(canli ? 'Sıradan' : 'Arkadaş odası') + ' · ' + nd + '</span></div>' +
+      kapBas(dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin'), dl(KAP_AD[kap.mod]) + ' · ' + dl(canli ? 'Sıradan' : 'Arkadaş odası'), nd) +
       '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, ben) + satir('rakip', adBdi(ad), arkEk, s.rakip, s.kazanan === 'rakip') + '</div>' +
       passSatir() + '<p class="ag-rovans" id="agRovans" aria-live="polite"></p>' +
-      '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Rövanş') + '</button>' +
-      '<div class="dur-iki"><button type="button" id="kapOdayaBtn">' + dl(canli ? 'Yeni rakip' : 'Odaya dön') + '</button><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>';
-    showSheet();
+      kapDugmeler('<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Rövanş') + '</button>' +
+      '<div class="dur-iki"><button type="button" id="kapOdayaBtn">' + dl(canli ? 'Yeni rakip' : 'Odaya dön') + '</button><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>');
+    kapGoster();
     $('menuDonBtn').onclick = function () { var g = kap && kap.ag; if (g) g.menu(); };
     $('kapOdayaBtn').onclick = function () { var g = kap && kap.ag; if (g) (g.canli ? g.yeni : g.odaya)(); }; // v0.99.61 canlı: aynı modda yeni arama
     $('yenidenBtn').onclick = function () {
@@ -5739,13 +5752,13 @@
     startMeydan: function (m) { ac(); startEndless(false, false, m); },
     // Yedek (v0.55): ilerleme tek bir metin kodu olarak dışa verilir; başka cihazda ya da tarayıcı verisi silinince geri yüklenir
     yedekAl: function () { return 'KUYU1.' + btoa(unescape(encodeURIComponent(JSON.stringify(save)))); },
-    yedekYukle: function (kod) {
+    yedekYukle: function (kod, bak) { // bak: kayda yazmadan yalnız denetler (v0.99.139, onaydan önce)
       try {
         var p = String(kod || '').trim();
         if (p.indexOf('KUYU1.') !== 0) return false;
         var o = JSON.parse(decodeURIComponent(escape(atob(p.slice(6)))));
         if (!o || typeof o !== 'object' || Array.isArray(o) || typeof o.best !== 'object' || !o.best) return false;
-        localStorage.setItem(KEY, JSON.stringify(o));
+        if (!bak) localStorage.setItem(KEY, JSON.stringify(o));
         return true;
       } catch (e) { return false; }
     },

@@ -605,9 +605,20 @@ Törehan 14/12: yön **C · Fener ışığı** (vitrin `vitrin/asama6.html`, Gö
 
 ## Sonuç kartı B (v0.99.136, Görev 59, yalnız `?cila=1`)
 
-- **Kapsam:** `sonucSinif()` kullanan kartlar `sk` sınıfını alır: bölüm sonucu, Günlük, Haftalık, Meydan okuma, denemeler (Sarkıt, Sarnıç, makara, yüzen halka) ve pilot. Kullanmayanlar aynı kaldı: Kapışma, tırmanma yarışı ve öğretim kartları (`kap-sonuc`), "devam" teklifi (`devam-kart`). Hikâye'de ayrı bir başarısız kartı yok.
+- **Kapsam:** `sonucSinif()` kullanan kartlar `sk` sınıfını alır: bölüm sonucu, Günlük, Haftalık, Meydan okuma, denemeler (Sarkıt, Sarnıç, makara, yüzen halka) ve pilot. Kapışma, tırmanma yarışı ve öğretim kartları v0.99.139'de aynı kalıba geçti (aşağıda). Kullanmayan yalnız "devam" teklifi (`devam-kart`). Hikâye'de ayrı bir başarısız kartı yok.
 - **Panel (`sonucPanel`):** solda yıldızlar, sağda puan ve ödül, tek ışıklı zemin. Yıldızsız kartta yalnız puan, pilotta yalnız yıldız.
 - **Izgara (`sonucIzgara`):** madalyalar ve sayılar tek ızgarada; 2 ya da 4 sayı ikişer dizilir.
 - **Başlık yanı (`sonucSoz`):** "ilk kez geçildi", "3. deneme"; EN "first clear", "2nd journey · try 12". Tek satır; 26 harften uzun etiket `uzun` sınıfıyla küçük boyda, sığmazsa başlığın üstünde.
 - **Ödül etiketleri:** ateşböceği, altın, başarım ve PP etiket olarak; "cüzdana eklendi" sözü bu kartta yok (Törehan'ın seçimi).
 - **Yazı:** yalnız merdiven boyları; büyüme hareketi yok. Denetim `tools/sonuc-karti-test.js`.
+
+## Kapışma kartları ve kalan yerler (v0.99.139, Görev 63)
+
+- **Kart kalıbı:** sınıf `sk kap-b d-kazandi | d-kayip | d-berabere | d-bekle`. Tek yerden kurulur: `game.js` → `kapSinif`, `kapBas`, `kapBekleBas`, `kapDugmeler`, `kapGoster`. Yeni bir Kapışma kartı bu işlevleri kullanır; `?cila=0`'da eski HTML'i verirler.
+- **Sonuç ilk bakışta:** kazanınca panel sıcak ışıklı ve Çıra parlak; kaybedince ışık sönük, Çıra kısık; berabere sakin; beklerken kanca sallanır. Renk tek başına anlam taşımaz, başlık her zaman yazar.
+- **Tablo:** sen ve rakip tek panelde alt alta; kazanan satır ışıklı.
+- **Sönme hatırlatması (`.sk-hatir`):** koşu içinde tek satır, 13 px, ince kenarlı koyu hap. İp, eğim, salınım yok; yalnız solarak girer ve çıkar.
+- **Ürün önizleme zemini:** `#0a080e` (`#ekKoleksiyon` ile aynı); biri değişirse öbürü de değişir (`urunOnizle3`).
+- **Kapalı deneme notu:** açıkken `html.dn-var` ve `--dn-boy`; ekranlar notun altından başlar. "Tamam"a basınca ekran eski yerine döner.
+- **Yedek penceresi (`#yedekKatman`):** üç hâl: kopyala (yalnız panoya yazılamazsa açılır), yapıştır, onay. Kod onaydan önce yalnız denetlenir, kayda yazılmaz. Hata kutunun altında yazar. `prompt`, `confirm`, `alert` yeni kodda kullanılmaz (paketlenmiş uygulama).
+- **Denetim:** `tools/kapisma-karti-test.js`.

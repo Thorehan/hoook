@@ -272,8 +272,18 @@
   function denemeNotBak(id) {
     var O = window.KuyuOnline, el = $('denemeNot'); if (!el) return;
     el.hidden = !(O && O.denemeBildirim && O.denemeBildirim() && ['ekAcilis', 'ekDil', 'ekTanitim', 'oyun'].indexOf(id) < 0);
+    denemeNotYer();
   }
-  if ($('denemeNotKapat')) $('denemeNotKapat').onclick = function () { if (window.KuyuOnline && window.KuyuOnline.denemeBildirimKapat) window.KuyuOnline.denemeBildirimKapat(); $('denemeNot').hidden = true; };
+  // v0.99.139 (Görev 63, Fener): not açıkken ekranlar onun altından başlar; başlığı, geri okunu ve üst düğmeleri örtmez
+  function denemeNotYer() {
+    if (!CILA) return;
+    var el = $('denemeNot'), K = document.documentElement, v = el.hidden ? '' : el.offsetHeight + 'px';
+    if (K.style.getPropertyValue('--dn-boy') === v) return;
+    K.classList.toggle('dn-var', !!v); if (v) K.style.setProperty('--dn-boy', v); else K.style.removeProperty('--dn-boy');
+    window.dispatchEvent(new Event('resize'));
+  }
+  window.addEventListener('resize', denemeNotYer);
+  if ($('denemeNotKapat')) $('denemeNotKapat').onclick = function () { if (window.KuyuOnline && window.KuyuOnline.denemeBildirimKapat) window.KuyuOnline.denemeBildirimKapat(); $('denemeNot').hidden = true; denemeNotYer(); };
 
   // Hikâye kartı: ekranın üstünde, oyunu durdurmaz; dokununca ya da birkaç saniye sonra kapanır.
   // v0.99.67: koşu başı tanıtım kartı açıkken bekler, kart kapanınca gösterilir (game.js → closeIntro → hikayeBosalt)
@@ -2138,7 +2148,7 @@
   function urunOnizle3(c, w, h, now, L, it) {
     var t = now / 1000, iz = it.tur === 'iz', r = Math.max(18, Math.min((h - 43) / 3.3, w * 0.2));
     var ay = 14, cy = h - 8 - r * 1.25, Y = { ax: w / 2, ay: ay, ip: Math.max(r * 1.4, cy - ay), r: r };
-    c.fillStyle = '#1c1838'; c.fillRect(0, 0, w, h);
+    c.fillStyle = CILA ? '#0a080e' : '#1c1838'; c.fillRect(0, 0, w, h); // v0.99.139: Fener'de Koleksiyon'un zemini (css/cila.css #ekKoleksiyon)
     if (CILA) cKoni(c, w / 2, w * 0.1, w * 0.35, h, '255,222,170', 0.066);
     else { c.fillStyle = 'rgba(255,222,170,.055)'; c.beginPath(); c.moveTo(w * 0.4, 0); c.lineTo(w * 0.6, 0); c.lineTo(w * 0.85, h); c.lineTo(w * 0.15, h); c.closePath(); c.fill(); }
     var genlik = reduceMotion ? 0 : iz ? 0.42 : 0.06, aci = genlik * Math.sin(t * (iz ? 1.7 : 1.9));
@@ -3501,17 +3511,50 @@
     G.istatSifirla(); toast('İstatistik sıfırlandı'); openIstat();
   });
   // Yedek: ilerleme kodu panoya kopyalanır; geri yükleme kodu yapıştırılarak yapılır (bu cihazdaki ilerlemenin yerine geçer)
+  // v0.99.139 (Görev 63): tarayıcının prompt ve confirm kutuları yerine oyunun kendi penceresi (paketlenmiş uygulamada o kutular güvenilir değil)
+  // hâl: 'al' (pano izni yoksa kod kutuda durur) · 'yukle' (yapıştır) · 'onay' (kod geçerli, son soru)
+  var yedekHal = null, yedekGelen = '';
+  function yedekHata(m) { $('yedekHata').textContent = m ? tx(m) : ''; $('yedekKod').setAttribute('aria-invalid', m ? 'true' : 'false'); }
+  function yedekGoster(hal, kod) {
+    var K = $('yedekKod'), H = { al: ['Yedek kodu', 'Kodu kopyala; notlarına ya da kendine mesaj olarak sakla.', 'Kopyala', 'Kapat'],
+      yukle: ['Yedekten yükle', 'Sakladığın yedek kodunu kutuya yapıştır.', 'Devam', 'Vazgeç'],
+      onay: ['Emin misin?', 'Bu cihazdaki ilerlemenin yerine yedekteki ilerleme gelecek. Devam edilsin mi?', 'Yükle', 'Vazgeç'] }[hal];
+    yedekHal = hal; yedekHata('');
+    $('yedekBaslik').textContent = tx(H[0]); $('yedekMetin').textContent = tx(H[1]); $('yedekTamam').textContent = tx(H[2]); $('yedekKapat').textContent = tx(H[3]);
+    K.hidden = hal === 'onay'; K.readOnly = hal === 'al'; if (kod != null) K.value = kod;
+    $('yedekYapistir').hidden = hal !== 'yukle' || !(navigator.clipboard && navigator.clipboard.readText);
+    pencereAc('yedekKatman');
+    ($('yedekYapistir').hidden ? $('yedekTamam') : $('yedekYapistir')).focus({ preventScroll: true });
+  }
+  function yedekKapat() { yedekHal = null; yedekGelen = ''; $('yedekKod').blur(); pencereKapat('yedekKatman'); }
+  function yedekKopyalandi() { toast('Yedek kodu kopyalandı. Notlarına ya da kendine mesaj olarak sakla.', 3600); }
   $('yedekAlBtn').addEventListener('click', function () {
-    var kod = G.yedekAl();
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(kod).then(function () { toast('Yedek kodu kopyalandı. Notlarına ya da kendine mesaj olarak sakla.', 3600); }, function () { window.prompt(tx('Yedek kodun (kopyala ve sakla):'), kod); });
-    else window.prompt(tx('Yedek kodun (kopyala ve sakla):'), kod);
+    var kod = G.yedekAl(), elle = function () { yedekGoster('al', kod); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(kod).then(yedekKopyalandi, elle); else elle();
   });
-  $('yedekYukleBtn').addEventListener('click', function () {
-    var kod = window.prompt(tx('Yedek kodunu yapıştır (KUYU1. ile başlar):'));
-    if (!kod) return;
-    if (!window.confirm('Bu cihazdaki ilerlemenin yerine yedekteki ilerleme gelecek. Devam edilsin mi?')) return;
-    if (G.yedekYukle(kod)) location.reload(); else toast('Kod geçersiz. KUYU1. ile başlayan kodun tamamını yapıştır.', 3600);
+  $('yedekYukleBtn').addEventListener('click', function () { yedekGoster('yukle', ''); });
+  $('yedekYapistir').addEventListener('click', function () {
+    navigator.clipboard.readText().then(function (m) { if (yedekHal !== 'yukle') return; $('yedekKod').value = String(m || '').trim(); yedekHata($('yedekKod').value ? '' : 'Panoda bir şey yok.'); $('yedekTamam').focus({ preventScroll: true }); },
+      function () { if (yedekHal === 'yukle') yedekHata('Panoya erişilemedi. Kutuya uzun basıp yapıştır.'); });
   });
+  $('yedekKod').addEventListener('input', function () { yedekHata(''); });
+  $('yedekTamam').addEventListener('click', function () {
+    var K = $('yedekKod'), oldu = false;
+    if (yedekHal === 'al') {
+      K.focus({ preventScroll: true }); K.select(); K.setSelectionRange(0, K.value.length);
+      try { oldu = document.execCommand('copy'); } catch (e) {}
+      if (oldu) { yedekKapat(); yedekKopyalandi(); } else yedekHata('Kopyalanamadı. Koda uzun basıp kopyala.');
+    } else if (yedekHal === 'yukle') {
+      var kod = K.value.trim();
+      if (!kod) return yedekHata('Önce kodu yapıştır.');
+      if (!G.yedekYukle(kod, true)) return yedekHata('Kod geçersiz. KUYU1. ile başlayan kodun tamamını yapıştır.');
+      yedekGelen = kod; yedekGoster('onay');
+    } else if (yedekHal === 'onay') {
+      if (G.yedekYukle(yedekGelen)) location.reload(); else { yedekGoster('yukle'); yedekHata('Yedek kaydedilemedi. Telefonda yer açıp yeniden dene.'); }
+    }
+  });
+  $('yedekKapat').addEventListener('click', yedekKapat);
+  $('yedekKatman').addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); yedekKapat(); } });
   $('ipucuSifirBtn').addEventListener('click', function () { G.resetIntros(); toast('Tanıtım kartları yeni şeyleri ilk gördüğünde yeniden çıkacak.'); });
 
   document.addEventListener('keydown', function (e) {
@@ -3795,6 +3838,7 @@
     if (pencereAcik('videoKatman')) { if (videoAcik) videoAcik.iptal(); else videoTamam(); return true; } // geri: video sürerken keser (ödül yok), onayda Tamam gibi // v0.96: geri videoyu keser, ödül yok
     if (pencereAcik('kutuKatman')) { if ($('kutuSahne').classList.contains('acik')) kutuKapat(); else kutuAcilsin(); return true; }
     if (pencereAcik('secimKatman')) { pencereKapat('secimKatman'); return true; }
+    if (pencereAcik('yedekKatman')) { yedekKapat(); return true; } // v0.99.139
     if (!$('urunKatman').hidden) { urunKapat(); return true; }
     if (!$('hrKatman').hidden) { hrKapat(); return true; }
     if (pencereAcik('hakKatman')) { $('hakKapat').click(); return true; }

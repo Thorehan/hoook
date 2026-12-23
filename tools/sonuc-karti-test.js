@@ -23,6 +23,6 @@ ok(/class="uzun"/.test(C.sonucUzun('149. Yaylar ve Geçitler · ikinci yolculuk'
 const L = css.split('\n').filter(l => l.includes('#kart.sk') && !l.startsWith('/*')); ok(L.length > 30, 'stil satırları (' + L.length + ')'); ok(L.every(l => l.trim().split('{')[0].split(',').every(q => /^\s*html\.cila\.oyun4/.test(q))), 'her kural html.cila altında');
 const B = []; L.forEach(l => { for (const m of l.matchAll(/font(?:-size)?:[^;]*?(\d+)px/g)) B.push(+m[1]); }); ok(B.length > 10 && B.every(b => [12, 13, 15, 17, 20, 24, 28, 32].includes(b)), 'yazı boyları merdivende: ' + [...new Set(B)].join()); ok(!L.some(l => /scale\(|zoom/.test(l)), 'büyüme yok');
 ok(!/kart\.sk/.test(oku('css/arayuz.css') + oku('css/ekranlar.css') + oku('css/kuyu.css')), 'kapalı oyunun stil dosyalarında iz yok');
-// Kapışma, yarış ve öğretim kartları bu kalıpta değil
-ok((kod.match(/className = 'kart sonuc kap-sonuc/g) || []).length >= 6 && !/kap-sonuc[^;\n]*sonucSinif/.test(kod), 'kap-sonuc kartlarına dokunulmadı');
+// Kapışma, yarış ve öğretim kartları v0.99.139'den beri aynı kalıpta, ayrı sınıfla (kap-b): tools/kapisma-karti-test.js
+ok(!/className = 'kart sonuc kap-sonuc/.test(kod) && !/kap-b/.test(kes('  function sonucSinif()', '  // Kart açıkken Çıra halkada')), 'kap-sonuc kartları kendi sınıfında (kapSinif)');
 console.log(hata ? hata + ' HATA / ' + n : 'Tamam: sonuç kartı B, ' + n + ' denetim'); process.exit(hata ? 1 : 0);
