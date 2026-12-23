@@ -272,4 +272,4 @@ Kod `js/hesap.js` (kurallar, ekransız) ve `js/hesap-ekran.js` (pencereler), tes
 - **Gizlilik metni** §1, §2, §4, §8, §10. **Play yanıtları** `docs/magaza/veri-guvenligi.md` §0.
 - **Dürüstlük notu:** D1'in otomatik geri yükleme geçmişi ücretsiz planda 7, ücretli planda 30 gün (Cloudflare "Time Travel"); metin "en çok 30 gün" der. Firebase silinen hesabı yedeklerinden 180 gün içinde kaldırır.
 - **Yeniden bakılacak:** çıkış, deneme modlarının kayıtlarını da siler (`kuyu.kanca2`, `kuyu.kanca2.hayalet`; `js/hesap.js` → `temizle`). Bugün modlar herkese kapalı olduğu için çıkış uyarısında yazmaz. Kanca 2, hız ya da yarış kaydı herkese açılmadan önce ya hesaba taşınmalı ya da uyarıya eklenmeli.
-- **Mağaza paketi:** yüklü uygulamadaki misafir verisine bu sayfadan ulaşılamaz. Pakette uygulama içi silme yolu Faz C'de açılmalı.
+- **Mağaza paketi:** yüklü uygulamadaki misafir verisine bu sayfadan ulaşılamaz. **Faz C maddesi (karar 23/12, Fable):** pakette Ayarlar → Hesap → "Çevrimiçi verilerimi sil" `?giris=1` olmadan herkese açılır.
