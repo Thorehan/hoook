@@ -495,11 +495,10 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
-## 137. Askıda takımı: Ayarlar (v0.99.149, Görev 66 Dilim 1, 10 dk)
+## 137. Askıda takımı: Ayarlar (v0.99.150, Görev 66 Dilim 1, 10 dk)
 Aç: https://thorehan.github.io/hoook/?takim=1 (bu telefonda açık kalır; kapatmak için `?takim=0`). Asıl soru: **bakınca bu oyunun parçası gibi duruyor mu?**
 - [ ] Ana ekrandan çarka bas: ana ekrandan Ayarlar'a geçiş aynı oyun gibi mi, yoksa ahşap yabancı mı duruyor?
-- [ ] Ses, Müzik, Titreşim artık asılı küçük levha: simgeler rahat duruyor mu? Kapatınca levha sönüp eğiliyor, ipi kopuyor, simgenin üstü çiziliyor. Açık mı kapalı mı bir bakışta belli mi?
-- [ ] Öteki çözüme bak: https://thorehan.github.io/hoook/vitrin/pencere-takimi.html?yon=b (üstteki "Levha" düğmesi "Halka"ya geçirir). Hangisi kalsın? Levha / Halka
+- [ ] Ses, Müzik, Titreşim geniş halkada: simgeler rahat duruyor mu, halka oyundaki halkaya benziyor mu? Kapatınca halka sönüp eğiliyor, ipi kopuyor, simgenin üstü çiziliyor. Açık mı kapalı mı bir bakışta belli mi?
 - [ ] Kapatma çarpısı, geri oku ve anahtardaki kanca halkanın içinde rahat mı, küçük mü kaldı?
 - [ ] Anahtarlar (Nişan çizgisi, Hayalet, Büyük yazı): kancanın karşı halkaya geçmesi "açıldı" diye okunuyor mu?
 - [ ] Satırlar rahat okunuyor ve parmakla kolay basılıyor mu? Levha fazla koyu ya da fazla turuncu mu?

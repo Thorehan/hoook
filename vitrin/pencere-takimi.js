@@ -3,7 +3,7 @@
   'use strict';
   var Q = new URLSearchParams(location.search), H = document.documentElement;
   var hal = { dil: Q.get('dil') === 'en' ? 'en' : 'tr', buyuk: Q.get('yazi') === 'buyuk', az: Q.get('hareket') === 'az', gizle: Q.get('sinama') === '1', kucuk: Q.get('boy') === 'kucuk',
-    ses: true, muzik: true, titresim: false, nisan: true, ad: 'Çıracı', tus: Q.get('tus') === 'genis' ? 'genis' : 'levha' }; // tus: Askıda'nın üç büyük tuşu (oyunda levha)
+    ses: true, muzik: true, titresim: false, nisan: true, ad: 'Çıracı', tus: Q.get('tus') === 'levha' ? 'levha' : 'genis' }; // tus: Askıda'nın üç büyük tuşu (oyunda geniş halka)
 
   // ---------- metin ----------
   var M = {
@@ -56,8 +56,8 @@
     return uri('-14 -14 28 28', (kelepce === false ? '' : '<rect x="-4.6" y="-13.6" width="9.2" height="7" rx="1" fill="' + COL.demir + '" stroke="#4a372a" stroke-width="1"/>') +
       '<g fill="none"><circle cy=".5" r="9" stroke="#0e0914" stroke-width="6.4"/><circle cy="1" r="9" stroke="' + alt + '" stroke-width="4"/><circle r="9" stroke="' + ust + '" stroke-width="2.8"/><path d="M-6.64-6.080A9 9 0 0 1 3.26-8.390" stroke="#ffe6be" stroke-opacity=".75" stroke-width="1.1" stroke-linecap="round"/></g>');
   }
-  // İçinde işaret taşıyan halka (v0.99.149, js/takim.js ile aynı): kenar ince, iç boşluk çapın %64'ü
-  function genis(ust, alt) { return uri('-14 -14 28 28', '<rect x="-4" y="-13.7" width="8" height="5" rx="1" fill="' + COL.demir + '" stroke="#4a372a" stroke-width=".8"/><g fill="none"><circle cy=".5" r="11" stroke="#0e0914" stroke-width="4.2"/><circle cy=".9" r="11" stroke="' + alt + '" stroke-width="2.7"/><circle cy=".2" r="11" stroke="' + ust + '" stroke-width="1.8"/><path d="M-8.1-7.24A11 11 0 0 1 4-10.05" stroke="#ffe6be" stroke-opacity=".75" stroke-width=".8" stroke-linecap="round"/></g>'); }
+  // İçinde işaret taşıyan halka (js/takim.js ile aynı): kenar ince, iç boşluk çapın %64'ü; tuşta (tus) %56, kenar koşudaki kalınlığa yakın
+  function genis(ust, alt, tus) { var r = tus ? 10.65 : 11, k = tus ? [5.49, 3.5, 2.4] : [4.2, 2.7, 1.8]; return uri('-14 -14 28 28', '<rect x="-4" y="-13.7" width="8" height="5" rx="1" fill="' + COL.demir + '" stroke="#4a372a" stroke-width=".8"/><g fill="none"><circle cy=".5" r="' + r + '" stroke="#0e0914" stroke-width="' + k[0] + '"/><circle cy=".9" r="' + r + '" stroke="' + alt + '" stroke-width="' + k[1] + '"/><circle cy=".2" r="' + r + '" stroke="' + ust + '" stroke-width="' + k[2] + '"/><path d="M-8.1-7.24A10.9 10.9 0 0 1 4-10.05" stroke="#ffe6be" stroke-opacity=".75" stroke-width=".8" stroke-linecap="round"/></g>'); }
   var KANCA = '<path d="M-7 0H4M0-5L4 0L0 5" fill="none" stroke="#0e0914" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-7 0H4M0-5L4 0L0 5" fill="none" stroke="#e4eae7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
   function kor(yan) { return uri('-14 -17 28 28', (yan ? '<path d="M0-16c3 4.500 7 6 6 11H-6c-1-5 3-7 6-11z" fill="#ffb03f" stroke="#0e0914" stroke-width="2"/>' : '<path d="M0-8v-4" stroke="#0e0914" stroke-width="3" stroke-linecap="round"/>') + '<circle r="8.600" fill="' + (yan ? '#ff7a2f' : COL.kul) + '" stroke="#0e0914" stroke-width="2.2"/><path d="M-5-3A6 6 0 0 1-1-6" fill="none" stroke="#fff" stroke-opacity="' + (yan ? .8 : .35) + '" stroke-width="1.8" stroke-linecap="round"/>'); }
   function duvar() { // kuyunun duvarı: screens.js → bricks ile aynı örgü, aynı yosun
@@ -68,7 +68,7 @@
     return 'url("' + c.toDataURL() + '")';
   }
   var NESNE = { '--halka': halka(COL.bakir, COL.bakirKoyu), '--halka-tam': halka(COL.tam, '#a8661e'), '--halka-kul': halka(COL.kul, '#3a3532'), '--halka-pirinc': halka(COL.pirinc, COL.pirincKoyu, false), '--halka-altin': halka('#ffe27a', '#a8661e', false),
-    '--genis': genis(COL.bakir, COL.bakirKoyu), '--genis-tam': genis(COL.tam, '#a8661e'), '--genis-kul': genis('#7d766f', '#3a3532'), '--kanca': uri('-9.8 -8.3 16.6 16.6', KANCA), '--kor-yan': kor(true), '--kor-kul': kor(false), '--duvar': duvar(),
+    '--genis': genis(COL.bakir, COL.bakirKoyu), '--genis-tam': genis(COL.tam, '#a8661e'), '--genis-kul': genis('#7d766f', '#3a3532'), '--tus': genis(COL.bakir, COL.bakirKoyu, true), '--tus-kul': genis('#7d766f', '#3a3532', true), '--kanca': uri('-9.8 -8.3 16.6 16.6', KANCA), '--kor-yan': kor(true), '--kor-kul': kor(false), '--duvar': duvar(),
     '--ates': uri('-10 -10 20 20', '<circle r="9.500" fill="#e8f27c" opacity=".22"/><circle r="6.500" fill="#e8f27c" opacity=".45"/><circle r="3.400" fill="#fbffd8"/>'),
     '--ip': uri('0 0 8 12', '<path fill="#0e0914" d="M0 0h8v12H0z"/><path fill="' + COL.ip + '" d="M1.6 0h4.800v12H1.600z"/><path d="M1.600 8L6.400 4M1.600 14L6.400 10M1.600 2L6.400-2" stroke="#b9a882" stroke-width="1"/>') };
   Object.keys(NESNE).forEach(function (k) { H.style.setProperty(k, NESNE[k]); });
@@ -200,7 +200,7 @@
     c: { ad: 'Kuyu duvarı', ait: 'pencere, tırmandığın yosunlu duvarda açılmış bir oyuk. Tuğla, makara, su.', ozet: 'Çerçeve kuyunun tuğlası; içinden fener ışığı vurur.',
       m: [['Tuğla', 'sınır ve ilerleme: çerçeve, satır arası derz, dolan günler için yanan tuğlalar.'], ['Makara halkası', 'anahtar: halka rayda kayar, altın parçada açık.'], ['Su', 'geri dönüş yok: yalnız silme penceresinde yükselir. Oyunda da tek tehlike sudur.']],
       n: ['Kontrollerin maddesi en belirgin yön: taş tuş basılır, açılınca oyuğundan ışık sızar. Tehlike oyunun diliyle anlatılır.', 'En ağır görünen yön; her ekranda olursa göz yorar. Tuğla tuvalle çizildiği için çok kartlı ekranda pahalı.', 'Yaklaşık 6 dilim: duvar çerçevesi · düğmeler · pencereler · Ayarlar · Market ve Koleksiyon · Yarışma ve sonuç kartı.'] } };
-  var TUS = [['levha', 'Asılı levha', 'Oyundaki hâli (?takim=1). Simge 38 px, levhanın üstünde; halka yalnız asar ve oyundaki kalınlığını korur.'], ['genis', 'Geniş halka', 'Simge 31 px, halkanın içinde. Kenar inceldi: halka oyundakinden ince duruyor.']];
+  var TUS = [['genis', 'Geniş halka (seçilen, oyunda)', 'Oyundaki hâli (?takim=1). Simge 31 px, halkanın içinde rahat; kenar koşudaki halkanın kalınlığına yakın.'], ['levha', 'Asılı levha (seçilmedi)', 'Karşılaştırma için duruyor. Simge 38 px, levhanın üstünde; halka yalnız asar.']];
   var BOLUM = [['ayar', '1 · Ayarlar', 'Tuşlara, anahtara ve satırlara dokun. "Bağla" ve "Çevrimiçi verilerimi sil" kendi penceresini açar.'], ['sakla', '2 · Onay penceresi', 'Karartmaya ya da köşedeki çarpıya dokununca kapanır.'], ['sil', '3 · Tehlikeli onay', 'Silme sakin yerde ve ayrı renkte. Karartmaya dokunmak kapatmaz.'], ['odul', '4 · Ödül', 'Tek eylem, tek düğme.']];
   function sayfa() {
     var v = document.getElementById('vitrin');
