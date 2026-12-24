@@ -38,6 +38,8 @@ Yapılacaklar:
 
 Anahtar, parola ya da kimlik dosyası depoya konmaz, sohbete yapıştırılmaz.
 
+> Sıra kararı (24/12/2026): 1, 4, 5, 8'in ilk yarısı (Firebase'e iOS uygulaması) ve 9 hesap gerektirmez, bugün yapılabilir. 2–3'ün hata ayıklama imzası Android Studio'yu bekler. Kalanı mağaza hesaplarından sonra.
+
 **Android için** (Play hesabı açılınca biter)
 1. Firebase → Kimlik doğrulama → Google sağlayıcısı açık mı bakılır (web için açılmış olmalı).
 2. Google Cloud → Kimlik bilgileri → yeni **Android** istemcisi: paket adı `com.fundaymorninggames.hoook` ve SHA-1 parmak izi.
@@ -105,4 +107,4 @@ Oturuma `saglayici` alanı eklenir; eski oturumlarda yoksa `google` sayılır.
 | 4 | Apple iptal ucu ve testleri | Claude | — (gerçek deneme 6–10'dan sonra) | 1 oturum |
 | 5 | iPhone'da Apple ve Google | Mustafa + Claude | Mac, Apple üyeliği | 2–4 gün |
 
-1 ve 4 bugün başlayabilir. Android çıkışı 5'i beklemez.
+1 ve 4 bugün başlayabilir. İki platform birlikte çıkacağı için (karar, 24/12/2026) yayın 5'i de bekler. 5'in Google yarısı üyeliksiz denenir; Apple yarısı ücretli üyelik ister.

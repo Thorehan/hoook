@@ -1,6 +1,7 @@
 # Ana kola istekler · uygulamaya hazır görev metni
 
 > 24/12/2026, satırlar v0.99.169'a göre. Dal `magaza-hazirlik`; hiçbiri uygulanmadı, cihazda denenmedi. Her parça ayrı alınabilir. §5'teki metinleri Törehan onaylar.
+> **Çerçeve (Törehan, 24/12/2026): Android ve iOS birlikte çıkar.** §1–9 iki platform için de geçerlidir; yalnız iOS'a özgü olanlar §10'da.
 > Yeni Türkçe metinler `js/dil/en.js`'e de yazılır; karşılıkları aşağıda. Paket ayrımı her yerde aynı: `var PAKET = !!(window.KuyuPaket && window.KuyuPaket.yerel);` (web'de hep `false`).
 
 ## 1 · Reklam yükleniyor durumu (`js/screens.js`)
@@ -288,3 +289,57 @@ Kaynak: [Play](https://developer.android.com/distribute/google-play/resources/ic
 - ⚠ Derecelendirmenin ayrıntısı yönetmeliğe bırakılmış; yayımlandığını doğrulayamadık. Çıkıştan önce yeniden bakılır.
 
 Kaynak: [Play yaş tablosu](https://developer.android.com/distribute/age-appropriate-experiences/regional-protections) · [Play vergi](https://support.google.com/googleplay/android-developer/answer/138000).
+
+## 10 · iOS'a özgü işler (iki platform birlikte)
+
+Koddan okundu; iPhone'da hiçbiri denenmedi. Platform ayrımı tek yerden: `var IOS = PAKET && window.KuyuPaket.platform === 'ios';`. Web'de hep `false`.
+
+**Hazır olan, iş gerektirmeyen:** iPhone kökeni `capacitor://hoook.localhost` ayarda ve sunucu listesinde ([paket.md](paket.md) §5); servis çalışanı pakette kapalı; titreşim eklentiyle; dış bağlantılar sistem tarayıcısında; geri tuşu iPhone'da yok, her pencerenin görünen bir kapatma yolu olmalı.
+
+| # | Konu | Bugün | Yapılacak | Derleme gerekir mi |
+|---|---|---|---|---|
+| a | Güvenli alanlar | `viewport-fit=cover` ve 60'tan fazla `env(safe-area-inset-*)` var; en küçük ve çentikli boy cihazda görülmedi | 375×667 (çentiksiz) ve 402×874, 440×956 (üstte ada, altta çizgi) boylarında: puan, duraklatma, alt menü, sonuç düğmeleri. Tarayıcıda `env()` sıfırdır; üst 59, alt 34 px elle verilip bakılır ⚠ | Hayır; son bakış simülatörde |
+| b | Alt kenardan kaydırma | Koşuda ekranın tamamı dokunma alanı; en alttaki dokunuş iPhone'un ana ekran hareketine karışabilir | Alt 34 px'te dokunuşun geciktiğine ya da oyundan çıkardığına cihazda bakılır. Karışıyorsa kenar hareketi ikinci kaydırmaya ertelenir (iOS tarafında ayar) ⚠ | Evet |
+| c | Ses kesintisi | `js/game.js:231` yalnız `suspended` iken sesi açıyor. iOS'ta arama ya da Siri sonrası durum `interrupted` olabilir | Koşul `audio.state !== 'running' && audio.state !== 'closed'` olur; davranış web'de değişmez | Hayır |
+| d | Sessiz anahtarı | Bilinmiyor | Telefon sessizdeyken oyun sesi çıkıyor mu, başka uygulamanın müziğini kesiyor mu cihazda bakılır; istenen: sessizde sus, müziği kesme ⚠ | Evet |
+| e | Yazılarda platform adı | "(Android)" titreşim satırında (`index.html:415`), "Ana Ekrana Ekle" (`js/screens.js:3816`) | §3'teki düzeltmeler yeter. App Store sürümünde "Android" ve "Google Play" yazısı görünmemeli (inceleme kuralı 2.3.10 başka platform adını istemiyor); "Google ile bağla" kalır | Hayır |
+| f | Klavye | Ad, yedek kodu ve oda kodu kutuları | Klavye açılınca kutu görünür kalıyor mu, sayfa kapanınca yerine dönüyor mu | Evet |
+
+### Apple ile giriş düğmesi
+
+Kurallar ([Apple](https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple), [App Store 4.8](https://developer.apple.com/app-store/review/guidelines/), 24/12/2026):
+
+| Kural | Bizde ne demek |
+|---|---|
+| Öbür giriş düğmelerinden küçük olmaz, görmek için kaydırılmaz | Google ile **aynı boy ve genişlik**; 360×640'ta ikisi de ekranda. Öneri: iPhone'da Apple üstte |
+| En az 140×30 pt; çevresinde yüksekliğin 1/10'u boşluk | Bizim 48 px düğme yeter; araya en az 8 px |
+| Yalnız siyah, beyaz ya da siyah çerçeveli beyaz | Koyu zeminde **beyaz**. Krem, bakır, sert gölge ve kalın kontur bu düğmede yok |
+| Köşe yarıçapı serbest | Öbür düğmelerle aynı |
+| Yazı: "Sign in with Apple", "Sign up with Apple" ya da "Continue with Apple" | Girişte "Apple ile devam et" / "Continue with Apple"; iki ekranda aynı kalıp ⚠ Türkçe karşılık Apple'ın kendi düğmesinden doğrulanır |
+| Logo Apple'ın dosyasından, değiştirilmeden | Kendi çizimimiz ve simge ailesi kullanılmaz |
+| Özel düğmeyi inceleme ayrıca değerlendirir | Standart görünüşe yakın durulur |
+
+Google düğmesi de kendi kurallarında en az öbürleri kadar görünür olmalı ve renkli "G" değişmemeli ([Google](https://developers.google.com/identity/branding-guidelines)). İkisi eşit boyda olunca iki kural birlikte karşılanır.
+
+- **Yerleri:** `index.html:157` (giriş ekranı, bugün gizli) ve `js/hesap-ekran.js` → `yonet()`: "İlerlemeni sakla", "Oturumun kapandı", "Silme yarım kaldı". Bugün hepsinde yalnız Google var.
+- **Görünürlük:** Apple düğmesi yalnız `IOS` ve eklenti hazırken. Google düğmesi iki platformda.
+- **CSS:** `button.sosyal` üç görünüşte de (`arayuz.css:1207`, `cila.css:1323`, `takim.css`) kendi rengini veriyor; Apple düğmesine bunların ezmediği ayrı bir sınıf (`hs-apple`) gerekir.
+- **Metin:** `:91`'deki "E-postanı ve adını istemeyiz" pakette değişir ([giris-paket.md](giris-paket.md)).
+- **Hesapsız sınama:** eklenti yerine sahte nesne. Durumlar: başarı, vazgeçme, eklenti yok, belge süresi geçmiş, hesap dolu.
+
+### Satın alma (StoreKit)
+
+Akış ve ekranlar pass kolunun tasarımında (`docs/istisare-13-pass-satin-alma.md`); burada yalnız iPhone'un ana kola etkisi:
+- Fiyat ve dönem mağazadan okunur. Tutar satın alma ekranındaki **en belirgin** yazıdır ([Apple](https://developer.apple.com/app-store/subscriptions/)).
+- "Satın almayı geri yükle", Kullanım Koşulları ve Gizlilik aynı ekranda; geri yükleme Ayarlar'da da bulunur.
+- iPhone'da abonelik yalnız Apple'ın ödeme penceresiyle; ekranda web'den ya da Android'den satın almaya yönlendiren cümle yok. Kart öbür mağazadan açıksa yalnız "Kartın öbür telefonundaki mağazadan açık" yazar.
+- Aboneliği yönetme bağlantısı platforma göre değişir; `P.Browser` yerine App Store'un kendi penceresi açılıyor mu cihazda bakılır ⚠.
+- Oyuncunun onay beklediği durum (aile onayı) iPhone'da sık görülür: "Ödemen onaylanınca kartın açılacak" ekranı koşuyu kesmez.
+- Yerel mağaza dosyası (`.storekit`) Mac'te Xcode içinde açılır, depoya girer; içinde gizli bilgi yoktur. Ürün kimliği `hoook_season_pass_monthly`.
+
+### Bitti sayılır (hesapsız)
+
+1. `KuyuPaket.platform` `'ios'` gösterilen sahte ortamda: Apple düğmesi görünür, Android'e özgü yazı yok, satın alma ekranı sahte fiyatla açılır.
+2. Aynı ekranlar `'android'` ve web'de bugünkü gibi; Apple düğmesi yok.
+3. a maddesindeki üç boyda, elle verilen boşluklarla hiçbir düğme kesilmiyor, hepsi en az 44 px.
+4. Mac'te simülatör: açılış, kayıt, kapatıp açma, canlı maç bağlantısı (köken kabul ediliyor), test reklamı.

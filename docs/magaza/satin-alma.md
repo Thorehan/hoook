@@ -1,7 +1,7 @@
 # Aylık pass: mağaza tarafı
 
 > **Karar (Törehan, 24/12/2026):** sezon ve ücretli şerit ilk sürümde açık, pass aboneliği **gerçek parayla** satılır. Ücretsiz deneme ve ilk ay indirimi **yok**. **Fiyat açık** (Törehan + Mustafa).
-> Bu belge yalnız mağaza adımlarını anlatır. Satın alma akışı ve sunucu denetimi pass kolunda yazılıyor (`docs/istisare-13-pass-satin-alma.md`, dal `aylik-pass`; 24/12/2026'da henüz yoktu). Ürün adı, dönem ve ödüller için o belge esastır.
+> Bu belge yalnız mağaza adımlarını anlatır. Satın alma akışı ve sunucu denetimi pass kolunun tasarımında (`docs/istisare-13-pass-satin-alma.md`, dal `aylik-pass`; tasarım bitti, kod yok). Bu belgedeki adımların hepsi en sonda, hesaplar açılınca yapılır ([cikis-listesi.md](cikis-listesi.md) §4). Ürün adı, dönem ve ödüller için o belge esastır.
 > Kaynaklar 24/12/2026'da okundu. **⚠** doğrulanacak. Vergi tavsiyesi değildir. Kur 1 $ ≈ 51,45 TL.
 
 ## Kim ne yapar

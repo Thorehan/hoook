@@ -11,7 +11,7 @@ Yalnız **kişisel** Play hesabıyla ([hesaplar.md](hesaplar.md), Yol B). Kurulu
 - 13/11/2023'ten sonra açılan **kişisel** hesap, üretime geçmeden önce kapalı deneme yapmak zorunda: **en az 12 kişi, kesintisiz en az 14 gün** denemeye kayıtlı kalmalı. Kuruluş hesabı şartta geçmiyor.
 - Ayrılan kişi sayılmaz; geri dönerse 14 günü baştan başlar. Bu yüzden **18–20 kişi** çağrılır.
 - Süre dolunca Play Console'dan başvurulur; inceleme genelde 7 gün ya da daha kısa sürer. Başvuru soruları denemeyi ve ona göre ne değiştirdiğini sorar; yalnız adı yazılı 12 kişi yetmeyebilir.
-- iOS'ta böyle bir şart bulunmadı; TestFlight isteğe bağlıdır.
+- iOS'ta böyle bir şart bulunmadı. İki platform birlikte çıkacağı için TestFlight denemesi aynı 14 günde yapılır.
 
 ## Takvim (G = kapalı denemenin yayına girdiği gün)
 

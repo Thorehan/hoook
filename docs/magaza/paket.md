@@ -27,7 +27,7 @@ Android'e elle eklenenler: AdMob uygulama kimliği (TEST), `VIBRATE` izni, dikey
 
 **Sürümler:** kilitli sürümler Capacitor 9.1.1 ve AdMob eklentisi 9.0.0. 24/12/2026'da yayındaki son sürümler 9.2.1 ve 9.1.2. Kurulum günü bir kez yükseltilip sınanır; şimdi değiştirilmedi.
 
-**iOS:** `npx cap add ios` çalıştırılmadı; Mac'te **Xcode 27+** ile kurulur, en düşük iOS 16.
+**iOS:** `npx cap add ios` çalıştırılmadı; Mac'te **Xcode 27+** ile kurulur, en düşük iOS 16. **Karar (24/12/2026):** Android ile birlikte çıkar; hesap beklemeden Mac'te simülatör ve gerçek iPhone'da denenir ([cikis-listesi.md](cikis-listesi.md) §2, A2).
 
 **Pages ve kontrol.js etkilenmedi:** `kontrol.js` yalnız `js/`, `js/dil/`, `tools/` ve `index.html`/`sw.js` listesine bakar; `android/` ve `www/`'ye bakmaz. Pages `package.json`, `capacitor.config.json`, `android/` dosyalarını da yayınlar ama oyun bunları yüklemez (zararsız, gizli bilgi yok).
 
@@ -66,6 +66,8 @@ Kod okundu; düzeltilenler ✅, APK aşamasında cihazda bakılacaklar ☐.
 - Aynı web sürümünden ikinci bir paket gerekirse (yalnız yerel düzeltme) web sürümü de artırılır; kod asla elle düşürülmez.
 
 ## 4 · APK aşamasında yapılacaklar (sırayla)
+
+> 1–5 hesap gerektirmez (Aşama A2), 6–9 mağaza hesaplarından sonra (Aşama B). 11'in simülatör ve cihaz denemesi A2'de, TestFlight B'de. Sıra için [cikis-listesi.md](cikis-listesi.md) esastır.
 
 1. Android Studio (JDK ve Android SDK birlikte, birkaç GB) kurulur; Node ≥ 24.
 2. `npm install` → `npm run paket:android` (kopya + sürüm + `cap sync`).

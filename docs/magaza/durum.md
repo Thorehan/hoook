@@ -1,6 +1,6 @@
 # Mağaza hazırlığı · durum dökümü (24/12/2026, oyun v0.99.169)
 
-> Belgelerin son hâli 07/12'deki v0.99.64'e göreydi. Bu tablo o günden v0.99.169'a kadar neyin eskidiğini ve bugün nerede durduğumuzu gösterir. Sıradaki işler: [cikis-listesi.md](cikis-listesi.md).
+> Belgelerin son hâli 07/12'deki v0.99.64'e göreydi. Bu tablo o günden v0.99.169'a kadar neyin eskidiğini ve bugün nerede durduğumuzu gösterir. Sıradaki işler: [cikis-listesi.md](cikis-listesi.md). **Çerçeve kararı (24/12/2026):** Android ve iOS birlikte çıkar; hesap ve ödemeler en sonda.
 > Dış şartların hepsi 24/12/2026'da resmî sayfalardan okundu; bağlantılar ilgili belgede. Sayfalar çoğunlukla özetleyen bir araçla okundu: forma girerken ekrandaki metin esas alınır.
 
 ## Belgeler

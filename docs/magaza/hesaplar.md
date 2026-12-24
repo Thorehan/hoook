@@ -13,7 +13,7 @@
 | App Store'da satıcı | Şirketin yasal adı | **Kişinin yasal adı.** Stüdyo adı yazılamaz |
 | 12 kişi × 14 gün şartı | Yok | **Var** |
 | Hesaptan önceki bekleme | Şirketin kurulması + D-U-N-S: 30 güne kadar | Yok |
-| İlk çıkışa süre (bizim tahminimiz) | Şirket kurulduktan sonra **6–9 hafta** | Hesap açıldıktan sonra **6–8 hafta** |
+| İki platformun birlikte çıkışına süre (bizim tahminimiz) | Şirket kurulduktan sonra **8–12 hafta** | Hesap açıldıktan sonra **7–9 hafta** |
 | Mağaza ücretleri, ilk yıl | 25 + 99 = **124 $ (~6.380 TL)**; ayrıca alan adı ~10,5 $ (~540 TL) ve şirket giderleri | **124 $ (~6.380 TL)**; aktarırken Play'e 25 $ (~1.285 TL) daha |
 | Sonradan iş | Yok | Play'de uygulama aktarımı, Apple'da üyelik dönüşümü, AdMob'da yeni hesap |
 | Kazanç kime ödenir | Şirkete | Kişiye; aktarımdan önceki siparişler kişinin hesabında kalır |
@@ -25,9 +25,11 @@
 3. Yol A'da 12 kişi × 14 gün şartı ve üretim başvurusu düşer; D-U-N-S beklemesinin bir kısmı böyle geri kazanılır.
 4. Android Studio, hata ayıklama paketi, Google girişi ve mağaza görselleri hesap beklemeden ilerler.
 
+Hesaplar en sona bırakılsa da **yolun seçimi ve Yol A'da şirket ile D-U-N-S** mağaza ücreti istemez, ama en uzun beklemedir; erken başlarsa yayın öne gelir.
+
 **Yol B ne zaman daha iyi:** mali müşavir görüşmesinden sonra şirketin aylarca kurulmayacağı ya da hiç kurulmayacağı anlaşılırsa. O zaman hesap sahibinin adının ve adresinin görüneceği baştan kabul edilmeli.
 
-**Ara yol:** Apple'da bireysel üyelik sonradan kuruluşa **uygulama aktarmadan** çevrilebiliyor; Play'de bunun yazılı bir yolunu bulamadık. Şirket gecikirse yalnız iPhone denemesi için Apple üyeliği erken alınabilir.
+**Ara yol:** Apple'da bireysel üyelik sonradan kuruluşa **uygulama aktarmadan** çevrilebiliyor; Play'de bunun yazılı bir yolunu bulamadık. Şirket gecikirse yalnız iPhone denemesi için Apple üyeliği erken alınabilir; bu, "ödemeler en sonda" kararına istisna olur ve ayrıca sorulur.
 
 ## Yol A · Önce şirket
 
@@ -159,4 +161,4 @@ Kaynak: [uygulama aktarımı](https://support.google.com/googleplay/android-deve
 
 1. Mali müşavirden "şirket şu tarihte hazır olur" diye bir gün alındı mı?
 2. Alınamazsa hangi ortak kendi adının ve adresinin mağazada görünmesini kabul eder?
-3. iPhone sürümü Android ile aynı gün mü, birkaç hafta sonra mı?
+3. ~~iPhone sürümü Android ile aynı gün mü?~~ **Yanıtlandı (Törehan, 24/12/2026):** birlikte. Hesaplar ve ödemeler en sonda, tek seferde; takvim [cikis-listesi.md](cikis-listesi.md) §4.
