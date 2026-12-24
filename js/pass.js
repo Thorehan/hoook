@@ -2,6 +2,7 @@
    (ay ve gün anahtarı dışarıdan verilir, rank.js gibi). Tarayıcıda window.KuyuPass; Node'da require (tools/pass-test.js).
    Onaylı (Törehan 07/12, docs/istisare-12-pass.md):
    - Sezon takvim ayı (rank sezonuyla aynı gün döner). 30 basamak, her basamak 150 PP (eşit; ilk basamaklar ucuz değil).
+     Sezon kendi bedelini yazabilir (SEZONLAR → bedel): Şubat 2027 140 PP, çünkü 28 gün.
    - Pass puanı (PP) her moddan; en büyük pay görevde. Günlük tavan yok; her kaynakta puan azalır (PP tablosu).
    - İki şerit: ücretsiz (açık) ve ücretli (görünür, kilitli: "Mağaza sürümünde"; fiyat yok). Ücretli şeritte ayda 6 görünüm
      (1, 6, 12, 18, 24, 30); ücretsiz şeridin 30. basamağında ayın rozetinin sade hâli (ücretli şeritteki süslü hâli).
@@ -35,24 +36,27 @@
   var UCRETLI = [GR(0), AL(15), A(60), AL(15), A(60), GR(1), AL(15), A(60), AL(15), KT(), A(70), GR(2), AL(15), A(70), AL(15),
     A(70), AL(15), GR(3), A(80), AL(25), A(80), AL(15), A(80), GR(4), AL(15), A(90), AL(25), A(90), AL(15), GR(5)];
   // Sezonlar. gorunum: ücretli şeridin 6 görünümü (sıra: ip ya da alev, baş, çerçeve, yüz ya da sırt, rozet, karakter);
+  // bedel: basamak başına PP (yazılmazsa 150); ucretli: { basamak: ödül }, o ayın ücretli şeridinde UCRETLI'nin yerine geçer.
   // sade: ücretsiz şeridin 30. basamağındaki sade rozet. İçeriği henüz yazılmamış ay: görünüm yerleri "yakında" (id yok).
   var ON_SEZON = { ad: 'Kış Işığı', onSezon: true, adet: 15 };
   var SEZONLAR = {
-    '2027-01': { ad: 'Buz Feneri', gorunum: ['ip-kuzey', 'bas-kulaklik', 'cerceve-buz', 'yuz-kayak', 'rozet-kar', 'kr-buz'], sade: 'rozet-kar-sade' }
+    '2027-01': { ad: 'Buz Feneri', gorunum: ['ip-kuzey', 'bas-kulaklik', 'cerceve-buz', 'yuz-kayak', 'rozet-kar', 'kr-buz'], sade: 'rozet-kar-sade' },
+    '2027-02': { ad: 'Demirhane', gorunum: ['ip-kizgin', 'bas-siper', 'cerceve-demir', 'atki-cekic', 'rozet-ors', 'kr-pota'], sade: 'rozet-ors-sade', bedel: 140,
+      ucretli: { 10: KT() } } // ücretli 10. basamak Ocak'taki gibi kutu; kutu kaldırılırsa yalnız burası A(60) olur
   };
   var ILK_SEZON = '2027-01';
   // İçeriği yazılmamış ayın adı ayın kendisi ("Şubat sezonu başladı"); İngilizceleri js/dil/en.js'te var
   var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
   function sezon(ay) {
     var s = ay < ILK_SEZON ? ON_SEZON : SEZONLAR[ay] || { ad: AYLAR[+String(ay).slice(5, 7) - 1] || 'Sezon', gorunum: [] };
-    return { ay: ay, ad: s.ad, onSezon: !!s.onSezon, adet: s.adet || ADET, gorunum: s.gorunum || [], sade: s.sade || null };
+    return { ay: ay, ad: s.ad, onSezon: !!s.onSezon, adet: s.adet || ADET, bedel: s.bedel || BEDEL, gorunum: s.gorunum || [], sade: s.sade || null, ucretli: s.ucretli || {} };
   }
   // n. basamağın ödülleri (dizi). serit: 'u' ücretsiz | 'p' ücretli
   function odul(S, no, serit) {
     if (no < 1 || no > S.adet) return [];
     if (serit === 'p') {
       if (S.onSezon) return [];
-      var o = UCRETLI[no - 1];
+      var o = S.ucretli[no] || UCRETLI[no - 1];
       return [o.t === 'g' ? { t: 'g', id: S.gorunum[o.i] || null } : { t: o.t, n: o.n }];
     }
     var u = UCRETSIZ[no - 1], L = [{ t: u.t, n: u.n }];
@@ -64,9 +68,10 @@
     for (var no = 1; no <= S.adet; no++) odul(S, no, serit).forEach(function (o) { if (o.t === 'g') { if (o.id) t.g.push(o.id); } else t[o.t] += o.n; });
     return t;
   }
-  function basamak(pp, adet) { return Math.min(adet, Math.floor(Math.max(0, pp) / BEDEL)); }
+  function basamak(pp, adet, bedel) { return Math.min(adet, Math.floor(Math.max(0, pp) / (bedel || BEDEL))); }
 
   // ---------- kayıt ----------
+  var sonAy = ILK_SEZON; // son okunan kaydın sezonu (api.BEDEL için)
   function yeniKayit(ay) { return { ay: ay, pp: 0, alinan: { u: [], p: [] }, bugun: null, gorulen: 0, ozet: [], bekleyen: [], toplamPP: 0, aktif: false, bitis: null }; }
   function kayit(save, ay) {
     var p = save.pass;
@@ -76,6 +81,7 @@
     if (!Array.isArray(p.alinan.u)) p.alinan.u = []; if (!Array.isArray(p.alinan.p)) p.alinan.p = [];
     if (ay && ay > p.ay) gec(p, ay); // ay < p.ay: saat geri alındı, sezon geri gitmez
     else if (ay && ay >= EN_ERKEN && ayNo(p.ay) - ayNo(ay) >= 2) p.ay = ay; // saat aylarca ileri kaçmış, düzeldi: PP ve alınanlar aynı kalır, sezon o aya dek kilitlenmez
+    sonAy = p.ay;
     return p;
   }
   // Pass'in başladığı ay: bundan eski bir cihaz saati bozuktur (pili bitmiş telefon), ona göre geri gidilmez
@@ -83,7 +89,7 @@
   function ayNo(ay) { return +ay.slice(0, 4) * 12 + +ay.slice(5, 7); }
   // Sezon geçişi: alınmamış ücretsiz (ve pass varsa ücretli) ödüller bekleyene; şerit sıfırlanır
   function gec(p, ay) {
-    var S = sezon(p.ay), b = basamak(p.pp, S.adet), L = [];
+    var S = sezon(p.ay), b = basamak(p.pp, S.adet, S.bedel), L = [];
     for (var no = 1; no <= b; no++) {
       if (p.alinan.u.indexOf(no) < 0) L = L.concat(odul(S, no, 'u'));
       if (p.aktif && p.alinan.p.indexOf(no) < 0) L = L.concat(odul(S, no, 'p'));
@@ -103,7 +109,7 @@
   function olay(save, ay, gun, tur, v) {
     v = v || {};
     var p = kayit(save, ay), S = sezon(p.ay), g = gunSayac(p, gun), pp = 0;
-    var once = { basamak: basamak(p.pp, S.adet), pp: p.pp };
+    var once = { basamak: basamak(p.pp, S.adet, S.bedel), pp: p.pp };
     if (tur === 'gorev') pp = PP.gorev[v.tier] || 0;
     else if (tur === 'bolum') pp = (v.yeni ? PP.bolumYeni : 0) + PP.madalya * Math.max(0, v.madalya || 0);
     else if (tur === 'gunluk') {
@@ -118,13 +124,13 @@
     }
     pp = Math.max(0, Math.floor(pp));
     p.pp += pp; p.toplamPP += pp;
-    return { pp: pp, once: once, sonra: { basamak: basamak(p.pp, S.adet), pp: p.pp }, adet: S.adet };
+    return { pp: pp, once: once, sonra: { basamak: basamak(p.pp, S.adet, S.bedel), pp: p.pp }, adet: S.adet };
   }
 
   // ---------- durum ve ödül alma ----------
   function alinmis(p, serit, no) { return p.alinan[serit].indexOf(no) >= 0; }
   function durum(save, ay) {
-    var p = kayit(save, ay), S = sezon(p.ay), b = basamak(p.pp, S.adet), hazir = 0, adimlar = [];
+    var p = kayit(save, ay), S = sezon(p.ay), b = basamak(p.pp, S.adet, S.bedel), hazir = 0, adimlar = [];
     for (var no = 1; no <= S.adet; no++) {
       var ua = alinmis(p, 'u', no), pa = alinmis(p, 'p', no);
       if (no <= b && !ua) hazir++;
@@ -132,8 +138,8 @@
       adimlar.push({ no: no, gecti: no <= b, u: odul(S, no, 'u'), p: odul(S, no, 'p'), uAlindi: ua, pAlindi: pa });
     }
     var tamam = b >= S.adet;
-    return { ay: p.ay, ad: S.ad, onSezon: S.onSezon, adet: S.adet, bedel: BEDEL, pp: p.pp, basamak: b, tamam: tamam,
-      icinde: tamam ? BEDEL : p.pp - b * BEDEL, oran: tamam ? 1 : (p.pp - b * BEDEL) / BEDEL, hazir: hazir, aktif: !!p.aktif,
+    return { ay: p.ay, ad: S.ad, onSezon: S.onSezon, adet: S.adet, bedel: S.bedel, pp: p.pp, basamak: b, tamam: tamam,
+      icinde: tamam ? S.bedel : p.pp - b * S.bedel, oran: tamam ? 1 : (p.pp - b * S.bedel) / S.bedel, hazir: hazir, aktif: !!p.aktif,
       gorunum: S.gorunum.slice(), sade: S.sade, adimlar: adimlar, toplamU: toplam(S, 'u'), toplamP: toplam(S, 'p') };
   }
   // Ödülleri ver (dizi). Döner: verilenler (kutu sonucu ile). Görünüm dolaba eklenir, kuşanmak oyuncunun seçimi.
@@ -150,7 +156,7 @@
   // Bir basamağın ödülünü al. Döner: { ok, verilen } ya da { ok: false, neden }
   function al(save, ay, gun, no, serit, rnd) {
     serit = serit === 'p' ? 'p' : 'u';
-    var p = kayit(save, ay), S = sezon(p.ay), b = basamak(p.pp, S.adet);
+    var p = kayit(save, ay), S = sezon(p.ay), b = basamak(p.pp, S.adet, S.bedel);
     if (no < 1 || no > S.adet) return { ok: false, neden: 'yok' };
     if (no > b) return { ok: false, neden: 'gelecek' };
     if (alinmis(p, serit, no)) return { ok: false, neden: 'alindi' };
@@ -176,14 +182,16 @@
   // ---------- basamak anı (ana ekranda asılı etiket) ----------
   // yeni: son gösterilenden sonra geçilen basamak sayısı (0 ise etiket yok)
   function anDurum(save, ay) { var d = durum(save, ay), p = save.pass; return { yeni: Math.max(0, d.basamak - (p.gorulen || 0)), basamak: d.basamak, hazir: d.hazir, d: d }; }
-  function anGordu(save, ay) { var p = kayit(save, ay); p.gorulen = basamak(p.pp, sezon(p.ay).adet); }
+  function anGordu(save, ay) { var p = kayit(save, ay); var S = sezon(p.ay); p.gorulen = basamak(p.pp, S.adet, S.bedel); }
   // Sezon Türkiye saatiyle döner (Günlük Kuyu ve canlı Ranked gibi; 24/12): telefonun saat dilimi ayı ve kalan günü değiştirmez
   var GUN_KAYMA = 3 * 3600e3;
   function ayAnahtar(t) { return new Date(+t + GUN_KAYMA).toISOString().slice(0, 7); }
   function kalanGun(t) { var d = new Date(+t + GUN_KAYMA); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate() - d.getUTCDate() + 1; }
 
-  var api = { BEDEL: BEDEL, ADET: ADET, PP: PP, UCRETSIZ: UCRETSIZ, UCRETLI: UCRETLI, SEZONLAR: SEZONLAR, ON_SEZON: ON_SEZON, ILK_SEZON: ILK_SEZON,
+  var api = { ADET: ADET, PP: PP, UCRETSIZ: UCRETSIZ, UCRETLI: UCRETLI, SEZONLAR: SEZONLAR, ON_SEZON: ON_SEZON, ILK_SEZON: ILK_SEZON,
     sezon: sezon, odul: odul, toplam: toplam, basamak: basamak, kayit: kayit, olay: olay, durum: durum, ver: ver, al: al, hepsiniAl: hepsiniAl,
     bekleyenSon: bekleyenSon, sonAl: sonAl, anDurum: anDurum, anGordu: anGordu, ayAnahtar: ayAnahtar, kalanGun: kalanGun, kapismaKat: kapismaKat };
+  // js/game.js'in sonuç kartı PASS.BEDEL'i okur: son okunan kaydın sezonunun bedeli (sayfada tek kayıt var). Yeni kod durum().bedel kullansın.
+  Object.defineProperty(api, 'BEDEL', { enumerable: true, get: function () { return sezon(sonAy).bedel; } });
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KuyuPass = api;
 })(typeof window !== 'undefined' ? window : this);

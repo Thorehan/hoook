@@ -142,3 +142,12 @@ Yedi çizimden üçü (ip, iki rozet) renk ve amblem seçmeye iner, çerçeve ya
 - Gerçek telefonda bakılmadı; masaüstünde 1240 ve 375 px genişlikte bakıldı.
 - Eskiz temalarda baş, yüz, sırt ve çerçeve yalnız ad; çizilmedi.
 - İngilizce adlar ana dili İngilizce birine okutulmadı.
+
+## Karar ve uygulama (24/12/2026)
+
+Törehan Şubat için **Demirhane**'yi seçti; basamak 140 PP, ödül tablosu Ocak ile aynı. Uygulandı (dal `aylik-pass`, sürüm artmadı). Mart teması ve kutu kararı açık.
+
+- Çizimler `js/karakter.js` içinde tek blokta; katalog `js/ekonomi.js`; sezon `js/pass.js` → `SEZONLAR['2027-02']`.
+- Bedel artık sezona ait (`bedel`), yazılmazsa 150. 10. basamaktaki kutu `ucretli: { 10: … }` satırından değişir.
+- Vitrindeki çizimden fark: çerçevenin orta damlası kısaldı (profil resminde altı kesiliyordu); Pota'nın kabarcığı ve kıvılcımları büyüyüp küçülmüyor.
+- Görüntüler `docs/istisare-13/demirhane/`. Test: `node tools/pass-test.js` (9b).
