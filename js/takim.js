@@ -390,7 +390,7 @@
     (v.rekor || []).forEach(function (r) { if (r) ekle(r.ik, r.y, r.a + ', ' + tx('REKOR'), 'rekor'); });
     if (k.ates > 0) ekle(I.e('ates', 22), '+' + k.ates, tx('+{n} ateşböceği', { n: k.ates }));
     if (k.altin > 0) ekle(I.svg('sikke', '', 22), '+' + k.altin, tx('+{n} altın', { n: k.altin }));
-    if (k.pp > 0 && !k.cubuk) ekle(I.al('kar', { boy: 22 }), tx('+{n} PP', { n: k.pp }), tx('+{n} PP', { n: k.pp }));
+    if (k.pp > 0 && !k.cubuk) ekle(I.al(k.ppIk || 'sezon', { boy: 22 }), tx('+{n} PP', { n: k.pp }), tx('+{n} PP', { n: k.pp }));
     if (k.gorev) { var g = k.gorev === 1 ? tx('1 görev') : tx('{n} görev', { n: k.gorev }); ekle(I.al('m-gorev', { boy: 22 }), g, g); }
     if (k.basarim) { var b = k.basarim === 1 ? tx('1 başarım') : tx('{n} başarım', { n: k.basarim }); ekle(I.al('m-basarim', { boy: 22 }), b, b); }
     return v.bas + (h.b || h.k ? '<p class="s2-h">' + (h.b || '') + (h.k ? '<small>' + h.k + '</small>' : '') + '</p>' : '') + (v.ust || '') +

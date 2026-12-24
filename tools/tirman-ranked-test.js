@@ -313,6 +313,7 @@ async function baytTesti() {
   const SIRA = [['function sezonBak(sirada) {', 'function sezonBak() {'], ["    if (!o && !ps) { anBak(); return; }\n    if (sirada !== true) { if (anada()) SIRA.pencere('sezon', function () { sezonBak(true); }, anada); return; } // v0.99.153: açık pencere kapanınca\n", "    if ((!o && !ps) || current !== 'ekAna' || pencereAcik('girisKatman') || pencereAcik('altinKatman') || pencereAcik('sezonKatman') || pencereAcik('kutuKatman')) { if (!o && !ps) anBak(); return; }\n"]];
   ok(SIRA.every(([y]) => ekran.split(y).length === 2), 'sezon sonu sırası bilinen satırlarda');
   SIRA.push(["IK.svg('sikke', '', 18) + tx('Sezon ödülü", "IK.svg('sikke') + tx('Sezon ödülü"]); // v0.99.168: simgenin boyu
+  for (const [y, e] of [[`alt="">' : sezonIk(S.simge);`, `alt="">' : KAR_SVG;`], ["'<li>' + sezonIk(S.simge) + ad", "'<li>' + KAR_SVG + ad"], ["innerHTML = sezonIk(d.simge) + '<span>'", "innerHTML = KAR_SVG + '<span>'"]]) { ok(ekran.split(y).length === 2, 'sezon işareti bilinen satırda: ' + y); SIRA.push([y, e]); } // v0.99.173: kar tanesi yerine sezonun işareti
   const f2 = farkli(SIRA.reduce((x, [y, e]) => x.replace(y, () => e), ekran), eskiEkran, ['rankSayfa', 'rankProfil', 'sezonBak', 'kapRanked', 'kapBasla']);
   ok(!f2.length, 'bugünkü Ranked\'in ekran kodu aynı' + (f2.length ? ' (farklı: ' + f2 + ')' : ''));
   // v0.99.134: canlı tırmanmanın dokunuş kaydı (js/kayit.js) çıkarılınca kalanı aynı mı

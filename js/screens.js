@@ -614,7 +614,7 @@
     if (ps) {
       // sezonun simgesi: sade rozet (ücretsiz şeridin 30. basamağı); ön sezonda rozet yok, kar tanesi
       var S = G.passSezon(ps.ay), rz = !ps.onSezon && S.sade ? EK.item(S.sade) : null;
-      $('sezonPassRozet').innerHTML = rz ? '<img src="' + resim(rz) + '" alt="">' : KAR_SVG;
+      $('sezonPassRozet').innerHTML = rz ? '<img src="' + resim(rz) + '" alt="">' : sezonIk(S.simge);
       $('sezonPassBaslik').textContent = tx(ps.onSezon ? '{ad} ön sezonu bitti' : '{ad} sezonu bitti', { ad: tx(ps.ad) });
       var top = { a: 0, al: 0, kutu: 0, g: [] };
       ps.odul.forEach(function (x) { if (x.t === 'g') top.g.push(EK.item(x.id).ad); else top[x.t] += x.n; });
@@ -623,14 +623,14 @@
       if (top.a) L.push('<li><i class="ikon-ates" aria-hidden="true"></i>' + tx('Ateşböceği') + '<b>+' + top.a + '</b></li>');
       if (top.al) L.push('<li>' + IK.svg('sikke') + tx('Altın') + '<b>+' + top.al + '</b></li>');
       if (top.kutu) L.push('<li>' + IK.svg('hediye') + tx('Kutu') + '<b>' + top.kutu + '</b></li>');
-      top.g.forEach(function (ad) { L.push('<li>' + KAR_SVG + ad + '<b>' + tx('Koleksiyon\'da') + '</b></li>'); });
+      top.g.forEach(function (ad) { L.push('<li>' + sezonIk(S.simge) + ad + '<b>' + tx('Koleksiyon\'da') + '</b></li>'); });
       $('sezonPassListe').innerHTML = L.join('');
       $('sezonPassListe').hidden = !L.length;
     }
     $('sezonBaslik').textContent = ps ? tx('{ay} bitti', { ay: ayAd(ps.ay) }) : tx('Sezon bitti!');
     var yeniAd = d ? tx(d.onSezon ? 'Ön sezon · {ad}' : '{ad} sezonu', { ad: tx(d.ad) }) : null;
     $('sezonYeniSatir').hidden = !d;
-    if (d) $('sezonYeniSatir').innerHTML = KAR_SVG + '<span>' + tx('{s} başladı', { s: yeniAd }) + '</span><b>0/' + d.adet + '</b>';
+    if (d) $('sezonYeniSatir').innerHTML = sezonIk(d.simge) + '<span>' + tx('{s} başladı', { s: yeniAd }) + '</span><b>0/' + d.adet + '</b>';
     $('sezonAl').textContent = d ? tx('{ay} sezonuna bak', { ay: ayAd(d.ay) }) : tx('Ödülü al');
     $('sezonKapat').hidden = !d;
     pencereAc('sezonKatman');
@@ -858,7 +858,7 @@
   // Ana ekrana yeni öğe yok: "Bugün" kartının köşesinde basamak rozeti (ödül hazırsa sarı, salınır; kırmızı nokta yerine),
   // Bugün sayfasının üstünde sezon satırı, ayrı şerit sayfası (ekPass), kilitli sezon kartı, ana ekranda üstten inen basamak
   // etiketi, rank ödülüyle tek sezon sonu kartı. Kademeli açılışta Görevler'le (5. bölüm) açılır. Yükleniyor yok (yerel kayıt).
-  var KAR_SVG = IK.al('kar');
+  function sezonIk(simge) { return IK.al(simge) || IK.al('sezon'); } // sezonun küçük işareti (js/pass.js → simge; v0.99.173, eskiden hep kar tanesi)
   function yay(oran, boy, kal, renk) {
     var r = boy / 2 - kal / 2, c = 2 * Math.PI * r, o = Math.max(0, Math.min(1, oran || 0));
     return '<svg class="ps-yay" viewBox="0 0 ' + boy + ' ' + boy + '" aria-hidden="true"><circle cx="' + boy / 2 + '" cy="' + boy / 2 + '" r="' + r + '" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="' + kal + '"/>' +
@@ -921,7 +921,7 @@
     $('passBaslik').textContent = tx(d.onSezon ? 'Ön sezon' : 'Sezon');
     var ust = (d.onSezon ? tx('{ay} ön sezonu', { ay: ayAd(d.ay) }) : tx('{ay} sezonu', { ay: ayAd(d.ay) })) + ' · ' + tx(d.kalan === 1 ? 'son gün' : '{n} gün kaldı', { n: d.kalan }) + ' · ' + d.basamak + '/' + d.adet;
     var haplar = [[tx('Görevler'), P.gorev[0] + '–' + P.gorev[2]], [tx('Yeni bölüm'), P.bolumYeni], [tx('Madalya'), P.madalya], [tx('Günlük'), P.gunlukKosu[0]], [tx('Haftalık'), P.haftalikKosu[0]], [tx('Kapışma'), P.kapisma.yenik + '–' + P.kapisma.galip]];
-    h += '<div class="ps-bas"><div class="ps-bas-ust"><span class="ps-halka buyuk">' + yay(d.basamak / d.adet, 52, 5) + '<b>' + d.basamak + '</b></span><span class="ps-bas-yazi"><h3>' + tx(d.ad) + '</h3><small>' + ust + '</small></span>' + KAR_SVG + '</div>' +
+    h += '<div class="ps-bas"><div class="ps-bas-ust"><span class="ps-halka buyuk">' + yay(d.basamak / d.adet, 52, 5) + '<b>' + d.basamak + '</b></span><span class="ps-bas-yazi"><h3>' + tx(d.ad) + '</h3><small>' + ust + '</small></span>' + sezonIk(d.simge) + '</div>' +
       '<div class="ps-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + d.bedel + '" aria-valuenow="' + d.icinde + '"><i style="width:' + (d.oran * 100).toFixed(1) + '%"></i><span>' + (d.tamam ? tx('Şerit tamam · {n} PP', { n: d.pp }) : tx('{a} / {b} PP', { a: d.icinde, b: d.bedel })) + '</span></div>' +
       '<div class="ps-kaynak">' + (d.pp === 0 ? '<span class="ilk">' + tx('Bugün bir görev yap: +{n} PP', { n: P.gorev[0] }) + '</span>' : '') + haplar.map(function (x) { return '<span>' + x[0] + ' <b>' + x[1] + '</b></span>'; }).join('') + '</div></div>';
     h += '<div class="ps-sutun"><span class="u">' + tx('Ücretsiz') + '</span><i></i><button type="button" class="p" id="passSutunP">' + IK.svg('kilit', '', 18) + tx(d.onSezon ? 'Ocak\'ta' : 'Sezon kartı') + '</button></div>';
@@ -984,7 +984,7 @@
     $('passKilitIzgara').innerHTML = gor.map(function (id) { var it = EK.item(id); return it ? '<button type="button" class="pk-gor" data-kol="' + id + '" aria-label="' + tx('{ad}, önizle', { ad: it.ad }) + '"><img src="' + resim(it, 54) + '" alt=""><small>' + it.ad + '</small></button>' : ''; }).join('');
     $('passKilitListe').innerHTML = '<li>' + IK.svg('kilit') + tx('Kartı alınca geçtiğin basamakların ödülleri hemen verilir') + '</li>' +
       '<li><i class="ikon-ates" aria-hidden="true"></i>' + tx('Günlük ve Haftalık Kuyu\'da deneme sınırı ve hak videosu yok') + '</li>' +
-      '<li>' + KAR_SVG + tx('Sezon görünümleri Market\'te satılmaz') + '</li>';
+      '<li>' + sezonIk((S || d).simge) + tx('Sezon görünümleri Market\'te satılmaz') + '</li>';
     pencereAc('passKatman');
     $('passKilitTamam').focus({ preventScroll: true });
   }

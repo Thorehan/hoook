@@ -41,18 +41,19 @@
   // Sezonlar. gorunum: ücretli şeridin 6 görünümü (sıra: ip ya da alev, baş, çerçeve, yüz ya da sırt, rozet, karakter);
   // bedel: basamak başına PP (yazılmazsa 150).
   // sade: ücretsiz şeridin 30. basamağındaki sade rozet. İçeriği henüz yazılmamış ay: görünüm yerleri "yakında" (id yok).
-  var ON_SEZON = { ad: 'Kış Işığı', onSezon: true, adet: 15 };
+  // simge: sezonun küçük işareti, js/ikon.js'teki çizim adı (v0.99.173); yazılmazsa 'sezon' (fener)
+  var ON_SEZON = { ad: 'Kış Işığı', onSezon: true, adet: 15, simge: 'kar' };
   var SEZONLAR = {
-    '2027-01': { ad: 'Buz Feneri', gorunum: ['ip-kuzey', 'bas-kulaklik', 'cerceve-buz', 'yuz-kayak', 'rozet-kar', 'kr-buz'], sade: 'rozet-kar-sade' },
-    '2027-02': { ad: 'Demirhane', gorunum: ['ip-kizgin', 'bas-siper', 'cerceve-demir', 'atki-cekic', 'rozet-ors', 'kr-pota'], sade: 'rozet-ors-sade', bedel: 140 },
-    '2027-03': { ad: 'Kristal Bahçe', gorunum: ['ip-sarmasik', 'bas-cicektac', 'cerceve-kristaldal', 'yuz-yaprakmonokl', 'rozet-kristalcicek', 'kr-tomurcuk'], sade: 'rozet-kristalcicek-sade' }
+    '2027-01': { ad: 'Buz Feneri', gorunum: ['ip-kuzey', 'bas-kulaklik', 'cerceve-buz', 'yuz-kayak', 'rozet-kar', 'kr-buz'], sade: 'rozet-kar-sade', simge: 'kar' },
+    '2027-02': { ad: 'Demirhane', gorunum: ['ip-kizgin', 'bas-siper', 'cerceve-demir', 'atki-cekic', 'rozet-ors', 'kr-pota'], sade: 'rozet-ors-sade', simge: 'ors', bedel: 140 },
+    '2027-03': { ad: 'Kristal Bahçe', gorunum: ['ip-sarmasik', 'bas-cicektac', 'cerceve-kristaldal', 'yuz-yaprakmonokl', 'rozet-kristalcicek', 'kr-tomurcuk'], sade: 'rozet-kristalcicek-sade', simge: 'cicek' }
   };
   var ILK_SEZON = '2027-01';
   // İçeriği yazılmamış ayın adı ayın kendisi ("Şubat sezonu başladı"); İngilizceleri js/dil/en.js'te var
   var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
   function sezon(ay) {
     var s = ay < ILK_SEZON ? ON_SEZON : SEZONLAR[ay] || { ad: AYLAR[+String(ay).slice(5, 7) - 1] || 'Sezon', gorunum: [] };
-    return { ay: ay, ad: s.ad, onSezon: !!s.onSezon, adet: s.adet || ADET, bedel: s.bedel || BEDEL, gorunum: s.gorunum || [], sade: s.sade || null };
+    return { ay: ay, ad: s.ad, onSezon: !!s.onSezon, adet: s.adet || ADET, bedel: s.bedel || BEDEL, gorunum: s.gorunum || [], sade: s.sade || null, simge: s.simge || 'sezon' };
   }
   // n. basamağın ödülleri (dizi). serit: 'u' ücretsiz | 'p' ücretli
   function odul(S, no, serit) {
@@ -143,7 +144,7 @@
     var tamam = b >= S.adet;
     return { ay: p.ay, ad: S.ad, onSezon: S.onSezon, adet: S.adet, bedel: S.bedel, pp: p.pp, basamak: b, tamam: tamam,
       icinde: tamam ? S.bedel : p.pp - b * S.bedel, oran: tamam ? 1 : (p.pp - b * S.bedel) / S.bedel, hazir: hazir, aktif: !!p.aktif,
-      gorunum: S.gorunum.slice(), sade: S.sade, adimlar: adimlar, toplamU: toplam(S, 'u'), toplamP: toplam(S, 'p') };
+      gorunum: S.gorunum.slice(), sade: S.sade, simge: S.simge, adimlar: adimlar, toplamU: toplam(S, 'u'), toplamP: toplam(S, 'p') };
   }
   // Ödülleri ver (dizi). Döner: verilenler (kutu sonucu ile). Görünüm dolaba eklenir, kuşanmak oyuncunun seçimi.
   function ver(save, L, gun, rnd) {

@@ -383,7 +383,8 @@
     persist();
     return r;
   }
-  var KAR_IK = IKA('kar');
+  function sezonSimge() { return PASS.sezon((save.pass && save.pass.ay) || passAy()).simge; }
+  function sezonIk() { return IKA(sezonSimge()); } // sezonun küçük işareti (v0.99.173)
   function passOran(o) { var B = PASS.BEDEL; return o.basamak >= passKos.adet ? 1 : (o.pp - o.basamak * B) / B; }
   function passIcYazi(o) { var B = PASS.BEDEL; return o.basamak >= passKos.adet ? passKos.adet + '/' + passKos.adet : (o.pp - o.basamak * B) + '/' + B; }
   // Sonuç kartı satırı (kar tanesi, +PP, çubuk, basamak); PP yoksa ya da pass kilitliyse boş
@@ -391,10 +392,10 @@
     if (!passKos || passKos.pp <= 0 || !passAcik()) return '';
     var o = passKos.once;
     // v0.99.83: yeni görünüşte basamak yazısı çubuğun dışında (3/150 çubuğa sığmıyordu), kimlikler aynı (passOynat)
-    if (O4) return '<div class="pass-sonuc o4p" id="passSonuc" role="img" aria-label="' + dl('Sezon: +{n} PP, {b}. basamak', { n: passKos.pp, b: passKos.sonra.basamak }) + '">' + KAR_IK +
+    if (O4) return '<div class="pass-sonuc o4p" id="passSonuc" role="img" aria-label="' + dl('Sezon: +{n} PP, {b}. basamak', { n: passKos.pp, b: passKos.sonra.basamak }) + '">' + sezonIk() +
       '<b class="ps-pp">' + dl('+{n} PP', { n: passKos.pp }) + '</b><span class="ps-cubuk"><i id="psDolu" style="width:' + (passOran(o) * 100).toFixed(1) + '%"></i></span><span class="ps-yazi" id="psYazi">' + passIcYazi(o) + '</span>' +
       '<b class="ps-no" id="psNo">' + o.basamak + '</b></div>';
-    return '<div class="pass-sonuc" id="passSonuc" role="img" aria-label="' + dl('Sezon: +{n} PP, {b}. basamak', { n: passKos.pp, b: passKos.sonra.basamak }) + '">' + KAR_IK +
+    return '<div class="pass-sonuc" id="passSonuc" role="img" aria-label="' + dl('Sezon: +{n} PP, {b}. basamak', { n: passKos.pp, b: passKos.sonra.basamak }) + '">' + sezonIk() +
       '<b class="ps-pp">' + dl('+{n} PP', { n: passKos.pp }) + '</b><span class="ps-cubuk"><i id="psDolu" style="width:' + (passOran(o) * 100).toFixed(1) + '%"></i><span id="psYazi">' + passIcYazi(o) + '</span></span>' +
       '<b class="ps-no" id="psNo">' + o.basamak + '</b></div>';
   }
@@ -4565,7 +4566,7 @@
   function kazancSayi(r, ates, al, ek) {
     var ac = !!(passKos && passKos.pp > 0 && passAcik());
     return { ates: (ates || 0) + (r.kralice || 0) + (ek || 0) + r.ach.reduce(function (t, a) { return t + (a.ates || 0); }, 0), altin: al ? al.n : 0, gorev: r.missions.length, basarim: r.ach.length,
-      pp: ac ? passKos.pp : 0, cubuk: ac && passKos.sonra.basamak > passKos.once.basamak ? passSatir() : '' };
+      pp: ac ? passKos.pp : 0, ppIk: ac ? sezonSimge() : null, cubuk: ac && passKos.sonra.basamak > passKos.once.basamak ? passSatir() : '' };
   }
   function kazanimHtml(r, ates, al, hepsi) { // hepsi: S2'nin Ayrıntı listesi (kısaltma yok); { yildiz: n } yıldız ödülü
     var items = [];

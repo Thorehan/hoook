@@ -275,6 +275,10 @@
   // h-/e-: index.html · s-/b-/hr-/y-/sr-: js/screens.js · m-: js/game.js · a-/p-: js/takim.js (24/12/2026'ya kadarki ayarlar ve panel simgeleri)
   var O = {
     'kar': '<svg class="ps-kar" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#15112a" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g><g stroke="#bfeaff" stroke-width="1.2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g></svg>',
+    // sezonların küçük işareti (js/pass.js → simge; v0.99.173): kar Ocak, ors Şubat, cicek Mart, sezon içeriği yazılmamış ay
+    'ors': '<svg class="ps-kar" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.500h5V8h14.500q-.500 4.500-5.500 5.500v2l3 2.500V21H6v-3l3-2.500v-2Q3.500 13 2 9.500z" fill="#a3a2ba" stroke="#15112a" stroke-width="1.600" stroke-linejoin="round"/><path d="M13 1.500l1 2.300 2.300 1-2.300 1-1 2.200-1-2.200-2.300-1 2.300-1z" fill="#ff9a3c"/></svg>',
+    'cicek': '<svg class="ps-kar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11L15.6 6.3L12 1.6L8.4 6.3zM12.9 11.5L18.8 12.3L21 6.8L15.2 6zM12.9 12.5L15.2 18L21 17.2L18.8 11.7zM12 13L8.4 17.7L12 22.4L15.6 17.7zM11.1 12.5L5.2 11.7L3 17.2L8.8 18zM11.1 11.5L8.8 6L3 6.8L5.2 12.3z" fill="#c9b3ff" stroke="#15112a" stroke-width="1.300" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.600" fill="#ffb648" stroke="#15112a" stroke-width="1"/></svg>',
+    'sezon': '<svg class="ps-kar" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 6a3.500 3.500 0 0 1 7 0" fill="none" stroke="#f8ead0" stroke-width="1.600"/><path d="M6.500 9h11v9h-11z" fill="#ffd98c" stroke="#15112a" stroke-width="1.400"/><path d="M12 10.500q2.600 2.600 2.600 4.300a2.600 2.600 0 0 1-5.200 0q0-1.700 2.600-4.300z" fill="#ff7f33"/><path d="M7.500 5.500h9L19 9H5zM5 18h14v3.500H5z" fill="#d9924b" stroke="#15112a" stroke-width="1.400" stroke-linejoin="round"/></svg>',
     'sesKapali': '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8h3l4-3v10l-4-3H4z" fill="currentColor"/><path d="M14 8l4 4M18 8l-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     'sesAcik': '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8h3l4-3v10l-4-3H4z" fill="currentColor"/><path d="M14 7.5c1.2 1.3 1.2 3.7 0 5M16.3 5.5c2.3 2.5 2.3 6.5 0 9" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
     'm-tam': '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l1.2 3.8L11 6 7.2 7.2 6 11 4.8 7.2 1 6l3.8-1.2z" fill="currentColor"/></svg>',
@@ -408,7 +412,7 @@
   // Yalnız ?takim=1. Aile tek yerde seçilir (AILE); aynı ad iki ailede de vardır. CK: 20 px ve altı için sadeleştirilmiş ikinci çizim;
   // CK'de olmayan simgenin küçüğü, .ay sınıflı ayrıntıları atılmış hâlidir.
   // Çizimler sayfada bir kez durur (sembol), her simge onu <use> ile gösterir: eski görünüşlerin ".x svg path" renk kuralları içine işlemez.
-  var CT = { k: '#160c18', krem: '#f8ead0', kemik: '#cdbda2', bakir: '#d9924b', oyuk: '#6b3416', kor: '#ff7f33', amber: '#ffb648', ates: '#e8f27c', altin: '#f5b93f', buz: '#a9e2f5', yesil: '#a6d96c', su: '#6fd3d0' };
+  var CT = { k: '#160c18', krem: '#f8ead0', kemik: '#cdbda2', bakir: '#d9924b', oyuk: '#6b3416', kor: '#ff7f33', amber: '#ffb648', ates: '#e8f27c', altin: '#f5b93f', buz: '#a9e2f5', lila: '#c9b3ff', yesil: '#a6d96c', su: '#6fd3d0' };
   var CC = AILE !== 'c' ? null : (function () {
     var KR = CT.krem, BK = CT.bakir, KO = CT.kor, AM = CT.amber, k = CT.k, KAD = 'var(--ik-kademe, ' + CT.bakir + ')', LV = 'var(--ik-levha, ' + CT.bakir + ')', BOS = '#c2a482'; // üç renk yerinden gelir (css/takim.css): başarımın kademesi, Oyna'nın ve video levhasının zemini
     function n(x) { return +x.toFixed(2); }
@@ -437,6 +441,8 @@
       kutu: dolu('M5 23v-3Q5 7 18 7h12q13 0 13 13v3z', BK) + dolu('M5 22h38v17.500q0 3.500-3.500 3.500h-31Q5 43 5 39.500z', BK) + ay(iz('M12.500 11.500V22M35.500 11.500V22M12.500 24.500V41M35.500 24.500V41', CT.oyuk, 2.4)) + dolu('M18.500 17.500h11v10.500q0 4-5.500 4t-5.500-4z', KR) + ay(leke(yuv(24, 24.5, 2.2))),
       fener: hat('M16.500 12a7.500 7.500 0 0 1 15 0', KR, 3) + dolu('M12.500 18h23v19h-23z', '#ffeabb') + leke('M24 19.500c4.500 5 6 7.500 6 10.500a6 6 0 0 1-12 0c0-3 1.500-5.500 6-10.500z', KO) + dolu('M14 11.500h20l5 7.500H9zM9.500 36.500h29V44h-29z', BK),
       kar: hat(kar(24, 24, 18.5, 0.58, true), CT.buz, 3.4),
+      ors: dolu('M4 19h10v-3h29q-1 9-11 11v4l6 5v7H12v-7l6-5v-4Q7 26 4 19z', KR) + dolu(yildiz(26, 7.5, 6.5, 0.42, 4), KO, 2.4),
+      cicek: dolu('M24 21.9L31.2 12.7L24 3.5L16.8 12.7zM25.8 23L37.4 24.6L41.8 13.8L30.2 12.1zM25.8 25L30.2 35.9L41.8 34.2L37.4 23.4zM24 26.1L16.8 35.3L24 44.5L31.2 35.3zM22.2 25L10.6 23.4L6.2 34.3L17.8 35.9zM22.2 23L17.8 12.1L6.2 13.7L10.6 24.6z', CT.lila, 2.8) + dolu(yuv(24, 24, 5.2), AM, 2.4),
       video: hat('M11 17L24 5.500 37 17', KR, 3.4) + dolu('M4 16h40v27.500H4z', LV) + dolu('M19 22v16l14-8z', KR, 2.6),
       // alt panel ve yan halkalar
       oyna: dolu(OYNA, 'var(--ik-oyna, ' + KO + ')') + ay(iz('M17.500 14.500v13', '#ffd9b8', 2.6)),
@@ -516,6 +522,8 @@
       kutu: dolu('M4 22Q4 6 19 6h10q15 0 15 16z', BK, 3.6) + dolu('M4 22h40v17.500q0 4-4 4H8q-4 0-4-4z', BK, 3.6) + dolu('M17.500 17h13v13.500h-13z', KR, 3.6),
       fener: hat('M15.500 11a8.500 7 0 0 1 17 0', KR, 3.6) + dolu('M11.500 17h25v21h-25z', KO, 3.6) + leke('M24 20.500q5 5.500 5 9a5 5 0 0 1-10 0q0-3.500 5-9z', '#ffeabb') + dolu('M10 10.500h28v7.500H10zM8 37h32v7H8z', BK, 3.6),
       kar: hat(kar(24, 24, 18, 0.62, true), CT.buz, 4.4, 4.6),
+      ors: dolu('M3 18h11v-4h31q-1 11-12 13v3l6 5v9H10v-9l6-5v-3Q6 27 3 18z', KR, 3.6) + leke(yuv(27, 6, 4.4), KO),
+      cicek: dolu('M24 21.8L32.6 11.9L24 2L15.4 11.9zM25.9 22.9L38.8 25.4L43.1 13L30.2 10.5zM25.9 25.1L30.2 37.5L43.1 35L38.8 22.6zM24 26.2L15.4 36.1L24 46L32.6 36.1zM22.1 25.1L9.2 22.6L4.9 35L17.8 37.5zM22.1 22.9L17.8 10.5L4.9 13L9.2 25.4z', CT.lila, 3.4) + leke(yuv(24, 24, 5.6), AM),
       market: dolu('M8 16h32l3.500 24q.5 4-3.500 4H8q-4 0-3.500-4z', KR, 3.6) + hat('M16 25V14.500a8 8 0 0 1 16 0V25', BK, 4.2),
       dolap: dolu('M16 6L3 14l6 11.500 4.500-2V43h21V23.500l4.500 2L45 14 32 6q-1.500 6.500-8 6.500T16 6z', KR, 3.6) + leke('M15.500 30h17v6.500h-17z', BK),
       hiz: hat('M9 24.500L24 9.500l15 15', KR, 7) + hat('M9 41L24 26l15 15', BK, 7),
@@ -533,7 +541,7 @@
   // Ad → C ailesindeki kavram. Burada olmayan ad iki ailede de aynı çizimdir: kapatma, bilgi, ileri ok, yenile; oyun nesneleri (n_*, og-*); koşu içi düğme.
   var CAD = { atesbocegi: 'ates', sikke: 'altin', hediye: 'kutu', disli: 'ayar', ayarlar: 'ayar', oynat: 'oyna', koleksiyon: 'dolap', yarisma: 'kupa', gunluk: 'gunes', haftalik: 'ay', gorev: 'takvim', pass: 'fener', sure: 'saat', nisan: 'tam',
     ates: 'ates', altin: 'altin', yildiz: 'yildiz', kilit: 'kilit', saat: 'saat', video: 'video', kanca: 'kanca', akis: 'akis', tik: 'tik', oyna: 'oyna', market: 'market', profil: 'profil', metre: 'metre', hiz: 'hiz', geri: 'geri', bastan: 'bastan', ev: 'ev', yeni: 'yeni' };
-  var CO = { kar: 'kar', 'm-tam': 'tam', 'm-akis': 'akis', 'm-hiz': 'hiz', 'm-metre': 'metre', 'm-sure': 'saat', 'm-gorev': 'tik', 'm-basarim': 'basarim', 'b-rozet': 'basarim', 's-su': 'su', 's-kuyu': 'kuyu', 's-degis': 'degis', 'y-yildiz': 'yildiz', 'oda-tac': 'tac', 'geri-t': 'geri',
+  var CO = { kar: 'kar', ors: 'ors', cicek: 'cicek', sezon: 'fener', 'm-tam': 'tam', 'm-akis': 'akis', 'm-hiz': 'hiz', 'm-metre': 'metre', 'm-sure': 'saat', 'm-gorev': 'tik', 'm-basarim': 'basarim', 'b-rozet': 'basarim', 's-su': 'su', 's-kuyu': 'kuyu', 's-degis': 'degis', 'y-yildiz': 'yildiz', 'oda-tac': 'tac', 'geri-t': 'geri',
     'hr-fener': 'fener', 'hr-tac': 'tacBos', 'hr-tacDolu': 'tac', 'hr-gunes': 'gunes', 'hr-kagit': 'kagit', 'h-yukari': 'yukari', 'h-yildiz': 'yildiz', 'h-geri': 'geri', 'h-kalem': 'kalem', 'h-arkadas': 'arkadas', 'h-market': 'market', 'h-dolap': 'dolap', 'h-oyna': 'oyna', 'h-kupa': 'kupa', 'h-profil': 'profil' };
   Object.keys(O).forEach(function (a) { var m = /^[ap]-(.+)$/.exec(a); if (m) CO[a] = m[1]; });
   var CTUR = { karakter: 'karakter', govde: 'renk', bas: 'bas', yuz: 'yuz', atki: 'atki', kanca: 'kanca', ip: 'ip', iz: 'iz', alev: 'alev', cerceve: 'cerceve', rozet: 'rozet', kombo: 'kombo' };

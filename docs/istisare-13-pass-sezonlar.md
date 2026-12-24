@@ -1,5 +1,6 @@
 # İstişare 13 · Şubat ve Mart 2027 sezonları · yaklaşım belgesi
 
+> **v0.99.173 (24/12/2026): iki sezon ana dalda.** `ekranlar-*` ve `kosu` görüntüleri bu sürümle yeniden alındı (10. basamak 150 ateşböceği, toplam 960, sezon simgesi).
 > Durum: **öneri, uygulanmadı** (24/12/2026, `aylik-pass` dalı, taban v0.99.169). `docs/istisare-12-pass.md`'nin devamı.
 > Vitrin: `vitrin/pass-sezonlar.html` (çizimler `vitrin/pass-sezonlar.js`; oyun bu dosyaları yüklemez). Görüntüler `docs/istisare-13/sezonlar/`.
 

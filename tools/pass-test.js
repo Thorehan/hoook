@@ -332,7 +332,7 @@ s.pass.pp = 4500; ok(P.al(s, '2027-03', '2027-03-30', 30, 'u', rnd).verilen.some
 // K2: gerçek passKilitAc 1 Şubat'ta "0 görünüm" ya da Ocak metni yazmaz
 { const g = /  function passKilitAc\(\) \{[\s\S]*?\n  \}/.exec(ekran.replace(/\r/g, ''))[0], el = {}, kutu = id => el[id] = el[id] || { focus() {} };
   const tx = (m, v) => m.replace(/\{(\w+)\}/g, (_, a) => v && v[a] != null ? v[a] : '');
-  const yaz = ay => { new Function('G', 'window', '$', 'tx', 'ayAd', 'resim', 'IK', 'KAR_SVG', 'pencereAc', g + '; passKilitAc();')({ passDurum: () => P.durum(yeni(), ay), passSezon: P.sezon, passIlk: P.ILK_SEZON }, { KuyuEkonomi: E, KuyuPass: P }, kutu, tx, a => a, () => '', { svg: () => '' }, '', () => {}); return el; };
+  const yaz = ay => { new Function('G', 'window', '$', 'tx', 'ayAd', 'resim', 'IK', 'sezonIk', 'pencereAc', g + '; passKilitAc();')({ passDurum: () => P.durum(yeni(), ay), passSezon: P.sezon, passIlk: P.ILK_SEZON }, { KuyuEkonomi: E, KuyuPass: P }, kutu, tx, a => a, () => '', { svg: () => '' }, () => '', () => {}); return el; };
   ok(/6 görünüm, 200 altın ve 960 ateşböceği/.test(yaz('2026-12').passKilitMetin.textContent), 'ön sezonda kilit kartı toplamı tablodan: ' + el.passKilitMetin.textContent);
   ok(/^2027-03 sezonunun 6 görünümü/.test(yaz('2027-03').passKilitMetin.textContent) && MR.gorunum.every(id => el.passKilitIzgara.innerHTML.includes('data-kol="' + id + '"')), 'Mart kilit kartı altı görünüm');
   const m = yaz('2027-02').passKilitMetin.textContent, iz = el.passKilitIzgara.innerHTML;
@@ -345,6 +345,19 @@ ok(tur && new Function('return ' + tur[1])().test('pass_basamak') && new Functio
 bilinen(/passSonAl: function \(\) \{[^\n]*ONLINE\.olay/.test(oyun), 'sezon sonunda verilen (alınmamış) ödüller ölçülmüyor: passSonAl olay göndermez');
 
 bilinenler.forEach(m => console.log(m));
+
+// ---------- sezon eşyaları Market vitrininde, haftanın ürününde, yeni ürün rozetinde ve kutuda çıkmaz (Ocak–Nisan 2027, 120 gün, 3000 kutu; v0.99.173) ----------
+{ const SZ = new Set(['2027-01', '2027-02', '2027-03'].flatMap(a => [...P.sezon(a).gorunum, P.sezon(a).sade])), cikan = [], gorulen = new Set(), kutudan = new Set(); ok(SZ.size === 21, 'üç sezonda 21 eşya');
+  const gez = (o, yer) => { if (typeof o === 'string') { if (E.item(o)) gorulen.add(o); if (SZ.has(o)) cikan.push(yer + ' ' + o); } else if (o && typeof o === 'object') Object.values(o).forEach(x => gez(x, yer)); };
+  for (let d = 0; d < 120; d++) { const g = new Date(Date.UTC(2027, 0, 1) + d * 864e5).toISOString().slice(0, 10), p = new Date(Date.UTC(2027, 0, 1) + d * 864e5); p.setUTCDate(p.getUTCDate() - (p.getUTCDay() + 6) % 7); const h = p.toISOString().slice(0, 10);
+    gez(E.vitrin(g), 'vitrin ' + g); gez(E.haftalikUrun(h), 'hafta ' + h); }
+  for (let i = 0; i < 3000; i++) { const y = yeni(); E.kutuAc(y, '2027-02-10', 'pass', rnd); y.dolap.sahip.forEach(id => kutudan.add(id)); }
+  ok(gorulen.size > 25 && kutudan.size > 40 && !cikan.length && ![...kutudan].some(id => SZ.has(id)), 'sezon dışı satış yok: vitrin ' + gorulen.size + ', kutu ' + kutudan.size + ' çeşit ' + cikan.slice(0, 3)); }
+// ---------- sezonun küçük işareti (v0.99.173): her ayın çizimi var, satırlarda kar tanesi sabit değil ----------
+{ const ik = fs.readFileSync(path.join(__dirname, '../js/ikon.js'), 'utf8'), ek = fs.readFileSync(path.join(__dirname, '../js/screens.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '../js/game.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '../js/takim.js'), 'utf8');
+  for (const [ay, ad] of [['2026-12', 'kar'], ['2027-01', 'kar'], ['2027-02', 'ors'], ['2027-03', 'cicek'], ['2027-04', 'sezon']]) { const g = P.sezon(ay).simge; ok(g === ad && ik.includes("    '" + g + "': '<svg") && new RegExp('CO = \\{[^\\n]*\\b' + g + ':').test(ik), 'sezon işareti ' + ay + ': ' + g); }
+  ok(!/al\('kar'|IKA\('kar'/.test(ek), 'kar tanesi hiçbir yerde sabit değil');
+}
 
 console.log(bad ? bad + ' HATA' : 'pass-test: hepsi geçti');
 process.exit(bad ? 1 : 0);
