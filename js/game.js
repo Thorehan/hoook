@@ -4567,12 +4567,12 @@
     else if (r.kralice) items.push('<li class="kz-ates kz-kralice"><i class="ikon-ates" aria-hidden="true"></i><span><small>' + dl('Kraliçe ateşböceği') + '</small>' + dl('cüzdana eklendi') + '</span><em>+' + r.kralice + '</em></li>');
     if (SK && ates > 0) items.push('<li class="kz-ates"><i class="ikon-ates" aria-hidden="true"></i><span>' + dl('Ateşböceği') + '</span><em>+' + ates + '</em></li>');
     else if (ates > 0) items.push('<li class="kz-ates"><i class="ikon-ates" aria-hidden="true"></i><span><small>' + dl('Ateşböceği') + '</small>' + dl('cüzdana eklendi') + '</span><em>+' + ates + '</em></li>');
-    r.missions.forEach(function (m) { items.push('<li class="kz-gorev">' + KAZ_IK.gorev + '<span><small>' + dl('Görev · Görevler\'den al') + '</small>' + m.text + '</span><em>+' + m.reward + '</em></li>'); });
+    r.missions.forEach(function (m) { items.push('<li class="kz-gorev">' + KAZ_IK.gorev + '<span><small>' + dl('Görev · Bugün sayfasından al') + '</small>' + m.text + '</span><em>+' + m.reward + '</em></li>'); });
     r.ach.forEach(function (a) { items.push('<li class="kz-basarim t' + a.tier + '">' + KAZ_IK.basarim + '<span>' + (SK ? a.ad + ' <small>' + a.kademe + '</small>' : '<small>' + a.kademe + '</small>' + a.ad) + '</span>' + (a.ates ? '<em>+' + a.ates + '</em>' : '') + '</li>'); });
     if (!items.length) return '';
     // kısa ekranda (720 pikselden kısa) en çok 2 satır, yoksa 3; fazlası tek satırda
     var max = O4 || window.innerHeight < 720 ? 2 : 3; // v0.99.83: yeni görünüşte en çok 2
-    var more = items.length > max ? '<li class="kz-daha">' + dl('ve {n} tane daha · Görevler sekmesinde', { n: items.length - max }) + '</li>' : '';
+    var more = items.length > max ? '<li class="kz-daha">' + dl('ve {n} tane daha · Bugün sayfasında', { n: items.length - max }) + '</li>' : '';
     return '<ul class="kazanimlar" aria-label="' + dl('Kazanımlar') + '">' + items.slice(0, max).join('') + more + '</ul>';
   }
   // Dolap kısa yolu: bu koşunun kazancıyla İLK KEZ yetişilen en ucuz ürün (eşik bu koşuda aşıldıysa; her seferinde değil).

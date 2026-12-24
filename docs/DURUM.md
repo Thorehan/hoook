@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.166)
+## Son durum (v0.99.167)
 
+- **v0.99.167** (24/12/2026): sonuç kartı görevlerin sayfasını bugünkü adıyla söylüyor: "Bugün sayfasında" (EN "on the Today page"). Herkese açık.
 - **v0.99.166** (24/12/2026, Görev 71 ve 72): yalnız vitrin, oyun aynı. **Bekleyen iki karar (Törehan):** simge ailesi A, B ya da C (`vitrin/simgeler.html`, öneri C) ve sonuç kartı S1 ya da S2 (`vitrin/sonuc-sade.html`, öneri S2). Takımı herkese açan değişiklik yerel `takim-ac` dalında hazır, yayında değil.
 - **v0.99.165** (24/12/2026, Görev 66 Dilim 9, `?takim=1`): açılış, tanıtım, deneme notu ve "Yeni: Kapışma!" etiketi takımda; koşu içi pencerelerin ipleri kısa. Dilim 1–9 bitti. Herkese açık: `privacy.html` ve `hesap-sil.html` oyunun görünüşünde, metinleri aynı. **Bekleyen karar (Törehan):** takım herkese açılsın mı? Ne değişeceği ve 25 dakikalık telefon listesi `docs/takim-acma.md`.
 - **v0.99.164** (24/12/2026, Görev 66 Dilim 8, yalnız `?takim=1`): sonuç kartları, duraklatma ve koşu içi pencereler ("Yeni", "Söndün", kısa soru) Askıda takımında. Bölüm listesi üçlü ızgaraya döndü, Market tablette dört sütun. Herkese açık tek değişiklik: bölüm listesinin altındaki yazı artık doğru ("Bir bölümü geçince sıradaki açılır.").

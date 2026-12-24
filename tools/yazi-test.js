@@ -33,5 +33,12 @@ for (const f of ['game', 'screens', 'takim', 'arkadas', 'canli', 'hesap-ekran', 
   for (const p of l.replace(/(^|\s)\/\/ .*$/, '').matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g)) for (const a of (p[1] === undefined ? p[2] : p[1]).replace(/\\(.)/g, '$1').replace(/<[^>]*>/g, '|').split('|').map(x => x.trim())) {
     if (!/^[A-ZÇĞİÖŞÜ][^=;(){}<>"]*[a-zçğıöşü]{2}/.test(a) || /["=;]/.test(a) || OZEL.test(a)) continue; duz++; ok(a in S, f + '.js:' + (i + 1) + ': İngilizcesi yok: ' + a); } });
 ok(duz > 300, 'düz metinler okundu (' + duz + ')');
+// v0.99.167: görevlerin durduğu sayfanın adı "Bugün" (EN Today). Oyuncuyu oraya yollayan metin eski adı ("Görevler sekmesinde", "in Missions") söylemez.
+// "Görevler" özelliğin adı olarak kalır (açılış tabelası, sezon hapı).
+{ const h = oku('index.html'), sayfa = /id="ekGorevler"[^]*?<h2>([^<]+)<\/h2>/.exec(h)[1]; ok(sayfa === 'Bugün' && S[sayfa] === 'Today' && /anaGorevBaslik'\)\.textContent = 'Bugün'/.test(oku('js/screens.js')), 'sayfanın adı ana ekranda ve başlıkta Bugün / Today');
+  const ESKI = /Görevler(?:\\?['’](?:den|de|da|dan)| sekme| sayfa| ekran)/, ESKI_EN = /\b(?:in|to|from|open|the) Missions\b|\bMissions (?:tab|page|screen)\b|\bTasks?\b/;
+  for (const f of ['index.html', ...fs.readdirSync(path.join(__dirname, '../js')).filter(f => /\.js$/.test(f)).map(f => 'js/' + f)]) oku(f).replace(/<!--[^]*?-->/g, '').split('\n').forEach((l, i) => { const e = ESKI.exec(l.replace(/(^|\s)\/\/ .*$/, '')); if (e) ok(false, f + ':' + (i + 1) + ': sayfanın eski adı: ' + e[0]); });
+  for (const a in S) ok(!ESKI.test(a) && !ESKI_EN.test(S[a]), 'sözlükte eski ad: ' + a);
+  ok(S['Görev · Bugün sayfasından al'] && S['ve {n} tane daha · Bugün sayfasında'], 'sonuç kartının iki metni sözlükte'); }
 const GEN = require('../js/gen.js'); for (let i = 1; i <= 83; i++) { const h = GEN.createKisa(i).hint; if (h) ok(h in S, 'bölüm ' + i + ' ipucunun İngilizcesi yok'); }
 console.log(hata ? hata + ' HATA / ' + n : 'Tamam: yazı düzeni, ' + n + ' denetim'); process.exit(hata ? 1 : 0);
