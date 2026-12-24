@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.171)
+## Son durum (v0.99.172)
 
+- **v0.99.172** (24/12/2026, Görev 76): mağaza hazırlığı ana dalda (`docs/magaza/`, `android/`, reklam rıza sırası, paketin kökeni `hoook.localhost`, kaydın ikinci kopyası). Web oyunu aynı. **Worker dağıtımı bekliyor** (`sunucu/wrangler.toml` → KOKENLER); ana kolda yapılacaklar `docs/magaza/ana-kol-istekleri.md`, Törehan'ın onayını bekliyor.
 - **v0.99.171** (24/12/2026, Görev 75, herkese açık): 1 Ocak sezon dönüşü. Pass, rank ve gün Türkiye saatiyle aynı anda döner; saati geri giden oyuncunun kademesi düşmez, sezon altını bir kez verilir; aylarca ileri kaçmış pass bugünkü aya döner; içeriksiz ay adını gösterir. Denetim raporu `docs/istisare-13-sezon-donusu.md`.
 - **v0.99.170** (24/12/2026, Görev 74, yalnız `?takim=1`): sonuç kartı "S2 · Ayıkla" (Törehan seçti). Yıldızların altında sıradaki tek hedef, kazancın sayıları tek satırda, gerisi kapalı başlayan "Ayrıntı"da; bütün kartlar 360×640'ta kaymadan sığıyor. Akış ipucu sonraki koşunun başındaki kartta. Küçük halkaların işareti büyüdü, haritadaki boş taç çerçeveli.
 - **v0.99.169** (24/12/2026, Görev 73 eki, yalnız `?takim=1`): alt panel, yan halkalar ve ayar halkasında simgeler büyüdü (görünen çizim halka boşluğunun %52–60'ı); kazanılmamış yıldız yeniden içi boş çerçeve.

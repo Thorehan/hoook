@@ -256,6 +256,14 @@ O.gonder({}, H, 'A', 10, 5).then(() => ok(false, 'kapalıyken gönderilmemeli'),
     ok(dene('http:', 'hoook.localhost', yerel(true)) === 'true,false', 'http ile yerel sunucu: kapalı'); ok(dene('https:', 'localhost', yerel(true)) === 'true,false', 'öntanımlı localhost paketi: kapalı (ad ayarı unutulursa fark edilir)');
     ok(dene('https:', 'baska.localhost', yerel(true)) === 'true,false' && dene('https:', 'hoook.localhost.example.com', null) === 'false,true', 'başka .localhost adı yerel; benzer internet adı yayındaki sayfa gibi (sunucu izin vermez)');
     dene('https:', 'hoook.localhost', yerel(true)); kasa['kuyu.online'] = JSON.stringify(O.YEREL); kasa[OTURUM] = kimlik0; O.ayarBaglanti('yerel'); ok(O.ayar() === O.AYAR && kasa[OTURUM] === kimlik0, 'pakette ?online= ve kalmış yerel ayar yok sayılır');
+    // v0.99.172 (Görev 76): adres tablosu. Sütunlar: ?online=yerel geçer mi · yerel kilit · etiketli olay gerçek sunucuya gider mi.
+    // Web satırları v0.99.171 ile aynı; sayfa window.Capacitor'ı kendisi tanımlasa da web'de hiçbir satır açılmaz (son üç sütun kümesi: Capacitor yok / taklit yerel paket / taklit web)
+    const YOK = null, NAT = yerel(true), WEB = yerel(false), TABLO = [
+      ['https:', 'thorehan.github.io', '0,0,1', '0,0,1', '0,0,1'], ['http:', 'localhost', '1,1,0', '0,1,0', '0,1,0'], ['http:', '127.0.0.1', '1,1,0', '0,1,0', '0,1,0'], ['http:', '[::1]', '1,1,0', '0,1,0', '0,1,0'],
+      ['file:', '', '1,0,1', '0,0,1', '0,0,1'], ['http:', 'hoook.localhost', '1,1,0', '0,1,0', '0,1,0'], ['https:', 'hoook.localhost', '1,1,0', '0,0,1', '0,1,0'], ['http:', 'baska.localhost', '1,1,0', '0,1,0', '0,1,0'], ['https:', 'hoook.localhost.example.com', '0,0,1', '0,0,1', '0,0,1']];
+    for (const [p, h, ...bek] of TABLO) [YOK, NAT, WEB].forEach((W, i) => {
+      delete kasa['kuyu.online']; const [kilit, gider] = dene(p, h, W).split(','); O.ayarBaglanti('yerel'); const gecti = !!kasa['kuyu.online']; delete kasa['kuyu.online'];
+      const n = x => (x === true || x === 'true' ? 1 : 0), g = [n(gecti), n(kilit), n(gider)].join(); ok(g === bek[i], 'adres tablosu: ' + p + '//' + h + ' ' + ['yok', 'yerel', 'web'][i] + ' → ' + g + ', beklenen ' + bek[i]); });
     O.AYAR.url = url0; delete globalThis.window; if (pencere) Object.defineProperty(globalThis, 'window', pencere); if (eskiDepo === undefined) delete kasa['kuyu.online']; else kasa['kuyu.online'] = eskiDepo; }
   if (eskiYer) globalThis.location = eskiYer; else delete globalThis.location;
 }).catch(e => { bad++; console.log('HATA:', e.stack || e.message); }).then(() => {
