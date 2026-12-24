@@ -166,14 +166,15 @@ function saatte(tz, iso) { // o saat diliminde, o anda oyunun gördükleri
   process.env.TZ = tz; const ms = Date.parse(iso);
   class D extends Date { constructor(...a) { if (a.length) super(...a); else super(ms); } static now() { return ms; } }
   const S = saatKur(D, null), t = new D();
-  return { ay: S.ay(), gun: S.gun(), rank: R.ayAnahtar(t), kalan: P.kalanGun(t) };
+  return { ay: S.ay(), gun: S.gun(), rank: R.ayAnahtar(t), kalan: P.kalanGun(t), passAy: P.ayAnahtar(t) };
 }
 const trOnce = saatte('Europe/Istanbul', '2026-12-31T20:59:59Z'), trSonra = saatte('Europe/Istanbul', '2026-12-31T21:00:00Z');
 ok(trOnce.ay === '2026-12' && trOnce.gun === '2026-12-31' && trOnce.rank === '2026-12' && trOnce.kalan === 1, 'Türkiye 23:59:59: Aralık, son gün ' + JSON.stringify(trOnce));
 ok(trSonra.ay === '2027-01' && trSonra.gun === '2027-01-01' && trSonra.rank === '2027-01' && trSonra.kalan === 31, 'Türkiye 00:00: ay, gün ve rank birlikte döner ' + JSON.stringify(trSonra));
 const ny = saatte('America/New_York', '2026-12-31T21:00:00Z'), tk = saatte('Asia/Tokyo', '2026-12-31T16:00:00Z');
 ok(ny.ay === ny.rank && tk.ay === tk.rank, 'pass ve bot rankı her saat diliminde aynı anda döner');
-bilinen(ny.ay === ny.gun.slice(0, 7) && tk.ay === tk.gun.slice(0, 7), 'ay yerel saatle, gün Türkiye saatiyle döner: New York 31/12 16:00 → ' + ny.ay + ' ama ' + ny.gun + '; Tokyo 01/01 01:00 → ' + tk.ay + ' ama ' + tk.gun);
+bilinen(ny.ay === ny.gun.slice(0, 7) && tk.ay === tk.gun.slice(0, 7), 'game.js passAy: ay yerel saatle, gün Türkiye saatiyle döner: New York 31/12 16:00 → ' + ny.ay + ' ama ' + ny.gun + '; Tokyo 01/01 01:00 → ' + tk.ay + ' ama ' + tk.gun);
+ok([ny, tk].every(x => x.passAy === x.gun.slice(0, 7)) && ny.kalan === 31 && tk.kalan === 1, 'pass.js ay anahtarı ve kalan gün Türkiye saatiyle: New York ' + ny.kalan + ', Tokyo ' + tk.kalan);
 if (TZ0 == null) delete process.env.TZ; else process.env.TZ = TZ0;
 
 // ---------- 2. gece yarısı açık oyun ----------

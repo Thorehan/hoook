@@ -177,11 +177,13 @@
   // yeni: son gösterilenden sonra geçilen basamak sayısı (0 ise etiket yok)
   function anDurum(save, ay) { var d = durum(save, ay), p = save.pass; return { yeni: Math.max(0, d.basamak - (p.gorulen || 0)), basamak: d.basamak, hazir: d.hazir, d: d }; }
   function anGordu(save, ay) { var p = kayit(save, ay); p.gorulen = basamak(p.pp, sezon(p.ay).adet); }
-  // kalan gün (yerel takvim; t: Date): rank.js ile aynı
-  function kalanGun(t) { var son = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(); return son - t.getDate() + 1; }
+  // Sezon Türkiye saatiyle döner (Günlük Kuyu ve canlı Ranked gibi; 24/12): telefonun saat dilimi ayı ve kalan günü değiştirmez
+  var GUN_KAYMA = 3 * 3600e3;
+  function ayAnahtar(t) { return new Date(+t + GUN_KAYMA).toISOString().slice(0, 7); }
+  function kalanGun(t) { var d = new Date(+t + GUN_KAYMA); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate() - d.getUTCDate() + 1; }
 
   var api = { BEDEL: BEDEL, ADET: ADET, PP: PP, UCRETSIZ: UCRETSIZ, UCRETLI: UCRETLI, SEZONLAR: SEZONLAR, ON_SEZON: ON_SEZON, ILK_SEZON: ILK_SEZON,
     sezon: sezon, odul: odul, toplam: toplam, basamak: basamak, kayit: kayit, olay: olay, durum: durum, ver: ver, al: al, hepsiniAl: hepsiniAl,
-    bekleyenSon: bekleyenSon, sonAl: sonAl, anDurum: anDurum, anGordu: anGordu, kalanGun: kalanGun, kapismaKat: kapismaKat };
+    bekleyenSon: bekleyenSon, sonAl: sonAl, anDurum: anDurum, anGordu: anGordu, ayAnahtar: ayAnahtar, kalanGun: kalanGun, kapismaKat: kapismaKat };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KuyuPass = api;
 })(typeof window !== 'undefined' ? window : this);
