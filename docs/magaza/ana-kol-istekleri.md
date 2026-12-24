@@ -58,6 +58,8 @@ if (PAKET && REKLAM) REKLAM.gizlilikSecenekleriGerekli().then(function (g) { $('
 | `Gizlilik seçenekleri` | `Privacy options` |
 | `Şu an açılamadı. Biraz sonra yine dene.` | `Couldn't open right now. Try again in a bit.` |
 
+> **24/12/2026 kararı:** giriş ilk sürümde açık. Yerel giriş ([giris-paket.md](giris-paket.md)) yazılınca aşağıdaki geçici `VERI` yoluna gerek kalmaz: `ACIK` pakette de açılır, misafirin silme düğmesi kendiliğinden görünür. Bu parça yalnız giriş bitmeden çıkacak **deneme paketi** için geçerlidir.
+
 **c) "Çevrimiçi verilerimi sil" giriş kapalıyken de görünür.** Bugün `js/hesap.js:332` pakette `ACIK`'i kapatıyor, `js/hesap-ekran.js:7` de o yüzden hiç başlamıyor. Google ile bağlama kapalı kalmalı, yalnız misafirin silme düğmesi açılmalı.
 - `js/hesap.js:332–333`:
 
@@ -88,9 +90,10 @@ if (!H.ACIK) {
 
 | Yer | Bugün | Yapılacak |
 |---|---|---|
-| `index.html:630` `#passKilitAl` | "Mağaza sürümünde" (kapalı düğme) | Pakette gizle: `if (PAKET) $('passKilitAl').hidden = true;` |
-| `js/screens.js:939` | "Sezon kartı (ücretli şerit) mağaza sürümünde gelecek." | Pakette: "Sezon kartı henüz satışta değil." |
-| `js/screens.js:936` ücretli şerit | Kilitli ödüller görünür | **Karar:** satın alma yokken şerit pakette gizlensin mi? Önerim evet: satılmayan ürünü göstermek mağaza incelemesinde "tamamlanmamış özellik" sayılabilir |
+| `index.html:630` `#passKilitAl` | "Mağaza sürümünde" (kapalı düğme) | Pakette satın alma düğmesi olur (pass kolu yazar). Satın alma hazır olmadan çıkan deneme paketinde gizlenir |
+| `js/screens.js:939` | "Sezon kartı (ücretli şerit) mağaza sürümünde gelecek." | Pakette satın alma ekranı açılır. Yalnız deneme paketinde: "Sezon kartı henüz satışta değil." |
+| `js/screens.js:936` ücretli şerit | Kilitli ödüller görünür | **Karar (24/12/2026):** şerit ilk sürümde açık ve satılıyor. Satın alma yetişmezse şerit gizlenir; satılmayan ürünü göstermek incelemede "tamamlanmamış özellik" sayılabilir |
+| `js/pass.js` `UCRETLI`, 10. basamak | Rastgele kutu | **Karar:** sabit ödül olsun mu? Önerim evet ([satin-alma.md](satin-alma.md)); yoksa "parayla rastgele eşya" sayılabilir |
 | `index.html:516`, `js/screens.js:1834` | "Deneme sürümünde reklam yok; …" | Pakette görünmemeli. `VIDEO_BILGI = PAKET ? '' : '…'` ve açılışta `if (PAKET) $('videoBilgi').textContent = '';` |
 | `index.html:431`, `js/takim.js:177`, `js/dil/en.js:145` | "… ya da tarayıcı verisi silinince geri yükle." | Web'de de doğru tek metin: "İlerleme bu cihazda durur. Kodu sakla; telefon değiştirince ya da oyun silinince geri yükle." Üç yer birlikte değişir |
 | `index.html:422`, `js/screens.js:3816` | "Tarayıcı çubukları…", "Bu tarayıcıda tam ekran yok…" | §2a satırı gizleyince görünmez |
@@ -143,5 +146,15 @@ if (!H.ACIK) {
 > EN: In the app version, a second copy of your progress is kept in the app's own storage, so that it is not lost if the phone clears temporary data. Uninstalling the app or clearing its data deletes both copies from the device. On iPhone, this copy may be included in your own device backup.
 
 > TR: Uygulama sürümünde ilerlemenin ikinci bir kopyası uygulamanın kendi deposunda tutulur; telefon geçici verileri silerse ilerlemen kaybolmaz. Uygulamayı kaldırman ya da verilerini silmen iki kopyayı da cihazdan siler. iPhone'da bu kopya kendi cihaz yedeğine girebilir.
+
+**7. Uygulamada Google ve Apple ile giriş (§2 "Google'a bağlama" paragrafından sonra; paketten önce yayımlanır).** Eklenti denenip hangi alanların geldiği görülünce son hâli verilir.
+> EN: **In the app version**, you link with your phone's own Google window or, on iPhone, with Sign in with Apple. The sign-in confirmation we receive may contain your email address and, for Google, your name and the address of your profile photo. It is passed to Firebase to recognize you. We ask Firebase to remove your name and photo right after linking; your email address may remain in your Firebase account until you delete it. We do not store any of these on our own server, show them in the game or use them for advertising. With Apple you can choose to hide your email address. When you delete your account, we also ask Apple to end the connection.
+
+> TR: **Uygulama sürümünde** telefonunun kendi Google penceresiyle, iPhone'da ayrıca Apple ile giriş yaparak bağlanırsın. Bize gelen giriş onayında e-posta adresin, Google'da ayrıca adın ve profil fotoğrafının adresi bulunabilir. Bu onay seni tanımak için Firebase'e iletilir. Bağladıktan hemen sonra Firebase'den adını ve fotoğrafını kaldırmasını isteriz; e-posta adresin, hesabını silene kadar Firebase hesabında kalabilir. Bunların hiçbirini kendi sunucumuzda saklamayız, oyunda göstermeyiz, reklam için kullanmayız. Apple'da e-posta adresini gizlemeyi seçebilirsin. Hesabını sildiğinde Apple'dan da bağlantıyı bitirmesini isteriz.
+
+**8. Satın alma (yeni bölüm, yalnız mağaza sürümüyle).** Saklama süresi ve sunucudaki alanlar pass kolunun tasarımına göre doldurulur ⚠.
+> EN: **Purchases.** The optional season pass is sold through Google Play or the App Store. They process your payment; we never receive your card or bank details. To give you the pass and keep it active, we receive and store a purchase record: the product, its status and end date, and a purchase identifier, linked to your user ID. We keep it [PERIOD]. Deleting your game account does not cancel a subscription: cancel it in Google Play or in your Apple account settings.
+
+> TR: **Satın almalar.** İsteğe bağlı aylık pass Google Play ya da App Store üzerinden satılır. Ödemeni onlar işler; kart ya da banka bilgin bize hiç gelmez. Pass'i verip açık tutabilmek için bir satın alma kaydı alır ve saklarız: ürün, durumu, bitiş tarihi ve kullanıcı kimliğine bağlı bir satın alma numarası. Bunu [SÜRE] saklarız. Oyun hesabını silmek aboneliği iptal etmez: aboneliği Google Play'den ya da Apple hesabı ayarlarından iptal et.
 
 Reklam metni (§7–8) ayrı: [gizlilik-reklamli-taslak.md](gizlilik-reklamli-taslak.md).

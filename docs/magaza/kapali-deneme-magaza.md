@@ -2,6 +2,10 @@
 
 > 24/12/2026. Web'deki küçük deneme grubundan (`docs/kapali-deneme.md`) ayrı bir iştir. Kaynak: [Google Play deneme şartı](https://support.google.com/googleplay/android-developer/answer/14151465), 24/12/2026'da okundu.
 
+## Bu plan ne zaman gerekir
+
+Yalnız **kişisel** Play hesabıyla ([hesaplar.md](hesaplar.md), Yol B). Kuruluş hesabında bu şart yok; o zaman aynı grupla şartsız, bir haftalık bir kapalı deneme önerilir. İlk sürümde giriş, canlı maç ve satın alma birlikte açıldığı için denemesiz çıkılmamalı.
+
 ## Şart
 
 - 13/11/2023'ten sonra açılan **kişisel** hesap, üretime geçmeden önce kapalı deneme yapmak zorunda: **en az 12 kişi, kesintisiz en az 14 gün** denemeye kayıtlı kalmalı. Kuruluş hesabı şartta geçmiyor.
@@ -40,7 +44,7 @@ Ne yapacaksın?
 
 Bir şey bozulursa ekran görüntüsüyle bana yaz. Bir hafta sonra kısa bir form göndereceğim, 3 dakika sürer.
 
-Ücretsiz; satın alma yok. Oyundaki videolar isteğe bağlı. Oyun sıralamada seçtiğin takma adı gösterir, gerçek adını yazma. Gizlilik: https://thorehan.github.io/hoook/privacy.html
+Oyun ücretsiz. İsteğe bağlı bir aylık pass satılıyor; almana gerek yok, denemek istersen önce bana yaz. Oyundaki videolar da isteğe bağlı. Oyun sıralamada seçtiğin takma adı gösterir, gerçek adını yazma. Gizlilik: https://thorehan.github.io/hoook/privacy.html
 
 Teşekkürler!
 ```
@@ -59,7 +63,7 @@ Ad ve e-posta sormaz. Soruların hepsi başvuruda işe yarar.
 6. Zorluk nasıldı? (Kolay / Tam kararında / Zor)
 7. Oyun dondu, kapandı, yavaşladı ya da telefonu ısıttı mı? Ne yapıyordun?
 8. Yazılar, düğmeler ya da ekran kenarları kesik miydi?
-9. İsteğe bağlı videolar sorunsuz açılıp ödülünü verdi mi?
+9. İsteğe bağlı videolar sorunsuz açılıp ödülünü verdi mi? Google ile giriş ve pass ekranı anlaşılır mıydı?
 10. Oyunu üç sözcükle anlat.
 11. Bir şeyi değiştirebilsen ne olurdu?
 12. Deneme bitince oynamayı sürdürür müsün? (Evet / Belki / Hayır)

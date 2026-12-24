@@ -14,8 +14,9 @@
 | [baglantilar.md](baglantilar.md) | Dosya şablonu yoktu | Şablonlar `sablon/` içinde; yol kararı bekliyor |
 | [reklam.md](reklam.md) | Rıza sırası ve test sayısı eski; "Şu an reklam yok" artık uygulanmış | Güncel; 8 çağrı yeri koddan |
 | [gizlilik-reklamli-taslak.md](gizlilik-reklamli-taslak.md) | Canlı metin o günden beri üç kez değişti | Başına güncelleme notu; metin çıkışta canlı sayfayla birleştirilir |
-| [hesaplar.md](hesaplar.md) | 07/12 tarihli | Değişen şartlar başında |
-| [giris-paket.md](giris-paket.md) | yoktu | Yeni: pakette Google ve Apple ile giriş |
+| [hesaplar.md](hesaplar.md) | 07/12 tarihli | Yeniden yazıldı: önce şirket ile kişisel başlayıp aktarma karşılaştırması |
+| [giris-paket.md](giris-paket.md) | yoktu | Karar belgesi: giriş ilk sürümde; satır satır hazırlık |
+| [satin-alma.md](satin-alma.md) | yoktu | Yeni: aylık pass'in mağaza, sözleşme, vergi ve form adımları |
 | [kapali-deneme-magaza.md](kapali-deneme-magaza.md) | yoktu (`docs/kapali-deneme.md` web grubunu anlatır, Play şartını değil) | Yeni: 12 kişi × 14 gün |
 | [cikis-listesi.md](cikis-listesi.md) | yoktu | Yeni: tek sayfalık liste |
 | `docs/istisare-9-cikis.md` | "Hesap bağlama yapılacak" diyor; web'de `?giris=1` arkasında hazır | Plan geçmişi olarak kalır; güncel liste cikis-listesi |
@@ -28,7 +29,7 @@
 | "Şu an reklam yok" penceresi | 0.99.77 | Hazır; "yükleniyor" durumu hâlâ yok |
 | Stüdyonun Cloudflare hesabı | 0.99.90 | Sunucu taşındı; hesap taşıma işi yalnız denetim olarak kaldı |
 | Tırmanma Ranked, yarış ödülleri, koşu denetimi | 0.99.113–135 | Yalnız deneme anahtarıyla; yayınlanırsa formdaki süreler ve amaçlar değişir |
-| Kalıcı giriş (Google) | 0.99.140–156 | `?giris=1` arkasında; pakette ayrıca yerel giriş yazılmalı |
+| Kalıcı giriş (Google) | 0.99.140–156 | `?giris=1` arkasında; ilk sürümde açık olacak, pakette ayrıca yerel giriş yazılmalı |
 | `hesap-sil.html` | 0.99.142 | Play'in silme bağlantısı hazır |
 | Askıda takımı, yeni simge ailesi | 0.99.148–169 | `?takim=1` arkasında; mağaza görselleri buna göre çekilecek |
 

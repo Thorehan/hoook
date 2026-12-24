@@ -80,7 +80,7 @@ Three quick modes in Versus: Race to the top, 30 Seconds for the highest score, 
 Grab the pulley ring and ride its rail up fast. Let go on the gold part and you launch. It shows up in the Story and in every mode.
 
 **Monthly season pass**
-Every month brings a new season at no cost: earn pass points in every mode, most from missions, and unlock 30 steps of rewards.
+Every month brings a new season: earn pass points in every mode, most from missions, and unlock 30 steps of free rewards. The optional paid season pass adds a second reward track and unlimited tries in the Daily and Weekly Wells. It is a monthly subscription that renews until you cancel.
 
 **Collect and earn stars**
 Gather fireflies, finish without missing a shot, reach the flow target. Hunt the rare queen fireflies and find the keeper's notes hidden along the way.
@@ -114,7 +114,7 @@ Kapışma'da üç hızlı mod var: Yarış'ta tepeye ilk sen var, 30 Saniye'de e
 Makara halkasına tutun, rayında hızla yukarı çık. Altın parçada bırak, fırla. Hikâye'de ve bütün modlarda karşına çıkar.
 
 **Aylık sezon şeridi**
-Her ay yeni ve ücretsiz bir sezon: her moddan, en çok görevlerden pass puanı topla, 30 basamaklık ödülleri aç.
+Her ay yeni bir sezon: her moddan, en çok görevlerden pass puanı topla, 30 basamaklık ücretsiz ödülleri aç. İsteğe bağlı ücretli pass ikinci bir ödül şeridi ve Günlük ile Haftalık Kuyu'da sınırsız deneme ekler. Aylık aboneliktir, iptal edene kadar yenilenir.
 
 **Topla, yıldız kazan**
 Ateşböceklerini topla, boşa atış yapmadan bitir, akış hedefine ulaş. Nadir kraliçe ateşböceklerinin ve yol boyunca saklı bekçi notlarının peşine düş.
@@ -128,7 +128,7 @@ Karakterler, şapkalar, atkılar, ipler, uçuş izleri ve alevler aç. Yalnız g
 Kısa ya da uzun, internetsiz bile oyna. Hikâyede seni acele ettiren sayaç yok; tek tehlike aşağıdaki su.
 ```
 
-**Koddan doğrulanan iddialar:** 166 bölüm; Sıradan'da gerçek rakip, yoksa bot (`js/canli.js`); **Ranked bugün bota karşı** (eski metin gerçek oyuncu sanılacak biçimdeydi, düzeltildi); 4 harfli oda kodu; 30 basamaklı aylık sezon, satın alma yok; güçlendirme satılmaz. "İnternetsiz oyna" Hikâye için doğru, sıralama ve canlı maç internet ister.
+**Koddan doğrulanan iddialar:** 166 bölüm; Sıradan'da gerçek rakip, yoksa bot (`js/canli.js`); **Ranked bugün bota karşı** (eski metin gerçek oyuncu sanılacak biçimdeydi, düzeltildi); 4 harfli oda kodu; 30 basamaklı aylık sezon; güçlendirme satılmaz. **Pass cümleleri pass kolunun son kararına göre yeniden denetlenir** (abonelik mi, neler veriyor); ürün hazır değilse bu iki cümle mağazaya girmez. "İnternetsiz oyna" Hikâye için doğru, sıralama ve canlı maç internet ister.
 
 ## 3 · Yenilikler (ilk sürüm)
 
@@ -176,14 +176,25 @@ Ne düşündüğünü bize yaz!
 | Cinsellik, küfür, uyuşturucu, alkol | Yok |
 | Gerçek parayla kumar | Yok |
 | Kumar benzetimi | **Dikkat, aşağıya bak** |
-| Uygulama içi satın alma | Yok (ilk sürüm) |
-| Parayla rastgele eşya | Yok. Kutu yalnız video izleyerek ya da günlük girişle açılır; olasılıklar üstünde yazar |
+| Uygulama içi satın alma | **Evet**: aylık pass aboneliği |
+| Parayla rastgele eşya | **Bugünkü tabloyla Evet sayılabilir:** ücretli şeridin 10. basamağında kutu var ([satin-alma.md](satin-alma.md)). Sabit ödülle değişirse Hayır; o zaman kutu yalnız videoyla, günlük girişle ve ücretsiz şeritten gelir |
 | Kullanıcılar etkileşiyor mu | Evet: takma ad sıralamada ve maçta görünür; sohbet yok |
 | Konum paylaşımı | Kullanıcılar arasında yok |
 | Reklam | Evet, yalnız oyuncu isterse |
 | Günlük görev, giriş takvimi, seri | Evet |
 
-**Ranked'in altını:** oyuncu maça 10 altınla girer, kazanan potu alır; modu dönen bir çark seçer. Altın satılmaz, paraya çevrilmez, sonuç beceriye bağlıdır; bu yüzden kumar saymıyoruz. Yine de "bahis" ya da "kumar görünümü" sorusu çıkarsa bu gerçek açıkça yazılmalı. ⚑ Törehan'ın kararı: ilk sürümde Ranked girişi altınsız olsun mu? Önerim **evet ya da "giriş ücreti" yerine ödül dili**: tek bir anket yanıtının yaş derecesini yükseltme riskini kaldırır.
+**Ranked'e altınla giriş: KARAR BEKLİYOR (Törehan, Mustafa ile konuşacak).** Bugün oyuncu maça 10 altınla girer, kazanan potu alır; modu dönen bir çark seçer. Altın paraya çevrilmez. Yeni olan şu: ücretli şerit 200 altın veriyor, yani **altın dolaylı olarak satılmış olur.**
+
+| | Altınlı giriş kalırsa | Altınlı giriş kalkarsa |
+|---|---|---|
+| "Gerçek parayla kumar" | Hayır: ödülün gerçek değeri yok | Hayır |
+| "Kumar benzetimi" | **Tartışmalı.** Apple'ın tanımı "gerçek para olmadan bahis" diyor; beceri maçı olduğu inceleme notunda anlatılır | Hayır |
+| App Store derecesi | Bizdeki 13+ (sık yarışma) değişmez, kumar benzetimi "seyrek" sayılırsa. "Sık" sayılırsa **18+**. Avustralya'da seyrek bile **R 18+** | 13+ |
+| Play | Google, parayla alınan oyun içi eşyayla **gerçek değeri olan** ödül için bahsi yasaklıyor; bizde böyle ödül yok ([kaynak](https://support.google.com/googleplay/android-developer/answer/9877032)). Anket sorusu yine çıkabilir ⚑ | Soru kapanır |
+| Ücretli şerit | Önerim altını şeritten çıkarmak; yoksa "parayla giriş" yorumu güçlenir | Altın şeritte kalabilir |
+| Yazı dili | "Giriş ücreti", "pot" yerine ödül dili | Gerekmez |
+
+**Mağaza açısından önerim:** kalkması. Kalacaksa ücretli şerit altın vermesin ve çark maçın başında yalnız mod seçici olarak görünsün.
 
 **PEGI'nin Haziran 2026 kuralları** ([kaynak](https://pegi.info/news/pegi-expands-age-rating-criteria-interactive-risk-categories), 24/12/2026):
 
@@ -191,11 +202,12 @@ Ne düşündüğünü bize yaz!
 |---|---|---|
 | Günlük görev, giriş serisi: 7 | Var | **PEGI 7** |
 | Dönmeyince ödül ya da içerik kaybı: 12 | Günlük Kuyu serisi iki gün kaçırılınca sıfırlanır; giriş takvimi ve sezon ödülleri kaybolmaz | 7 ya da 12 ⚑ |
-| Parayla rastgele eşya: 16 | Yok; videoyla açılan kutu için PEGI'nin açık bir sözü bulunmadı | uygulanmaz ⚑ |
+| Süreli ya da sayılı satış teklifi: 12 | Ayla sınırlı ücretli şerit bu tanıma girebilir ⚑ | **PEGI 12** |
+| Parayla rastgele eşya: 16 | Ücretli şeritteki kutu (yukarıda) | **PEGI 16**; kutu çıkarsa uygulanmaz ⚑ |
 
-Eski "PEGI 3" beklentisi geçersiz: **PEGI 7–12, 13+ hedefle uyumlu.** Bu kuralların Play anketine geçip geçmediği doğrulanamadı.
+Eski "PEGI 3" beklentisi geçersiz: satın alma olduğu için **PEGI 12 beklenir, kutu ücretli şeritte kalırsa 16.** 12, 13+ hedefle uyumludur. Bu kuralların Play anketine geçip geçmediği doğrulanamadı.
 
-**App Store** ([yaş değerleri](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/), 24/12/2026): reklam ve kullanıcı içeriği 4+; "loot box" yalnız satın alınan rastgele eşya, bizde yok; **sık yarışma 13+** ve tanım sıralama için yarışmayı kapsıyor. Günlük ve Haftalık sıralama nedeniyle "frequent" seçilmesi doğru olur: sonuç **13+**.
+**App Store** ([yaş değerleri](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/), 24/12/2026): reklam ve kullanıcı içeriği 4+; "loot box" satın alınan rastgele eşya (9+, Avustralya'da 16+), ücretli şeritteki kutu bu yüzden çıkarılmalı; **sık yarışma 13+** ve tanım sıralama için yarışmayı kapsıyor. Günlük ve Haftalık sıralama nedeniyle "frequent" seçilmesi doğru olur: sonuç **13+**. Uygulama içi satın alma tek başına dereceyi yükseltmiyor; sayfada ayrıca görünür.
 
 ## 6 · Hedef kitle (Play)
 

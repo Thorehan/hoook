@@ -5,6 +5,7 @@
 > ⚑ Çıkıştan önce bakılacak: AdMob hesabındaki "Gizlilik ve mesajlaşma" ayarları ve gerçek veri akışı bu metinle aynı mı; Google'ın reklam ortakları sayfası adresi güncel mi; §12'deki Ayarlar → "Gizlilik seçenekleri" satırı `reklam.md` §4 onayına bağlı (onaylanmazsa metin değişir).
 
 > **24/12/2026 notu:** canlı sayfa bu taslaktan sonra değişti (yürürlük 23/12/2026: Google'a bağlama, yarış ödülleri, sonuç denetimi, silme sayfası). Çıkışta bu dosya olduğu gibi kopyalanmaz: canlı metin alınır, buradan yalnız §7, §8, §9, §12 ve §10'un reklam cümlesi eklenir. Bunun yanında [veri-guvenligi.md](veri-guvenligi.md) §5'teki eksikler (1–5) düzeltilir. §12 yalnız AB, İngiltere ve İsviçre diyor; rıza mesajı her yerde yayınlanırsa (öneri, [reklam.md](reklam.md) §3) cümle değişir. §9'daki "genel izleyiciye uygun" sözü PG tavanına bağlıdır.
+> **İlk sürümün kapsamı (24/12/2026):** giriş ve satın alma da açık. §2 (giriş) ve yeni satın alma bölümü için cümleler [ana-kol-istekleri.md](ana-kol-istekleri.md) §5, 7. ve 8. önerilerde.
 
 ---
 
@@ -38,7 +39,7 @@ We (Funday Morning Games) do not receive your advertising ID or any of the data 
 
 We ask AdMob to show ads suitable for a general audience (rating up to "PG"). Hoook! is not directed at children, and ads are not personalized for users who have not given consent where consent is required.
 
-**8. What we do not collect** — "No email address, no real name (unless you type it as your nickname), no phone number, no precise location, no contacts, no photos, no microphone, no payment data. Apart from the advertising data Google processes for ads (section 7), we do not collect device identifiers other than the anonymous user ID."
+**8. What we do not collect** — "Unless you link the game to Google or Apple (section 2): no email address, no real name (except one you type as your nickname). In every case: no phone number, no precise location, no contacts, no photos, no microphone. We never see your card or bank details: purchases are handled by Google Play or the App Store. Apart from the advertising data Google processes for ads (section 7), we do not collect device identifiers other than the anonymous user ID."
 
 **9. Children**
 Hoook! is not directed at children under 13. We do not knowingly collect personal data from children. Ads are limited to content suitable for a general audience.
@@ -78,7 +79,7 @@ Biz (Funday Morning Games) reklam kimliğini ya da yukarıdaki verileri almayız
 
 AdMob'dan genel izleyiciye uygun reklamlar istiyoruz (en çok "PG" derecesi). Hoook! çocuklara yönelik değildir; izin gereken yerlerde izin vermeyen kullanıcılara kişiselleştirilmiş reklam gösterilmez.
 
-**8. Toplamadıklarımız** — "E-posta adresi, gerçek ad (takma ad olarak kendin yazmadıkça), telefon numarası, kesin konum, kişiler, fotoğraflar, mikrofon ve ödeme bilgisi toplanmaz. Google'ın reklam için işlediği reklam verileri (7. bölüm) dışında anonim kullanıcı kimliğinden başka cihaz kimliği toplamayız."
+**8. Toplamadıklarımız** — "Oyunu Google'a ya da Apple'a bağlamadıkça (2. bölüm) e-posta adresin ve gerçek adın toplanmaz (takma ad olarak kendin yazmadıkça). Her durumda telefon numarası, kesin konum, kişiler, fotoğraflar ve mikrofon verisi toplanmaz. Kart ya da banka bilgini hiç görmeyiz: satın almaları Google Play ya da App Store yürütür. Google'ın reklam için işlediği reklam verileri (7. bölüm) dışında anonim kullanıcı kimliğinden başka cihaz kimliği toplamayız."
 
 **9. Çocuklar**
 Hoook! 13 yaşından küçük çocuklara yönelik değildir. Çocuklardan bilerek kişisel veri toplamayız. Reklamlar genel izleyiciye uygun içerikle sınırlıdır.
