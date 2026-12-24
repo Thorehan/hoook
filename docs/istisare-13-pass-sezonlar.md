@@ -145,9 +145,26 @@ Yedi çizimden üçü (ip, iki rozet) renk ve amblem seçmeye iner, çerçeve ya
 
 ## Karar ve uygulama (24/12/2026)
 
-Törehan Şubat için **Demirhane**'yi seçti; basamak 140 PP, ödül tablosu Ocak ile aynı. Uygulandı (dal `aylik-pass`, sürüm artmadı). Mart teması ve kutu kararı açık.
+Törehan Şubat için **Demirhane**'yi seçti; basamak 140 PP, ödül tablosu Ocak ile aynı. Uygulandı (dal `aylik-pass`, sürüm artmadı). Mart için **Kristal Bahçe** seçildi (aşağıda). Ücretli şeritte rastgele kutu kalktı.
 
 - Çizimler `js/karakter.js` içinde tek blokta; katalog `js/ekonomi.js`; sezon `js/pass.js` → `SEZONLAR['2027-02']`.
-- Bedel artık sezona ait (`bedel`), yazılmazsa 150. 10. basamaktaki kutu `ucretli: { 10: … }` satırından değişir.
+- Bedel artık sezona ait (`bedel`), yazılmazsa 150. 10. basamağın ödülü bütün aylarda `KUTU_YERINE` satırından değişir (bugün 150 ateşböceği).
 - Vitrindeki çizimden fark: çerçevenin orta damlası kısaldı (profil resminde altı kesiliyordu); Pota'nın kabarcığı ve kıvılcımları büyüyüp küçülmüyor.
 - Görüntüler `docs/istisare-13/demirhane/`. Test: `node tools/pass-test.js` (9b).
+
+### Mart 2027: Kristal Bahçe
+
+Basamak 150 PP (31 gün), ödül tablosu Ocak ile aynı. Sezon `js/pass.js` → `SEZONLAR['2027-03']`, çizimler `js/karakter.js` içinde ayrı blok.
+
+| Basamak | Görünüm | Ne var | Dolaptaki benzerinden farkı |
+|---|---|---|---|
+| 1 | Sarmaşık (ip) | zeytin yeşili sap, iki yanda yaprak | Kristal ip mor ve düz, Zümrüt ip düz |
+| 6 | Çiçek tacı (baş) | sarmaşık bant, üç kristal çiçek | — |
+| 12 | Kristal dal (çerçeve) | yeşil dal, köşelerde kristal ve çiçek | — |
+| 18 | Yaprak monokl (yüz) | yaprak biçimli yeşil cam, kıvrık sap | Monokl yuvarlak, altın, zincirli |
+| 24 | Kristal çiçek (rozet) | yeşil altıgen, mor çiçek; sade hâli ücretsiz 30. basamakta | — |
+| 30 | Kristal tomurcuk (karakter) | yeşil çanakta kesme taş, tepede filiz | Kristal kanat yalnız sırtta ve mor |
+
+- Sarmaşık kıpırdamaz: yapraklar halkaya göre sabit durur, ip kısalınca kaymaz, uçtakiler kaybolur.
+- Sezon ipleri artık `karakter.js` → `IP` listesinde. Yeni ip eklemek için `game.js` ve `screens.js`'e dokunmak gerekmez.
+- Yan yana karşılaştırma: `vitrin/pass-sezonlar.html` → Kristal Bahçe; görüntüler `docs/istisare-13/kristal-bahce/`.

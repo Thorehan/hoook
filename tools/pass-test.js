@@ -10,7 +10,7 @@ const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 21
 const yeni = () => E.ensure({ best: {} });
 
 // ---------- sezonlar ----------
-const ON = P.sezon('2026-12'), OC = P.sezon('2027-01'), SB = P.sezon('2027-02'), BOS = P.sezon('2027-03');
+const ON = P.sezon('2026-12'), OC = P.sezon('2027-01'), SB = P.sezon('2027-02'), MR = P.sezon('2027-03'), BOS = P.sezon('2027-04');
 ok(ON.onSezon && ON.adet === 15 && ON.ad === 'Kış Işığı', 'Aralık ön sezon 15 basamak');
 ok(!OC.onSezon && OC.adet === 30 && OC.ad === 'Buz Feneri' && OC.gorunum.length === 6, 'Ocak Buz Feneri 30 basamak, 6 görünüm');
 ok(P.sezon('2026-11').onSezon, 'ilk sezondan önceki her ay ön sezon');
@@ -201,7 +201,7 @@ ok(P.al(s, '2027-01', '2027-01-01', 3, 'u', rnd).neden === 'gelecek' && s.cuzdan
 ok(P.hepsiniAl(s, '2027-01', '2027-01-01', rnd).length === 0, '"hepsini al" yeni ayda eski ödülü vermez');
 
 // ---------- 3. alınmamış ödüller: her basamakta kayıp ve çift ödeme yok ----------
-for (const [ay, sonraki, adet] of [['2026-12', '2027-01', 15], ['2027-01', '2027-02', 30], ['2027-02', '2027-03', 30]]) for (let b = 0; b <= adet; b++) for (const alinan of [0, Math.floor(b / 2), b]) {
+for (const [ay, sonraki, adet] of [['2026-12', '2027-01', 15], ['2027-01', '2027-02', 30], ['2027-02', '2027-03', 30], ['2027-03', '2027-04', 30]]) for (let b = 0; b <= adet; b++) for (const alinan of [0, Math.floor(b / 2), b]) {
   const k = yeni(); P.kayit(k, ay).pp = P.sezon(ay).bedel * b + 7;
   for (let no = 1; no <= alinan; no++) P.al(k, ay, ay + '-15', no, 'u', rnd);
   P.kayit(k, sonraki); P.kayit(k, sonraki); // ikinci okuma bir şey eklemez
@@ -282,7 +282,7 @@ for (const ay of Object.keys(P.SEZONLAR)) {
     else if (i.tur === 'karakter') n = K.KARAKTERLER.includes(i.renk) ? tuvalSay(c => K.ciz(c, 0, 0, 30, 0, { karakter: i.renk, ozgun: true }, { x: 0, y: 0 })) : 0;
     else if (i.tur === 'bas') n = K.BASLAR.includes(i.renk) ? 1 : 0; else if (i.tur === 'yuz') n = K.YUZLER.includes(i.renk) ? 1 : 0;
     else if (i.tur === 'atki') n = tuvalSay(c => K.ciz(c, 0, 0, 30, 0, { atki: i.renk, atkiSekil: i.sekil }, { x: 0, y: 0 })) - tuvalSay(c => K.ciz(c, 0, 0, 30, 0, { atkiSekil: 'yok' }, { x: 0, y: 0 }));
-    else if (i.tur === 'ip' && i.sekil) n = oyun.includes("ipSekil === '" + i.sekil + "'") && ekran.includes("it.sekil === '" + i.sekil + "'") ? 1 : 0; // koşu ve Koleksiyon resmi
+    else if (i.tur === 'ip' && i.sekil) n = K.IP[i.sekil] && /KK\.IP\[look\(\)\.ipSekil\]\.boya/.test(oyun) && /\.IP \|\| \{\}\)\[it\.sekil\]/.test(ekran) ? 1 : 0; // koşu ve Koleksiyon resmi
     else if (i.tur === 'ip' && !/^#/.test(i.renk)) n = oyun.includes("'" + i.renk + "'") ? 1 : 0;
     ok(n > 0, ay + ' ' + i.id + ': çizimi var'); });
   enVar(S.ad);
@@ -293,10 +293,10 @@ enVar(P.ON_SEZON.ad);
 ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'].forEach(enVar);
 
 // ---------- 9. içeriği yazılmamış ay ----------
-d = P.durum(yeni(), '2027-03');
-ok(d.adet === 30 && !d.onSezon && d.gorunum.length === 0 && d.sade === null && d.adimlar.filter(a => a.p[0].t === 'g' && a.p[0].id === null).length === 6, 'Mart: 6 yer "Yakında", 30 basamak çalışır');
-ok(d.adimlar[29].u.length === 1 && d.adimlar[29].u[0].t === 'al', 'Mart 30. basamak: rozet yazılmadıysa yalnız altın, boş ödül yok');
-ok(d.ad === 'Mart' && P.sezon('2027-12').ad === 'Aralık' && sozluk[d.ad] === 'March', 'içeriksiz ayın adı ayın kendisi ("Mart sezonu başladı" / "March season has started")');
+d = P.durum(yeni(), '2027-04');
+ok(d.adet === 30 && !d.onSezon && d.gorunum.length === 0 && d.sade === null && d.adimlar.filter(a => a.p[0].t === 'g' && a.p[0].id === null).length === 6, 'Nisan: 6 yer "Yakında", 30 basamak çalışır');
+ok(d.adimlar[29].u.length === 1 && d.adimlar[29].u[0].t === 'al', 'Nisan 30. basamak: rozet yazılmadıysa yalnız altın, boş ödül yok');
+ok(d.ad === 'Nisan' && P.sezon('2027-12').ad === 'Aralık' && sozluk[d.ad] === 'April', 'içeriksiz ayın adı ayın kendisi ("Nisan sezonu başladı" / "April season has started")');
 
 // ---------- 9b. Şubat 2027 "Demirhane": 140 PP, 1 Şubat dönüşü (24/12/2026) ----------
 ok(SB.ad === 'Demirhane' && SB.bedel === 140 && OC.bedel === 150 && ON.bedel === 150 && BOS.bedel === 150, 'yalnız Şubat 140 PP');
@@ -315,11 +315,26 @@ ok(P.al(s, '2027-02', '2027-02-27', 30, 'u', rnd).verilen.some(o => o.id === 'ro
 ok(P.al(s, '2027-02', '2027-02-27', 1, 'p', rnd).neden === 'kilitli', 'Şubat ücretli şerit kilitli');
 P.kayit(s, '2027-03'); ok(P.bekleyenSon(s).ay === '2027-01' && s.pass.bekleyen[1].basamak === 30 && P.BEDEL === 150, 'Mart\'a geçişte Şubat 30 basamakla kapanır, bedel 150\'ye döner');
 SB.gorunum.concat(SB.sade).forEach(id => { const it = E.item(id); ok(it.etkinlik && !E.satilir(it), id + ' Market\'te satılmaz'); });
+// Mart 2027 "Kristal Bahçe": 150 PP, 1 Mart dönüşü
+ok(MR.ad === 'Kristal Bahçe' && MR.bedel === 150 && PU(MR) === PU(OC), 'Mart 150 PP, ödül tablosu Ocak ile aynı');
+s = yeni(); P.kayit(s, '2027-02').pp = 140 * 11 + 130; P.al(s, '2027-02', '2027-02-20', 1, 'u', rnd); P.anGordu(s, '2027-02');
+d = P.durum(s, '2027-03'); // 1 Mart
+ok(P.bekleyenSon(s).ay === '2027-02' && P.bekleyenSon(s).ad === 'Demirhane' && P.bekleyenSon(s).basamak === 11 && P.bekleyenSon(s).odul.length === 10, 'Şubat 140 PP ile kapanır (11. basamak), alınmamış 10 ödül bekler');
+ok(d.ad === 'Kristal Bahçe' && d.pp === 0 && d.bedel === 150 && P.BEDEL === 150 && P.anDurum(s, '2027-03').yeni === 0, 'Mart sıfırdan, bedel 150');
+ok(P.sonAl(s, '2027-03-01', rnd) && P.sonAl(s, '2027-03-01', rnd) === null, 'Şubat ödülü bir kez verilir');
+P.kayit(s, '2027-02'); ok(s.pass.ay === '2027-03', 'saat Şubat\'a geri alınırsa Mart kalır');
+s.pass.pp = 4500; ok(P.al(s, '2027-03', '2027-03-30', 30, 'u', rnd).verilen.some(o => o.id === 'rozet-kristalcicek-sade') && !E.sahip(s, 'rozet-kristalcicek'), 'Mart 30: sade çiçek rozeti');
+{ const cizim = []; const c = new Proxy({}, { get: (o, k) => k in o ? o[k] : k === 'translate' ? (x, y) => cizim.push([x, y]) : () => {} }); // Sarmaşık: yapraklar halkaya göre sabit, ip kısalınca kaymaz
+  K.ipSus(c, 'sarmasik', 0, 0, 0, 200, 2); const uzun = cizim.splice(0); K.ipSus(c, 'sarmasik', 0, 0, 0, 100, 2); const kisa = cizim.splice(0);
+  ok(kisa.length > 3 && uzun.length > kisa.length && kisa.every((q, i) => q.join() === uzun[i].join()), 'sarmaşık yaprakları ip kısalınca yerinde kalır');
+  K.ipSus(c, 'sarmasik', 0, 0, 0, 200, 0); ok(cizim.length === 0, 'kalınlık 0 iken süs yok, döngü biter');
+  K.ipSus(c, 'kizgin', 0, 0, 0, 200, 2); K.ipSus(c, undefined, 0, 0, 0, 200, 2); ok(cizim.length === 0, 'öteki iplerde süs yok'); }
 // K2: gerçek passKilitAc 1 Şubat'ta "0 görünüm" ya da Ocak metni yazmaz
 { const g = /  function passKilitAc\(\) \{[\s\S]*?\n  \}/.exec(ekran.replace(/\r/g, ''))[0], el = {}, kutu = id => el[id] = el[id] || { focus() {} };
   const tx = (m, v) => m.replace(/\{(\w+)\}/g, (_, a) => v && v[a] != null ? v[a] : '');
   const yaz = ay => { new Function('G', 'window', '$', 'tx', 'ayAd', 'resim', 'IK', 'KAR_SVG', 'pencereAc', g + '; passKilitAc();')({ passDurum: () => P.durum(yeni(), ay), passSezon: P.sezon, passIlk: P.ILK_SEZON }, { KuyuEkonomi: E, KuyuPass: P }, kutu, tx, a => a, () => '', { svg: () => '' }, '', () => {}); return el; };
   ok(/6 görünüm, 200 altın ve 960 ateşböceği/.test(yaz('2026-12').passKilitMetin.textContent), 'ön sezonda kilit kartı toplamı tablodan: ' + el.passKilitMetin.textContent);
+  ok(/^2027-03 sezonunun 6 görünümü/.test(yaz('2027-03').passKilitMetin.textContent) && MR.gorunum.every(id => el.passKilitIzgara.innerHTML.includes('data-kol="' + id + '"')), 'Mart kilit kartı altı görünüm');
   const m = yaz('2027-02').passKilitMetin.textContent, iz = el.passKilitIzgara.innerHTML;
   ok(/^2027-02 sezonunun 6 görünümü/.test(m) && !/\b0 görünüm/.test(m) && !/Ocak/.test(m), 'Şubat kilit kartı metni: ' + m);
   ok((iz.match(/data-kol=/g) || []).length === 6 && !/Yakında/.test(iz) && SB.gorunum.every(id => iz.includes('data-kol="' + id + '"')), 'Şubat kilit kartında altı görünüm'); }
