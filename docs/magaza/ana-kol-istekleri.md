@@ -6,6 +6,8 @@
 
 ## 1 · Reklam yükleniyor durumu (`js/screens.js`)
 
+> **Yapıldı: v0.99.177 (Görev 80).** Aşağıdakine ek: ikinci dokunuş `video()` başında elenir; yoksa ikinci istek "yüklenemedi" dönüp bekleme penceresini "Şu an reklam yok"a çevirirdi.
+
 **Neden:** pakette reklam hazır değilse dokunuştan sonra 8 saniyeye kadar ekranda hiçbir şey olmuyor.
 **Hazır olan (bu dalda, `js/reklam.js`):** `KuyuReklam.dinle` artık `'bekle'` haberini de verir (dokunuldu, reklam henüz yok). `KuyuReklam.vazgec()` beklemeyi bırakır: sonuç `'vazgecti'` olur, geç gelen reklam kendiliğinden açılmaz. Web'deki taklit video bu haberi hiç vermez, web davranışı değişmez.
 
@@ -34,6 +36,8 @@ if (REKLAM) REKLAM.dinle(function (t) {
 **Bitti sayılır:** konsolda `KuyuReklam.dinle` geri çağrısına `'bekle'` verilince pencere sayaçsız açılır; Vazgeç ve geri kapatır, bildirim ve ödül yok; hak harcanmaz. 360×640 ve 375×667'de bakılır.
 
 ## 2 · Ayar satırları (pakette)
+
+> **Yapıldı: v0.99.177 (Görev 80).** "Gizlilik seçenekleri" düğmesi `index.html`'de değil, yalnız pakette kodla eklenir: web'de sayfa birebir aynı kalır.
 
 **a) Tam ekran gizlenir.** `js/screens.js:3813`, `if (!canFull) {` bloğundan sonra:
 
@@ -88,6 +92,8 @@ if (!H.ACIK) {
 - İlk silmeden sonra ilerleme telefonda kalır; paketteki kayıt kopyası da silinmez (çevrimiçi veri değil).
 
 ## 3 · Pakette görünmemesi gereken yazılar
+
+> **Yapıldı: v0.99.177 (Görev 80).** Yalnız pakette: yedek ve titreşim metinleri web'de eskisi gibi. Ek olarak sürüm satırındaki "prototip" pakette yazmaz. Kalanlar: satın alma düğmesi ve şerit (pass kolu), yerel girişin metinleri, "sayfayı yenile" diyen sürüm uyarıları (`js/dil/en.js`'te "sayfayı yenilesin", "Sayfayı yenileyince açılır"), ayarlardaki "Kişisel veri, reklam takibi yok" cümlesi (AdMob'lu sürümden önce yeniden bakılır).
 
 | Yer | Bugün | Yapılacak |
 |---|---|---|
@@ -291,6 +297,8 @@ Kaynak: [Play](https://developer.android.com/distribute/google-play/resources/ic
 Kaynak: [Play yaş tablosu](https://developer.android.com/distribute/age-appropriate-experiences/regional-protections) · [Play vergi](https://support.google.com/googleplay/android-developer/answer/138000).
 
 ## 10 · iOS'a özgü işler (iki platform birlikte)
+
+> **v0.99.177 (Görev 80):** a ve c yapıldı (a: 375×667, 402×874, 440×956'da ana ekran ve koşu, boşluklar tarayıcıya verilerek; cihazda bakılmadı). e: §3 ile tamam. b, d, f derleme ve cihaz bekliyor.
 
 Koddan okundu; iPhone'da hiçbiri denenmedi. Platform ayrımı tek yerden: `var IOS = PAKET && window.KuyuPaket.platform === 'ios';`. Web'de hep `false`.
 

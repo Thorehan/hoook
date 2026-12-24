@@ -329,8 +329,10 @@
   var saf = { kur: kur, imza: imza, ozetYap: ozetYap, bosMu: bosMu, paketle: paketle, ac: ac, ANLAMLI: ANLAMLI, CIHAZ: CIHAZ, ARALIK: ARALIK, ARKA: ARKA };
   if (typeof module !== 'undefined' && module.exports) { module.exports = saf; return; }
   // Deneme modlarında (?kanca, ?hiz, ?yaris, ?pilot) ve mağaza paketinde kapalı: oradaki kayıt bu oyunun asıl kaydı değil / giriş eklentiyle yapılacak (Faz C)
-  var G = root.KuyuGorunum || {}, ACIK = !!(G.giris && !G.kanca && !(root.KuyuPilot && root.KuyuPilot.ACIK) && !(root.KuyuPaket && root.KuyuPaket.yerel) && root.KuyuOnline && root.KuyuOnline.ic);
-  root.KuyuHesap = { ACIK: ACIK }; if (!ACIK) return;
+  // VERI (v0.99.177, Görev 80): pakette giriş kapalıyken yalnız misafirin çevrimiçi verisini silme
+  var G = root.KuyuGorunum || {}, PAKET = !!(root.KuyuPaket && root.KuyuPaket.yerel), TEMEL = !!(!G.kanca && !(root.KuyuPilot && root.KuyuPilot.ACIK) && root.KuyuOnline && root.KuyuOnline.ic),
+    ACIK = TEMEL && !!G.giris && !PAKET, VERI = TEMEL && PAKET;
+  root.KuyuHesap = { ACIK: ACIK }; if (VERI) root.KuyuHesap.VERI = true; if (!ACIK && !VERI) return;
   Object.assign(root.KuyuHesap, kur({
     O: root.KuyuOnline, acik: function () { return true; }, depo: root.localStorage, kok: location.origin + location.pathname.replace(/index\.html$/, ''),
     git: function (u) { location.assign(u); }, adres: { hash: location.hash, temizle: function () { try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { location.hash = ''; } } },

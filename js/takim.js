@@ -174,7 +174,7 @@
     var y = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key], L = [].slice.call(this.querySelectorAll('.dil-sec')), n = L.indexOf(document.activeElement); if (!y || n < 0) return; e.preventDefault();
     var b = L[(n + y + L.length) % L.length]; L.forEach(function (x) { x.tabIndex = x === b ? 0 : -1; }); b.focus();
   });
-  kur('tkYedek', 'Yedek', '<p class="pano-bilgi">İlerleme bu cihazda durur. Kodu sakla; telefon değiştirince ya da tarayıcı verisi silinince geri yükle.</p>');
+  kur('tkYedek', 'Yedek', '<p class="pano-bilgi">' + (window.KuyuPaket && window.KuyuPaket.yerel ? 'İlerleme bu cihazda durur. Kodu sakla; telefon değiştirince ya da oyun silinince geri yükle.' : 'İlerleme bu cihazda durur. Kodu sakla; telefon değiştirince ya da tarayıcı verisi silinince geri yükle.') + '</p>');
   $('yedekYukleBtn').className = 'pano-dugme'; $('yedekAlBtn').className = 'ana';
   ['yedekYukleBtn', 'yedekAlBtn'].forEach(function (id) { $('tkYedek').querySelector('.kart').appendChild($(id)); $(id).addEventListener('click', function () { P.kapat('tkYedek'); }); });
   kur('tkNasil', 'Nasıl oynanır', '<div class="tk-kay" tabindex="0" role="region" aria-labelledby="tkNasilB"></div>');
@@ -214,6 +214,7 @@
   var hs = yeni.querySelector('[data-yer="hesap"]'), hy = $('hesapYazi'), hb = $('hesapBtn'); hs.querySelector('b').appendChild(hy); if (hb) { hb.className = 'tk-kucuk'; hs.appendChild(hb); }
   $('tamEkranBtn').className = 'tk-kucuk'; $('tkEkran').appendChild($('tamEkranBtn'));
   var gz = $('gizlilikBtn'), vb = $('hesapVeriBtn'); gz.className = 'tk-satir'; gz.innerHTML = ik('gizli') + '<b>Gizlilik politikası</b>' + OK; yeni.querySelector('.tk-obek:last-child').appendChild(gz);
+  var rg = $('reklamGizlilikBtn'); if (rg) { rg.className = 'tk-satir'; rg.innerHTML = ik('gizli') + '<b>' + rg.textContent + '</b>' + OK; gz.after(rg); } // yalnız mağaza paketinde (v0.99.177)
   if (vb) { vb.className = 'tk-veri'; yeni.appendChild(vb); }
   yeni.appendChild(eski.querySelector('.surum'));
   var IS = {

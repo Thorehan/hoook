@@ -229,7 +229,7 @@
   function ac() {
     if (save.mute && !muzikAcik()) return null;
     if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
-    if (audio.state === 'suspended' && !document.hidden) audio.resume();
+    if (audio.state !== 'running' && audio.state !== 'closed' && !document.hidden) audio.resume(); // iPhone'da arama ya da Siri'den sonra durum 'interrupted' olabilir (v0.99.177)
     if (window.KuyuMuzik) window.KuyuMuzik.baslat(audio, muzikAcik());
     return audio;
   }

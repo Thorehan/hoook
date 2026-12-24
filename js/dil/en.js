@@ -121,6 +121,7 @@
     'Ses ve titreşim': 'Sound and vibration',
     'Bölgeye göre değişen ortam müziği; akış sürerken canlanır': 'Ambient music that changes by zone and livens up during Flow',
     'Kanca, akış ve ateşböceği sesleri': 'Hook, Flow and firefly sounds',
+    'Tutunurken ve ateşböceği alınca kısa titreşim': 'Short buzz when you grab and collect fireflies',
     'Tutunurken ve ateşböceği alınca kısa titreşim (Android)': 'Short buzz when you grab and collect fireflies (Android)',
     'Oyun': 'Game',
     'Büyük yazı': 'Large text',
@@ -142,6 +143,7 @@
     'Hangi bölümün zorlandığını görmek için yalnız toplam sayılar gönderilir (kaç deneme, kaç geçiş). Kişisel veri, reklam takibi yok.':
       'Only totals are sent (how many tries, how many clears) to see which levels are hard. No personal data, no ad tracking.',
     'Yedek': 'Backup',
+    'İlerleme bu cihazda durur. Kodu sakla; telefon değiştirince ya da oyun silinince geri yükle.': 'Progress stays on this device. Keep the code; restore it if you change phones or the game is deleted.',
     'İlerleme bu cihazda durur. Kodu sakla; telefon değiştirince ya da tarayıcı verisi silinince geri yükle.':
       'Progress stays on this device. Keep the code; restore it when you change phones or clear browser data.',
     'Yedek kodu al': 'Get backup code',
@@ -1612,6 +1614,7 @@
     '{n}. basamak, sezon kartı: {o}, kilitli': 'Step {n}, season card: {o}, locked',
     'Sezon ayın son günü biter; alınmayan ödüller kaybolmaz, sezon sonunda verilir. Pass puanı (PP) her moddan gelir, en çok görevlerden.': 'The season ends on the last day of the month; unclaimed rewards are not lost, you get them when the season ends. Pass points (PP) come from every mode, most from missions.',
     "Ocak'ta 30 basamaklı ilk sezon ve sezon kartı başlıyor.": 'In January the first 30-step season and the season card begin.',
+    'Sezon kartı henüz satışta değil.': 'The season card isn\'t on sale yet.',
     'Sezon kartı (ücretli şerit) mağaza sürümünde gelecek.': 'The season card (paid track) comes with the store version.',
     "{ad} Koleksiyon'da": '{ad} is in your Collection',
     'Sezon kutusu': 'Season box',
@@ -1690,6 +1693,9 @@
     'Bakiyen {a}, aldıktan sonra {b}': 'Your balance {a}, after buying {b}',
     'Alındı ve kuşanıldı': 'Bought and equipped',
     'Video şu an yok': 'No video right now',
+    'Reklam yükleniyor…': 'Loading ad…',
+    'Gizlilik seçenekleri': 'Privacy options',
+    'Şu an açılamadı. Biraz sonra yine dene.': 'Couldn\'t open right now. Try again in a bit.',
     'Şu an reklam yok. Biraz sonra yine dene.': 'No ad right now. Try again in a bit.',
     // v0.99.78 (görsel dil Aşama 3): Koleksiyon A
     'LİG': 'LEAGUE',

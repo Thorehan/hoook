@@ -4,7 +4,7 @@
    Hesaptan kayıt inince ('indi') oyunun belleği eskir ve kayıt kilitlenir: sayfa her yolda yenileBak ile yenilenir. */
 (function () {
   'use strict';
-  var H = window.KuyuHesap, S = window.KuyuScreens, P = S && S.pencere; if (!H || !H.ACIK || !P) return;
+  var H = window.KuyuHesap, S = window.KuyuScreens, P = S && S.pencere; if (!H || !(H.ACIK || H.VERI) || !P) return;
   var $ = function (id) { return document.getElementById(id); }, D = window.KuyuDil;
   function tx(s, v) { return D ? D.T(s, v) : s; }
   function kacis(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -123,14 +123,21 @@
   }
 
   // ---------- Ayarlar, Profil, giriş ekranı ----------
-  var aySatir = $('hesapYazi').closest('.ayar-satir'); aySatir.insertAdjacentHTML('beforeend', '<button type="button" class="dil-btn" id="hesapBtn"></button>'); $('hesapBtn').addEventListener('click', yonet);
+  if (H.ACIK) { var aySatir = $('hesapYazi').closest('.ayar-satir'); aySatir.insertAdjacentHTML('beforeend', '<button type="button" class="dil-btn" id="hesapBtn"></button>'); $('hesapBtn').addEventListener('click', yonet); }
   $('gizlilikBtn').insertAdjacentHTML('afterend', '<button type="button" class="ay-git" id="hesapVeriBtn" hidden></button>'); $('hesapVeriBtn').addEventListener('click', misafirSil); // misafirin verisini silme bağlama penceresinden ayrı, Ayarlar'ın sonunda (v0.99.145)
-  $('girisSosyal').hidden = !H.hal().google; document.querySelectorAll('[data-saglayici]').forEach(function (b) { if (b.dataset.saglayici === 'Google') b.innerHTML = LOGO + '<span>' + b.innerHTML + '</span>'; else b.hidden = true; }); // Apple: iOS sürümüyle
+  if (H.ACIK) $('girisSosyal').hidden = !H.hal().google; if (H.ACIK) document.querySelectorAll('[data-saglayici]').forEach(function (b) { if (b.dataset.saglayici === 'Google') b.innerHTML = LOGO + '<span>' + b.innerHTML + '</span>'; else b.hidden = true; }); // Apple: iOS sürümüyle
   function satir() {
+    if (!H.ACIK) { var v = H.hal(); $('hesapVeriBtn').textContent = tx('Çevrimiçi verilerimi sil'); $('hesapVeriBtn').hidden = v.hal !== 'misafir' || !v.oturum; return; } // mağaza paketi, giriş kapalı
     var d = H.hal(), m = d.hal === 'bitti' ? tx('Oturumun kapandı') : d.hal === 'silYarim' ? tx('Silme yarım kaldı') : sonra ? tx('İki farklı kayıt var, seçim bekliyor') : d.hal === 'bagli' ? (d.son ? tx('Google\'a bağlı · son kayıt {t}', { t: zaman(d.son) }) : tx('Google\'a bağlı')) : tx('Misafir · ilerleme bu cihazda');
     $('hesapYazi').textContent = m; $('hesapBtn').textContent = tx(d.hal === 'misafir' ? 'Bağla' : 'Yönet'); $('hesapBtn').hidden = d.hal === 'misafir' && !d.google;
     $('hesapVeriBtn').textContent = tx('Çevrimiçi verilerimi sil'); $('hesapVeriBtn').hidden = d.hal !== 'misafir' || !d.oturum;
     $('pHesap').textContent = d.hal === 'bagli' ? tx('Google\'a bağlı') : m; $('girisSosyal').hidden = !d.google;
+  }
+
+  if (!H.ACIK) { // mağaza paketi, giriş kapalı (v0.99.177): yalnız silme penceresi, geri tuşu ve silme sonrası bildirim
+    window.KuyuHesapEkran = { geri: function () { if (!hal || !P.acik('hesapKatman')) return false; if (geriF) geriF(); return true; }, google: function () { return false; }, satir: satir, ac: function () {},
+      ekran: function (id) { if (id === 'ekAna') mesajBak(); }, an: function () {} };
+    satir(); return;
   }
 
   // ---------- eşitleme anları ----------

@@ -6,6 +6,8 @@
   var OD = window.KuyuOdul && window.KuyuOdul.ACIK ? window.KuyuOdul : null; // v0.99.118 (Görev 45, js/odul.js): yarışla kazanılan ödüller, yalnız ?yaris=2 açıkken
   var $ = function (id) { return document.getElementById(id); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // v0.99.177 (Görev 80): mağaza paketi (Capacitor); tarayıcıda hep false. Yalnız burada açılan her şey web'de sayfaya hiç eklenmez
+  var PAKET = !!(window.KuyuPaket && window.KuyuPaket.yerel);
   var EKRANLAR = ['ekAcilis', 'ekDil', 'ekGiris', 'ekTanitim', 'ekAna', 'ekBolumler', 'ekAyarlar', 'ekProfil', 'ekGorevler', 'ekDolap', 'ekIstat', 'ekYarisma', 'ekKoleksiyon', 'ekHarita', 'ekPass'];
   var current = 'ekAcilis';
   var q = new URLSearchParams(location.search);
@@ -755,7 +757,7 @@
     // v0.99.111 (Görev 39): canlı 1v1. Sunucu "tirman"ı tanıyorsa (GET /oda/saglik → eslesmeModlar) "Rakip ara": ısınma koşusu + sıra;
     // tanımıyorsa (Worker henüz dağıtılmadı) ya da canlı kapalıysa "Canlı: yakında" (dokunulmaz).
     var yrb = $('yarisRakip');
-    var yrDurum = function (d) { yrb.hidden = !!(OGR && !OGR.bitti(save().yaris)); yrb.disabled = d !== 'var'; yrb.classList.toggle('oz-kilit', d !== 'var'); yrb.textContent = tx(d === 'yok' ? 'Canlı: yakında' : 'Rakip ara'); };
+    var yrDurum = function (d) { yrb.hidden = !!(OGR && !OGR.bitti(save().yaris)); yrb.disabled = d !== 'var'; yrb.classList.toggle('oz-kilit', d !== 'var'); yrb.textContent = tx(d === 'yok' ? 'Canlı: yakında' : 'Rakip ara'); if (PAKET && d === 'yok') yrb.hidden = true; };
     var yrKur = function () { var YC = window.KuyuCanli; if (YC && YC.tirmanAcik && YC.tirmanAcik()) { yrDurum('soruluyor'); YC.tirmanSaglik(function (d) { yrDurum(d); yarisRankCiz(); }); } else yrDurum('yok'); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', yrKur); else setTimeout(yrKur, 0); // js/canli.js bu dosyadan sonra yüklenir
     yrb.addEventListener('click', function () { if (!yrb.disabled && G.yarisCanli) G.yarisCanli(); });
@@ -937,7 +939,7 @@
           : '<button type="button" class="ps-od p" data-p="' + a.no + '" aria-label="' + tx('{n}. basamak, sezon kartı: {o}, kilitli', { n: a.no, o: a.p.map(odulYazi).join(', ') }) + '">' + odulIc(a.p) + '<span class="ps-kil" aria-hidden="true">' + IK.svg('kilit', '', 18) + '</span></button>') +
         '</div>';
     });
-    h += '</div><p class="not">' + tx('Sezon ayın son günü biter; alınmayan ödüller kaybolmaz, sezon sonunda verilir. Pass puanı (PP) her moddan gelir, en çok görevlerden.') + (d.aktif && !d.onSezon ? '' : ' ' + tx(d.onSezon ? 'Ocak\'ta 30 basamaklı ilk sezon ve sezon kartı başlıyor.' : 'Sezon kartı (ücretli şerit) mağaza sürümünde gelecek.')) + '</p>';
+    h += '</div><p class="not">' + tx('Sezon ayın son günü biter; alınmayan ödüller kaybolmaz, sezon sonunda verilir. Pass puanı (PP) her moddan gelir, en çok görevlerden.') + (d.aktif && !d.onSezon ? '' : ' ' + tx(d.onSezon ? 'Ocak\'ta 30 basamaklı ilk sezon ve sezon kartı başlıyor.' : PAKET ? 'Sezon kartı henüz satışta değil.' : 'Sezon kartı (ücretli şerit) mağaza sürümünde gelecek.')) + '</p>';
     $('passIc').innerHTML = h; if (window.KuyuTakim) window.KuyuTakim.sayfa('pass'); // v0.99.155, yalnız ?takim=1
   }
   function passOdulGoster(verilen, el) {
@@ -1058,6 +1060,7 @@
     var y = save().yaris, k = OGR.rankedKalan(y), r = $('yarisRanked'), d = $('yarisRankedBtn'), YC = window.KuyuCanli, ONL = window.KuyuOnline;
     var var_ = !!(YC && YC.rankedVar && YC.rankedVar()), giris = var_ && ONL.rankedGirisVar();
     r.hidden = !OGR.bitti(y); d.hidden = r.hidden || k > 0 || !var_;
+    if (PAKET && !var_ && !(k > 0)) { r.hidden = true; return; } // mağaza sürümünde "yakında" yazmaz
     if (k > 0 || !var_) { r.textContent = k > 0 ? tx('Ranked: {n} maç sonra', { n: k }) : tx('Ranked: yakında'); return; }
     d.disabled = yrIs && !yrRank; d.textContent = tx(giris ? 'Ranked ara' : 'Ranked için giriş yap');
     if (yrRank && giris) {
@@ -1834,8 +1837,8 @@
   // İzlenen video hemen sayılır (onay beklenmez). İkinci argüman eski çağrılarla uyum için yok sayılır.
   // v0.99.64 (Görev 6a): çağrılar js/reklam.js arayüzünün arkasında (KuyuReklam.goster → 'odul' | 'vazgecti' | 'yuklenemedi').
   // Web'de sağlayıcı aşağıdaki taklit (davranış v0.97'deki gibi); mağaza paketinde AdMob ödüllü reklam.
-  var VIDEO_SN = 5, videoAcik = null, videoTamamFn = null, REKLAM = window.KuyuReklam || null;
-  var VIDEO_BILGI = 'Deneme sürümünde reklam yok; burada ödüllü video oynayacak. Video bitince ödülün gelir.';
+  var VIDEO_SN = 5, videoAcik = null, videoTamamFn = null, REKLAM = window.KuyuReklam || null, videoBekle = false, reklamda = false;
+  var VIDEO_BILGI = PAKET ? '' : 'Deneme sürümünde reklam yok; burada ödüllü video oynayacak. Video bitince ödülün gelir.';
   function videoHazirla() {
     $('videoSayac').hidden = false; $('videoTik').hidden = true; $('videoTamam').hidden = true; $('videoVazgec').hidden = false; $('videoSira').hidden = true;
     $('videoBilgi').textContent = VIDEO_BILGI; videoTamamFn = null; $('videoBaslik').textContent = tx('Ödüllü video'); $('videoKatman').classList.remove('hata');
@@ -1857,8 +1860,21 @@
     videoAcik = { iptal: function () { kes(); bitti('vazgecti'); } };
   } };
   if (REKLAM) REKLAM.kaydet(taklitVideo);
+  // v0.99.177 (Görev 80): pakette reklam henüz gelmediyse aynı pencere "Reklam yükleniyor…" der; Vazgeç ve geri beklemeyi bırakır, reklam açılınca kapanır.
+  // Web'deki taklit video bu haberleri hiç vermez.
+  if (PAKET && REKLAM) REKLAM.dinle(function (t) {
+    if (t === 'bekle') {
+      videoHazirla(); $('videoSayac').hidden = true; $('videoBilgi').textContent = tx('Reklam yükleniyor…');
+      videoBekle = true; videoAcik = { iptal: function () { REKLAM.vazgec(); } }; pencereAc('videoKatman'); $('videoVazgec').focus({ preventScroll: true });
+      return;
+    }
+    reklamda = t === 'basla';
+    if (reklamda && videoBekle) { videoBekle = false; videoAcik = null; pencereKapat('videoKatman'); }
+  });
   function video(done, adet, iptal) {
+    if (videoBekle || reklamda) return; // yalnız pakette: reklam yüklenirken ya da açılırken ikinci dokunuş sayılmaz
     (REKLAM || taklitVideo).goster(function (sonuc) {
+      var bekledi = videoBekle; if (bekledi) { videoBekle = false; videoAcik = null; }
       if (sonuc === 'odul') {
         var onay = done();
         if (onay) { if (!pencereAcik('videoKatman')) { videoHazirla(); pencereAc('videoKatman'); } videoOnay(onay); } else pencereKapat('videoKatman');
@@ -1866,7 +1882,7 @@
       }
       if (sonuc === 'yuklenemedi' && YENI) { videoYok(iptal); return; } // v0.99.77: görünür durum (docs/magaza/reklam.md §4.1)
       pencereKapat('videoKatman');
-      if (sonuc === 'vazgecti') toast('Video yarıda kaldı, ödül yok', 1800);
+      if (sonuc === 'vazgecti' && !bekledi) toast('Video yarıda kaldı, ödül yok', 1800); // beklerken vazgeçen video izlemedi
       // 'yuklenemedi' yalnız pakette olur (AdMob yüklenemedi, çevrimdışı). Eski görünüşte (?eski=1) pencere kapanır,
       // ödül yok, iptal yolu çalışır.
       if (iptal) iptal();
@@ -3440,6 +3456,7 @@
     $('nisanAnahtar').setAttribute('aria-checked', G.nisanAyar() ? 'true' : 'false'); // v0.99.91
     if (window.KuyuOnline && window.KuyuOnline.olcumIzinli) $('istatGonderAnahtar').setAttribute('aria-checked', window.KuyuOnline.olcumIzinli() ? 'true' : 'false'); // v0.99.11
     if (window.KuyuHesapEkran) window.KuyuHesapEkran.satir(); // v0.99.141
+    if (PAKET && REKLAM) REKLAM.gizlilikSecenekleriGerekli().then(function (g) { $('reklamGizlilikBtn').hidden = !g; }, function () {}); // v0.99.177
     adHakYaz();
     $('adDegis').value = (s.profile && s.profile.name) || '';
     if (window.KuyuTakim) window.KuyuTakim.ayar(); // v0.99.148
@@ -3822,6 +3839,18 @@
     $('tamEkranBtn').hidden = true;
     $('tamEkranYazi').textContent = standalone ? 'Oyun ana ekrandan açıldı, zaten tam ekran.' : 'Bu tarayıcıda tam ekran yok. Paylaş menüsünden "Ana Ekrana Ekle" ile kurarsan tam ekran açılır.';
   }
+  // v0.99.177 (Görev 80; docs/magaza/ana-kol-istekleri.md §2–3): mağaza paketinin ayar satırları ve yazıları. js/takim.js bu dosyadan sonra çalışır, satırları buradan alır
+  if (PAKET) (function () {
+    var yazi = function (id, m) { $(id).closest('.ayar-satir').querySelector('div > span').textContent = tx(m); };
+    $('tamEkranSatir').hidden = true; // uygulama zaten tam ekran
+    yazi('titresimAnahtar', 'Tutunurken ve ateşböceği alınca kısa titreşim');
+    $('yedekAlBtn').parentNode.previousElementSibling.querySelector('span').textContent = tx('İlerleme bu cihazda durur. Kodu sakla; telefon değiştirince ya da oyun silinince geri yükle.');
+    $('videoBilgi').textContent = ''; $('passKilitAl').hidden = true;
+    var sr = document.querySelector('#ekAyarlar .surum'); sr.textContent = sr.textContent.replace(' · prototip', '');
+    // AdMob'un rıza formu gereken bölgelerde kararı değiştirme yolu (openSettings gösterir)
+    $('gizlilikBtn').insertAdjacentHTML('afterend', '<button type="button" class="ay-git" id="reklamGizlilikBtn" hidden>' + tx('Gizlilik seçenekleri') + '</button>');
+    $('reklamGizlilikBtn').addEventListener('click', function () { REKLAM.gizlilikSecenekleri().catch(function () { toast('Şu an açılamadı. Biraz sonra yine dene.', 2600); }); });
+  })();
   $('tamEkranBtn').addEventListener('click', function () {
     if (document.fullscreenElement) { document.exitFullscreen().catch(function () {}); return; }
     document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(function () {

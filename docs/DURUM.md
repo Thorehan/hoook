@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.176)
+## Son durum (v0.99.177)
 
+- **v0.99.177** (24/12/2026): mağaza paketine özel davranışlar (web'de görünmez): reklam yüklenirken bekleme penceresi, paket ayar satırları, pakete uymayan yazılar, iPhone'da kesilen ses.
 - **v0.99.176** (24/12/2026): gizlilik sayfası koda uyduruldu (anonim hesap ne zaman açılır, IP adresi, son gönderim zamanı, oda sayaçları, hesap işareti); oyunda değişen yok. Mağaza belgeleri güncel.
 - **v0.99.175** (24/12/2026): abonelik altyapısı içeride ama kapalı (`?abone=1`); oyuncunun gördüğü bir şey değişmedi. Sunucu için göç 008 ve dağıtım gerekir; satın alma ekranı ve mağaza bağlantısı yok.
 - **v0.99.174** (24/12/2026): sonuç kartının Market kısa yolunda eşyanın kendi çizimi; rank, aylarca ileri kaçıp düzelen saatten sonra bugünkü aya döner.
