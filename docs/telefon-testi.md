@@ -495,6 +495,16 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 148. Ana ekran, Market ve Koleksiyon takımda (v0.99.162, Dilim 7a, 5 dk)
+
+Adres `https://thorehan.github.io/hoook/?takim=1` (geri dönüş `?takim=0`).
+
+1. Ana ekran: OYNA ilk bakışta tek ana düğme mi? Kapışma ikinci sırada mı duruyor?
+2. Yan halkalardaki güneş, ay, takvim ve tişört yazısıyla birlikte anlaşılıyor mu?
+3. Market'i yavaş ve hızlı kaydır: ahşap kartlar göz yoruyor mu, takılma var mı?
+4. Parası yetmeyen fiyat pembe yazıyor; bu anlaşılıyor mu?
+5. Koleksiyon: seçili, kuşanılı ve kilitli eşyayı ayırabiliyor musun?
+
 ## 147. Alt panel: beş ayrı halka (v0.99.161, Görev 70, 3 dk)
 
 Adres `https://thorehan.github.io/hoook/?takim=1` (geri dönüş `?takim=0`).

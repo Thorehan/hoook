@@ -30,6 +30,9 @@ Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
 | Çevrimdışı | `.tk-hata.cevrimdisi` (v0.99.159) | "İnternet yok" ve verinin nerede durduğu; bağlantı gelince kendiliğinden yeniden dener |
 | Bağlantı koptu | `.tk-hata.kopuk` + `.tk-kopuk` (v0.99.159) | kopmuş ip ve düşmüş kül halka |
 | İki satırlı düğme | `.tk-2` (v0.99.159) | solda halka ya da rank rozeti, sağda ad (20 px) ve açıklama; şeritteki düğmenin aynı gövdesi |
+| Kart | `.tk-kart` + `asili`, `sec`, `los` (v0.99.162) | ürün, eşya ve video kartı: küçük ahşap levha; `asili` iki kısa ip, `sec` altın kenar, `los` kilitli ya da bitmiş. Resim levhaya oyulmuş durur, kenarı nadirlik renginde kalır. Bulanık gölge ve süzgeç yok (uzun liste) |
+| Hap | `.tk-hap` (v0.99.162) | üst şeritte ad, bakiye, sayaç: küçük ahşap levha |
+| Kayan sekme | `.m3-cip` (v0.99.162) | `.tk-sekmeler`'in yana kayan eşi; seçili olan krem levha |
 | Geri halkası | `.tk-kapat.tk-geri` (v0.99.159) | köşe halkasının soldaki eşi; yalnız pencerenin içinde bir önceki görünüme döner |
 | Fiyat ve bakiye | `.tk-para` + `yetmez`; yan yana `.tk-hesap` (v0.99.157) | ateşböceği ve sayı (24 px); `.tk-hesap` içinde üstte küçük adı ("Fiyat", "Bakiyen"), eski fiyat `<s>`; `js/takim.js` → `para()`. Fiyat gereken her yerde bu kullanılır, yenisi yazılmaz |
 
@@ -56,6 +59,11 @@ Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
 - Geniş halkanın iç boşluğu çapın %64'ü (yarıçap 11, dış çizgi 4,2); asan halkanınki %41 (9 ve 6,4). Geniş halka bu yüzden koşudaki halkadan ince durur.
 - Üç tuşta geniş halka seçildi (Törehan 23/12, son karar; v0.99.149'daki asılı levha seçilmedi). Halka 84'ten 92 px'e çıktı: kenarı 18 px, koşudaki oranla 19 px olurdu; iç boşluk çapın %56'sı. Halka düğmenin dışına taşar, satır yüksekliği değişmez. Levha karşılaştırma için vitrinde: `vitrin/pencere-takimi.html?yon=b&tus=levha`.
 - Açık ve kapalı yalnız renkle ayrılmaz: ip, eğim ve çizgi de değişir; anahtarda kanca yer değiştirir.
+
+## Ana ekran, Market ve Koleksiyon (v0.99.162, Dilim 7a)
+- **Ana ekran:** Çıra ve kuyu aynı, ortası boş. Bölüm adı iki halkadan asılı krem levhada. Dört kısayol 64 px geniş halka, içinde alt panelin çizgi ailesinden 24 px simge (`js/takim.js` → `YAN`); kilitliyken kül. Sezon şeridi ile OYNA iki iple bağlıdır. Tek birincil OYNA; Kapışma ikincil ahşap, VS krem levhada.
+- **Market:** kartlar `.tk-kart`, sıralar iple birbirine asılı. Fiyat `.tk-para` görünüşünde: altın; yetmiyorsa pembe; kilitli ve "sende" küçük soluk yazı. İndirim krem etiket.
+- **Koleksiyon:** sahne aynı. Eşya levhasının köşesinde durum halkası: kuşanılı altın ve tik, kilitli kül ve kilit. Seçili olanın kenarı altın.
 
 ## Kararlar (Fable, 23/12)
 - Uzun ayar açıklamaları Dilim 2'de bilgi penceresine taşınır, satırda en çok bir kısa satır kalır. Anonim istatistik metni kısaltılmaz, tek dokunuşla tamamı açılır.

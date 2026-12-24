@@ -463,11 +463,17 @@
     ekAna: ['Oyna', '<path d="M8.4 5.2v13.6L19 12z" fill="currentColor"/>'],
     ekYarisma: ['Yarışma', '<path d="M7.6 4.2h8.8v5a4.4 4.4 0 0 1-8.8 0z"/><path d="M7.6 5.8H4.4c0 2.8 1.3 4.4 3.6 4.6M16.4 5.8h3.2c0 2.8-1.3 4.4-3.6 4.6M12 13.6v3.2M8.4 19.8c.3-2 1.6-3 3.6-3s3.3 1 3.6 3z"/>'],
     ekProfil: ['Profil', '<circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20c.6-4 3.4-6.1 7.4-6.1s6.8 2.1 7.4 6.1"/>'] };
+  function cizgi(y) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + y + '</svg>'; }
   [].forEach.call(document.querySelectorAll('#altMenu [data-sekme]'), function (b) {
     var t = ALT[b.dataset.sekme], y = b.querySelector('span:not(.am-ik):not(.oz-kilit-ik)'); if (!t) return;
     b.setAttribute('aria-label', t[0]); if (y) y.hidden = true; // js/dil.js aria-label'i çevirir
-    b.querySelector('.am-ik').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + t[1] + '</svg>';
+    b.querySelector('.am-ik').innerHTML = cizgi(t[1]);
   });
   $('altMenu').classList.add('tk-alt');
+  // ana ekranın yan halkaları (v0.99.162): aynı çizgi ailesi; Dolap, alt paneldeki Koleksiyon'la aynı simge
+  var YAN = { yanGunluk: '<circle cx="12" cy="12" r="4"/><path d="M12 3.200v2M12 18.800v2M3.200 12h2M18.800 12h2M5.800 5.800l1.400 1.400M16.800 16.800l1.400 1.400M18.200 5.800l-1.400 1.400M7.200 16.800l-1.400 1.400"/>',
+    yanHaftalik: '<path d="M19.600 14.400A8 8 0 0 1 9.600 4.400a8 8 0 1 0 10 10z"/>', eDolap: ALT.ekKoleksiyon[1],
+    anaGorevBtn: '<rect x="5" y="5.200" width="14" height="14.600" rx="2.400"/><path d="M9 3.400v3.400M15 3.400v3.400M8.800 13.200l2.300 2.200 4.200-4.400"/>' };
+  Object.keys(YAN).forEach(function (id) { var e = document.querySelector('#' + id + ' .e-daire'); if (e) e.innerHTML = cizgi(YAN[id]); });
   document.querySelectorAll('.katman-ust:not([hidden])').forEach(TK.donat); // açılışta (Google'dan dönüş) bu dosyadan önce açılmış pencere
 })();

@@ -80,7 +80,8 @@
     if (b.matches('.tk-tehlike, .hs-tehlike, .hs-sil')) return 'tehlike';
     if (b.matches('.tk-sekmeler button, [role="tab"]')) return 'sekme';
     if (b.matches('[role="radio"], [role="option"], .dil-sec')) return 'tik';
-    if (b.matches('.tk-kapat, .ps-geri, .tk-yenile, .pr-duzenle, #altMenu button')) return 'halka';
+    if (b.matches('.tk-kapat, .ps-geri, .tk-yenile, .pr-duzenle, .e-mdl, .cark-btn, #altMenu button')) return 'halka';
+    if (b.matches('.e-vs')) return 'levha'; // Kapışma: ana ekranda ikincil, tek birincil OYNA
     return ana || b.matches('.tk-birincil, .ana, .tk-kucuk, .g-al, .pa-al, .ps-od.al, #kapSeritSiradan, #yarisBasla, #hrDon') ? 'birincil' : 'levha';
   }
   if (typeof module !== 'undefined' && module.exports) { module.exports = { SES: SES, uret: uret, duzey: duzey, eski: eski, rol: rol, EFEKT: EFEKT, Calici: Calici }; return; }
@@ -192,7 +193,7 @@
     dokun: function (b, ana) {
       if (kosuda(b)) return false; var r = b ? rol(b, ana) : 'birincil'; if (r === 'anahtar' || r === 'sonuc') return true; // sesi tıklamanın sonucu verir
       var alt = !!b && b.matches('#altMenu button'); if (alt && r === 'halka' && b.getAttribute('aria-current') === 'page' && !(b.matches('.oyna-sekme') && !b.matches('.ana .oyna-sekme'))) return true; // zaten bu sayfada: sessiz
-      C.cal(r); if (r === 'halka' && !alt && VAR.isik) { if (az()) solma(b); else if (getComputedStyle(b).position !== 'static') parla(b, '', 260); }
+      C.cal(r); if (r === 'halka' && !alt && VAR.isik) { if (az()) solma(b); else { var hk = b.querySelector('.e-daire') || b; if (getComputedStyle(hk).position !== 'static') parla(hk, '', 260); } }
       if (r === 'kilitli' && b.matches('.oz-kilit')) olmaz(b); return true;
     },
     // js/takim.js: pencere yığına girdi / çıktı. Koşu ekranı açıkken sessiz
