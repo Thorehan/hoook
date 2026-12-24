@@ -291,7 +291,7 @@ ok(d.ad === 'Mart' && P.sezon('2027-12').ad === 'Aralık' && sozluk[d.ad] === 'M
 // ---------- 9b. Şubat 2027 "Demirhane": 140 PP, 1 Şubat dönüşü (24/12/2026) ----------
 ok(SB.ad === 'Demirhane' && SB.bedel === 140 && OC.bedel === 150 && ON.bedel === 150 && BOS.bedel === 150, 'yalnız Şubat 140 PP');
 const PU = S => JSON.stringify([...Array(30)].map((_, i) => ['u', 'p'].map(q => P.odul(S, i + 1, q).map(o => o.t === 'g' ? 'g' : o.t + o.n))));
-ok(PU(SB) === PU(OC), 'Şubat ödül tablosu Ocak ile basamak basamak aynı (10. basamakta kutu dahil)');
+ok(PU(SB) === PU(OC), 'Şubat ödül tablosu Ocak ile basamak basamak aynı');
 ok(P.basamak(139, 30, 140) === 0 && P.basamak(140, 30, 140) === 1 && P.basamak(4200, 30, 140) === 30, '140 PP basamak, şerit 4200 PP');
 s = yeni(); P.kayit(s, '2027-01').pp = 150 * 9 + 100; P.anGordu(s, '2027-01');
 ok(P.BEDEL === 150 && P.durum(s, '2027-01').icinde === 100, 'Ocak kaydı okununca BEDEL 150');

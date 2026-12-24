@@ -36,27 +36,26 @@
   var UCRETLI = [GR(0), AL(15), A(60), AL(15), A(60), GR(1), AL(15), A(60), AL(15), KT(), A(70), GR(2), AL(15), A(70), AL(15),
     A(70), AL(15), GR(3), A(80), AL(25), A(80), AL(15), A(80), GR(4), AL(15), A(90), AL(25), A(90), AL(15), GR(5)];
   // Sezonlar. gorunum: ücretli şeridin 6 görünümü (sıra: ip ya da alev, baş, çerçeve, yüz ya da sırt, rozet, karakter);
-  // bedel: basamak başına PP (yazılmazsa 150); ucretli: { basamak: ödül }, o ayın ücretli şeridinde UCRETLI'nin yerine geçer.
+  // bedel: basamak başına PP (yazılmazsa 150).
   // sade: ücretsiz şeridin 30. basamağındaki sade rozet. İçeriği henüz yazılmamış ay: görünüm yerleri "yakında" (id yok).
   var ON_SEZON = { ad: 'Kış Işığı', onSezon: true, adet: 15 };
   var SEZONLAR = {
     '2027-01': { ad: 'Buz Feneri', gorunum: ['ip-kuzey', 'bas-kulaklik', 'cerceve-buz', 'yuz-kayak', 'rozet-kar', 'kr-buz'], sade: 'rozet-kar-sade' },
-    '2027-02': { ad: 'Demirhane', gorunum: ['ip-kizgin', 'bas-siper', 'cerceve-demir', 'atki-cekic', 'rozet-ors', 'kr-pota'], sade: 'rozet-ors-sade', bedel: 140,
-      ucretli: { 10: KT() } } // ücretli 10. basamak Ocak'taki gibi kutu; kutu kaldırılırsa yalnız burası A(60) olur
+    '2027-02': { ad: 'Demirhane', gorunum: ['ip-kizgin', 'bas-siper', 'cerceve-demir', 'atki-cekic', 'rozet-ors', 'kr-pota'], sade: 'rozet-ors-sade', bedel: 140 }
   };
   var ILK_SEZON = '2027-01';
   // İçeriği yazılmamış ayın adı ayın kendisi ("Şubat sezonu başladı"); İngilizceleri js/dil/en.js'te var
   var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
   function sezon(ay) {
     var s = ay < ILK_SEZON ? ON_SEZON : SEZONLAR[ay] || { ad: AYLAR[+String(ay).slice(5, 7) - 1] || 'Sezon', gorunum: [] };
-    return { ay: ay, ad: s.ad, onSezon: !!s.onSezon, adet: s.adet || ADET, bedel: s.bedel || BEDEL, gorunum: s.gorunum || [], sade: s.sade || null, ucretli: s.ucretli || {} };
+    return { ay: ay, ad: s.ad, onSezon: !!s.onSezon, adet: s.adet || ADET, bedel: s.bedel || BEDEL, gorunum: s.gorunum || [], sade: s.sade || null };
   }
   // n. basamağın ödülleri (dizi). serit: 'u' ücretsiz | 'p' ücretli
   function odul(S, no, serit) {
     if (no < 1 || no > S.adet) return [];
     if (serit === 'p') {
       if (S.onSezon) return [];
-      var o = S.ucretli[no] || UCRETLI[no - 1];
+      var o = UCRETLI[no - 1];
       return [o.t === 'g' ? { t: 'g', id: S.gorunum[o.i] || null } : { t: o.t, n: o.n }];
     }
     var u = UCRETSIZ[no - 1], L = [{ t: u.t, n: u.n }];
