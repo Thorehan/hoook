@@ -21,6 +21,7 @@ import { belgeDogrula, belgeOku } from './kimlik.js';
 import { hesapYol, hesapTemizle } from './hesap.js';
 import { tabloVar, rankOku, gecenOku, sezonAy, gorunum } from './tirman-rank.js';
 import { golgeOku } from './golge.js';
+import { aboneYol, aboneGunluk } from './abone.js'; // göç 008 (İstişare 13)
 import { odulVar, kazanOku, odulAktar, odulTemizle } from './tirman-odul.js';
 
 const TAHTA = /^[hg]-\d{4}-\d{2}-\d{2}$/;
@@ -299,6 +300,7 @@ export async function isle(istek, env, ek) {
     }
     if (istek.method === 'GET' && url.pathname === '/oda/saglik') yanit = json({ ok: true, protokol: Math.max(...AG.PROTOKOL_DESTEK), destek: AG.PROTOKOL_DESTEK, oda: !!env.ODA, eslesme: !!env.KUYRUK, eslesmeModlar: AG.ESLESME_MODLAR, tirmanRanked: !!env.KUYRUK && await tabloVar(env), odul: await odulVar(env), kuyu: YARIS.imza() }); // v0.99.127: kuyu, tırmanma kuyularının imzası (istemcininki farklıysa canlı tırmanma kapalı görünür) // v0.99.113: tirmanRanked, D1 göçü 002 yapılmışsa true // v0.99.111: tirman varsa istemci canlı tırmanmayı açar // v0.99.56: dağıtılan sürüm görünsün
     else if (url.pathname.startsWith('/hesap/')) yanit = await hesapYol(istek, env, url, ek.belgeOku || (b => belgeOku(b, env.FIREBASE_PROJE)), simdi); // v0.99.140 (Görev 62 · 2b)
+    else if (url.pathname.startsWith('/abone/')) yanit = await aboneYol(istek, env, url, ek.belgeOku || (b => belgeOku(b, env.FIREBASE_PROJE)), simdi); // göç 008 (İstişare 13): sezon kartı aboneliği
     else if (istek.method === 'GET' && url.pathname === '/golge/saglik') yanit = json(await golgeOku(env, simdi)); // v0.99.134 (Görev 53): gölge kipinin kimliksiz toplu sayımı
     else if (istek.method === 'GET' && url.pathname === '/tirman/rank') yanit = await tirmanRank(istek, env, dogrula, simdi);
     else if (istek.method === 'POST' && url.pathname === '/oda') yanit = await odaKur(istek, env, dogrula, simdi);
@@ -318,5 +320,5 @@ export { Kuyruk } from './kuyruk.js';
 // scheduled (v0.99.116): günlük saklama temizliği; ölçüm gönderimi gelmese de çalışır
 export default {
   fetch: (istek, env) => isle(istek, env),
-  scheduled: (olay, env, ctx) => { ctx.waitUntil(temizle(env, olay.scheduledTime || Date.now(), true)); }
+  scheduled: (olay, env, ctx) => { const t = olay.scheduledTime || Date.now(); ctx.waitUntil(temizle(env, t, true).then(async h => h + await aboneGunluk(env, t))); }
 };
