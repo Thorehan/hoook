@@ -148,5 +148,135 @@ ok(d.basamak === 2 && Array.isArray(bozuk.pass.alinan.u), 'eksik alanlı kayıt 
 // varsayılan çerçeve ve rozet
 ok(E.gorunum(eski) && eski.dolap.kusan.cerceve === 'cerceve-yok' && eski.dolap.kusan.rozet === 'rozet-yok', 'çerçeve ve rozet varsayılan boş');
 
+// ================= SEZON DÖNÜŞÜ DENETİMİ (Aralık ön sezonu → Ocak "Buz Feneri" → Şubat; 24/12/2026) =================
+// bilinen(): bu dosyada düzeltilemeyen (js/pass.js dışındaki) kusur. Test takımını kırmaz; kusur sürüyorsa yazar, düzelince haber verir.
+const fs = require('fs'), path = require('path');
+const R = require('../js/rank.js'), H = require('../js/hesap.js');
+const oku = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const bilinenler = [];
+const bilinen = (duzeldi, m) => { bilinenler.push((duzeldi ? 'DÜZELMİŞ (testi kesin yap): ' : 'BİLİNEN KUSUR: ') + m); };
+const kopya = o => JSON.parse(JSON.stringify(o));
+
+// ---------- 1. saat: oyunun kendi ay ve gün işlevleri (js/game.js'ten okunur), farklı saat dilimlerinde ----------
+const oyun = oku('js/game.js');
+const satir = b => { const L = oyun.split('\n').find(x => x.trim().startsWith(b)); ok(L, 'game.js içinde bulunamadı: ' + b); return L || ''; };
+const saatKur = new Function('Date', 'PASS_AY', satir('var GUN_KAYMA') + '\n' + satir('function todayKey') + '\n' + satir('function passAy') + '\nreturn { ay: passAy, gun: todayKey };');
+const TZ0 = process.env.TZ;
+function saatte(tz, iso) { // o saat diliminde, o anda oyunun gördükleri
+  process.env.TZ = tz; const ms = Date.parse(iso);
+  class D extends Date { constructor(...a) { if (a.length) super(...a); else super(ms); } static now() { return ms; } }
+  const S = saatKur(D, null), t = new D();
+  return { ay: S.ay(), gun: S.gun(), rank: R.ayAnahtar(t), kalan: P.kalanGun(t) };
+}
+const trOnce = saatte('Europe/Istanbul', '2026-12-31T20:59:59Z'), trSonra = saatte('Europe/Istanbul', '2026-12-31T21:00:00Z');
+ok(trOnce.ay === '2026-12' && trOnce.gun === '2026-12-31' && trOnce.rank === '2026-12' && trOnce.kalan === 1, 'Türkiye 23:59:59: Aralık, son gün ' + JSON.stringify(trOnce));
+ok(trSonra.ay === '2027-01' && trSonra.gun === '2027-01-01' && trSonra.rank === '2027-01' && trSonra.kalan === 31, 'Türkiye 00:00: ay, gün ve rank birlikte döner ' + JSON.stringify(trSonra));
+const ny = saatte('America/New_York', '2026-12-31T21:00:00Z'), tk = saatte('Asia/Tokyo', '2026-12-31T16:00:00Z');
+ok(ny.ay === ny.rank && tk.ay === tk.rank, 'pass ve bot rankı her saat diliminde aynı anda döner');
+bilinen(ny.ay === ny.gun.slice(0, 7) && tk.ay === tk.gun.slice(0, 7), 'ay yerel saatle, gün Türkiye saatiyle döner: New York 31/12 16:00 → ' + ny.ay + ' ama ' + ny.gun + '; Tokyo 01/01 01:00 → ' + tk.ay + ' ama ' + tk.gun);
+if (TZ0 == null) delete process.env.TZ; else process.env.TZ = TZ0;
+
+// ---------- 2. gece yarısı açık oyun ----------
+s = yeni();
+P.olay(s, '2026-12', '2026-12-31', 'gorev', { tier: 2 }); s.pass.pp = 150 * 15 - 10; // 14. basamak
+P.anGordu(s, '2026-12');
+r = P.olay(s, '2027-01', '2027-01-01', 'gunluk', {}); // koşu Aralık'ta başladı, Ocak'ta bitti
+ok(r.pp === 10 && r.once.basamak === 0 && r.once.pp === 0 && r.adet === 30 && s.pass.ay === '2027-01' && s.pass.pp === 10, 'gece yarısını aşan koşu: PP yeni aya, önce/sonra yeni şeritte');
+ok(P.bekleyenSon(s).basamak === 14 && P.bekleyenSon(s).odul.length === 14, 'Aralık ödülleri bekleyende');
+ok(s.pass.gorulen === 0 && P.anDurum(s, '2027-01').yeni === 0, 'yeni ayda basamak anı eski aydan çıkmaz');
+// açık kalan Aralık şeridinde 3. basamağa dokunuldu: ödül verilmez ama kaybolmaz da
+const a1 = s.cuzdan.ates;
+ok(P.al(s, '2027-01', '2027-01-01', 3, 'u', rnd).neden === 'gelecek' && s.cuzdan.ates === a1 && P.bekleyenSon(s).odul.length === 14, 'eski şeritte dokunuş: ödül bekleyende kalır');
+ok(P.hepsiniAl(s, '2027-01', '2027-01-01', rnd).length === 0, '"hepsini al" yeni ayda eski ödülü vermez');
+
+// ---------- 3. alınmamış ödüller: her basamakta kayıp ve çift ödeme yok ----------
+for (const [ay, sonraki, adet] of [['2026-12', '2027-01', 15], ['2027-01', '2027-02', 30]]) for (let b = 0; b <= adet; b++) for (const alinan of [0, Math.floor(b / 2), b]) {
+  const k = yeni(); P.kayit(k, ay).pp = 150 * b + 7;
+  for (let no = 1; no <= alinan; no++) P.al(k, ay, ay + '-15', no, 'u', rnd);
+  P.kayit(k, sonraki); P.kayit(k, sonraki); // ikinci okuma bir şey eklemez
+  const S = P.sezon(ay); let hak = []; for (let no = alinan + 1; no <= b; no++) hak = hak.concat(P.odul(S, no, 'u'));
+  const B = P.bekleyenSon(k);
+  if (!(B && B.basamak === b && JSON.stringify(B.odul) === JSON.stringify(hak) && k.pass.bekleyen.length === 1)) ok(false, `bekleyen ${ay} basamak ${b}, alınan ${alinan}`);
+}
+// kart gösterilip oyun kapatılırsa (sonAl çağrılmadan) ödül durur; kayıt yeniden okununca da
+s = yeni(); P.kayit(s, '2026-12').pp = 900; P.kayit(s, '2027-01');
+s = kopya(s); E.ensure(s); ok(P.bekleyenSon(s).odul.length === 6 && P.bekleyenSon(s).durum === 'bekliyor', 'kart açıkken kapanan oyun: ödül bekler');
+// oyuna uzun ara: iki ay bekleyen birikirse ikisi de sırayla verilir
+P.kayit(s, '2027-01').pp = 450; P.kayit(s, '2027-03');
+ok(P.sonAl(s, '2027-03-02', rnd).sezon.ay === '2026-12' && P.sonAl(s, '2027-03-02', rnd).sezon.ay === '2027-01' && P.sonAl(s, '2027-03-02', rnd) === null, 'iki bekleyen sezon sırayla, birer kez');
+
+// ---------- 4. kazanılan ve kuşanılan görünümler kalır ----------
+s = yeni(); P.kayit(s, '2027-01').pp = 4500; P.al(s, '2027-01', '2027-01-30', 30, 'u', rnd);
+const kusandi = E.kusan ? E.kusan(s, 'rozet-kar-sade') : null; const once = kopya(s.dolap);
+P.kayit(s, '2027-02'); P.kayit(s, '2027-03');
+ok(JSON.stringify(s.dolap) === JSON.stringify(once) && E.sahip(s, 'rozet-kar-sade'), 'sezon dönünce dolap ve kuşanılan aynı');
+ok(kusandi === null || s.dolap.kusan.rozet === 'rozet-kar-sade', 'kuşanılan rozet takılı kalır');
+s = yeni(); const d0 = kopya(s.dolap), ates0 = s.cuzdan.ates; P.kayit(s, '2026-12').pp = 2250; P.kayit(s, '2027-01');
+ok(JSON.stringify(s.dolap) === JSON.stringify(d0) && s.cuzdan.ates === ates0, 'geçişin kendisi cüzdana ve dolaba dokunmaz (yalnız kart verir)');
+
+// ---------- 5. rank sezonu aynı gün ----------
+s = yeni(); P.kayit(s, '2026-12').pp = 600; s.rank = R.duzelt(null, '2026-12'); s.rank.puan = 1500; s.rank.enIyi = 4; s.rank.mac = 9;
+P.kayit(s, '2027-01'); s.rank = R.duzelt(s.rank, '2027-01');
+ok(s.pass.ay === s.rank.ay && P.bekleyenSon(s).ay === R.bekleyenOdul(s.rank).ay && s.rank.puan === 1000, 'pass ve rank birlikte Ocak\'ta; ikisinin de Aralık ödülü bekliyor');
+ok(R.odulAl(s.rank) === R.ODUL[4] && R.odulAl(s.rank) === 0 && P.sonAl(s, '2027-01-01', rnd) && P.bekleyenSon(s) === null, 'tek kart: rank altını ve pass ödülü birer kez');
+// saat geri: pass yerinde; rank?
+s.rank.mac = 1; R.duzelt(s.rank, '2026-12'); P.kayit(s, '2026-12');
+ok(s.pass.ay === '2027-01', 'saat bir ay geri: pass Ocak\'ta kalır');
+bilinen(s.rank.ay === '2027-01', 'rank.js duzelt() ayı geri de çevirir (r.ay !== ay): saat ya da saat dilimi geri gidince kademe düşer, sezon ödülü yeniden yazılır (puan 1000 → ' + s.rank.puan + ')');
+
+// ---------- 6. ileri kaçmış saat ----------
+s = yeni(); P.kayit(s, '2027-01').pp = 700; P.al(s, '2027-01', '2027-01-20', 1, 'u', rnd);
+P.kayit(s, '2027-09'); // saat 8 ay ileri alındı
+P.olay(s, '2027-09', '2027-09-02', 'gorev', { tier: 2 }); s.pass.pp = 320; P.al(s, '2027-09', '2027-09-02', 1, 'u', rnd);
+P.kayit(s, '2027-01'); // düzeltildi
+bilinen(s.pass.ay === '2027-01', 'saat aylarca ileri alınıp düzeltilirse pass o ay gelene dek ileri ayda kilitli kalır (' + s.pass.ay + ')');
+
+// ---------- 7. iki cihaz, kalıcı hesap (js/hesap.js: kayıt bütün olarak seçilir, birleştirilmez) ----------
+s = yeni(); P.kayit(s, '2026-12').pp = 1200; const A1 = kopya(s), B1 = kopya(s);
+P.kayit(A1, '2027-01'); // A Ocak'ta açıldı, B hâlâ Aralık
+ok(H.imza(A1) !== H.imza(B1), 'ay geçişi anlamlı değişikliktir: sunucuya gider');
+P.kayit(B1, '2027-01'); ok(H.imza(A1) === H.imza(B1), 'iki cihaz aynı kayıttan Ocak\'a geçince imzaları aynı: çakışma sorusu çıkmaz');
+P.sonAl(A1, '2027-01-01', rnd); const indi = kopya(A1); P.kayit(indi, '2026-12'); // B'nin saati geride, A'nın kaydını indirdi
+ok(indi.pass.ay === '2027-01' && P.bekleyenSon(indi) === null, 'A\'da alınan ödül, kaydı indiren B\'de yeniden verilmez (B\'nin saati Aralık olsa da)');
+const eskiB = kopya(s); P.kayit(eskiB, '2027-01'); ok(eskiB.pass.bekleyen.length === 1 && eskiB.pass.pp === 0, 'Aralık\'tan kalan kayıt (ya da 30 günlük yedek) Ocak\'ta indirilirse sezon bir kez geçer');
+
+// ---------- 8. sezon içeriği: tanımlı her sezon eksiksiz ----------
+const kk = oku('js/karakter.js'), K = require('../js/karakter.js'), sozluk = (() => { const w = {}; new Function('window', 'self', oku('js/dil/en.js'))(w, w); return w.KuyuDilSozluk.en; })();
+const enVar = m => ok(sozluk[m] != null && sozluk[m] !== '', 'İngilizcesi yok: ' + m);
+const tuvalSay = f => { let n = 0; const dg = { addColorStop() {} }; const c = new Proxy({ globalAlpha: 1 }, { get: (o, k) => k in o ? o[k] : /Gradient$/.test(k) ? () => dg : k === 'measureText' ? () => ({ width: 1 }) : () => { if (k === 'fill' || k === 'stroke' || k === 'fillRect') n++; }, set: (o, k, v) => { o[k] = v; return true; } }); f(c); return n; };
+for (const ay of Object.keys(P.SEZONLAR)) {
+  const S = P.sezon(ay), T = S.gorunum.map(id => E.item(id));
+  ok(T.length === 6 && T.every(Boolean), ay + ': 6 görünüm katalogda');
+  const say = f => T.filter(f).length;
+  ok(say(i => i.tur === 'karakter') === 1 && say(i => ['bas', 'yuz', 'atki'].includes(i.tur)) === 2 && say(i => i.tur === 'cerceve') === 1 && say(i => i.tur === 'rozet') === 1 && say(i => ['ip', 'renk'].includes(i.tur)) === 1, ay + ': 1 karakter, 2 takı, 1 çerçeve, 1 rozet, 1 ip/alev');
+  for (let no = 1; no <= 30; no++) P.odul(S, no, 'p').concat(P.odul(S, no, 'u')).forEach(o => { if (o.t === 'g') { const it = E.item(o.id); ok(it && it.basamak === no && it.sezon === ay && it.pass === (o.id === S.sade ? 'u' : 'p'), ay + ' ' + no + '. basamak: katalogdaki basamak ve şerit aynı'); } });
+  T.concat(E.item(S.sade)).forEach(i => { enVar(i.ad); enVar(i.etkinlik);
+    let n = 1;
+    if (i.tur === 'cerceve') n = tuvalSay(c => K.cerceve(c, i.renk, 0, 0, 40, 0));
+    else if (i.tur === 'rozet') n = tuvalSay(c => K.rozet(c, i.renk, 0, 0, 20, 0));
+    else if (i.tur === 'karakter') n = K.KARAKTERLER.includes(i.renk) ? tuvalSay(c => K.ciz(c, 0, 0, 30, 0, { karakter: i.renk, ozgun: true }, { x: 0, y: 0 })) : 0;
+    else if (i.tur === 'bas') n = K.BASLAR.includes(i.renk) ? 1 : 0; else if (i.tur === 'yuz') n = K.YUZLER.includes(i.renk) ? 1 : 0;
+    else if (i.tur === 'ip' && !/^#/.test(i.renk)) n = oyun.includes("'" + i.renk + "'") ? 1 : 0;
+    ok(n > 0, ay + ' ' + i.id + ': çizimi var'); });
+  enVar(S.ad);
+}
+enVar(P.ON_SEZON.ad);
+// sezon ekranının metinleri: şablonlar ve ay adları
+['{ad} ön sezonu bitti', '{ad} sezonu bitti', '{b}/{n} basamak çıktın.', 'Alınmayan ödüller çantana kondu.', 'Bütün ödüllerini almıştın.', '{ay} bitti', '{ad} sezonu', '{s} başladı', '{ay} sezonuna bak', 'Yakında', 'Sezon kutusu', 'Yeni sezon: {k} kademesinden başlıyorsun.'].forEach(enVar);
+['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'].forEach(enVar);
+
+// ---------- 9. içeriği yazılmamış ay ----------
+d = P.durum(yeni(), '2027-02');
+ok(d.adet === 30 && !d.onSezon && d.gorunum.length === 0 && d.sade === null && d.adimlar.filter(a => a.p[0].t === 'g' && a.p[0].id === null).length === 6, 'Şubat: 6 yer "Yakında", 30 basamak çalışır');
+ok(d.adimlar[29].u.length === 1 && d.adimlar[29].u[0].t === 'al', 'Şubat 30. basamak: rozet yazılmadıysa yalnız altın, boş ödül yok');
+bilinen(d.ad !== 'Sezon', 'içeriksiz ayın adı "Sezon": oyunda "Sezon · Sezon", "Sezon sezonu başladı" / "Season season has started" yazar');
+
+// ---------- 10. ölçüm olayları ----------
+const tur = /const OLAY_TUR = (\/.*?\/),/.exec(oku('sunucu/src/index.js'));
+ok(tur && new Function('return ' + tur[1])().test('pass_basamak') && new Function('return ' + tur[1])().test('pass_odul'), 'sunucu pass olaylarını tanır');
+bilinen(/passSonAl: function \(\) \{[^\n]*ONLINE\.olay/.test(oyun), 'sezon sonunda verilen (alınmamış) ödüller ölçülmüyor: passSonAl olay göndermez');
+
+bilinenler.forEach(m => console.log(m));
+
 console.log(bad ? bad + ' HATA' : 'pass-test: hepsi geçti');
 process.exit(bad ? 1 : 0);
