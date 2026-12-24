@@ -382,6 +382,29 @@
     if (h) k.innerHTML = '<div class="tk-satir">' + hlk('bos', kalkan(h.lig)) + '<b>' + tx(h.ligAd || 'Lig yok') + '<small>' + tx('Bu haftaki ligin') + '</small></b>' + deger(tx('Lig ödülü'), para(h.odul || 0), tx('pazartesi')) + '</div><span class="tk-cubuk" aria-hidden="true"><i style="width:' + Math.round(x.oran * 100) + '%"></i></span><p>' + (h.sonraki ? tx('{lig} ligine {p} puan', { lig: tx(h.sonraki.ad), p: sy(h.sonraki.puan - h.best) }) : tx('En üst lig')) + (h.best ? ' · ' + tx('en iyin {p}', { p: sy(h.best) }) : '') + '</p>';
     else k.innerHTML = '<div class="tk-satir">' + hlk(d.best ? 'bakir' : 'bos', sim('gunluk')) + '<b>' + x.en + '<small>' + tx('Bugünkü en iyin') + '</small></b>' + deger(tx('Deneme'), '<b>' + d.hak.kalan + '/' + d.hak.toplam + '</b>', tx('bugün')) + '</div><span class="tk-yz" role="img" aria-label="' + tx('{n} yıldız', { n: d.yildiz }) + '">' + [0, 1, 2].map(function (i) { return i < d.yildiz ? window.KuyuIkon.e('yildiz', 24) : window.KuyuIkon.e('yildiz', 24, { tur: 'd' }); }).join('') + '</span><p>' + tx(d.kural.ad) + ' · ' + tx(d.hedef.yazi) + (d.streak ? ' · ' + tx('{n} gün seri', { n: d.streak }) : '') + '</p>';
   };
+  // ---------- v0.99.170 · sonuç kartı "S2 · Ayıkla" (Görev 74, Törehan 24/12). Veri js/game.js'ten hazır HTML parçalarıyla gelir; burada yalnız dizilir: başlık, yıldız ve puan, sıradaki tek hedef,
+  // madalyalar, kazancın sayıları, skor tablosu satırı, Market kısa yolu ve açılış; gerisi "Ayrıntı"da (her kartta kapalı başlar) ----------
+  TK.sonuc = function (v) {
+    var I = window.KuyuIkon, h = v.hedef || {}, k = v.kaz || {}, S = [], kisa = /class="acl-satir acik"/.test(v.acilis || ''); // "Ranked açıldı!" kısadır: Ayrıntı düğmesiyle yan yana
+    function ekle(ik, yazi, ad, cls) { S.push('<span role="img" aria-label="' + ad + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + ik + '<b>' + yazi + '</b>' + (cls ? '<em>' + tx('REKOR') + '</em>' : '') + '</span>'); }
+    (v.rekor || []).forEach(function (r) { if (r) ekle(r.ik, r.y, r.a + ', ' + tx('REKOR'), 'rekor'); });
+    if (k.ates > 0) ekle(I.e('ates', 22), '+' + k.ates, tx('+{n} ateşböceği', { n: k.ates }));
+    if (k.altin > 0) ekle(I.svg('sikke', '', 22), '+' + k.altin, tx('+{n} altın', { n: k.altin }));
+    if (k.pp > 0 && !k.cubuk) ekle(I.al('kar', { boy: 22 }), tx('+{n} PP', { n: k.pp }), tx('+{n} PP', { n: k.pp }));
+    if (k.gorev) { var g = k.gorev === 1 ? tx('1 görev') : tx('{n} görev', { n: k.gorev }); ekle(I.al('m-gorev', { boy: 22 }), g, g); }
+    if (k.basarim) { var b = k.basarim === 1 ? tx('1 başarım') : tx('{n} başarım', { n: k.basarim }); ekle(I.al('m-basarim', { boy: 22 }), b, b); }
+    return v.bas + (h.b || h.k ? '<p class="s2-h">' + (h.b || '') + (h.k ? '<small>' + h.k + '</small>' : '') + '</p>' : '') + (v.ust || '') +
+      (v.madalya ? '<div class="sonuc-izgara">' + v.madalya + '</div>' : '') + (S.length ? '<div class="s2-k">' + S.join('') + '</div>' : '') + (k.cubuk || '') +
+      (v.tablo ? '<div class="s2-tk" id="skorTablo" aria-live="polite"><button type="button" class="s2-t" id="tamTabloBtn"><span>' + tx('Skor tablosu yükleniyor…') + '</span><em>' + tx('Tablo') + ' ›</em></button></div>' : '') + (v.alt || '') + (kisa ? '' : v.acilis || '') +
+      '<div class="s2-son">' + (kisa ? v.acilis : '') + '<button type="button" class="ayr-b" aria-expanded="false" aria-controls="sonucAyr">' + tx('Ayrıntı') + '</button></div><div class="ayr" id="sonucAyr" hidden>' + v.ayrinti.join('') + '</div>' + v.dugme;
+  };
+  if ($('kart')) $('kart').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.ayr-b'), a = $('sonucAyr'), k = $('katman'); if (!b || !a) return;
+    a.hidden = !a.hidden; b.setAttribute('aria-expanded', String(!a.hidden)); if (a.hidden) return;
+    // açılınca kart kayar: Ayrıntı düğmelerin üstünde görünene kadar, ama "Ayrıntı" düğmesi ekranda kalacak kadar
+    var d = $('kart').querySelector('.sonuc-dugmeler').getBoundingClientRect().top, y = Math.min(a.getBoundingClientRect().bottom + 10 - d, b.getBoundingClientRect().top - 12);
+    if (y > 0) k.scrollBy({ top: y, behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
   // Boş, yükleniyor, hata, kapalı ve çevrimdışı: ortak durumlar. Çevrimdışıyken bağlantı gelince kendiliğinden yeniden denenir
   var CEVRIM = null;
   TK.durumHtml = function (tur, metin) { return (tur === 'yukleniyor' ? '<span class="tk-bekle" aria-hidden="true"></span>' : hlk('kul', sim({ bos: 'yarisma', kapali: 'kilit' }[tur] || 'kanca'))) + '<p>' + metin + '</p>'; };

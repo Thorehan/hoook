@@ -495,6 +495,14 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 153. Sade sonuç kartı (v0.99.170, `?takim=1`, 4 dk)
+- [ ] Bir bölüm bitir: yıldızların altındaki cümle sıradaki hedefi söylüyor; bir bakışta "tekrar mı, devam mı" belli.
+- [ ] Günlük Kuyu'da suya yakalan: "Tepeye … m kaldı" yazıyor, kart kaymıyor.
+- [ ] "Ayrıntı"ya dokun: puan hesabı, sayılar, görev ve başarım adları açılıyor; düğmeler ekranda kalıyor. Sonraki kartta yine kapalı.
+- [ ] Skor tablosu satırında sıran yazıyor, dokununca Yarışma açılıyor.
+- [ ] Yeni kayıtta ilk akıştan sonraki koşunun başında "Akış!" kartı bir kez geliyor.
+- [ ] Haritadaki boş taç ve bölüm sayfasındaki küçük işaretler rahat seçiliyor.
+
 ## 152. Simge ailesi "C · Kuyudan" (v0.99.168, `?takim=1`, 5 dk)
 
 1. Alt panelde yazı yok: çanta (Market), tişört (Koleksiyon), oynat, kupa, kişi. Oyunu bilmeyen biri beşini de söyleyebiliyor mu?

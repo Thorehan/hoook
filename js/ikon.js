@@ -467,7 +467,7 @@
       arkadas: dolu('M23 42q0-12.500 11-12.500T45 42z', BK) + dolu(yuv(34, 20, 7.5), BK) + dolu('M3 43q0-15 14.500-15T32 43z', KR) + dolu(yuv(17.5, 15.5, 9), KR),
       // harita
       tac: dolu('M8 37L4.500 13l10.500 9L24 8l9 14 10.500-9L40 37z', AM) + dolu('M7.500 35.500h33V42h-33z', KR) + ay(leke(yuv(24, 28, 3), CT.oyuk)),
-      tacBos: '<path d="M8 40L4.500 13l10.500 9L24 8l9 14 10.500-9L40 40z" fill="#2a1a14" stroke="#8a6a4a" stroke-width="3.600"/>',
+      tacBos: '<path d="M8 40L4.500 13l10.500 9L24 8l9 14 10.500-9L40 40z" stroke="' + BOS + '" stroke-width="3.400"/>', // kazanılmamış: boş yıldız gibi yalnız kenar (v0.99.170)
       kagit: dolu('M10 8q0-4 4-4h24q-3 1-3 5v30q0 5-4.500 5H8.500q3.500-1 3.500-5z', KR) + iz('M18 15.500h11M18 23.500h11M18 31.500h7', '#b4581c', 3.4),
       su: dolu(DAMLA, CT.su) + ay(iz('M17 29q.5 6 6 7.500', '#e7fbf8', 3)),
       kuyu: hat('M12 26V13M36 26V13', KR, 3.4) + dolu('M5 15.500L24 4l19 11.500z', BK) + dolu('M7 26h34v17.500H7z', KR) + ay(iz('M7.500 34.500h33M18 26.500v8M30 26.500v8M24 34.500v8.500', '#8d7753', 2.4)),
@@ -506,6 +506,7 @@
     // 20 px ve altı: daha az parça, daha kalın çizgi
     var CK = {
       yildizBos: '<path d="' + yildiz(24, 25.5, 18, 0.52) + '" stroke="' + BOS + '" stroke-width="5.200"/>',
+      tacBos: '<path d="M9 39L6 14.500l9.500 8L24 10l8.500 12.500 9.500-8L39 39z" stroke="' + BOS + '" stroke-width="5.200"/>',
       karakter: dolu(CIRA, KO, 3.6) + leke(yuv(24, 28, 9.4), KR) + leke(yuv(25.5, 28, 4.8)),
       ates: hat('M20.500 16C15 5 4 6 5 12.500s10 8 15.500 3.500M27.500 16C33 5 44 6 43 12.500s-10 8-15.500 3.500', KR, 4.600) + dolu('M14 19.500h20c3.500 10-.500 24-10 24s-13.500-14-10-24z', CT.ates, 3.6),
       altin: dolu(yuv(24, 24, 19.5), CT.altin, 4) + '<path d="M17 17h14v14H17z" fill="' + k + '"/>',

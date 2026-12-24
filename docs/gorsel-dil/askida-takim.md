@@ -76,6 +76,7 @@ Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
 - **Sonuç kartı kabı `#kart.sk`:** bütün koşularda aynı kap; `kap-b` yalnız Kapışma'nın eki. Başlık `.sonuc-bas h2` iki ipten asılı levha. Renk sınıfları `d-kazandi` (altın), `d-kayip` (kül); ikisi de yoksa krem. Sınıfı `js/game.js` → `sonucHal` yazar, yalnız görünüştür.
 - **Büyüklük sırası:** yıldız 44 px (360 px ekranda 40), ödül ya da puan 32 px, başlık 28 px (kısa ekranda 24). Sayılar kutusuz, ince ayraçlı. Oyulmuş koyu yuva yalnız not, bölge sonu ve skor tablosunda.
 - **Düğmeler** kartın altında sabit durur, kart kayarken de basılır.
+- **Kartta ne var (v0.99.170, S2 · Ayıkla):** `.s2-h` sıradaki tek hedef (17 px, altında en çok bir küçük satır), `.s2-k` kazancın sayıları (simge + sayı), `.s2-t` tablo satırı, `.ayr-b` "Ayrıntı" düğmesi, `.ayr` içeriği. Yeni bir satır eklemeden önce sor: bir sonraki kararı değiştiriyor mu? Değiştirmiyorsa Ayrıntı'ya gider. Hiçbir ödül yalnız Ayrıntı'da durmaz: sayısı kartta, adı Ayrıntı'da. En dolu kart 360×640'ta kaymadan sığar.
 - **Duraklatma (`#duraklat`):** takımın penceresi; tek ana düğme "Devam et". Köşede kapatma halkası yerine ayar halkası var. Ayar görünümü `.tk-tuslar`. Kapanış hareketi başladığı an koşu açılır: ilk dokunuş kaybolmaz.
 - **"Yeni", "Söndün", kısa soru:** `.yeni-rozet` ve `.soru-rozet` başlık levhasıdır; Söndün kül. Tek ana düğme.
 - **Koşu içi sayaçlar (HUD)** takıma geçmez; yalnız duraklat halkası geçer. Koşarken görünen hiçbir şeye hareket ve parıltı eklenmez.

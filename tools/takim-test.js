@@ -67,10 +67,14 @@ ok(typeof yukle(true) === 'string', 'açık: belgeye dokunur (deneme gerçekten 
   ok(/--tk-genis-tam/.test(govde('.tk-h.altin', /background/)) && /--tk-genis\)/.test(govde('.tk-h.bakir', /background/)), 'alınabilir altın, alınmış bakır'); ok(!/animation: (?!none)[^;]*infinite/.test(s), 'sürekli hareket yok');
   { const d4 = s.slice(s.indexOf('.tk-tahta { margin: 14px')); ok(d4.length > 20000 && !/filter: (?!none)/.test(d4), 'uzun listede süzgeç yok'); }
   ok(!/:is\([^()]*::/.test(s), ':is() içinde ::before / ::after yok (tarayıcı kuralı atar)');
+  const SIMGE = (() => { const w = { KuyuGorunum: { takim: true } }; new Function('window', oku('js/ikon.js'))(w); return w.KuyuIkon.c; })();
+  // v0.99.170 (Görev 74): sayfa ve pencere halkasındaki küçük çizimin görünen boyu iç boşluğun ~%55'i (çizimin en uzun kenarı / 48'lik kutu, tarayıcıda getBBox ile ölçüldü; çizim değişirse yeniden ölç)
+  { const KG = { kanca: .837, kilit: .812, altin: .813, tik: .769, ates: .89, kutu: .833, oyna: .731, saat: .854, profil: .819, akis: .871, kupa: .813 }, kat = q => +(/width: calc\(var\(--h\) \* ([\d.]+)\)/.exec(govde(q, /calc/)) || [])[1], g = kat('.tk-h > .ik-c'), b = kat('.tk-h > :is(.ik-tik, .ik-oyna)');
+    const L = Object.keys(KG).map(a => [a, KG[a] * (/^(tik|oyna)$/.test(a) ? b : g) * 56 / TK.bosluk('genis', 56)]); ok(L.every(x => x[1] >= .52 && x[1] <= .6), 'küçük halkada görünen çizim: ' + L.map(x => x[0] + ' %' + Math.round(x[1] * 100)).join(', '));
+    const oz = require('crypto').createHash('sha1').update(Object.keys(KG).map(a => SIMGE.ciz(a, true)).join('\n')).digest('hex').slice(0, 8); ok(oz === 'cb07720a', 'küçük çizim değişmiş, görünen boyu yeniden ölç: ' + oz); }
   // v0.99.161 (Görev 70): alt panel beş ayrı halka; en az 48 px, işaret iç boşluğun %60'ını geçmez, ana ekranda Oyna dolu turuncu değil
   // v0.99.169: kutu değil görünen çizim ölçülür (koyu kontur koyu halkada görünmez): çizimin en uzun kenarı / kutu, tarayıcıda getBBox ile ölçüldü. Çizim değişirse özet tutmaz: yeniden ölç.
   const GORUNEN = { market: [.808, '1d8713bd'], dolap: [.881, 'd694add6'], kupa: [.812, 'e117db83'], profil: [.819, '8191d21c'], oyna: [.731, 'c12a6455'], gunes: [.938, 'ace6bbc8'], ay: [.85, 'fd4a88ff'], takvim: [.819, '57d0ecbc'], ayar: [.843, '27538f52'] };
-  const SIMGE = (() => { const w = { KuyuGorunum: { takim: true } }; new Function('window', oku('js/ikon.js'))(w); return w.KuyuIkon.c; })();
   const dolu = (ad, a, kutu, bos) => { const o = GORUNEN[a][0] * kutu / bos; isaret.push(ad + ' %' + Math.round(o * 100)); ok(o >= .52 && o <= .605, ad + ': görünen çizim iç boşluğun %' + (o * 100).toFixed(0) + '\'i'); ok(require('crypto').createHash('sha1').update(SIMGE.ciz(a)).digest('hex').slice(0, 8) === GORUNEN[a][1], a + ' çizimi değişmiş: görünen oranı yeniden ölç'); };
   { const A = '#altMenu.e2.tk-alt button';
     const h = govde('.oyna-sekme .am-ik', /width: 48px/), o = govde(A + '.oyna-sekme .am-ik', /width: 58px/); ok(h && px(h, 'height') === 48 && o && px(o, 'height') === 58, 'halka 48, Oyna 58 px'); for (const a of ['market', 'dolap', 'kupa', 'profil']) dolu('alt panel ' + a, a, px(govde('.am-ik svg', /width: 26px/), 'width'), 48 - 2 * 4.5); dolu('alt panel oyna', 'oyna', px(govde('.am-ik svg', /width: 37px/), 'width'), 58 - 2 * 5);
@@ -134,7 +138,7 @@ const denet = (ad, L, onay) => { const d = D(L, onay), P = d.rol.filter((x, n) =
   ok(d6.length > 5000 && !/persist|startKapisma|startYaris|\.gonder\(|KuyuOda|KuyuAg|altinVer|setTimeout|setInterval/.test(d6), 'takım maç başlatmaz, ileti göndermez, zamanlayıcı kurmaz');
   for (const x of ['kap', 'modlar', 'eksik', 'lig', 'tablo', 'oduller']) ok(new RegExp("if \\(takim\\(\\)\\) \\{? ?takim\\(\\)\\.sayfa\\('" + x + "'").test(e), 'kanca yalnız takım açıkken: ' + x);
   ok(/if \(T && T\.ACIK\) T\.sayfa\('oda'/.test(ar) && (ar.match(/takim\('(yukleniyor|durum|oda)'/g) || []).length === 3, 'oda: üç hâl, yalnız takım açıkken');
-  for (const m of d6.matchAll(/\$\('((?!tk|oda(Cira|Vazgec|KodTab|Cik|CikEvet|CikHayir|Sure|Baslik)'|odul)[^']+)'\)/g)) ok(h.includes('id="' + m[1] + '"'), 'sayfada var: ' + m[1]);
+  for (const m of d6.matchAll(/\$\('((?!tk|sonucAyr|oda(Cira|Vazgec|KodTab|Cik|CikEvet|CikHayir|Sure|Baslik)'|odul)[^']+)'\)/g)) ok(h.includes('id="' + m[1] + '"'), 'sayfada var: ' + m[1]);
   for (const b of [...ar.matchAll(/durumGoster\('([^']+)'/g)].map(m => m[1])) ok(oku('js/dil/en.js').includes(b), 'oda kartı çevrili: ' + b);
   ok(/cevrimdisi/.test(d6) && /addEventListener\('online'/.test(d6) && /tk-bekle/.test(d6), 'sıralama: yükleniyor, hata, çevrimdışı ayrı'); ok(/köşe halkası kapatır/i.test(belge) && /Dilim 6/.test(belge), 'kapatma kuralı ve Dilim 6 belgede');
   for (const s of ['d-kazandi', 'd-kayip']) ok(css.includes('#kart.sk.' + s), 'sonuç rengi: ' + s); ok(/\.tk-perde/.test(css) && !/serit|kapRay|kg-mini/.test((css.split('Dilim 6: Yarışma')[1] || '').replace(/tk-serit|kap-serit|m3-serit|k3-serit/g, '')), 'koşu içi göstergelere dokunulmaz'); }
@@ -175,6 +179,7 @@ ok(D([{ sinif: 'metin-btn', yazi: 'Vazgeç' }, { sinif: 'ana', yazi: 'Kaydet' }]
   ok(/#ikc-ates-k"/.test(C.svg('ates', '', 16)) && /#ikc-ates"/.test(C.svg('ates', '', 24)) && /#ikc-yildizBos-k/.test(C.yildizlar(0)), '20 px ve altında küçük çizim');
   for (const a of ['carpi', 'bilgi', 'ileri', 'yenile-t', 'h-yenile', 'ok']) ok(k.O[a] && !k.CO[a], 'değişmeyen işaret: ' + a); ok(!Object.keys(k.CAD).some(a => /^(n_|og)|duraklat/.test(a)), 'oyun nesneleri ailede değil');
   // kazanılmamış yıldız içi boş, yalnız kenar (v0.99.169): "3'te 2" bir bakışta okunur
+  for (const kk of [false, true]) ok(!/fill="#/.test(k.ciz('tacBos', kk)) && /stroke="#c2a482"/.test(k.ciz('tacBos', kk)), 'boş taç çerçeveli' + (kk ? ', küçük' : '')); // v0.99.170
   for (const kk of [false, true]) ok(!/fill="#/.test(k.ciz('yildizBos', kk)) && /stroke="#c2a482"/.test(k.ciz('yildizBos', kk)), 'boş yıldız çerçeveli' + (kk ? ', küçük' : ''));
   // tek renk + en çok bir vurgu: dolgu renkleri (hat ve gölge dışında) en çok üç; para birimleri işaretini korur
   const renk = a => [...new Set([...k.ciz(a).matchAll(/fill="(?:var\([^,]+, )?(#[0-9a-f]{6})/g)].map(m => m[1]))]; ok(k.ADLAR.every(a => renk(a).length <= 4), 'renk kalabalığı: ' + k.ADLAR.filter(a => renk(a).length > 4).map(a => a + ' ' + renk(a)));
