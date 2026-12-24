@@ -98,6 +98,6 @@ Play'in tanımı, başka kullanıcıların gördüğü içeriği kapsıyor; takm
 | 6 | §7 | Gerçek reklam yok | Mağaza sürümünde AdMob var |
 | 7 | §5, §8 | Reklam kimliği yok, yaklaşık konum toplanmaz | AdMob ikisini de işler |
 
-1–5 bugün web için de geçerli; mağazayı beklemeden düzeltilebilir. 6–7 reklamlı metinle gelir ([taslak](gizlilik-reklamli-taslak.md)).
+TR/EN metin önerileri: [ana-kol-istekleri.md](ana-kol-istekleri.md) §5. 1–5 bugün web için de geçerli; mağazayı beklemeden düzeltilebilir. 6–7 reklamlı metinle gelir ([taslak](gizlilik-reklamli-taslak.md)).
 
 Çelişki değil ama eksik: §10, yüklü uygulamadaki misafire silme için e-posta yolunu gösteriyor. Uygulama içi düğme açılırsa bu cümle değişir.

@@ -198,6 +198,19 @@ const sayi = (d, ad) => d.cagri.filter(c => c[0] === ad).length;
     d.ates(O.odul, {}); d.ates(O.kapandi); await akit();
     ok(f.l.join() === 'odul' && g.l.join() === 'yuklenemedi', 'ilk istek kendi sonucunu alır');
   }
+  // beklerken 'bekle' haberi; vazgeçince 'vazgecti', sonradan yüklenen reklam kendiliğinden açılmaz ama sıradaki dokunuşa hazırdır
+  {
+    const { K, d, s, haber } = kur(); let yuklendi; d.AM.prepareRewardVideoAd = () => new Promise(r => { yuklendi = r; }); await K.baslat(); await akit(); ok(!K.vazgec(), 'bekleyen istek yokken vazgec false');
+    const f = sonucTop(), g = sonucTop(); K.goster(f); await akit(); ok(haber.join() === 'bekle', 'reklam hazır değilken bekle haberi: ' + haber);
+    K.goster(g); await akit(); ok(g.l.join() === 'yuklenemedi' && !f.l.length, 'beklerken ikinci istek ilkini bozmaz');
+    ok(K.vazgec() && f.l.join() === 'vazgecti' && !K.vazgec(), 'beklerken vazgeç → vazgecti, bir kez');
+    s.ilerle(R.AYAR.yukleMs); await akit(); ok(f.l.length === 1 && !sayi(d, 'show'), 'vazgeçilen istek sonradan gösterim açmaz, ikinci yanıt yok');
+    yuklendi({}); await akit(); ok(K.hazirMi() && !sayi(d, 'show'), 'arkada yüklenen reklam kendiliğinden açılmaz'); const h = sonucTop(); K.goster(h); await akit(); ok(sayi(d, 'show') === 1 && !h.l.length, 'vazgeçtikten sonra yeni istek çalışır');
+  }
+  {
+    const { K, d } = kur(); await K.baslat(); await akit(); const f = sonucTop(); K.goster(f); await akit();
+    ok(!K.vazgec() && sayi(d, 'show') === 1 && !f.l.length, 'reklam ekrandayken vazgec bir şey yapmaz');
+  }
   // rıza yoksa hiç reklam istenmez, SDK başlamaz; sonradan rıza alınabilirse reklam gelir
   {
     const { K, d } = kur({ rizaDurum: 'REQUIRED', formSonuc: false }); await K.baslat(); await akit();

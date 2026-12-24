@@ -34,10 +34,10 @@
 
 ## Paket açılmadan önce ana kolda gereken
 
-1. **Kritik:** `js/online.js` → `yerelKilit()` paketin adresini (`localhost`) geliştirme bilgisayarı sayıyor. Bu düzelmeden pakette sıralama, ölçüm, oda ve canlı maç çalışmaz.
-2. `sunucu/wrangler.toml` → `KOKENLER`: `https://localhost` ve `capacitor://localhost` eklenip Worker dağıtılmalı.
-3. Reklam yüklenirken görünür durum ve ikinci dokunuşun kilitlenmesi ([reklam.md](reklam.md) §4).
-4. Ayarlar: "Tam ekran" pakette gizlenmeli, "Gizlilik seçenekleri" gerektiğinde görünmeli, "Çevrimiçi verilerimi sil" giriş kapalıyken de açık olmalı.
-5. Pakette görünmemesi gereken yazılar: "Mağaza sürümünde" (`index.html:630`), "Deneme sürümünde reklam yok" (`index.html:516`), "Bu tarayıcıda…" (`js/screens.js:3816`), "tarayıcı verisi silinince" (`index.html:431`).
-6. **Oyun kaydının yedeği:** kayıt yalnız `localStorage`'da; telefonda yer azalınca silinebilir. Pakette `@capacitor/preferences`'a da yazılmalı ([paket.md](paket.md) §2).
+1. ✅ (bu dalda) Paketin kökeni `hoook.localhost`; `js/online.js` onu tanır ([paket.md](paket.md) §5).
+2. ☐ **Worker dağıtılmalı:** yeni `KOKENLER` `sunucu/wrangler.toml`'da hazır. Dağıtılmadan pakette sıralama, ölçüm, oda ve canlı maç çalışmaz.
+3. Reklam yüklenirken görünür durum: `js/reklam.js` tarafı hazır, ekran tarafı [ana-kol-istekleri.md](ana-kol-istekleri.md) §1.
+4. Ayarlar: "Tam ekran" gizlenmeli, "Gizlilik seçenekleri" ve "Çevrimiçi verilerimi sil" görünmeli ([ana-kol-istekleri.md](ana-kol-istekleri.md) §2).
+5. Pakette görünmemesi gereken yazılar ([ana-kol-istekleri.md](ana-kol-istekleri.md) §3).
+6. ✅ (bu dalda) Kaydın ikinci kopyası `@capacitor/preferences`'ta ([paket.md](paket.md) §6).
 7. Kutunun oranları ve 3 video şartı dokunmadan önce görünür kalmalı; Google rastgele ödülde bunu istiyor ([reklam.md](reklam.md) §5).

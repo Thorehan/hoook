@@ -7,7 +7,7 @@
 | ☐ | İş | Kim | Ön koşul | Süre | Ücret |
 |---|---|---|---|---|---|
 | ☐ | Açık kararlar (en altta) | Törehan, Mustafa | — | 1 oturum | — |
-| ☐ | Paket engelleri: `localhost` kilidi, kayıt yedeği, yükleniyor durumu, ayar satırları ([durum.md](durum.md)) | Claude (ana kol) | — | 1–2 oturum | — |
+| ☐ | Paket engelleri: yükleniyor durumu, ayar satırları, yazılar ([ana-kol-istekleri.md](ana-kol-istekleri.md)); köken ve kayıt kopyası hazır | Claude (ana kol) | — | 1 oturum | — |
 | ☐ | Yeni görünüşün herkese açılması | Törehan | Telefon denemesi (`docs/takim-acma.md`) | 25 dk | — |
 | ☐ | 18–20 deneyici bulmak | Törehan, Mustafa | Kişisel hesap seçilirse | 1–2 hafta | — |
 
@@ -28,7 +28,7 @@
 |---|---|---|---|---|---|
 | ☐ | Android Studio kurulumu | Törehan + Claude | Törehan "kur" der; birkaç GB boş yer | 1–2 saat | — |
 | ☐ | Eklentileri son sürüme alma, `node tools/paket-denetle.js` | Claude | Kurulum | kısa | — |
-| ☐ | Sunucuya iki paket adresi ekleyip dağıtma | Claude (ana oturum) | — | kısa | — |
+| ☐ | Sunucuyu iki paket adresiyle dağıtma (ayar hazır) | Claude (ana oturum) | Dal ana kola alınınca | kısa | — |
 | ☐ | Tarayıcı API anahtarının kısıtına bakma; gerekiyorsa pakete ayrı anahtar | Törehan (Google Cloud) | — | 15 dk | — |
 | ☐ | İlk deneme paketi ve telefonda liste ([paket.md](paket.md) §2, §4) | Törehan + Claude | Yukarıdakiler | 1–2 gün | — |
 | ☐ | İmza anahtarı; depo dışında iki yerde yedek | Törehan | Play hesabı | 30 dk | — |

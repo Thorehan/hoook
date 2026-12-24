@@ -58,7 +58,8 @@ const boyut = giren.reduce((t, f) => t + fs.statSync(path.join(kok, f)).size, 0)
 // ---------- 4) açılışta ağ gerekmez: dışarıdan betik, stil ya da yazı tipi yok ----------
 ok(!/(?:src|href)="https?:/.test(html), 'index.html dış adresten dosya yüklüyor (çevrimdışı açılmaz)');
 giren.filter(f => f.endsWith('.css')).forEach(f => ok(!/url\(\s*["']?https?:|@import/.test(oku(f)), f + ' dış adresten dosya yüklüyor'));
-const IZINLI = ['hoook-skor.fundaymorninggames.workers.dev', 'identitytoolkit.googleapis.com', 'securetoken.googleapis.com', 'accounts.google.com', 'thorehan.github.io', 'www.w3.org', 'localhost',
+const IZINLI = ['hoook-skor.fundaymorninggames.workers.dev', 'identitytoolkit.googleapis.com', 'securetoken.googleapis.com', 'accounts.google.com', 'thorehan.github.io', 'www.w3.org', 'localhost', 'hoook.localhost', // sonuncusu paketin kendi adı
+
   'fonts.googleapis.com']; // yalnız ?eski=1 karşılaştırma görünüşü; pakette sorgu geçmez
 const adresler = new Set(); giren.filter(f => f.endsWith('.js')).forEach(f => { for (const m of oku(f).matchAll(/(?:https?|wss?):\/\/([a-z0-9.-]+)/gi)) adresler.add(m[1]); });
 [...adresler].forEach(a => ok(IZINLI.includes(a), 'yeni dış adres: ' + a + ' (veri güvenliği formu ve bu liste birlikte güncellenir)'));
@@ -71,13 +72,32 @@ ok(/viewport-fit=cover/.test(html) && /env\(safe-area-inset-top/.test(giren.filt
 ok(/new URLSearchParams\(\)[\s\S]*\['oda', 'meydan'\]/.test(paket), 'uygulama bağlantısından yalnız oda ve meydan geçmeli');
 const yer = f => html.indexOf('<script src="' + f);
 ok(yer('js/paket.js') > 0 && ['js/hesap.js', 'js/game.js', 'js/screens.js'].every(f => yer(f) > yer('js/paket.js')) && yer('js/reklam.js') > 0 && yer('js/reklam.js') < yer('js/screens.js'), 'paket.js, hesap.js, game.js ve screens.js\'ten önce yüklenmeli');
-// js/online.js paketin kökeninde (https://localhost) çalıştırılır: çevrimiçi özellikler açık olmalı
+// ---------- 5b) paketin kökeni: ad üç yerde aynı (capacitor.config.json, js/online.js, sunucu/wrangler.toml) ----------
+// js/online.js paketin kökeninde çalıştırılır: çevrimiçi özellikler açık olmalı
 const depo = () => { const d = {}; return { getItem: k => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = String(v); }, removeItem: k => { delete d[k]; } }; };
-const W = { localStorage: depo(), sessionStorage: depo(), location: { hostname: 'localhost', search: '' }, document: { addEventListener() {} }, URL, setTimeout, clearTimeout, Capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' } };
-W.window = W; vm.createContext(W); vm.runInContext(oku('js/online.js'), W);
-iste(W.KuyuOnline.acik(), 'js/online.js → yerelKilit() paketin kökenini (localhost) geliştirme makinesi sayıyor: skor, ölçüm, oda ve canlı maç pakette KAPALI (ana kola istek)');
+const ANA = (cfg.server && cfg.server.hostname) || 'localhost', SEMA = { Android: cfg.server.androidScheme || 'https', iOS: cfg.server.iosScheme || 'capacitor' };
+ok(/^[a-z0-9-]+\.localhost$/.test(ANA), `server.hostname "${ANA}": sahiplenilemeyen, ayrılmış .localhost altında, "localhost"tan farklı bir ad olmalı`);
+const cevrim = (sema, ad, C) => { const W = { localStorage: depo(), sessionStorage: depo(), location: { protocol: sema + ':', hostname: ad, search: '' }, document: { addEventListener() {} }, URL, setTimeout, clearTimeout, Capacitor: C }; W.window = W; vm.createContext(W); vm.runInContext(oku('js/online.js'), W); return W.KuyuOnline; };
+const YERLI = { isNativePlatform: () => true, getPlatform: () => 'android' };
+ok(cevrim('https', ANA, YERLI).PAKET_ADRES === ANA, 'js/online.js PAKET_ADRES ile server.hostname aynı değil');
+for (const p of Object.keys(SEMA)) { const O = cevrim(SEMA[p], ANA, YERLI); ok(O.acik() && O.olcumAcik() && O.denemeGonderilir(), p + ' paketinde skor, ölçüm, oda ve canlı maç kapalı (js/online.js yerelKilit)'); }
+ok(!cevrim('http', 'localhost').acik() && !cevrim('https', ANA).acik() && !cevrim('http', ANA, YERLI).acik(), 'geliştirme sayfası gerçek sunucuya açık');
 const koken = (/^KOKENLER = "([^"]*)"/m.exec(oku('sunucu/wrangler.toml')) || [])[1] || '';
-['https://localhost', 'capacitor://localhost'].forEach(k => iste(koken.split(',').map(x => x.trim()).includes(k), `sunucu/wrangler.toml KOKENLER içinde ${k} yok: pakette sunucu istekleri CORS'a takılır`));
+const KOK_L = koken.split(',').map(x => x.trim());
+Object.values(SEMA).map(x => x + '://' + ANA).forEach(k => ok(KOK_L.includes(k), `sunucu/wrangler.toml KOKENLER içinde ${k} yok: pakette sunucu istekleri CORS'a takılır`));
+ok(!KOK_L.some(k => /:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(k) || k.startsWith('http:')), 'KOKENLER içinde geliştirme kökeni var');
+iste(false, 'Worker yeni KOKENLER ile dağıtılmalı (ana oturum; depodan görülemez)');
+
+// ---------- 5c) kaydın ikinci kopyası ----------
+const dep = JSON.parse(oku('package.json')).dependencies, kilit = JSON.parse(oku('package-lock.json')).packages;
+ok(/^9\./.test(dep['@capacitor/preferences'] || ''), 'package.json: @capacitor/preferences yok');
+Object.keys(dep).forEach(d => ok(/^\d/.test(dep[d]) && (kilit['node_modules/' + d] || {}).version === dep[d], `package-lock.json: ${d} sabit sürümle kilitli değil`));
+const ayarG = oku('android/capacitor.settings.gradle'), appG = oku('android/app/capacitor.build.gradle');
+Object.keys(dep).filter(d => !/\/(android|core|ios)$/.test(d)).forEach(d => { const g = d.replace('@', '').replace('/', '-'); ok(ayarG.includes(`':${g}'`) && appG.includes(`':${g}'`), 'Android iskeletinde eklenti yok: ' + d + ' ("npx cap sync android")'); });
+ok(/var D = P\.Preferences, ANA = 'kuyu\.v2'/.test(paket) && /PILOT\.ANAHTAR : 'kuyu\.v2', ASIL_KEY = KEY/.test(oku('js/game.js')) && /KAYIT = 'kuyu\.v2'/.test(oku('js/hesap.js')), 'kayıt anahtarı js/paket.js, js/game.js ve js/hesap.js içinde aynı olmalı');
+ok(!/kuyu\.oturum|hoook\.hesap/.test(paket), 'oturum ya da hesap bilgisi kopyaya girmemeli');
+ok(/kayitKilit: function/.test(oku('js/game.js')), 'KuyuGame.kayitKilit yok: geri gelen kaydın üstüne yazılabilir');
+{ const c = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'paket-kopya-test.js')], { encoding: 'utf8' }); ok(c.status === 0, 'tools/paket-kopya-test.js geçmiyor:\n' + c.stdout); }
 iste(R.KIMLIK.test === false, 'js/reklam.js test reklam kimlikleriyle (gerçekleri AdMob hesabı açılınca)');
 iste(/<data[^>]*android:host=/.test(man), 'uygulama bağlantısı süzgeci manifestte yok (karar: docs/magaza/baglantilar.md)');
 

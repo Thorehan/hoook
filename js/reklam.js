@@ -3,6 +3,8 @@
      hazirMi()            → bir reklam hemen gösterilebilir mi (taklit hep hazır)
      goster(bitti)        → bitti('odul' | 'vazgecti' | 'yuklenemedi') TAM BİR KEZ çağrılır
      saglayici()          → 'taklit' | 'admob'
+     dinle(fn)            → fn('bekle' | 'basla' | 'bitti'): 'bekle' dokunuldu ama reklam henüz yüklenmedi (en çok 8 sn; ekran docs/magaza/ana-kol-istekleri.md §1)
+     vazgec()             → 'bekle' sürerken isteği bırakır: 'vazgecti' döner, sonradan yüklenen reklam kendiliğinden açılmaz (true: bırakıldı)
    Sağlayıcılar:
      taklit · web ve AdMob'suz paket: bugünkü 5 sn'lik yer tutucu video (screens.js kaydeder; davranış v0.97'deki gibi).
      admob  · yerel paket (Capacitor + @capacitor-community/admob 9; window.Capacitor.Plugins.AdMob varsa).
@@ -36,7 +38,7 @@
   function admobSaglayici(o) {
     var AM = o.AM, plat = o.platform === 'ios' ? 'ios' : 'android';
     var durum = 'bos'; // bos | yukleniyor | hazir | gosteriliyor
-    var yuklemeSozu = null, baslatSozu = null, aktif = null; // aktif: gösterilen reklamın { bitti }
+    var yuklemeSozu = null, baslatSozu = null, aktif = null, istek = null; // aktif: gösterilen reklamın { bitti }; istek: dokunuldu, reklam bekleniyor
     function birim() { return KIMLIK[plat].odullu; }
 
     function dinle(ad, fn) { try { var r = AM.addListener(ad, fn); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
@@ -78,9 +80,11 @@
     }
     function goster(bitti) {
       bitti = birKez(bitti);
-      if (durum === 'gosteriliyor') return bitti('yuklenemedi'); // aynı anda ikinci reklam yok
+      if (durum === 'gosteriliyor' || istek) return bitti('yuklenemedi'); // aynı anda ikinci reklam yok
       if (!o.cevrimici()) return bitti('yuklenemedi');
+      var b = istek = { bitti: bitti }; if (durum !== 'hazir') o.haber('bekle');
       baslat().then(function (izinli) { return izinli ? hazirBekle() : false; }).then(function (ok) {
+        if (istek !== b) return; istek = null; // oyuncu beklerken vazgeçti
         if (!ok || durum !== 'hazir') return bitti('yuklenemedi');
         durum = 'gosteriliyor'; aktif = { bitti: bitti }; o.haber('basla');
         sozVer(AM.showRewardVideoAd()).then(function (oge) {
@@ -89,7 +93,8 @@
         }, function () { var a = aktif; reklamBitti(); if (a) a.bitti('yuklenemedi'); });
       });
     }
-    return { ad: 'admob', hazirMi: function () { return durum === 'hazir'; }, goster: goster, baslat: baslat, durum: function () { return durum; } };
+    function vazgec() { var b = istek; if (!b) return false; istek = null; b.bitti('vazgecti'); return true; }
+    return { ad: 'admob', vazgec: vazgec, hazirMi: function () { return durum === 'hazir'; }, goster: goster, baslat: baslat, durum: function () { return durum; } };
   }
 
   // ---------- rıza (UMP) ve iOS izleme izni (ATT) ----------
@@ -141,8 +146,9 @@
         var s = etkin(); if (!s) return bitti('yuklenemedi');
         try { s.goster(bitti); } catch (e) { bitti('yuklenemedi'); }
       },
+      vazgec: function () { return !!admob && admob.vazgec(); },
       baslat: function () { return admob ? admob.baslat() : Promise.resolve(false); }, // paket açılışında (js/paket.js): rıza + ilk yükleme
-      dinle: function (fn) { dinleyiciler.push(fn); }, // 'basla' | 'bitti': reklam ekrandayken oyun sesi susar (game.js)
+      dinle: function (fn) { dinleyiciler.push(fn); }, // 'bekle' | 'basla' | 'bitti': reklam ekrandayken oyun sesi susar (game.js)
       gizlilikSecenekleriGerekli: function () { return gizlilikSecenekleriGerekli(AM); },
       gizlilikSecenekleri: function () { return AM && AM.showPrivacyOptionsForm ? sozVer(AM.showPrivacyOptionsForm()) : Promise.resolve(); },
       _admob: admob,

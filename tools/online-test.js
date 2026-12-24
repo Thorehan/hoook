@@ -247,6 +247,16 @@ O.gonder({}, H, 'A', 10, 5).then(() => ok(false, 'kapalıyken gönderilmemeli'),
     for (const deger of ['yerel', 'kapat']) { kasa[OTURUM] = kimlik0; O.ayarBaglanti(deger); ok(kasa[OTURUM] === kimlik0 && !kasa['kuyu.online'] && !/localhost/.test(O.ayar().url), yer + ' ?online=' + deger + ': oturum ve uçlar yerinde'); } }
   globalThis.window = { Capacitor: {} }; globalThis.location = { search: '', hostname: 'localhost' }; kasa[OTURUM] = kimlik0; O.ayarBaglanti('kapat'); ok(kasa[OTURUM] === kimlik0, 'mağaza paketi (localhost): yok sayılır'); if (eskiPen) globalThis.window = eskiPen; else delete globalThis.window;
   for (const yer of ['localhost', '127.0.0.1']) { globalThis.location = { search: '', hostname: yer }; kasa[OTURUM] = kimlik0; O.ayarBaglanti('yerel'); ok(!kasa[OTURUM] && O.ayar().url === O.YEREL.url, yer + ': yerel akış sürer'); O.ayarBaglanti('kapat'); ok(!kasa['kuyu.online'], yer + ': kapat sürer'); }
+  // mağaza paketi (hoook.localhost): ad, Capacitor köprüsü ve şema birlikte tutarsa uçlar açık; biri eksikse geliştirme sayfası gibi kapalı
+  { const pencere = Object.getOwnPropertyDescriptor(globalThis, 'window'), yerel = v => ({ Capacitor: { isNativePlatform: () => v } }), eskiDepo = kasa['kuyu.online']; delete kasa['kuyu.online']; delete sessionStorage['hoook.yerelGercek'];
+    const dene = (protocol, hostname, W) => { globalThis.location = { search: '', protocol, hostname }; if (W) globalThis.window = W; else delete globalThis.window; return [O.yerelKilit(), O.denemeGonderilir()].join(); };
+    const url0 = O.AYAR.url; O.AYAR.url = 'https://hoook-ornek.example.workers.dev'; try { sessionStorage.removeItem('hoook.yerelGercek'); } catch (e) {}
+    ok(dene('https:', 'hoook.localhost', yerel(true)) === 'false,true', 'Android paketi: uçlar açık'); ok(dene('capacitor:', 'hoook.localhost', yerel(true)) === 'false,true', 'iOS paketi: uçlar açık');
+    ok(dene('https:', 'hoook.localhost', null) === 'true,false', 'aynı ad, Capacitor yok: kapalı'); ok(dene('https:', 'hoook.localhost', yerel(false)) === 'true,false', 'Capacitor web kipinde: kapalı');
+    ok(dene('http:', 'hoook.localhost', yerel(true)) === 'true,false', 'http ile yerel sunucu: kapalı'); ok(dene('https:', 'localhost', yerel(true)) === 'true,false', 'öntanımlı localhost paketi: kapalı (ad ayarı unutulursa fark edilir)');
+    ok(dene('https:', 'baska.localhost', yerel(true)) === 'true,false' && dene('https:', 'hoook.localhost.example.com', null) === 'false,true', 'başka .localhost adı yerel; benzer internet adı yayındaki sayfa gibi (sunucu izin vermez)');
+    dene('https:', 'hoook.localhost', yerel(true)); kasa['kuyu.online'] = JSON.stringify(O.YEREL); kasa[OTURUM] = kimlik0; O.ayarBaglanti('yerel'); ok(O.ayar() === O.AYAR && kasa[OTURUM] === kimlik0, 'pakette ?online= ve kalmış yerel ayar yok sayılır');
+    O.AYAR.url = url0; delete globalThis.window; if (pencere) Object.defineProperty(globalThis, 'window', pencere); if (eskiDepo === undefined) delete kasa['kuyu.online']; else kasa['kuyu.online'] = eskiDepo; }
   if (eskiYer) globalThis.location = eskiYer; else delete globalThis.location;
 }).catch(e => { bad++; console.log('HATA:', e.stack || e.message); }).then(() => {
   sunucu.close();

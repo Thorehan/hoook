@@ -131,7 +131,7 @@ Google, uygulama içindeki WebView'de girişi [yasaklıyor](https://developers.g
 
 - **Web'de açılır pencere değil, sayfa yönlendirmesi.** Açılır pencere iPhone'da ve ana ekrana eklenmiş oyunda güvenilir değil. Yönlendirme Google'ın standart adresiyle yapılır; oyuna dış betik girmez, "SDK yok" kuralı sürer. Dönüşte belge adres çubuğundan hemen silinir; `state` ve `nonce` denetlenir.
 - **Paket eklentisi:** iki aday var, ikisi de Capacitor 9 ile uyumlu: `@capgo/capacitor-social-login` 9.0.3 (Google ve Apple; Firebase SDK istemez) ve `@capacitor-firebase/authentication` 9.0.0 (Firebase JS SDK 13'ü de ister). Önerim ilki, çünkü bizim REST yolumuza yalnız belge gerekiyor. İkisi de denenmedi.
-- Paketin kökenleri (`https://localhost`, `capacitor://localhost`) Worker'ın izin listesine zaten Faz C'de eklenecekti (`docs/magaza/paket.md`).
+- Paketin kökenleri (`https://hoook.localhost`, `capacitor://hoook.localhost`) Worker'ın izin listesine eklendi, dağıtım bekliyor (`docs/magaza/paket.md`).
 
 ## 5 · Apple
 

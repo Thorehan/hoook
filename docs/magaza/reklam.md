@@ -78,7 +78,7 @@ Eskiden SDK rızadan önce başlıyor, rıza hatasında reklam yine isteniyordu;
 | Durum | Bugün | Kalan (ana kol) |
 |---|---|---|
 | Reklam gelmedi | ✅ "Şu an reklam yok. Biraz sonra yine dene." (v0.99.77) | |
-| Reklam yükleniyor (en çok 8 sn) | **Hiçbir şey görünmüyor** | Aynı pencerede "Reklam yükleniyor…" ve Vazgeç; yükleme sürerken ikinci dokunuş yok sayılmalı |
+| Reklam yükleniyor (en çok 8 sn) | **Hiçbir şey görünmüyor**; `js/reklam.js` haberi ve vazgeçmeyi destekliyor | Ekran tarafı: [ana-kol-istekleri.md](ana-kol-istekleri.md) §1 |
 | "Deneme sürümünde reklam yok" yazısı | Paketin HTML'inde duruyor | Pakette görünmediği cihazda denetlenir |
 | Ayarlar → Gizlilik seçenekleri | Yok | UMP gerekli derse görünmeli (`KuyuReklam.gizlilikSecenekleriGerekli`) |
 | Ayarlar → Tam ekran | Görünüyor | Pakette gizlenmeli |

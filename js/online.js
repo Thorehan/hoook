@@ -24,6 +24,16 @@
   function yaz(k, v) { var d = depo(); try { if (d) { if (v == null) d.removeItem(k); else d.setItem(k, JSON.stringify(v)); } } catch (e) {} }
   // v0.99.154 (Görev 68): yerel ayar yalnız geliştirme makinesinde geçer. Yayındaki adreste ve mağaza paketinde ?online= yok sayılır:
   // yoksa bağlantıya dokunan oyuncunun oturumu silinir, uçlar localhost'a döner
+  // Mağaza paketinin kökeni (capacitor.config.json → server.hostname): Android https://hoook.localhost, iOS capacitor://hoook.localhost.
+  // Geliştirme makinesinden ayrı bir addır; aynı ad sunucu/wrangler.toml → KOKENLER'de (docs/magaza/paket.md §5). Uçları yalnız gerçek
+  // pakette açılır: ad + Capacitor köprüsü + http olmayan şema. Biri eksikse yerel sayılır ve kapalı kalır.
+  var PAKET_ADRES = 'hoook.localhost';
+  function paketMi() {
+    try {
+      var C = typeof window !== 'undefined' && window.Capacitor;
+      return !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()) && String(location.hostname) === PAKET_ADRES && location.protocol !== 'http:';
+    } catch (e) { return false; }
+  }
   function yerelKoken() {
     if (typeof window !== 'undefined' && window.Capacitor) return false;
     var h = typeof location !== 'undefined' && location ? String(location.hostname || '') : ''; return !h || yerelAdres(h);
@@ -42,7 +52,7 @@
   var YEREL_GERCEK = 'hoook.yerelGercek';
   function yerelKilit() {
     var h = typeof location !== 'undefined' && location ? String(location.hostname || '') : '';
-    if (!yerelAdres(h)) return false;
+    if (!yerelAdres(h) || paketMi()) return false;
     try { if (yerelAdres(new URL(ayar().url).hostname)) return false; } catch (e) {}
     try {
       var q = (String(location.search || '').match(/[?&]olcum_gonder=([01])/) || [])[1];
@@ -274,10 +284,10 @@
     return d;
   }
   // geliştirme ortamı: sayfa localhost'taysa etiketli olaylar gerçek sunucuya gitmez (yalnız ?online=yerel sahte sunucuya)
-  function yerelAdres(h) { return h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]'; }
+  function yerelAdres(h) { return h === 'localhost' || /\.localhost$/.test(h) || h === '127.0.0.1' || h === '::1' || h === '[::1]'; }
   function denemeGonderilir() {
     var h = typeof location !== 'undefined' && location ? String(location.hostname || '') : '';
-    if (!yerelAdres(h)) return true;
+    if (!yerelAdres(h) || paketMi()) return true;
     try { return yerelAdres(new URL(ayar().url).hostname); } catch (e) { return false; }
   }
   function olcumAcik() {
@@ -399,7 +409,7 @@
   // js/hesap.js'in kullandığı iç kısım (bağlama, kayıt eşitleme, silme)
   var ic = { getir: getir, adres: adres, yap: yap, yenileIste: function (o) { return yenileIste(ayar(), o); }, oturumOku: function () { return oku(OTURUM); }, oturumYaz: function (o) { yaz(OTURUM, o); },
     senSil: function () { yaz(SEN_DEPO, null); sonSen = {}; }, kapat: function (k) { kapali = !!k; }, KIMLIK_URL: KIMLIK_URL };
-  var api = { ic: ic, rankedAcik: rankedAcik, rankedGirisVar: rankedGirisVar, rankedBelge: rankedBelge, rankedOku: rankedOku, hesapOzet: hesapOzet, olcumIzin: olcumIzin, olcumIzinli: olcumIzinli, olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, yerelKilit: yerelKilit, kancaAcik: kancaAcik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
+  var api = { ic: ic, rankedAcik: rankedAcik, rankedGirisVar: rankedGirisVar, rankedBelge: rankedBelge, rankedOku: rankedOku, hesapOzet: hesapOzet, olcumIzin: olcumIzin, olcumIzinli: olcumIzinli, olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, yerelKilit: yerelKilit, paketMi: paketMi, PAKET_ADRES: PAKET_ADRES, kancaAcik: kancaAcik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
     gonder: gonder, tablo: tablo, ozet: ozet, tamTablo: tamTablo, benim: benim, meydanKodla: meydanKodla, meydanCoz: meydanCoz, meydanBaglanti: meydanBaglanti,
     denemeEtiket: denemeEtiket, denemeKur: denemeKur, denemeGrup: denemeGrup, denemeDurum: denemeDurum, denemeGonderilir: denemeGonderilir, denemeOlay: denemeOlay,
     denemeOturum: denemeOturum, denemeBolum: denemeBolum, denemeGecti: denemeGecti, denemeSoru: denemeSoru, denemeYanit: denemeYanit, SORULAR: SORULAR,

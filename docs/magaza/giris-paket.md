@@ -33,7 +33,7 @@ Bize yalnız Google kimlik belgesi gerekiyor; Firebase'e bağlama, çakışma ve
 1. Google Cloud'da **Android istemcisi**: paket adı + SHA-1. Üç imza ayrı eklenir: hata ayıklama, yükleme, **Play App Signing**. Sonuncusu unutulursa giriş yalnız mağazadan inen sürümde bozulur.
 2. Eklentiye bugünkü **web** istemci kimliği verilir; belge ona yazılır, sunucu tarafı değişmez.
 3. `js/hesap.js` → `kimlikAl()` içinde paket ayrımı. `nonce` eklentiden geçirilip denetlenir ⚑ eklentide denenmeli.
-4. `js/online.js`'teki `localhost` engeli önce kalkmalı.
+4. ✅ `js/online.js` paketi tanıyor (`hoook.localhost`); `js/hesap.js` pakette girişi bilerek kapalı tutuyor, yerel giriş yazılınca açılır.
 5. Tarayıcı API anahtarında HTTP yönlendiren kısıtı varsa paketten gelen istek reddedilebilir; paket için kısıtı uygun ikinci anahtar.
 6. Denenecekler: misafiri bağlama, dolu hesaba giriş (`FEDERATED_USER_ID_ALREADY_LINKED`), vazgeçme, hesapsız telefon, silme.
 

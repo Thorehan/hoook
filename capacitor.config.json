@@ -3,6 +3,8 @@
   "appName": "Hoook!",
   "webDir": "www",
   "server": {
+    "hostname": "hoook.localhost",
+    "iosScheme": "capacitor",
     "androidScheme": "https"
   },
   "android": {
