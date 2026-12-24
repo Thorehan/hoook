@@ -2444,6 +2444,7 @@
       c.lineCap = 'round'; c.lineJoin = 'round';
       ipYol(); c.strokeStyle = KR_KONTUR; c.lineWidth = 10; c.stroke();
       ipYol(); c.strokeStyle = krBoya(c, it.renk, P[0], P[1], P[6], P[7]); c.lineWidth = 6.4; c.stroke();
+      if (it.sekil === 'kizgin') { c.strokeStyle = window.KuyuKarakter.telBoya(c, P[0], P[1], P[6], P[7], 0); c.stroke(); } // Şubat 2027 sezonu: Kızgın tel
       c.save(); c.translate(1.1, 1.1); ipYol(); c.strokeStyle = 'rgba(26,15,46,.32)'; c.lineWidth = 2.2; c.stroke(); c.restore();
       c.strokeStyle = 'rgba(26,15,46,.38)'; c.lineWidth = 1.1; c.beginPath();
       for (var b = 1; b < 16; b++) { var q = nokta(b / 16), L = Math.hypot(q[2], q[3]) || 1, ux = q[2] / L, uy = q[3] / L; c.moveTo(q[0] - uy * 2.6 - ux * 1.4, q[1] + ux * 2.6 - uy * 1.4); c.lineTo(q[0] + uy * 2.6 + ux * 1.4, q[1] - ux * 2.6 + uy * 1.4); }

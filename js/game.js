@@ -138,6 +138,7 @@
   }
   // İp çizgisinin rengi (x0,y0 → x1,y1): kuzey ışığında akan geçiş, diğerlerinde düz renk
   function ipBoya(c, ip, x0, y0, x1, y1, t) {
+    if (look().ipSekil === 'kizgin' && KK && KK.telBoya) return KK.telBoya(c, x0, y0, x1, y1, t || performance.now()); // Şubat 2027 sezonu: Kızgın tel
     if (ip !== 'kuzey') return renk(ip, t);
     var g = c.createLinearGradient(x0, y0, x1, y1); t = t || performance.now();
     for (var k = 0; k <= 4; k++) g.addColorStop(k / 4, kuzeyRenk(t, k / 4));
