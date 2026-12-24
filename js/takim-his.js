@@ -78,9 +78,9 @@
     if (b.disabled || b.getAttribute('aria-disabled') === 'true' || b.matches('.oz-kilit, .kilitli:not(.k3-kart):not(.g-kart), .ps-od:not(.al):not(.alindi)')) return 'kilitli'; // kilitli ürün kartı açılıp bakılabilir: levha
     if (b.matches('[data-eylem="kusan"], [data-eylem="cikar"]')) return 'sonuc';
     if (b.matches('.tk-tehlike, .hs-tehlike, .hs-sil')) return 'tehlike';
-    if (b.matches('#altMenu button, .tk-sekmeler button, [role="tab"]')) return 'sekme';
+    if (b.matches('.tk-sekmeler button, [role="tab"]')) return 'sekme';
     if (b.matches('[role="radio"], [role="option"], .dil-sec')) return 'tik';
-    if (b.matches('.tk-kapat, .ps-geri, .tk-yenile, .pr-duzenle')) return 'halka';
+    if (b.matches('.tk-kapat, .ps-geri, .tk-yenile, .pr-duzenle, #altMenu button')) return 'halka';
     return ana || b.matches('.tk-birincil, .ana, .tk-kucuk, .g-al, .pa-al, .ps-od.al, #kapSeritSiradan, #yarisBasla, #hrDon') ? 'birincil' : 'levha';
   }
   if (typeof module !== 'undefined' && module.exports) { module.exports = { SES: SES, uret: uret, duzey: duzey, eski: eski, rol: rol, EFEKT: EFEKT, Calici: Calici }; return; }
@@ -191,7 +191,8 @@
     // js/game.js dokunus: basış anının sesi. false: eski ses çalsın (koşudaki duraklat düğmesi)
     dokun: function (b, ana) {
       if (kosuda(b)) return false; var r = b ? rol(b, ana) : 'birincil'; if (r === 'anahtar' || r === 'sonuc') return true; // sesi tıklamanın sonucu verir
-      C.cal(r); if (r === 'halka' && VAR.isik) { if (az()) solma(b); else if (getComputedStyle(b).position !== 'static') parla(b, '', 260); }
+      var alt = !!b && b.matches('#altMenu button'); if (alt && r === 'halka' && b.getAttribute('aria-current') === 'page' && !(b.matches('.oyna-sekme') && !b.matches('.ana .oyna-sekme'))) return true; // zaten bu sayfada: sessiz
+      C.cal(r); if (r === 'halka' && !alt && VAR.isik) { if (az()) solma(b); else if (getComputedStyle(b).position !== 'static') parla(b, '', 260); }
       if (r === 'kilitli' && b.matches('.oz-kilit')) olmaz(b); return true;
     },
     // js/takim.js: pencere yığına girdi / çıktı. Koşu ekranı açıkken sessiz

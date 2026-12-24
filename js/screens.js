@@ -255,7 +255,7 @@
     $('oyunEkrani').hidden = id !== 'oyun';
     if (window.KuyuHesapEkran) window.KuyuHesapEkran.ekran(id); // v0.99.141, yalnız ?giris=1
     // alt gezinme çubuğu yalnızca menü sekmelerinde
-    $('altMenu').hidden = SEKMELER.indexOf(id) < 0;
+    $('altMenu').hidden = SEKMELER.indexOf(id) < 0; if (takim()) $('altMenu').classList.toggle('ana', id === 'ekAna'); // ana ekranda büyük OYNA var: alttaki yalnız seçili sekme gibi durur
     document.querySelectorAll('#altMenu [data-sekme]').forEach(function (b) {
       if (b.dataset.sekme === (CILA && UST[id] ? 'ekAna' : id) && (!b.dataset.mod || b.dataset.mod === dolapMod)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });

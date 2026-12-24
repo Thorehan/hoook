@@ -111,7 +111,7 @@ Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
 
 ## Alt panel ve bildirim (v0.99.159, Törehan 24/12: "oyuna uygun durmuyor")
 
-- **Alt panel (`#altMenu`):** ahşap kiriş, üst kenarında gerili ip. Seçili sekme ipe asılı altın halka (48 px, kirişten 10 px yukarı taşar), öbürleri krem çizgi simge. Boy (60 px), sıra ve dokunma alanı değişmedi. Seçilince tek küçük salınım.
+- **Alt panel (`#altMenu`, v0.99.161, Törehan 24/12: "3 · Halkalar, Oyna büyük"):** gerili ipe asılı beş ayrı halka, altlarında yazı yok. Halka 48 px, Oyna 58 px; simge iç boşluğun %56'sı, tek kalınlıkta çizgi (`js/takim.js` → `ALT`: çanta, tişört, oynat, kupa, kişi). Seçili sekme altın halka ve ışık. Oyna ana ekranda yalnız altın halka (orada büyük OYNA var), öteki sayfalarda dolu turuncu (`#altMenu.ana`). Ad `aria-label`'de. Rozet ve kilit halkanın köşesinde. Panelin boyu (63 px) ve dokunma alanı (sütunun tamamı) eskisi gibi. Ses: halka; bulunduğun sekmede sessiz. Öteki örnekler "seçilmedi": `vitrin/alt-panel.html`.
 - **Bildirim (`#bildirim`):** yukarıdan iki iple inen ahşap levha; solda halkada çan. Ana ekran, Market ve Koleksiyon'da cüzdanın, takım sayfalarında başlık levhasının altında; pencere açıkken en üstte. Başlığın altından asılı belirir, üstünden kaymaz (v0.99.160). `pointer-events: none`: altındaki düğmeye dokunulabilir. Sıra ve süre `js/sira.js`'te, aynı.
 
 ## Ses ve dokunuş (v0.99.160, Törehan 24/12: C takımı, "Karışık")
@@ -125,9 +125,9 @@ Kod `js/takim-his.js`, stil `css/takim.css` sonundaki v0.99.160 bölümü, test 
 | anahtar | `.anahtar`, `role="switch"` | aç: kanca halkaya geçer (metal); kapa: tok |
 | kilitli | `disabled`, `aria-disabled`, `.kilitli` | kısa, boğuk iki tık |
 | tehlikeli | `tk-tehlike`, `hs-tehlike`, `hs-sil`, `#istatSifirla` | tek boğuk vuruş, çınlama yok |
-| sekme | alt panel, `.tk-sekmeler`, `role="tab"` | hafif tahta |
+| sekme | `.tk-sekmeler`, `role="tab"` | hafif tahta |
 | tik | seçenek (dil, `role="radio"`) | küçük tık |
-| halka | `.tk-kapat`, `.ps-geri`, `.tk-yenile`, `.pr-duzenle` | metal halka |
+| halka | alt panel, `.tk-kapat`, `.ps-geri`, `.tk-yenile`, `.pr-duzenle` | metal halka |
 | birincil | `tk-birincil`, `ana` | dolgun tahta ve gerilen ip |
 | levha | öbür bütün düğmeler | kısa tahta |
 | sonuc | Al, Kuşan, Çıkar | basışta ses yok; satın alma ya da kuşanma sesi sonuçla gelir |

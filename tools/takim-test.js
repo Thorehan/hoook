@@ -67,6 +67,10 @@ ok(typeof yukle(true) === 'string', 'açık: belgeye dokunur (deneme gerçekten 
   ok(/--tk-genis-tam/.test(govde('.tk-h.altin', /background/)) && /--tk-genis\)/.test(govde('.tk-h.bakir', /background/)), 'alınabilir altın, alınmış bakır'); ok(!/animation: (?!none)[^;]*infinite/.test(s), 'sürekli hareket yok');
   { const d4 = s.slice(s.indexOf('.tk-tahta { margin: 14px')); ok(d4.length > 20000 && !/filter: (?!none)/.test(d4), 'uzun listede süzgeç yok'); }
   ok(!/:is\([^()]*::/.test(s), ':is() içinde ::before / ::after yok (tarayıcı kuralı atar)');
+  // v0.99.161 (Görev 70): alt panel beş ayrı halka; en az 48 px, işaret iç boşluğun %60'ını geçmez, ana ekranda Oyna dolu turuncu değil
+  { const A = '#altMenu.e2.tk-alt button', ic = (k, h, p) => { const d = px(h, 'width') - 2 * p, w = px(k, 'width'); isaret.push('alt panel ' + px(h, 'width') + ' %' + Math.round(w / d * 100)); ok(w / d > .4 && w / d <= .6, 'alt panel halkası ' + px(h, 'width') + ': işaret %' + Math.round(w / d * 100)); };
+    const h = govde('.oyna-sekme .am-ik', /width: 48px/), o = govde(A + '.oyna-sekme .am-ik', /width: 58px/); ok(h && px(h, 'height') === 48 && o && px(o, 'height') === 58, 'halka 48, Oyna 58 px'); ic(govde('.am-ik svg', /width: 22px/), h, 4.5); ic(govde('.am-ik svg', /width: 27px/), o, 5);
+    ok(/\.tk-alt:not\(\.ana\) button\.oyna-sekme \.am-ik,[^{]*\{[^}]*#ff8a45/.test(s) && /classList\.toggle\('ana', id === 'ekAna'\)/.test(oku('js/screens.js')), 'Oyna yalnız ana ekran dışında dolu turuncu'); ok(!/#altMenu(?!\.e2\.tk-alt)[^{]*\{[^}]*background/.test(s), 'eski kiriş kuralı kalmadı'); }
   if (!bad) console.log('  işaret / iç boşluk: ' + isaret.join(', ')); }
 
 // ---------- 4) anatomi: düğme düzeni ----------

@@ -42,6 +42,10 @@ function kur(az) {
 const ad = e => e ? (e.id || e.className || e.tagName) : '-';
 
 (async () => {
+  { // v0.99.161 (Görev 70): alt panelde yazı yok, ad aria-label'de (iki dilde); simge ekran okuyucuya kapalı
+    const X = kur(), B = [...X.d.querySelectorAll('#altMenu button')], L = B.map(b => b.getAttribute('aria-label')); ok(L.join() === 'Market,Koleksiyon,Oyna,Yarışma,Profil', 'alt panel adları: ' + L);
+    const E = {}; new Function('window', fs.readFileSync(path.join(KOK, 'js/dil/en.js'), 'utf8'))(E); const en = L.map(a => E.KuyuDilSozluk.en[a]); ok(en.every(Boolean) && new Set(en).size === 5, 'alt panel adlarının İngilizcesi: ' + en);
+    for (const b of B) { const y = [...b.querySelectorAll('span')].filter(e => !e.classList.contains('am-ik') && !e.classList.contains('oz-kilit-ik')); ok(y.every(e => e.hidden) && b.querySelector('.am-ik svg').getAttribute('aria-hidden') === 'true', b.getAttribute('aria-label') + ': yazı gizli, simge süs'); } }
   for (const az of [false, true]) { const t = az ? ' (az hareket)' : '';
     { // her takım penceresi: açan düğme → aç → odak içeride ve görünür → arkası inert → Esc kapatır → odak döner
       for (const id of ['hakKatman', 'girisKatman', 'kutuKatman', 'altinKatman', 'sezonKatman', 'secimKatman', 'passKatman', 'videoKatman']) {

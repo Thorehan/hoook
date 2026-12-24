@@ -22,7 +22,7 @@ const dug = (sinif, o) => { o = o || {}; const C = sinif.split(' '), tek = s => 
     return [...s.matchAll(/\.([\w-]+)|#([\w-]+)|\[([\w-]+)="([^"]*)"\]/g)].every(m => m[1] ? C.includes(m[1]) : m[2] ? o.id === m[2] : (o.a || {})[m[3]] === m[4]); };
   return { disabled: !!o.disabled, textContent: 'Sil', getAttribute: a => (o.a || {})[a] || null, matches: q => q.split(/,\s*/).some(tek) }; };
 for (const [ist, b, ana] of [['birincil', dug('ana tk-birincil')], ['levha', dug('pano-dugme tk-ikincil')], ['tehlike', dug('ana tk-tehlike')], ['tehlike', dug('hs-tehlike')], ['tehlike', dug('metin-btn hs-sil')], ['halka', dug('tk-kapat')], ['halka', dug('tk-kapat tk-geri')], ['halka', dug('ps-geri tk-yenile')], ['anahtar', dug('anahtar')],
-  ['kilitli', dug('ana', { disabled: true })], ['kilitli', dug('oda-mod', { a: { 'aria-disabled': 'true' }, ic: ['.tk-sekmeler'] })], ['kilitli', dug('oz-kilit', { ic: ['#altMenu'] }), true], ['kilitli', dug('ps-od u')], ['birincil', dug('ps-od u al')], ['levha', dug('ps-od u alindi')], ['sekme', dug('oyna-sekme', { ic: ['#altMenu'] }), true], ['sekme', dug('oda-mod', { ic: ['.tk-sekmeler'] })],
+  ['kilitli', dug('ana', { disabled: true })], ['kilitli', dug('oda-mod', { a: { 'aria-disabled': 'true' }, ic: ['.tk-sekmeler'] })], ['kilitli', dug('oz-kilit', { ic: ['#altMenu'] }), true], ['kilitli', dug('ps-od u')], ['birincil', dug('ps-od u al')], ['levha', dug('ps-od u alindi')], ['halka', dug('oyna-sekme', { ic: ['#altMenu'] }), true], ['sekme', dug('oda-mod', { ic: ['.tk-sekmeler'] })],
   ['tik', dug('dil-sec')], ['levha', dug('tk-satir')], ['levha', dug('g-kart kilitli')], ['sonuc', dug('ana', { a: { 'data-rol': 'sonuc' } })], ['tehlike', dug('metin-btn', { a: { 'data-rol': 'tehlike' } })], ['sonuc', dug('g-dugme', { a: { 'data-eylem': 'kusan' } })], ['birincil', dug('oyna-dugme'), true], ['birincil', dug('', { id: 'kapSeritSiradan' })]]) ok(H.rol(b, ana) === ist, 'rol: ' + ist + ' beklenirken ' + H.rol(b, ana));
 
 // ---------- çalma: tek ses kabı, 40 ms koruması, askıdaki kap ----------
@@ -38,6 +38,7 @@ for (const [ist, b, ana] of [['birincil', dug('ana tk-birincil')], ['levha', dug
   // ---------- oyuna bağlantı ve sınırlar ----------
   const js = oku('js/takim-his.js'), g = oku('js/game.js'), s = oku('js/screens.js'), t = oku('js/takim.js'), css = oku('css/takim.css');
   ok(!/AudioContext/.test(js) && /G\.sesYolu\(\)/.test(js) && /sesYolu: function \(\) \{ return save\.mute \? null : ac\(\); \}/.test(g), 'ikinci ses kabı açılmaz; efekt sesi ayarına uyar');
+  ok(/getAttribute\('aria-current'\) === 'page' && !\(b\.matches\('\.oyna-sekme'\)/.test(js), 'bulunduğun sekmeye yeniden dokunuş sessiz');
   ok(/if \(!TK \|\| !TK\.ACIK/.test(js), 'anahtar kapalıyken çalışmaz'); ok(/if \(!\(h && h\.dokun\(el, ana\)\)\) \{ if \(ana\) SFX\.dokunAna\(\); else SFX\.dokun\(\); \}/.test(g), 'takım yoksa bugünkü ses');
   const cagri = [...s.matchAll(/his\(\)\.(olay|nabiz)\(/g)].length; ok(cagri >= 8 && s.split('\n').filter(l => /his\(\)\.(olay|nabiz)\(/.test(l)).every(l => /if \([^)]*his\(\)/.test(l)), 'her çağrı takım açıkken (' + cagri + ')');
   ok(/pencere\(k, true\)/.test(t) && /pencere\(k, false\)/.test(t), 'pencere açılış ve kapanışı tek yerden');

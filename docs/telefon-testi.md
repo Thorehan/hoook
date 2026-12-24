@@ -495,6 +495,15 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 147. Alt panel: beş ayrı halka (v0.99.161, Görev 70, 3 dk)
+
+Adres `https://thorehan.github.io/hoook/?takim=1` (geri dönüş `?takim=0`).
+
+1. Yazı olmadan beş simgenin ne olduğu anlaşılıyor mu? Oyunu bilmeyen birine de sor.
+2. Tek elle, bakmadan bas: yanlış sekmeye gidiyor musun?
+3. Ana ekranda alttaki Oyna yalnız altın halka, öteki sayfalarda dolu turuncu. Bu ayrım iyi mi, hep turuncu mu olsun?
+4. iPhone'da halkalar alttaki çizginin üstünde kalıyor mu?
+
 ## 146. Askıda takımının sesi ve dokunuşu (v0.99.160, Görev 69 Aşama 2, 6 dk)
 
 Adres `https://thorehan.github.io/hoook/?takim=1` (geri dönüş `?takim=0`). Telefonun sesi açık olsun; iPhone'da yandaki sessiz anahtarı da açık.

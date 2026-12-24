@@ -456,5 +456,18 @@
   })();
   TK.sayfa = function (ad, x) { SAYFA[ad](x); if (TK.his) TK.his.sayfa(ad); };
   EK.classList.add('tk-sayfa'); TK.ayar();
+  // ---------- alt panel (v0.99.161, Görev 70; Törehan 24/12: "3 · Halkalar, Oyna büyük"): beş ayrı halka, yazı yok; ad ekran okuyucuya aria-label ile ----------
+  var ALT = { // 24 birim, tek kalınlıkta çizgi
+    ekDolap: ['Market', '<path d="M5 9.5h14l-1.2 9.6a1.4 1.4 0 0 1-1.4 1.2H7.6a1.4 1.4 0 0 1-1.4-1.2z"/><path d="M8.6 9.5V8a3.4 3.4 0 0 1 6.8 0v1.5"/>'],
+    ekKoleksiyon: ['Koleksiyon', '<path d="M8.6 4.2L3.6 6.8l1.9 4.1 2-.8v9.4h9v-9.4l2 .8 1.9-4.1-5-2.6a3.5 3.5 0 0 1-6.8 0z"/>'],
+    ekAna: ['Oyna', '<path d="M8.4 5.2v13.6L19 12z" fill="currentColor"/>'],
+    ekYarisma: ['Yarışma', '<path d="M7.6 4.2h8.8v5a4.4 4.4 0 0 1-8.8 0z"/><path d="M7.6 5.8H4.4c0 2.8 1.3 4.4 3.6 4.6M16.4 5.8h3.2c0 2.8-1.3 4.4-3.6 4.6M12 13.6v3.2M8.4 19.8c.3-2 1.6-3 3.6-3s3.3 1 3.6 3z"/>'],
+    ekProfil: ['Profil', '<circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20c.6-4 3.4-6.1 7.4-6.1s6.8 2.1 7.4 6.1"/>'] };
+  [].forEach.call(document.querySelectorAll('#altMenu [data-sekme]'), function (b) {
+    var t = ALT[b.dataset.sekme], y = b.querySelector('span:not(.am-ik):not(.oz-kilit-ik)'); if (!t) return;
+    b.setAttribute('aria-label', t[0]); if (y) y.hidden = true; // js/dil.js aria-label'i çevirir
+    b.querySelector('.am-ik').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + t[1] + '</svg>';
+  });
+  $('altMenu').classList.add('tk-alt');
   document.querySelectorAll('.katman-ust:not([hidden])').forEach(TK.donat); // açılışta (Google'dan dönüş) bu dosyadan önce açılmış pencere
 })();
