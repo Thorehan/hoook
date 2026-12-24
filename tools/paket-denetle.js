@@ -69,7 +69,8 @@ ok(/serviceWorker' in navigator[^\n]*!\(window\.KuyuPaket && window\.KuyuPaket\.
 ok(/dinle\(P\.App, 'backButton'/.test(paket) && /window\.KuyuScreens\.geriTusu = geriTusu/.test(ekran), 'Android geri tuşu köprüsü');
 ok(/viewport-fit=cover/.test(html) && /env\(safe-area-inset-top/.test(giren.filter(f => f.endsWith('.css')).map(f => oku(f)).join('')), 'güvenli alan: viewport-fit=cover ve env()');
 ok(/new URLSearchParams\(\)[\s\S]*\['oda', 'meydan'\]/.test(paket), 'uygulama bağlantısından yalnız oda ve meydan geçmeli');
-ok(['js/hesap.js', 'js/game.js', 'js/screens.js'].every(f => html.indexOf('js/paket.js') < html.indexOf(f)) && html.indexOf('js/reklam.js') < html.indexOf('js/screens.js'), 'paket.js, hesap.js, game.js ve screens.js\'ten önce yüklenmeli');
+const yer = f => html.indexOf('<script src="' + f);
+ok(yer('js/paket.js') > 0 && ['js/hesap.js', 'js/game.js', 'js/screens.js'].every(f => yer(f) > yer('js/paket.js')) && yer('js/reklam.js') > 0 && yer('js/reklam.js') < yer('js/screens.js'), 'paket.js, hesap.js, game.js ve screens.js\'ten önce yüklenmeli');
 // js/online.js paketin kökeninde (https://localhost) çalıştırılır: çevrimiçi özellikler açık olmalı
 const depo = () => { const d = {}; return { getItem: k => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = String(v); }, removeItem: k => { delete d[k]; } }; };
 const W = { localStorage: depo(), sessionStorage: depo(), location: { hostname: 'localhost', search: '' }, document: { addEventListener() {} }, URL, setTimeout, clearTimeout, Capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' } };

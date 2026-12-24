@@ -1,0 +1,14 @@
+<!-- AndroidManifest.xml içinde MainActivity'nin MAIN/LAUNCHER süzgecinin altına, yol kararı verilince (docs/magaza/baglantilar.md).
+     İki süzgeç ayrı kalır: autoVerify yalnız https için geçerlidir. -->
+<intent-filter android:autoVerify="true">
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+    <data android:scheme="https" android:host="thorehan.github.io" android:path="/hoook/" />
+</intent-filter>
+<intent-filter>
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+    <data android:scheme="hoook" />
+</intent-filter>

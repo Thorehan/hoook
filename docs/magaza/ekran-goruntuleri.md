@@ -1,33 +1,47 @@
-# Mağaza ekran görüntüleri listesi (Görev 6a, v0.99.64)
+# Ekran görüntüleri ve mağaza görselleri · plan
 
-> 01/12'deki taslak görseller `gorseller/` içinde (`telefon-1-baslik` … `telefon-5-giris`, `one-cikan-1024x500`): Kapışma, arkadaş odası, aylık pass ve makaradan önceydiler. Yeni set **İngilizce ve Türkçe** ayrı çekilir (mağaza dil başına görsel kabul eder). Çekim APK aşamasında paketten (gerçek uygulama görünüşü) ya da çıkış sürümünden, test reklamı görünmeden. Sıra mağazadaki sıradır: ilk üç görsel en çok görülenler.
+> 24/12/2026. **Henüz çekilmedi.** Yeni görünüş ("Askıda takımı") herkese açılınca çıkış sürümünden çekilir. Bugün aynı görünüş `?takim=1` ile bakılabilir.
+> Kaynaklar (24/12/2026): [Play görsel şartları](https://support.google.com/googleplay/android-developer/answer/9866151) · [App Store ekran boyutları](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
 
-## Boyutlar
+## 1 · Şartlar ve dosyalar
 
-| Mağaza | Görsel | Boyut |
+| Görsel | Şart | Bugün |
 |---|---|---|
-| Google Play | Telefon ekran görüntüsü | 2–8 adet; 9:16 dikey, kenar 320–3840 px (öneri **1080×1920**) |
-| Google Play | Öne çıkan görsel | **1024×500** (var: `gorseller/one-cikan-1024x500.png`, yeni modlarla yenilenebilir) |
-| Google Play | Simge | **512×512** (`assets/icons/icon-512.png`) |
-| App Store | iPhone 6,9" | **1320×2868** (ya da 1290×2796); en az 1, en çok 10 ⚠ Apple'ın güncel boyut listesine yükleme günü bakılır |
-| App Store | iPad | Yalnız iPad desteklenirse (öneri: ilk sürümde yalnız iPhone) |
+| Play simgesi | 512×512, 32 bit PNG, en çok 1024 KB | `gorseller/simge-play-512.png`: tam kare, köşeyi Play yuvarlar. Alfa kanalı yok (24 bit); yüklemede istenirse `tools/magaza-simge.py` alfalı yazar ⚑ |
+| Play öne çıkan görsel (zorunlu) | 1024×500, JPEG ya da 24 bit PNG, alfasız | `gorseller/one-cikan-1024x500.png`: boyutu uygun, **görünüşü eski**, yeniden çizilecek |
+| Play telefon görüntüsü | 2–8 adet, en çok 8 MB, uzun kenar kısanın en çok 2,3 katı | Eski görünüşten 5 taslak; kullanılmaz |
+| Play önerilere girme | En az 3 oyun içi görüntü, dikeyde 9:16, en az 1080×1920 | Plan bunu karşılıyor |
+| Play tablet | Zorunlu listesinde yok; konursa en az 4 | İlk sürümde yok |
+| App Store simgesi | 1024×1024 | `gorseller/simge-appstore-1024.png`, saydamsız. Yeni katmanlı simge biçimi Mac'te bakılır ⚑ |
+| App Store iPhone | Orta boy (1179×2556 ya da 1206×2622) + büyük boy (1320×2868, 1290×2796 ya da 1260×2736); boy başına 1–10; alfasız | Yok |
+| App Store iPad 13" | 2064×2752 ya da 2048×2732; **uygulama iPad'i destekliyorsa zorunlu** | İlk sürüm yalnız iPhone (öneri) |
 
-## Set (8 görsel; her biri EN + TR, üstte kısa başlık)
+- Play için **1080×1920**, App Store için **1320×2868** ve **1206×2622** çekilir. Bir görüntü iki mağazaya yetmez: iPhone oranı (2,17) Play'in 2,3 sınırına sığar ama öneri şartı 9:16'dır.
+- Nisan 2027'den sonra iOS 27.1 SDK ile çıkan uygulamada iPhone Duo görüntüsü de istenecek.
+- Yazı görselin en çok **%20'si**. "Best", "#1", "Free", "New", "şimdi indir" ve mağaza rozeti yasak ya da sakıncalı; eski plandaki "New: the pulley" başlığı bu yüzden değişti.
 
-| # | Ekran | Ne görünür | Başlık EN / TR |
-|---|---|---|---|
-| 1 | Oyun içi, akış anı | Çıra havada, akış sayacı, ip ve halkalar (Kristal ya da Kule) | Hook, swing, fly! / Kanca at, savrul, uç! |
-| 2 | Kapışma canlı maç | İki tırmanıcı aynı kuyuda, üstte rakibin adı ve yüksekliği | Duel real players / Gerçek oyunculara karşı |
-| 3 | Kapışma mod seçimi | Sıradan / Ranked, Yarış · 30 Saniye · Sudan Kaç | Three modes, one thumb / Üç mod, tek başparmak |
-| 4 | Arkadaş odası | 4 harfli kod ve Davet et düğmesi | Invite a friend with a code / Kodla arkadaşını çağır |
-| 5 | Makara bölümü | Makara halkası rayında, altın parça | New: the pulley / Yeni: makara |
-| 6 | Aylık pass şeridi | Sezon basamakları, ödüller | A free season every month / Her ay ücretsiz sezon |
-| 7 | Market / Koleksiyon | Çıra'nın şapka, atkı, iz seçenekleri | Make Ember yours / Çıra'yı giydir |
-| 8 | Hikâye haritası | Bölgeler, madalyalar | 166 levels to the light / Işığa 166 bölüm |
+## 2 · Sıra ve başlıklar
 
-Kurallar: başlıklar görselin üst %20'sinde, Lilita One, kalın çizgili etiket (Askıda Menü dili); gerçek oyun ekranı (mağaza kuralı: yanıltıcı görsel yok); rakip adı uydurma ama gerçek kişi adı değil (ör. "Kestane"); bildirim çubuğu temiz (saat 9:41, tam şarj); test reklamı ya da hata ayıklama yazısı görünmez.
+İlk üçü arama sonucunda görünür ve üçü de oyun içidir. Her görüntü EN ve TR ayrı çekilir.
 
-## Ayrıca
+| # | Ekran | Görünen an | EN | TR |
+|---|---|---|---|---|
+| 1 | Hikâye koşusu, Kristal | Çıra havada, ip gergin, akış x5 | Hook, swing, fly! | Kancanı at, savrul, uç! |
+| 2 | Sıradan maç, Yarış | İki tırmanıcı aynı karede, ikisi de halkaya yakın | Race to the top | Tepeye ilk sen var |
+| 3 | Makara bölümü | Altın parçada bırakış, uçuş başlıyor | Ride the pulley | Makaraya bin |
+| 4 | Günlük Kuyu koşusu | Su altta, yüksek puan | A new well every day | Her gün yeni bir kuyu |
+| 5 | Hikâye haritası | Geçilmiş ve sıradaki bölümler | 166 levels to the light | Işığa 166 bölüm |
+| 6 | Arkadaş odası | 4 harfli kod | Invite a friend | Arkadaşını çağır |
+| 7 | Sezon şeridi | Alınmış ve sıradaki ödüller | A season every month | Her ay yeni sezon |
+| 8 | Koleksiyon | Giydirilmiş Çıra | Make Ember yours | Çıra'yı giydir |
 
-- Tanıtım videosu (isteğe bağlı, Play: YouTube bağlantısı; App Store: 15–30 sn önizleme): ilk sürümde yok, sonra.
-- Çekim yardımı: 1080×1920 için tarayıcıda 360×640 görünüm ×3 ölçek (Chrome cihaz araç çubuğu) ya da paketten `adb exec-out screencap`.
+Koşu ekranları 1–4 `?takim=1`den etkilenmez; 5–8 yeni görünüşün açılmasını bekler. Kostüm sonda: sayfa çocuklara yönelik görünmesin ([metinler.md](metinler.md) §6).
+
+## 3 · Çekim kuralları
+
+- Temiz kayıtla, çıkış sürümünde. Hata ayıklama yazısı, "Deneme", "Mağaza sürümünde", test reklamı ve gerçek oyuncu adı görünmez. Rakip adı uydurma: "Kestane" / "Maple".
+- Canlı maç ve oda görüntüsünde sıralamaya puan gitmesin: yerelde `?online=yerel`.
+- Play: 360×640 görünüm × 3. App Store: 440×956 × 3 ve 402×874 × 3. Güvenli alan boşlukları gerçek cihazdan denetlenir.
+- Öne çıkan görsel: ortada Çıra ve ip, üstte Hoook! yazısı; kenarlardan pay bırakılır, metin yok.
+- Simge bugünkü çizimden üretildi. Yeni simge ailesi ("C · Kuyudan") açılınca mağaza simgesinin de ona uyması ⚑ Törehan'ın kararı; değişirse yalnız `tools/simge.py` çizimi değişir, ötekiler `python tools/magaza-simge.py` ile yeniden çıkar.
+- Tanıtım videosu isteğe bağlı; Play'de bazı oyun vitrinleri video istiyor. İlk sürümde yok.

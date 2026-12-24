@@ -2,6 +2,8 @@
 
 > **Karar Törehan'da; uygulama yok.** Arkadaş odası daveti `https://thorehan.github.io/hoook/?oda=KOD`, meydan okuma `…/hoook/?meydan=…`. Uygulama yüklüyse bu bağlantının tarayıcı yerine oyunu açması isteniyor. Paket tarafı hazır (`js/paket.js` bağlantıyı yakalar, sorguyla oyunu açar); eksik olan, işletim sisteminin bağlantıyı uygulamaya vermesi.
 
+> **24/12/2026:** şablonlar [sablon/](sablon/OKU.md) içinde. Yeni bir gerekçe daha var: AdMob, `app-ads.txt` dosyasını da alanın kökünde arıyor ([reklam.md](reklam.md) §6). Kök depo (A) ya da alan adı (B) olmadan reklam geliri kısıtlı kalır; **D artık önerilmez.**
+
 ## Sorun
 
 - **Android App Links** `https://ALAN/.well-known/assetlinks.json` dosyasını, **iOS Universal Links** `https://ALAN/.well-known/apple-app-site-association` dosyasını ister. İkisi de alan adının **kökünde** olmalı; alt yol (`/hoook/.well-known/`) sayılmaz ([Android App Links doğrulama](https://developer.android.com/training/app-links/verify-android-applinks)).
@@ -46,6 +48,6 @@ Bağlantı tarayıcıda web oyununu açar; oyuncu odaya web'den girer. Uygulamad
 
 ## Karar sonrası işler (APK aşaması)
 
-- A: `Thorehan/thorehan.github.io` deposu (Törehan açar), `.nojekyll`, `assetlinks.json` (paket adı `com.fundaymorninggames.hoook` + SHA-256 parmak izleri), `apple-app-site-association` (Apple Team ID + paket kimliği, yollar `/hoook/*`). Android manifest'e `autoVerify` niyet süzgeci: `https`, `thorehan.github.io`, `pathPrefix /hoook`.
+- A: `Thorehan/thorehan.github.io` deposu (Törehan açar), `.nojekyll`, `assetlinks.json` (paket adı `com.fundaymorninggames.hoook` + SHA-256 parmak izleri), `apple-app-site-association` (Apple Team ID + paket kimliği, yollar `/hoook/*`). Android manifest'e `autoVerify` niyet süzgeci (`sablon/niyet-suzgeci.xml`): yalnız `/hoook/`; böylece gizlilik ve silme sayfaları tarayıcıda açılır.
 - C: manifest'e `hoook` şeması, iOS `CFBundleURLTypes`.
 - Doğrulama: `adb shell pm get-app-links com.fundaymorninggames.hoook`, iOS'ta Notlar'a yapıştırılan bağlantı.

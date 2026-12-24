@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["APPLE_TEAM_ID.com.fundaymorninggames.hoook"],
+        "components": [
+          { "/": "/hoook/", "?": { "oda": "?*" } },
+          { "/": "/hoook/", "?": { "meydan": "?*" } }
+        ]
+      }
+    ]
+  }
+}

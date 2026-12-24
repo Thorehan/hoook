@@ -1,91 +1,103 @@
-# Veri güvenliği formu (Google Play) ve gizlilik etiketi (App Store) · reklamlı sürüm TASLAĞI (Görev 6a, v0.99.64)
+# Veri güvenliği (Google Play) ve gizlilik etiketi (App Store) · form yanıtları
 
-> `metinler.md` §5–6'daki reklamsız taslağın yerini alır (çıkışta). Kaynak: oyunun bugünkü veri akışı (`privacy.html`) + AdMob SDK'sının topladıkları. ⚑ Google'ın AdMob için yayımladığı veri güvenliği rehberi çıkıştan önce yeniden okunmalı (SDK sürümüne göre değişebiliyor): https://developers.google.com/admob/android/privacy/play-data-disclosure
+> 24/12/2026'da v0.99.169'un kodundan doğrulandı (`js/online.js`, `js/hesap.js`, `js/canli.js`, `js/oda.js`, `sunucu/src/`). Reklamlı ilk sürüm içindir.
+> **Kipler:** "Giriş" satırları yalnız Google ile giriş ilk sürümde açılırsa işaretlenir. "Reklam" satırları AdMob'dan gelir; Google'ın kendi açıklamasına dayanır, kodda ölçülmedi.
+> Kaynaklar (24/12/2026): [Play veri güvenliği](https://support.google.com/googleplay/android-developer/answer/10787469) · [Play hesap silme](https://support.google.com/googleplay/android-developer/answer/13327111) · [AdMob Android veri açıklaması](https://developers.google.com/admob/android/privacy/play-data-disclosure) · [AdMob iOS veri açıklaması](https://developers.google.com/admob/ios/privacy/data-disclosure) · [Apple gizlilik etiketi](https://developer.apple.com/app-store/app-privacy-details/)
 
-## 0 · Hazır yanıt tablosu (v0.99.142, Görev 62 · 2d)
+## 1 · Uygulamadan ne çıkıyor (koddan)
 
-Forma girerken bu tablo esas alınır; ayrıntı ve gerekçe §1'de. "Bağlı hesap" satırları yalnız Google ile giriş mağaza sürümünde **açıksa** işaretlenir (bugün `?giris=1` arkasında, pakette kapalı). "Reklam" satırları yalnız AdMob'lu sürümde.
+| Veri | Nereye | Ne zaman | Ne kadar durur |
+|---|---|---|---|
+| Anonim kullanıcı kimliği | Firebase | Ölçüm açıkken ilk açılıştan hemen sonra; kapalıysa ilk çevrimiçi işte | Oyuncu silene kadar |
+| Oynanış sayaçları (gün, tür, bölüm; kimliksiz toplam) | Worker `/olay` | Anonim istatistik açıkken | Süresiz (kişiye bağlı değil) |
+| O gün oynadı işareti (gün + kimlik) | `olay_oyuncu` | aynı | 60 gün |
+| Takma ad, puan, metre + kimlik | `skorlar` | Günlük ya da Haftalık bitince | 60 gün |
+| Son gönderim zamanı + kimlik | `gonderim` | aynı | 60 gün |
+| Takma ad, kuşanılan eşyalar, en yüksek bölüm, maçta konum | Oda ve maç sunucusu, **rakip görür** | Oda ya da canlı maçta | Saklanmaz |
+| Oda kurma sayacı (kimlikle), yanlış kod sayacı (IP özetiyle) | `oda_sinir` | Odada | ~20 dakika |
+| IP adresi | Firebase ve Cloudflare bağlantı kurarken görür | Her istekte | Biz saklamıyoruz; sağlayıcıların kayıt süresi doğrulanmadı |
+| Rank kaydı, yarış sayaçları, dokunuş kaydı | Worker | **Yalnız tırmanma yarışı denemesinde** | 60 gün · 24 ay · saklanmaz |
+| Oyun kaydının tamamı + bağlı kimlik | `kayit`, `kayit_yedek` | **Yalnız giriş açılırsa** | Hesap silinene kadar; yedek 30 gün |
+| Reklam kimliği, IP'den yaklaşık konum, etkileşim, tanılama | Google (AdMob) | Pakette, reklam istenirken | Google'ın kuralı |
 
-| Play'deki veri türü | Bizde ne | Toplanıyor mu | Paylaşılıyor mu | Geçici işleme mi | Zorunlu mu | Amaç (formdaki adıyla) | Silinebilir mi |
-|---|---|---|---|---|---|---|---|
-| Kişisel bilgi → Ad | takma ad (sıralama, maç; bağlı hesapta kaydın içinde) | Evet | Hayır | Hayır | Evet | App functionality | Evet; sıralamada 60 günde kendiliğinden |
-| Kişisel bilgi → User IDs | bağlı hesabın Firebase kimliği | Evet, **bağlı hesap** | Hayır | Hayır | İsteğe bağlı | App functionality, Account management | Evet, hesap silinince |
-| Kişisel bilgi → E-posta ve öbürleri | — | Hayır (Google'dan yalnız `openid` istenir) | Hayır | — | — | — | — |
-| Uygulama etkinliği → App interactions | bölüm toplamları, günlük dönüş, puan, maç konumu, rank kaydı, yarış sayaçları ve ödülleri | Evet | Hayır (**reklam:** Evet, Google) | Hayır | İstatistik kapatılabilir, puan ve maç çevrimiçi oyunda zorunlu | App functionality, Analytics (**reklam:** Advertising or marketing) | Evet; 60 gün / 24 ay |
-| Uygulama etkinliği → App interactions (koşu denetimi, gölge kipi) | tırmanma maçında dokunuş anları ve ekran yarısı | Evet | Hayır | **Evet**: yalnız maç sırasında bellekte | Evet, o modda | App functionality, **Fraud prevention, security, and compliance** | Saklanmaz; kimliksiz toplamlar 90 günde |
-| Uygulama etkinliği → Other actions | oyun kaydı (bölüm, yıldız, eşya, istatistik) | Evet, **bağlı hesap** | Hayır | Hayır | İsteğe bağlı | App functionality | Evet, hesap silinince; çakışma yedeği 30 gün (yalnız sonuncusu) |
-| Cihaz ya da diğer kimlikler | anonim Firebase kimliği (misafir) | Evet | Hayır (**reklam:** reklam kimliği Google'a, Evet) | Hayır | Çevrimiçi oyunda evet | App functionality, Analytics, Fraud prevention, security, and compliance | Evet; 60 gün / 24 ay |
-| Konum (kesin ya da yaklaşık) | — | Hayır (**reklam:** yaklaşık, Google ⚑) | Hayır (**reklam:** Evet) | — | — | (**reklam:** Advertising or marketing) | — |
-| Tanılama, çökme | — | Hayır (**reklam:** SDK, Google) | Hayır (**reklam:** Evet) | — | — | (**reklam:** Advertising or marketing) | — |
-| Finans, sağlık, mesaj, fotoğraf, ses, dosya, takvim, kişiler, web geçmişi | — | Hayır | Hayır | — | — | — | — |
+Google girişinde yalnız `openid` istenir; ad ve e-posta istenmez. `js/olcum.js` yalnız ekrandaki performans göstergesidir, ağa bir şey göndermez.
 
-- **Bir veri türünün iki satırı varsa** formda tek kez işaretlenir, amaçlar birleştirilir. Aynı türün bir kısmı saklandığı için "App interactions" için "geçici" yanıtı **Hayır** seçilir.
-- **IP adresi:** adres saklanmaz; oda kodu denemelerinde tek yönlü özeti en çok ~20 dk, eşleşmede yalnız açık bağlantıyla birlikte tutulur. Amaç güvenlik; "Cihaz ya da diğer kimlikler" satırının güvenlik amacı bunu kapsar.
-- **Hizmet sağlayıcı paylaşım sayılmaz** (Firebase ve Cloudflare bizim adımıza işler; [Play yardım sayfası](https://support.google.com/googleplay/android-developer/answer/10787469), 23/12/2026'da okundu). Geçici işlenen veri mağaza sayfasında görünmez ama formda bildirilir.
+## 2 · Google Play formu
 
-**Hesap ve silme soruları**
-
-| Soru | Giriş kapalıyken | Giriş açılınca |
-|---|---|---|
-| Hesap oluşturma yöntemi | Uygulama hesap oluşturmaz | Var: Google ile giriş (OAuth) |
-| Hesap silme bağlantısı | gerekmez | `https://thorehan.github.io/hoook/hesap-sil.html` |
-| Hesabı silmeden veri silme yolu | aynı sayfa (misafir verisi, web) ve `privacy.html`'de yazan stüdyo e-postası (mağaza sayfasına da aynı adres girilir) | aynı |
-| Uygulama içi silme | — | Ayarlar → Hesap → Yönet → Hesabı sil (Play ikisini de ister: [hesap silme kuralı](https://support.google.com/googleplay/android-developer/answer/13327111)) |
-
-⚑ Formdaki hesap sorularının birebir metni okunamadı (sayfanın o bölümü gelmedi); doldururken Play Console'daki seçeneklerle karşılaştırılmalı. ⚑ Yüklü uygulamada misafir verisi web sayfasından silinemez (kimlik uygulamanın içinde durur); mağaza sürümünde Hesap düğmesi misafire de açılmalı ya da e-posta yolu kalmalı.
-
-## 1 · Google Play veri güvenliği
-
-**Genel sorular**
+**Genel**
 
 | Soru | Yanıt |
 |---|---|
-| Uygulama kullanıcı verisi topluyor ya da paylaşıyor mu? | Evet |
-| Toplanan bütün veriler aktarımda şifreleniyor mu? | Evet (HTTPS; WebSocket'ler WSS) |
-| Kullanıcı verilerinin silinmesini isteyebilir mi? | Evet: `hesap-sil.html` ve `privacy.html`'de yazan stüdyo e-postası; sıralama ve istatistik 60 günde, 60 gün güncellenmeyen rank kaydı ve 24 ay hareketsiz kalan yarış sayaçları ile ödüller kendiliğinden silinir; arkadaş odası ve canlı maç verisi saklanmaz (tırmanma Ranked'inin sonucu rank kaydına işlenir) |
-| Hesap oluşturma | (Google ile giriş açılınca değişir, bkz. §0.) Yok (anonim kimlik; kullanıcı adı/parola yok). Hesap silme bağlantısı sorusu: hesap oluşturulmadığı için "uygulama hesap oluşturmaz". |
-| Aileler politikası / çocuk hedefi | Hayır (13+) |
+| Veri topluyor ya da paylaşıyor mu? | **Evet** |
+| Hepsi aktarımda şifreleniyor mu? | **Evet** (HTTPS, WSS) |
+| Kullanıcı silinmesini isteyebilir mi? | **Evet**: stüdyo e-postası (gizlilik sayfasında yazılı). Uygulama içi düğme ana kolda açılınca o da |
+| Hesap oluşturma yöntemi | Giriş kapalı: **hesap oluşturulmuyor**. Giriş açık: üçüncü taraf hesabı (Google) ⚑ seçeneğin birebir adı okunamadı |
+| Hesap silme bağlantısı (giriş açıksa) | `https://thorehan.github.io/hoook/hesap-sil.html` + uygulama içi yol; Play ikisini de ister |
+| Reklam içeriyor mu? | **Evet** |
+| Reklam kimliği kullanıyor mu? | **Evet**: reklam, analiz, sahtekârlık önleme. `AD_ID` izninin SDK'dan geldiği derlenen pakette denetlenir ([kaynak](https://support.google.com/googleplay/android-developer/answer/6048248)) |
 
-**Veri türleri** ("Paylaşılan": üçüncü tarafa aktarım. Hizmet sağlayıcıya (Firebase, Cloudflare) giden ve bizim adımıza işlenen veri Play'in tanımında paylaşım sayılmaz; AdMob SDK'sının Google adına topladığı veri ise **paylaşılan** olarak bildirilir.)
+**Veri türleri**
 
-| Veri türü | Toplanan | Paylaşılan | Amaç | İsteğe bağlı mı | Kaynak |
+| Tür | Toplanan | Paylaşılan | Geçici mi | Zorunlu mu | Amaç |
 |---|---|---|---|---|---|
-| Kişisel bilgi → Ad (takma ad) | ✔ | ✘ | Uygulama işlevi (sıralama, arkadaş odası, canlı maç rakibi görür) | Hayır (varsayılan "Climber"), değiştirilebilir | Oyun |
-| Uygulama etkinliği → Uygulama içi etkileşimler | ✔ | ✔ (reklam etkileşimleri, Google) | Analiz (bölüm toplamları), uygulama işlevi (puan, maç konumu, tırmanma Ranked'inin rank kaydı: puan, güç, maç sayıları, sezon; yarış başarımlarının sayaçları ve kazanılan ödüller), sahtekârlık önleme ve güvenlik (tırmanma yarışında dokunuş kaydıyla koşu denetimi; kayıt saklanmaz), reklam (gösterim/izleme/tıklama) | İstatistik kapatılabilir; reklam yalnız izlenirse | Oyun + AdMob |
-| Uygulama bilgileri ve performans → Çökme kayıtları, Tanılama | ✔ | ✔ (Google) | Reklam (SDK tanılaması), sahtekârlık önleme | Yalnız reklam izlenirse | AdMob |
-| Cihaz ya da diğer kimlikler → Reklam kimliği / cihaz kimliği | ✔ | ✔ (Google) | Reklam, analiz (reklam ölçümü), sahtekârlık önleme ve güvenlik; kişiselleştirme yalnız rızayla | Reklam izlenirse; kullanıcı cihazda silebilir | AdMob |
-| Cihaz ya da diğer kimlikler → anonim Firebase kimliği | ✔ | ✘ | Uygulama işlevi (sıralama, rank kaydı), analiz | Çevrim içi özellikler | Oyun |
-| Konum → Yaklaşık konum | ✔ ⚑ | ✔ (Google) | Reklam (IP'den ülke/bölge; rıza bölgesi) | — | AdMob |
-| Konum (kesin), kişiler, fotoğraf, ses, dosyalar, takvim, finans, sağlık, mesajlar, e-posta, web geçmişi | ✘ | ✘ | — | — | — |
+| Kişisel bilgi → **Ad** (takma ad) | Evet | Hayır | Hayır | Zorunlu | App functionality |
+| Kişisel bilgi → **User IDs** (anonim Firebase kimliği) | Evet | Hayır | Hayır | Zorunlu | App functionality, Analytics, Fraud prevention; giriş açıksa Account management |
+| Uygulama etkinliği → **App interactions** | Evet | **Evet** (Reklam) | Hayır | Zorunlu | App functionality, Analytics; Reklam: Advertising or marketing, Fraud prevention |
+| Uygulama etkinliği → **Other actions** (puan, bölüm; giriş açıksa oyun kaydı) | Evet | Hayır | Hayır | Zorunlu | App functionality |
+| **Device or other IDs** (Reklam kimliği) | Evet | **Evet** | Hayır | Zorunlu | Advertising or marketing, Analytics, Fraud prevention |
+| Konum → **Approximate location** (IP'den, AdMob) | Evet | **Evet** | Hayır | Zorunlu | Advertising or marketing, Analytics, Fraud prevention |
+| Uygulama bilgisi → **Diagnostics** (AdMob) | Evet | **Evet** | Hayır | Zorunlu | Advertising or marketing, Analytics, Fraud prevention |
+| Uygulama bilgisi → **Crash logs** ⚑ | derlenen SDK sürümünün açıklamasına göre | | | | |
+| Kesin konum, e-posta, telefon, finans, sağlık, mesaj, fotoğraf, ses, dosya, takvim, kişiler, web geçmişi | Hayır | Hayır | | | |
 
-**Rank kaydı (v0.99.113–116, tırmanma Ranked denemesi; `privacy.html` §4):** anonim kimliğe bağlı satır (rank puanı, gizli güç, maç sayıları, en yüksek kademe, sezon, puan yazılmayan maç sayısı, son maçın rastgele kodu, güncelleme zamanı); 60 gün güncellenmezse silinir. Aynı iki oyuncunun günlük maç sayısı için iki kimlikten üretilen tek yönlü kod en çok 2 gün durur. IP adresi saklanmaz: özeti yalnız açık bağlantıyla birlikte tutulur. Yeni veri türü gerektirmez: yukarıdaki "uygulama içi etkileşimler" ve "anonim Firebase kimliği" satırları kapsar. Ranked mağaza sürümünde kapalıysa bu paragraf ve iki satırdaki rank sözü çıkarılır.
+- **Neden "Zorunlu":** istatistik kapatılabilir ve reklam seçime bağlıdır, ama aynı türün başka bir kısmı (puan, maç konumu; reklam SDK'sının açılışta başlaması) kapatılamaz. Eksik bildirmek ret nedenidir, temkinli bildirmek değildir.
+- **Anonim kimlik nerede:** eski taslak bunu "Device or other IDs" sayıyordu. Google hesap kimliğini "User IDs", cihaz ve kurulum kimliğini "Device or other IDs" diye ayırıyor; bizimki hesap kimliği. Bu bizim yorumumuz.
+- **Firebase ve Cloudflare paylaşım sayılmaz**, bizim adımıza çalışırlar. AdMob bu istisnaya girmez.
+- **Maçta rakibin gördükleri:** kullanıcının kendi başlattığı ve beklediği aktarım olarak paylaşım sayılmadı ⚑ (yorum).
+- **Ranked denemesi açılırsa:** yeni veri türü gerekmez; App interactions'ın amaçlarına koşu denetimi nedeniyle Fraud prevention oyunun kendisi için de eklenir.
+- ⚑ **AdMob'un açıklaması SDK 25.6.0 için.** Kullandığımız eklenti Google'ın yeni nesil SDK'sını taşıyor; derleme günü onun kendi açıklamasına bakılır.
 
-**Yarış sayaçları ve ödüller (v0.99.128; `privacy.html` §4):** aynı anonim kimliğe bağlı bir sayaç satırı (maç, galibiyet, üç TAM, düşmeden bitirme, en kısa süre, son maçın rastgele kodu, güncelleme zamanı) ve kazanılan ödüllerin listesi (ad, değer, tarih). 24 ay hareketsizse silinir. Yeni veri türü yok: Uygulama etkinliği ve anonim kimlik satırlarına girer.
+## 3 · App Store "App Privacy"
 
-**Koşu denetimi (v0.99.134–135, tırmanma yarışı denemesi; `privacy.html` §4):** canlı tırmanma maçında dokunuş kaydı (hangi anda ekranın hangi yarısına basıldığı, ne zaman bırakıldığı) sunucuya gider; sonucu doğrulamak için maç sürerken bellekte oynatılır, saklanmaz, rakibe gitmez. Geriye kimliksiz günlük toplamlar kalır (sonuç, kaba neden, tarayıcı ailesi); 90 gün sonra silinir. Yeni veri türü yok: "uygulama içi etkileşimler" satırına girer; amaç uygulama işlevi, ayrıca sahtekârlık önleme ve güvenlik (formda bu amaç da işaretlenir).
+| Veri | Kullanıcıya bağlı | İzleme | Amaç |
+|---|---|---|---|
+| Identifiers → **User ID** (anonim kimlik) | **Evet** | Hayır | App Functionality, Analytics |
+| Identifiers → **Device ID** (AdMob) | Evet ⚑ | **Evet** | Third-Party Advertising, Analytics |
+| User Content → **Gameplay Content** (puan; giriş açıksa oyun kaydı) | **Evet** | Hayır | App Functionality |
+| User Content → **Other User Content** (takma ad) | **Evet** | Hayır | App Functionality |
+| Usage Data → **Product Interaction** | **Evet** | Evet (AdMob payı) ⚑ | App Functionality, Analytics, Third-Party Advertising |
+| Usage Data → **Advertising Data** (AdMob) | Evet ⚑ | **Evet** | Third-Party Advertising, Analytics |
+| Location → **Coarse Location** (AdMob) | Evet ⚑ | Evet ⚑ | Third-Party Advertising, Analytics |
+| Diagnostics → **Crash Data, Performance Data** (AdMob) | Hayır ⚑ | Hayır ⚑ | Third-Party Advertising, Analytics |
 
-⚑ **Yaklaşık konum:** Google'ın rehberi, AdMob SDK'sının IP adresinden yaklaşık konum türettiğini ve bunun "yaklaşık konum" olarak bildirilmesini önerir (geçmiş sürümlerde böyleydi). Çıkıştan önce rehberle teyit edilir; bildirmemek ret sebebi olabilir, gereğinden fazla bildirmek değildir.
+- **Değişen yanıt:** eski taslak "bağlı değil" diyordu. Apple, kimlikle birlikte saklanan veriyi aksi gösterilmedikçe bağlı sayar; skor satırları kimlikle duruyor. Doğru yanıt **Evet**.
+- Google'ın iOS sayfası veri türlerini sayıyor ama "bağlı" ve "izleme" yanıtını vermiyor; ⚑ satırlar temkinli yorumumuz.
+- "İzleme" seçildiği için iOS'ta ATT izni sorulur; ödül bu izne bağlanamaz ([5.1.2(i)](https://developer.apple.com/app-store/review/guidelines/)). Kod ödülü ATT yanıtına bağlamıyor.
+- iOS aşamasında uygulamanın kendi gizlilik bildirimi (`PrivacyInfo.xcprivacy`) de yazılır.
 
-**Android izinleri (manifest):** `INTERNET`, `VIBRATE`; AdMob SDK'sı `com.google.android.gms.permission.AD_ID`'yi kendisi ekler (Android 13+ için reklam kimliği izni). Play Console'daki "reklam kimliği kullanıyor mu" sorusu: **Evet, reklam ve analiz için**.
+## 4 · Kullanıcı içeriği (takma ad)
 
-**Reklam içeriyor mu?** Evet (mağaza sayfasında "Reklam içerir" etiketi).
+Play'in tanımı, başka kullanıcıların gördüğü içeriği kapsıyor; takma ad açıkça geçmiyor ama sıralamada göründüğü için kapsama girebilir ([Play UGC](https://support.google.com/googleplay/android-developer/answer/9876937); Apple [1.2](https://developer.apple.com/app-store/review/guidelines/)). İki mağaza da süzme, şikâyet, engelleme ve iletişim adresi bekliyor.
 
-## 2 · App Store gizlilik etiketi ("App Privacy")
+| Beklenen | Bizde |
+|---|---|
+| Süzme | Var: `sunucu/src/ad.js`, ama sözcük listesi başka dillerde sınırlı |
+| İletişim adresi | Var |
+| Şikâyet et / engelle | **Yok** → Törehan'ın kararı (öneri: sıralamadaki ada basınca "Adı bildir" ve "Gizle"; bildirim stüdyoya, gizleme cihazda) |
+| Kabul edilen kurallar | **Yok** → ad yazılan yerde tek cümle |
 
-| Kategori | Veri | Kullanıcıya bağlı mı | İzleme için mi | Amaç |
-|---|---|---|---|---|
-| Identifiers | Device ID (IDFA; yalnız ATT izni verilirse) | Hayır | **Evet** | Third-Party Advertising |
-| Identifiers | User ID (anonim Firebase kimliği) | Hayır (Google ile giriş açılınca **Evet**; oyun kaydı da "Gameplay Content" olarak kullanıcıya bağlı: Evet) | Hayır | App Functionality, Analytics |
-| Usage Data | Product Interaction (oyun toplamları, rank kaydı, reklam etkileşimleri) | Hayır | Hayır (oyun) / Evet (reklam, izinle) | Analytics, App Functionality, Third-Party Advertising |
-| Usage Data | Advertising Data | Hayır | Evet (izinle) | Third-Party Advertising |
-| Diagnostics | Crash Data, Performance Data (SDK) | Hayır | Hayır | Third-Party Advertising (SDK), App Functionality |
-| Location | Coarse Location (IP'den, SDK) ⚑ | Hayır | Hayır | Third-Party Advertising |
-| User Content | Other User Content (takma ad) | Hayır | Hayır | App Functionality |
+## 5 · `privacy.html` ile uymayan yerler (metin değiştirilmedi)
 
-- ⚑ **"Kullanıcıya bağlı mı: Hayır"** yanıtı çıkıştan önce yeniden bakılmalı: sıralama satırları ve rank kaydı anonim kimlikle birlikte saklanır (kimlik gerçek kişiyle eşleştirilmez).
-- **Tracking: Evet** (ATT izniyle IDFA → üçüncü taraf reklam). Bu yüzden ATT sorusu zorunlu ([App Store kuralı 5.1.2(i)](https://developer.apple.com/app-store/review/guidelines/)).
-- Gizlilik bildirimi: uygulama ve SDK'lar için `PrivacyInfo.xcprivacy` (Google Mobile Ads SDK kendi bildirimini taşır; uygulamanınki iOS aşamasında: `UserDefaults`/`localStorage` gerekçesi).
+| # | Yer | Metin | Gerçek |
+|---|---|---|---|
+| 1 | §2 | Anonim hesap çevrim içi özellik kullanılınca açılır | Ölçüm öntanımlı açık olduğu için hesap ilk açılışta açılıyor |
+| 2 | §2–5 | IP adresi yalnız oda ve eşleşme sayaçlarındaki özetiyle geçiyor | Firebase ve Cloudflare her istekte IP adresini görür |
+| 3 | §3, §5 | Son gönderim zamanı geçmiyor | `gonderim` tablosu kimlikle 60 gün tutar |
+| 4 | §4 | "Yeni odaları sayar" diyor, neyle saydığını söylemiyor | Kullanıcı kimliğiyle sayılır, ~20 dakika |
+| 5 | §2 | Hesap bağlandı işareti geçmiyor | `hesap_bagli` (yalnız giriş açıksa) |
+| 6 | §7 | Gerçek reklam yok | Mağaza sürümünde AdMob var |
+| 7 | §5, §8 | Reklam kimliği yok, yaklaşık konum toplanmaz | AdMob ikisini de işler |
 
-## 3 · İçerik derecelendirmesi (IARC) eki
+1–5 bugün web için de geçerli; mağazayı beklemeden düzeltilebilir. 6–7 reklamlı metinle gelir ([taslak](gizlilik-reklamli-taslak.md)).
 
-`metinler.md` §4'e ek: "Uygulama reklam içeriyor mu?" **Evet**. Rastgele ödül (Market kutusu) yanıtı aynı (gerçek parayla satın alma yok). "Kullanıcılar etkileşime giriyor mu?" **Evet**: takma ad sıralamada ve canlı maçta rakibe görünür; sohbet yok, konum paylaşımı yok.
+Çelişki değil ama eksik: §10, yüklü uygulamadaki misafire silme için e-posta yolunu gösteriyor. Uygulama içi düğme açılırsa bu cümle değişir.
