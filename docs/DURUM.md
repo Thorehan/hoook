@@ -28,9 +28,10 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.162)
+## Son durum (v0.99.163)
 
-- **v0.99.162** (24/12/2026, Görev 66 Dilim 7a, yalnız `?takim=1`): ana ekran, Market ve Koleksiyon gövdeleri Askıda takımında. Yer, sıra ve davranış aynı. Sırada Dilim 7b: Hikâye haritası ve bölüm listesi.
+- **v0.99.163** (24/12/2026, Görev 66 Dilim 7b, yalnız `?takim=1`): Hikâye haritası ve bölüm listesi Askıda takımında; Dilim 7 bitti. Halkaların yeri ve kaydırma aynı. Sırada Dilim 8 (sonuç kartları, duraklatma, koşu içi pencereler), Fable yazacak.
+- **v0.99.162** (24/12/2026, Görev 66 Dilim 7a, yalnız `?takim=1`): ana ekran, Market ve Koleksiyon gövdeleri Askıda takımında. Yer, sıra ve davranış aynı.
 - **v0.99.161** (24/12/2026, Görev 70, yalnız `?takim=1`): alt panel beş ayrı halka, altlarında yazı yok, ortadaki Oyna büyük (Törehan'ın seçimi: "3 · Halkalar, Oyna büyük"). Ana ekranda Oyna yalnız altın halka, öteki sayfalarda dolu turuncu; bu ayrım Törehan'ın onayını bekliyor. Üç örnek `vitrin/alt-panel.html`.
 - **v0.99.160** (24/12/2026, Görev 69 Aşama 2, yalnız `?takim=1`): Törehan'ın seçtiği C ses takımı ("Karışık") ve dokunuş efektleri oyunda (`js/takim-his.js`). Menü ve pencere dokunuşları nesnesine göre ses verir; koşu içi sesler aynı. Ödülün miktarı ve veriliş anı aynı. Hangi ad hangi efekti kapatır: `docs/gorsel-dil/askida-takim.md` "Ses ve dokunuş". Herkese açık: çevrilmeyen beş metin, berabere cümlesi, "Ranked açıldı" hediyesi oda ve maç öncesi perdesinin altında açılmıyor.
 - **v0.99.159** (24/12/2026, Görev 66 Dilim 6, yalnız `?takim=1`): Yarışma sayfası, Kapışma penceresi, arkadaş odası, maç öncesi perde, "Maçtan çık?", yarış ödülleri ve Kapışma sonuç kartları askıda takımına geçti. Eşleşme, oda, altın ve rank aynı; sunucu değişmedi. Köşe halkası olan pencerede artık "Vazgeç" yok. Alt panel ve bildirim de Törehan'ın isteğiyle (24/12) aynı dile geçti: ahşap kiriş ve yukarıdan inen levha. Kural ve parçalar `docs/gorsel-dil/askida-takim.md`. Kalan: koşu içi göstergeler, bölüm ve Günlük/Haftalık sonuç kartları.

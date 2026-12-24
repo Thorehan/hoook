@@ -495,6 +495,14 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 149. Hikâye haritası ve bölüm listesi takımda (v0.99.163, Dilim 7b, 4 dk)
+
+Adres `https://thorehan.github.io/hoook/?takim=1` (geri dönüş `?takim=0`).
+
+1. Haritada geçilen, sıradaki ve kilitli bölüm ilk bakışta ayrılıyor mu?
+2. Haritayı dipten tepeye hızlı kaydır: takılma var mı? Geçilen yol ip gibi mi duruyor?
+3. "Liste": bölümler artık tek sütun satır. Aradığın bölümü bulmak eskisinden kolay mı, zor mu?
+
 ## 148. Ana ekran, Market ve Koleksiyon takımda (v0.99.162, Dilim 7a, 5 dk)
 
 Adres `https://thorehan.github.io/hoook/?takim=1` (geri dönüş `?takim=0`).

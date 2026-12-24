@@ -65,6 +65,13 @@ Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
 - **Market:** kartlar `.tk-kart`, sıralar iple birbirine asılı. Fiyat `.tk-para` görünüşünde: altın; yetmiyorsa pembe; kilitli ve "sende" küçük soluk yazı. İndirim krem etiket.
 - **Koleksiyon:** sahne aynı. Eşya levhasının köşesinde durum halkası: kuşanılı altın ve tik, kilitli kül ve kilit. Seçili olanın kenarı altın.
 
+## Hikâye haritası ve bölüm listesi (v0.99.163, Dilim 7b)
+- **Yol:** geçilen kısım örgülü ip, kalan kısım kül renkli kesik ip. **Bölüm halkası:** geçilen bakır, üç yıldızlı altın, sıradaki dolu turuncu (alt paneldeki Oyna), kilitli kül ve küçük kilit halkası. Yerler `js/screens.js` → `HR`.
+- **Bölge:** duvara gerilmiş ip ve ondan asılı ahşap levha; adı bölgenin renginde. Yolculuğun başı krem levha. Küçük tabelalar (Yeni, Ranked, Karanlık) aynı ahşap; "Sıradaki" krem etiket.
+- **Üst şerit:** alt panelin eşi, alt kenarında gerili ip.
+- **Başarım:** 160'tan fazla halka var; bulanık gölge yalnız sıradakinde, süzgeç ve sürekli hareket yok (`tools/takim-test.js`).
+- **Bölüm listesi (`#ekBolumler`):** her bölge bir levha; satır `.bkart`, `.tk-satir`'ın ölçüsünde: 44 px numara halkası, ad, hedefler, sağda yıldız ya da kilit. Süzgeç `.tk-sekmeler`, ilerleme `.tk-cubuk`.
+
 ## Kararlar (Fable, 23/12)
 - Uzun ayar açıklamaları Dilim 2'de bilgi penceresine taşınır, satırda en çok bir kısa satır kalır. Anonim istatistik metni kısaltılmaz, tek dokunuşla tamamı açılır.
 - İki ana düğmeli pencerede ayrı "Vazgeç" yok; köşe halkası, geri tuşu ve Esc kapatır.

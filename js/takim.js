@@ -456,6 +456,8 @@
   })();
   TK.sayfa = function (ad, x) { SAYFA[ad](x); if (TK.his) TK.his.sayfa(ad); };
   EK.classList.add('tk-sayfa'); TK.ayar();
+  // bölüm listesi (v0.99.163): başlık levhası ve ip çubuk ortak sınıflardan, süzgeç .tk-sekmeler; satırları js/screens.js yazar, biçimi css'te
+  $('ekBolumler').classList.add('tk-sayfa'); $('ekBolumler').querySelector('.filtre').classList.add('tk-sekmeler');
   // ---------- alt panel (v0.99.161, Görev 70; Törehan 24/12: "3 · Halkalar, Oyna büyük"): beş ayrı halka, yazı yok; ad ekran okuyucuya aria-label ile ----------
   var ALT = { // 24 birim, tek kalınlıkta çizgi
     ekDolap: ['Market', '<path d="M5 9.5h14l-1.2 9.6a1.4 1.4 0 0 1-1.4 1.2H7.6a1.4 1.4 0 0 1-1.4-1.2z"/><path d="M8.6 9.5V8a3.4 3.4 0 0 1 6.8 0v1.5"/>'],

@@ -80,7 +80,7 @@
     if (b.matches('.tk-tehlike, .hs-tehlike, .hs-sil')) return 'tehlike';
     if (b.matches('.tk-sekmeler button, [role="tab"]')) return 'sekme';
     if (b.matches('[role="radio"], [role="option"], .dil-sec')) return 'tik';
-    if (b.matches('.tk-kapat, .ps-geri, .tk-yenile, .pr-duzenle, .e-mdl, .cark-btn, #altMenu button')) return 'halka';
+    if (b.matches('.tk-kapat, .ps-geri, .tk-yenile, .pr-duzenle, .e-mdl, .cark-btn, .hr-halka, #altMenu button')) return 'halka';
     if (b.matches('.e-vs')) return 'levha'; // Kapışma: ana ekranda ikincil, tek birincil OYNA
     return ana || b.matches('.tk-birincil, .ana, .tk-kucuk, .g-al, .pa-al, .ps-od.al, #kapSeritSiradan, #yarisBasla, #hrDon') ? 'birincil' : 'levha';
   }
