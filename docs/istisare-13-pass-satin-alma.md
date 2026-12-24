@@ -1,0 +1,333 @@
+# İstişare 13 · Sezon kartı satın alma · uygulamaya hazır tasarım
+
+> Durum: **tasarım, kod yazılmadı** (24/12/2026, dal `aylik-pass`, taban v0.99.169). Kaynaklar 24/12/2026'da okundu, liste §13'te.
+> Törehan'ın kararları (24/12): sezon ve ücretli şerit **ilk mağaza sürümünde açık**, abonelik satın alınabilir; Google ve Apple girişi de ilk sürümde; hesaplar Funday Morning adına (kuruluş); fiyat Törehan ile ortağının.
+> Hesap açma, sözleşme, ödeme profili ve mağaza formları burada yok: `magaza-hazirlik` dalı → `docs/magaza/` (`hesaplar.md`, `cikis-listesi.md`, `giris-paket.md`).
+> **⚑** resmî sayfadan doğrulanamadı, uygulama günü ekranda bakılır.
+
+## 0. Özet
+
+- **Tek ürün:** aylık, kendiliğinden yenilenen "Sezon kartı". Yıllık yok, haftalık yok.
+- **Ücretsiz deneme olmasın.** "Geç alan geçmiş ücretli ödülleri de alır" kuralıyla birleşince 3 günlük denemeyle bütün ayın ödülleri bedava alınır.
+- **Satın almadan önce giriş şart olmasın**, hemen sonra önerilsin. Hak mağaza aboneliğine bağlı; oyun hesabı onu öbür cihazlara taşır.
+- **Hakkı sunucu bilir, kayıt bilmez.** Bugün `save.pass.aktif` kayıtta ve yedek kodunda durduğu için kopyalanabiliyor; alan kayıttan çıkar.
+- **Mağaza bildirimi yalnız zil:** Worker her durumda mağazaya kendisi sorar. Sahte bildirim hak kazandırmaz.
+- **Eklenti önerisi:** `@capgo/native-purchases`. RevenueCat kullanılmaz: ek üçüncü taraf ve gelirden pay.
+- **İş yükü:** kod Claude için 3 oturum; takvimi mağaza hesapları, sözleşmeler ve cihazda deneme belirler (§11).
+
+## 1. Ürün
+
+| | Google Play | App Store |
+|---|---|---|
+| Ürün kimliği | `season_pass` | `hoook_season_pass_monthly` |
+| Plan / grup | temel plan `monthly`, aylık, kendiliğinden yenilenen | abonelik grubu "Season Pass", tek seviye |
+| Kimlik kuralı | küçük harf ya da rakamla başlar; küçük harf, rakam, `_`, `.`; en çok 40 [G1]. Plan kimliğinde tire olur, alt çizgi yok | App Store Connect'te girilir, sonradan değişmez ⚑ |
+| Ek süre (grace) | açık; süre konsoldan ⚑ | 3 gün (seçenekler 3, 16, 28) [A4] |
+| Askı (hold) | varsayılan 60 gün eksi ek süre [G3] | 60 gün boyunca yeniden dener, hak yok [A3] |
+| Duraklatma | **kapatılır** (varsayılan açık [G2]) | yok |
+| Aile paylaşımı | belgede bulunamadı ⚑ | **kapalı** bırakılır; açılırsa 5 kişiye kadar [A2] |
+
+- Kimlikler ay adı içermez: ürün aydan bağımsız, sezon değişince mağazada bir şey değişmez.
+- Fiyat hiçbir yerde koda yazılmaz; ekrandaki yazı mağazadan gelen yerel fiyattır.
+- **Deneme / tanıtım fiyatı:** ilk sürümde ikisi de yok. Ücretsiz şerit zaten deneme görevini görüyor. Sonradan istenirse deneme yerine **ilk ay indirimli** olsun. Google'da deneme en az 3 gün olabilir [G1]; Apple'da grup başına bir tanıtım teklifi kullanılır [A2].
+
+## 2. Hak kuralları
+
+Abonelik alındığı günden sayılır, sezon takvim ayıdır; ikisi aynı gün dönmez.
+
+| Durum | Ne olur |
+|---|---|
+| Ay ortasında alır | Bu sezonda geçtiği bütün basamakların ücretli ödülleri hemen alınabilir (karar, 07/12) |
+| Sezon döner, abonelik sürüyor | Eski sezonun alınmamış ücretli ödülleri sezon sonu kartında verilir; yeni sezon açık başlar |
+| Yenilemeyi kapatır | Ödediği sürenin sonuna kadar her şey açık. "31 Mart'a kadar açık" yazar |
+| Süre biter | O ana dek **açıkken ulaştığı** basamaklar onundur; sonra geçtikleri kilitlenir |
+| Ek süre | Hak sürer, sakin bir uyarı |
+| Askı | Ücretli şerit kilitlenir, alınanlar durur; ödeme düzelince açılır |
+| İade | Hak hemen biter. Verilen görünüm ve altın **geri alınmaz**: eksi altın ve kaybolan karakter destek yükü doğurur |
+
+**Bir ödeme iki sezona değer.** 20 Ocak'ta alan, 20 Şubat'a kadar iki sezonun ücretli şeridine de dokunur. Bu takvim sezonu ile aylık aboneliğin doğal sonucu; ek kural önerilmez. Tersi (yalnız alınan ayı açmak) aboneliği anlatılamaz hâle getirir.
+
+**Kod:** `kayit()` içine `p.pAcik` (hak açıkken ulaşılan en yüksek basamak) eklenir. Hak açıkken her `olay()` ve `durum()` bunu günceller. `al(…, 'p')` ve `gec()` ücretli ödülü `no ≤ p.pAcik` ise verir.
+Bu, 1. işte bulunan kusuru da kapatır: `gec()` bugün `p.aktif`'e bakıyor, `bitis`'e bakmıyor; süresi dolmuş abonelik ücretli ödül alıyor.
+
+**Kutu:** ücretli şeritte 1 kutu var. Apple rastgele ödülün olasılıklarının satın almadan önce yazılmasını istiyor [A1]. Satın alma ekranında "Kutunun olasılıkları" bağlantısı olur, ya da kutu ücretli şeritten çıkar. Öneri: çıkarılsın, yerine 60 ateşböceği; en sade inceleme.
+
+## 3. Hesap: misafir satın alabilir mi?
+
+**Öneri: evet, giriş şart değil.**
+
+- Apple, hesaba dayalı önemli özelliği olmayan uygulamanın girişsiz kullanılmasını istiyor [A1, 5.1.1(v)]. Oyunumuz girişsiz oynanıyor; satın almada zorunlu giriş ret riski doğurur.
+- Abonelik mağaza hesabına bağlı olduğu için misafir de geri yükleyebilir. Giriş kapısı satışı düşürür, koruduğu şey az.
+- Girişin gerçek yararı: Android'de alınan kartın iPhone'da ve web'de açılması, oyun kaydının korunması. Bu yüzden **satın alma biter bitmez** "Kartını öbür cihazlarında da kullan" önerisi çıkar; kapatılabilir.
+
+**Eşleşme:** Her oyuncunun Firebase kimliği var (misafirde anonim). Abonelik en çok 5 oyun kimliğine bağlanır; altıncı gelince en eskisi düşer.
+
+| Durum | Ne olur |
+|---|---|
+| Misafir satın alır, sonra Google/Apple'a bağlar | Kimlik aynı kalır (`js/hesap.js`), iş yok |
+| Bağladığı hesap başka bir Hoook hesabıysa | `/hesap/tasi` abonelik bağını da taşır |
+| Yeni telefon, aynı mağaza hesabı | Açılışta sessiz denetim; bulunmazsa "Satın almayı geri yükle" |
+| Yeni telefon, öbür mağaza (Android → iPhone) | Yalnız aynı oyun hesabına girince açılır |
+| Uygulama silinip kuruldu, misafir | Yeni kimlik doğar; geri yükleme aynı aboneliği ona da bağlar. Oyun kaydı geri gelmez, kart gelir |
+| İki mağazada birden abone olma | Hak açıkken satın alma düğmesi çıkmaz, "Kartın Google Play'den açık" yazar |
+| Aile bireyi aynı mağaza hesabında | 5 kimlik sınırı içinde çalışır |
+
+Satın almaya hesap izi: Firebase kimliğinden türetilen bir UUID (SHA-256'nın ilk 16 baytı, UUID biçiminde). Apple UUID istiyor [A5]; Google aynı değeri `obfuscatedAccountId` olarak alır. E-posta ya da ham kimlik gönderilmez. İz tutmasa da geri yükleme çalışır; yalnız inceleme içindir.
+
+## 4. İstemci: ekran ekran
+
+Yeni dosya `js/magaza.js` (DOM yok; `window.KuyuMagaza`). Pencereler bugünkü `passKatman` üzerine kurulur, yeni ekran açılmaz. Web'de satın alma yoktur: düğme yerine "Kart telefondaki uygulamadan alınır"; bağlı hesapta hak web'de de geçerlidir.
+
+**E1 · Sezon şeridi.** Ücretli tarafın başındaki kilit E2'yi açar. Hak açıksa kilit yerine tik ve bitiş günü.
+
+**E2 · Sezon kartı** (`passKatman`). Bugünkü önizleme ızgarası ve liste durur, altına şunlar gelir; hepsi kaydırmadan görünmeli (360×640 dahil):
+
+| Yer | Türkçe | İngilizce |
+|---|---|---|
+| Fiyat | {fiyat} / ay | {fiyat} / month |
+| Düğme | Abone ol | Subscribe |
+| Yenileme | Her ay kendiliğinden yenilenir. İstediğin an mağazadan iptal edebilirsin. | Renews automatically every month. Cancel anytime in the store. |
+| Sezon | Sezon ayın son günü biter, aboneliğin aldığın günden sayılır. | Seasons end on the last day of the month. Your subscription runs from the day you buy. |
+| Bağlantılar | Satın almayı geri yükle · Kullanım koşulları · Gizlilik | Restore purchase · Terms of Use · Privacy Policy |
+
+Apple bu ekranda ad, süre, tam yenileme fiyatı ve geri yükleme yolu; uygulamada ve mağaza sayfasında koşullar ile gizlilik bağlantısı istiyor [A2]. Google teklifin koşullarını, bedelini ve sıklığını istiyor [G9]. "Ücretsiz", geri sayım ve önceden seçili kutu kullanılmaz.
+
+| Hâl | Ekran |
+|---|---|
+| Fiyat yükleniyor | Düğme yerinde "Fiyat alınıyor…", dokunulmaz |
+| Mağazaya ulaşılamadı | "Mağazaya ulaşılamadı." + Yeniden dene; fiyat uydurulmaz |
+| Mağaza penceresi açık | Düğme kilitli; ikinci dokunuş kapalı |
+| Vazgeçti | Sessizce E2'ye döner, uyarı yok |
+| Ödeme bekliyor (Google pending, Apple onay isteği) | "Ödemen onaylanınca kartın açılacak." Hak verilmez [G5] |
+| Mağaza onayladı, sunucuya ulaşılamadı | "Satın alman tamam. Kartını açıyoruz…" Belge cihazda kuyruğa girer, her açılışta denenir |
+| Sunucu reddetti | "Satın alma doğrulanamadı. Ücret alındıysa destek adresimize yaz." |
+
+**E3 · Açıldı.** "Sezon kartın açık." Geçilen basamakların ücretli ödülleri şeritte yanar; tek düğme "Ödüllerini gör". Misafirse altında "Kartını öbür cihazlarında da kullan" → hesap ekranı. Büyüme animasyonu yok; levha salınarak iner.
+
+**E4 · Aboneliği yönet.** Ayarlar'da ve hak açıkken E2'de: durum satırı, "Aboneliği yönet", "Satın almayı geri yükle".
+- Google: `https://play.google.com/store/account/subscriptions?sku=season_pass&package=com.fundaymorninggames.hoook` [G2]
+- Apple: `https://apps.apple.com/account/subscriptions/` [A6]
+- Aboneliği başka mağazadansa hangi mağazada yönetileceği yazar.
+
+**E5 · Ödeme sorunu.** Ek sürede: "Ödemen alınamadı. {gün} gününe kadar kartın açık." Askıda: "Ödemen alınamadığı için kartın kapalı. Düzeltince kaldığın yerden sürer." Yalnız ana ekranda ve şeritte, koşuda asla. Google kendi uyarısını da gösterebilir.
+
+**E6 · Hesap silme.** Abonelik açıksa silmeden önce: "Hesabını silmek aboneliğini iptal etmez. Ücret alınmaya devam eder; önce mağazadan iptal et." + "Aboneliği yönet" + "Yine de sil". Apple bu bildirimi açıkça istiyor, silmeyi abonelik bitimine zorla erteletmeye izin vermiyor [A6]; Google iptal adımının açık yazılmasını istiyor [G10]. `hesap-sil.html`'de de aynı uyarı olur.
+
+**Sıra (satın alma):**
+1. Eklenti `autoFinishTransactions: false`, `autoAcknowledgePurchases: false` ile kurulur. Öntanımlısı kendisi onaylıyor; o zaman sunucumuz doğrulamadan satın alma kesinleşir.
+2. Satın alma → belge kuyruğa (`hoook.magazaBekle`) yazılır → `POST /abone/dogrula`.
+3. Yanıt `ok` ise hak yazılır, işlem mağazada bitirilir, kuyruk boşalır.
+4. Açılışta ve öne gelişte bekleyen kuyruk ve mağazadaki açık alımlar denetlenir. Google bunu öneriyor [G4].
+
+**Hak nerede durur:** `localStorage['hoook.hak'] = { bitis, durum, magaza, bakis }`. Kayda, yedek koduna ve `js/hesap.js` → `ANLAMLI`'ya girmez. `EKO.passAktif(save)` imzası aynı kalır, içi `KuyuMagaza.hak()`'a bakar; böylece çağrı yerleri değişmez. Yüklemede eski `save.pass.aktif` ve `bitis` silinir.
+**Çevrimdışı:** `bitis`'e kadar açık. Yenileme öğrenilemediyse 3 gün daha açık kalır, sonra "İnternete bağlanınca kartın açılır".
+
+## 5. Sunucu
+
+Yeni dosya `sunucu/src/abone.js`, göç taslağı [008-abonelik-taslak.sql](istisare-13/satin-alma/008-abonelik-taslak.sql) (iki tablo: `abone`, `abone_uid`).
+
+| Uç | Kim çağırır | İş |
+|---|---|---|
+| `GET /abone/saglik` | herkes | `{ ok, tablo, google, apple }`: göç ve anahtarlar yerinde mi (değer dönmez) |
+| `GET /abone/durum` | oyuncu (misafir ya da bağlı) | `{ aktif, durum, bitis, magaza, yenilenir }`; satır eskiyse mağazaya sorar |
+| `POST /abone/dogrula` `{ magaza, belge }` | oyuncu | Mağazaya sorar, satırı yazar, kimliği bağlar, Google'da onaylar. Geri yükleme de budur |
+| `POST /abone/zil/google` | Pub/Sub | Bildirimdeki belgeyi yeniden sorar |
+| `POST /abone/zil/apple` | App Store | Bildirimdeki işlemi yeniden sorar |
+
+**Google'a sorma:** `purchases.subscriptionsv2.get`. Servis hesabı anahtarıyla RS256 imzalı istek → erişim belgesi (1 saat bellekte). Kapsam `androidpublisher` ⚑.
+**Apple'a sorma:** App Store Server API, "Get All Subscription Statuses"; ES256 imzalı istek ⚑. İstemciden gelen imzalı metinden yalnız işlem numarası okunur; hak Apple'ın doğrudan yanıtından gelir. Böylece Worker'da sertifika zinciri denetlemek gerekmez. Üretim adresi "yok" derse deneme (sandbox) adresi denenir: App Store incelemesi deneme ortamında satın alır ⚑.
+
+**Durum eşleme:**
+
+| Bizde | Hak | Google | Apple [A7] |
+|---|---|---|---|
+| `aktif` | var | `ACTIVE` | 1, yenileme açık |
+| `iptal` | `bitis`'e kadar | `CANCELED`, süresi dolmamış | 1, yenileme kapalı |
+| `ek` | var | `IN_GRACE_PERIOD` | 4 |
+| `askida` | yok | `ON_HOLD`, `PAUSED` | 3 |
+| `bitti` | yok | `EXPIRED` | 2 |
+| `iade` | yok | iptal edilmiş alım (bildirim 12, voided) | 5 |
+| kayıt yazılmaz | yok | `PENDING` | — |
+
+**Doğrulama adımları:**
+1. Kimlik belgesi (`belgeOku`). Uyuşmazsa 401. Oyuncu başına 10 dakikada 10 deneme.
+2. Belge biçimi ve uzunluğu; mağazaya sorulur. Mağaza yanıt vermezse 503, istemci kuyruğu saklar.
+3. Paket adı ve ürün kimliği bizim mi; `PENDING` ise 202.
+4. `linkedPurchaseToken` varsa eski satır `bitti` olur, kimlikleri yeni satıra taşınır [G5].
+5. Tek işlemde: `abone` yaz, `abone_uid` ekle, 5'ten fazlasını sil.
+6. Google'da `acknowledge`. **3 gün içinde onaylanmazsa para kendiliğinden iade edilir** [G4]; başarısızsa `onayli = 0` kalır, günlük iş yeniden dener.
+7. Deneme alımları (`deneme = 1`) üretimde de geçer: mağaza incelemesi ve bizim denememiz böyle yapılır. Raporda ayrı sayılır.
+
+**Günlük iş** (bugünkü 01:17 UTC tetikleyicisine eklenir): onaysızlar, süresi dün dolanlar ve askıdakiler yeniden sorulur, en çok 40 satır. Hiçbir kimliğe bağlı olmayan satır silinir. Bildirim hiç gelmese de sistem doğru kalır, yalnız gecikir.
+
+**Bildirimler:** Google için Pub/Sub konusu ve adrese itme aboneliği, Apple için App Store Connect'te adres. İki adres de uzun gizli bir yol parçası taşır; bildirimin içeriğine güvenilmez, yalnız eldeki satır yeniden sorulur. Bilinmeyen belge 200 ile yok sayılır. Aynı satır 10 saniyede bir kereden sık sorulmaz.
+
+**Hesap işleri:**
+- `UID_TABLO`'ya `['abone_uid', 'uid = ?', …]` eklenir; `tools/hesap-test.js` eksikse zaten hata verir. Hesap silinince bağ gider, sahipsiz abonelik satırı günlük işte silinir. Mağazadaki abonelik sürer, oyuncu geri yüklerse satır yeniden doğar.
+- `/hesap/tasi`: `UPDATE OR IGNORE abone_uid SET uid = ? WHERE uid = ?`, silmeden önce.
+
+**Gizli değerler** (`npx wrangler@4 secret put …`, ortak kendisi girer; depoya, belgeye, sohbete yazılmaz): `PLAY_HESAP`, `APPLE_ANAHTAR`, `APPLE_ANAHTAR_NO`, `APPLE_YAYINCI`, `ZIL_YOL`.
+
+**Güven sınırı:** Sunucu hakkı doğrular, ama ödüller istemci kaydında durur. Kaydını kurcalayan oyuncu görünüm edinebilir; bu bugün bütün ekonomi için böyle. Rank ve gerçek yarış ödülleri zaten bu kayıttan okunmuyor.
+
+## 6. Eklenti
+
+| | `@capgo/native-purchases` | `cordova-plugin-purchase` | `@revenuecat/purchases-capacitor` |
+|---|---|---|---|
+| Son sürüm (npm) | 9.0.1 · 11/12/2026 | 13.20.1 · 11/12/2026 | 15.5.1 · 24/12/2026 |
+| Capacitor 9 | evet, ana sürüm Capacitor'ı izler | Capacitor uyarlayıcısı var; 9 için açık söz bulunamadı ⚑ | `>=8` |
+| Play Billing | 9.1.0 (depodaki `build.gradle`; README'de 7.x yazısı eski) | 9.0.0 (sürüm notu) | bakılmadı |
+| Lisans | MPL-2.0 | MIT | MIT |
+| GitHub yıldız / açık kayıt | 51 / 5 | 1369 / 88 | 236 / 24 |
+| Kendi sunucumuz | `purchaseToken` ve iOS imzalı metni verir | doğrulayıcı kendi düzenini ister | RevenueCat sunucusu doğrular |
+| Bedel | yok | yok | ayda 2.500 $ izlenen gelire kadar yok, sonra %1 |
+| Zayıf yanı | küçük topluluk | daha büyük ve kendi mağaza katmanı var | oyuncu verisi üçüncü tarafa gider, gizlilik metni ve veri formu değişir |
+
+**Öneri: Capgo.** Mağaza kolunun giriş için önerdiği eklentiyle aynı yayıncı, Capacitor 9'a hazır, elle onay ayarı var. Yayıncının bakımı durursa `js/magaza.js` tek kapı olduğu için yalnız o dosya değişir; yedek `cordova-plugin-purchase`.
+
+**Billing sürümü:** bugün en az 8 gerekiyor (7'nin süresi 31/08/2026'da, uzatması 01/11/2026'da doldu); 8 için son gün 31/08/2027 [G6]. Son sürüm 9.2.1 (08/12/2026) [G7]. Eklenti 9.1.0 ile uygun.
+
+## 7. Zorunlu metin ve sayfalar
+
+- **Kullanım koşulları sayfası yok**, yazılmalı: `terms.html`, TR ve EN. İçerik: ne satılıyor, dönem, kendiliğinden yenileme, iptal yolu, iade, sezon sonunda ne olur, görünümlerin süresi, sürüm kapanırsa ne olur. Metni bir hukukçu ya da mali müşavir okumalı.
+- `privacy.html`: mağaza satın alma belgesi, süre ve oyun kimliği saklanır; kart bilgisi bize gelmez. Play veri güvenliği formunda "satın alma geçmişi" satırı (mağaza kolu, `veri-guvenligi.md`).
+- Mağaza açıklamasında koşullar ve gizlilik bağlantısı.
+- Oyundaki "Mağaza sürümünde" yazıları ve `passKilitListe` cümleleri E2 metniyle değişir; İngilizceleri `js/dil/en.js`'e.
+- 27/01/2027'den itibaren Google'ın koşula bağlı indirim açıklaması kuralları başlıyor [G9]; tanıtım fiyatı konursa okunmalı.
+
+## 8. İade ve iptal
+
+- Google: ilk 48 saatte oyuncu Google'dan isteyebilir, sonra geliştiriciye yönlendirilir [G11]. Destek adresi ve kısa bir yanıt şablonu gerekir.
+- Apple: iade kararı Apple'ın; bize yalnız bildirim gelir.
+- İptal aboneliği hemen bitirmez, dönem sonuna kadar sürer [G2]. Uygulamayı silmek de iptal etmez [G12]; koşullarda yazılmalı.
+- Türkiye'deki cayma hakkı ve fatura konusu mali müşavire sorulmalı; burada araştırılmadı.
+
+## 9. Komisyon ve elde kalan
+
+| | Pay | Not |
+|---|---|---|
+| Google, Türkiye | 31/12/2026'dan itibaren aboneliklerde **%10 + Play ile ödeme payı** | Ödeme payı açılan bölgelerde %5; Türkiye oranı sayfada yok ⚑ [G8] |
+| Google, ABD, İngiltere, AEA | %10 + %5 | 30/06/2026'dan beri [G8] |
+| Google, öbür ülkeler | aboneliklerde %15 | yeni düzen 30/09/2027 [G8, G13] |
+| Apple, küçük işletme programı | %15 | Önceki yıl geliri 1 milyon $'a kadar olan ve yeni geliştiriciler; **başvurmak gerekiyor** [A8] |
+| Apple, programsız | ilk yıl %30, bir yıllık abonede %15 | [A2] |
+
+Google'da abonelik payı için ayrı program gerekmiyor. Apple programına ilk satıştan önce başvurulmalı.
+
+## 10. Fiyat aralığı
+
+App Store'un ABD ve Türkiye sayfalarındaki uygulama içi satın alma listeleri, 24/12/2026. Liste süreyi ve abonelik olup olmadığını her zaman yazmıyor; ad ne diyorsa o. Aynı adla eski fiyatlar da durabiliyor.
+
+| Oyun | Ürün | ABD | Türkiye |
+|---|---|---|---|
+| Archero | Monthly Card | 2,99 $ | 30,99 TL |
+| Archero | VIP Sub | — | 109,99 TL |
+| Archero | Battle Pass | 4,99 $ | 299,99 TL |
+| Mob Control | VIP Club | 5,99 $ | 149,99 TL |
+| Mob Control | Season Pass | 6,99 $ | 399,99 TL |
+| Tomb of the Mask | Monthly Premium | — | 97,99 TL |
+| Tomb of the Mask | Weekly Premium | 7,99 $ | 38,99 ve 249,99 TL |
+| Survivor!.io | Survivor Pass | — | 299,99 TL |
+| Survivor!.io | Month Card 2 | 9,99 $ | 599,99 TL |
+| Stumble Guys | Stumble Pass | — | 59,99 ile 74,99 TL |
+| Brawl Stars | Brawl Pass | — | 189,00 TL |
+| Brawl Stars | Season Pass | 6,99 $ | 379,00 TL |
+| Clash Royale | Diamond Pass | 11,99 $ | 379,00 ve 659,00 TL |
+| Royal Match | Royal Pass | 9,99 $ | — |
+
+"—": sayfanın ilk on ürünü arasında yoktu; satılmadığı anlamına gelmez.
+
+- Tablodaki ABD aylık kart ve pass'leri **2,99 ile 11,99 $** arasında (listelerde 12,99 ve 16,99 $'lık üst pass'ler de var); hızlı oyuna yakın olanlar 2,99 ile 6,99 $.
+- Türkiye'de adında aylık, VIP ya da abonelik geçen ürünler **31 ile 150 TL** arasında yoğunlaşıyor; pass'ler 60 ile 400 TL. Türkiye fiyatı düz kur çevirisi değil (4,99 $ ≈ 257 TL).
+- **Bakılabilecek aralık:** ABD **2,99 ile 4,99 $**, Türkiye **79,99 ile 149,99 TL**. Alt uç: oyun yeni, tanınmıyor, içerik ayda altı görünüm. Üst uç: hak videosu ve deneme sınırı kalkıyor, 200 altın veriyor.
+- **Elde kalan, yaklaşık:** %15 payla 2,99 $ → 2,54 $; 4,99 $ → 4,24 $ (vergi hariç). 99,99 TL'nin içinde %20 KDV varsa ~70,8 TL ⚑ (vergiyi mağaza mı keser, mali müşavir doğrulasın).
+- Ucuz başlayıp yükseltmek zor: mevcut aboneye zam bazı durumlarda onay ister, onaylamayanın aboneliği biter [A2]. Yeni aboneye zam serbest.
+- Kart, gördüğü reklamın gelirini de alır: abone hak videosu izlemiyor. Oyuncu başına reklam geliri belli olunca fiyatla karşılaştırılmalı.
+
+## 11. İş sırası ve yük
+
+"Oturum" Claude'un bir çalışma oturumudur, saatlerle değil denetimle uzar. Günler dış beklemelerdir.
+
+| # | İş | Kim | Ön koşul | Yük |
+|---|---|---|---|---|
+| 1 | `js/pass.js`: `pAcik`, süre denetimi; hak kayıttan çıkar; testler | Claude | — | yarım oturum, **mağaza hesabı gerekmez** |
+| 2 | `sunucu/src/abone.js`, göç, sahte mağazayla test | Claude | — | 1 oturum, hesap gerekmez |
+| 3 | `js/magaza.js` ve E1–E6, sahte eklentiyle; TR ve EN | Claude | 1, 2 ve metin onayı | 1 oturum |
+| 4 | Koşullar ve gizlilik metni | Claude yazar, ortaklar okutur | satış kuralları kararı | metin kısa, okutma dış süre |
+| 5 | Ödeme profili, sözleşmeler, küçük işletme başvurusu | ortaklar | mağaza hesapları (mağaza kolu) | dış süre |
+| 6 | Ürünleri konsollarda açma | Törehan, Claude tarif eder | 5, fiyat | yarım gün |
+| 7 | Servis hesabı, Apple anahtarı, Pub/Sub; gizli değerleri girme | Törehan, Claude tarif eder | 5 | yarım gün; Play izninin işlemesi sürebilir ⚑ |
+| 8 | Eklentiyi pakete ekleme, göç ve dağıtım | Claude, onay Törehan | 2, 3, 7 | yarım oturum |
+| 9 | Cihazda deneme (§12) | Törehan + Claude | 6, 8, giriş çalışıyor | 2–3 gün |
+| 10 | Mağaza incelemesi | mağaza | 9 | dış süre |
+
+- 1, 2 ve 3 **bugün başlayabilir**. En uzun kalem 5.
+- Google ile Apple aynı gün şart değil: Android önce çıkabilir, `/abone/saglik` hangi mağazanın hazır olduğunu söyler.
+- **Yetişmezse:** ürün açılmadıysa E2 bugünkü kilitli hâlinde kalır. İlk sürüm satın almasız çıkabilir; ama Apple çalışmayan düğmeyi reddeder ⚑, bu yüzden "yakında" düğmesi değil önizleme gösterilir.
+- Kapalı denemedeki ödemesiz deneyiciler "license tester" listesine alınmalı, yoksa gerçek ödeme ister.
+
+## 12. Test planı
+
+**Kendiliğinden (Node, ağ yok):** `tools/abone-test.js` (öneri), Worker'ı sahte mağaza ve bellek içi SQLite ile dener.
+
+| Konu | Beklenen |
+|---|---|
+| Durum tablosundaki her satır | doğru hak ve bitiş |
+| Yanlış paket, yanlış ürün, bozuk belge, bekleyen ödeme | hak yok |
+| Aynı belge iki kez | tek satır |
+| 6 kimlik aynı belgeyle | en eskisi düşer |
+| Mağaza 500 verir | 503, satır bozulmaz |
+| Onay başarısız | hak var, günlük iş yeniden dener |
+| Sahte zil | satır yalnız mağaza yanıtıyla değişir |
+| Hesap silme ve taşıma | bağ silinir / taşınır |
+| Göç yok | 503, öbür uçlar aynı |
+
+`tools/pass-test.js`'e: süre sezon ortasında biter, sezon dönerken biter, 31'inde alınır, çevrimdışı 3 gün, yedek kodunda eski `aktif` hak vermez, geç alan geçmişi alır.
+
+**Google, license tester ile** (aylık dönem 5 dakika, en çok 6 yenileme; ek süre 5, askı 10 dakika [G14]):
+1. İç deneme kanalına paket; deneyici adresleri Play Console'da listeye (depoya yazılmaz).
+2. "Always approves" kartıyla al → E3, geçmiş basamaklar açılır.
+3. Uygulamayı ödeme anında öldür → açılışta kart kendiliğinden açılır.
+4. Yavaş kartla al → bekleyen ödeme hâli, onaydan sonra hak.
+5. Play Billing Lab ile ek süreye ve askıya geçir → E5, hak kalkar ve döner.
+6. İptal et → bitiş gününe kadar açık; sonra kilit, alınanlar duruyor.
+7. Sunucuyu ulaşılmaz yap → "Kartını açıyoruz…"; onaylanmayan deneme alımı dakikalar içinde iade olur.
+8. İkinci telefonda geri yükle; uygulamayı silip kur, geri yükle.
+9. Hesabı sil → E6 uyarısı, sonra geri yükleme.
+
+**Apple, Sandbox hesabıyla** (aylık dönem 5 dakika, en çok 12 yenileme; hız 3 dakika ile 1 saat arası seçilir [A9]): aynı liste; ayrıca onay isteği, kesintiye uğrayan alım, abonelik yönetimi penceresi. TestFlight'ta bir kez baştan sona.
+
+**Mağazalar arası:** Android'de al, bağla, iPhone'da aynı hesaba gir → açık, satın alma düğmesi yok. Web'de aynı.
+
+**Gerçek para:** çıkıştan hemen önce ortaklardan biri bir kez alır, iade eder; `iade` durumu görülür. Claude satın alma yapmaz.
+
+## 13. Kaynaklar (24/12/2026)
+
+- [G1] [Play Console: abonelik oluşturma](https://support.google.com/googleplay/android-developer/answer/140504)
+- [G2] [Abonelik yaşam döngüsü](https://developer.android.com/google/play/billing/lifecycle/subscriptions), [Abonelikler](https://developer.android.com/google/play/billing/subscriptions)
+- [G3] aynı yaşam döngüsü sayfası · [G4] [Entegrasyon](https://developer.android.com/google/play/billing/integrate) · [G5] [Güvenlik](https://developer.android.com/google/play/billing/security)
+- [G6] [Kütüphane son günleri](https://developer.android.com/google/play/billing/deprecation-faq) · [G7] [Sürüm notları](https://developer.android.com/google/play/billing/release-notes)
+- [G8] [Yeni hizmet payları ve takvim](https://support.google.com/googleplay/android-developer/answer/16954621) · [G13] [Hizmet payları](https://support.google.com/googleplay/android-developer/answer/112622)
+- [G9] [Abonelik politikası](https://support.google.com/googleplay/android-developer/answer/9900533) · [G10] [Hesap silme](https://support.google.com/googleplay/android-developer/answer/13327111)
+- [G11] [İade](https://support.google.com/googleplay/answer/15574908) · [G12] [İptal](https://support.google.com/googleplay/answer/7018481) · [G14] [Abonelik denemesi](https://developer.android.com/google/play/billing/test/subscriptions)
+- Alanlar ve bildirim türleri: [subscriptionsv2](https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.subscriptionsv2), [RTDN](https://developer.android.com/google/play/billing/rtdn-reference)
+- [A1] [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) (3.1.1, 3.1.2, 5.1.1) · [A2] [Abonelikler](https://developer.apple.com/app-store/subscriptions/) · [A3] [Bildirim türleri](https://developer.apple.com/documentation/appstoreservernotifications/notificationtype)
+- [A4] [Ek süre](https://developer.apple.com/help/app-store-connect/manage-subscriptions/enable-billing-grace-period-for-auto-renewable-subscriptions/) · [A5] [appAccountToken](https://developer.apple.com/documentation/storekit/product/purchaseoption/appaccounttoken(_:)) · [A6] [Hesap silme](https://developer.apple.com/support/offering-account-deletion-in-your-app/)
+- [A7] [Abonelik durumu](https://developer.apple.com/documentation/appstoreserverapi/status) · [A8] [Küçük işletme programı](https://developer.apple.com/app-store/small-business-program/) · [A9] [Sandbox ayarları](https://developer.apple.com/help/app-store-connect/test-in-app-purchases/manage-sandbox-apple-account-settings)
+- Eklentiler: [Capgo](https://github.com/Cap-go/capacitor-native-purchases), [cordova-plugin-purchase](https://github.com/j3k0/cordova-plugin-purchase), [RevenueCat](https://github.com/RevenueCat/purchases-capacitor), [RevenueCat fiyatı](https://www.revenuecat.com/pricing)
+- Fiyatlar (App Store, `/us/` ve `/tr/`): [Archero](https://apps.apple.com/tr/app/id1453651052), [Mob Control](https://apps.apple.com/tr/app/id1562817072), [Tomb of the Mask](https://apps.apple.com/tr/app/id1057889290), [Survivor!.io](https://apps.apple.com/tr/app/id1528941310), [Stumble Guys](https://apps.apple.com/tr/app/id1541153375), [Brawl Stars](https://apps.apple.com/tr/app/id1229016807), [Clash Royale](https://apps.apple.com/tr/app/id1053012308), [Royal Match](https://apps.apple.com/us/app/id1482155847)
+
+Google sayfaları ile Apple'ın [A2], [A4], [A6], [A8] sayfaları özetleyen bir araçla okundu; forma girerken ekrandaki metin esas alınır.
+
+## 14. Törehan'ın kararı gerekenler
+
+| # | Karar | Seçenekler | Öneri ve gerekçe |
+|---|---|---|---|
+| 1 | Fiyat (ortağıyla) | ABD 2,99 · 3,99 · 4,99 $; Türkiye 79,99 · 99,99 · 149,99 TL | Aralık §10'da; sayı ortakların |
+| 2 | Ücretsiz deneme | yok · 3 gün · ilk ay indirimli | yok: deneme bütün ayın ödülünü bedava verir |
+| 3 | Satın almadan önce giriş | şart değil · şart | şart değil, sonra önerilir: Apple riski yok, satış kapısı yok |
+| 4 | Süre bitince | ulaşılan basamaklar kalır · alınmayan yanar | kalır: ödediğini almış olur |
+| 5 | İadede verilenler | kalır · geri alınır | kalır: geri alma karmaşık ve destek yükü |
+| 6 | Ücretli şeritteki kutu | kalsın, olasılık yazılsın · çıksın | çıksın, yerine 60 ateşböceği: paralı rastgele ödül olmaz |
+| 7 | Eklenti | Capgo · cordova-plugin-purchase · RevenueCat | Capgo |
+| 8 | İlk sürüm satın almayı beklesin mi | bekler · hazır olan mağazayla çıkar | hazır olanla çıkar |
