@@ -388,7 +388,7 @@ Hepsi `?abone=1` arkasında ve göç 008'e bağlı. Anahtar yoksa ücretli şeri
   - Ana ekranda ödeme sorunu iki sözcüklük etikettir ("Ödeme sorunu"); uzun cümle sezon şeridinde ve pencerede.
   - Doğrulanmamış ya da askıda bir alım varken "Abone ol" çıkmaz: ikinci kez para alınmasın.
   - Ön sezonda (Aralık) satış yok.
-- **Kalan:** gerçek eklenti, `terms.html`, `hesap-sil.html`'deki abonelik uyarısı, web'deki "Mağaza sürümünde" yazılarının satış açılınca kalkması.
+- **Kalan:** gerçek eklenti, `terms.html`, `privacy.html`'de abonelik verisi (§7), web'deki "Mağaza sürümünde" yazılarının satış açılınca kalkması.
 - Test: `node tools/magaza-ekran-test.js`.
 
 ### Sunucu
