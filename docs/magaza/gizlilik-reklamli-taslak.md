@@ -4,6 +4,8 @@
 >
 > ⚑ Çıkıştan önce bakılacak: AdMob hesabındaki "Gizlilik ve mesajlaşma" ayarları ve gerçek veri akışı bu metinle aynı mı; Google'ın reklam ortakları sayfası adresi güncel mi; §12'deki Ayarlar → "Gizlilik seçenekleri" satırı `reklam.md` §4 onayına bağlı (onaylanmazsa metin değişir).
 
+> **24/12/2026 notu:** canlı sayfa bu taslaktan sonra değişti (yürürlük 23/12/2026: Google'a bağlama, yarış ödülleri, sonuç denetimi, silme sayfası). Çıkışta bu dosya olduğu gibi kopyalanmaz: canlı metin alınır, buradan yalnız §7, §8, §9, §12 ve §10'un reklam cümlesi eklenir. Bunun yanında [veri-guvenligi.md](veri-guvenligi.md) §5'teki eksikler (1–5) düzeltilir. §12 yalnız AB, İngiltere ve İsviçre diyor; rıza mesajı her yerde yayınlanırsa (öneri, [reklam.md](reklam.md) §3) cümle değişir. §9'daki "genel izleyiciye uygun" sözü PG tavanına bağlıdır.
+
 ---
 
 ## English

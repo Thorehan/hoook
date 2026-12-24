@@ -1,6 +1,6 @@
 # Mağaza paketi (Capacitor) · iskelet, paket içi denetim, APK aşaması
 
-> 24/12/2026, v0.99.169. Android Studio, JDK ve SDK **kurulmadı, hiçbir şey derlenmedi**; aşağıdaki ✅ işaretleri kod okuması ve `node tools/paket-denetle.js` (276 denetim) demektir, cihaz denemesi değil. Paket adı kesin: **`com.fundaymorninggames.hoook`**. Uygulama adı **Hoook!**.
+> 24/12/2026, v0.99.169. Android Studio, JDK ve SDK **kurulmadı, hiçbir şey derlenmedi**; aşağıdaki ✅ işaretleri kod okuması ve `node tools/paket-denetle.js` demektir, cihaz denemesi değil. Paket adı kesin: **`com.fundaymorninggames.hoook`**. Uygulama adı **Hoook!**.
 > Kaynaklar (24/12/2026): [Play hedef API](https://support.google.com/googleplay/android-developer/answer/11926878) · [Capacitor 9 geçişi](https://capacitorjs.com/docs/updating/9-0) · [Capacitor Android](https://capacitorjs.com/docs/android) · [SystemBars](https://capacitorjs.com/docs/apis/system-bars) · [16 KB sayfa](https://developer.android.com/guide/practices/page-sizes)
 
 ## 1 · İskelet
@@ -52,7 +52,7 @@ Kod okundu; düzeltilenler ✅, APK aşamasında cihazda bakılacaklar ☐.
 | Yazı tipleri | ✅ | v0.99.73'ten beri pakette; dışarı istek yok. |
 | Çevrimdışı açılış | ✅ ☐ | Bütün dosyalar pakette. Uçak modunda ilk açılış cihazda denenir. |
 | Yedekleme | ⚑ | Android'in Google yedeği kapalı (`allowBackup=false`), çünkü gizlilik metni ilerlemenin cihazda kaldığını söylüyor. Giriş de kapalıysa telefon değiştiren oyuncu ilerlemesini ancak yedek koduyla taşır. Törehan'ın kararı. |
-| iOS kaydı | ☐ | iOS yer azalınca WebView deposunu silebilir ([Capacitor](https://capacitorjs.com/docs/guides/storage)); bu sayfa bu turda yeniden okunmadı. iOS aşamasında kayıt `@capacitor/preferences`'a da yazılmalı. |
+| Kayıt güvenliği | ⛔ | Oyunun kaydı `localStorage`'da. Capacitor bunun geçici sayılması gerektiğini, telefonda yer azalınca işletim sisteminin silebileceğini yazıyor ([kaynak](https://capacitorjs.com/docs/guides/storage), 24/12/2026). Pakette kaydın bir kopyası `@capacitor/preferences`'a yazılmalı; kayıt boşsa oradan geri gelmeli. Oyunun kayıt yoluna dokunduğu için ana kol. |
 | `?` bayrakları | ✅ liste | Pakette adres çubuğu yok; bayrak ancak uygulama bağlantısının sorgusuyla gelebilir ve `paket.js` yalnız `oda` ve `meydan`'ı geçirir. Yani pakette deneme bayrakları (`?canli=0/1`, `?online=yerel`, `?olcum=1`, `?rank=1`, `?altin=1`, `?ay=`, `?sarnic=1`, `?makara=0`, `?kural=`, `?i10=0`, `?yazi=1`, `?otuz=eski`, `?cark=3`, `?olcum_gonder=`) yok. Karşılıkları: canlı eşleşme kapatma anahtarı `js/canli.js` → `ACIK` (yayınla gelir; pakette ancak paket güncellemesiyle); ölçüm Ayarlar → Anonim istatistik; `?olcum=1` gerekiyorsa Chrome uzaktan hata ayıklama (yalnız hata ayıklama paketinde). |
 | Tam ekran ayarı | ⛔ | WebView'de çalışmaz; satır pakette gizlenmeli (ana kol). |
 | Yükleme ekranı ve simge | ✅ ☐ | Capacitor'ın öntanımlı görselleri gitti; oyunun simgesi ve koyu zemin geldi. Cihazda kırpılmaya bak. |

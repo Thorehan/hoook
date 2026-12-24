@@ -39,3 +39,5 @@
 3. Reklam yüklenirken görünür durum ve ikinci dokunuşun kilitlenmesi ([reklam.md](reklam.md) §4).
 4. Ayarlar: "Tam ekran" pakette gizlenmeli, "Gizlilik seçenekleri" gerektiğinde görünmeli, "Çevrimiçi verilerimi sil" giriş kapalıyken de açık olmalı.
 5. Pakette görünmemesi gereken yazılar: "Mağaza sürümünde" (`index.html:630`), "Deneme sürümünde reklam yok" (`index.html:516`), "Bu tarayıcıda…" (`js/screens.js:3816`), "tarayıcı verisi silinince" (`index.html:431`).
+6. **Oyun kaydının yedeği:** kayıt yalnız `localStorage`'da; telefonda yer azalınca silinebilir. Pakette `@capacitor/preferences`'a da yazılmalı ([paket.md](paket.md) §2).
+7. Kutunun oranları ve 3 video şartı dokunmadan önce görünür kalmalı; Google rastgele ödülde bunu istiyor ([reklam.md](reklam.md) §5).

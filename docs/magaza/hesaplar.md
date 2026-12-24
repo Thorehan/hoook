@@ -4,6 +4,13 @@
 >
 > Şartlar 07/12/2026'da resmi sayfalardan okundu, kaynak her bölümün başında. **⚠** işaretli olanlar resmi sayfada açıkça yazmıyordu; hesap açılırken ekranda yazana bakılır. Kur: 1 $ ≈ 51 TL (07/12/2026 civarı; ödeme anında değişir).
 
+> **24/12/2026 denetimi** (kur ~51,45 TL, bütün tutarlar yaklaşık):
+> - 12 deneyici × 14 gün şartı sürüyor, yalnız 13/11/2023'ten sonra açılan **kişisel** Play hesapları için ([kaynak](https://support.google.com/googleplay/android-developer/answer/14151465)). Plan: [kapali-deneme-magaza.md](kapali-deneme-magaza.md).
+> - Play kaydı 25 $ (~1.285 TL) bir kez, kimlik ve gerçek bir Android telefonla cihaz doğrulaması ([kaynak](https://support.google.com/googleplay/android-developer/answer/6112435)).
+> - Apple 99 $ (~5.095 TL) yıllık ([kaynak](https://developer.apple.com/programs/enroll/)).
+> - AdMob artık `app-ads.txt` doğrulamadan reklamı tam göstermiyor ([reklam.md](reklam.md) §6).
+> - Aşağıdaki öbür satırlar 07/12'de okundu, bu turda yeniden okunmadı.
+
 ## 0 · Önce verilecek karar: stüdyo tüzel kişi mi?
 
 Mağazalarda "kuruluş" demek **tüzel kişilik** demek. Apple açıkça yazıyor: şahıs işletmeleri (sole proprietorship) tüzel kişi sayılmaz, bireysel kaydolur; ticari unvan (DBA) ve şubeler kabul edilmez. Türkiye'de bu, kuruluş yolu için en az bir **limited ya da anonim şirket** gerektiği anlamına gelir; şahıs şirketi bireysel yola düşer. ⚠ Şirket kurma ve yıllık muhasebe maliyeti resmi mağaza kaynağında yok; mali müşavirden alınmalı (bu belgede tahmin yazılmadı).
