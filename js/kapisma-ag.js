@@ -23,7 +23,10 @@
   // Olanaksız sınırları: en güçlü botların ölçülen en yüksek değerinin ~2 katı (v0.99.42 ölçümü: 30 Saniye'de anlık yukarı hız
   // 4.490, yarım saniyede tırmanış 158 m/sn; diğer modlarda 1.433 ve 84 m/sn; Yarış'ta en kısa tepe 10,7 sn). Halka itişleri
   // motorun hız tavanını aşabildiği için tavan (MAXV) sınır olarak kullanılamaz.
-  var UST = { hiz: { otuz: 9000, diger: 3000 }, tirmanis: { otuz: 320, diger: 170 }, tepe: 6, tirmanHiz: 110 }; // tirmanHiz (v0.99.111): tırmanmada en kısa bitiş = uzunluk ÷ 110 m/sn (ölçülen en hızlı ~56 m/sn'nin 2 katı)
+  // hiz.tirman (v0.99.180): dürüst koşu 3000'i ara sıra geçiyordu (2000 kuyu, 6500 koşu: 12 haksız ret, en yüksek 3700). Bu gerçek hız değil, tek karelik
+  // yer değiştirme: Çıra halkanın içinden ip boyu çemberine (MIN_LEN) ya da tahta köşesinden dışarı itilir. Fizikten çıkan üst sınır: halkada
+  // (MAXV × 1,25 + MIN_LEN ÷ DT) × 0,97 ≈ 4190, köşede ≈ 4600. Hileye karşı asıl koruma bu değil: tirmanis (yarım sn), tirmanHiz ve RANKED.hizUst.
+  var UST = { hiz: { otuz: 9000, tirman: 5000, diger: 3000 }, tirmanis: { otuz: 320, diger: 170 }, tepe: 6, tirmanHiz: 110 }; // tirmanHiz (v0.99.111): tırmanmada en kısa bitiş = uzunluk ÷ 110 m/sn (ölçülen en hızlı ~56 m/sn'nin 2 katı)
   var MODLAR = ['yaris', 'otuz', 'su'];         // arkadaş odasının modları (değişmez)
   // v0.99.111 (Görev 39): tırmanma yarışı yalnız genel eşleşmede (?yaris=2 deneme oyuncuları birbiriyle; ayrı kuyruk). Kuyruk ve eşleşme
   // odası ESLESME_MODLAR'ı kabul eder; arkadaş odasında yok. Protokol aynı (3): eski sunucu "tirman" aramasını "gecersiz" diye reddeder,
@@ -154,7 +157,7 @@
     var sayi = function (v) { return typeof v === 'number' && isFinite(v); };
     if (!sayi(d.T) || !sayi(d.m) || !sayi(d.maxVy) || d.T < 0 || d.m < 0 || d.maxVy < 0) return 'bicim';
     if (gercekSn != null && d.T > gercekSn + 3) return 'zaman';                 // sim gerçek saatten öne geçemez
-    if (d.maxVy > UST.hiz[mod === 'otuz' ? 'otuz' : 'diger']) return 'hiz';
+    if (d.maxVy > UST.hiz[mod === 'otuz' || mod === 'tirman' ? mod : 'diger']) return 'hiz';
     if (d.won) { if ((mod !== 'yaris' && mod !== 'tirman') || !sayi(d.bitisT) || d.bitisT < (mod === 'tirman' ? (boy || TIRMAN.boy) / UST.tirmanHiz : UST.tepe) || d.bitisT > d.T + 0.01) return 'tepe'; }
     if (d.won && mod === 'tirman' && cizgi != null && d.m < cizgi) return 'cizgi';
     if (d.sondu && (mod !== 'su' || !sayi(d.sonduT) || d.sonduT > d.T + 0.01)) return 'su';

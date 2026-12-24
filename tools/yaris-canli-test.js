@@ -53,8 +53,8 @@ function kuralTesti() {
     if (T.s.status === 'won') enH = Math.max(enH, def.bitisM / T.s.bitisT);
   }
   console.log('  en güçlü bot (hız 2, 3 kuyu): anlık hız ' + Math.round(enV) + ', yarım sn tırmanış ' + Math.round(enC) + ' m/sn, ortalama ' + enH.toFixed(1) + ' m/sn');
-  ok(enV < AG.UST.hiz.diger * 0.7 && enC < AG.UST.tirmanis.diger * 0.7 && enH > 0 && enH < AG.UST.tirmanHiz * 0.7,
-    'en güçlü bot (hız 2): anlık hız ' + Math.round(enV) + ' < ' + AG.UST.hiz.diger + ', yarım sn tırmanış ' + Math.round(enC) + ' m/sn < ' + AG.UST.tirmanis.diger + ', ortalama ' + enH.toFixed(1) + ' m/sn < ' + AG.UST.tirmanHiz);
+  ok(enV < AG.UST.hiz.tirman * 0.8 && enC < AG.UST.tirmanis.diger * 0.7 && enH > 0 && enH < AG.UST.tirmanHiz * 0.7,
+    'en güçlü bot (hız 2): anlık hız ' + Math.round(enV) + ' < ' + AG.UST.hiz.tirman + ', yarım sn tırmanış ' + Math.round(enC) + ' m/sn < ' + AG.UST.tirmanis.diger + ', ortalama ' + enH.toFixed(1) + ' m/sn < ' + AG.UST.tirmanHiz);
   ok(AG.zorlaKarar('tirman', d(90, 900), d(50, 400), 'hiz', 90).kazanan === 'a', 'zorla karar: tavanı dolan yüksekteyse kazanır');
 }
 

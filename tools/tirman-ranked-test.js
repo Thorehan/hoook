@@ -55,6 +55,16 @@ function kuralTesti() {
     if (c !== KAP.parkur('tirman', KAP.havuzTohum('tirman', KAP.rng(th)), 0, null, null, 1625).bitisM) fark++; // oyunun yolu: game.js kapKur
     if (b < 1625) alt++; if (m(ozet(40, b, true, 40)) !== null) red++; if (m(ozet(40, b - 1, true, 40)) !== 'cizgi') kacan++;
   }
+  // v0.99.180: tek karelik sıçraması 3000'i geçen üç dürüst koşu (ölçümden, sabit tohum) baştan sona kabul edilir; olanaksız hız yine reddedilir
+  const son = []; for (const [oda, g, tarz] of [[1972494959, 1], [1329384272, 4], [3597732281, 0, 'spam']]) {
+    const th = KAP.havuzTohum('tirman', KAP.rng(oda)), cz = Y.odaCizgi(oda, 1625), st = KAP.suTakvim(null), tr = new KAP.Taraf('tirman', KAP.parkur('tirman', th, KAP.acikTurler(999), st, null, 1625), st);
+    const bot = new KAP.Bot(tarz ? Object.assign({}, KAP.GUCLER[0], { tarz }) : g, th ^ (tarz ? 6 : g === 4 ? 1 : 3) * 7919); let on = null, k = 0, ne = null;
+    for (let a = 0; a < 120 * 95 && !ne; a++) { if (tr.s.status === 'play') bot.adim(tr.s); tr.adim(); const bt = tr.s.status !== 'play' || tr.bitti; if (a % 60 === 0 || bt) { const o = AG.ozet(tr.durum()); ne = AG.makul('tirman', o, on, 1e9, 1625, cz) || AG.rankedSupheli(o, on, ++k, cz); on = o; if (bt) break; } }
+    son.push([Math.round(tr.maxVy), ne]);
+  }
+  ok(son.every(x => x[0] > 3000 && x[1] === null), 'dürüst ama 3000 üstü anlık hız kabul edilir: ' + JSON.stringify(son));
+  { const h = (mod, v) => AG.makul(mod, { T: 20, m: 200, maxVy: v, won: false, bitisT: null, sondu: false, sonduT: null }, { T: 19.5, m: 195 }, 20.4, 1625);
+    ok(h('tirman', 3700) === null && h('tirman', 5001) === 'hiz' && h('tirman', 2 * 3700) === 'hiz' && h('yaris', 3001) === 'hiz' && h('su', 3001) === 'hiz' && h('otuz', 9001) === 'hiz', 'olanaksız hız reddedilir; öbür modların sınırı aynı'); }
   ok(fark === 0, '3000 oda tohumunda sunucunun çizgisi oyundaki kuyunun çizgisiyle aynı (' + fark + ' fark)');
   ok(alt > 0 && red === 0 && kacan === 0, '3000 kuyuda tam çizgide biten geçer, 1 m altında biten reddedilir (' + alt + ' kuyuda çizgi 1625 m altında; ' + red + ' yanlış ret, ' + kacan + ' kaçan)');
   let f2 = 0; for (const by of [100, 579, 3000]) for (let t = 1; t <= 300; t++) if (Y.odaCizgi(t * 7919, by) !== KAP.parkur('tirman', KAP.havuzTohum('tirman', KAP.rng(t * 7919)), 0, null, null, by).bitisM) f2++;
