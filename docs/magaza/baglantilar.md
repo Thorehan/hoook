@@ -1,6 +1,6 @@
 # Uygulama bağlantıları (?oda=, ?meydan=) · çözüm yolları (Görev 6a, v0.99.64)
 
-> **Karar Törehan'da; uygulama yok.** Arkadaş odası daveti `https://thorehan.github.io/hoook/?oda=KOD`, meydan okuma `…/hoook/?meydan=…`. Uygulama yüklüyse bu bağlantının tarayıcı yerine oyunu açması isteniyor. Paket tarafı hazır (`js/paket.js` bağlantıyı yakalar, sorguyla oyunu açar); eksik olan, işletim sisteminin bağlantıyı uygulamaya vermesi.
+> **Karar (Törehan, 24/12/2026):** yol, hesap yolunu izler: Yol A'da kendi alan adımız (B), Yol B'de kök depo + `hoook://` (A + C). Hesap yolu daha seçilmedi; uygulama yok. Arkadaş odası daveti `https://thorehan.github.io/hoook/?oda=KOD`, meydan okuma `…/hoook/?meydan=…`. Uygulama yüklüyse bu bağlantının tarayıcı yerine oyunu açması isteniyor. Paket tarafı hazır (`js/paket.js` bağlantıyı yakalar, sorguyla oyunu açar); eksik olan, işletim sisteminin bağlantıyı uygulamaya vermesi.
 
 > **24/12/2026:** şablonlar [sablon/](sablon/OKU.md) içinde. Yeni bir gerekçe daha var: AdMob, `app-ads.txt` dosyasını da alanın kökünde arıyor ([reklam.md](reklam.md) §6). Kök depo (A) ya da alan adı (B) olmadan reklam geliri kısıtlı kalır; **D artık önerilmez.**
 

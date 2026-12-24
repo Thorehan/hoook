@@ -80,7 +80,7 @@
 
 - **Değişen yanıt:** eski taslak "bağlı değil" diyordu. Apple, kimlikle birlikte saklanan veriyi aksi gösterilmedikçe bağlı sayar; skor satırları kimlikle duruyor. Doğru yanıt **Evet**.
 - Google'ın iOS sayfası veri türlerini sayıyor ama "bağlı" ve "izleme" yanıtını vermiyor; ⚑ satırlar temkinli yorumumuz.
-- "İzleme" seçildiği için iOS'ta ATT izni sorulur; ödül bu izne bağlanamaz ([5.1.2(i)](https://developer.apple.com/app-store/review/guidelines/)). Kod ödülü ATT yanıtına bağlamıyor.
+- **24/12/2026 kararı sonrası izleme sütunu yeniden bakılacak ⚠.** İlk sürümde reklam kişiselleştirilmemiş ve izleme izni (ATT) sorulmuyor, IDFA okunamaz. "İzleme: Evet" işaretleyip izin sormamak çelişki olur ([5.1.2(i)](https://developer.apple.com/app-store/review/guidelines/)). Beklenen yanıt bütün satırlarda **Hayır**; iOS derlemesinde Google'ın kendi gizlilik bildirimine bakılıp kesinleşir. O bildirim izleme diyorsa ya ATT açılır ya da reklam ilk iPhone sürümünden çıkar.
 - iOS aşamasında uygulamanın kendi gizlilik bildirimi (`PrivacyInfo.xcprivacy`) de yazılır.
 
 ## 4 · Kullanıcı içeriği (takma ad)
@@ -91,7 +91,7 @@ Play'in tanımı, başka kullanıcıların gördüğü içeriği kapsıyor; takm
 |---|---|
 | Süzme | Var: `sunucu/src/ad.js`, ama sözcük listesi başka dillerde sınırlı |
 | İletişim adresi | Var |
-| Şikâyet et / engelle | **Yok** → Törehan'ın kararı (öneri: sıralamadaki ada basınca "Adı bildir" ve "Gizle"; bildirim stüdyoya, gizleme cihazda) |
+| Şikâyet et / engelle | **Yok** → karar verildi (24/12/2026): ilk sürümden önce. Seçenekler ve öneri [ana-kol-istekleri.md](ana-kol-istekleri.md) §6. Bildirim kaydı form yanıtına yeni satır ekleyebilir ⚑ |
 | Kabul edilen kurallar | **Yok** → ad yazılan yerde tek cümle |
 
 ## 5 · `privacy.html` ile uymayan yerler (metin değiştirilmedi)

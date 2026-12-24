@@ -24,7 +24,9 @@
     ios: { uygulama: 'ca-app-pub-3940256099942544~1458002511', odullu: 'ca-app-pub-3940256099942544/1712485313' },
   };
   // 13+ hedef (Törehan 01/12): çocuklara yönelik değil, AB rıza yaşı altı işareti yok; içerik tavanı PG (karar: docs/magaza/reklam.md §5)
-  var AYAR = { yukleMs: 8000, icerik: 'ParentalGuidance', cocuk: false, rizaYasiAlti: false };
+  // kisisel (Törehan 24/12/2026): ilk sürümde herkese kişiselleştirilmemiş reklam. false iken her istek npa taşır ve iOS'ta izleme izni (ATT)
+  // sorulmaz: kullanmadığımız izni istemeyiz. Rıza formu (UMP) yine gösterilir. true yapılırsa ikisi birlikte eski hâline döner.
+  var AYAR = { yukleMs: 8000, icerik: 'ParentalGuidance', cocuk: false, rizaYasiAlti: false, kisisel: false };
   var OLAY = { // @capacitor-community/admob RewardAdPluginEvents
     yuklendi: 'onRewardedVideoAdLoaded', yuklenemedi: 'onRewardedVideoAdFailedToLoad', gosterildi: 'onRewardedVideoAdShowed',
     gosterilemedi: 'onRewardedVideoAdFailedToShow', kapandi: 'onRewardedVideoAdDismissed', odul: 'onRewardedVideoAdReward',
@@ -48,7 +50,7 @@
 
     function reklamBitti() { if (durum === 'gosteriliyor') { durum = 'bos'; aktif = null; o.haber('bitti'); yukle(); } }
 
-    // Sıra: rıza (UMP) → iOS izleme izni → SDK başlatma → ilk yükleme. Rıza durumu öğrenilemezse (ör. ilk açılış çevrimdışı) ya da
+    // Sıra: rıza (UMP) → iOS izleme izni (yalnız AYAR.kisisel) → SDK başlatma → ilk yükleme. Rıza durumu öğrenilemezse (ör. ilk açılış çevrimdışı) ya da
     // canRequestAds false ise SDK başlatılmaz, reklam istenmez; sonraki baslat() ya da goster() yeniden sorar. Dönüş: reklam istenebilir mi.
     function baslat() {
       if (baslatSozu) return baslatSozu;
@@ -64,7 +66,7 @@
     function yukle() {
       if (durum !== 'bos' || !o.cevrimici()) return yuklemeSozu;
       durum = 'yukleniyor';
-      yuklemeSozu = sozVer(AM.prepareRewardVideoAd({ adId: birim(), isTesting: KIMLIK.test })).then(
+      yuklemeSozu = sozVer(AM.prepareRewardVideoAd({ adId: birim(), isTesting: KIMLIK.test, npa: !AYAR.kisisel })).then(
         function () { if (durum === 'yukleniyor') durum = 'hazir'; return true; },
         function () { if (durum === 'yukleniyor') durum = 'bos'; return false; });
       return yuklemeSozu;
@@ -98,7 +100,8 @@
   }
 
   // ---------- rıza (UMP) ve iOS izleme izni (ATT) ----------
-  // Sıra: önce UMP (AB/İngiltere/İsviçre'de gerekiyorsa Google'ın rıza formu), sonra iOS'ta ATT sorusu (yalnız henüz sorulmadıysa).
+  // Sıra: önce UMP (form hangi bölgede gösterilecek AdMob panelinde seçilir, karar: her yerde; kodda bölge ayrımı yok), sonra yalnız
+  // AYAR.kisisel açıksa iOS'ta ATT sorusu (henüz sorulmadıysa).
   // Dönüş: true yalnız UMP "reklam istenebilir" (canRequestAds) derse. UMP yanıt vermez ya da form gösterilemezse false: o oturumda reklam
   // istenmez, bir sonraki denemede yeniden sorulur. ATT yalnız reklam istenebiliyorsa sorulur; reddedilse de reklam gelir.
   function riza(AM, plat) {
@@ -108,7 +111,7 @@
       return b;
     }).then(function (b) {
       if (!b || b.canRequestAds !== true) return false;
-      if (plat !== 'ios' || !AM.trackingAuthorizationStatus) return true;
+      if (!AYAR.kisisel || plat !== 'ios' || !AM.trackingAuthorizationStatus) return true;
       return sozVer(AM.trackingAuthorizationStatus()).then(function (t) {
         if (t && t.status === 'notDetermined' && AM.requestTrackingAuthorization) return AM.requestTrackingAuthorization();
       }).then(function () { return true; }, function () { return true; });

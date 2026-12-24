@@ -51,7 +51,7 @@ Kod okundu; düzeltilenler ✅, APK aşamasında cihazda bakılacaklar ☐.
 | Firebase anonim giriş | ☐ | REST ile (`identitytoolkit`, `securetoken`). API anahtarında HTTP yönlendiren kısıtı varsa paketin `https://hoook.localhost` kaynağı reddedilebilir; Google Cloud konsolunda anahtar kısıtlarına bak (Törehan'ın hesabı). |
 | Yazı tipleri | ✅ | v0.99.73'ten beri pakette; dışarı istek yok. |
 | Çevrimdışı açılış | ✅ ☐ | Bütün dosyalar pakette. Uçak modunda ilk açılış cihazda denenir. |
-| Yedekleme | ⚑ | Android'in Google yedeği kapalı (`allowBackup=false`), çünkü gizlilik metni ilerlemenin cihazda kaldığını söylüyor. Giriş de kapalıysa telefon değiştiren oyuncu ilerlemesini ancak yedek koduyla taşır. Törehan'ın kararı. |
+| Yedekleme | ☐ | Android'in Google yedeği bugün kapalı (`allowBackup=false`). **Karar (24/12/2026):** cihazda denendikten sonra gizlilik cümlesiyle birlikte açılır. Sıra: (1) gizlilik cümlesi yayımlanır ([ana-kol-istekleri.md](ana-kol-istekleri.md) §5, 9), (2) `true` yapılır, (3) ikinci telefona geri yükleme denenir. Oturum anahtarının (`kuyu.oturum`) yedeğe girip girmediğine ayrıca bakılır: girerse iki telefon aynı misafir hesabı paylaşır, bu yüzden yedek kuralıyla dışarıda bırakılması gerekebilir ⚠. |
 | Kayıt güvenliği | ✅ ☐ | Kaydın ikinci kopyası `@capacitor/preferences`'ta (§6). ☐ Cihazda: deponun silinmesi taklit edilip geri gelişine bakılır. |
 | `?` bayrakları | ✅ liste | Pakette adres çubuğu yok; bayrak ancak uygulama bağlantısının sorgusuyla gelebilir ve `paket.js` yalnız `oda` ve `meydan`'ı geçirir. Yani pakette deneme bayrakları (`?canli=0/1`, `?online=yerel`, `?olcum=1`, `?rank=1`, `?altin=1`, `?ay=`, `?sarnic=1`, `?makara=0`, `?kural=`, `?i10=0`, `?yazi=1`, `?otuz=eski`, `?cark=3`, `?olcum_gonder=`) yok. Karşılıkları: canlı eşleşme kapatma anahtarı `js/canli.js` → `ACIK` (yayınla gelir; pakette ancak paket güncellemesiyle); ölçüm Ayarlar → Anonim istatistik; `?olcum=1` gerekiyorsa Chrome uzaktan hata ayıklama (yalnız hata ayıklama paketinde). |
 | Tam ekran ayarı | ⛔ | WebView'de çalışmaz; satır pakette gizlenmeli (ana kol). |
@@ -77,7 +77,7 @@ Kod okundu; düzeltilenler ✅, APK aşamasında cihazda bakılacaklar ☐.
 8. AdMob'da uygulama kaydı ve gerçek ödüllü birim → `js/reklam.js` → `KIMLIK` (test false). Kapalı denemede test cihazı kayıtlı kalır.
 9. Play Console: imzalı AAB, kapalı deneme kanalı (kişisel hesapta 12 deneyici × 14 gün, kuruluş hesabında bu şart yok; hesap türü ortak karar, `hesaplar.md`), veri güvenliği formu (`veri-guvenligi.md`), gizlilik politikasının reklamlı sürümü yayına (`gizlilik-reklamli-taslak.md`).
 10. `reklam.md` §4'teki eksikler (ana kol).
-11. iOS: Mac'te `npx cap add ios`, `Info.plist` (`GADApplicationIdentifier`, `SKAdNetworkItems`, `NSUserTrackingUsageDescription`), gizlilik bildirimi (PrivacyInfo.xcprivacy), TestFlight.
+11. iOS: Mac'te `npx cap add ios`, `Info.plist` (`GADApplicationIdentifier`, `SKAdNetworkItems`; `NSUserTrackingUsageDescription` ilk sürümde konmaz, [reklam.md](reklam.md) §3), yalnız iPhone hedefi, gizlilik bildirimi (PrivacyInfo.xcprivacy), TestFlight.
 
 ## 5 · Paketin kökeni: `hoook.localhost`
 

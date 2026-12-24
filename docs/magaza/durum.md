@@ -11,8 +11,8 @@
 | [veri-guvenligi.md](veri-guvenligi.md) | Tablo v0.99.142'ye göreydi, koddan denetlenmemişti | Koddan doğrulandı; `privacy.html` ile uymayan yerler §5'te |
 | [ekran-goruntuleri.md](ekran-goruntuleri.md) | Eski görünüş, eski Apple boyutları | Yeni görünüşe göre plan; çekim yapılmadı |
 | [paket.md](paket.md) | Yazı tipi, pano, rıza, simge ve güvenli alan satırları | Güncel; derlemesiz denetim `node tools/paket-denetle.js` |
-| [baglantilar.md](baglantilar.md) | Dosya şablonu yoktu | Şablonlar `sablon/` içinde; yol kararı bekliyor |
-| [reklam.md](reklam.md) | Rıza sırası ve test sayısı eski; "Şu an reklam yok" artık uygulanmış | Güncel; 8 çağrı yeri koddan |
+| [baglantilar.md](baglantilar.md) | Dosya şablonu yoktu | Şablonlar `sablon/` içinde; yol, hesap yolunu izleyecek |
+| [reklam.md](reklam.md) | Rıza sırası ve test sayısı eski; "Şu an reklam yok" artık uygulanmış | Güncel; 8 çağrı yeri koddan. Reklam herkese kişiselleştirilmemiş, rıza her yerde (karar ve kod 24/12) |
 | [gizlilik-reklamli-taslak.md](gizlilik-reklamli-taslak.md) | Canlı metin o günden beri üç kez değişti | Başına güncelleme notu; metin çıkışta canlı sayfayla birleştirilir |
 | [hesaplar.md](hesaplar.md) | 07/12 tarihli | Yeniden yazıldı: önce şirket ile kişisel başlayıp aktarma karşılaştırması |
 | [giris-paket.md](giris-paket.md) | yoktu | Karar belgesi: giriş ilk sürümde; satır satır hazırlık |
@@ -41,4 +41,5 @@
 4. Ayarlar: "Tam ekran" gizlenmeli, "Gizlilik seçenekleri" ve "Çevrimiçi verilerimi sil" görünmeli ([ana-kol-istekleri.md](ana-kol-istekleri.md) §2).
 5. Pakette görünmemesi gereken yazılar ([ana-kol-istekleri.md](ana-kol-istekleri.md) §3).
 6. ✅ (bu dalda) Kaydın ikinci kopyası `@capacitor/preferences`'ta ([paket.md](paket.md) §6).
-7. Kutunun oranları ve 3 video şartı dokunmadan önce görünür kalmalı; Google rastgele ödülde bunu istiyor ([reklam.md](reklam.md) §5).
+7. Adı bildirme ve gizleme, "yapay" işaretinin eksikleri, mağaza simgesi ([ana-kol-istekleri.md](ana-kol-istekleri.md) §6–8).
+8. Kutunun oranları ve 3 video şartı dokunmadan önce görünür kalmalı; Google rastgele ödülde bunu istiyor ([reklam.md](reklam.md) §5).

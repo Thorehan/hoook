@@ -157,4 +157,134 @@ if (!H.ACIK) {
 
 > TR: **Satın almalar.** İsteğe bağlı aylık pass Google Play ya da App Store üzerinden satılır. Ödemeni onlar işler; kart ya da banka bilgin bize hiç gelmez. Pass'i verip açık tutabilmek için bir satın alma kaydı alır ve saklarız: ürün, durumu, bitiş tarihi ve kullanıcı kimliğine bağlı bir satın alma numarası. Bunu [SÜRE] saklarız. Oyun hesabını silmek aboneliği iptal etmez: aboneliği Google Play'den ya da Apple hesabı ayarlarından iptal et.
 
+**9. Android yedeği (§1'e, 6. önerinin son cümlesinin yerine; yedek açılmadan önce yayımlanır).**
+> EN: If device backup is turned on, your phone's own backup (Google on Android, Apple on iPhone) may include your progress. That backup belongs to your Google or Apple account; we cannot see it.
+
+> TR: Cihaz yedeklemesi açıksa telefonunun kendi yedeği (Android'de Google, iPhone'da Apple) ilerlemeni içerebilir. Bu yedek senin Google ya da Apple hesabındadır; biz göremeyiz.
+
 Reklam metni (§7–8) ayrı: [gizlilik-reklamli-taslak.md](gizlilik-reklamli-taslak.md).
+
+## 6 · Sıralamadaki adı bildirme ve gizleme
+
+**Karar (Törehan, 24/12/2026):** ilk sürümden önce küçük bir çözüm. **Neden:** oyuncunun yazdığı ad başkalarına görünüyor: sıralamada, koşu sonundaki skor tablosunda, odada ve canlı maçta.
+
+**Mağazalar ne istiyor** (24/12/2026'da okundu)
+
+| | Play ([kullanıcı içeriği](https://support.google.com/googleplay/android-developer/answer/9876937)) | Apple ([1.2](https://developer.apple.com/app-store/review/guidelines/)) |
+|---|---|---|
+| Kural kabulü | İçerik yazılmadan önce | — |
+| Süzme | Sürekli denetim | Süzme yöntemi |
+| Uygulama içi bildirme | Var olmalı, gereği yapılmalı | Var olmalı, zamanında yanıt |
+| Engelleme | Uygulama içinde | Var olmalı |
+| İletişim adresi | — | Yayımlanmış olmalı |
+
+⚑ Yalnız takma adın bu kapsama girip girmediğini iki mağaza da açıkça yazmıyor; kapsamdaymış gibi davranıyoruz.
+
+| Seçenek | Ne yapar | Şartı karşılar mı | Sunucu | İstemci |
+|---|---|---|---|---|
+| A · Yalnız cihazda gizle | Satıra dokun → "Gizle"; ad bu telefonda "Tırmanıcı" görünür | **Hayır**: bildirme yok | Yok | Küçük |
+| B · Yalnız sunucu | Sözcük listesi büyür, stüdyo adı elle gizler | **Hayır**: oyuncu bildiremiyor, engelleyemiyor | Küçük | Yok |
+| **C · Bildir + gizle + stüdyo gizlemesi (öneri)** | A ve B birlikte, üstüne "Adı bildir" ve tek cümlelik kural | **Evet**, bizim okumamıza göre ⚑ | Orta: 1 uç, 2 tablo | Orta: 1 pencere, 4 yer |
+
+**C'nin tarifi**
+
+1. **Satır kimliği.** Bugün `tablo()` (`sunucu/src/index.js:58`) yalnız `ad, puan, metre` döndürüyor; hangi satırın bildirildiği bilinemiyor. Her satıra kısa, tek yönlü bir `kim` eklenir: kullanıcı kimliğinin sunucu gizlisiyle özeti. Kimliğin kendisi verilmez. Haftadan haftaya aynı kalmalı, yoksa gizleme her hafta düşer. Eski istemci yeni alanı görmezden gelir.
+2. **`POST /ad/bildir` `{ tahta, kim }`.** Kimlik belgesi zorunlu, hız sınırı `gonderim` kalıbıyla. Sunucu adı kendi tablosundan okur, istemciden ad almaz.
+3. **Göç 008:** `ad_bildirim (hedef, bildiren, ad, zaman)`, `(hedef, bildiren)` tekil; `ad_gizli (uid, zaman)`. Bildirimler günlük temizlikte 60 günde silinir. Hesap silme iki tablodan da siler.
+4. **Kendiliğinden gizleme yok.** Eşik konursa birkaç kişi birleşip temiz bir adı gizletebilir. Stüdyo bakar, `ad_gizli`'ye yazar; `skor()`, oda ve canlı maç bu kimliğin adını "Tırmanıcı" yapar. Elle bakma sıklığı: günde bir, `wrangler` sorgusuyla. Yeni bildirimde kimse uyarılmaz ⚑.
+5. **İstemci.** Sıralamada (liste ve podyum) başka gerçek oyuncunun satırına dokununca küçük pencere: "Adı bildir", "Bu oyuncuyu gizle". Kendi satırında ve yapay satırda açılmaz. Aynı iki düğme canlı maç ve oda sonuç kartında. Gizlenenler cihazda (`save.gizli`, en çok 200); Ayarlar'da "Gizlenen oyuncuları göster" hepsini geri açar.
+6. **Tek cümlelik kural** ad kutusunun altında, `index.html:426` ve ilk ad sorulan yerde.
+7. **Süzgeç** (`sunucu/src/ad.js`) seçilen ülkelerin dillerine göre genişler; bugün yalnız Türkçe ve İngilizce.
+
+| Türkçe | İngilizce |
+|---|---|
+| `Adı bildir` | `Report name` |
+| `Bu oyuncuyu gizle` | `Hide this player` |
+| `Bildirdin. Teşekkürler, bakacağız.` | `Reported. Thanks, we'll take a look.` |
+| `Gizlenen oyuncuları göster` | `Show hidden players` |
+| `Adın sıralamada ve maçlarda görünür. Hakaret, nefret ya da başkasının adı olmasın; uygunsuz adları gizleriz.` | `Your name is visible on leaderboards and in matches. No insults, hate or impersonation; we hide names that break this.` |
+
+- **İş yükü (tahmin):** sunucu yarım oturum, istemci yarım oturum, dağıtım ve göç. Geri dönüş: istemci düğmesi kapatılır, yeni tablolar zararsız durur.
+- **Gizlilik:** bildirim kaydı yeni veri. `privacy.html` §3'e bir cümle ve formlara bir bakış gerekir; metin tablo kesinleşince yazılır.
+- **Test:** kendi adını bildirme reddi, aynı kişinin ikinci bildirimi tek satır, gizli adın dört yerde görünmemesi, hesap silmede temizlik.
+
+## 7 · "Yapay" işaretinin eksikleri
+
+**Karar (Törehan, 24/12/2026):** yapay rakipler kalır, işaret görünür olur. Koddan okundu, ekranda denenmedi.
+
+| Yer | Bugün | Durum |
+|---|---|---|
+| Haftalık sıralama, liste | Adın yanında "yapay" (`js/screens.js:1535`) | ✅ |
+| Haftalık sıralama, ilk üç | Puanın altında "yapay" (`:1546`) | ✅ |
+| Haftalık sıralama, üst satır | "{n} oyuncu (+{n} yapay)" (`:1628`) | ✅ |
+| Kapışma ve Ranked: bulundu, maç kartı, oyun içi, sonuç | "yapay" (`js/game.js:3677`, `:3738`, `:4087`, `:4166`) | ✅ |
+| Günlük sıralama | Yapay rakip yok | — |
+| **"Senin sıran" satırı** (`:1583` `benCiz`) | Sıra yapaylar dahil sayılıyor, söylenmiyor | ❌ |
+| **Koşu sonundaki skor tablosu** (`js/game.js:4927`) | Yalnız gerçek oyuncular; Haftalık'ta aynı koşu burada "2.", Sıralama'da "9." olabilir | ❌ |
+| **Ranked girişi** (`js/screens.js:705–713`) | 10 altın isteniyor, "kazanan {k} alır" yazıyor; rakibin yapay olduğu **ödemeden önce** yazmıyor | ❌ en önemlisi |
+| **Sıradan arama** | 15 sn'de oyuncu bulunmazsa yapay rakibe düşüyor; işaret "Rakip bulundu"da yalnız 0,7 sn, sonra kartta | ⚠ yeterli olabilir |
+| **Eski görünüşte işaret** (`css/arayuz.css:1525–1526`) | 10 px ve satır %72 soluk: okunması zor. Yeni görünüşte 12 px | ⚠ yeni görünüş açılınca çözülür |
+| **İngilizce** (`js/dil/en.js:312`, `:1295`) | Listede "simulated", satırda "bot": aynı şeye iki ad | ❌ |
+
+**Yapılacak:**
+1. Ranked kartında, altının yanında: "Rakip yapay" / "Bot opponent". Tırmanma Ranked'i gerçek oyuncuyla açılırsa o modda yazmaz. Ranked'e altınla giriş kararı bu satırı etkilemez.
+2. `benCiz`: yapay satır varsa sıranın yanında "yapaylar dahil" / "incl. bots"; ekran okuyucu metnine de eklenir.
+3. Koşu sonunda Haftalık için sıra yerine yalnız puan ve "Tam tablo ›"; ya da aynı `yapayRakip` listesi kullanılır. Öneri birincisi: daha az iş, çelişki kalmaz.
+4. İngilizcede tek sözcük: "bot". `'(+{n} yapay)': '(+{n} bots)'`.
+
+## 8 · Mağaza simgesi, yeni aileden
+
+**Karar (Törehan, 24/12/2026):** simge "C · Kuyudan" ailesine uyar, görsel çekiminden önce biter. Çizimi ana kol yapar, üç taslaktan birini Törehan seçer.
+
+**Aile dili:** halka, kanca, ip, düğüm, tahta; koyu kontur; krem, bakır, kor (renkler `js/ikon.js` → `CT`).
+
+| Taslak | Tarif | Artısı | Riski |
+|---|---|---|---|
+| **1 · Kanca ve halka (öneri)** | Koyu kuyu zemini, ortada kalın bakır halka, halkaya takılı krem kanca, kancanın ucunda kor renkli tek ışık. İp yukarıdan gelir | Oyunun tek hareketini anlatır, 48 px'te okunur, adla uyumlu, tek renge kolay iner | Karakter yok; avcılık uygulaması sanılmasın diye halka büyük tutulur |
+| 2 · Asılı Çıra | Halkadan sarkan Çıra, kolu yukarıda, yüzü bize dönük; arkada sıcak ışık | En sıcak ve akılda kalan | Çizgi film yüzü sayfayı çocuklara yönelik gösterebilir ([metinler.md](metinler.md) §6) |
+| 3 · Kuyunun ağzı | Aşağıdan yukarı bakış: taş çember, tepede ışık, ışığın önünde kanca silueti | Hikâyeyi anlatır | Küçük boyda çember ile halka karışabilir |
+
+**Kurallar** (24/12/2026)
+
+| | Play | Android başlatıcı | App Store |
+|---|---|---|---|
+| Boyut | 512×512, 32 bit PNG, sRGB, en çok 1024 KB | İki katman, 108×108 dp | 1024×1024 |
+| Şekil | Tam kare; köşeyi ve gölgeyi Play ekler | Maskeyi telefon seçer | Tam kare; köşeyi sistem keser |
+| Güvenli alan | Ana öğe ortada, kenara yaslanmaz | Ortadaki 66×66 dp | Ana öğe ortada |
+| Saydamlık | Önerilmiyor; zemin dolu | Ön katman saydam, arka katman dolu | Zemin dolu |
+| Olmaz | Sıralama, fiyat, program yazısı | — | Yazı, ince çizgi, eklenmiş parıltı ve gölge |
+| Ek | — | Tek renk (tema) katmanı | Katmanlı dosya önerilir; koyu ve renkli görünümler |
+
+Kaynak: [Play](https://developer.android.com/distribute/google-play/resources/icon-design-specifications) · [Android](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive) · [Apple](https://developer.apple.com/design/human-interface-guidelines/app-icons).
+
+**Bugünküyle fark:**
+- Zemin ve şekil tek resim. Yeni çizimde `tools/simge.py` → `draw` **zemin** ve **şekil** diye ikiye ayrılır; Android ve Apple katmanları buradan çıkar.
+- Tek renk Android katmanı yok; şekil katmanından üretilir.
+- `tools/magaza-simge.py` `simge.py`'yi metin olarak bölüyor (`\nfor name, size, mask in`); bu satır değişirse betik durur.
+- `simge.py` web simgelerini de yeniler (`assets/icons/`), yani yüklü web oyununun simgesi de değişir. İstenmiyorsa ayrı çıktı verilir.
+
+**Bitti sayılır:** üç taslak yan yana 512, 96, 48 ve 24 px'te, daire ve yuvarlak kare maskede, açık ve koyu zeminde gösterilir; seçilen, iki mağaza dosyası ve Android simgeleriyle çıkar.
+
+## 9 · İlk ülkeler: aday liste
+
+**Karar (Törehan, 24/12/2026):** Türkiye ve birkaç ülke; ABD ve Brezilya yaş yasalarından sonra. **Liste seçilmedi, seçim Törehan'ın.** Kod işi yok; seçim Play Console ve App Store Connect'te yapılır. Aşağıdakiler hukuki ya da vergi görüşü değildir.
+
+| Sıra | Ülke | Dil | Yaş kuralı | Satıştaki vergi (Play) | Neden, neye bakılmalı |
+|---|---|---|---|---|---|
+| 1 | **Türkiye** | Türkçe | 5651 Ek Madde 5, aşağıda | Google gönderiyor; Türkiye'deki geliştiricinin kendi beyanı mali müşavir sorusu ⚑ | Ana pazar |
+| 2 | **Yeni Zelanda** | İngilizce | Play tablosunda özel şart yok; ülke kuralı ⚠ | Google gönderiyor | Küçük, İngilizce; oyunu sessizce ölçmek için uygun |
+| 3 | **Kanada** | İngilizce, Fransızca | Play tablosunda özel şart yok; ülke kuralı ⚠ | Google gönderiyor | Oyuncu sayısı daha yüksek. Quebec'in Fransızca kuralı oyuna uygulanır mı ⚠ bakılmalı |
+| 4 | **İrlanda** | İngilizce | 18+ kısıtı bizi etkilemiyor | Google gönderiyor (AB) | AB'ye ilk adım: rıza formu zorunlu, mağazada satıcının adresi ve telefonu görünür |
+| 5 | Almanya | Almanca yok; Türkçe konuşan kitle | Aynı; derece USK | Google gönderiyor (AB) | İrlanda'dan sonra ek iş az |
+| 6 | İngiltere | İngilizce | Aynı; çevrim içi güvenlik kuralları ⚠ | Google gönderiyor | Büyük pazar; oyuncu adları nedeniyle §6 bittikten sonra |
+| 7 | Azerbaycan | Türkçeye yakın | ⚠ | Play'in vergi sayfasında ayrı bölümü yok ⚠ | Play'de fiyat dolar üzerinden |
+| Sonra | ABD, Brezilya, Avustralya, Güney Kore | | ABD: Teksas yürürlükte, Kaliforniya Ocak 2027. Brezilya Ocak 2027. Avustralya ve Kore'nin kendi derece kuralları var | | Karar gereği ya da ek iş yüzünden bekler. Play ABD'yi eyalet eyalet kapatmaya izin vermiyor |
+
+**Öneri:** ilk sürüm **Türkiye + Yeni Zelanda + Kanada**. Üçünde de yeni çeviri gerekmiyor, AB'nin satıcı bilgisi şartı doğmuyor. Rıza formu, kapalı denemede sorun çıkarmazsa ilk güncellemede İrlanda ve Almanya açılır.
+
+**Türkiye'nin yeni kuralı.** 5651 sayılı Kanuna eklenen Ek Madde 5, 1 Mayıs 2026'da yayımlandı, altı ay sonra yürürlüğe girdi ([Kanun](https://www.mevzuat.gov.tr/mevzuatmetin/1.5.5651.pdf), [Resmî Gazete](https://www.resmigazete.gov.tr/eskiler/2026/05/20260501-1.htm)). Yükümlülükler **oyun platformuna** yazılmış: derecesiz oyunu ancak en yüksek yaşla sunabilir, ebeveyn denetimi sağlar.
+- Bize düşen pratik iş: mağazanın yaş anketini eksiksiz doldurmak. Derecesiz oyun en yüksek yaşla görünür.
+- ⚑ "Oyun platformu" tanımı geniş: oyunun indirilmesi ve oynanması için altyapı sunanı da sayıyor. Kendi web sitemizde oynatmanın kapsama girip girmediği hukukçu sorusu.
+- ⚠ Derecelendirmenin ayrıntısı yönetmeliğe bırakılmış; yayımlandığını doğrulayamadık. Çıkıştan önce yeniden bakılır.
+
+Kaynak: [Play yaş tablosu](https://developer.android.com/distribute/age-appropriate-experiences/regional-protections) · [Play vergi](https://support.google.com/googleplay/android-developer/answer/138000).

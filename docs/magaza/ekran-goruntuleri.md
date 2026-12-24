@@ -14,7 +14,7 @@
 | Play tablet | Zorunlu listesinde yok; konursa en az 4 | İlk sürümde yok |
 | App Store simgesi | 1024×1024 | `gorseller/simge-appstore-1024.png`, saydamsız. Yeni katmanlı simge biçimi Mac'te bakılır ⚑ |
 | App Store iPhone | Orta boy (1179×2556 ya da 1206×2622) + büyük boy (1320×2868, 1290×2796 ya da 1260×2736); boy başına 1–10; alfasız | Yok |
-| App Store iPad 13" | 2064×2752 ya da 2048×2732; **uygulama iPad'i destekliyorsa zorunlu** | İlk sürüm yalnız iPhone (öneri) |
+| App Store iPad 13" | 2064×2752 ya da 2048×2732; **uygulama iPad'i destekliyorsa zorunlu** | İlk sürüm yalnız iPhone (karar, 24/12/2026); gerekmez |
 
 - Play için **1080×1920**, App Store için **1320×2868** ve **1206×2622** çekilir. Bir görüntü iki mağazaya yetmez: iPhone oranı (2,17) Play'in 2,3 sınırına sığar ama öneri şartı 9:16'dır.
 - Nisan 2027'den sonra iOS 27.1 SDK ile çıkan uygulamada iPhone Duo görüntüsü de istenecek.
@@ -45,5 +45,5 @@ Koşu ekranları 1–4 `?takim=1`den etkilenmez; 5–8 yeni görünüşün açı
 - Canlı maç ve oda görüntüsünde sıralamaya puan gitmesin: yerelde `?online=yerel`.
 - Play: 360×640 görünüm × 3. App Store: 440×956 × 3 ve 402×874 × 3. Güvenli alan boşlukları gerçek cihazdan denetlenir.
 - Öne çıkan görsel: ortada Çıra ve ip, üstte Hoook! yazısı; kenarlardan pay bırakılır, metin yok.
-- Simge bugünkü çizimden üretildi. Yeni simge ailesi ("C · Kuyudan") açılınca mağaza simgesinin de ona uyması ⚑ Törehan'ın kararı; değişirse yalnız `tools/simge.py` çizimi değişir, ötekiler `python tools/magaza-simge.py` ile yeniden çıkar.
+- Simge bugünkü çizimden üretildi. **Karar (24/12/2026):** çekimden önce yeni aileye ("C · Kuyudan") uyan bir simge çizilir; taslak tarifleri ve kurallar [ana-kol-istekleri.md](ana-kol-istekleri.md) §8. Değişince yalnız `tools/simge.py` çizimi değişir, ötekiler `python tools/magaza-simge.py` ile yeniden çıkar.
 - Tanıtım videosu isteğe bağlı; Play'de bazı oyun vitrinleri video istiyor. İlk sürümde yok.

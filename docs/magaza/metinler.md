@@ -12,7 +12,7 @@ Ad iki mağazada da **Hoook!**. Play adda *yinelenen* özel karakteri yasaklıyo
 Hoook!
 ```
 
-**App Store alt başlığı** (⚑ ton onayı)
+**App Store alt başlığı** (onaylandı, 24/12/2026)
 
 <!-- alan: altbaslik-en -->
 ```text
@@ -23,7 +23,7 @@ Swing to the Light
 Işığa Savrul
 ```
 
-**Play kısa açıklaması** (⚑ ton onayı)
+**Play kısa açıklaması** (onaylandı, 24/12/2026)
 
 <!-- alan: kisa-en -->
 ```text
@@ -214,4 +214,4 @@ Eski "PEGI 3" beklentisi geçersiz: satın alma olduğu için **PEGI 12 beklenir
 
 - **Seçilecek gruplar: 13–15, 16–17, 18+.** 12 ve altı seçilmez, böylece [Aileler politikası](https://support.google.com/googleplay/android-developer/answer/9893335) uygulanmaz. Google, 13–17 yaşın bazı ülkelerde çocuk sayılabileceğini not ediyor.
 - **Asıl risk çizgi film görünüşü.** Play, sayfası çocuklara çekici görünen uygulamayı 13+ seçilse de geri çevirebiliyor ([kaynak](https://support.google.com/googleplay/android-developer/answer/9867159)). Önlem: metinde "çocuk", "aile", "her yaşa" yok; ekran görüntülerinde yarış, akış ve sıralama önde, kostüm sonlarda.
-- **Yaş yasaları:** Google yaş sinyali arayüzünü zorunlu tutmuyor, yasal sorumluluğu geliştiriciye bırakıyor ([kaynak](https://support.google.com/googleplay/android-developer/answer/16569691)). Teksas yürürlükte; Kaliforniya ve Brezilya için Google Ocak 2027 diyor ([tablo](https://developer.android.com/distribute/age-appropriate-experiences/regional-protections)). Öneri: çıkışı Türkiye ve birkaç ülkeyle başlatmak, ABD ve Brezilya'yı bu şartlara bakıldıktan sonra açmak ⚑ hukuki görüş değildir.
+- **Yaş yasaları:** Google yaş sinyali arayüzünü zorunlu tutmuyor, yasal sorumluluğu geliştiriciye bırakıyor ([kaynak](https://support.google.com/googleplay/android-developer/answer/16569691)). Teksas yürürlükte; Kaliforniya ve Brezilya için Google Ocak 2027 diyor ([tablo](https://developer.android.com/distribute/age-appropriate-experiences/regional-protections)). **Karar (24/12/2026):** çıkış Türkiye ve birkaç ülkeyle; ABD ve Brezilya bu şartlara bakıldıktan sonra. Aday liste [ana-kol-istekleri.md](ana-kol-istekleri.md) §9.

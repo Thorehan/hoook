@@ -43,6 +43,10 @@ Kapsam büyüdü: giriş, abonelik ve şirket hesabı ilk sürüme girdi. Tahmin
 | ☐ | Giriş: ortak kod, sahte eklentiyle test, Apple iptal ucu ([giris-paket.md](giris-paket.md)) | Claude | 2 oturum |
 | ☐ | Pass satın alma tasarımı, onay, sonra kod | Claude (pass kolu), onay Törehan | 1–2 hafta |
 | ☐ | `privacy.html`'in 1–5. önerileri | Claude, onay Törehan | kısa |
+| ☐ | Adı bildirme ve gizleme ([§6](ana-kol-istekleri.md)) | Claude (ana kol) | 1 oturum + dağıtım |
+| ☐ | "Yapay" işaretinin eksik yerleri ([§7](ana-kol-istekleri.md)) | Claude (ana kol) | kısa |
+| ☐ | Mağaza simgesi: üç taslak, seçim, üretim ([§8](ana-kol-istekleri.md)) | Claude (ana kol), seçim Törehan | 1 oturum |
+| ☐ | İlk ülkelerin seçimi ([§9](ana-kol-istekleri.md)) | Törehan, Mustafa | kısa |
 | ☐ | Yeni görünüşün herkese açılması (`docs/takim-acma.md`) | Törehan | 25 dk |
 | ☐ | Deneyici bulmak: Yol B'de 18–20 kişi, Yol A'da 5–10 kişi | Törehan, Mustafa | 1–2 hafta |
 
@@ -65,6 +69,7 @@ Kapsam büyüdü: giriş, abonelik ve şirket hesabı ilk sürüme girdi. Tahmin
 | ☐ | Android Studio kurulumu | Törehan + Claude | Törehan "kur" der; birkaç GB boş yer | 1–2 saat |
 | ☐ | Eklentileri son sürüme alma, giriş ve satın alma eklentileri, `node tools/paket-denetle.js` | Claude | Kurulum | 1 oturum |
 | ☐ | Sunucuyu iki paket adresiyle dağıtma (ayar hazır) | Claude (ana oturum) | Dal ana kola alınınca | kısa |
+| ☐ | Android yedeğini açıp iki telefonda deneme ([paket.md](paket.md) §2) | Claude + Törehan | İlk deneme paketi | yarım gün |
 | ☐ | Tarayıcı API anahtarının kısıtına bakma | Törehan (Google Cloud) | — | 15 dk |
 | ☐ | İlk deneme paketi ve telefonda liste ([paket.md](paket.md) §2, §4); canlı maç dahil | Törehan + Claude | Yukarıdakiler | 2–3 gün |
 | ☐ | Google girişi, hata ayıklama imzasıyla | Claude + Törehan | Google Cloud'da Android istemcisi | 1–2 gün |
@@ -72,13 +77,13 @@ Kapsam büyüdü: giriş, abonelik ve şirket hesabı ilk sürüme girdi. Tahmin
 | ☐ | **Mağaza imzasıyla** Google girişi | Törehan | İç deneme sürümü | yarım gün |
 | ☐ | Abonelik ürünü ve lisans deneyicisiyle satın alma, yenileme, iptal, iade | Törehan + Claude | Play hesabı, ödeme profili, fiyat | 3–5 gün |
 | ☐ | Kök depo `Thorehan/thorehan.github.io`: `assetlinks.json`, `app-ads.txt` | Törehan açar, Claude doldurur | İmza parmak izi, AdMob satırı | 1 saat |
-| ☐ | AdMob uygulama kaydı, rıza mesajı, gerçek reklam kimlikleri | Törehan + Claude | AdMob | 1 saat + doğrulama |
+| ☐ | AdMob uygulama kaydı; rıza mesajı **"Everywhere"**, iOS IDFA mesajı **kurulmaz**; gerçek reklam kimlikleri | Törehan + Claude | AdMob | 1 saat + doğrulama |
 
 ## 4 · Mağaza sayfası
 
 | ☐ | İş | Kim | Ön koşul | Süre |
 |---|---|---|---|---|
-| ☐ | Görselleri çekme, EN ve TR ([plan](ekran-goruntuleri.md)); pass görünen karede ücretli olduğu yazar | Claude, onay Törehan | Yeni görünüş açık | 1 oturum |
+| ☐ | Görselleri çekme, EN ve TR ([plan](ekran-goruntuleri.md)); pass görünen karede ücretli olduğu yazar | Claude, onay Törehan | Yeni görünüş açık, simge seçilmiş | 1 oturum |
 | ☐ | Metinleri ve yaş anketini girme ([metinler.md](metinler.md)) | Törehan | Play hesabı; Ranked kararı; ücretli şeritte kutu kalmadığı koddan görülmüş | 1 saat |
 | ☐ | Veri güvenliği formu ([yanıtlar](veri-guvenligi.md)) | Törehan | Giriş ve pass kodu bitmiş | 1 saat |
 | ☐ | Gizlilik sayfasının reklam, giriş ve satın alma hâlini yayınlama | Claude, onay Törehan | Paketten **önce** | kısa |
@@ -131,6 +136,16 @@ Kapsam büyüdü: giriş, abonelik ve şirket hesabı ilk sürüme girdi. Tahmin
 | Ücretsiz deneme, ilk ay indirimi | Yok |
 | Ücretli şeritteki rastgele kutu | Sabit ödül olur (pass kolu uyguluyor) |
 | Şubat ve Mart 2027 sezonları | Demirhane (The Forge), Kristal Bahçe (Crystal Garden) |
+| Bağlantı ve `app-ads.txt` yolu | Hesap yolunu izler: Yol A'da alınacak alan adı, Yol B'de kök depo + `hoook://`. Yol kararı bekliyor |
+| Android yedeği | Cihazda denendikten sonra, gizlilik cümlesiyle birlikte açılır |
+| Sıralamadaki adı bildirme ve gizleme | İlk sürümden önce küçük çözüm ([§6](ana-kol-istekleri.md)) |
+| Reklam | İçerik tavanı PG; ilk sürümde **herkese kişiselleştirilmemiş** (kodda) |
+| Rıza mesajı | Her yerde (AdMob panelinde "Everywhere") |
+| İlk ülkeler | Türkiye ve birkaç ülke; ABD ve Brezilya yaş yasalarına bakıldıktan sonra |
+| Yapay rakipler | Kalır, "yapay" işareti görünür ([§7](ana-kol-istekleri.md)) |
+| Mağaza simgesi | Yeni simge ailesine uyar, görsel çekiminden önce ([§8](ana-kol-istekleri.md)) |
+| iPad | İlk sürüm yalnız iPhone |
+| Alt başlık ve kısa açıklama | "Swing to the Light" / "Işığa Savrul"; kısa açıklama [metinler.md](metinler.md)'deki gibi |
 
 **Bekliyor**
 
@@ -141,13 +156,5 @@ Kapsam büyüdü: giriş, abonelik ve şirket hesabı ilk sürüme girdi. Tahmin
 | 3 | **Ranked'e altınla giriş** (Törehan, Mustafa ile konuşacak) | Mağaza açısından kalkması; kalırsa ücretli şerit altın vermesin |
 | 4 | Android'de Apple girişi | İlk sürümde yok |
 | 5 | Kullanım Koşulları metni | ⚠ Apple'ın standart metni ya da hukuki görüşle kendi metnimiz |
-| 6 | Bağlantı ve `app-ads.txt` yolu | Yol A'da zaten alınacak alan adı; Yol B'de kök depo (ücretsiz) + `hoook://` |
-| 7 | Android yedeği | Cihazda denenip gizlilik metnine cümle eklenerek açılsın |
-| 8 | Sıralamadaki adı bildirme ve gizleme | İlk sürümden önce küçük bir çözüm |
-| 9 | Reklam: içerik tavanı ve kişiselleştirme | PG; ilk sürümde herkese kişiselleştirilmemiş |
-| 10 | Rıza mesajının bölgesi | Her yerde |
-| 11 | İlk ülkeler | Türkiye ve birkaç ülke; ABD ve Brezilya yaş yasalarına bakıldıktan sonra |
-| 12 | Yapay rakipler | Kalsın, "yapay" işareti görünür olsun |
-| 13 | Mağaza simgesi yeni aileye uysun mu | Evet, görsel çekiminden önce |
-| 14 | iPad | İlk sürüm yalnız iPhone |
-| 15 | Alt başlık ve kısa açıklama tonu | "Swing to the Light" / "Işığa Savrul" |
+| 6 | Gizlilik metninin yeni cümleleri | Törehan'ın onayında: [ana-kol-istekleri.md](ana-kol-istekleri.md) §5 (1–9) ve [reklam metni](gizlilik-reklamli-taslak.md) §7–12 |
+| 7 | İlk ülkelerin listesi | Aday sıra [ana-kol-istekleri.md](ana-kol-istekleri.md) §9'da: öneri Türkiye + Yeni Zelanda + Kanada |

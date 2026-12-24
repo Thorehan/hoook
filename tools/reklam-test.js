@@ -108,9 +108,22 @@ const sayi = (d, ad) => d.cagri.filter(c => c[0] === ad).length;
     ok(K.hazirMi(), 'yükleme bitince hazır');
     await K.baslat(); ok(sayi(d, 'initialize') === 1, 'baslat bir kez');
   }
+  // Karar 24/12/2026: ilk sürümde herkese kişiselleştirilmemiş reklam; izleme izni sorulmaz
+  ok(R.AYAR.kisisel === false, 'kişiselleştirme kapalı');
+  for (const platform of ['android', 'ios']) for (const rizaDurum of ['NOT_REQUIRED', 'REQUIRED']) {
+    const { K, d } = kur({ platform, rizaDurum });
+    await K.baslat(); await akit();
+    const p = d.cagri.filter(c => c[0] === 'prepare');
+    ok(p.length > 0 && p.every(c => c[1].npa === true), `${platform}/${rizaDurum}: her istek npa`);
+    ok(sayi(d, 'showConsentForm') === (rizaDurum === 'REQUIRED' ? 1 : 0), `${platform}/${rizaDurum}: formu yalnız UMP belirler`);
+    ok(sayi(d, 'trackingAuthorizationStatus') === 0 && sayi(d, 'requestTrackingAuthorization') === 0, `${platform}/${rizaDurum}: ATT sorulmaz`);
+  }
+  // kişiselleştirme ileride açılırsa: npa kalkar, ATT rızadan sonra sorulur
+  R.AYAR.kisisel = true;
   {
     const { K, d } = kur({ platform: 'ios', rizaDurum: 'REQUIRED' });
     await K.baslat(); await akit();
+    ok(d.cagri.find(c => c[0] === 'prepare')[1].npa === false, 'kişiselleştirme açıkken npa yok');
     const sira = d.cagri.map(c => c[0]).filter(c => /Consent|tracking|Tracking/.test(c));
     ok(sira.join() === 'requestConsentInfo,showConsentForm,trackingAuthorizationStatus,requestTrackingAuthorization', 'iOS sıra UMP → ATT: ' + sira);
     ok(d.cagri.findIndex(c => c[0] === 'initialize') > d.cagri.findIndex(c => c[0] === 'requestTrackingAuthorization'), 'SDK rıza ve ATT bittikten sonra başlar');
@@ -123,6 +136,7 @@ const sayi = (d, ad) => d.cagri.filter(c => c[0] === ad).length;
     ok(await K.gizlilikSecenekleriGerekli() === true, 'gizlilik seçenekleri durumu okunur');
     await K.gizlilikSecenekleri(); ok(sayi(d, 'showPrivacyOptionsForm') === 1, 'gizlilik seçenekleri formu');
   }
+  R.AYAR.kisisel = false;
 
   // 3) ödül yalnız Rewarded olayında; sonra gelen Dismissed ödülü geri almaz, ikinci yanıt yok; ardından yeni reklam yüklenir
   console.log('3) ödül');

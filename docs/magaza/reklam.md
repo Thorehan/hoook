@@ -1,6 +1,7 @@
 # Ödüllü reklam katmanı ve rıza akışı
 
-> 24/12/2026, v0.99.169. Reklam yalnız oyuncu isterse açılan ödüllü videodur; AdMob hesabı yok, yalnız test kimlikleri var. **Bu dalda rıza sırası düzeltildi** (§3); web'de değişen bir şey yok.
+> 24/12/2026, v0.99.169. Reklam yalnız oyuncu isterse açılan ödüllü videodur; AdMob hesabı yok, yalnız test kimlikleri var. **Bu dalda rıza sırası düzeltildi, kişiselleştirme kapatıldı** (§3); web'de değişen bir şey yok.
+> **Karar (Törehan, 24/12/2026):** içerik tavanı PG, ilk sürümde herkese kişiselleştirilmemiş reklam, rıza mesajı her yerde.
 > Kaynaklar (24/12/2026): [AB rızası](https://support.google.com/admob/answer/13554116) · [Rıza mesajı](https://support.google.com/admob/answer/10113207) · [Ödüllü reklam kuralları](https://support.google.com/admob/answer/7313578) · [Hedefleme ve yaş](https://developers.google.com/admob/android/targeting) · [Test reklamları](https://developers.google.com/admob/android/test-ads) · [app-ads.txt](https://support.google.com/admob/answer/9363762) · [KVKK çerez rehberi](https://www.kvkk.gov.tr/Icerik/7353)
 
 ## 1 · Katman: `js/reklam.js` → `window.KuyuReklam`
@@ -55,8 +56,18 @@ Yalnız Google'ın yayımlanmış **test** kimlikleri ([Android test reklamları
 
 1. **UMP:** `requestConsentInfo()`; durum `REQUIRED` ve form varsa `showConsentForm()`.
 2. **`canRequestAds !== true` ise dur.** SDK başlamaz, reklam istenmez. Sonraki video dokunuşu yeniden sorar.
-3. **iOS:** izleme izni (ATT) yalnız daha önce sorulmadıysa. Reddedilse de reklam ve ödül gelir.
-4. **AdMob başlatma** ve ilk reklamın yüklenmesi.
+3. **iOS izleme izni (ATT) sorulmaz.** Kişiselleştirme kapalıyken istenmesi gereksiz. `AYAR.kisisel` açılırsa rızadan sonra bir kez sorulur.
+4. **AdMob başlatma** ve ilk reklamın yüklenmesi. Her istek `npa: true` taşır (kişiselleştirilmemiş); eklenti bunu iki platformda da Google'a iletir ([Android](https://unpkg.com/@capacitor-community/admob@9.0.0/android/src/main/java/com/getcapacitor/community/admob/helpers/RequestHelper.java), [iOS](https://unpkg.com/@capacitor-community/admob@9.0.0/ios/Sources/AdMobPlugin/AdMobPlugin.swift)).
+
+**Tek anahtar:** `js/reklam.js` → `AYAR.kisisel` (bugün `false`). İkisini birlikte yönetir: `npa` ve ATT.
+
+**Panelde yapılacak (kod yetmez):**
+- Rıza mesajı **"Everywhere"** seçeneğiyle yayımlanır. Kodda bölge ayrımı yok; formu nerede göstereceğini panel belirler.
+- iOS için **IDFA mesajı yayımlanmaz.** Yayımlanırsa rıza aracı izleme iznini kendisi sorar ([eklenti belgesi](https://unpkg.com/@capacitor-community/admob@9.0.0/docs/consent.md)).
+
+**Bilinmesi gereken iki sonuç:**
+- Kişiselleştirilmemiş reklam da cihaz kimliğini kullanabilir: hedefleme için değil, sıklık sınırı ve toplu rapor için ([AdMob](https://support.google.com/admob/answer/7676680)). Gizlilik metninden reklam kimliği çıkmaz.
+- Formda "izin vermiyorum" diyen oyuncuya reklam hiç gelmeyebilir ya da sınırlı reklam gelir ([AdMob](https://support.google.com/admob/answer/10113207)). O zaman bugünkü "Şu an reklam yok" yazısı çıkar. ⚠ Cihazda denenmeli: Türkiye'de de form çıkacağı için daha çok oyuncuyu etkiler.
 
 Eskiden SDK rızadan önce başlıyor, rıza hatasında reklam yine isteniyordu; bu dalda düzeldi.
 
@@ -64,14 +75,14 @@ Eskiden SDK rızadan önce başlıyor, rıza hatasında reklam yine isteniyordu;
 |---|---|
 | AB, İngiltere, İsviçre | Kişiselleştirilmiş reklam için Google onaylı rıza aracı; UMP bunu karşılıyor. Mesaj AdMob panelinde kurulur, kurulmadan kod tek başına yetmez |
 | Türkiye | Google zorunlu tutmuyor. KVKK rehberi davranışsal reklam çerezinde açık rıza istiyor; rehber web içindir, reklam kimliğine uygulanması yorumdur ⚑ |
-| Öneri | Rıza mesajı **"Everywhere"** yayınlansın: Türkiye dahil herkes aynı soruyu görür, ayrı kod gerekmez |
+| Karar | Rıza mesajı **"Everywhere"**: Türkiye dahil herkes aynı soruyu görür, ayrı kod gerekmez |
 | ABD | AdMob'un eyalet mesajı var; ABD açılacaksa panelde kurulur |
 
 **KVKK, yurt dışına aktarım:** Firebase, Cloudflare ve AdMob yurt dışında işler. Standart sözleşme yolu seçilirse imzadan sonra **5 iş günü** içinde Kurum'a bildirim gerekir ([KVKK](https://www.kvkk.gov.tr/Icerik/8170)). Hangi yolun uygun olduğu hukukçu sorusudur ⚑.
 
-**Yaş işaretleri:** çocuklara yönelik değil, rıza yaşı altı değil, içerik tavanı PG. Google bu iki işareti `setAgeRestrictedTreatment` (CHILD, TEEN, UNSPECIFIED) ile değiştiriyor; kullandığımız eklentinin 9.0.0 sürümünde yok. Yaş sormadığımız için 13–17 yaşı ayıramıyoruz. ⚑ İlk sürümde **herkese kişiselleştirilmemiş reklam** istemek en temkinli yol; kazancı azaltır, rıza formunu AB'de kaldırmaz.
+**Yaş işaretleri:** çocuklara yönelik değil, rıza yaşı altı değil, içerik tavanı PG. Google bu iki işareti `setAgeRestrictedTreatment` (CHILD, TEEN, UNSPECIFIED) ile değiştiriyor; kullandığımız eklentinin 9.0.0 sürümünde yok. Yaş sormadığımız için 13–17 yaşı ayıramıyoruz; bu yüzden ilk sürümde **herkese kişiselleştirilmemiş reklam** isteniyor. Kazancı azaltır, rıza formunu AB'de kaldırmaz.
 
-**iOS metni** (`NSUserTrackingUsageDescription`): "This lets us show you more relevant ads. The game works the same either way." / "Sana daha uygun reklamlar göstermemizi sağlar. Oyun iki durumda da aynıdır."
+**iOS metni** (`NSUserTrackingUsageDescription`), ilk sürümde `Info.plist`'e **konmaz**; kişiselleştirme açılırsa kullanılır: "This lets us show you more relevant ads. The game works the same either way." / "Sana daha uygun reklamlar göstermemizi sağlar. Oyun iki durumda da aynıdır."
 
 ## 4 · Görünür durumlar (pakette)
 
@@ -123,4 +134,4 @@ google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
 
 ## 8 · Testler
 
-`node tools/reklam-test.js` (59 denetim): test kimlikleri, web'de taklit video, rıza → izin → başlatma sırası, rıza yoksa istek yok, ödülün yalnız olayla ve bir kez gelmesi, kapatma, yüklenememe, 8 sn, çevrimdışı, üst üste istek.
+`node tools/reklam-test.js` (81 denetim): test kimlikleri, web'de taklit video, iki platformda her isteğin kişiselleştirilmemiş olması ve izleme izninin sorulmaması, rıza → başlatma sırası, rıza yoksa istek yok, ödülün yalnız olayla ve bir kez gelmesi, kapatma, yüklenememe, 8 sn, çevrimdışı, üst üste istek.
