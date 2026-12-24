@@ -495,6 +495,12 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 155. Ad bildirme ve gizleme (v0.99.181, 3 dk)
+- [ ] Yarışma → Sıralama: başka gerçek oyuncunun satırına dokununca pencere açılıyor; kendi satırında ve "yapay" satırda açılmıyor.
+- [ ] "Bu oyuncuyu gizle": satırda "Gizlenen oyuncu" yazıyor, sırası ve puanı duruyor. Oyunu kapatıp açınca aynı; "Adı göster" geri getiriyor.
+- [ ] Uçak modunda "Adı bildir": "Şu an bildirilemedi" çıkıyor, oyun takılmıyor.
+- [ ] Geri tuşu yalnız pencereyi kapatıyor.
+
 ## 154. Sezon dönüşü (v0.99.171, 1 Ocak'ta 2 dk)
 - [ ] 1 Ocak'ta ilk açılışta tek kart geliyor: Aralık'ın alınmamış ödülleri ve Ranked altını. İkinci açılışta bir daha gelmiyor.
 - [ ] "Ocak sezonuna bak": Buz Feneri, 0/30, kalan gün 31.

@@ -70,7 +70,7 @@
     yedekKatman: { kapat: function () { $('yedekKapat').click(); }, karartma: function () { return !$('yedekKod').value; } },
     // Dilim 5: ikisinin de karartması ve ürün sayfasının Escape'i screens.js'te; harcama varken karartma kapatmaz (aşağıda)
     urunKatman: { kapat: function () { $('urunKapat').click(); }, karartma: false },
-    bildirKatman: { esc: true, kapat: function () { window.KuyuBildir.geri(); } }, // yalnız ?bildir=1 (js/bildir.js)
+    bildirKatman: { esc: true, kapat: function () { window.KuyuBildir.geri(); } }, // js/bildir.js
     hrKatman: { esc: true, kapat: function () { $('hrVazgec').click(); }, karartma: false },
     hesapKatman: { kapat: function () { if (window.KuyuHesapEkran) window.KuyuHesapEkran.geri(); }, karartma: function (k) { return !k.querySelector('.tk-tehlike, .hs-kart, .hs-don'); } } };
   // ---------- ödül: ipten sarkan geniş halka, içinde ödülün simgesi; miktar pencerenin en büyük yazısı ----------

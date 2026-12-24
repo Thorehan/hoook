@@ -1642,7 +1642,7 @@
     srDurum(null);
     var ben = t.ben, benSira = ben && !ben.eski ? ben.sira : 0, n = Math.min(50, t.satirlar.length);
     pod.hidden = false;
-    var BL = window.KuyuBildir && window.KuyuBildir.ACIK ? window.KuyuBildir : null; // v0.99.178 (Görev 81): adı bildir ya da gizle, yalnız ?bildir=1
+    var BL = window.KuyuBildir && window.KuyuBildir.ACIK ? window.KuyuBildir : null; // v0.99.178 (Görev 81): adı bildir ya da gizle, ?bildir=0 kapatır
     function ekle(yer, e, i) { if (BL) BL.satir(e, t.satirlar[i], benSira === i + 1, T[tur]); yer.appendChild(e); }
     for (var i = 0; i < Math.min(3, n); i++) ekle(pod, podyumEtiket(i + 1, t.satirlar[i], benSira === i + 1, tur), i);
     for (i = 3; i < n; i++) ekle(liste, tabloSatir(i + 1, t.satirlar[i], benSira === i + 1, tur), i);

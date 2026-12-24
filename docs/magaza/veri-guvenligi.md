@@ -13,6 +13,8 @@
 | O gün oynadı işareti (gün + kimlik) | `olay_oyuncu` | aynı | 60 gün |
 | Takma ad, puan, metre + kimlik | `skorlar` | Günlük ya da Haftalık bitince | 60 gün |
 | Son gönderim zamanı + kimlik | `gonderim` | aynı | 60 gün |
+| Ad bildirimi: iki kimlik, bildirilen ad, zaman | `ad_bildirim` | Oyuncu bir adı bildirirse | 60 gün; ikisinden biri hesabını silerse hemen |
+| Gizlenen adın kimliği | `ad_gizli` | Stüdyo adı gizlerse | 60 gün; sıralamada kaydı varsa daha uzun |
 | Takma ad, kuşanılan eşyalar, en yüksek bölüm, maçta konum | Oda ve maç sunucusu, **rakip görür** | Oda ya da canlı maçta | Saklanmaz |
 | Oda kurma sayacı (kimlikle), yanlış kod sayacı (IP özetiyle) | `oda_sinir` | Odada | ~20 dakika |
 | IP adresi | Firebase ve Cloudflare bağlantı kurarken görür | Her istekte | Biz saklamıyoruz; sağlayıcıların kayıt süresi doğrulanmadı |

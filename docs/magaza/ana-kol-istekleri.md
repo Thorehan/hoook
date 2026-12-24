@@ -173,7 +173,7 @@ Reklam metni (§7–8) ayrı: [gizlilik-reklamli-taslak.md](gizlilik-reklamli-ta
 
 ## 6 · Sıralamadaki adı bildirme ve gizleme
 
-> **v0.99.178 (Görev 81):** en sade hâli `?bildir=1` arkasında, Worker kodu ve göç **009** hazır, dağıtılmadı. Yalnız Sıralama; oda, canlı maç ve süzgecin yeni dilleri yok. Güncel hâl: [ad-bildirme.md](../ad-bildirme.md).
+> **v0.99.178 (Görev 81):** en sade hâli; **v0.99.181'de herkese açıldı**, göç 009 uygulandı. Yalnız Sıralama; oda, canlı maç ve süzgecin yeni dilleri yok. Güncel hâl: [ad-bildirme.md](../ad-bildirme.md).
 
 **Karar (Törehan, 24/12/2026):** ilk sürümden önce küçük bir çözüm. **Neden:** oyuncunun yazdığı ad başkalarına görünüyor: sıralamada, koşu sonundaki skor tablosunda, odada ve canlı maçta.
 
@@ -197,7 +197,7 @@ Reklam metni (§7–8) ayrı: [gizlilik-reklamli-taslak.md](gizlilik-reklamli-ta
 
 **C'nin tarifi**
 
-1. **Satır kimliği.** Bugün `tablo()` (`sunucu/src/index.js:58`) yalnız `ad, puan, metre` döndürüyor; hangi satırın bildirildiği bilinemiyor. Her satıra kısa, tek yönlü bir `kim` eklenir: kullanıcı kimliğinin sunucu gizlisiyle özeti. Kimliğin kendisi verilmez. Haftadan haftaya aynı kalmalı, yoksa gizleme her hafta düşer. Eski istemci yeni alanı görmezden gelir.
+1. **Satır kimliği.** Bugün `tablo()` (`sunucu/src/index.js:58`) yalnız `ad, puan, metre` döndürüyor; hangi satırın bildirildiği bilinemiyor. Her satıra kısa, tek yönlü bir `kim` eklenir: kullanıcı kimliğinin sunucu gizlisiyle özeti. Kimliğin kendisi verilmez. (v0.99.181: özet tahtaya göre değişir, oyuncu izlenemez; gizleme sonraki tabloda adla sürer.) Eski istemci yeni alanı görmezden gelir.
 2. **`POST /ad/bildir` `{ tahta, kim }`.** Kimlik belgesi zorunlu, hız sınırı `gonderim` kalıbıyla. Sunucu adı kendi tablosundan okur, istemciden ad almaz.
 3. **Göç 008:** `ad_bildirim (hedef, bildiren, ad, zaman)`, `(hedef, bildiren)` tekil; `ad_gizli (uid, zaman)`. Bildirimler günlük temizlikte 60 günde silinir. Hesap silme iki tablodan da siler.
 4. **Kendiliğinden gizleme yok.** Eşik konursa birkaç kişi birleşip temiz bir adı gizletebilir. Stüdyo bakar, `ad_gizli`'ye yazar; `skor()`, oda ve canlı maç bu kimliğin adını "Tırmanıcı" yapar. Elle bakma sıklığı: günde bir, `wrangler` sorgusuyla. Yeni bildirimde kimse uyarılmaz ⚑.
@@ -355,3 +355,10 @@ Akış ve ekranlar pass kolunun tasarımında (`docs/istisare-13-pass-satin-alma
 2. Aynı ekranlar `'android'` ve web'de bugünkü gibi; Apple düğmesi yok.
 3. a maddesindeki üç boyda, elle verilen boşluklarla hiçbir düğme kesilmiyor, hepsi en az 44 px.
 4. Mac'te simülatör: açılış, kayıt, kapatıp açma, canlı maç bağlantısı (köken kabul ediliyor), test reklamı.
+
+## 11 · Yayın öncesi metin notları
+
+Paket mağazaya gitmeden düzeltilir; bugün web'de doğrudur, dokunulmadı.
+
+- [ ] **"Kişisel veri, reklam takibi yok"** (Ayarlar, anonim istatistik satırı): AdMob'lu sürümde yanlış kalır. Yalnız istatistiği anlatmalı ve reklamı gizlilik sayfasına bırakmalı. Metni Törehan onaylar.
+- [ ] **"Sayfayı yenile" diyen uyarılar** (`js/arkadas.js` sürüm farkı, `js/hesap-ekran.js` eski sürüm): uygulamada yenilenecek sayfa yok, "Oyunu mağazadan güncelle" demeli.

@@ -31,8 +31,9 @@
 | ☐ | Giriş: ortak kod, Google ve Apple düğmesi, sahte eklentiyle test ([giris-paket.md](giris-paket.md)) | Claude | 1 oturum |
 | ☐ | Apple belgesinin iptal ucu, sahte Apple yanıtıyla test | Claude | 1 oturum |
 | ☐ | Abonelik: hak kuralları, sunucu, satın alma ekranları; sahte mağaza ve sahte eklentiyle test | Claude (pass kolu), metin onayı Törehan | 2–3 oturum |
-| ☐ | Adı bildirme ve gizleme ([§6](ana-kol-istekleri.md)) | Claude (ana kol) | 1 oturum + dağıtım |
-| ☐ | "Yapay" işaretinin eksik yerleri ([§7](ana-kol-istekleri.md)) | Claude (ana kol) | kısa |
+| ☑ | Adı bildirme ve gizleme: v0.99.181'de herkese açık ([ad-bildirme.md](../ad-bildirme.md)); bildirimlere düzenli bakmak sürer | Stüdyo | sürekli |
+| ☑ | "Yapay" işaretinin eksik yerleri ([§7](ana-kol-istekleri.md)) | Claude (ana kol) | kısa |
+| ☐ | Yayın öncesi metin notları: "reklam takibi yok" cümlesi, "sayfayı yenile" uyarıları ([§11](ana-kol-istekleri.md)) | Claude (ana kol), onay Törehan | kısa |
 | ☐ | Mağaza simgesi: üç taslak, seçim, üretim ([§8](ana-kol-istekleri.md)) | Claude (ana kol), seçim Törehan | 1 oturum |
 | ☐ | Yeni görünüşün herkese açılması (`docs/takim-acma.md`) | Törehan | 25 dk |
 | ☐ | Mağaza görselleri, Android ve iPhone boyutları, EN ve TR ([plan](ekran-goruntuleri.md)); pass görünen karede ücretli olduğu yazar | Claude, onay Törehan | 1 oturum; yeni görünüş ve simgeden sonra |

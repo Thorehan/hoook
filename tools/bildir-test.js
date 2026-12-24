@@ -13,7 +13,7 @@ function yer() {
     const metin = await r.text(); return Object.assign(JSON.parse(metin), { kod: r.status, metin });
   };
   const skor = (uid, ad, puan) => db.prepare('INSERT INTO skorlar (tahta, uid, ad, puan, metre, zaman) VALUES (?, ?, ?, ?, ?, ?)').run(TAHTA, uid, ad, puan, 100, T);
-  return { db, env, cagir, skor, bildir: async (kim, hedef, tahta) => cagir('POST', '/ad/bildir', kim, { tahta: tahta || TAHTA, kim: await B.kimOzet(hedef) }), tablo: ek => cagir('GET', '/tablo?tahta=' + TAHTA + (ek || '')),
+  return { db, env, cagir, skor, bildir: async (kim, hedef, tahta) => cagir('POST', '/ad/bildir', kim, { tahta: tahta || TAHTA, kim: await B.kimOzet(hedef, tahta || TAHTA) }), tablo: ek => cagir('GET', '/tablo?tahta=' + TAHTA + (ek || '')),
     say: (t, q) => db.prepare('SELECT COUNT(*) AS n FROM ' + t + (q ? ' WHERE ' + q : '')).get().n, gunluk: async () => { let b; await W.default.scheduled({ scheduledTime: T }, env, { waitUntil: p => { b = p; } }); return b; } };
 }
 (async () => {
@@ -27,7 +27,7 @@ function yer() {
     const y = yer(); y.skor('ada-uid', 'Ada', 900); y.skor('can-uid', 'Can', 800);
     const d = await y.tablo(), k = await y.tablo('&kim=1');
     ok(JSON.stringify(d.satirlar) === '[{"ad":"Ada","puan":900,"metre":100},{"ad":"Can","puan":800,"metre":100}]', 'kim istenmezse yanıt eskisiyle birebir');
-    ok(k.satirlar.every(s => /^[0-9a-f]{16}$/.test(s.kim)) && k.satirlar[0].kim !== k.satirlar[1].kim && k.satirlar[0].kim === await B.kimOzet('ada-uid') && !/-uid/.test(k.metin), 'kim: kısa özet, kimlik dönmez');
+    ok(k.satirlar.every(s => /^[0-9a-f]{16}$/.test(s.kim)) && k.satirlar[0].kim !== k.satirlar[1].kim && k.satirlar[0].kim === await B.kimOzet('ada-uid', TAHTA) && k.satirlar[0].kim !== await B.kimOzet('ada-uid', 'h-2027-01-18') && k.satirlar[0].kim !== await B.kimOzet('ada-uid', 'g-2027-01-11') && !/-uid/.test(k.metin), 'kim: kısa özet, kimlik dönmez; her tabloda başka');
   });
   await bol('bildirme', async () => {
     const y = yer(); y.skor('a', 'Kötü Ad', 900); y.skor('b', 'Can', 800);
@@ -62,8 +62,10 @@ function yer() {
   await bol('istemci', async () => {
     const d = {}, depo = { getItem: k => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = v; }, removeItem: k => { delete d[k]; } }, x = i => i.toString(16).padStart(16, '0'); let kod = [], oturum = { uid: 'u', belge: 'b', bitis: 9 }, giden = [];
     const O = { oturum: () => Promise.resolve(oturum), ic: { adres: y => y, oturumOku: () => oturum, oturumYaz: s => { oturum = s; }, getir: (u, s) => { giden.push([u, s]); const k = kod.shift(); return k === 'ag' ? Promise.reject(new Error('ağ')) : Promise.resolve({ kod: k }); } } }, B2 = I.olustur({ depo, O });
-    ok(!B2.gizli(x(1)) && !Object.keys(d).length, 'boşta depoya yazmaz'); B2.gizle(x(1)); B2.gizle(x(2)); B2.gizle(x(1)); ok(B2.liste().length === 2 && B2.gizli(x(1)), 'gizle: tekrar etmez'); B2.gizle(x(1), false); B2.gizle(x(2), false); ok(!(I.DEPO in d), 'göster: liste boşalınca anahtar da gider');
-    for (let i = 0; i < 230; i++) B2.gizle(x(i)); ok(B2.liste().length === I.UST && B2.gizli(x(229)) && !B2.gizli(x(0)), 'en yeni 200'); d[I.DEPO] = '{bozuk'; ok(!B2.liste().length, 'bozuk depo boş sayılır'); d[I.DEPO] = '["<b>",5]'; ok(!B2.liste().length, 'yabancı değer atılır');
+    ok(!B2.gizli(x(1), 'Ad') && !Object.keys(d).length, 'boşta depoya yazmaz'); B2.gizle(x(1), 'Bir'); B2.gizle(x(2), 'İki'); B2.gizle(x(1), 'Bir'); ok(B2.liste().length === 2 && B2.gizli(x(1), 'Bir'), 'gizle: tekrar etmez');
+    ok(B2.gizli(x(9), 'Bir') && B2.gizli(x(1), 'Yeni Ad') && !B2.gizli(x(9), 'Üç'), 'sonraki tabloda adla, aynı tabloda ad değişse de özetle gizli'); B2.gizle(x(9), 'Bir', false); B2.gizle(x(2), 'İki', false); ok(!(I.DEPO in d), 'göster: başka tablodan da açılır, liste boşalınca anahtar gider');
+    B2.gizle(x(3), 'Tırmanıcı'); ok(B2.gizli(x(3), 'Tırmanıcı') && !B2.gizli(x(4), 'Tırmanıcı'), 'ortak ad yalnız özetle gizlenir'); B2.gizle(x(3), 'Tırmanıcı', false);
+    for (let i = 0; i < 230; i++) B2.gizle(x(i), 'Ad ' + i); ok(B2.liste().length === I.UST && B2.gizli(x(229), 'q') && !B2.gizli(x(0), 'Ad 0'), 'en yeni 200'); d[I.DEPO] = '{bozuk'; ok(!B2.liste().length, 'bozuk depo boş sayılır'); d[I.DEPO] = '["<b>",5,{"k":"z","a":"b"}]'; ok(!B2.liste().length, 'yabancı değer atılır');
     kod = [200]; ok(await B2.bildir('h-1', x(1)) === 'tamam' && JSON.stringify(JSON.parse(giden[0][1].body)) === JSON.stringify({ tahta: 'h-1', kim: x(1) }), 'bildir: yalnız tahta ve kim gider'); kod = [429]; ok(await B2.bildir('h-1', x(1)) === 'cok', '429');
     giden = []; kod = [401, 200]; ok(await B2.bildir('h-1', x(1)) === 'tamam' && giden.length === 2 && oturum.bitis === 0, '401: belge bir kez yenilenir'); giden = []; kod = [401, 401, 200]; ok(await B2.bildir('h-1', x(1)) === 'olmadi' && giden.length === 2, 'iki 401: vazgeçer');
     for (const k of [404, 503, 'ag']) { kod = [k]; ok(await B2.bildir('h-1', x(1)) === 'olmadi', 'hata sessiz: ' + k); }

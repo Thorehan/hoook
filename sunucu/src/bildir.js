@@ -9,9 +9,10 @@ export const TAHTA = /^[hg]-\d{4}-\d{2}-\d{2}$/;
 const KIM = /^[0-9a-f]{16}$/, GUN = 864e5;
 const json = (veri, kod) => new Response(JSON.stringify(veri), { status: kod || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
-// Aynı oyuncu her hafta aynı özeti alır (yoksa cihazdaki gizleme her hafta düşerdi). Firebase kimliği 28 rastgele harf: özetten geri bulunamaz.
-export async function kimOzet(uid) {
-  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hoook-ad:' + uid));
+// Özet tahtaya göre tuzlu: aynı oyuncu her günde ve haftada başka özet alır, özetle tablolar arasında izlenemez. Firebase kimliği 28 rastgele harf:
+// özetten geri bulunamaz, gizli değer gerekmez. Cihazdaki gizleme yeni tabloda adla sürer (js/bildir.js).
+export async function kimOzet(uid, tahta) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hoook-ad:' + tahta + ':' + uid));
   return Array.from(new Uint8Array(h).slice(0, 8), b => b.toString(16).padStart(2, '0')).join('');
 }
 let varMi = false;
@@ -25,7 +26,7 @@ export async function satirlar(env, tahta, n, kim) {
   const g = await bildirVar(env);
   const r = (await env.DB.prepare(g ? 'SELECT s.uid, s.ad, s.puan, s.metre, g.uid AS gizli FROM skorlar s LEFT JOIN ad_gizli g ON g.uid = s.uid WHERE s.tahta = ? ORDER BY s.puan DESC, s.zaman ASC LIMIT ?'
     : 'SELECT uid, ad, puan, metre FROM skorlar WHERE tahta = ? ORDER BY puan DESC, zaman ASC LIMIT ?').bind(tahta, n).all()).results || [];
-  return Promise.all(r.map(async x => Object.assign({ ad: x.gizli ? VARSAYILAN : x.ad, puan: x.puan, metre: x.metre }, kim && g ? { kim: await kimOzet(x.uid) } : {})));
+  return Promise.all(r.map(async x => Object.assign({ ad: x.gizli ? VARSAYILAN : x.ad, puan: x.puan, metre: x.metre }, kim && g ? { kim: await kimOzet(x.uid, tahta) } : {})));
 }
 // sinir: { bak(anahtar), say(anahtar) } → index.js'in 10 dakikalık sayaçları (deneme sayısı; aşağıdaki günlük sınır kabul edilen bildirimleri sayar)
 export async function adBildir(istek, env, dogrula, simdi, sinir) {
@@ -34,13 +35,13 @@ export async function adBildir(istek, env, dogrula, simdi, sinir) {
   let b; try { const ham = await istek.text(); if (ham.length > 512) return json({ hata: 'büyük' }, 413); b = JSON.parse(ham); } catch (e) { return json({ hata: 'gövde' }, 400); }
   if (!b || !TAHTA.test(String(b.tahta || '')) || !KIM.test(String(b.kim || ''))) return json({ hata: 'değer' }, 400);
   if (!await bildirVar(env)) return json({ hata: 'yakinda' }, 503);
-  if (b.kim === await kimOzet(uid)) return json({ hata: 'kendin' }, 400);
+  if (b.kim === await kimOzet(uid, b.tahta)) return json({ hata: 'kendin' }, 400);
   const anahtar = 'bildir:' + uid;
   if (await sinir.bak(anahtar)) return json({ hata: 'cok' }, 429);
   await sinir.say(anahtar);
   // Hedef ve adı istemciden alınmaz: sunucu kendi sıralamasında arar
   const L = (await env.DB.prepare('SELECT uid, ad FROM skorlar WHERE tahta = ? ORDER BY puan DESC, zaman ASC LIMIT ?').bind(b.tahta, AYAR.liste).all()).results || [];
-  let h = null; for (const x of L) if (await kimOzet(x.uid) === b.kim) { h = x; break; }
+  let h = null; for (const x of L) if (await kimOzet(x.uid, b.tahta) === b.kim) { h = x; break; }
   if (!h) return json({ hata: 'yok' }, 404);
   const eski = await env.DB.prepare('SELECT ad FROM ad_bildirim WHERE hedef = ? AND bildiren = ?').bind(h.uid, uid).first();
   if (eski) { // aynı kişi aynı oyuncuyu bir kez sayar; ad değiştiyse yeni adı görürüz
