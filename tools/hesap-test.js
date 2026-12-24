@@ -15,7 +15,7 @@ const oz = (bolum, ek) => Object.assign({ bolum, yildiz: bolum * 2, oyun: T, bic
 const say = (t, q) => db.prepare('SELECT COUNT(*) AS n FROM ' + t + (q ? ' WHERE ' + q : '')).get().n;
 const doldur = u => { // bütün tablolarda bu kimlikle birer satır
   db.exec(`INSERT INTO skorlar VALUES ('h-2026-12-21','${u}','Ad',10,1,1); INSERT INTO gonderim VALUES ('${u}',${T}),('olay:${u}',${T}); INSERT INTO olay_oyuncu VALUES ('2026-12-23','${u}'); INSERT INTO oda_sinir VALUES ('kur:${u}',1,1);
-    INSERT INTO tirman_rank (uid,sezon,puan,mac,guncel) VALUES ('${u}','2026-12',300,5,${T}); INSERT INTO tirman_sayac (uid,mac,galip,en_seri,temiz,hizli,guncel) VALUES ('${u}',5,3,2,1,44.5,${T}); INSERT INTO tirman_odul VALUES ('${u}','deneme-odul',1,${T}); INSERT OR REPLACE INTO abone_uid VALUES ('${u}','g:deneme-${u}',${T});`); };
+    INSERT INTO tirman_rank (uid,sezon,puan,mac,guncel) VALUES ('${u}','2026-12',300,5,${T}); INSERT INTO tirman_sayac (uid,mac,galip,en_seri,temiz,hizli,guncel) VALUES ('${u}',5,3,2,1,44.5,${T}); INSERT INTO tirman_odul VALUES ('${u}','deneme-odul',1,${T}); INSERT OR REPLACE INTO ad_bildirim VALUES ('${u}','${u}-dost','Ad',${T}); INSERT OR REPLACE INTO ad_gizli VALUES ('${u}',${T}); INSERT OR REPLACE INTO abone_uid VALUES ('${u}','g:deneme-${u}',${T});`); };
 (async () => {
   const bol = async (ad, f) => { try { await f(); } catch (e) { ok(false, ad + ': ' + (e.message || e)); } }, tabloVar = (d, t) => !!d.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t);
   // ---------- kapı ----------

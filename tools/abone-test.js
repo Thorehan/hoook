@@ -102,7 +102,7 @@ const jws = o => 'x.' + Buffer.from(JSON.stringify(o)).toString('base64url') + '
     ok(await A.GERCEK.google.anahtar('a'.repeat(40)) !== null && await A.GERCEK.google.anahtar('kötü belge') === null && await A.GERCEK.apple.anahtar('2000000123456789') === 'a:2000000123456789' && await A.GERCEK.apple.anahtar("1' OR 1") === null, 'gerçek belge biçimleri');
   });
   await bol('göç 008', async () => {
-    const y = yer(), sq = oku('sunucu/goc/008-abonelik.sql'), g = f => f.slice(f.indexOf('CREATE TABLE IF NOT EXISTS abone (')).trim(); ok(g(oku('sunucu/schema.sql')) === g(sq) && g(sq).length > 400, 'schema.sql ile göç 008 aynı'); await y.dogrula('a', await belge()); y.db.exec(sq); y.db.exec(sq); ok(y.say('abone') === 1, 'ikinci kez çalışırsa veri kalır'); ok(!/\b(DROP|DELETE|ALTER)\b/.test(sq.replace(/--.*$/gm, '')), 'yalnız ekler'); ok(H.UID_TABLO.some(t => t[0] === 'abone_uid'), 'hesap silme listesinde');
+    const y = yer(), sq = oku('sunucu/goc/008-abonelik.sql'), g = f => f.slice(f.indexOf('CREATE TABLE IF NOT EXISTS abone (')).trim(); ok(g(oku('sunucu/schema.sql').split('\n\n-- Göç 009')[0]) === g(sq) && g(sq).length > 400, 'schema.sql ile göç 008 aynı'); await y.dogrula('a', await belge()); y.db.exec(sq); y.db.exec(sq); ok(y.say('abone') === 1, 'ikinci kez çalışırsa veri kalır'); ok(!/\b(DROP|DELETE|ALTER)\b/.test(sq.replace(/--.*$/gm, '')), 'yalnız ekler'); ok(H.UID_TABLO.some(t => t[0] === 'abone_uid'), 'hesap silme listesinde');
   });
 
   // ---------- istemci: js/pass.js hak kuralları ----------

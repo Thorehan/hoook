@@ -3250,3 +3250,13 @@ button.hs-kart[aria-checked="true"]::after { border: 6px solid #ffd36a; }
 .hs-don { align-self: center; width: 34px; height: 34px; margin: 8px 0; border-radius: 50%; border: 3px solid rgba(255, 214, 150, .22); border-top-color: #ffcf7a; animation: hsDon 1s linear infinite; }
 @keyframes hsDon { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .hs-don { animation-duration: 3s; } }
+
+/* ---------- v0.99.178 (Görev 81): sıralamada adı bildir ya da gizle, yalnız ?bildir=1 (js/bildir.js). Satırın tamamı dokunma alanı; listede sağ kenarda üç küçük nokta ---------- */
+#ekYarisma li.sr-bl { position: relative; }
+#ekYarisma li.sr-bl > button.sr-bil { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; box-shadow: none; transform: none; }
+#ekYarisma .sr-liste li.sr-bl { padding-right: 20px; }
+#ekYarisma .sr-liste li.sr-bl > button.sr-bil::after { content: ''; position: absolute; right: 9px; top: 50%; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: currentColor; color: rgba(255, 236, 210, .5); box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor; }
+#ekYarisma li.sr-gizli .sr-ad { font-style: italic; opacity: .75; }
+#ekYarisma .sr-p.sr-gizli .sr-ad { white-space: normal; } /* kürsü dar: iki satıra sığar, kesilmez */
+.ad-kural { display: block; margin: 8px 0 0; color: var(--s-soluk); font: 600 13px/18px var(--font-metin); text-align: left; }
+.tk-form .ad-kural { color: var(--tk-soluk); }

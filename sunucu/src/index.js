@@ -1,7 +1,8 @@
 // Kuyu · skor sunucusu (Cloudflare Worker + D1). Kurulum: docs/online-kurulum.md
 //
 // Uçlar:
-//   GET  /tablo?tahta=h-2026-11-23&n=100   → { satirlar: [{ ad, puan, metre }], toplam }   (giriş gerekmez)
+//   GET  /tablo?tahta=h-2026-11-23&n=100   → { satirlar: [{ ad, puan, metre }], toplam }   (giriş gerekmez; &kim=1: satırın kısa özeti, bildir.js)
+//   POST /ad/bildir { tahta, kim }         → { ok }                                     (sıralamadaki adı bildirme; bildir.js, göç 009)
 //   POST /skor  { tahta, ad, puan, metre } → { yazildi, sira, toplam, puan }             (Firebase kimlik belgesi gerekir)
 //   POST /olay  { sayaclar: [[tur, bolum, sayi, sure, ilerleme], …] } → { ok }         (ölçüm; kimlik gerekir, 20 sn'de bir)
 //
@@ -22,6 +23,7 @@ import { hesapYol, hesapTemizle } from './hesap.js';
 import { tabloVar, rankOku, gecenOku, sezonAy, gorunum } from './tirman-rank.js';
 import { golgeOku } from './golge.js';
 import { aboneYol, aboneGunluk } from './abone.js'; // göç 008 (İstişare 13)
+import { satirlar, adBildir, bildirTemizle } from './bildir.js'; // göç 009 (Görev 81)
 import { odulVar, kazanOku, odulAktar, odulTemizle } from './tirman-odul.js';
 
 const TAHTA = /^[hg]-\d{4}-\d{2}-\d{2}$/;
@@ -56,9 +58,9 @@ async function tablo(url, env) {
   const tahta = url.searchParams.get('tahta') || '';
   if (!TAHTA.test(tahta)) return json({ hata: 'tahta' }, 400);
   const n = Math.max(1, Math.min(200, Math.floor(+url.searchParams.get('n') || 100)));
-  const r = await env.DB.prepare('SELECT ad, puan, metre FROM skorlar WHERE tahta = ? ORDER BY puan DESC, zaman ASC LIMIT ?').bind(tahta, n).all();
+  const L = await satirlar(env, tahta, n, url.searchParams.get('kim') === '1');
   const t = await env.DB.prepare('SELECT COUNT(*) AS n FROM skorlar WHERE tahta = ?').bind(tahta).first();
-  return json({ satirlar: r.results || [], toplam: t ? t.n : 0 });
+  return json({ satirlar: L, toplam: t ? t.n : 0 });
 }
 
 async function skor(istek, env, dogrula, simdi) {
@@ -161,6 +163,7 @@ async function temizle(env, simdi, zorla) {
   let aktarildi = true; // v0.99.128 (Görev 51): silinecek rank satırlarının kazandırdığı ödüller önce kalıcı tabloya geçer; geçmediyse o satırlar silinmez
   try { await odulAktar(env, eski, simdi); } catch (e) { aktarildi = false; hata++; }
   try { await odulTemizle(env, simdi); } catch (e) { hata++; }
+  try { await bildirTemizle(env, simdi); } catch (e) { hata++; } // göç 009: 60 günden eski ad bildirimleri
   try { await hesapTemizle(env, simdi); } catch (e) { hata++; } // göç 006: 30 günü dolan çakışma yedekleri
   for (const [sql, v] of [
     ['DELETE FROM olay_oyuncu WHERE gun < ?', sinir],
@@ -231,6 +234,12 @@ async function odaKur(istek, env, dogrula, simdi) {
   await env.DB.prepare('DELETE FROM oda WHERE bitis < ?').bind(simdi).run();
   await env.DB.prepare('DELETE FROM oda_sinir WHERE pencere < ?').bind(pencere - 1).run();
   return json({ kod, token });
+}
+// Adı bildirme (bildir.js): oyuncu başına 10 dakikada 15 deneme
+async function bildirYol(istek, env, dogrula, simdi) {
+  await odaTabloKur(env);
+  const pencere = Math.floor(simdi / PENCERE);
+  return adBildir(istek, env, dogrula, simdi, { bak: a => sinirBak(env, a, pencere, KURMA_UST), say: a => sinirSay(env, a, pencere) });
 }
 // Koda katılma kapısı (hem GET /oda/<kod> hem WebSocket): null → geçebilir, değilse hata yanıtı
 export async function odaKapi(istek, env, kod, simdi) {
@@ -306,6 +315,7 @@ export async function isle(istek, env, ek) {
     else if (istek.method === 'POST' && url.pathname === '/oda') yanit = await odaKur(istek, env, dogrula, simdi);
     else if (istek.method === 'GET' && odaYol) yanit = (await odaKapi(istek, env, odaYol[1], simdi)) || json({ var: true });
     else if (istek.method === 'GET' && url.pathname === '/tablo') yanit = await tablo(url, env);
+    else if (istek.method === 'POST' && url.pathname === '/ad/bildir') yanit = await bildirYol(istek, env, dogrula, simdi);
     else if (istek.method === 'POST' && url.pathname === '/skor') yanit = await skor(istek, env, dogrula, ek.simdi || Date.now());
     else if (istek.method === 'POST' && url.pathname === '/olay') yanit = await olay(istek, env, dogrula, ek.simdi || Date.now());
     else yanit = json({ hata: 'yok' }, 404);

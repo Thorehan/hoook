@@ -173,6 +173,8 @@ Reklam metni (§7–8) ayrı: [gizlilik-reklamli-taslak.md](gizlilik-reklamli-ta
 
 ## 6 · Sıralamadaki adı bildirme ve gizleme
 
+> **v0.99.178 (Görev 81):** en sade hâli `?bildir=1` arkasında, Worker kodu ve göç **009** hazır, dağıtılmadı. Yalnız Sıralama; oda, canlı maç ve süzgecin yeni dilleri yok. Güncel hâl: [ad-bildirme.md](../ad-bildirme.md).
+
 **Karar (Törehan, 24/12/2026):** ilk sürümden önce küçük bir çözüm. **Neden:** oyuncunun yazdığı ad başkalarına görünüyor: sıralamada, koşu sonundaki skor tablosunda, odada ve canlı maçta.
 
 **Mağazalar ne istiyor** (24/12/2026'da okundu)

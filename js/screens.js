@@ -1641,8 +1641,10 @@
     srDurum(null);
     var ben = t.ben, benSira = ben && !ben.eski ? ben.sira : 0, n = Math.min(50, t.satirlar.length);
     pod.hidden = false;
-    for (var i = 0; i < Math.min(3, n); i++) pod.appendChild(podyumEtiket(i + 1, t.satirlar[i], benSira === i + 1, tur));
-    for (i = 3; i < n; i++) liste.appendChild(tabloSatir(i + 1, t.satirlar[i], benSira === i + 1, tur));
+    var BL = window.KuyuBildir && window.KuyuBildir.ACIK ? window.KuyuBildir : null; // v0.99.178 (Görev 81): adı bildir ya da gizle, yalnız ?bildir=1
+    function ekle(yer, e, i) { if (BL) BL.satir(e, t.satirlar[i], benSira === i + 1, T[tur]); yer.appendChild(e); }
+    for (var i = 0; i < Math.min(3, n); i++) ekle(pod, podyumEtiket(i + 1, t.satirlar[i], benSira === i + 1, tur), i);
+    for (i = 3; i < n; i++) ekle(liste, tabloSatir(i + 1, t.satirlar[i], benSira === i + 1, tur), i);
     benCiz(tur, ben);
   }
   function tabloCiz(zorla) {
@@ -3915,6 +3917,7 @@
     if (gB) { G.gecisAtla(); return true; } // v0.99.74: OYNA geçişi sürerken geri: geçiş biter
     if (pencereAcik('videoKatman')) { if (videoAcik) videoAcik.iptal(); else videoTamam(); return true; } // geri: video sürerken keser (ödül yok), onayda Tamam gibi // v0.96: geri videoyu keser, ödül yok
     if (window.KuyuHesapEkran && window.KuyuHesapEkran.geri()) return true; // v0.99.141
+    if (window.KuyuBildir && window.KuyuBildir.ACIK && window.KuyuBildir.geri()) return true; // v0.99.178
     if (window.KuyuTakim && window.KuyuTakim.geri()) return true; // v0.99.148
     if (pencereAcik('kutuKatman')) { if ($('kutuSahne').classList.contains('acik')) kutuKapat(); else kutuAcilsin(); return true; }
     if (pencereAcik('secimKatman')) { pencereKapat('secimKatman'); return true; }

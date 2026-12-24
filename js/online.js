@@ -189,7 +189,7 @@
   // İlk n satır (en yüksek puan önce). Dizi; ayrıca .toplam (tahtadaki oyuncu sayısı) ve .sen (son gönderimin sırası).
   function tablo(tahta, n) {
     if (!acik()) return Promise.reject(new Error('online kapalı'));
-    return getir(adres('/tablo?tahta=' + encodeURIComponent(tahta) + '&n=' + (n || 100)), { method: 'GET' }).then(function (y) {
+    return getir(adres('/tablo?tahta=' + encodeURIComponent(tahta) + '&n=' + (n || 100) + (root.KuyuBildir && root.KuyuBildir.ACIK ? '&kim=1' : '')), { method: 'GET' }).then(function (y) {
       if (y.kod !== 200) throw new Error('sunucu ' + y.kod);
       var rows = Array.isArray(y.veri.satirlar) ? y.veri.satirlar : [];
       rows.toplam = +y.veri.toplam || rows.length; rows.sen = sonSen[tahta] || null;
@@ -212,7 +212,7 @@
         for (var i = 0; i < rows.length; i++) if (temizAd(rows[i].ad) === temizAd(b.ad) && +rows[i].puan === +b.puan) { ben = { sira: i + 1, ad: b.ad, puan: b.puan, eski: false }; break; }
         if (!ben) ben = { sira: b.sira, ad: b.ad, puan: b.puan, eski: true };
       }
-      return { satirlar: rows.map(function (r) { return { ad: temizAd(r.ad), puan: +r.puan || 0, metre: +r.metre || 0 }; }), toplam: Math.max(rows.toplam || 0, ben ? ben.sira : 0), ben: ben };
+      return { satirlar: rows.map(function (r) { var s = { ad: temizAd(r.ad), puan: +r.puan || 0, metre: +r.metre || 0 }; if (r.kim) s.kim = String(r.kim); return s; }), toplam: Math.max(rows.toplam || 0, ben ? ben.sira : 0), ben: ben };
     });
   }
   // Listedeki yerin: { sira (1'den), toplam, liste: ilk 'ust' satır + sen }. Sıra sunucunun son gönderimde verdiğidir
