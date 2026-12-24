@@ -4597,8 +4597,9 @@
       .sort(function (a, b) { return a.fiyat - b.fiyat; })[0];
     if (!aday) return '';
     var renk = aday.renk === 'gokkusagi' ? 'conic-gradient(#ff5d5d, #ffd35d, #7ce36a, #5dd6ff, #9b6bff, #ff5d5d)' : aday.renk === 'atki' ? scarfCol() : /^#/.test(aday.renk) ? aday.renk : 'radial-gradient(circle at 40% 35%, #fff0a0, #ff7a2f 70%)';
+    var rs = window.KuyuScreens && window.KuyuScreens.esyaResim ? window.KuyuScreens.esyaResim(aday.id) : null; // v0.99.174: eşyanın kendi çizimi (eskiden yalnız renk dairesi)
     return '<button type="button" class="dolap-kisayol" id="dolapKisaBtn" data-urun="' + aday.id + '">' +
-      '<span class="renk" style="background:' + renk + '" aria-hidden="true"></span>' +
+      (rs ? '<img class="esya" src="' + rs + '" alt="">' : '<span class="renk" style="background:' + renk + '" aria-hidden="true"></span>') +
       '<span><small>' + dl('Market\'te yeni') + (S2() ? ' · ' + dl(EKO.TURLER[aday.tur]).toLocaleLowerCase(dlYer()) : '') + '</small>' + (S2() ? dl('{ad} alınabilir', { ad: aday.ad }) : dl('{ad} {tur} alınabilir', { ad: aday.ad, tur: dl(EKO.TURLER[aday.tur]).toLocaleLowerCase(dlYer()) })) + '</span><em>›</em></button>';
   }
   function dolapKisaBagla() {

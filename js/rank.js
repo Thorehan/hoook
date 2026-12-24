@@ -32,14 +32,29 @@
     if (!r || typeof r !== 'object' || r.sezon !== SEZON) return yeni(ay);
     var y = yeni(); for (var k in y) if (typeof r[k] !== typeof y[k] || (Array.isArray(y[k]) && !Array.isArray(r[k]))) r[k] = y[k];
     if (r.puan < 0) r.puan = 0;
-    if (ay) { if (!r.ay) r.ay = ay; else if (ay > r.ay) sezonGec(r, ay); } // yalnız ileri (v0.99.171): saat ya da saat dilimi geri gidince kademe düşmez, sezon altını yeniden yazılmaz
+    if (ay) { if (!r.ay) r.ay = ay; else if (ay > r.ay) sezonGec(r, ay); else if (ay >= EN_ERKEN && ayNo(r.ay) - ayNo(ay) >= 2) geriAc(r, ay); } // yalnız ileri (v0.99.171; aylarca ileri kaçan saat düzelince geriAc, v0.99.174): saat ya da saat dilimi geri gidince kademe düşmez, sezon altını yeniden yazılmaz
     return r;
+  }
+  // Saat aylarca ileri alınmış, sonra düzelmiş (pass.js ile aynı kural: en az 2 ay). Erken kapanan sezonlar geri açılır: kademe düşüşü geri
+  // alınır, arada kazanılan ve kaybedilen puan ve maçlar eklenir. Alınmamış erken ödül silinir; alınmış olan durur, o ayın ödülü bir daha yazılmaz.
+  var EN_ERKEN = '2026-12'; // bundan eski ay: cihazın saati bozuk
+  function ayNo(ay) { return +ay.slice(0, 4) * 12 + +ay.slice(5, 7); }
+  function geriAc(r, ay) {
+    for (var h; (h = r.gecmis[r.gecmis.length - 1]) && h.ay >= ay;) {
+      r.gecmis.pop();
+      r.puan = Math.max(0, h.puan + r.puan - KADEMELER[yeniBaslangic(h.kademe)].esik);
+      r.enIyi = Math.max(h.enIyi, kademe(r.puan));
+      r.mac += h.mac || 0; r.galip += h.galip || 0; r.gorev += h.gorev || 0;
+      r.yenik = Math.max(0, r.mac - r.galip - r.ber);
+    }
+    r.odul = r.odul.filter(function (o) { return o.durum !== 'bekliyor' || o.ay < ay; });
+    r.ay = ay; return r;
   }
   function sezonGec(r, ay) {
     var k = kademe(r.puan);
     r.gecmis.push({ ay: r.ay, kademe: k, enIyi: r.enIyi, puan: r.puan, mac: r.mac, galip: r.galip, gorev: r.gorev });
     if (r.gecmis.length > 24) r.gecmis.shift();
-    if (r.mac > 0) r.odul.push({ ay: r.ay, kademe: r.enIyi, altin: ODUL[r.enIyi], basla: yeniBaslangic(k), durum: 'bekliyor' });
+    if (r.mac > 0 && !r.odul.some(function (o) { return o.ay === r.ay; })) r.odul.push({ ay: r.ay, kademe: r.enIyi, altin: ODUL[r.enIyi], basla: yeniBaslangic(k), durum: 'bekliyor' });
     r.puan = KADEMELER[yeniBaslangic(k)].esik;
     r.enIyi = kademe(r.puan); r.mac = 0; r.galip = 0; r.yenik = 0; r.ber = 0; r.gorev = 0; r.ay = ay;
     return r;

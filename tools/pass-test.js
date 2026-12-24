@@ -353,6 +353,20 @@ bilinenler.forEach(m => console.log(m));
     gez(E.vitrin(g), 'vitrin ' + g); gez(E.haftalikUrun(h), 'hafta ' + h); }
   for (let i = 0; i < 3000; i++) { const y = yeni(); E.kutuAc(y, '2027-02-10', 'pass', rnd); y.dolap.sahip.forEach(id => kutudan.add(id)); }
   ok(gorulen.size > 25 && kutudan.size > 40 && !cikan.length && ![...kutudan].some(id => SZ.has(id)), 'sezon dışı satış yok: vitrin ' + gorulen.size + ', kutu ' + kutudan.size + ' çeşit ' + cikan.slice(0, 3)); }
+// ---------- rank: saat aylarca ileri kaçıp düzelince (K3'ün eşi, v0.99.174) ----------
+{ const kur = (puan, mac) => { const r = R.duzelt(null, '2027-01'); r.puan = puan; r.enIyi = R.kademe(puan); r.mac = mac; r.galip = mac; return r; }, al = r => { let n = 0, a; while ((a = R.odulAl(r))) n += a; return n; };
+  let r = kur(1500, 9), z = kopya(r); R.duzelt(r, '2027-06'); ok(r.puan === 1000, 'saat Haziran: kademe düştü'); R.duzelt(r, '2027-01');
+  ok(r.ay === '2027-01' && r.puan === 1500 && r.enIyi === z.enIyi && r.mac === 9 && r.galip === 9 && !r.gecmis.length && !r.odul.length, 'saat düzelince Ocak kaldığı yerden: puan, maç, geçmiş; bekleyen erken ödül silindi ' + JSON.stringify(r));
+  R.duzelt(r, '2027-02'); ok(r.puan === 1000 && r.odul.length === 1 && al(r) === R.ODUL[4], 'gerçek Şubat: bir düşüş, bir ödül');
+  // ödül yanlış ayda alınmışsa bir daha verilmez
+  r = kur(1500, 9); R.duzelt(r, '2027-06'); let top = al(r); R.duzelt(r, '2027-01'); R.isle(r, { sonuc: 'galip', rakipGuc: 1000 }); R.duzelt(r, '2027-02'); top += al(r); ok(top === R.ODUL[4] && r.puan === 1000, 'erken alınan Ocak altını Şubat\'ta yeniden verilmez: ' + top);
+  top = 0; r = kur(1500, 9); for (let i = 0; i < 6; i++) { R.duzelt(r, i % 2 ? '2027-01' : '2027-09'); top += al(r); R.isle(r, { sonuc: 'galip', rakipGuc: 1000 }); } ok(top <= R.ODUL[4] + R.ODUL[R.kademe(1525)] && r.puan >= 1500, 'saat gidip geldikçe altın birikmez: ' + top);
+  // arada oynanan maçlar sayılır; iki sıçrama birden geri açılır
+  r = kur(1500, 9); R.duzelt(r, '2027-06'); R.isle(r, { sonuc: 'galip', rakipGuc: 1000 }); R.duzelt(r, '2027-08'); R.duzelt(r, '2027-01'); ok(r.puan === 1525 && r.mac === 10 && r.galip === 10 && !r.gecmis.length, 'Haziran ve Ağustos sıçraması geri açılır, aradaki galibiyet durur: ' + r.puan);
+  // gerçekten biten sezon geri açılmaz; küçük oynamada kural yine yalnız ileri; bozuk (çok eski) saat dikkate alınmaz
+  r = kur(1500, 9); R.duzelt(r, '2027-02'); const sb = kopya(r); R.duzelt(r, '2027-06'); R.duzelt(r, '2027-02'); ok(r.puan === sb.puan && r.gecmis.length === 1 && r.odul.length === 1, 'biten Ocak kapalı kalır, ödülü bekler');
+  z = JSON.stringify(r); R.duzelt(r, '2027-01'); ok(JSON.stringify(r) === z, 'bir ay geri: kayıt değişmez'); R.duzelt(r, '1970-01'); R.duzelt(r, '2026-11'); ok(JSON.stringify(r) === z, 'bozuk saat: kayıt değişmez');
+  r = R.duzelt(null, '2029-05'); r.puan = 300; r.mac = 2; R.duzelt(r, '2027-01'); ok(r.ay === '2027-01' && r.puan === 300 && r.mac === 2, 'ileri saatle başlamış kayıt: puan kalır, ay düzelir'); }
 // ---------- sezonun küçük işareti (v0.99.173): her ayın çizimi var, satırlarda kar tanesi sabit değil ----------
 { const ik = fs.readFileSync(path.join(__dirname, '../js/ikon.js'), 'utf8'), ek = fs.readFileSync(path.join(__dirname, '../js/screens.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '../js/game.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '../js/takim.js'), 'utf8');
   for (const [ay, ad] of [['2026-12', 'kar'], ['2027-01', 'kar'], ['2027-02', 'ors'], ['2027-03', 'cicek'], ['2027-04', 'sezon']]) { const g = P.sezon(ay).simge; ok(g === ad && ik.includes("    '" + g + "': '<svg") && new RegExp('CO = \\{[^\\n]*\\b' + g + ':').test(ik), 'sezon işareti ' + ay + ': ' + g); }

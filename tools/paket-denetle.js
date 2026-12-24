@@ -86,7 +86,7 @@ const koken = (/^KOKENLER = "([^"]*)"/m.exec(oku('sunucu/wrangler.toml')) || [])
 const KOK_L = koken.split(',').map(x => x.trim());
 Object.values(SEMA).map(x => x + '://' + ANA).forEach(k => ok(KOK_L.includes(k), `sunucu/wrangler.toml KOKENLER içinde ${k} yok: pakette sunucu istekleri CORS'a takılır`));
 ok(!KOK_L.some(k => /:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(k) || k.startsWith('http:')), 'KOKENLER içinde geliştirme kökeni var');
-iste(false, 'Worker yeni KOKENLER ile dağıtılmalı (ana oturum; depodan görülemez)');
+// Worker yeni KOKENLER ile 24/12/2026'da dağıtıldı (v0.99.172 dosyalarından; ana oturum doğruladı)
 
 // ---------- 5c) kaydın ikinci kopyası ----------
 const dep = JSON.parse(oku('package.json')).dependencies, kilit = JSON.parse(oku('package-lock.json')).packages;

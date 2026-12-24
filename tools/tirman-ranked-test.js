@@ -320,7 +320,8 @@ async function baytTesti() {
   const kayitsiz = s => s.replace(/  var KY = .*\n/, '').replace(/    \/\/ v0\.99\.\d+ \(Görev 53\).*\n    this\.kayit = .*\n    this\.imza = .*\n/, '').replace(/  \/\/ Canlı tırmanmada \(v0\.99\.\d+\).*\n  Mac\.prototype\.dokun = .*\n/, '').replace(/ if \(this\.kayit[^;]*;/g, '');
   // v0.99.171 (Görev 75): rank'te yalnız ay: sezon geri dönmez, ay anahtarı ve kalan gün Türkiye saatiyle. Bilinen satırlar geri çevrilir; puan, kademe ve güç hesabı donmuş sürümle aynı
   const AY = [
-    ["else if (ay > r.ay) sezonGec(r, ay); } // yalnız ileri (v0.99.171): saat ya da saat dilimi geri gidince kademe düşmez, sezon altını yeniden yazılmaz", "else if (r.ay !== ay) sezonGec(r, ay); }"],
+    [/  \/\/ Saat aylarca ileri alınmış, sonra düzelmiş[^]*?(?=  function sezonGec)/, ''], ["r.mac > 0 && !r.odul.some(function (o) { return o.ay === r.ay; })", 'r.mac > 0'], // v0.99.174: ileri kaçan saat düzelince geriAc
+    [/else if \(ay > r\.ay\) sezonGec\(r, ay\); else if \(ay >= EN_ERKEN[^\n]*geriAc[^\n]*/, "else if (r.ay !== ay) sezonGec(r, ay); }"],
     [/  \/\/ Ay anahtarı ve sezonun kalan günü: Türkiye[^]*?  function kalanGun\(t\) .*\n/, "  // Ay anahtarı ve sezonun kalan günü (yerel takvim; t: Date)\n  function ayAnahtar(t) { var m = t.getMonth() + 1; return t.getFullYear() + '-' + (m < 10 ? '0' : '') + m; }\n  function kalanGun(t) { var son = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(); return son - t.getDate() + 1; }\n"]];
   ok(AY.reduce((x, [y, e]) => x.replace(y, () => e), oku('js/rank.js')) === eskiRank && kayitsiz(oku('js/kapisma.js')).replace(/  Mac\.prototype\.ozet = function \(\) \{\n    var d = AG\.ozet[^]*?\n  \};/, '  Mac.prototype.ozet = function () { return AG.ozet(this.oy.durum()); };') === eskiKap, 'js/rank.js\'te yalnız ay kuralı (v0.99.171); js/kapisma.js\'de yalnız özet (tırmanmada iki sayaç) ve dokunuş kaydı');
   // online kilidi
