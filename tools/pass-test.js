@@ -269,7 +269,7 @@ enVar(P.ON_SEZON.ad);
 d = P.durum(yeni(), '2027-02');
 ok(d.adet === 30 && !d.onSezon && d.gorunum.length === 0 && d.sade === null && d.adimlar.filter(a => a.p[0].t === 'g' && a.p[0].id === null).length === 6, 'Şubat: 6 yer "Yakında", 30 basamak çalışır');
 ok(d.adimlar[29].u.length === 1 && d.adimlar[29].u[0].t === 'al', 'Şubat 30. basamak: rozet yazılmadıysa yalnız altın, boş ödül yok');
-bilinen(d.ad !== 'Sezon', 'içeriksiz ayın adı "Sezon": oyunda "Sezon · Sezon", "Sezon sezonu başladı" / "Season season has started" yazar');
+ok(d.ad === 'Şubat' && P.sezon('2027-12').ad === 'Aralık' && sozluk[d.ad] === 'February', 'içeriksiz ayın adı ayın kendisi ("Şubat sezonu başladı" / "February season has started")');
 
 // ---------- 10. ölçüm olayları ----------
 const tur = /const OLAY_TUR = (\/.*?\/),/.exec(oku('sunucu/src/index.js'));

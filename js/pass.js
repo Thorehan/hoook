@@ -40,8 +40,10 @@
     '2027-01': { ad: 'Buz Feneri', gorunum: ['ip-kuzey', 'bas-kulaklik', 'cerceve-buz', 'yuz-kayak', 'rozet-kar', 'kr-buz'], sade: 'rozet-kar-sade' }
   };
   var ILK_SEZON = '2027-01';
+  // İçeriği yazılmamış ayın adı ayın kendisi ("Şubat sezonu başladı"); İngilizceleri js/dil/en.js'te var
+  var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
   function sezon(ay) {
-    var s = ay < ILK_SEZON ? ON_SEZON : SEZONLAR[ay] || { ad: 'Sezon', gorunum: [] };
+    var s = ay < ILK_SEZON ? ON_SEZON : SEZONLAR[ay] || { ad: AYLAR[+String(ay).slice(5, 7) - 1] || 'Sezon', gorunum: [] };
     return { ay: ay, ad: s.ad, onSezon: !!s.onSezon, adet: s.adet || ADET, gorunum: s.gorunum || [], sade: s.sade || null };
   }
   // n. basamağın ödülleri (dizi). serit: 'u' ücretsiz | 'p' ücretli
