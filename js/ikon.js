@@ -410,7 +410,7 @@
   // Çizimler sayfada bir kez durur (sembol), her simge onu <use> ile gösterir: eski görünüşlerin ".x svg path" renk kuralları içine işlemez.
   var CT = { k: '#160c18', krem: '#f8ead0', kemik: '#cdbda2', bakir: '#d9924b', oyuk: '#6b3416', kor: '#ff7f33', amber: '#ffb648', ates: '#e8f27c', altin: '#f5b93f', buz: '#a9e2f5', yesil: '#a6d96c', su: '#6fd3d0' };
   var CC = AILE !== 'c' ? null : (function () {
-    var KR = CT.krem, BK = CT.bakir, KO = CT.kor, AM = CT.amber, k = CT.k, KAD = 'var(--ik-kademe, ' + CT.bakir + ')', LV = 'var(--ik-levha, ' + CT.bakir + ')'; // üç renk yerinden gelir (css/takim.css): başarımın kademesi, Oyna'nın ve video levhasının zemini
+    var KR = CT.krem, BK = CT.bakir, KO = CT.kor, AM = CT.amber, k = CT.k, KAD = 'var(--ik-kademe, ' + CT.bakir + ')', LV = 'var(--ik-levha, ' + CT.bakir + ')', BOS = '#c2a482'; // üç renk yerinden gelir (css/takim.css): başarımın kademesi, Oyna'nın ve video levhasının zemini
     function n(x) { return +x.toFixed(2); }
     function hat(d, r, w, dis) { return '<g fill="none"><path d="' + d + '" stroke="' + k + '" stroke-width="' + (w + (dis || 5)) + '"/><path d="' + d + '" stroke="' + r + '" stroke-width="' + w + '"/></g>'; } // ip, halka, kanca
     function dolu(d, r, w) { return '<path d="' + d + '" fill="' + r + '" stroke="' + k + '" stroke-width="' + (w || 3) + '"/>'; } // tahta, kumaş
@@ -430,7 +430,7 @@
       ates: hat('M21.500 17C16 5 4 5 5 12s11 9 16.500 5M26.500 17C32 5 44 5 43 12s-11 9-16.500 5', KR, 4) + dolu('M18 12q0-5 6-5t6 5v11H18z', BK) + dolu('M14.500 22.500h19c3.500 9.500-.500 21-9.500 21s-13-11.500-9.500-21z', CT.ates),
       altin: dolu(yuv(24, 24, 20), CT.altin) + ay(iz(yuv(24, 24, 14.5), '#a8661e', 2.4)) + '<path d="M17.500 17.500h13v13h-13z" fill="' + k + '" stroke="' + k + '" stroke-width="2"/>',
       yildiz: dolu(yildiz(24, 25.5, 20, 0.5), AM, 3.4) + ay(iz(isin(24, 25.5, 5, 11, 5, -Math.PI / 2), '#d98a2c', 2)),
-      yildizBos: '<path d="' + yildiz(24, 25.5, 18.5, 0.5) + '" fill="#2a1a14" stroke="#8a6a4a" stroke-width="3.600"/>',
+      yildizBos: '<path d="' + yildiz(24, 25.5, 18.5, 0.5) + '" stroke="' + BOS + '" stroke-width="3.400"/>', // kazanılmamış: içi boş, yalnız kenar (v0.99.169)
       kilit: hat('M14.500 23v-6.500a9.500 9.500 0 0 1 19 0V23', KR, 4.4) + dolu('M9.500 21h29q2.500 0 2.500 2.500v17q0 3.500-3.500 3.500h-27Q7 44 7 40.500v-17Q7 21 9.500 21z', BK) + leke('M24 26.500a4 4 0 0 1 2.200 7.300V39h-4.400v-5.200a4 4 0 0 1 2.200-7.300z'),
       // zaman, ödül, sezon
       saat: dolu('M12 8h24q1 10.500-8.500 16 9.500 5.500 8.500 16H12q-1-10.500 8.500-16Q11 18.500 12 8z', KR) + leke('M15.500 38.500q.5-8.500 8.500-9.500 8 1 8.500 9.500zM18 15h12q-1.500 4.500-6 6.800-4.500-2.300-6-6.800z', KO) + dolu('M8 4h32v6.500H8zM8 37.500h32V44H8z', BK),
@@ -505,6 +505,7 @@
     C.hesap = C.karakter;
     // 20 px ve altı: daha az parça, daha kalın çizgi
     var CK = {
+      yildizBos: '<path d="' + yildiz(24, 25.5, 18, 0.52) + '" stroke="' + BOS + '" stroke-width="5.200"/>',
       karakter: dolu(CIRA, KO, 3.6) + leke(yuv(24, 28, 9.4), KR) + leke(yuv(25.5, 28, 4.8)),
       ates: hat('M20.500 16C15 5 4 6 5 12.500s10 8 15.500 3.500M27.500 16C33 5 44 6 43 12.500s-10 8-15.500 3.500', KR, 4.600) + dolu('M14 19.500h20c3.500 10-.500 24-10 24s-13.500-14-10-24z', CT.ates, 3.6),
       altin: dolu(yuv(24, 24, 19.5), CT.altin, 4) + '<path d="M17 17h14v14H17z" fill="' + k + '"/>',

@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.168)
+## Son durum (v0.99.169)
 
+- **v0.99.169** (24/12/2026, Görev 73 eki, yalnız `?takim=1`): alt panel, yan halkalar ve ayar halkasında simgeler büyüdü (görünen çizim halka boşluğunun %52–60'ı); kazanılmamış yıldız yeniden içi boş çerçeve.
 - **v0.99.168** (24/12/2026, Görev 73, yalnız `?takim=1`): Askıda takımının bütün simgeleri "C · Kuyudan" ailesinde (Törehan 24/12): halka, kanca, ip ve tahtadan kurulu 60 küsur çizim, 20 px ve altı için sade ikincisi. Bütün simge çizimleri tek dosyada (`js/ikon.js`); anahtarsız oyun aynı. Koşu içi sayaçlar, rank ve lig rozetleri, nadirlik işaretleri değişmedi. Örnekler `vitrin/simgeler.html`.
 - **v0.99.167** (24/12/2026): sonuç kartı görevlerin sayfasını bugünkü adıyla söylüyor: "Bugün sayfasında" (EN "on the Today page"). Herkese açık.
 - **v0.99.166** (24/12/2026, Görev 71 ve 72): yalnız vitrin, oyun aynı. Simge ailesi seçildi: C (v0.99.168). **Bekleyen karar (Törehan):** sonuç kartı S1 ya da S2 (`vitrin/sonuc-sade.html`, öneri S2). Takımı herkese açan değişiklik yerel `takim-ac` dalında hazır, yayında değil.

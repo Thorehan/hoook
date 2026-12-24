@@ -68,11 +68,15 @@ ok(typeof yukle(true) === 'string', 'açık: belgeye dokunur (deneme gerçekten 
   { const d4 = s.slice(s.indexOf('.tk-tahta { margin: 14px')); ok(d4.length > 20000 && !/filter: (?!none)/.test(d4), 'uzun listede süzgeç yok'); }
   ok(!/:is\([^()]*::/.test(s), ':is() içinde ::before / ::after yok (tarayıcı kuralı atar)');
   // v0.99.161 (Görev 70): alt panel beş ayrı halka; en az 48 px, işaret iç boşluğun %60'ını geçmez, ana ekranda Oyna dolu turuncu değil
-  { const A = '#altMenu.e2.tk-alt button', ic = (k, h, p) => { const d = px(h, 'width') - 2 * p, w = px(k, 'width'); isaret.push('alt panel ' + px(h, 'width') + ' %' + Math.round(w / d * 100)); ok(w / d > .4 && w / d <= .6, 'alt panel halkası ' + px(h, 'width') + ': işaret %' + Math.round(w / d * 100)); };
-    const h = govde('.oyna-sekme .am-ik', /width: 48px/), o = govde(A + '.oyna-sekme .am-ik', /width: 58px/); ok(h && px(h, 'height') === 48 && o && px(o, 'height') === 58, 'halka 48, Oyna 58 px'); ic(govde('.am-ik svg', /width: 22px/), h, 4.5); ic(govde('.am-ik svg', /width: 27px/), o, 5);
+  // v0.99.169: kutu değil görünen çizim ölçülür (koyu kontur koyu halkada görünmez): çizimin en uzun kenarı / kutu, tarayıcıda getBBox ile ölçüldü. Çizim değişirse özet tutmaz: yeniden ölç.
+  const GORUNEN = { market: [.808, '1d8713bd'], dolap: [.881, 'd694add6'], kupa: [.812, 'e117db83'], profil: [.819, '8191d21c'], oyna: [.731, 'c12a6455'], gunes: [.938, 'ace6bbc8'], ay: [.85, 'fd4a88ff'], takvim: [.819, '57d0ecbc'], ayar: [.843, '27538f52'] };
+  const SIMGE = (() => { const w = { KuyuGorunum: { takim: true } }; new Function('window', oku('js/ikon.js'))(w); return w.KuyuIkon.c; })();
+  const dolu = (ad, a, kutu, bos) => { const o = GORUNEN[a][0] * kutu / bos; isaret.push(ad + ' %' + Math.round(o * 100)); ok(o >= .52 && o <= .605, ad + ': görünen çizim iç boşluğun %' + (o * 100).toFixed(0) + '\'i'); ok(require('crypto').createHash('sha1').update(SIMGE.ciz(a)).digest('hex').slice(0, 8) === GORUNEN[a][1], a + ' çizimi değişmiş: görünen oranı yeniden ölç'); };
+  { const A = '#altMenu.e2.tk-alt button';
+    const h = govde('.oyna-sekme .am-ik', /width: 48px/), o = govde(A + '.oyna-sekme .am-ik', /width: 58px/); ok(h && px(h, 'height') === 48 && o && px(o, 'height') === 58, 'halka 48, Oyna 58 px'); for (const a of ['market', 'dolap', 'kupa', 'profil']) dolu('alt panel ' + a, a, px(govde('.am-ik svg', /width: 26px/), 'width'), 48 - 2 * 4.5); dolu('alt panel oyna', 'oyna', px(govde('.am-ik svg', /width: 37px/), 'width'), 58 - 2 * 5);
     ok(/\.tk-alt:not\(\.ana\) button\.oyna-sekme \.am-ik,[^{]*\{[^}]*#ff8a45/.test(s) && /classList\.toggle\('ana', id === 'ekAna'\)/.test(oku('js/screens.js')), 'Oyna yalnız ana ekran dışında dolu turuncu'); ok(!/#altMenu(?!\.e2\.tk-alt)[^{]*\{[^}]*background/.test(s), 'eski kiriş kuralı kalmadı'); }
   // v0.99.162 (Dilim 7a): ana ekranın halkaları, kart kabı bir kez tanımlı, bulanık gölge yok (uzun listede kaydırma), nadirlik rengi değişmez
-  koy('yan kısayol', px(govde('.e-mdl .e-daire', /width: 64px/), 'width'), px(govde('.e-daire > svg', /width: 24px/), 'width')); koy('ayar halkası', 44 + 10, px(govde('.cark-btn > svg', /width/), 'width'));
+  for (const a of ['gunes', 'ay', 'dolap', 'takvim']) dolu('yan ' + a, a, px(govde('.e-daire > svg', /width: 26px/), 'width'), TK.bosluk('genis', px(govde('.e-mdl .e-daire', /width: 64px/), 'width'))); dolu('ayar halkası', 'ayar', px(govde('.cark-btn > svg', /width/), 'width'), TK.bosluk('genis', 44 + 10));
   { const d7 = s.slice(s.indexOf(':is(.tk-kart,'), s.indexOf('html.takim #thKat')); ok((d7.match(/:is\(\.tk-kart, /g) || []).length === 2 && /\.tk-kart\.los/.test(d7) && /\.tk-kart\.sec/.test(d7) && oku('docs/gorsel-dil/askida-takim.md').includes('`.tk-kart`'), 'kart kabı tek yerde tanımlı ve belgede');
     ok(!/filter: (?!none)/.test(d7) && !/animation: (?!none|tkSolma)/.test(d7), 'gövdelerde süzgeç ve hareket yok'); ok(!/--c-nd/.test(d7), 'nadirlik rengi değişmez');
     const kart = govde('.k3-kart, .bkart)', /linear-gradient/); ok(kart && !/0 0 \d\dpx|px \d+px \d+px rgba/.test(kart.split('box-shadow')[1]), 'kartta bulanık gölge yok'); }
@@ -170,6 +174,8 @@ ok(D([{ sinif: 'metin-btn', yazi: 'Vazgeç' }, { sinif: 'ana', yazi: 'Kaydet' }]
   for (const a in k.O) ok(E.al(a) === k.O[a] && (k.CO[a] ? /<use href="#ikc-/.test(C.al(a)) : C.al(a) === E.al(a)), 'al ' + a);
   ok(/#ikc-ates-k"/.test(C.svg('ates', '', 16)) && /#ikc-ates"/.test(C.svg('ates', '', 24)) && /#ikc-yildizBos-k/.test(C.yildizlar(0)), '20 px ve altında küçük çizim');
   for (const a of ['carpi', 'bilgi', 'ileri', 'yenile-t', 'h-yenile', 'ok']) ok(k.O[a] && !k.CO[a], 'değişmeyen işaret: ' + a); ok(!Object.keys(k.CAD).some(a => /^(n_|og)|duraklat/.test(a)), 'oyun nesneleri ailede değil');
+  // kazanılmamış yıldız içi boş, yalnız kenar (v0.99.169): "3'te 2" bir bakışta okunur
+  for (const kk of [false, true]) ok(!/fill="#/.test(k.ciz('yildizBos', kk)) && /stroke="#c2a482"/.test(k.ciz('yildizBos', kk)), 'boş yıldız çerçeveli' + (kk ? ', küçük' : ''));
   // tek renk + en çok bir vurgu: dolgu renkleri (hat ve gölge dışında) en çok üç; para birimleri işaretini korur
   const renk = a => [...new Set([...k.ciz(a).matchAll(/fill="(?:var\([^,]+, )?(#[0-9a-f]{6})/g)].map(m => m[1]))]; ok(k.ADLAR.every(a => renk(a).length <= 4), 'renk kalabalığı: ' + k.ADLAR.filter(a => renk(a).length > 4).map(a => a + ' ' + renk(a)));
   ok(!/<(image|text|filter|linearGradient)/.test(k.ADLAR.map(a => k.ciz(a) + k.ciz(a, true)).join('')), 'düz çizim: yazı, resim, geçiş yok');
