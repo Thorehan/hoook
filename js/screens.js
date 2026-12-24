@@ -977,7 +977,7 @@
   // d) kilitli sezon kartı: bu sezonun görünümleri (ön sezonda Ocak'ınkiler), toplamlar, "Mağaza sürümünde" (fiyat yok)
   function passKilitAc() {
     var d = G.passDurum(), S = d.onSezon ? G.passSezon(G.passIlk) : null, gor = S ? S.gorunum : d.gorunum, EK = window.KuyuEkonomi;
-    var al = d.onSezon ? 200 : d.toplamP.al, at = d.onSezon ? 810 : d.toplamP.a;
+    var TP = S ? window.KuyuPass.toplam(S, 'p') : d.toplamP, al = TP.al, at = TP.a;
     $('passKilitMetin').textContent = d.onSezon ? tx('Sezon kartı Ocak\'ta başlıyor: {g} görünüm, {al} altın ve {a} ateşböceği.', { g: gor.length, al: al, a: at })
       : !gor.length ? tx('{ay} sezonu: {al} altın ve {a} ateşböceği ücretli şeritte. Görünümler yakında.', { ay: ayAd(d.ay), al: al, a: at }) // içeriği yazılmamış ay (v0.99.171)
       : tx('{ay} sezonunun {g} görünümü, {al} altın ve {a} ateşböceği ücretli şeritte.', { ay: ayAd(d.ay), g: gor.length, al: al, a: at });

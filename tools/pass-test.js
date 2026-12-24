@@ -318,7 +318,8 @@ SB.gorunum.concat(SB.sade).forEach(id => { const it = E.item(id); ok(it.etkinlik
 // K2: gerçek passKilitAc 1 Şubat'ta "0 görünüm" ya da Ocak metni yazmaz
 { const g = /  function passKilitAc\(\) \{[\s\S]*?\n  \}/.exec(ekran.replace(/\r/g, ''))[0], el = {}, kutu = id => el[id] = el[id] || { focus() {} };
   const tx = (m, v) => m.replace(/\{(\w+)\}/g, (_, a) => v && v[a] != null ? v[a] : '');
-  const yaz = ay => { new Function('G', 'window', '$', 'tx', 'ayAd', 'resim', 'IK', 'KAR_SVG', 'pencereAc', g + '; passKilitAc();')({ passDurum: () => P.durum(yeni(), ay), passSezon: P.sezon, passIlk: P.ILK_SEZON }, { KuyuEkonomi: E }, kutu, tx, a => a, () => '', { svg: () => '' }, '', () => {}); return el; };
+  const yaz = ay => { new Function('G', 'window', '$', 'tx', 'ayAd', 'resim', 'IK', 'KAR_SVG', 'pencereAc', g + '; passKilitAc();')({ passDurum: () => P.durum(yeni(), ay), passSezon: P.sezon, passIlk: P.ILK_SEZON }, { KuyuEkonomi: E, KuyuPass: P }, kutu, tx, a => a, () => '', { svg: () => '' }, '', () => {}); return el; };
+  ok(/6 görünüm, 200 altın ve 960 ateşböceği/.test(yaz('2026-12').passKilitMetin.textContent), 'ön sezonda kilit kartı toplamı tablodan: ' + el.passKilitMetin.textContent);
   const m = yaz('2027-02').passKilitMetin.textContent, iz = el.passKilitIzgara.innerHTML;
   ok(/^2027-02 sezonunun 6 görünümü/.test(m) && !/\b0 görünüm/.test(m) && !/Ocak/.test(m), 'Şubat kilit kartı metni: ' + m);
   ok((iz.match(/data-kol=/g) || []).length === 6 && !/Yakında/.test(iz) && SB.gorunum.every(id => iz.includes('data-kol="' + id + '"')), 'Şubat kilit kartında altı görünüm'); }
