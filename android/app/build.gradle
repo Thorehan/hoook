@@ -13,8 +13,9 @@ android {
     defaultConfig {
         applicationId "com.fundaymorninggames.hoook"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 99064
-        versionName "0.99.64"
+        targetSdkVersion rootProject.ext.targetSdkVersion // şablonda yazmıyordu; AGP'nin öntanımlısına bırakılmaz (Play hedef API şartı)
+        versionCode 99169
+        versionName "0.99.169"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

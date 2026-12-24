@@ -46,11 +46,16 @@
 
     function reklamBitti() { if (durum === 'gosteriliyor') { durum = 'bos'; aktif = null; o.haber('bitti'); yukle(); } }
 
+    // Sıra: rıza (UMP) → iOS izleme izni → SDK başlatma → ilk yükleme. Rıza durumu öğrenilemezse (ör. ilk açılış çevrimdışı) ya da
+    // canRequestAds false ise SDK başlatılmaz, reklam istenmez; sonraki baslat() ya da goster() yeniden sorar. Dönüş: reklam istenebilir mi.
     function baslat() {
       if (baslatSozu) return baslatSozu;
-      baslatSozu = sozVer(AM.initialize({ initializeForTesting: KIMLIK.test, tagForChildDirectedTreatment: AYAR.cocuk, tagForUnderAgeOfConsent: AYAR.rizaYasiAlti, maxAdContentRating: AYAR.icerik }))
-        .then(function () { return riza(AM, plat); }, function () { return riza(AM, plat); })
-        .then(function () { yukle(); return true; });
+      baslatSozu = riza(AM, plat).then(function (izinli) {
+        if (!izinli) { baslatSozu = null; return false; }
+        return Promise.resolve().then(function () {
+          return AM.initialize({ initializeForTesting: KIMLIK.test, tagForChildDirectedTreatment: AYAR.cocuk, tagForUnderAgeOfConsent: AYAR.rizaYasiAlti, maxAdContentRating: AYAR.icerik });
+        }).then(function () { yukle(); return true; }, function () { baslatSozu = null; return false; }); // içerik tavanı ayarlanamadıysa reklam istenmez
+      });
       return baslatSozu;
     }
     // Arkada bir sonraki reklamı hazırlar. Çevrimdışıysa denemez (gösterirken yeniden dener).
@@ -75,7 +80,7 @@
       bitti = birKez(bitti);
       if (durum === 'gosteriliyor') return bitti('yuklenemedi'); // aynı anda ikinci reklam yok
       if (!o.cevrimici()) return bitti('yuklenemedi');
-      baslat().then(hazirBekle).then(function (ok) {
+      baslat().then(function (izinli) { return izinli ? hazirBekle() : false; }).then(function (ok) {
         if (!ok || durum !== 'hazir') return bitti('yuklenemedi');
         durum = 'gosteriliyor'; aktif = { bitti: bitti }; o.haber('basla');
         sozVer(AM.showRewardVideoAd()).then(function (oge) {
@@ -89,16 +94,20 @@
 
   // ---------- rıza (UMP) ve iOS izleme izni (ATT) ----------
   // Sıra: önce UMP (AB/İngiltere/İsviçre'de gerekiyorsa Google'ın rıza formu), sonra iOS'ta ATT sorusu (yalnız henüz sorulmadıysa).
-  // Hata olursa sessizce geçilir: UMP kararı yoksa SDK kişiselleştirilmemiş reklam ister; ATT reddedilirse reklam yine gelir.
+  // Dönüş: true yalnız UMP "reklam istenebilir" (canRequestAds) derse. UMP yanıt vermez ya da form gösterilemezse false: o oturumda reklam
+  // istenmez, bir sonraki denemede yeniden sorulur. ATT yalnız reklam istenebiliyorsa sorulur; reddedilse de reklam gelir.
   function riza(AM, plat) {
-    var s = Promise.resolve();
-    if (AM.requestConsentInfo) s = sozVer(AM.requestConsentInfo({ tagForUnderAgeOfConsent: AYAR.rizaYasiAlti })).then(function (b) {
+    if (!AM.requestConsentInfo) return Promise.resolve(false);
+    return Promise.resolve().then(function () { return AM.requestConsentInfo({ tagForUnderAgeOfConsent: AYAR.rizaYasiAlti }); }).then(function (b) {
       if (b && b.status === 'REQUIRED' && b.isConsentFormAvailable && AM.showConsentForm) return AM.showConsentForm();
-    }).catch(function () {});
-    if (plat === 'ios' && AM.trackingAuthorizationStatus) s = s.then(function () { return AM.trackingAuthorizationStatus(); }).then(function (t) {
-      if (t && t.status === 'notDetermined' && AM.requestTrackingAuthorization) return AM.requestTrackingAuthorization();
-    }).catch(function () {});
-    return s;
+      return b;
+    }).then(function (b) {
+      if (!b || b.canRequestAds !== true) return false;
+      if (plat !== 'ios' || !AM.trackingAuthorizationStatus) return true;
+      return sozVer(AM.trackingAuthorizationStatus()).then(function (t) {
+        if (t && t.status === 'notDetermined' && AM.requestTrackingAuthorization) return AM.requestTrackingAuthorization();
+      }).then(function () { return true; }, function () { return true; });
+    }).catch(function () { return false; });
   }
   // Ayarlar'daki "Gizlilik seçenekleri" için (UMP ister; düğme yaklaşımı onay bekliyor, docs/magaza/reklam.md §4)
   function gizlilikSecenekleriGerekli(AM) {

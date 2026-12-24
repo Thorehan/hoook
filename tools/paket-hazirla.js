@@ -10,7 +10,8 @@ const kok = path.join(__dirname, '..'), hedef = path.join(kok, 'www');
 const R = require('../js/reklam.js');
 
 const DAHIL = ['index.html', 'privacy.html', 'manifest.webmanifest', 'css', 'js', 'assets', 'fonts']; // fonts: v0.99.73
-const HARIC = /(^|[\\/])(\.DS_Store|Thumbs\.db|dev\.html)$/;
+// hesap-sil.js yalnız web'deki hesap-sil.html'in dosyası; o sayfa, sw.js ve vitrin/ pakete girmez (denetim: tools/paket-denetle.js)
+const HARIC = /(^|[\\/])(\.DS_Store|Thumbs\.db|dev\.html|hesap-sil\.js)$/;
 
 function surum() {
   const html = fs.readFileSync(path.join(kok, 'index.html'), 'utf8');
@@ -52,4 +53,4 @@ if (require.main === module) {
     ? t.replace(/(<string name="admob_app_id">)[^<]*(<\/string>)/, `$1${R.KIMLIK.android.uygulama}$2`)
     : t.replace('</resources>', `    <string name="admob_app_id">${R.KIMLIK.android.uygulama}</string>\n</resources>`))) console.log('strings.xml: admob_app_id ' + (R.KIMLIK.test ? '(TEST)' : '(GERÇEK)'));
 }
-module.exports = { surum };
+module.exports = { surum, DAHIL, HARIC };

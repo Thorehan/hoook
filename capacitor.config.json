@@ -13,5 +13,12 @@
   "ios": {
     "backgroundColor": "#0f1016",
     "contentInset": "never"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
   }
 }

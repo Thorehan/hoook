@@ -1,0 +1,111 @@
+// Mağaza paketi denetimi: derlemeden bakılabilen her şey (docs/magaza/paket.md §3). Dosya yazmaz, ağa çıkmaz, node_modules istemez.
+//   node tools/paket-denetle.js
+// HATA: paket iskeleti bozuk (çıkış kodu 1). BEKLEYEN: paket derlenmeden önce oyun ya da sunucu tarafında yapılacak bilinen iş (çıkış kodu 0).
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const kok = path.join(__dirname, '..');
+const { surum, DAHIL, HARIC } = require('./paket-hazirla.js');
+const oku = (...p) => fs.readFileSync(path.join(kok, ...p), 'utf8');
+const var_ = (...p) => fs.existsSync(path.join(kok, ...p));
+let hata = 0, n = 0; const bekleyen = [];
+const ok = (k, m) => { n++; if (!k) { hata++; console.log('  HATA: ' + m); } };
+const iste = (k, m) => { n++; if (!k) bekleyen.push(m); };
+
+const PAKET = 'com.fundaymorninggames.hoook';
+const PLAY_HEDEF_API = 36; // Play'in yeni uygulamadan istediği en düşük hedef API; kaynak ve denetim tarihi docs/magaza/paket.md §1
+
+// ---------- 1) kimlik, sürüm, SDK ----------
+const cfg = JSON.parse(oku('capacitor.config.json')), gradle = oku('android/app/build.gradle'), deg = oku('android/variables.gradle'), s = surum();
+ok(cfg.appId === PAKET, 'capacitor.config.json appId ' + cfg.appId);
+ok(cfg.webDir === 'www' && !(cfg.server && cfg.server.url), 'webDir www olmalı, server.url olmamalı (paket kendi dosyalarını açar)');
+ok(cfg.server && cfg.server.androidScheme === 'https' && !cfg.server.cleartext, 'androidScheme https, cleartext kapalı');
+ok(cfg.android && cfg.android.webContentsDebuggingEnabled === false && cfg.android.allowMixedContent === false, 'uzaktan hata ayıklama ve karışık içerik kapalı olmalı');
+ok(cfg.plugins && cfg.plugins.SystemBars && cfg.plugins.SystemBars.insetsHandling !== 'disable', 'güvenli alan: SystemBars açık olmalı');
+ok(gradle.includes(`namespace = "${PAKET}"`) && gradle.includes(`applicationId "${PAKET}"`), 'build.gradle namespace ve applicationId');
+ok(oku('android/app/src/main/res/values/strings.xml').includes(`<string name="package_name">${PAKET}</string>`), 'strings.xml package_name');
+ok(var_('android/app/src/main/java', ...PAKET.split('.'), 'MainActivity.java'), 'MainActivity paket klasöründe değil');
+const sayi = ad => +(new RegExp(ad + '\\s*=\\s*(\\d+)').exec(deg) || [])[1];
+ok(/targetSdkVersion rootProject\.ext\.targetSdkVersion/.test(gradle) && sayi('targetSdkVersion') >= PLAY_HEDEF_API, `targetSdk ${sayi('targetSdkVersion')}, en az ${PLAY_HEDEF_API} ve build.gradle'da açıkça yazılı olmalı`);
+ok(sayi('compileSdkVersion') >= sayi('targetSdkVersion'), 'compileSdk targetSdk\'dan küçük');
+const kod = +(/versionCode (\d+)/.exec(gradle) || [])[1], ad = (/versionName "([^"]*)"/.exec(gradle) || [])[1];
+iste(kod === s.kod && ad === s.ad, `build.gradle sürümü ${ad} (${kod}), oyun ${s.ad} (${s.kod}): paketten hemen önce "npm run paket"`);
+ok(s.kod < 2100000000 && kod <= s.kod, 'sürüm kodu geriye gitmiş ya da Play sınırını (2 100 000 000) aşıyor');
+
+// ---------- 2) manifest ----------
+const man = oku('android/app/src/main/AndroidManifest.xml').replace(/<!--[\s\S]*?-->/g, '');
+const izin = [...man.matchAll(/<uses-permission android:name="([^"]+)"/g)].map(m => m[1].replace('android.permission.', '')).sort().join();
+ok(izin === 'INTERNET,VIBRATE', 'uygulamanın kendi izinleri yalnız INTERNET ve VIBRATE olmalı: ' + izin);
+ok(/screenOrientation="portrait"/.test(man) && /launchMode="singleTask"/.test(man), 'dikey ekran ve singleTask (bağlantı açılışı)');
+ok(/android:allowBackup="false"/.test(man), 'allowBackup: gizlilik metni "ilerleme cihazında kalır" diyor');
+ok(!/usesCleartextTraffic="true"|debuggable="true"/.test(man), 'manifest: cleartext ya da debuggable açık');
+ok(/gms\.ads\.APPLICATION_ID[\s\S]*?@string\/admob_app_id/.test(man), 'AdMob uygulama kimliği meta verisi yok');
+const R = require('../js/reklam.js');
+ok(oku('android/app/src/main/res/values/strings.xml').includes(R.KIMLIK.android.uygulama), 'strings.xml admob_app_id js/reklam.js ile aynı değil');
+
+// ---------- 3) pakete giren dosyalar ----------
+const giren = [];
+const gez = p => { if (HARIC.test(p)) return; if (fs.statSync(path.join(kok, p)).isDirectory()) fs.readdirSync(path.join(kok, p)).forEach(f => gez(p + '/' + f)); else giren.push(p); };
+DAHIL.forEach(gez);
+const html = oku('index.html'), G = new Set(giren);
+ok(!giren.some(f => /^(vitrin|docs|tools|sunucu|android|ios|node_modules|www)\/|^(sw\.js|hesap-sil\.html|package.*\.json|capacitor\.config\.json)$|hesap-sil/.test(f)), 'pakete girmemesi gereken dosya var');
+const ister = [...html.matchAll(/(?:src|href)="([^"#:]+?)(?:\?v=[\d.]+)?"/g)].map(m => m[1]);
+ister.push('css/cila.css', 'css/takim.css'); // js/gorunum.js yükler
+giren.filter(f => f.endsWith('.css')).forEach(f => { for (const m of oku(f).matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) if (!/^(data:|#|https?:)/.test(m[1]) && !m[1].startsWith('%23')) ister.push(path.posix.join(path.posix.dirname(f), m[1].split('?')[0])); });
+ister.forEach(f => ok(G.has(f), 'paketin istediği dosya kopyaya girmiyor: ' + f));
+const yetim = giren.filter(f => /^js\/.*\.js$/.test(f) && !ister.includes(f));
+ok(!yetim.length, 'index.html\'in yüklemediği js pakete giriyor: ' + yetim.join(', '));
+const boyut = giren.reduce((t, f) => t + fs.statSync(path.join(kok, f)).size, 0);
+
+// ---------- 4) açılışta ağ gerekmez: dışarıdan betik, stil ya da yazı tipi yok ----------
+ok(!/(?:src|href)="https?:/.test(html), 'index.html dış adresten dosya yüklüyor (çevrimdışı açılmaz)');
+giren.filter(f => f.endsWith('.css')).forEach(f => ok(!/url\(\s*["']?https?:|@import/.test(oku(f)), f + ' dış adresten dosya yüklüyor'));
+const IZINLI = ['hoook-skor.fundaymorninggames.workers.dev', 'identitytoolkit.googleapis.com', 'securetoken.googleapis.com', 'accounts.google.com', 'thorehan.github.io', 'www.w3.org', 'localhost',
+  'fonts.googleapis.com']; // yalnız ?eski=1 karşılaştırma görünüşü; pakette sorgu geçmez
+const adresler = new Set(); giren.filter(f => f.endsWith('.js')).forEach(f => { for (const m of oku(f).matchAll(/(?:https?|wss?):\/\/([a-z0-9.-]+)/gi)) adresler.add(m[1]); });
+[...adresler].forEach(a => ok(IZINLI.includes(a), 'yeni dış adres: ' + a + ' (veri güvenliği formu ve bu liste birlikte güncellenir)'));
+
+// ---------- 5) paket içi davranış (kaynaktan) ----------
+const ekran = oku('js/screens.js'), paket = oku('js/paket.js');
+ok(/serviceWorker' in navigator[^\n]*!\(window\.KuyuPaket && window\.KuyuPaket\.yerel\)/.test(ekran), 'servis çalışanı pakette kapalı değil');
+ok(/dinle\(P\.App, 'backButton'/.test(paket) && /window\.KuyuScreens\.geriTusu = geriTusu/.test(ekran), 'Android geri tuşu köprüsü');
+ok(/viewport-fit=cover/.test(html) && /env\(safe-area-inset-top/.test(giren.filter(f => f.endsWith('.css')).map(f => oku(f)).join('')), 'güvenli alan: viewport-fit=cover ve env()');
+ok(/new URLSearchParams\(\)[\s\S]*\['oda', 'meydan'\]/.test(paket), 'uygulama bağlantısından yalnız oda ve meydan geçmeli');
+ok(['js/hesap.js', 'js/game.js', 'js/screens.js'].every(f => html.indexOf('js/paket.js') < html.indexOf(f)) && html.indexOf('js/reklam.js') < html.indexOf('js/screens.js'), 'paket.js, hesap.js, game.js ve screens.js\'ten önce yüklenmeli');
+// js/online.js paketin kökeninde (https://localhost) çalıştırılır: çevrimiçi özellikler açık olmalı
+const depo = () => { const d = {}; return { getItem: k => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = String(v); }, removeItem: k => { delete d[k]; } }; };
+const W = { localStorage: depo(), sessionStorage: depo(), location: { hostname: 'localhost', search: '' }, document: { addEventListener() {} }, URL, setTimeout, clearTimeout, Capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' } };
+W.window = W; vm.createContext(W); vm.runInContext(oku('js/online.js'), W);
+iste(W.KuyuOnline.acik(), 'js/online.js → yerelKilit() paketin kökenini (localhost) geliştirme makinesi sayıyor: skor, ölçüm, oda ve canlı maç pakette KAPALI (ana kola istek)');
+const koken = (/^KOKENLER = "([^"]*)"/m.exec(oku('sunucu/wrangler.toml')) || [])[1] || '';
+['https://localhost', 'capacitor://localhost'].forEach(k => iste(koken.split(',').map(x => x.trim()).includes(k), `sunucu/wrangler.toml KOKENLER içinde ${k} yok: pakette sunucu istekleri CORS'a takılır`));
+iste(R.KIMLIK.test === false, 'js/reklam.js test reklam kimlikleriyle (gerçekleri AdMob hesabı açılınca)');
+iste(/<data[^>]*android:host=/.test(man), 'uygulama bağlantısı süzgeci manifestte yok (karar: docs/magaza/baglantilar.md)');
+
+// ---------- 6) simgeler ----------
+const png = p => { const b = fs.readFileSync(path.join(kok, p)); return { en: b.readUInt32BE(16), boy: b.readUInt32BE(20), alfa: b[25] === 4 || b[25] === 6 }; };
+const RES = 'android/app/src/main/res/';
+for (const [d, k] of [['mdpi', 1], ['hdpi', 1.5], ['xhdpi', 2], ['xxhdpi', 3], ['xxxhdpi', 4]]) {
+  ok(png(RES + 'mipmap-' + d + '/ic_launcher.png').en === 48 * k && png(RES + 'mipmap-' + d + '/ic_launcher_round.png').en === 48 * k, d + ' simge boyu');
+  ok(png(RES + 'mipmap-' + d + '/ic_launcher_foreground.png').en === 108 * k, d + ' uyarlanır simge boyu');
+}
+const GOR = 'docs/magaza/gorseller/';
+let g = png(GOR + 'simge-play-512.png'); ok(g.en === 512 && g.boy === 512, 'Play simgesi 512×512');
+g = png(GOR + 'simge-appstore-1024.png'); ok(g.en === 1024 && g.boy === 1024 && !g.alfa, 'App Store simgesi 1024×1024, saydamsız');
+g = png(GOR + 'one-cikan-1024x500.png'); ok(g.en === 1024 && g.boy === 500 && !g.alfa, 'öne çıkan görsel 1024×500, saydamsız');
+
+// ---------- 7) gizli bilgi: e-posta, özel anahtar (gizlilik metni dışında) ----------
+const tara = []; const gez2 = p => { const t = path.join(kok, p); if (fs.statSync(t).isDirectory()) fs.readdirSync(t).forEach(f => gez2(p + '/' + f)); else if (/\.(md|xml|gradle|json|properties|java|js|toml)$/.test(p)) tara.push(p); };
+['docs/magaza', 'android', 'capacitor.config.json', 'js'].forEach(gez2);
+tara.filter(f => !/\/(build|\.gradle)\/|assets\/public/.test(f)).forEach(f => { const t = oku(f);
+  ok(!/[\w.+-]+@(?:gmail|outlook|hotmail|icloud|yahoo)\.\w+/i.test(t), 'e-posta adresi: ' + f);
+  ok(!/BEGIN [A-Z ]*PRIVATE KEY|storePassword\s*[=:]?\s*["'][^"']+["']/.test(t), 'anahtar ya da parola: ' + f); });
+ok(!tara.some(f => /\.(jks|keystore|p12|p8)$/.test(f)) && !var_('android/app/google-services.json'), 'imza ya da hizmet dosyası depoda');
+
+// ---------- bilgi: ödüllü videonun çağrıldığı yerler (docs/magaza/reklam.md §5 ile karşılaştırılır) ----------
+const cagri = []; for (const f of ['js/screens.js', 'js/game.js', 'js/takim.js', 'js/arkadas.js', 'js/canli.js']) oku(f).split('\n').forEach((l, i) => { if (/(^|[^\w.])video\(function|KuyuScreens\.video\(/.test(l)) cagri.push(f + ':' + (i + 1)); });
+ok(cagri.length === 8, `ödüllü video çağrı yeri 8 olmalıydı, ${cagri.length} bulundu: reklam.md §5 güncellenmeli`);
+
+console.log(`Paket: ${giren.length} dosya, ${(boyut / 1048576).toFixed(1)} MB · oyun ${s.ad} (kod ${s.kod}) · hedef API ${sayi('targetSdkVersion')}, en düşük ${sayi('minSdkVersion')}`);
+console.log('Ödüllü video: ' + cagri.join(' · '));
+bekleyen.forEach(b => console.log('  BEKLEYEN: ' + b));
+console.log(hata ? `${hata} hata / ${n} denetim` : `Tamam: ${n} denetim, ${bekleyen.length} bekleyen iş`);
+process.exit(hata ? 1 : 0);

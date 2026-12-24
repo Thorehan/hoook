@@ -25,8 +25,8 @@ function sahte(opt = {}) {
   d.AM = {
     addListener(ad, fn) { (d.dinle[ad] = d.dinle[ad] || []).push(fn); return Promise.resolve({ remove() {} }); },
     initialize(o) { d.cagri.push(['initialize', o]); return Promise.resolve(); },
-    requestConsentInfo(o) { d.cagri.push(['requestConsentInfo', o]); return Promise.resolve({ status: d.rizaDurum, isConsentFormAvailable: true, privacyOptionsRequirementStatus: 'REQUIRED' }); },
-    showConsentForm() { d.cagri.push(['showConsentForm']); return Promise.resolve({ status: 'OBTAINED' }); },
+    requestConsentInfo(o) { d.cagri.push(['requestConsentInfo', o]); return Promise.resolve({ status: d.rizaDurum, isConsentFormAvailable: true, canRequestAds: d.rizaDurum !== 'REQUIRED', privacyOptionsRequirementStatus: 'REQUIRED' }); },
+    showConsentForm() { d.cagri.push(['showConsentForm']); return Promise.resolve({ status: 'OBTAINED', canRequestAds: opt.formSonuc !== false }); },
     trackingAuthorizationStatus() { d.cagri.push(['trackingAuthorizationStatus']); return Promise.resolve({ status: d.att }); },
     requestTrackingAuthorization() { d.cagri.push(['requestTrackingAuthorization']); return Promise.resolve(); },
     showPrivacyOptionsForm() { d.cagri.push(['showPrivacyOptionsForm']); return Promise.resolve(); },
@@ -113,6 +113,7 @@ const sayi = (d, ad) => d.cagri.filter(c => c[0] === ad).length;
     await K.baslat(); await akit();
     const sira = d.cagri.map(c => c[0]).filter(c => /Consent|tracking|Tracking/.test(c));
     ok(sira.join() === 'requestConsentInfo,showConsentForm,trackingAuthorizationStatus,requestTrackingAuthorization', 'iOS sıra UMP → ATT: ' + sira);
+    ok(d.cagri.findIndex(c => c[0] === 'initialize') > d.cagri.findIndex(c => c[0] === 'requestTrackingAuthorization'), 'SDK rıza ve ATT bittikten sonra başlar');
     ok(d.cagri.find(c => c[0] === 'prepare')[1].adId === R.KIMLIK.ios.odullu, 'iOS test birimi');
   }
   {
@@ -197,12 +198,23 @@ const sayi = (d, ad) => d.cagri.filter(c => c[0] === ad).length;
     d.ates(O.odul, {}); d.ates(O.kapandi); await akit();
     ok(f.l.join() === 'odul' && g.l.join() === 'yuklenemedi', 'ilk istek kendi sonucunu alır');
   }
-  // başlatma ya da rıza hata verse de reklam akışı sürer
+  // rıza yoksa hiç reklam istenmez, SDK başlamaz; sonradan rıza alınabilirse reklam gelir
   {
-    const d = sahte(); d.AM.initialize = () => Promise.reject(new Error('init')); d.AM.requestConsentInfo = () => Promise.reject(new Error('ump'));
-    const K = R.olustur({ Capacitor: { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: { AdMob: d.AM } }, navigator: { onLine: true } });
-    await K.baslat(); await akit();
-    ok(K.hazirMi(), 'başlatma/rıza hatası reklamı engellemez');
+    const { K, d } = kur({ rizaDurum: 'REQUIRED', formSonuc: false }); await K.baslat(); await akit();
+    const f = sonucTop(); K.goster(f); await akit();
+    ok(f.l.join() === 'yuklenemedi' && !sayi(d, 'initialize') && !sayi(d, 'prepare') && !sayi(d, 'show'), 'canRequestAds false: SDK başlamaz, istek yok');
+  }
+  {
+    const { K, d } = kur(), asil = d.AM.requestConsentInfo; d.AM.requestConsentInfo = () => Promise.reject(new Error('ump'));
+    ok(await K.baslat() === false, 'UMP yanıtsız: baslat false'); await akit();
+    ok(!sayi(d, 'initialize') && !sayi(d, 'prepare'), 'UMP yanıtsız: SDK başlamaz, istek yok');
+    d.AM.requestConsentInfo = asil; const f = sonucTop(); K.goster(f); await akit();
+    ok(sayi(d, 'show') === 1, 'UMP sonradan yanıt verirse aynı oturumda reklam gelir');
+  }
+  {
+    const { K, d } = kur(), asil = d.AM.initialize; d.AM.initialize = () => Promise.reject(new Error('init'));
+    await K.baslat(); await akit(); ok(!sayi(d, 'prepare'), 'başlatma hatası: içerik tavanı ayarlanmadan istek yok');
+    d.AM.initialize = asil; const f = sonucTop(); K.goster(f); await akit(); ok(sayi(d, 'show') === 1, 'başlatma sonradan başarılıysa reklam gelir');
   }
 
   console.log(bad ? `${bad} hata / ${n} denetim` : `Tamam: ${n} denetim`);

@@ -27,8 +27,11 @@
     try { var uzun = Array.isArray(m) ? m.reduce(function (a, b) { return a + b; }, 0) : +m || 0; P.Haptics.impact({ style: uzun > 40 ? 'MEDIUM' : 'LIGHT' }); } catch (e) {}
     return true;
   };
-  if (!(navigator.clipboard && navigator.clipboard.writeText) && P.Clipboard) {
-    try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: function (t) { return Promise.resolve(P.Clipboard.write({ string: String(t) })); } } }); } catch (e) {}
+  if (P.Clipboard) { // pakette pano hep eklentiden: WebView'in kendi panosu okumaya izin vermez (yedek kodu "Yapıştır")
+    try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: function (t) { return Promise.resolve(P.Clipboard.write({ string: String(t) })); },
+      readText: function () { return Promise.resolve(P.Clipboard.read()).then(function (r) { return String((r && r.value) || ''); }); }
+    } }); } catch (e) {}
   }
 
   // ---------- dış bağlantılar: sistem tarayıcısı ----------
