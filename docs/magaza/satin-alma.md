@@ -72,7 +72,7 @@ Türkiye fiyatı elle ayrıca yazılabilir; kurdan çevrilen fiyat yüksek kalab
 - Ayarlar'da "Aboneliği yönet": Play ya da App Store'un abonelik sayfasını açar.
 - Fiyat, dil ve koşul oyunun dilinde. Play, eksik çeviriyi kural dışı sayıyor.
 
-**Eksik belge: Kullanım Koşulları sayfamız yok.** App Store'da Apple'ın standart sözleşmesi kullanılabilir ⚠; kendi metnimiz yazılacaksa hukuki görüş gerekir.
+**Kullanım Koşulları: taslak var, yürürlükte değil** (`terms.html`, v0.99.186). App Store'da Apple'ın standart sözleşmesi kullanılabilir ⚠; kendi metnimiz yazılacaksa hukuki görüş gerekir.
 
 ## Mağaza formlarına etkisi
 
