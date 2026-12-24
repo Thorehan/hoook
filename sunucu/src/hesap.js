@@ -11,6 +11,7 @@
 // GÜVEN: kayıt istemcinin beyanıdır. Rank, yarış ödülü, sayaç ve puan bu tablolardan ASLA okunmaz; bu dosya dışında kimse kayit okumaz
 // (tek istisna tirman-odul.js: "bu kimlik bağlı mı" diye satırın varlığına bakar, içine değil).
 import { kazanOku, odulVar } from './tirman-odul.js';
+import { aboneTasi } from './abone.js';
 
 export const AYAR = {
   veriUst: 160000,   // bir kaydın en çok harfi (bugünkü en büyük kayıt düz 67 bin, sıkıştırılmış 18 bin)
@@ -133,7 +134,7 @@ async function geri(env, uid, b, simdi) {
 // Bu kimliğe ait her satır. Yeni bir tabloya uid yazılırsa buraya da eklenir (tools/hesap-test.js şemayı tarar ve eksikte hata verir).
 export const UID_TABLO = [
   ['skorlar', 'uid = ?', u => [u]], ['gonderim', 'uid IN (?, ?)', u => [u, 'olay:' + u]], ['olay_oyuncu', 'uid = ?', u => [u]], ['oda_sinir', 'anahtar = ?', u => ['kur:' + u]],
-  ['tirman_rank', 'uid = ?', u => [u]], ['tirman_odul', 'uid = ?', u => [u]], ['tirman_sayac', 'uid = ?', u => [u]], ['kayit_yedek', 'uid = ?', u => [u]], ['kayit', 'uid = ?', u => [u]], ['hesap_bagli', 'uid = ?', u => [u]]
+  ['tirman_rank', 'uid = ?', u => [u]], ['tirman_odul', 'uid = ?', u => [u]], ['tirman_sayac', 'uid = ?', u => [u]], ['kayit_yedek', 'uid = ?', u => [u]], ['kayit', 'uid = ?', u => [u]], ['hesap_bagli', 'uid = ?', u => [u]], ['abone_uid', 'uid = ?', u => [u]]
 ];
 export async function uidSil(env, uid) {
   for (const [t, k, v] of UID_TABLO) try { await env.DB.prepare('DELETE FROM ' + t + ' WHERE ' + k).bind(...v(uid)).run(); }
@@ -151,6 +152,7 @@ async function tasi(env, uid, eski, simdi) {
     ]);
   }
   await env.DB.prepare('UPDATE OR IGNORE skorlar SET uid = ? WHERE uid = ?').bind(uid, eski.uid).run(); // açık tahtadaki puan; hesabın o tahtada puanı varsa hesabınki kalır
+  await aboneTasi(env, eski.uid, uid); // göç 008: misafirken alınan sezon kartı hesaba geçer
   await uidSil(env, eski.uid); // misafir hesabı biter: rank'i dahil sunucuda satırı kalmaz
   return json({ ok: true });
 }

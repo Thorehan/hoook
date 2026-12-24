@@ -1,6 +1,6 @@
 # İstişare 13 · Sezon kartı satın alma · uygulamaya hazır tasarım
 
-> Durum: **tasarım, kod yazılmadı** (24/12/2026, dal `aylik-pass`, taban v0.99.169). Kaynaklar 24/12/2026'da okundu, liste §13'te.
+> Durum (24/12/2026, dal `aylik-pass`, taban v0.99.169): **hak kuralları ve sunucu tarafı yazıldı, sahte mağazayla denendi (§15); ekranlar, eklenti ve gerçek mağaza bağlantısı yok.** Kaynaklar 24/12/2026'da okundu, liste §13'te.
 > Törehan'ın kararları (24/12): sezon ve ücretli şerit **ilk mağaza sürümünde açık**, abonelik satın alınabilir; Google ve Apple girişi de ilk sürümde; hesaplar Funday Morning adına (kuruluş); fiyat Törehan ile ortağının. **Sezon kartı ilk sürümde gerçek parayla satılacak (teyit). Ücretsiz deneme yok, ilk ay indirimi de yok. Ücretli şeritte rastgele kutu yok.**
 > Hesap açma, sözleşme, ödeme profili ve mağaza formları burada yok: `magaza-hazirlik` dalı → `docs/magaza/` (`hesaplar.md`, `cikis-listesi.md`, `giris-paket.md`).
 > **⚑** resmî sayfadan doğrulanamadı, uygulama günü ekranda bakılır.
@@ -47,8 +47,7 @@ Abonelik alındığı günden sayılır, sezon takvim ayıdır; ikisi aynı gün
 
 **Bir ödeme iki sezona değer.** 20 Ocak'ta alan, 20 Şubat'a kadar iki sezonun ücretli şeridine de dokunur. Bu takvim sezonu ile aylık aboneliğin doğal sonucu; ek kural önerilmez. Tersi (yalnız alınan ayı açmak) aboneliği anlatılamaz hâle getirir.
 
-**Kod:** `kayit()` içine `p.pAcik` (hak açıkken ulaşılan en yüksek basamak) eklenir. Hak açıkken her `olay()` ve `durum()` bunu günceller. `al(…, 'p')` ve `gec()` ücretli ödülü `no ≤ p.pAcik` ise verir.
-Bu, 1. işte bulunan kusuru da kapatır: `gec()` bugün `p.aktif`'e bakıyor, `bitis`'e bakmıyor; süresi dolmuş abonelik ücretli ödül alıyor.
+**Kod (yazıldı):** `js/pass.js`. Hak açıkken ulaşılan en yüksek basamak `save.pass.pAcik`'te durur; ücretli ödül yalnız oraya kadar verilir. Süresi dolmuş aboneliğin sezon sonunda ücretli ödül alması kusuru kapandı. Ayrıntı §15.
 
 **Kutu: çıktı (karar, Törehan 24/12).** Ücretli şeritte rastgele içerikli ödül yok; satın alma ekranında olasılık yazmak gerekmiyor. Ücretsiz şeritteki 2 kutu ve Market'in videolu kutusu aynı kaldı. 10. basamağın yeni ödülü `js/pass.js` → `KUTU_YERINE`, bütün aylarda tek satır:
 
@@ -129,20 +128,20 @@ Apple bu ekranda ad, süre, tam yenileme fiyatı ve geri yükleme yolu; uygulama
 3. Yanıt `ok` ise hak yazılır, işlem mağazada bitirilir, kuyruk boşalır.
 4. Açılışta ve öne gelişte bekleyen kuyruk ve mağazadaki açık alımlar denetlenir. Google bunu öneriyor [G4].
 
-**Hak nerede durur:** `localStorage['hoook.hak'] = { bitis, durum, magaza, bakis }`. Kayda, yedek koduna ve `js/hesap.js` → `ANLAMLI`'ya girmez. `EKO.passAktif(save)` imzası aynı kalır, içi `KuyuMagaza.hak()`'a bakar; böylece çağrı yerleri değişmez. Yüklemede eski `save.pass.aktif` ve `bitis` silinir.
-**Çevrimdışı:** `bitis`'e kadar açık. Yenileme öğrenilemediyse 3 gün daha açık kalır, sonra "İnternete bağlanınca kartın açılır".
+**Hak nerede durur (yazıldı):** `localStorage['hoook.hak']`: sunucunun son yanıtı. Kayda, yedek koduna ve hesap eşitlemesine girmez. Eski `save.pass.aktif` ve `bitis` okunmaz, silinir.
+**Çevrimdışı:** dönem sonuna kadar açık. Yenilenen abonelikte 3 gün daha, sonra "İnternete bağlanınca kartın açılır". İptal ve ek sürede 3 gün yok.
 
 ## 5. Sunucu
 
-Yeni dosya `sunucu/src/abone.js`, göç taslağı [008-abonelik-taslak.sql](istisare-13/satin-alma/008-abonelik-taslak.sql) (iki tablo: `abone`, `abone_uid`).
+`sunucu/src/abone.js` ve göç `sunucu/goc/008-abonelik.sql` (üç tablo: `abone`, `abone_uid`, `abone_sinir`) yazıldı. Google ve Apple doğrulayıcıları boş yuva. Tasarımdan farklar §15'te.
 
 | Uç | Kim çağırır | İş |
 |---|---|---|
-| `GET /abone/saglik` | herkes | `{ ok, tablo, google, apple }`: göç ve anahtarlar yerinde mi (değer dönmez) |
+| `GET /abone/saglik` | herkes | `{ ok, surum, tablo, google, apple, sahte }`: göç ve anahtarlar yerinde mi (değer dönmez) |
 | `GET /abone/durum` | oyuncu (misafir ya da bağlı) | `{ aktif, durum, bitis, magaza, yenilenir }`; satır eskiyse mağazaya sorar |
 | `POST /abone/dogrula` `{ magaza, belge }` | oyuncu | Mağazaya sorar, satırı yazar, kimliği bağlar, Google'da onaylar. Geri yükleme de budur |
-| `POST /abone/zil/google` | Pub/Sub | Bildirimdeki belgeyi yeniden sorar |
-| `POST /abone/zil/apple` | App Store | Bildirimdeki işlemi yeniden sorar |
+| `POST /abone/zil/google/<ZIL_YOL>` | Pub/Sub | Bildirimdeki belgeyi yeniden sorar |
+| `POST /abone/zil/apple/<ZIL_YOL>` | App Store | Bildirimdeki işlemi yeniden sorar |
 
 **Google'a sorma:** `purchases.subscriptionsv2.get`. Servis hesabı anahtarıyla RS256 imzalı istek → erişim belgesi (1 saat bellekte). Kapsam `androidpublisher` ⚑.
 **Apple'a sorma:** App Store Server API, "Get All Subscription Statuses"; ES256 imzalı istek ⚑. İstemciden gelen imzalı metinden yalnız işlem numarası okunur; hak Apple'ın doğrudan yanıtından gelir. Böylece Worker'da sertifika zinciri denetlemek gerekmez. Üretim adresi "yok" derse deneme (sandbox) adresi denenir: App Store incelemesi deneme ortamında satın alır ⚑.
@@ -260,8 +259,8 @@ App Store'un ABD ve Türkiye sayfalarındaki uygulama içi satın alma listeleri
 
 | # | İş | Kim | Ön koşul | Yük |
 |---|---|---|---|---|
-| 1 | `js/pass.js`: `pAcik`, süre denetimi; hak kayıttan çıkar; testler | Claude | — | yarım oturum, **mağaza hesabı gerekmez** |
-| 2 | `sunucu/src/abone.js`, göç, sahte mağazayla test | Claude | — | 1 oturum, hesap gerekmez |
+| 1 ✓ | `js/pass.js`: `pAcik`, süre denetimi; hak kayıttan çıkar; testler | Claude | — | yarım oturum, **mağaza hesabı gerekmez** |
+| 2 ✓ | `sunucu/src/abone.js`, göç, sahte mağazayla test | Claude | — | 1 oturum, hesap gerekmez |
 | 3 | `js/magaza.js` ve E1–E6, sahte eklentiyle; TR ve EN | Claude | 1, 2 ve metin onayı | 1 oturum |
 | 4 | Koşullar ve gizlilik metni | Claude yazar, ortaklar okutur | satış kuralları kararı | metin kısa, okutma dış süre |
 | 5 | Ödeme profili, sözleşmeler, küçük işletme başvurusu | ortaklar | mağaza hesapları (mağaza kolu) | dış süre |
@@ -278,7 +277,7 @@ App Store'un ABD ve Türkiye sayfalarındaki uygulama içi satın alma listeleri
 
 ## 12. Test planı
 
-**Kendiliğinden (Node, ağ yok):** `tools/abone-test.js` (öneri), Worker'ı sahte mağaza ve bellek içi SQLite ile dener.
+**Kendiliğinden (Node, ağ yok):** `tools/abone-test.js` (yazıldı, 128 denetim), Worker'ı sahte mağaza ve bellek içi SQLite ile dener.
 
 | Konu | Beklenen |
 |---|---|
@@ -342,3 +341,51 @@ Google sayfaları ile Apple'ın [A2], [A4], [A6], [A8] sayfaları özetleyen bir
 | 6b | Ücretli şeritteki 200 altın | kalsın · ateşböceğine dönsün | Ranked girişi altınla kalırsa dönsün (§2) |
 | 7 | Eklenti | Capgo · cordova-plugin-purchase · RevenueCat | Capgo |
 | 8 | İlk sürümde satış | — | **KARAR (24/12, teyit): pass ilk sürümde gerçek parayla satılır.** Açık kalan: iki mağaza birbirini beklesin mi; öneri: hazır olanla çıkılsın |
+
+## 15. Yazılanlar (24/12/2026)
+
+Hepsi `?abone=1` arkasında ve göç 008'e bağlı. Anahtar yoksa ücretli şerit bugünkü gibi kilitli.
+
+### İstemci (`js/pass.js`)
+
+| İşlev | Ne yapar |
+|---|---|
+| `KuyuPass.hakYaz(yanit, uid)` | Sunucu yanıtını yazar. Hata yanıtında `false` döner, eldeki hak durur |
+| `KuyuPass.hakHal()` | `{ acik, durum, bitis, magaza, yenilenir, cevrimdisi, neden, sor }`; `sor`: sunucuya sorma vakti |
+| `KuyuPass.hakKim(uid)` | Cihazdaki hak başka oyuncununsa siler |
+| `durum().adimlar[i].pHazir` | Ücretli ödül şimdi alınabilir (süre bitmiş olsa da) |
+
+- **Saat oynama:** cihaz saati sunucununkiyle düzeltilir. Saat, görülen en ileri andan 1 günden çok geri giderse hak sunucu yanıtına dek kapanır (`neden: 'saat'`).
+- **İade:** alınmamış ücretli ödüller düşer, verilenler kalır.
+- **Şubat'ta alan** kapanmış Ocak'ın ücretli ödüllerini almaz.
+- **Deneme sınırı:** hak gün içinde biterse hak videosu yine bir deneme kazandırır (eski sayımda boşa gidiyordu).
+
+**Ana kolda gereken kanca** (`js/magaza.js` yazılırken):
+
+1. `index.html` ve `sw.js`: `magaza.js` satırı, `pass.js`'ten sonra.
+2. `js/game.js` → `passAl: function (no, serit)`; içte `PASS.al(…, serit === 'p' ? 'p' : 'u')`.
+3. `js/screens.js`: ücretli etiketin "alınabilir" koşulu `d.aktif && …` yerine `a.pHazir`. Bugünkü koşulla süre bitince hak edilmiş ödüller görünmez.
+4. Açılışta: `hakKim(uid)`; `hakHal().sor` ise `GET /abone/durum` → `hakYaz(yanit, uid)`. Yanıttan sonra `passDurum()` ve kayıt (`persist`): `pAcik` o anda yazılır.
+5. Hesap değişince ve silinince `hakKim(yeni uid)`.
+
+### Sunucu
+
+- **Eski istemci:** `/abone`'u çağırmaz, fark görmez. Canlı yarışın protokol sürümü artmaz; `/abone` kendi sürümünü `/abone/saglik` → `surum: 1` ile verir. Yeni istemci eski Worker'dan 404, göçsüz Worker'dan 503 alır; ikisinde de eldeki hak durur.
+- **Tasarımdan farklar:**
+  - Üçüncü tablo `abone_sinir`: doğrulama sayacı. Kimlik yerine tek yönlü özet yazılır.
+  - 30 günde en çok 10 yeni kimlik; fazlası 409 `cok-cihaz`. Belgenin elden ele dolaşmasını keser.
+  - Yerine yenisi geçmiş alımın eski belgesi bir daha hak vermez (`yerine` sütunu).
+  - Dönem dolmuş ve mağaza yanıtsızsa "bitti" denmez, 503 döner.
+- **Hesap:** `/hesap/tasi` kartı misafirden bağlı hesaba taşır; `/hesap/sil` bağı siler. Satır günlük işte gider, mağazadaki abonelik sürer.
+- **Sahte mağaza:** `ABONE_SAHTE` verilmiş **ve** adres localhost olmalı. Canlıda sahte belge 422 alır. Yerelde: `node tools/sahte-sunucu.js`, belge için `node tools/sahte-abone.js`.
+- **Gerçek mağaza bağlanınca:** `abone.js` → `GERCEK` içinde `sor` ve `onayla` yazılır, `yazildi: true` olur. Sırların adları: `PLAY_HESAP`, `APPLE_ANAHTAR`, `APPLE_ANAHTAR_NO`, `APPLE_YAYINCI`, `ZIL_YOL`.
+
+### Dağıtım (istişare oturumu yapar)
+
+`sunucu/` klasöründe:
+
+1. `npx wrangler@4 d1 execute hoook-skor --remote --file=goc/008-abonelik.sql`
+2. `npx wrangler@4 deploy`
+3. `/abone/saglik` yanıtı `{"ok":true,"surum":1,"tablo":true,"google":false,"apple":false,"sahte":false}` olmalı.
+
+Ters sırada bozulan yok. `ABONE_SAHTE` canlıya girilmez.

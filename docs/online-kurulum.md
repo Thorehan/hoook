@@ -143,6 +143,16 @@ Ters sırada bozulan yok: tablo yokken kayıt uçları 503 döner. Geri dönüş
 
 Ters sırada bozulan yok: tablolar yokken sınırlar ve bağlı hesap eskisi gibi yalnız `kayit` satırından okunur. Ayrıntı [kalici-giris.md](kalici-giris.md) §14.
 
+## Göç 008 · sezon kartı aboneliği
+
+`sunucu/` klasöründe, bu sırayla:
+
+1. `npx wrangler@4 d1 execute hoook-skor --remote --file=goc/008-abonelik.sql` (yalnız üç yeni tablo ekler, iki kez koşsa da olur)
+2. `npx wrangler@4 deploy`
+3. `/abone/saglik` yanıtında `"tablo":true` ve `"sahte":false` olmalı; `/hesap/saglik` eskisi gibi.
+
+Ters sırada bozulan yok: tablolar yokken `/abone` uçları 503 döner. Ayrıntı [istisare-13-pass-satin-alma.md](istisare-13-pass-satin-alma.md) §15.
+
 ## Yerelde Worker
 
 Üretim ayarında (`wrangler.toml` → `KOKENLER`) yalnız yayındaki sayfa izinli. Yerel sayfa (`http://localhost:8766`) gerçek Worker'ın yanıtlarını okuyamaz. `npm run yerel` (`sunucu/`) kökeni komut satırından verir; `tools/sahte-sunucu.js` kendi listesini kullanır.

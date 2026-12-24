@@ -104,6 +104,7 @@ function wsYukselt(req, soket, kafa) {
   return o;
 }
 
+const ABONE_SAHTE = 'yerel-deneme-anahtari'; // İstişare 13: sahte mağaza (sunucu/src/abone.js) yalnız yerel adreste çalışır; gizli değildir. Belge: node tools/sahte-abone.js
 const googleBelge = (sub, nonce, aud) => 'sahte.' + Buffer.from(JSON.stringify({ sub, nonce, aud })).toString('base64url') + '.imza';
 
 // saat: () => ms (testler için sahte saat); verilmezse gerçek saat. worker: başka bir Worker modülü (v0.99.86: eski sürüm uyum testi)
@@ -118,7 +119,7 @@ function kur(secenek) {
   const belgeOku = b => { const m = /^(sahte|bagli)\.([\w-]{1,64})(?:\.(\d+))?$/.exec(b); return m ? { uid: m[2], bagli: m[1] === 'bagli', giris: +m[3] || 0 } : null; }; // "bagli.<uid>.<giriş anı, sn>": Google'a bağlı hesap (v0.99.140); belge yenilenince giriş anı aynı kalır (auth_time)
   const DB = d1(db), dogrula = async b => { const k = belgeOku(b); return k ? k.uid : null; }; // sahte Firebase: belge "sahte.<uid>", yenileme belgesi "yenile.<uid>"
   const N = sahteNesneler(secenek.odaModul || require('../sunucu/src/oda.js'), { DB }, dogrula);
-  const env = { DB, FIREBASE_PROJE: 'yerel', KOKENLER: 'http://localhost:8766,http://127.0.0.1:8766' + ek, ODA: N.ODA, KUYRUK: N.KUYRUK };
+  const env = { DB, FIREBASE_PROJE: 'yerel', KOKENLER: 'http://localhost:8766,http://127.0.0.1:8766' + ek, ODA: N.ODA, KUYRUK: N.KUYRUK, ABONE_SAHTE: ABONE_SAHTE };
   const saat = secenek.saat || Date.now;
   let sayac = 0, baglanti = 0;
   // v0.99.141 (Görev 62 · 2c): sahte Google. Hesap adı → uid; silinen kimlikler. Belge sahte JWT: baş.{sub, nonce, aud}.imza
@@ -232,4 +233,4 @@ if (require.main === module) {
     }
   });
 }
-module.exports = { kur, d1, googleBelge };
+module.exports = { kur, d1, googleBelge, ABONE_SAHTE };
