@@ -177,7 +177,8 @@ Ne düşündüğünü bize yaz!
 | Gerçek parayla kumar | Yok |
 | Kumar benzetimi | **Dikkat, aşağıya bak** |
 | Uygulama içi satın alma | **Evet**: aylık pass aboneliği |
-| Parayla rastgele eşya | **Bugünkü tabloyla Evet sayılabilir:** ücretli şeridin 10. basamağında kutu var ([satin-alma.md](satin-alma.md)). Sabit ödülle değişirse Hayır; o zaman kutu yalnız videoyla, günlük girişle ve ücretsiz şeritten gelir |
+| Parayla rastgele eşya | **Hayır.** Ücretli şeritteki kutu sabit ödüle çevriliyor (karar, 24/12/2026). Form girilmeden önce `js/pass.js` → `UCRETLI`'de kutu kalmadığına bakılır |
+| Parasız rastgele ödül (Market kutusu; günlük giriş ve ücretsiz şeritteki kutular) | **Var, para karşılığı değil.** Market kutusu 3 isteğe bağlı videoyla açılır, günde 2; olasılıklar üstünde yazar. Yalnız soru rastgele ödülü genel soruyorsa "evet, parasız" denir; "satın alınan" diye soruyorsa Hayır |
 | Kullanıcılar etkileşiyor mu | Evet: takma ad sıralamada ve maçta görünür; sohbet yok |
 | Konum paylaşımı | Kullanıcılar arasında yok |
 | Reklam | Evet, yalnız oyuncu isterse |
@@ -203,11 +204,11 @@ Ne düşündüğünü bize yaz!
 | Günlük görev, giriş serisi: 7 | Var | **PEGI 7** |
 | Dönmeyince ödül ya da içerik kaybı: 12 | Günlük Kuyu serisi iki gün kaçırılınca sıfırlanır; giriş takvimi ve sezon ödülleri kaybolmaz | 7 ya da 12 ⚑ |
 | Süreli ya da sayılı satış teklifi: 12 | Ayla sınırlı ücretli şerit bu tanıma girebilir ⚑ | **PEGI 12** |
-| Parayla rastgele eşya: 16 | Ücretli şeritteki kutu (yukarıda) | **PEGI 16**; kutu çıkarsa uygulanmaz ⚑ |
+| Parayla rastgele eşya: 16 | Yok. Videoyla açılan kutu için PEGI'nin açık bir sözü bulunmadı | uygulanmaz ⚑ |
 
-Eski "PEGI 3" beklentisi geçersiz: satın alma olduğu için **PEGI 12 beklenir, kutu ücretli şeritte kalırsa 16.** 12, 13+ hedefle uyumludur. Bu kuralların Play anketine geçip geçmediği doğrulanamadı.
+Eski "PEGI 3" beklentisi geçersiz: satın alma olduğu için **PEGI 12 beklenir.** 13+ hedefle uyumludur. Bu kuralların Play anketine geçip geçmediği doğrulanamadı.
 
-**App Store** ([yaş değerleri](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/), 24/12/2026): reklam ve kullanıcı içeriği 4+; "loot box" satın alınan rastgele eşya (9+, Avustralya'da 16+), ücretli şeritteki kutu bu yüzden çıkarılmalı; **sık yarışma 13+** ve tanım sıralama için yarışmayı kapsıyor. Günlük ve Haftalık sıralama nedeniyle "frequent" seçilmesi doğru olur: sonuç **13+**. Uygulama içi satın alma tek başına dereceyi yükseltmiyor; sayfada ayrıca görünür.
+**App Store** ([yaş değerleri](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/), 24/12/2026): reklam ve kullanıcı içeriği 4+; "loot box" satın alınan rastgele eşya (9+, Avustralya'da 16+), bizde yok: Market kutusu satın alınmaz; **sık yarışma 13+** ve tanım sıralama için yarışmayı kapsıyor. Günlük ve Haftalık sıralama nedeniyle "frequent" seçilmesi doğru olur: sonuç **13+**. Uygulama içi satın alma tek başına dereceyi yükseltmiyor; sayfada ayrıca görünür.
 
 ## 6 · Hedef kitle (Play)
 

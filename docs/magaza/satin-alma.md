@@ -1,6 +1,6 @@
 # Aylık pass: mağaza tarafı
 
-> **Karar (Törehan, 24/12/2026):** sezon ve ücretli şerit ilk sürümde açık, pass aboneliği satın alınabilir. **Fiyat açık** (Törehan + Mustafa).
+> **Karar (Törehan, 24/12/2026):** sezon ve ücretli şerit ilk sürümde açık, pass aboneliği **gerçek parayla** satılır. Ücretsiz deneme ve ilk ay indirimi **yok**. **Fiyat açık** (Törehan + Mustafa).
 > Bu belge yalnız mağaza adımlarını anlatır. Satın alma akışı ve sunucu denetimi pass kolunda yazılıyor (`docs/istisare-13-pass-satin-alma.md`, dal `aylik-pass`; 24/12/2026'da henüz yoktu). Ürün adı, dönem ve ödüller için o belge esastır.
 > Kaynaklar 24/12/2026'da okundu. **⚠** doğrulanacak. Vergi tavsiyesi değildir. Kur 1 $ ≈ 51,45 TL.
 
@@ -47,7 +47,7 @@ Türkiye fiyatı elle ayrıca yazılabilir; kurdan çevrilen fiyat yüksek kalab
 ## Ürün kuralları
 
 **Play** ([abonelik oluşturma](https://support.google.com/googleplay/android-developer/answer/140504))
-- Sıra: abonelik → temel plan (aylık, yenilenen) → isterse teklif.
+- Sıra: abonelik → temel plan (aylık, yenilenen). Teklif (deneme, indirim) açılmaz.
 - Ürün kimliği en çok 40 karakter, **sonradan değişmez, silinse de yeniden kullanılamaz.** Ay adı ya da fiyat içermesin.
 - Ad en çok 55 karakter. En çok 4 fayda, her biri 40 karakter; faydaya fiyat ya da deneme süresi yazılmaz.
 - Satın alma 3 gün içinde onaylanmazsa Google parayı iade eder ([kaynak](https://developer.android.com/google/play/billing/integrate)). Bu iş pass kolundadır.
@@ -61,10 +61,7 @@ Türkiye fiyatı elle ayrıca yazılabilir; kurdan çevrilen fiyat yüksek kalab
 - "Abone ol, hemen şu kadar altın al" riskli olur. Ödül basamakla açılmalı, her ay yenilenmeli.
 - Ay ortasında alan oyuncunun hangi sezonu, kaç gün aldığı satın almadan önce yazmalı. Abonelik satın alma gününden, sezon ayın birinden sayar; ikisi çakışmaz. **Pass kolunun çözmesi gereken en önemli konu bu.**
 
-**⚠ Ücretli şeritte rastgele kutu var** (`js/pass.js` → `UCRETLI`, 10. basamak). Kutunun içi şansa bağlı; ücretli şeritte verilince **parayla rastgele eşya** sayılabilir (yorumumuz). Sonuçları:
-- PEGI'de öntanımlı derece **16** ([kaynak](https://pegi.info/news/pegi-expands-age-rating-criteria-interactive-risk-categories)); App Store'da "loot box" **9+**, Avustralya'da **16+** ([kaynak](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/)).
-- İki mağaza da olasılıkların **satın almadan önce** yazmasını istiyor.
-- **Önerim: bu basamağa kutu yerine sabit ödül** (ateşböceği). Ücretsiz şeritteki iki kutu kalabilir. Tek satırlık değişiklik, soru bütünüyle kapanır.
+**Rastgele kutu (karar, 24/12/2026):** ücretli şeridin 10. basamağındaki kutu sabit ödüle çevriliyor; pass kolu uyguluyor. Neden: ücretli şeritte kutu "parayla rastgele eşya" sayılabilir, PEGI 16 ve App Store'da Avustralya için 16+ getirebilirdi ([PEGI](https://pegi.info/news/pegi-expands-age-rating-criteria-interactive-risk-categories), [Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions/)). Market'teki videoyla açılan kutu ve ücretsiz şeritteki kutular kalır; anketteki karşılıkları [metinler.md](metinler.md) §5'te. İleride ücretli bir ürüne rastgele ödül eklenmez.
 
 ## Satın alma ekranında bulunacaklar
 
@@ -100,7 +97,5 @@ Ayrıntı: [veri-guvenligi.md](veri-guvenligi.md).
 ## Törehan ve Mustafa'nın kararları
 
 1. Fiyat (dolar ve TL).
-2. Ücretsiz deneme ya da ilk ay indirimi var mı? Önerim: ilk sürümde yok; koşul metni ve iptal şikâyeti azalır.
-3. Kullanım Koşulları: Apple'ın standart metni mi, kendi metnimiz mi?
-4. Ücretli şeritteki **kutu** (10. basamak): önerim sabit ödülle değiştirmek.
-5. Ücretli şeritteki **200 altın** (ücretsiz şeritte 40): Ranked'e altınla giriş kalırsa önerim ücretli şeritten altını çıkarmak ([metinler.md](metinler.md) §5).
+2. Kullanım Koşulları: Apple'ın standart metni mi, kendi metnimiz mi?
+3. Ücretli şeritteki **200 altın** (ücretsiz şeritte 40): Ranked'e altınla giriş kalırsa önerim ücretli şeritten altını çıkarmak ([metinler.md](metinler.md) §5).

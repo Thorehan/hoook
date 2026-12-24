@@ -38,7 +38,7 @@ Kapsam büyüdü: giriş, abonelik ve şirket hesabı ilk sürüme girdi. Tahmin
 |---|---|---|---|
 | ☐ | **Mali müşavir görüşmesi**, sorular [hesaplar.md](hesaplar.md)'de | Törehan, Mustafa | 1 hafta içinde |
 | ☐ | Yol A mı, Yol B mi | Törehan, Mustafa | görüşmeden sonra |
-| ☐ | Fiyat, ücretli şeritteki kutu ve altın, Ranked altını | Törehan, Mustafa | 1 oturum |
+| ☐ | Fiyat, Ranked altını ve ücretli şeritteki altın | Törehan, Mustafa | 1 oturum |
 | ☐ | Paket engelleri: yükleniyor durumu, ayar satırları, yazılar ([ana-kol-istekleri.md](ana-kol-istekleri.md)) | Claude (ana kol) | 1 oturum |
 | ☐ | Giriş: ortak kod, sahte eklentiyle test, Apple iptal ucu ([giris-paket.md](giris-paket.md)) | Claude | 2 oturum |
 | ☐ | Pass satın alma tasarımı, onay, sonra kod | Claude (pass kolu), onay Törehan | 1–2 hafta |
@@ -79,7 +79,7 @@ Kapsam büyüdü: giriş, abonelik ve şirket hesabı ilk sürüme girdi. Tahmin
 | ☐ | İş | Kim | Ön koşul | Süre |
 |---|---|---|---|---|
 | ☐ | Görselleri çekme, EN ve TR ([plan](ekran-goruntuleri.md)); pass görünen karede ücretli olduğu yazar | Claude, onay Törehan | Yeni görünüş açık | 1 oturum |
-| ☐ | Metinleri ve yaş anketini girme ([metinler.md](metinler.md)) | Törehan | Play hesabı; kutu ve Ranked kararı | 1 saat |
+| ☐ | Metinleri ve yaş anketini girme ([metinler.md](metinler.md)) | Törehan | Play hesabı; Ranked kararı; ücretli şeritte kutu kalmadığı koddan görülmüş | 1 saat |
 | ☐ | Veri güvenliği formu ([yanıtlar](veri-guvenligi.md)) | Törehan | Giriş ve pass kodu bitmiş | 1 saat |
 | ☐ | Gizlilik sayfasının reklam, giriş ve satın alma hâlini yayınlama | Claude, onay Törehan | Paketten **önce** | kısa |
 | ☐ | Kullanım Koşulları sayfası | Törehan karar verir | — | ⚠ |
@@ -127,7 +127,10 @@ Kapsam büyüdü: giriş, abonelik ve şirket hesabı ilk sürüme girdi. Tahmin
 | Hesaplar kimin adına | Funday Morning |
 | Google ve Apple girişi | İlk sürümde var |
 | Canlı maç | İlk sürümde açık |
-| Sezon ve ücretli şerit | İlk sürümde açık, satın alınır |
+| Sezon ve ücretli şerit | İlk sürümde açık, **gerçek parayla** satılır (teyit edildi) |
+| Ücretsiz deneme, ilk ay indirimi | Yok |
+| Ücretli şeritteki rastgele kutu | Sabit ödül olur (pass kolu uyguluyor) |
+| Şubat ve Mart 2027 sezonları | Demirhane (The Forge), Kristal Bahçe (Crystal Garden) |
 
 **Bekliyor**
 
@@ -135,17 +138,16 @@ Kapsam büyüdü: giriş, abonelik ve şirket hesabı ilk sürüme girdi. Tahmin
 |---|---|---|
 | 1 | Yol A (önce şirket) ya da Yol B (kişisel, sonra aktar) | A; şirket aylarca kurulamayacaksa B |
 | 2 | Pass'in fiyatı | Törehan + Mustafa; mağaza payı hesabı [satin-alma.md](satin-alma.md)'de |
-| 3 | Ücretli şeritteki rastgele kutu | Sabit ödülle değişsin |
-| 4 | **Ranked'e altınla giriş** (Törehan, Mustafa ile konuşacak) | Mağaza açısından kalkması; kalırsa ücretli şerit altın vermesin |
-| 5 | Android'de Apple girişi | İlk sürümde yok |
-| 6 | Kullanım Koşulları metni | ⚠ Apple'ın standart metni ya da hukuki görüşle kendi metnimiz |
-| 7 | Bağlantı ve `app-ads.txt` yolu | Yol A'da zaten alınacak alan adı; Yol B'de kök depo (ücretsiz) + `hoook://` |
-| 8 | Android yedeği | Cihazda denenip gizlilik metnine cümle eklenerek açılsın |
-| 9 | Sıralamadaki adı bildirme ve gizleme | İlk sürümden önce küçük bir çözüm |
-| 10 | Reklam: içerik tavanı ve kişiselleştirme | PG; ilk sürümde herkese kişiselleştirilmemiş |
-| 11 | Rıza mesajının bölgesi | Her yerde |
-| 12 | İlk ülkeler | Türkiye ve birkaç ülke; ABD ve Brezilya yaş yasalarına bakıldıktan sonra |
-| 13 | Yapay rakipler | Kalsın, "yapay" işareti görünür olsun |
-| 14 | Mağaza simgesi yeni aileye uysun mu | Evet, görsel çekiminden önce |
-| 15 | iPad | İlk sürüm yalnız iPhone |
-| 16 | Alt başlık ve kısa açıklama tonu | "Swing to the Light" / "Işığa Savrul" |
+| 3 | **Ranked'e altınla giriş** (Törehan, Mustafa ile konuşacak) | Mağaza açısından kalkması; kalırsa ücretli şerit altın vermesin |
+| 4 | Android'de Apple girişi | İlk sürümde yok |
+| 5 | Kullanım Koşulları metni | ⚠ Apple'ın standart metni ya da hukuki görüşle kendi metnimiz |
+| 6 | Bağlantı ve `app-ads.txt` yolu | Yol A'da zaten alınacak alan adı; Yol B'de kök depo (ücretsiz) + `hoook://` |
+| 7 | Android yedeği | Cihazda denenip gizlilik metnine cümle eklenerek açılsın |
+| 8 | Sıralamadaki adı bildirme ve gizleme | İlk sürümden önce küçük bir çözüm |
+| 9 | Reklam: içerik tavanı ve kişiselleştirme | PG; ilk sürümde herkese kişiselleştirilmemiş |
+| 10 | Rıza mesajının bölgesi | Her yerde |
+| 11 | İlk ülkeler | Türkiye ve birkaç ülke; ABD ve Brezilya yaş yasalarına bakıldıktan sonra |
+| 12 | Yapay rakipler | Kalsın, "yapay" işareti görünür olsun |
+| 13 | Mağaza simgesi yeni aileye uysun mu | Evet, görsel çekiminden önce |
+| 14 | iPad | İlk sürüm yalnız iPhone |
+| 15 | Alt başlık ve kısa açıklama tonu | "Swing to the Light" / "Işığa Savrul" |

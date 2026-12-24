@@ -93,7 +93,7 @@ if (!H.ACIK) {
 | `index.html:630` `#passKilitAl` | "Mağaza sürümünde" (kapalı düğme) | Pakette satın alma düğmesi olur (pass kolu yazar). Satın alma hazır olmadan çıkan deneme paketinde gizlenir |
 | `js/screens.js:939` | "Sezon kartı (ücretli şerit) mağaza sürümünde gelecek." | Pakette satın alma ekranı açılır. Yalnız deneme paketinde: "Sezon kartı henüz satışta değil." |
 | `js/screens.js:936` ücretli şerit | Kilitli ödüller görünür | **Karar (24/12/2026):** şerit ilk sürümde açık ve satılıyor. Satın alma yetişmezse şerit gizlenir; satılmayan ürünü göstermek incelemede "tamamlanmamış özellik" sayılabilir |
-| `js/pass.js` `UCRETLI`, 10. basamak | Rastgele kutu | **Karar:** sabit ödül olsun mu? Önerim evet ([satin-alma.md](satin-alma.md)); yoksa "parayla rastgele eşya" sayılabilir |
+| `js/pass.js` `UCRETLI`, 10. basamak | Rastgele kutu | **Karar (Törehan, 24/12/2026):** sabit ödül olur; pass kolu uyguluyor |
 | `index.html:516`, `js/screens.js:1834` | "Deneme sürümünde reklam yok; …" | Pakette görünmemeli. `VIDEO_BILGI = PAKET ? '' : '…'` ve açılışta `if (PAKET) $('videoBilgi').textContent = '';` |
 | `index.html:431`, `js/takim.js:177`, `js/dil/en.js:145` | "… ya da tarayıcı verisi silinince geri yükle." | Web'de de doğru tek metin: "İlerleme bu cihazda durur. Kodu sakla; telefon değiştirince ya da oyun silinince geri yükle." Üç yer birlikte değişir |
 | `index.html:422`, `js/screens.js:3816` | "Tarayıcı çubukları…", "Bu tarayıcıda tam ekran yok…" | §2a satırı gizleyince görünmez |
