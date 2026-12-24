@@ -222,7 +222,7 @@
   // Hazır bütün ücretsiz ödüller (ana ekrandaki "Al"; sırayla)
   function hepsiniAl(save, ay, gun, rnd) {
     var d = durum(save, ay), out = [];
-    d.adimlar.forEach(function (a) { if (a.gecti && !a.uAlindi) { var r = al(save, ay, gun, a.no, 'u', rnd); if (r.ok) out.push(r); } });
+    d.adimlar.forEach(function (a) { if (a.gecti && !a.uAlindi) { var r = al(save, ay, gun, a.no, 'u', rnd); if (r.ok) out.push(r); } if (a.pHazir) { var q = al(save, ay, gun, a.no, 'p', rnd); if (q.ok) out.push(q); } });
     return out;
   }
   // ---------- sezon sonu ----------

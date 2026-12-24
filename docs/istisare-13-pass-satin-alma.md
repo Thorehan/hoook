@@ -368,7 +368,7 @@ Hepsi `?abone=1` arkasında ve göç 008'e bağlı. Anahtar yoksa ücretli şeri
 - **Şubat'ta alan** kapanmış Ocak'ın ücretli ödüllerini almaz.
 - **Deneme sınırı:** hak gün içinde biterse hak videosu yine bir deneme kazandırır (eski sayımda boşa gidiyordu).
 
-**Ana kolda gereken kanca** (`js/magaza.js` yazılırken):
+**Ana koldaki kanca** (v0.99.175, Görev 78: beşi de yazıldı; hesap değişince sayfa yenilendiği için 5. madde açılıştaki `hakKim` ile karşılanır):
 
 1. `index.html` ve `sw.js`: `magaza.js` satırı, `pass.js`'ten sonra.
 2. `js/game.js` → `passAl: function (no, serit)`; içte `PASS.al(…, serit === 'p' ? 'p' : 'u')`.

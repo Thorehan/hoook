@@ -5767,8 +5767,9 @@
     // v0.99.60 aylık pass (js/pass.js): durum, basamak ödülü, ana ekrandaki basamak anı, sezon sonu (alınmamış ödüller)
     passVar: !!PASS, passAcik: passAcik, passPP: PASS ? PASS.PP : null, passSezon: function (ay) { return PASS ? PASS.sezon(ay) : null; }, passIlk: PASS ? PASS.ILK_SEZON : null,
     passDurum: function () { if (!PASS) return null; passKayit(); var d = PASS.durum(save, passAy()); d.kalan = PASS.kalanGun(new Date()); return d; },
-    passAl: function (no) { if (!PASS) return null; var r = PASS.al(save, passAy(), todayKey(), no, 'u'); if (r.ok) { GORUNUM = null; persist(); if (ONLINE && ONLINE.olay) ONLINE.olay('pass_odul', no); } return r; },
+    passAl: function (no, serit) { if (!PASS) return null; var r = PASS.al(save, passAy(), todayKey(), no, serit === 'p' ? 'p' : 'u'); if (r.ok) { GORUNUM = null; persist(); if (ONLINE && ONLINE.olay) ONLINE.olay('pass_odul', no); } return r; },
     passHepsi: function () { if (!PASS) return []; var L = PASS.hepsiniAl(save, passAy(), todayKey()); if (L.length) { GORUNUM = null; persist(); L.forEach(function (r) { if (ONLINE && ONLINE.olay) ONLINE.olay('pass_odul', r.no); }); } return L; },
+    passHak: function (y, uid) { if (!PASS || !PASS.hakYaz(y, uid)) return false; passKayit(); persist(); return true; }, // js/magaza.js, yalnız ?abone=1: sunucunun hak yanıtı; açıkken ulaşılan basamak o anda kayda girer
     passAn: function () { if (!PASS) return null; passKayit(); return PASS.anDurum(save, passAy()); },
     passAnGordu: function () { if (PASS) { PASS.anGordu(save, passAy()); persist(); } },
     passSon: function () { if (!PASS) return null; passKayit(); return PASS.bekleyenSon(save); },

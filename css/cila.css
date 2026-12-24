@@ -1246,6 +1246,9 @@ html.cila #ekPass .ps-satir.gelecek .ps-o svg, html.cila #ekPass .ps-satir.gelec
 html.cila #ekPass .ps-satir.gelecek .ps-od.u { background: var(--c-kart-alt); border-color: var(--c-cizgi); color: var(--c-sekme-yazi); }
 html.cila #ekPass .ps-satir.gecti .ps-od.u.alindi { background: var(--c-cukur); border-color: var(--c-cizgi); box-shadow: none; color: var(--c-soluk); }
 html.cila #ekPass .ps-od.u.al { background: radial-gradient(120% 110% at 50% 0%, rgba(255, 196, 128, .42) 0%, rgba(255, 140, 60, .12) 75%), #241a26; border-color: rgba(255, 214, 160, .85); color: #fff1dc; box-shadow: 0 2px 0 var(--c-zemin), 0 0 0 1px rgba(255, 196, 128, .3), 0 8px 24px -10px rgba(255, 122, 47, .85); animation: none; }
+/* ücretli ödül hazır ya da alınmış (yalnız ?abone=1): kendi morunda */
+html.cila #ekPass .ps-od.p.al { background: radial-gradient(120% 110% at 50% 0%, rgba(176, 146, 255, .42) 0%, rgba(120, 90, 220, .14) 75%), #221a2e; border-color: rgba(214, 198, 255, .85); color: #f1eaff; }
+html.cila #ekPass .ps-od.p.alindi { background: var(--c-cukur); border-color: var(--c-cizgi); box-shadow: none; color: var(--c-soluk); }
 html.cila #ekPass .ps-satir:has(.ps-od.al) { z-index: 1; } /* AL etiketi alttaki kartın arkasında kalmasın */
 html.cila #ekPass .ps-od.bas { transform: translateY(2px); }
 html.cila #ekPass .ps-al { border: 1px solid var(--c-vurgu-kenar); background: var(--c-vurgu); color: var(--c-vurgu-yazi); font: 700 12px/1.1 var(--g-font-baslik); }

@@ -1607,6 +1607,8 @@
     'almak için dokun': 'tap to claim',
     'AL': 'CLAIM',
     "Sezon kartı Ocak'ta başlıyor": 'The season card starts in January',
+    '{n}. basamak, sezon kartı: {o}': 'Step {n}, season card: {o}',
+    'Sezon kartın açık': 'Your season card is active',
     '{n}. basamak, sezon kartı: {o}, kilitli': 'Step {n}, season card: {o}, locked',
     'Sezon ayın son günü biter; alınmayan ödüller kaybolmaz, sezon sonunda verilir. Pass puanı (PP) her moddan gelir, en çok görevlerden.': 'The season ends on the last day of the month; unclaimed rewards are not lost, you get them when the season ends. Pass points (PP) come from every mode, most from missions.',
     "Ocak'ta 30 basamaklı ilk sezon ve sezon kartı başlıyor.": 'In January the first 30-step season and the season card begin.',

@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.174)
+## Son durum (v0.99.175)
 
+- **v0.99.175** (24/12/2026): abonelik altyapısı içeride ama kapalı (`?abone=1`); oyuncunun gördüğü bir şey değişmedi. Sunucu için göç 008 ve dağıtım gerekir; satın alma ekranı ve mağaza bağlantısı yok.
 - **v0.99.174** (24/12/2026): sonuç kartının Market kısa yolunda eşyanın kendi çizimi; rank, aylarca ileri kaçıp düzelen saatten sonra bugünkü aya döner.
 - **v0.99.173** (24/12/2026, Görev 77): Şubat "Demirhane" (140 PP) ve Mart "Kristal Bahçe" (150 PP) sezonları hazır; 1 Şubat ve 1 Mart'ta (Türkiye saati) kendiliğinden başlar. Ücretli şeritte rastgele kutu yok, 10. basamak 150 ateşböceği. Sezon satırlarının simgesi sezona göre. Nisan'ın içeriği yok: "Nisan sezonu", görünümsüz.
 - **v0.99.172** (24/12/2026, Görev 76): mağaza hazırlığı ana dalda (`docs/magaza/`, `android/`, reklam rıza sırası, paketin kökeni `hoook.localhost`, kaydın ikinci kopyası). Web oyunu aynı. **Worker dağıtımı bekliyor** (`sunucu/wrangler.toml` → KOKENLER); ana kolda yapılacaklar `docs/magaza/ana-kol-istekleri.md`, Törehan'ın onayını bekliyor.

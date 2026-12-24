@@ -924,7 +924,7 @@
     h += '<div class="ps-bas"><div class="ps-bas-ust"><span class="ps-halka buyuk">' + yay(d.basamak / d.adet, 52, 5) + '<b>' + d.basamak + '</b></span><span class="ps-bas-yazi"><h3>' + tx(d.ad) + '</h3><small>' + ust + '</small></span>' + sezonIk(d.simge) + '</div>' +
       '<div class="ps-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + d.bedel + '" aria-valuenow="' + d.icinde + '"><i style="width:' + (d.oran * 100).toFixed(1) + '%"></i><span>' + (d.tamam ? tx('Şerit tamam · {n} PP', { n: d.pp }) : tx('{a} / {b} PP', { a: d.icinde, b: d.bedel })) + '</span></div>' +
       '<div class="ps-kaynak">' + (d.pp === 0 ? '<span class="ilk">' + tx('Bugün bir görev yap: +{n} PP', { n: P.gorev[0] }) + '</span>' : '') + haplar.map(function (x) { return '<span>' + x[0] + ' <b>' + x[1] + '</b></span>'; }).join('') + '</div></div>';
-    h += '<div class="ps-sutun"><span class="u">' + tx('Ücretsiz') + '</span><i></i><button type="button" class="p" id="passSutunP">' + IK.svg('kilit', '', 18) + tx(d.onSezon ? 'Ocak\'ta' : 'Sezon kartı') + '</button></div>';
+    h += '<div class="ps-sutun"><span class="u">' + tx('Ücretsiz') + '</span><i></i><button type="button" class="p" id="passSutunP">' + (d.aktif && !d.onSezon ? '' : IK.svg('kilit', '', 18)) + tx(d.onSezon ? 'Ocak\'ta' : 'Sezon kartı') + '</button></div>';
     h += '<div class="ps-serit" id="passSerit">';
     d.adimlar.forEach(function (a) {
       var al = a.gecti && !a.uAlindi, sinif = a.gecti ? 'gecti' : a.no === d.basamak + 1 ? 'siradaki' : 'gelecek';
@@ -933,10 +933,11 @@
           odulIc(a.u) + (a.uAlindi ? '<span class="ps-tik" aria-hidden="true">' + IK.svg('tik') + '</span>' : '') + (al ? '<em class="ps-al" aria-hidden="true">' + tx('AL') + '</em>' : '') + '</button>' +
         '<span class="ps-no" aria-hidden="true">' + a.no + '</span>' +
         (d.onSezon ? '<button type="button" class="ps-od p bos" data-p="' + a.no + '" aria-label="' + tx('Sezon kartı Ocak\'ta başlıyor') + '"><small>' + tx('Ocak\'ta') + '</small></button>'
+          : a.pHazir || a.pAlindi || (d.aktif && !a.gecti) ? '<button type="button" class="ps-od p' + (a.pHazir ? ' al' : a.pAlindi ? ' alindi' : '') + '" data-p="' + a.no + '" aria-label="' + tx('{n}. basamak, sezon kartı: {o}', { n: a.no, o: a.p.map(odulYazi).join(', ') }) + ', ' + tx(a.pHazir ? 'almak için dokun' : a.pAlindi ? 'alındı' : 'kilitli') + '">' + odulIc(a.p) + (a.pHazir ? '<em class="ps-al" aria-hidden="true">' + tx('AL') + '</em>' : a.pAlindi ? '<span class="ps-tik" aria-hidden="true">' + IK.svg('tik') + '</span>' : '') + '</button>' // v0.99.175, yalnız ?abone=1
           : '<button type="button" class="ps-od p" data-p="' + a.no + '" aria-label="' + tx('{n}. basamak, sezon kartı: {o}, kilitli', { n: a.no, o: a.p.map(odulYazi).join(', ') }) + '">' + odulIc(a.p) + '<span class="ps-kil" aria-hidden="true">' + IK.svg('kilit', '', 18) + '</span></button>') +
         '</div>';
     });
-    h += '</div><p class="not">' + tx('Sezon ayın son günü biter; alınmayan ödüller kaybolmaz, sezon sonunda verilir. Pass puanı (PP) her moddan gelir, en çok görevlerden.') + ' ' + tx(d.onSezon ? 'Ocak\'ta 30 basamaklı ilk sezon ve sezon kartı başlıyor.' : 'Sezon kartı (ücretli şerit) mağaza sürümünde gelecek.') + '</p>';
+    h += '</div><p class="not">' + tx('Sezon ayın son günü biter; alınmayan ödüller kaybolmaz, sezon sonunda verilir. Pass puanı (PP) her moddan gelir, en çok görevlerden.') + (d.aktif && !d.onSezon ? '' : ' ' + tx(d.onSezon ? 'Ocak\'ta 30 basamaklı ilk sezon ve sezon kartı başlıyor.' : 'Sezon kartı (ücretli şerit) mağaza sürümünde gelecek.')) + '</p>';
     $('passIc').innerHTML = h; if (window.KuyuTakim) window.KuyuTakim.sayfa('pass'); // v0.99.155, yalnız ?takim=1
   }
   function passOdulGoster(verilen, el) {
@@ -956,14 +957,15 @@
   }
   $('passIc').addEventListener('click', function (e) {
     var u = e.target.closest('[data-u]'), p = e.target.closest('[data-p]');
-    if (e.target.closest('#passSutunP') || p) { passKilitAc(); return; }
-    if (!u) return;
-    var no = +u.dataset.u, d = G.passDurum(), a = d.adimlar[no - 1];
-    if (a.uAlindi) { toast(tx('Bu ödül alındı'), 1400); return; }
+    var d = G.passDurum(), a = p && d.adimlar[+p.dataset.p - 1], pAcik = !!a && (a.pHazir || a.pAlindi || (d.aktif && !d.onSezon && !a.gecti)); // ücretli ödül dokunulabilir (yalnız ?abone=1)
+    if (e.target.closest('#passSutunP') || (p && !pAcik)) { if (d.aktif && !d.onSezon) toast(tx('Sezon kartın açık'), 1400); else passKilitAc(); return; }
+    var serit = u ? 'u' : p ? 'p' : null; if (!serit) return;
+    var no = +(u || p).dataset[serit]; a = d.adimlar[no - 1];
+    if (u ? a.uAlindi : a.pAlindi) { toast(tx('Bu ödül alındı'), 1400); return; }
     if (!a.gecti) { toast(tx('{n}. basamakta açılır · {k} PP kaldı', { n: no, k: no * d.bedel - d.pp }), 1800); return; }
-    var r = G.passAl(no); if (!r || !r.ok) return;
+    var r = G.passAl(no, serit); if (!r || !r.ok) return;
     var ust = $('ekPass').scrollTop; renderPass(); $('ekPass').scrollTop = ust;
-    passOdulGoster(r.verilen, document.querySelector('#passSerit [data-u="' + no + '"]'));
+    passOdulGoster(r.verilen, document.querySelector('#passSerit [data-' + serit + '="' + no + '"]'));
   });
   $('passGeri').addEventListener('click', function () { openTasks(); });
   if (CILA && $('ekYarisma').querySelector('h2')) $('ekYarisma').querySelector('h2').textContent = 'Yarışma'; // v0.99.132 (Görev 57): başlık sekmenin adıyla aynı (EN: js/dil.js)
@@ -1270,7 +1272,7 @@
     if (!acik) return { o: sec(A[0], false), durum: 'kilitli', son: A.length === 1 };
     if (d.hazir > 0) {
       for (var i = 0; i < A.length && A[i].gecti; i++) {
-        var a = A[i], pOk = d.aktif && !d.onSezon && a.p.length && !a.pAlindi;
+        var a = A[i], pOk = a.pHazir && a.p.length;
         if (!a.uAlindi || pOk) return { o: !a.uAlindi ? sec({ u: a.u, p: pOk ? a.p : [] }, pOk) : sec({ u: [], p: a.p }, true), durum: 'hazir', son: a.no === d.adet };
       }
     }
@@ -3856,6 +3858,7 @@
     ileri: ileri,
     showGame: function (g) { show('oyun'); if (g) gecisHazir(); }, // v0.99.74 g: OYNA geçişi (ana ekran oyunun üstünde kalır)
     gecisBasla: gecisBasla, gecisSon: gecisSon, donusIste: function () { return YENI && !reduceMotion; },
+    passTaze: function () { if (current === 'ekPass') { var y = $('ekPass').scrollTop; renderPass(); $('ekPass').scrollTop = y; } else if (current === 'ekGorevler') passSatirYaz(); else if (current === 'ekAna') anaPassYaz(); }, // js/magaza.js, yalnız ?abone=1
     toast: toast,
     hikaye: hikaye,
     hikayeBosalt: hikayeBosalt,
