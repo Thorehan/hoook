@@ -1,4 +1,4 @@
-/* Mağaza simgesinin üç taslağı (Görev 83). Oyun bu dosyayı yüklemez; bugünkü simge (assets/icons, android/) değişmedi.
+/* Mağaza simgesinin üç taslağı (Görev 83). Seçilen: b (Törehan, 25/12/2026). Oyun bu dosyayı yüklemez; tools/simge.py web, mağaza ve Android simgelerini T.b'den üretir.
    Izgara: mağaza karesi 0..1024. Zemin -256..1280 arasını doldurur: Android'in uyarlanır simgesi 108 birimin ortadaki 72'sini gösterir, 1024 = 72 birim.
    Güvenli alan 66 birim: ortada yarıçapı 469 olan daire; şekil bunun içinde durur, dışına yalnız ip taşar.
    Her taslak iki katman: zemin (dolu) ve şekil (saydam). Renkler js/ikon.js → CT, Çıra'nınkiler js/karakter.js. */
@@ -44,22 +44,29 @@
 
   var KANCA = 'M734 352V566a236 236 0 0 1-472 0', UC = 'M218 570C214 500 216 440 236 372 300 420 352 480 384 556L306 572z';
   var T = {
-    a: { ad: 'Asılı Çıra', alt: 'Bugünkü simgenin yeni aileyle çizilmiş hâli',
+    a: { ad: 'Asılı Çıra', alt: 'Önceki simgenin yeni aileyle çizilmiş hâli',
       zemin: function (id) { return zemin(id, ['#a55a2c', '#5b2c25'], '#24121f', 512, 150, 1000) + tas('rgba(22,12,24,.28)'); },
       sekil: function (id) { return ip(560, -270, 130, 46) + '<g transform="rotate(13 560 214)">' + ip(560, 296, 500, 46) + cira(id, 560, 668, 226, { bak: [-0.05, -1] }) + '</g>' + halka(560, 214, 104, 64); } },
     b: { ad: 'Kuyunun ağzı', alt: 'Çıra halkanın içinden sana doğru çıkıyor',
       zemin: function (id) { return zemin(id, ['#a55a2c', '#5b2c25'], '#24121f', 512, 150, 1000) + tas('rgba(22,12,24,.28)'); },
-      sekil: function (id) { return ip(512, -270, 150, 54) + dolu(daire(512, 530, 350), '#1b0e1a') + dolu(daire(512, 590, 270), '#5b2620') + halka(512, 530, 346, 104) + cira(id, 512, 586, 214, { bak: [0.25, -0.9], alev: true, atkiUc: false }); } },
+      sekil: function (id) { return ip(512, -270, 150, 54) + dolu(daire(512, 530, 350), '#1b0e1a') + dolu(daire(512, 590, 270), '#5b2620') + halka(512, 530, 346, 104) + cira(id, 512, 586, 214, { bak: [0.25, -0.9], alev: true, atkiUc: false }); },
+      // Tek renk (Android'in temalı simgesi): aynı çizgiler, kontur yerine boşluk
+      tek: function (id) {
+        var x = 512, y = 586, r = 214, P = function (dx, dy) { return (x + dx * r).toFixed(1) + ' ' + (y + dy * r).toFixed(1) + ' '; }, gx = x + r * 0.04, gy = y - r * 0.2, e = r * 0.43;
+        var alev = 'M' + P(-0.62, -0.62) + 'C' + P(-0.66, -1.12) + P(-0.2, -1.2) + P(0.06, -1.72) + 'C' + P(0.2, -1.36) + P(0.68, -1.2) + P(0.62, -0.62) + 'z';
+        return '<mask id="' + id + 't" maskUnits="userSpaceOnUse" x="-256" y="-256" width="1536" height="1536">' + hat('M512-270V150', '#fff', 54) + hat(daire(512, 530, 346), '#000', 104 + D * 2) + hat(daire(512, 530, 346), '#fff', 104) +
+          hat(alev, '#000', D * 2) + hat(daire(x, y, r), '#000', D * 2) + dolu(alev, '#fff') + dolu(daire(x, y, r), '#fff') + hat('M' + P(-1.1, 0.4) + 'Q' + P(0, 0.86) + P(1.1, 0.4), '#000', D * 1.2) +
+          dolu(daire(gx, gy, e), '#000') + dolu(daire(gx + 0.25 * e * 0.42, gy - 0.9 * e * 0.42, e * 0.5), '#fff') + '</mask><path d="M-256-256h1536v1536h-1536z" fill="#fff" mask="url(#' + id + 't)"/>'; } },
     c: { ad: 'Kancadaki kor', alt: 'Kanca Çıra’yı kucaklıyor',
       zemin: function (id) { return zemin(id, ['#a55a2c', '#5b2c25'], '#24121f', 490, 540, 900) + tas('rgba(22,12,24,.28)'); },
       sekil: function (id) {
         return '<g transform="translate(-10 20)">' + ip(734, -290, 170, 46) + kont(UC) + hat(KANCA, K, 88 + D * 2) + hat(KANCA, KEMIK, 88, 'style="stroke-linecap:butt"') + dolu(UC, KEMIK) + dolu('M241 576C238 512 242 462 254 420 300 452 340 500 362 548L306 576z', KREM) + hat('M724 320V566a226 226 0 0 1-452 0', KREM, 62, 'style="stroke-linecap:butt"') + halka(734, 240, 84, 56) + cira(id, 498, 548, 178, { bak: [0.7, -0.75], atkiUc: false }) + '</g>'; } }
   };
   var say = 0;
-  // kat: 'zemin' | 'sekil' | yok (ikisi). uyar: Android'in 108 birimlik tam tuvali
+  // kat: 'zemin' | 'sekil' | 'tek' (yalnız b) | yok (zemin ve şekil). uyar: Android'in 108 birimlik tam tuvali
   function svg(t, o) {
     o = o || {}; var id = 'ms' + (++say), v = o.uyar ? '-256 -256 1536 1536' : '0 0 1024 1024', b = o.boy ? ' width="' + o.boy + '" height="' + o.boy + '"' : '';
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + v + '"' + b + ' role="img" aria-label="' + T[t].ad + '">' + (o.kat === 'sekil' ? '' : T[t].zemin(id)) + (o.kat === 'zemin' ? '' : T[t].sekil(id)) + '</svg>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + v + '"' + b + ' role="img" aria-label="' + T[t].ad + '">' + (o.kat === 'tek' ? T[t].tek(id) : (o.kat === 'sekil' ? '' : T[t].zemin(id)) + (o.kat === 'zemin' ? '' : T[t].sekil(id))) + '</svg>';
   }
   var api = { T: T, svg: svg };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MagazaSimge = api;

@@ -34,7 +34,7 @@
 | ☑ | Adı bildirme ve gizleme: v0.99.181'de herkese açık ([ad-bildirme.md](../ad-bildirme.md)); bildirimlere düzenli bakmak sürer | Stüdyo | sürekli |
 | ☑ | "Yapay" işaretinin eksik yerleri ([§7](ana-kol-istekleri.md)) | Claude (ana kol) | kısa |
 | ☐ | Yayın öncesi metin notları: "reklam takibi yok" cümlesi, "sayfayı yenile" uyarıları ([§11](ana-kol-istekleri.md)) | Claude (ana kol), onay Törehan | kısa |
-| ☐ | Mağaza simgesi: üç taslak, seçim, üretim ([§8](ana-kol-istekleri.md)) | Claude (ana kol), seçim Törehan | 1 oturum |
+| ☑ | Mağaza simgesi: üç taslak, seçim, üretim (v0.99.185) ([§8](ana-kol-istekleri.md)) | Claude (ana kol), seçim Törehan | 1 oturum |
 | ☐ | Yeni görünüşün herkese açılması (`docs/takim-acma.md`) | Törehan | 25 dk |
 | ☐ | Mağaza görselleri, Android ve iPhone boyutları, EN ve TR ([plan](ekran-goruntuleri.md)); pass görünen karede ücretli olduğu yazar | Claude, onay Törehan | 1 oturum; yeni görünüş ve simgeden sonra |
 | ☐ | Mağaza metinleri, form ve yaş anketi yanıtlarının son hâli, iki mağaza ([metinler.md](metinler.md), [veri-guvenligi.md](veri-guvenligi.md)) | Claude, onay Törehan | giriş ve pass kodundan sonra |

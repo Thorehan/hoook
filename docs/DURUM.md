@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.184)
+## Son durum (v0.99.185)
 
+- **v0.99.185** (24/12/2026): uygulama simgesi "Kuyunun ağzı" oldu (Törehan'ın seçimi, 25/12): web, ana ekrana eklenen oyun, mağaza dosyaları ve Android simgeleri aynı çizimden. Oyunun içi aynı. Dağıtım gerekmez.
 - **v0.99.184** (24/12/2026): hesap silme sayfasına abonelik uyarısı eklendi (`hesap-sil.html`); oyun aynı. Dağıtım gerekmez.
 - **v0.99.183** (24/12/2026): sezon kartının satın alma ekranları içeride ama kapalı (`?abone=1`); gerçek mağaza eklentisi yok, yalnız yerel sahte mağazayla çalışır. Oyuncunun gördüğü bir şey değişmedi. Dağıtım gerekmez. Kalan: eklenti, `terms.html`.
 - **v0.99.182** (24/12/2026): yalnız vitrin, oyun aynı: mağaza simgesi için üç taslak (`vitrin/magaza-simge.html`), seçim Törehan'da; bugünkü simge değişmedi.

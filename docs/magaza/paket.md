@@ -11,7 +11,7 @@
 | `capacitor.config.json` | `appId com.fundaymorninggames.hoook`, `appName "Hoook!"`, `webDir www`, Android `https` şeması, arka plan `#0f1016` (manifest rengi), hata ayıklama kapalı. |
 | `tools/paket-hazirla.js` (`npm run paket`) | Web dosyalarını `www/`'ye kopyalar (bugün 62 dosya, 3,2 MB). `vitrin/`, `docs/`, `tools/`, `sunucu/`, `sw.js`, `hesap-sil.html` ve `js/hesap-sil.js` girmez. `index.html`'in yüklediği her dosyayı denetler. Sürümü ve AdMob uygulama kimliğini Android dosyalarına yazar. |
 | `tools/paket-denetle.js` | İskeletin derlemesiz denetimi: dosya listesi, izinler, API düzeyleri, simge boyutları, kimlikler, betik sırası, video çağrı yerleri. Bekleyen işleri ayrı sayar. |
-| `tools/magaza-simge.py` | Mağaza ve Android simgelerini `tools/simge.py`'nin çiziminden üretir. |
+| `tools/simge.py` | Web, mağaza ve Android simgelerini `vitrin/magaza-simge.js` → `T.b` çiziminden üretir (zemin, şekil, tek renk katmanı ve eski Android). |
 | `android/` | `npx cap add android` çıktısı. Web kopyası ve derleme çıktıları git'e girmez. |
 | `js/paket.js` | Paket köprüsü; web'de hiçbir şey yapmaz (§2). |
 | `js/reklam.js` | Reklam katmanı (`reklam.md`). |

@@ -2,7 +2,7 @@
 
 > Eski adı Kuyu (v0.72'ye kadar). Oyunun dünyası hâlâ bir kuyu; mod adları (Günlük Kuyu, Haftalık Kuyu) ve koddaki iç adlar (`window.Kuyu*`, `kuyu.*` kayıt anahtarları, `KUYU1.` yedek kodu) uyumluluk için aynı kaldı.
 
-**Funday Morning Games** · 2D mobil oyun · prototip v0.99.184
+**Funday Morning Games** · 2D mobil oyun · prototip v0.99.185
 
 Derin bir kuyunun dibindesin. Telefonu tek elle tut: ekranın soluna ya da sağına dokun, kanca o taraftaki hedefe fırlasın; basılı tut, ipe sarıl; bırak, savrul. Halkadan halkaya, ahşaptan ahşaba tırmanıp kuyudan çık.
 
@@ -14,7 +14,7 @@ Derin bir kuyunun dibindesin. Telefonu tek elle tut: ekranın soluna ya da sağ�
 - **Android (Chrome):** menü → "Ana ekrana ekle" / "Uygulamayı yükle". **iPhone (Safari):** Paylaş → "Ana Ekrana Ekle".
 - Ana ekrandan açılınca tam ekran ve dikey açılır; bir kez açıldıktan sonra **internetsiz** de çalışır (`sw.js`).
 - Kurmadan tarayıcıda oynayanlar Ayarlar → **Tam ekran** ile tarayıcı çubuklarını gizleyebilir (Android).
-- Simgeler `tools/simge.py` ile çizilir (`assets/icons/`).
+- Uygulama simgesi "Kuyunun ağzı" (Törehan, 25/12/2026): çizim `vitrin/magaza-simge.js` → `T.b`; `python tools/simge.py` web (`assets/icons/`), mağaza (`docs/magaza/gorseller/`) ve Android simgelerini ondan üretir.
 - Telefonda denerken: [docs/telefon-testi.md](docs/telefon-testi.md)
 
 ## Açılış ve menü
@@ -639,6 +639,6 @@ Bot rota bilmez; yalnızca ekrandaki sol ve sağ işarete bakar. Sonuçlar (6 el
 | `tools/istatistik-test.js` | Yerel istatistik testi |
 | `tools/ekonomi-olcum.js` | Sanal oyuncuların ateşböceği kazancı (fiyatlar buna göre) |
 | `tools/nisan.js` | Nişan denetimi: işaret yandaki sığ hedefi mi gösteriyor |
-| `tools/simge.py` | Uygulama simgelerini çizer |
+| `tools/simge.py` | Web, mağaza ve Android simgelerini tek çizimden üretir (Node, Pillow, Chrome ister) |
 
 Düz JavaScript, derleme adımı yok. Her yayında `index.html` içindeki `?v=` sürüm etiketini artırın ve `node tools/kontrol.js` çalıştırın; yeni bir js/css dosyası eklenirse `sw.js` listesine de yazılmalı; yoksa telefonlar eski CSS/JS'i önbellekten kullanabilir. Kayıt tarayıcıda `kuyu.v2` anahtarıyla tutulur. Servis çalışanı her kod dosyasının önbellekte tek kaydını tutar (?v= atılır, hep en son alınan); internetsiz açılış en son sürümü açar.

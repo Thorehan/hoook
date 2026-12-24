@@ -7,12 +7,12 @@
 
 | Görsel | Şart | Bugün |
 |---|---|---|
-| Play simgesi | 512×512, 32 bit PNG, en çok 1024 KB | `gorseller/simge-play-512.png`: tam kare, köşeyi Play yuvarlar. Alfa kanalı yok (24 bit); yüklemede istenirse `tools/magaza-simge.py` alfalı yazar ⚑ |
+| Play simgesi | 512×512, 32 bit PNG, en çok 1024 KB | `gorseller/simge-play-512.png`: tam kare, köşeyi Play yuvarlar. 32 bit, saydam nokta yok |
 | Play öne çıkan görsel (zorunlu) | 1024×500, JPEG ya da 24 bit PNG, alfasız | `gorseller/one-cikan-1024x500.png`: boyutu uygun, **görünüşü eski**, yeniden çizilecek |
 | Play telefon görüntüsü | 2–8 adet, en çok 8 MB, uzun kenar kısanın en çok 2,3 katı | Eski görünüşten 5 taslak; kullanılmaz |
 | Play önerilere girme | En az 3 oyun içi görüntü, dikeyde 9:16, en az 1080×1920 | Plan bunu karşılıyor |
 | Play tablet | Zorunlu listesinde yok; konursa en az 4 | İlk sürümde yok |
-| App Store simgesi | 1024×1024 | `gorseller/simge-appstore-1024.png`, saydamsız. Yeni katmanlı simge biçimi Mac'te bakılır ⚑ |
+| App Store simgesi | 1024×1024 | `gorseller/simge-appstore-1024.png`, saydamsız; iOS simge setinin kaynağı da bu. Yeni katmanlı simge biçimi Mac'te bakılır ⚑ |
 | App Store iPhone | Orta boy (1179×2556 ya da 1206×2622) + büyük boy (1320×2868, 1290×2796 ya da 1260×2736); boy başına 1–10; alfasız | Yok |
 | App Store iPad 13" | 2064×2752 ya da 2048×2732; **uygulama iPad'i destekliyorsa zorunlu** | İlk sürüm yalnız iPhone (karar, 24/12/2026); gerekmez |
 
@@ -45,5 +45,5 @@ Koşu ekranları 1–4 `?takim=1`den etkilenmez; 5–8 yeni görünüşün açı
 - Canlı maç ve oda görüntüsünde sıralamaya puan gitmesin: yerelde `?online=yerel`.
 - Play: 360×640 görünüm × 3. App Store: 440×956 × 3 ve 402×874 × 3. Güvenli alan boşlukları gerçek cihazdan denetlenir.
 - Öne çıkan görsel: ortada Çıra ve ip, üstte Hoook! yazısı; kenarlardan pay bırakılır, metin yok.
-- Simge bugünkü çizimden üretildi. **Karar (24/12/2026):** çekimden önce yeni aileye ("C · Kuyudan") uyan bir simge çizilir; taslak tarifleri ve kurallar [ana-kol-istekleri.md](ana-kol-istekleri.md) §8. Değişince yalnız `tools/simge.py` çizimi değişir, ötekiler `python tools/magaza-simge.py` ile yeniden çıkar.
+- Simge hazır (v0.99.185): B · Kuyunun ağzı, Törehan'ın seçimi (25/12/2026). Çizim `vitrin/magaza-simge.js`'te değişir, bütün dosyalar `python tools/simge.py` ile yeniden çıkar.
 - Tanıtım videosu isteğe bağlı; Play'de bazı oyun vitrinleri video istiyor. İlk sürümde yok.

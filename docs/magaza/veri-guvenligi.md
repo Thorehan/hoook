@@ -24,6 +24,8 @@
 | Abonelik durumu ve satın alma belgesi + kimlik | Worker ⚠ pass kolu belirler | Pass satın alınınca | ⚠ pass kolu belirler |
 | Reklam kimliği, IP'den yaklaşık konum, etkileşim, tanılama | Google (AdMob) | Pakette, reklam istenirken | Google'ın kuralı |
 
+"Aboneliği yönet" düğmesi (v0.99.183, satış kapalı) mağazanın kendi abonelik sayfasını açar; adreste oyuncuya ait bilgi yoktur, oyun oraya veri göndermez.
+
 **Web'deki** Google girişinde yalnız `openid` istenir; ad ve e-posta gelmez. Paket farklıdır (tablo). `js/olcum.js` yalnız ekrandaki performans göstergesidir, ağa bir şey göndermez.
 
 ## 2 · Google Play formu

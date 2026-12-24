@@ -59,7 +59,7 @@ const boyut = giren.reduce((t, f) => t + fs.statSync(path.join(kok, f)).size, 0)
 ok(!/(?:src|href)="https?:/.test(html), 'index.html dış adresten dosya yüklüyor (çevrimdışı açılmaz)');
 giren.filter(f => f.endsWith('.css')).forEach(f => ok(!/url\(\s*["']?https?:|@import/.test(oku(f)), f + ' dış adresten dosya yüklüyor'));
 const IZINLI = ['hoook-skor.fundaymorninggames.workers.dev', 'identitytoolkit.googleapis.com', 'securetoken.googleapis.com', 'accounts.google.com', 'thorehan.github.io', 'www.w3.org', 'localhost', 'hoook.localhost', // sonuncusu paketin kendi adı
-
+  'play.google.com', 'apps.apple.com', // "Aboneliği yönet": oyuncu dokununca mağazanın kendi sayfası açılır, oyun oraya veri göndermez
   'fonts.googleapis.com']; // yalnız ?eski=1 karşılaştırma görünüşü; pakette sorgu geçmez
 const adresler = new Set(); giren.filter(f => f.endsWith('.js')).forEach(f => { for (const m of oku(f).matchAll(/(?:https?|wss?):\/\/([a-z0-9.-]+)/gi)) adresler.add(m[1]); });
 [...adresler].forEach(a => ok(IZINLI.includes(a), 'yeni dış adres: ' + a + ' (veri güvenliği formu ve bu liste birlikte güncellenir)'));
@@ -106,8 +106,10 @@ const png = p => { const b = fs.readFileSync(path.join(kok, p)); return { en: b.
 const RES = 'android/app/src/main/res/';
 for (const [d, k] of [['mdpi', 1], ['hdpi', 1.5], ['xhdpi', 2], ['xxhdpi', 3], ['xxxhdpi', 4]]) {
   ok(png(RES + 'mipmap-' + d + '/ic_launcher.png').en === 48 * k && png(RES + 'mipmap-' + d + '/ic_launcher_round.png').en === 48 * k, d + ' simge boyu');
-  ok(png(RES + 'mipmap-' + d + '/ic_launcher_foreground.png').en === 108 * k, d + ' uyarlanır simge boyu');
+  const kat = a => png(RES + 'mipmap-' + d + '/ic_launcher_' + a + '.png'), z = kat('background'), on = kat('foreground'), tek = kat('monochrome');
+  ok([z, on, tek].every(x => x.en === 108 * k && x.boy === 108 * k), d + ' uyarlanır simge boyu'); ok(!z.alfa && on.alfa && tek.alfa, d + ' uyarlanır simge: zemin dolu, şekil ve tek renk saydam');
 }
+for (const f of ['ic_launcher', 'ic_launcher_round']) { const x = oku(RES + 'mipmap-anydpi-v26/' + f + '.xml'); ok(['background', 'foreground', 'monochrome'].every(a => x.includes(`<${a} android:drawable="@mipmap/ic_launcher_${a}"/>`)), f + '.xml üç katman'); }
 const GOR = 'docs/magaza/gorseller/';
 let g = png(GOR + 'simge-play-512.png'); ok(g.en === 512 && g.boy === 512, 'Play simgesi 512×512');
 g = png(GOR + 'simge-appstore-1024.png'); ok(g.en === 1024 && g.boy === 1024 && !g.alfa, 'App Store simgesi 1024×1024, saydamsız');

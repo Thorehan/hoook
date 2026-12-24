@@ -17,27 +17,29 @@ summary { min-height: 44px; display: flex; align-items: center; color: #ffcf8f; 
 .duvarlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px; margin-top: 16px; }
 .duvar { padding: 26px 18px 20px; border-radius: 26px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 8px; } .duvar.koyu { background: linear-gradient(160deg, #1d2c45, #0b0f1c 70%); color: #fff; } .duvar.acik { background: linear-gradient(160deg, #fdf3e3, #cfe3f2 75%); color: #1b1b22; }
 .duvar li { display: grid; justify-items: center; gap: 6px; font-size: 12px; line-height: 16px; } .duvar .sm { width: 58px; height: 58px; }
+.secilen { padding: 12px 16px; border-radius: 12px; background: #3a2418; } .secilen a { color: #ffcf8f; }
 </style></head><body><main>
 <h1>Mağaza simgesi: üç taslak</h1>
-<p>Üçü de oyunun yeni simge ailesinden: bakır halka, krem ip ve kanca, koyu kontur, tek gözlü Çıra. Telefondaki ve web’deki simge değişmedi; seçilen taslak mağaza dosyalarına ve uygulamaya sonra işlenir.</p>
+<p>Üçü de oyunun yeni simge ailesinden: bakır halka, krem ip ve kanca, koyu kontur, tek gözlü Çıra. </p>
+<p class="secilen"><b>Seçilen: B · Kuyunun ağzı</b> (Törehan, 25 Aralık 2026). Mağaza, Android ve web simgeleri bu çizimden üretildi. Üretilen dosyaların <a href="simge/magaza-b-boylar.png">küçük boy görüntüleri</a>.</p>
 <nav aria-label="Bölümler"><a href="#taslaklar">Taslaklar</a><a href="#boylar">Boylar</a><a href="#maskeler">Maskeler</a><a href="#ana">Ana ekranda</a><a href="#oneri">Öneri</a></nav>
 <section id="taslaklar"><h2>Taslaklar</h2><p>Mağazaya giden tam kare hâl. Köşeyi mağaza keser.</p><ul class="uc" id="uc"></ul></section>
-<section id="boylar"><h2>Küçülünce</h2><p>192, 96, 48 ve 24 px. En altta bugünkü simge.</p><div id="boy"></div><h3>Gerçek 512 ve 1024 px</h3><p>Dar ekranda yana kaydır.</p><div id="tam"></div></section>
+<section id="boylar"><h2>Küçülünce</h2><p>192, 96, 48 ve 24 px. En altta önceki simge.</p><div id="boy"></div><h3>Gerçek 512 ve 1024 px</h3><p>Dar ekranda yana kaydır.</p><div id="tam"></div></section>
 <section id="maskeler"><h2>Telefonun kestiği şekiller</h2><p>Android simgeyi telefona göre daire, yuvarlak kare ya da damla keser; iPhone köşeleri yuvarlar. Son karede Android’in tam tuvali var: beyaz çember görünen alan, yeşil çember güvenli alan. Kenardan yalnız ip taşar.</p><div id="maske"></div></section>
 <section id="ana"><h2>Ana ekranda</h2><p>Komşu simgeler uydurma, yalnız kalabalığı göstermek için.</p><div class="duvarlar" id="duvar"></div></section>
 <section id="oneri"><h2>Öneri: B · Kuyunun ağzı</h2>
 <p>48 px’te en kolay seçilen bu: halka kareyi dolduruyor, göz tam ortada kalıyor. Daire maskede de boşluk bırakmıyor, çünkü şekil zaten yuvarlak. Oyunun ana nesnesini ve Çıra’yı aynı anda gösteriyor.</p>
-<p>Eksiği kancanın görünmemesi. Adla bağı en güçlü olan C; kancası 48 px’te okunuyor ama balıkçılık oyunu sanılabilir. A bugünkü simgeye en yakın olanı ve sallanmayı anlatıyor, fakat 24 px’te halkası kayboluyor.</p></section>
+<p>Eksiği kancanın görünmemesi. Adla bağı en güçlü olan C; kancası 48 px’te okunuyor ama balıkçılık oyunu sanılabilir. A önceki simgeye en yakın olanı ve sallanmayı anlatıyor, fakat 24 px’te halkası kayboluyor.</p></section>
 </main><script>
 (function () {
   var M = window.MagazaSimge, T = M.T, S = Object.keys(T), $ = function (i) { return document.getElementById(i); };
-  var N = { a: ['Bugünkü simgeyi bilen yadırgamaz; hareketi anlatır.', 'İki parçalı olduğu için küçükte ilk dağılan bu.'], b: ['En küçük boyda bile tek bakışta okunur; her maskeye oturur.', 'Kanca görünmüyor.'], c: ['Oyunun adını doğrudan anlatır; en değişik gölge.', 'Balıkçılık uygulaması sanılabilir.'] };
+  var N = { a: ['Önceki simgeyi bilen yadırgamaz; hareketi anlatır.', 'İki parçalı olduğu için küçükte ilk dağılan bu.'], b: ['En küçük boyda bile tek bakışta okunur; her maskeye oturur.', 'Kanca görünmüyor.'], c: ['Oyunun adını doğrudan anlatır; en değişik gölge.', 'Balıkçılık uygulaması sanılabilir.'] };
   function kutu(sinif, ic, boy) { return '<span class="sm ' + sinif + '"' + (boy ? ' style="width:' + boy + 'px;height:' + boy + 'px"' : '') + '>' + ic + '</span>'; }
-  var eski = '<img src="../docs/magaza/gorseller/simge-appstore-1024.png" alt="Bugünkü simge">';
+  var eski = '<img src="simge/magaza-eski.webp" alt="Önceki simge">';
   function ad(t) { return t.toUpperCase() + ' · ' + T[t].ad; }
-  $('uc').innerHTML = S.map(function (t) { return '<li>' + kutu('buyuk', M.svg(t)) + '<h3>' + ad(t) + (t === 'b' ? '<span class="rozet">Öneri</span>' : '') + '</h3><p>' + T[t].alt + '</p><dl><dt>Artısı</dt><dd>' + N[t][0] + '</dd><dt>Eksisi</dt><dd>' + N[t][1] + '</dd></dl></li>'; }).join('');
+  $('uc').innerHTML = S.map(function (t) { return '<li>' + kutu('buyuk', M.svg(t)) + '<h3>' + ad(t) + (t === 'b' ? '<span class="rozet">Seçilen</span>' : '') + '</h3><p>' + T[t].alt + '</p><dl><dt>Artısı</dt><dd>' + N[t][0] + '</dd><dt>Eksisi</dt><dd>' + N[t][1] + '</dd></dl></li>'; }).join('');
   function boylar(b, f) { return '<div class="satir"><h3>' + b + '</h3><div class="sira">' + [192, 96, 48, 24].map(function (n) { return '<figure>' + kutu('ios', f(), n) + '<small>' + n + ' px</small></figure>'; }).join('') + '</div></div>'; }
-  $('boy').innerHTML = S.map(function (t) { return boylar(ad(t), function () { return M.svg(t); }); }).join('') + boylar('Bugünkü', function () { return eski; });
+  $('boy').innerHTML = S.map(function (t) { return boylar(ad(t), function () { return M.svg(t); }); }).join('') + boylar('Önceki', function () { return eski; });
   $('tam').innerHTML = S.map(function (t) { return '<details><summary>' + ad(t) + '</summary><div class="kaydir">' + kutu('', M.svg(t), 512) + '<br>' + kutu('k1024', M.svg(t)) + '</div></details>'; }).join('');
   $('maske').innerHTML = S.map(function (t) { return '<div class="satir"><h3>' + ad(t) + '</h3><div class="sira">' + [['daire', 'Daire'], ['kare', 'Yuvarlak kare'], ['damla', 'Damla'], ['ios', 'iPhone']].map(function (m) { return '<figure>' + kutu('maske ' + m[0], M.svg(t)) + '<small>' + m[1] + '</small></figure>'; }).join('') + '<figure><span class="tuval">' + M.svg(t, { uyar: true }) + '<i class="g72"></i><i class="g66"></i></span><small>Android tuvali</small></figure></div></div>'; }).join('');
   // Uydurma komşular: düz renk ve basit şekil, hiçbir gerçek uygulamaya benzemez
