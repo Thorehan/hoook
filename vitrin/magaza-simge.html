@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Hoook · Mağaza simgesi</title>
+<link rel="stylesheet" href="ortak.css"><script src="magaza-simge.js"></script>
+<style>
+svg, .sm img { display: block; width: 100%; height: 100%; }
+.uc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 32px 24px; margin-top: 20px; }
+.uc h3 { margin: 14px 0 2px; font-size: 21px; } .uc p { margin: 0; font-size: 15px; } .uc dl { margin: 8px 0 0; font-size: 15px; line-height: 1.45; } .uc dt { color: #ffcf8f; font-weight: 700; } .uc dd { margin: 0 0 6px; color: #e6d3b6; }
+.rozet { display: inline-block; margin-left: 8px; padding: 1px 10px; border-radius: 999px; background: #ff8a3d; color: #1c0f0c; font: 700 14px/22px 'Baloo 2', sans-serif; vertical-align: 2px; }
+.sm { display: block; flex: none; overflow: hidden; }
+.buyuk { width: 100%; max-width: 384px; aspect-ratio: 1; border-radius: 0; }
+.sira { display: flex; flex-wrap: wrap; align-items: end; gap: 18px 22px; margin-top: 14px; } .sira figure { margin: 0; display: grid; justify-items: center; gap: 6px; }
+.satir { margin-top: 18px; padding: 16px; border-radius: 14px; background: #1b1320; } .satir h3 { margin: 0; }
+.kaydir { overflow-x: auto; } .k1024 { width: 1024px; height: 1024px; }
+summary { min-height: 44px; display: flex; align-items: center; color: #ffcf8f; font-size: 17px; cursor: pointer; }
+.maske { width: 104px; height: 104px; } .daire { border-radius: 50%; } .kare { border-radius: 30%; } .damla { border-radius: 50% 50% 14% 50%; } .ios { border-radius: 22.4%; }
+.tuval { position: relative; width: 156px; height: 156px; overflow: hidden; border-radius: 6px; } .tuval i { position: absolute; border-radius: 50%; border: 2px dashed #fff; } .tuval .g72 { inset: 16.67%; border-color: rgba(255,255,255,.55); } .tuval .g66 { inset: 19.44%; border-color: #7df0d0; }
+.duvarlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px; margin-top: 16px; }
+.duvar { padding: 26px 18px 20px; border-radius: 26px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 8px; } .duvar.koyu { background: linear-gradient(160deg, #1d2c45, #0b0f1c 70%); color: #fff; } .duvar.acik { background: linear-gradient(160deg, #fdf3e3, #cfe3f2 75%); color: #1b1b22; }
+.duvar li { display: grid; justify-items: center; gap: 6px; font-size: 12px; line-height: 16px; } .duvar .sm { width: 58px; height: 58px; }
+</style></head><body><main>
+<h1>Mağaza simgesi: üç taslak</h1>
+<p>Üçü de oyunun yeni simge ailesinden: bakır halka, krem ip ve kanca, koyu kontur, tek gözlü Çıra. Telefondaki ve web’deki simge değişmedi; seçilen taslak mağaza dosyalarına ve uygulamaya sonra işlenir.</p>
+<nav aria-label="Bölümler"><a href="#taslaklar">Taslaklar</a><a href="#boylar">Boylar</a><a href="#maskeler">Maskeler</a><a href="#ana">Ana ekranda</a><a href="#oneri">Öneri</a></nav>
+<section id="taslaklar"><h2>Taslaklar</h2><p>Mağazaya giden tam kare hâl. Köşeyi mağaza keser.</p><ul class="uc" id="uc"></ul></section>
+<section id="boylar"><h2>Küçülünce</h2><p>192, 96, 48 ve 24 px. En altta bugünkü simge.</p><div id="boy"></div><h3>Gerçek 512 ve 1024 px</h3><p>Dar ekranda yana kaydır.</p><div id="tam"></div></section>
+<section id="maskeler"><h2>Telefonun kestiği şekiller</h2><p>Android simgeyi telefona göre daire, yuvarlak kare ya da damla keser; iPhone köşeleri yuvarlar. Son karede Android’in tam tuvali var: beyaz çember görünen alan, yeşil çember güvenli alan. Kenardan yalnız ip taşar.</p><div id="maske"></div></section>
+<section id="ana"><h2>Ana ekranda</h2><p>Komşu simgeler uydurma, yalnız kalabalığı göstermek için.</p><div class="duvarlar" id="duvar"></div></section>
+<section id="oneri"><h2>Öneri: B · Kuyunun ağzı</h2>
+<p>48 px’te en kolay seçilen bu: halka kareyi dolduruyor, göz tam ortada kalıyor. Daire maskede de boşluk bırakmıyor, çünkü şekil zaten yuvarlak. Oyunun ana nesnesini ve Çıra’yı aynı anda gösteriyor.</p>
+<p>Eksiği kancanın görünmemesi. Adla bağı en güçlü olan C; kancası 48 px’te okunuyor ama balıkçılık oyunu sanılabilir. A bugünkü simgeye en yakın olanı ve sallanmayı anlatıyor, fakat 24 px’te halkası kayboluyor.</p></section>
+</main><script>
+(function () {
+  var M = window.MagazaSimge, T = M.T, S = Object.keys(T), $ = function (i) { return document.getElementById(i); };
+  var N = { a: ['Bugünkü simgeyi bilen yadırgamaz; hareketi anlatır.', 'İki parçalı olduğu için küçükte ilk dağılan bu.'], b: ['En küçük boyda bile tek bakışta okunur; her maskeye oturur.', 'Kanca görünmüyor.'], c: ['Oyunun adını doğrudan anlatır; en değişik gölge.', 'Balıkçılık uygulaması sanılabilir.'] };
+  function kutu(sinif, ic, boy) { return '<span class="sm ' + sinif + '"' + (boy ? ' style="width:' + boy + 'px;height:' + boy + 'px"' : '') + '>' + ic + '</span>'; }
+  var eski = '<img src="../docs/magaza/gorseller/simge-appstore-1024.png" alt="Bugünkü simge">';
+  function ad(t) { return t.toUpperCase() + ' · ' + T[t].ad; }
+  $('uc').innerHTML = S.map(function (t) { return '<li>' + kutu('buyuk', M.svg(t)) + '<h3>' + ad(t) + (t === 'b' ? '<span class="rozet">Öneri</span>' : '') + '</h3><p>' + T[t].alt + '</p><dl><dt>Artısı</dt><dd>' + N[t][0] + '</dd><dt>Eksisi</dt><dd>' + N[t][1] + '</dd></dl></li>'; }).join('');
+  function boylar(b, f) { return '<div class="satir"><h3>' + b + '</h3><div class="sira">' + [192, 96, 48, 24].map(function (n) { return '<figure>' + kutu('ios', f(), n) + '<small>' + n + ' px</small></figure>'; }).join('') + '</div></div>'; }
+  $('boy').innerHTML = S.map(function (t) { return boylar(ad(t), function () { return M.svg(t); }); }).join('') + boylar('Bugünkü', function () { return eski; });
+  $('tam').innerHTML = S.map(function (t) { return '<details><summary>' + ad(t) + '</summary><div class="kaydir">' + kutu('', M.svg(t), 512) + '<br>' + kutu('k1024', M.svg(t)) + '</div></details>'; }).join('');
+  $('maske').innerHTML = S.map(function (t) { return '<div class="satir"><h3>' + ad(t) + '</h3><div class="sira">' + [['daire', 'Daire'], ['kare', 'Yuvarlak kare'], ['damla', 'Damla'], ['ios', 'iPhone']].map(function (m) { return '<figure>' + kutu('maske ' + m[0], M.svg(t)) + '<small>' + m[1] + '</small></figure>'; }).join('') + '<figure><span class="tuval">' + M.svg(t, { uyar: true }) + '<i class="g72"></i><i class="g66"></i></span><small>Android tuvali</small></figure></div></div>'; }).join('');
+  // Uydurma komşular: düz renk ve basit şekil, hiçbir gerçek uygulamaya benzemez
+  var KOM = [['Notlar', '#ffd54a', '<path d="M30 28h40M30 46h40M30 64h24" stroke="#7a5a00"/>'], ['Hava', '#4aa8ff', '<circle cx="50" cy="50" r="18" fill="#fff" stroke="none"/>'], ['Müzik', '#e8467c', '<path d="M40 70V32l28-6v36" stroke="#fff"/>'], ['Harita', '#43b581', '<path d="M50 78L30 44a22 22 0 1 1 40 0z" fill="#fff" stroke="none"/>'], ['Saat', '#22242e', '<circle cx="50" cy="50" r="28" stroke="#fff"/><path d="M50 34v16l12 8" stroke="#fff"/>']];
+  function kom(k) { return '<li>' + kutu('ios', '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0h100v100H0z" fill="' + k[1] + '"/><g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">' + k[2] + '</g></svg>') + k[0] + '</li>'; }
+  $('duvar').innerHTML = [['koyu', 'Koyu duvar kâğıdı'], ['acik', 'Açık duvar kâğıdı']].map(function (d) {
+    var us = S.map(function (t) { return '<li>' + kutu(d[0] === 'koyu' ? 'ios' : 'daire', M.svg(t)) + 'Hoook! ' + t.toUpperCase() + '</li>'; });
+    return '<div><h3>' + d[1] + '</h3><ul class="duvar ' + d[0] + '">' + kom(KOM[0]) + us[0] + kom(KOM[1]) + kom(KOM[2]) + us[1] + kom(KOM[3]) + kom(KOM[4]) + us[2] + '</ul></div>'; }).join('');
+})();
+</script></body></html>

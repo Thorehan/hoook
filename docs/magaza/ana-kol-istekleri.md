@@ -247,6 +247,8 @@ Reklam metni (§7–8) ayrı: [gizlilik-reklamli-taslak.md](gizlilik-reklamli-ta
 
 **Karar (Törehan, 24/12/2026):** simge "C · Kuyudan" ailesine uyar, görsel çekiminden önce biter. Çizimi ana kol yapar, üç taslaktan birini Törehan seçer.
 
+> **v0.99.182 (Görev 83):** üç taslak çizildi, seçim Törehan'da: `vitrin/magaza-simge.html`. A · Asılı Çıra (bugünkünün yenisi), B · Kuyunun ağzı (öneri), C · Kancadaki kor. Fable'ın isteğiyle üçünde de Çıra var; aşağıdaki tarifler ilk hâldir. Çizimler `vitrin/magaza-simge.js`'te zemin ve şekil diye iki katman; mağaza ve Android dosyaları seçimden sonra üretilir.
+
 **Aile dili:** halka, kanca, ip, düğüm, tahta; koyu kontur; krem, bakır, kor (renkler `js/ikon.js` → `CT`).
 
 | Taslak | Tarif | Artısı | Riski |
