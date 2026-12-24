@@ -1,14 +1,14 @@
 # İstişare 13 · Sezon kartı satın alma · uygulamaya hazır tasarım
 
 > Durum: **tasarım, kod yazılmadı** (24/12/2026, dal `aylik-pass`, taban v0.99.169). Kaynaklar 24/12/2026'da okundu, liste §13'te.
-> Törehan'ın kararları (24/12): sezon ve ücretli şerit **ilk mağaza sürümünde açık**, abonelik satın alınabilir; Google ve Apple girişi de ilk sürümde; hesaplar Funday Morning adına (kuruluş); fiyat Törehan ile ortağının.
+> Törehan'ın kararları (24/12): sezon ve ücretli şerit **ilk mağaza sürümünde açık**, abonelik satın alınabilir; Google ve Apple girişi de ilk sürümde; hesaplar Funday Morning adına (kuruluş); fiyat Törehan ile ortağının. **Sezon kartı ilk sürümde gerçek parayla satılacak (teyit). Ücretsiz deneme yok, ilk ay indirimi de yok. Ücretli şeritte rastgele kutu yok.**
 > Hesap açma, sözleşme, ödeme profili ve mağaza formları burada yok: `magaza-hazirlik` dalı → `docs/magaza/` (`hesaplar.md`, `cikis-listesi.md`, `giris-paket.md`).
 > **⚑** resmî sayfadan doğrulanamadı, uygulama günü ekranda bakılır.
 
 ## 0. Özet
 
 - **Tek ürün:** aylık, kendiliğinden yenilenen "Sezon kartı". Yıllık yok, haftalık yok.
-- **Ücretsiz deneme olmasın.** "Geç alan geçmiş ücretli ödülleri de alır" kuralıyla birleşince 3 günlük denemeyle bütün ayın ödülleri bedava alınır.
+- **Ücretsiz deneme yok (karar, 24/12).** "Geç alan geçmiş ücretli ödülleri de alır" kuralıyla birleşince 3 günlük denemeyle bütün ayın ödülleri bedava alınır.
 - **Satın almadan önce giriş şart olmasın**, hemen sonra önerilsin. Hak mağaza aboneliğine bağlı; oyun hesabı onu öbür cihazlara taşır.
 - **Hakkı sunucu bilir, kayıt bilmez.** Bugün `save.pass.aktif` kayıtta ve yedek kodunda durduğu için kopyalanabiliyor; alan kayıttan çıkar.
 - **Mağaza bildirimi yalnız zil:** Worker her durumda mağazaya kendisi sorar. Sahte bildirim hak kazandırmaz.
@@ -29,7 +29,7 @@
 
 - Kimlikler ay adı içermez: ürün aydan bağımsız, sezon değişince mağazada bir şey değişmez.
 - Fiyat hiçbir yerde koda yazılmaz; ekrandaki yazı mağazadan gelen yerel fiyattır.
-- **Deneme / tanıtım fiyatı:** ilk sürümde ikisi de yok. Ücretsiz şerit zaten deneme görevini görüyor. Sonradan istenirse deneme yerine **ilk ay indirimli** olsun. Google'da deneme en az 3 gün olabilir [G1]; Apple'da grup başına bir tanıtım teklifi kullanılır [A2].
+- **Karar (Törehan, 24/12): ücretsiz deneme yok, ilk ay indirimi de yok.** Ücretsiz şerit zaten deneme görevini görüyor. Konsollarda teklif (offer) ya da tanıtım fiyatı açılmaz.
 
 ## 2. Hak kuralları
 
@@ -50,7 +50,17 @@ Abonelik alındığı günden sayılır, sezon takvim ayıdır; ikisi aynı gün
 **Kod:** `kayit()` içine `p.pAcik` (hak açıkken ulaşılan en yüksek basamak) eklenir. Hak açıkken her `olay()` ve `durum()` bunu günceller. `al(…, 'p')` ve `gec()` ücretli ödülü `no ≤ p.pAcik` ise verir.
 Bu, 1. işte bulunan kusuru da kapatır: `gec()` bugün `p.aktif`'e bakıyor, `bitis`'e bakmıyor; süresi dolmuş abonelik ücretli ödül alıyor.
 
-**Kutu:** ücretli şeritte 1 kutu var. Apple rastgele ödülün olasılıklarının satın almadan önce yazılmasını istiyor [A1]. Satın alma ekranında "Kutunun olasılıkları" bağlantısı olur, ya da kutu ücretli şeritten çıkar. Öneri: çıkarılsın, yerine 60 ateşböceği; en sade inceleme.
+**Kutu: çıktı (karar, Törehan 24/12).** Ücretli şeritte rastgele içerikli ödül yok; satın alma ekranında olasılık yazmak gerekmiyor. Ücretsiz şeritteki 2 kutu ve Market'in videolu kutusu aynı kaldı. 10. basamağın yeni ödülü `js/pass.js` → `KUTU_YERINE`, bütün aylarda tek satır:
+
+| Seçenek | Ücretli toplam | Satılık dolabın bitmesi (iki şerit) | Not |
+|---|---|---|---|
+| **150 ateşböceği (uygulandı)** | 960 | 62 gün | Kutunun ortalama karşılığı: yeni oyuncuda 180, ucuz eşyaları almış oyuncuda 149, dolabı doluda 30 |
+| 90 ateşböceği | 900 | 63 gün | Yeni oyuncudaki ortanca; ekonomiye daha hafif |
+| 15 altın | 810 | 64 gün | Paralı şeritteki altını artırır, önerilmez |
+
+Belirli bir eşya önerilmez: ona sahip oyuncu boş basamak görür. Ölçüm 20.000 kutu, çıkan eşya Market fiyatıyla sayıldı; kutu eskiden dolabı doğrudan kısalttığı için gerçek fark tablodakinden küçük.
+
+**Ücretli şerit altın vermeli mi?** Bugün 12 basamakta toplam 200 altın var: 20 Ranked girişi (giriş 10, kazanan 17). Yani kartı alan, girişi altın isteyen ve altın kazandıran bir yarışa parayla altın almış olur. Öneri: Ranked'e giriş altınla kalacaksa ücretli şeritteki altın ateşböceğine dönsün (15 → 40, 25 → 60); toplam 1.480 ateşböceği, dolap 57 gün. Giriş altınsız olursa altın kalabilir. Bu madde uygulanmadı, Ranked kararını bekliyor. Mağaza kuralları açısından değerlendirme mağaza kolunda.
 
 ## 3. Hesap: misafir satın alabilir mi?
 
@@ -263,7 +273,7 @@ App Store'un ABD ve Türkiye sayfalarındaki uygulama içi satın alma listeleri
 
 - 1, 2 ve 3 **bugün başlayabilir**. En uzun kalem 5.
 - Google ile Apple aynı gün şart değil: Android önce çıkabilir, `/abone/saglik` hangi mağazanın hazır olduğunu söyler.
-- **Yetişmezse:** ürün açılmadıysa E2 bugünkü kilitli hâlinde kalır. İlk sürüm satın almasız çıkabilir; ama Apple çalışmayan düğmeyi reddeder ⚑, bu yüzden "yakında" düğmesi değil önizleme gösterilir.
+- **Yetişmezse:** pass'in ilk sürümde satılması karar olduğu için satın alma çıkışın ön koşuludur. Yine de ürün mağazada açılmadıysa E2 kilitli önizleme gösterir; Apple çalışmayan düğmeyi reddeder ⚑, bu yüzden "yakında" düğmesi değil önizleme gösterilir.
 - Kapalı denemedeki ödemesiz deneyiciler "license tester" listesine alınmalı, yoksa gerçek ödeme ister.
 
 ## 12. Test planı
@@ -324,10 +334,11 @@ Google sayfaları ile Apple'ın [A2], [A4], [A6], [A8] sayfaları özetleyen bir
 | # | Karar | Seçenekler | Öneri ve gerekçe |
 |---|---|---|---|
 | 1 | Fiyat (ortağıyla) | ABD 2,99 · 3,99 · 4,99 $; Türkiye 79,99 · 99,99 · 149,99 TL | Aralık §10'da; sayı ortakların |
-| 2 | Ücretsiz deneme | yok · 3 gün · ilk ay indirimli | yok: deneme bütün ayın ödülünü bedava verir |
+| 2 | Ücretsiz deneme, ilk ay indirimi | — | **KARAR (24/12): ikisi de yok** |
 | 3 | Satın almadan önce giriş | şart değil · şart | şart değil, sonra önerilir: Apple riski yok, satış kapısı yok |
 | 4 | Süre bitince | ulaşılan basamaklar kalır · alınmayan yanar | kalır: ödediğini almış olur |
 | 5 | İadede verilenler | kalır · geri alınır | kalır: geri alma karmaşık ve destek yükü |
-| 6 | Ücretli şeritteki kutu | kalsın, olasılık yazılsın · çıksın | çıksın, yerine 60 ateşböceği: paralı rastgele ödül olmaz |
+| 6 | Ücretli şeritteki kutu | — | **KARAR (24/12): çıktı.** Yerine 150 ateşböceği uygulandı; miktar §2'deki seçeneklerden değişebilir |
+| 6b | Ücretli şeritteki 200 altın | kalsın · ateşböceğine dönsün | Ranked girişi altınla kalırsa dönsün (§2) |
 | 7 | Eklenti | Capgo · cordova-plugin-purchase · RevenueCat | Capgo |
-| 8 | İlk sürüm satın almayı beklesin mi | bekler · hazır olan mağazayla çıkar | hazır olanla çıkar |
+| 8 | İlk sürümde satış | — | **KARAR (24/12, teyit): pass ilk sürümde gerçek parayla satılır.** Açık kalan: iki mağaza birbirini beklesin mi; öneri: hazır olanla çıkılsın |
