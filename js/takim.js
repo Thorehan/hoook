@@ -165,7 +165,7 @@
       if (p.esc) k.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); p.kapat(); } }); // ötekilerin kendi Escape'i var
     }
     if (p.kur) p.kur(k);
-    x.hidden = !!kart.querySelector('.hs-don'); // iş sürerken kapanmaz
+    x.hidden = p.halka === false || !!kart.querySelector('.hs-don'); // iş sürerken kapanmaz; duraklatmada yerinde ayar halkası var
     if (p.serit !== false) { var yer = kart.querySelector('.tk-form, .hs-ic') || kart; serit(yer, [].filter.call(yer.querySelectorAll('button, .hs-not'), function (b) { return !b.matches('.anahtar, .hs-kart, .tk-kapat, .dil-sec, .pk-gor, .pk-magaza, .pk-bolum, .tk-disi'); }), k); }
     SONRA.then(function () { odakla(k); }); // pencereyi açan kod bitince
   };
@@ -453,6 +453,21 @@
     var k = $('kapCik'), kart = k.querySelector('.kart'); document.body.appendChild(k); k.className = 'pano tk-pen tk-perde kap-cik'; $('kapDonBtn').className = 'ana'; $('kapCikBtn').className = 'hs-tehlike'; $('kapSiraBtn').className = 'pano-dugme';
     PEN.kapCik = { odak: 'birincil', karartma: false, kapat: function () { $('kapDonBtn').click(); } }; serit(kart, [$('kapDonBtn'), $('kapCikBtn'), $('kapSiraBtn')], k);
     new MutationObserver(function () { if (k.hidden) TK.kapandi(k); else TK.donat(k); }).observe(k, { attributes: true, attributeFilter: ['hidden'] });
+  })();
+  // Duraklatma (v0.99.164): aynı kabuk, düğmelerin sırası index.html'deki gibi. Kapanış hareketi sürerken koşu başladığı için arka plan hemen açılır
+  (function () {
+    var k = $('duraklat'), ana = $('durAna'), ayar = $('durAyar'), T = [['dMuzikBtn', 'Müzik', 'muzik'], ['dSesBtn', 'Ses', 'ses'], ['dTitresimBtn', 'Titreşim', 'titresim']], t = document.createElement('div');
+    document.body.appendChild(k); k.className = 'pano tk-pen tk-perde duraklat';
+    function dizi(yer, L) { var s = document.createElement('div'); s.className = 'tk-serit'; L.forEach(function (id, n) { var b = $(id); b.classList.add(yer === ana && !n ? 'tk-birincil' : 'tk-ikincil'); s.appendChild(b); }); yer.appendChild(s); }
+    t.className = 'tk-tuslar'; T.forEach(function (x) { var b = $(x[0]), y = document.createElement('div'); y.className = 'tk-tus'; y.appendChild(b); y.insertAdjacentHTML('beforeend', '<b aria-hidden="true">' + tx(x[1]) + '</b>'); b.insertAdjacentHTML('beforeend', (x[2] === 'ses' ? ik('sesK') : '') + ik(x[2])); t.appendChild(y); });
+    [].forEach.call(ayar.querySelectorAll('.ayar-satir'), function (e) { e.remove(); }); ayar.insertBefore(t, ayar.firstChild);
+    dizi(ana, ['devamBtn', 'bastanBtn', 'anaMenuBtn']); dizi(ayar, ['dAyarGeri']);
+    PEN.duraklat = { odak: 'birincil', karartma: false, serit: false, halka: false, kapat: function () { $('devamBtn').click(); } };
+    new MutationObserver(function () {
+      if (!k.hidden && !k.classList.contains('kapaniyor')) { if (YIGIN.indexOf(k) < 0) TK.donat(k); return; } if (YIGIN.indexOf(k) < 0) return; // donat sınıfı yeniden yazar: açık pencerede bir daha çağrılmaz
+      TK.kapandi(k); if (!$('oyunEkrani').hidden && !YIGIN.length && $('katman').hidden) $('oyun').focus({ preventScroll: true }); // js/game.js tuvale odaklanmıştı ama o an etkisizdi
+    }).observe(k, { attributes: true, attributeFilter: ['hidden', 'class'] });
+    ['yeniTamam', 'skTamam'].forEach(function (id) { var b = $(id), s = document.createElement('div'); s.className = 'tk-kik'; b.parentNode.appendChild(s); s.appendChild(b); });
   })();
   TK.sayfa = function (ad, x) { SAYFA[ad](x); if (TK.his) TK.his.sayfa(ad); };
   EK.classList.add('tk-sayfa'); TK.ayar();

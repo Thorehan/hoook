@@ -1239,6 +1239,7 @@
   }
   function sonucDugme(html) { return O4 ? '<div class="sonuc-dugmeler">' + html + '</div>' : html; }
   function sonucSinif() { return O4 ? ' o4s' + (SK ? ' sk' : '') : ''; }
+  function sonucHal(d) { return SK && d ? ' d-' + d : ''; } // v0.99.164, yalnız görünüş (css/takim.css): kazandi, kayip
   // v0.99.136 (Fable Görev 59, Törehan B'yi seçti; yalnız ?cila=1): yıldız ile ödül yan yana, ışıklı tek panelde; madalya ve sayılar tek ızgarada; kazanımlar hap
   var SK = O4 && !!(window.KuyuGorunum && window.KuyuGorunum.cila);
   function sonucPanel(sol, sag) { return sol || sag ? '<div class="sonuc-isik">' + (sol ? '<div class="si-yildiz">' + sol + '</div>' : '') + (sag || '') + '</div>' : ''; }
@@ -3150,7 +3151,7 @@
     var hk = $('hikayeKart'), k = $('kart');
     if (!O4 || !hk || hk.hidden || hk.classList.contains('gizlen') || !k || !k.classList.contains('o4s') || !window.KuyuScreens || !window.KuyuScreens.hikayeKapat) return;
     var ty = function (el) { var m = /matrix\(([^)]+)\)/.exec(getComputedStyle(el).transform || ''); return m ? +m[1].split(',')[5] || 0 : 0; }; // kayarak gelme payı düşülür
-    var kr = k.getBoundingClientRect(), alt = hk.getBoundingClientRect().bottom - ty(hk), ust = kr.top - ty(k);
+    var kr = k.getBoundingClientRect(), alt = hk.getBoundingClientRect().bottom - ty(hk), bs = k.querySelector('.sonuc-bas'), ust = Math.min(kr.top, bs ? bs.getBoundingClientRect().top : kr.top) - ty(k); // v0.99.164: ?takim=1'de başlık levhası kartın üstüne taşar
     if (!kr.height || alt <= ust) return; // kart henüz çizilmediyse ya da kâğıt kartın üstünde kalıyorsa dokunulmaz
     var b = $('hkBaslik').textContent, m = $('hkMetin').textContent;
     window.KuyuScreens.hikayeKapat();
@@ -4660,7 +4661,7 @@
     if (bSonu && !reduceMotion) { setTimeout(function () { tone(523, 0.18, 'triangle', 0.05); setTimeout(function () { tone(659, 0.18, 'triangle', 0.05); }, 140); setTimeout(function () { tone(784, 0.18, 'triangle', 0.05); }, 280); setTimeout(function () { tone(1047, 0.32, 'sine', 0.05); }, 420); }, 300); buzz([20, 60, 20, 60, 40]); }
     var sonucAd = noYazi(levelNo) + '. ' + (sarnicMi(levelNo) ? dl(def.name) : def.name) + (def.ikinci && dlYer() === 'tr-TR' ? ' · ikinci yolculuk' : ''), sonucKs = sonucSoz(first, deaths + 1, def.ikinci);
     var odulHtml = '<div class="odul-satir">' + (O4 && window.KuyuIkon ? window.KuyuIkon.e('ates', 32) : '<i class="ikon-odul" aria-hidden="true"></i>') + '<b id="odulSayi">0</b>' + (recReward ? '<em class="rekor-etiket">REKOR</em>' : '') + '</div>';
-    $('kart').className = 'kart sonuc' + (bSonu ? ' bolge-sonu-kart' : '') + sonucSinif();
+    $('kart').className = 'kart sonuc' + (bSonu ? ' bolge-sonu-kart' : '') + sonucSinif() + sonucHal('kazandi');
     $('kart').innerHTML =
       (SK ? '<div class="sonuc-bas">' + sonucCira() + '<div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2>' + (sonucKs ? '<small>' + sonucKs + '</small>' : '') + '</div><span' + sonucUzun(sonucAd) + '>' + sonucAd + '</span></div>' +
         sonucPanel(yildizO4(yKosu) + (yKosu > yEski ? '<em class="yildiz-yeni">' + dl('YENİ') + '</em>' : ''), PILOT ? '' : odulHtml)
@@ -4705,7 +4706,7 @@
     var perfect = shots <= def.par && !sim.donus, flow = sim.maxCombo >= def.flow;
     var imz = denemeTur === 'imza', mak = denemeTur === 'makara' || imz, NO = window.KuyuSarnic.imzaNo(), sayi = imz ? NO.length : mak ? window.KuyuSarnic.makaraSayi : window.KuyuSarnic.denemeSayi, harf = mak ? 'M' : 'D';
     var son = yuzDeneme >= sayi, binme = mak ? sim.makaraSure || 0 : sim.yuzenSure || 0, dogru = sim.makaraItis || 0, binis = sim.makaraSay || 0;
-    $('kart').className = 'kart sonuc' + sonucSinif();
+    $('kart').className = 'kart sonuc' + sonucSinif() + sonucHal('kazandi');
     $('kart').innerHTML =
       '<div class="sonuc-bas">' + sonucCira() + '<div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2></div><span' + (SK ? ' class="uzun"' : '') + '>' + noYazi(levelNo) + '. ' + dl(def.name) + ' · ' + dl(imz ? 'Sarnıç denemesi' : mak ? 'makara denemesi' : 'yüzen halka denemesi') + (deaths ? ' · ' + dl('{n}. deneme', { n: deaths + 1 }) : '') + '</span></div>' +
       sonucIzgara((O4 ? madalyaSonuc(ff, ffT, shots, perfect, flow, false, false, false) : '<div class="madalyalar">' +
@@ -4867,7 +4868,7 @@
     // Online skor tablosu (v0.55): yalnız arka uç ayarlıysa ve ortak tohumlu modlarda (Haftalık, Günlük)
     var tahta = ONLINE && ONLINE.acik() && !meydan ? (weekKey ? 'h-' + weekKey : dailyKey ? 'g-' + dailyKey : null) : null;
     var odulHtml = '<div class="odul-satir"><b id="odulSayi">0</b><small>' + dl('puan') + '</small>' + (isRecord ? '<em class="rekor-etiket">' + dl('REKOR') + '</em>' : '') + '</div>';
-    $('kart').className = 'kart sonuc' + sonucSinif();
+    $('kart').className = 'kart sonuc' + sonucSinif() + sonucHal(meydan ? (sc > meydan.puan ? 'kazandi' : sc < meydan.puan ? 'kayip' : '') : sarkitDeneme ? '' : bitti || (isRecord && !bitisM) || (weekKey && hk.ligAtladi) ? 'kazandi' : 'kayip');
     $('kart').innerHTML =
       '<div class="sonuc-bas">' + sonucCira() + '<h2' + sonucUzun(title, 14) + '>' + title + '</h2><span' + sonucUzun(sub) + '>' + sub + '</span></div>' +
       (SK ? sonucPanel(skYildiz, odulHtml) : odulHtml) +

@@ -52,8 +52,8 @@
     'Eksik hedefler': 'Missing goals',
     'Sonraki 10 bölümü göster': 'Show next 10 levels',
     'Git': 'Go',
-    '83 kısa bölüm, dört bölge: Taş Kuyu (1–18), Maden (19–36), Kristal Mağara (37–60), Eski Kule (61–83). Her bölüm tek bir şey öğretir ya da sınar; düşersen bölümün başından başlarsın. Sonra ikinci yolculuk (84–166): aynı bölümlerin yeni kuyuları; öğretici yazı yok, su baştan ve daha yakından izler. Hedefler: ateşböceği, Kusursuz (par atışla) ve Akış. Bütün bölümler açık.':
-      '83 short levels in four zones: Stone Well (1–18), Mine (19–36), Crystal Cave (37–60), Old Tower (61–83). Each level teaches or tests one thing; if you fall, you restart the level. Then the second journey (84–166): new wells for the same levels, no tutorial text, and the water follows closer from the start. Goals: fireflies, Flawless (within par shots) and Flow.',
+    '83 kısa bölüm, dört bölge: Taş Kuyu (1–18), Maden (19–36), Kristal Mağara (37–60), Eski Kule (61–83). Her bölüm tek bir şey öğretir ya da sınar; düşersen bölümün başından başlarsın. Sonra ikinci yolculuk (84–166): aynı bölümlerin yeni kuyuları; öğretici yazı yok, su baştan ve daha yakından izler. Hedefler: ateşböceği, Kusursuz (par atışla) ve Akış. Bir bölümü geçince sıradaki açılır.':
+      '83 short levels in four zones: Stone Well (1–18), Mine (19–36), Crystal Cave (37–60), Old Tower (61–83). Each level teaches or tests one thing; if you fall, you restart the level. Then the second journey (84–166): new wells for the same levels, no tutorial text, and the water follows closer from the start. Goals: fireflies, Flawless (within par shots) and Flow. Clear a level to open the next one.',
     'Bugün': 'Today',
     'Bugünün görevleri': "Today's missions",
     'yenisi gece yarısı': 'new ones at midnight',

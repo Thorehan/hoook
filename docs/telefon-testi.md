@@ -495,13 +495,23 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 150. Sonuç kartları, duraklatma ve koşu içi pencereler takımda (v0.99.164, Dilim 8, 6 dk)
+
+Adres `https://thorehan.github.io/hoook/?takim=1` (geri dönüş `?takim=0`).
+
+1. Bir bölümü bitir: ilk bakışta yıldızı ve kazandığın ateşböceğini görüyor musun? "Bölüm …" düğmesine hemen basabiliyor musun?
+2. Günlük Kuyu'da suya yakalan: kül renkli kart ile kazandığın altın kart ayrılıyor mu?
+3. Koşarken duraklat, "Devam et"e bas ve hemen ekrana dokun: ilk dokunuş işliyor mu?
+4. Duraklatmadaki dişliyi aç: sesin, müziğin ve titreşimin açık olup olmadığı anlaşılıyor mu?
+5. "Söndün" penceresini okumak kaç saniye sürüyor? Göz yoran bir şey var mı?
+
 ## 149. Hikâye haritası ve bölüm listesi takımda (v0.99.163, Dilim 7b, 4 dk)
 
 Adres `https://thorehan.github.io/hoook/?takim=1` (geri dönüş `?takim=0`).
 
 1. Haritada geçilen, sıradaki ve kilitli bölüm ilk bakışta ayrılıyor mu?
 2. Haritayı dipten tepeye hızlı kaydır: takılma var mı? Geçilen yol ip gibi mi duruyor?
-3. "Liste": bölümler artık tek sütun satır. Aradığın bölümü bulmak eskisinden kolay mı, zor mu?
+3. "Liste": üçlü kart ızgarası (v0.99.164). Numara, ad ve yıldız rahat okunuyor mu?
 
 ## 148. Ana ekran, Market ve Koleksiyon takımda (v0.99.162, Dilim 7a, 5 dk)
 

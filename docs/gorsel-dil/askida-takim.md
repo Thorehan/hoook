@@ -62,7 +62,7 @@ Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
 
 ## Ana ekran, Market ve Koleksiyon (v0.99.162, Dilim 7a)
 - **Ana ekran:** Çıra ve kuyu aynı, ortası boş. Bölüm adı iki halkadan asılı krem levhada. Dört kısayol 64 px geniş halka, içinde alt panelin çizgi ailesinden 24 px simge (`js/takim.js` → `YAN`); kilitliyken kül. Sezon şeridi ile OYNA iki iple bağlıdır. Tek birincil OYNA; Kapışma ikincil ahşap, VS krem levhada.
-- **Market:** kartlar `.tk-kart`, sıralar iple birbirine asılı. Fiyat `.tk-para` görünüşünde: altın; yetmiyorsa pembe; kilitli ve "sende" küçük soluk yazı. İndirim krem etiket.
+- **Market:** kartlar `.tk-kart`, sıralar iple birbirine asılı. Fiyat `.tk-para` görünüşünde: altın; yetmiyorsa pembe; kilitli ve "sende" küçük soluk yazı. 768 px'ten genişte dört sütun. İndirim krem etiket.
 - **Koleksiyon:** sahne aynı. Eşya levhasının köşesinde durum halkası: kuşanılı altın ve tik, kilitli kül ve kilit. Seçili olanın kenarı altın.
 
 ## Hikâye haritası ve bölüm listesi (v0.99.163, Dilim 7b)
@@ -70,7 +70,15 @@ Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
 - **Bölge:** duvara gerilmiş ip ve ondan asılı ahşap levha; adı bölgenin renginde. Yolculuğun başı krem levha. Küçük tabelalar (Yeni, Ranked, Karanlık) aynı ahşap; "Sıradaki" krem etiket.
 - **Üst şerit:** alt panelin eşi, alt kenarında gerili ip.
 - **Başarım:** 160'tan fazla halka var; bulanık gölge yalnız sıradakinde, süzgeç ve sürekli hareket yok (`tools/takim-test.js`).
-- **Bölüm listesi (`#ekBolumler`):** her bölge bir levha; satır `.bkart`, `.tk-satir`'ın ölçüsünde: 44 px numara halkası, ad, hedefler, sağda yıldız ya da kilit. Süzgeç `.tk-sekmeler`, ilerleme `.tk-cubuk`.
+- **Bölüm listesi (`#ekBolumler`):** her bölge bir levha; içinde üçlü kart ızgarası (v0.99.164; tek sütun denendi, uzun geldi): `.bkart`, `.tk-kart`'ın kabı, 36 px numara halkası, yıldız ya da kilit, ad, hedefler. Süzgeç `.tk-sekmeler`, ilerleme `.tk-cubuk`.
+
+## Sonuç kartları, duraklatma ve koşu içi pencereler (v0.99.164, Dilim 8)
+- **Sonuç kartı kabı `#kart.sk`:** bütün koşularda aynı kap; `kap-b` yalnız Kapışma'nın eki. Başlık `.sonuc-bas h2` iki ipten asılı levha. Renk sınıfları `d-kazandi` (altın), `d-kayip` (kül); ikisi de yoksa krem. Sınıfı `js/game.js` → `sonucHal` yazar, yalnız görünüştür.
+- **Büyüklük sırası:** yıldız 44 px (360 px ekranda 40), ödül ya da puan 32 px, başlık 28 px (kısa ekranda 24). Sayılar kutusuz, ince ayraçlı. Oyulmuş koyu yuva yalnız not, bölge sonu ve skor tablosunda.
+- **Düğmeler** kartın altında sabit durur, kart kayarken de basılır.
+- **Duraklatma (`#duraklat`):** takımın penceresi; tek ana düğme "Devam et". Köşede kapatma halkası yerine ayar halkası var. Ayar görünümü `.tk-tuslar`. Kapanış hareketi başladığı an koşu açılır: ilk dokunuş kaybolmaz.
+- **"Yeni", "Söndün", kısa soru:** `.yeni-rozet` ve `.soru-rozet` başlık levhasıdır; Söndün kül. Tek ana düğme.
+- **Koşu içi sayaçlar (HUD)** takıma geçmez; yalnız duraklat halkası geçer. Koşarken görünen hiçbir şeye hareket ve parıltı eklenmez.
 
 ## Kararlar (Fable, 23/12)
 - Uzun ayar açıklamaları Dilim 2'de bilgi penceresine taşınır, satırda en çok bir kısa satır kalır. Anonim istatistik metni kısaltılmaz, tek dokunuşla tamamı açılır.
