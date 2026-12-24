@@ -13,6 +13,8 @@ Takım bugün yalnız `?takim=1` ile açılıyor. Açma kararı Törehan'ın. Bu
 7. **Kayıt, ödül, fiyat, sıra ve kurallar değişmez.**
 8. **Mağaza sayfaları** (`privacy.html`, `hesap-sil.html`) anahtarsızdır; yeni görünüşleri v0.99.165'te yayında.
 
+**Hazır:** 1. ve 5. madde yerel `takim-ac` dalında (tek commit, `js/gorunum.js` ve testler). "Aç" denince o commit alınır, sürüm artırılır, tam takım koşar, yayınlanır.
+
 ## Anahtarsız hâlde bugün ne farklı (v0.99.147'ye karşı)
 
 Aynı saat ve aynı kayıtla 14 ekran karşılaştırıldı (ana ekran, Market, Koleksiyon, Yarışma, Profil, harita, bölüm listesi, Ayarlar, günlük giriş, duraklatma, Hikâye ve Günlük sonuç kartı). `css/` altındaki herkese açık dosyalar v0.99.147'den beri hiç değişmedi.
