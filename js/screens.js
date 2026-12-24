@@ -556,6 +556,7 @@
   var SIKKE_RANKED = null;
   function sezonYazi(R) { return tx(R.deneme ? 'Deneme sezonu' : 'Sezon') + ' · ' + (R.kalan === 1 ? tx('son gün') : tx('{n} gün kaldı', { n: R.kalan })); }
   function rankAltYazi(R) { return !R.mac ? tx('İlk maçını oyna') : R.ust == null ? tx('en üst kademe') : tx('{n} puan sonra {k}', { n: R.ust - R.puan, k: R.sonrakiAd }); }
+  function rankKilit() { return !ozAcik('ranked'); }
   function rankEtiket() {
     var R = G.rankDurum ? G.rankDurum() : null, rb = $('kapSeritRanked');
     if (SIKKE_RANKED == null) SIKKE_RANKED = rb.innerHTML;
@@ -564,7 +565,7 @@
     $('kapSeritAlt').hidden = !R || $('kapSerit').hidden;
     if (R) {
       $('kapSeritDolu').style.width = (R.oran * 100).toFixed(1) + '%';
-      $('kapSeritYazi').textContent = R.ad + ' ' + R.puan + ' · ' + sezonYazi(R);
+      $('kapSeritYazi').textContent = R.ad + ' ' + R.puan + ' · ' + sezonYazi(R) + (rankKilit() ? '' : ' · ' + tx('rakip yapay').replace(' ', '\u00a0')); // v0.99.179 (Görev 82): şeritteki düğme altını sorar, işaret ondan önce görünür
       $('kapSeritAlt').classList.toggle('son', R.kalan <= 3);
     }
   }
@@ -706,7 +707,7 @@
   function kapDoldur() {
     var rOk = ozAcik('ranked');
     var rA = acilisBul('ranked'), rG = Math.max(0, Math.min(nextLevel() - 1, rA.n));
-    $('kapRankedAlt').innerHTML = rOk ? IK.svg('sikke', '', 18) + tx('{n} altın', { n: 10 }) : IK.svg('kilit', '', 18) + tx('{n}. bölümde açılır', { n: rA.n });
+    $('kapRankedAlt').innerHTML = rOk ? IK.svg('sikke', '', 18) + tx('{n} altın', { n: 10 }) + '<i class="kp-yapay">' + tx('rakip yapay') + '</i>' : IK.svg('kilit', '', 18) + tx('{n}. bölümde açılır', { n: rA.n });
     // v0.99.41 açılış yolu (c): kilitli Ranked kartında ilerleme çubuğu (gri kartta sarı kalır)
     $('kapRankedIlerle').hidden = rOk;
     if (!rOk) { $('kapRankedDolu').style.width = Math.round(rG / rA.n * 100) + '%'; $('kapRankedOran').textContent = rG + '/' + rA.n; }
@@ -1587,15 +1588,15 @@
     d.appendChild(yeniEl('p', '', metin));
     if (dugme) { var b = yeniEl('button', 'ana', dugme.ad); b.type = 'button'; b.addEventListener('click', dugme.fn); d.appendChild(b); }
   }
-  function benCiz(tur, ben) {
+  function benCiz(tur, ben, yapay) { // yapay: sıraya yapay rakipler de sayıldı (v0.99.179, Görev 82)
     var b = $('srBen'), s = save(), ad = (s.profile && s.profile.name) || 'Tırmanıcı';
     tabloBen = ben; b.hidden = false; b.innerHTML = '';
     b.className = 'sr-ben' + (ben ? '' : ' yok');
     if (ben) {
       b.appendChild(yeniEl('b', 'sr-halka', ben.sira));
-      var a = yeniEl('span', 'sr-ad', ben.ad || ad); a.appendChild(yeniEl('i', 'sr-sen', ben.yer ? 'sıran geliyor' : ben.eski ? 'son gönderim' : 'sen')); b.appendChild(a);
+      var a = yeniEl('span', 'sr-ad', ben.ad || ad); a.appendChild(yeniEl('i', 'sr-sen', ben.yer ? 'sıran geliyor' : ben.eski ? 'son gönderim' : 'sen')); if (yapay) a.appendChild(yeniEl('i', 'sr-yapay', 'yapaylar dahil')); b.appendChild(a);
       b.appendChild(yeniEl('em', '', puanYazi(tur, ben.puan)));
-      b.setAttribute('aria-label', ben.yer ? tx('En iyin {p}, sıran yükleniyor', { p: puanYazi(tur, ben.puan) }) : tx(ben.eski ? 'Senin sıran {s}, {p}, son gönderimindeki sıra. Listede göster' : 'Senin sıran {s}, {p}. Listede göster', { s: ben.sira, p: puanYazi(tur, ben.puan) + (tur === 'gunluk' && gunBitisli() ? '' : ' ' + tx('puan')) }));
+      b.setAttribute('aria-label', ben.yer ? tx('En iyin {p}, sıran yükleniyor', { p: puanYazi(tur, ben.puan) }) : tx(ben.eski ? 'Senin sıran {s}, {p}, son gönderimindeki sıra. Listede göster' : 'Senin sıran {s}, {p}. Listede göster', { s: ben.sira, p: puanYazi(tur, ben.puan) + (tur === 'gunluk' && gunBitisli() ? '' : ' ' + tx('puan')) }) + (yapay ? '. ' + tx('yapaylar dahil') : ''));
     } else {
       b.appendChild(yeniEl('b', 'sr-halka', '–'));
       b.appendChild(yeniEl('span', 'sr-ad', tx(tur === 'haftalik' ? 'Bu hafta henüz puanın yok' : 'Bugün henüz puanın yok')));
@@ -1645,7 +1646,7 @@
     function ekle(yer, e, i) { if (BL) BL.satir(e, t.satirlar[i], benSira === i + 1, T[tur]); yer.appendChild(e); }
     for (var i = 0; i < Math.min(3, n); i++) ekle(pod, podyumEtiket(i + 1, t.satirlar[i], benSira === i + 1, tur), i);
     for (i = 3; i < n; i++) ekle(liste, tabloSatir(i + 1, t.satirlar[i], benSira === i + 1, tur), i);
-    benCiz(tur, ben);
+    benCiz(tur, ben, !!yapay.length && !!benSira);
   }
   function tabloCiz(zorla) {
     var tur = tabloTur, istek = ++tabloIstek;
@@ -3869,6 +3870,7 @@
 
   // oyunun kullandığı arayüz
   window.KuyuScreens = {
+    yapayVar: function (n) { return n < YAPAY_HEDEF; }, // v0.99.179: Haftalık listesine yapay rakip katılıyor mu (n: gerçek oyuncu)
     home: home,
     ozAcik: ozAcik, // v0.99.60: aylık pass Görevler'le açılır (game.js sonuç kartı satırı)
     hikayeKapat: function () { if (!$('hikayeKart').hidden) { clearTimeout(hikayeT); hikayeKapat(); } }, // v0.99.44: Kapışma başlarken açık kalan Hikâye kartı kapanır

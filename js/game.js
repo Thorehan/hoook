@@ -4978,6 +4978,11 @@
     if (PILOT) { (sade || yaz)('<b>' + dl('Pilot: skor tabloya gönderilmedi.') + '</b>'); return; } // v0.99.92: pilot kaydı gerçek tabloya gitmez
     ONLINE.gonder(save, tahta, ad, puan, metre).then(function () { persist(); return ONLINE.tablo(tahta, 100); }).then(function (rows) {
       var oz = ONLINE.ozet(rows, ONLINE.kimlik(save), 5);
+      if (hf && window.KuyuScreens && window.KuyuScreens.yapayVar(rows.length)) { // v0.99.179 (Görev 82): Sıralama'da yapay rakipler de sayılır; burada başka bir sıra yazılmaz, yalnız puan
+        var enIyi = dl('Bu haftaki en iyin {p}', { p: Math.max(puan, (oz.liste.filter(function (r) { return r.ben; })[0] || {}).puan || 0) });
+        if (sade) { sade(enIyi); return; }
+        yaz('<b>' + enIyi + '</b><button type="button" class="metin-btn tablo-tam" id="tamTabloBtn">Tam tablo ›</button>'); $('tamTabloBtn').onclick = tabloAc; return;
+      }
       if (sade) { sade(oz.sira ? dl(hf ? 'Bu hafta {s}. sıradasın' : 'Bugün {s}. sıradasın', { s: oz.sira }) : dl(hf ? 'Bu hafta ilk 100 dışındasın' : 'Bugün ilk 100 dışındasın')); return; }
       yaz('<b>' + dl('Skor tablosu') + ' · ' + (oz.sira ? dl('{s}. sıradasın ({n} oyuncu)', { s: oz.sira, n: oz.toplam }) : dl('ilk 100 dışındasın')) + '</b><ol>' +
         oz.liste.map(function (r) { return '<li class="' + (r.ben ? 'ben' : '') + '"><span>' + r.sira + '. ' + adBdi(r.ad) + '</span><em>' + r.puan + '</em></li>'; }).join('') + '</ol>' +

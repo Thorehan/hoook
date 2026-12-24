@@ -219,6 +219,8 @@ Reklam metni (§7–8) ayrı: [gizlilik-reklamli-taslak.md](gizlilik-reklamli-ta
 
 ## 7 · "Yapay" işaretinin eksikleri
 
+> **v0.99.179 (Görev 82):** tablodaki eksikler kapandı, herkese açık. Ranked düğmesinde ve Yarışma şeridinde "rakip yapay"; senin sıranda "yapaylar dahil"; koşu sonunda Haftalık için sıra yerine en iyi puan (gerçek oyuncu 20'yi geçince sıra geri gelir); İngilizcede tek sözcük "bot"; işaretler en az 12 px. Sıradan aramada değişiklik yok.
+
 **Karar (Törehan, 24/12/2026):** yapay rakipler kalır, işaret görünür olur. Koddan okundu, ekranda denenmedi.
 
 | Yer | Bugün | Durum |

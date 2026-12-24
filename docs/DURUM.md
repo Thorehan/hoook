@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.178)
+## Son durum (v0.99.179)
 
+- **v0.99.179** (24/12/2026): "yapay" işareti her yerde: Ranked girişinde altından önce "rakip yapay", senin sıranda "yapaylar dahil", Haftalık koşu sonunda sıra yerine en iyi puan, İngilizcede tek sözcük "bot".
 - **v0.99.178** (24/12/2026): sıralamadaki adı bildirme ve gizleme, yalnız `?bildir=1` (herkese kapalı); Worker kodu ve göç 009 hazır, dağıtılmadı.
 - **v0.99.177** (24/12/2026): mağaza paketine özel davranışlar (web'de görünmez): reklam yüklenirken bekleme penceresi, paket ayar satırları, pakete uymayan yazılar, iPhone'da kesilen ses.
 - **v0.99.176** (24/12/2026): gizlilik sayfası koda uyduruldu (anonim hesap ne zaman açılır, IP adresi, son gönderim zamanı, oda sayaçları, hesap işareti); oyunda değişen yok. Mağaza belgeleri güncel.
