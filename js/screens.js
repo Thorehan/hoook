@@ -2444,12 +2444,13 @@
       c.lineCap = 'round'; c.lineJoin = 'round';
       ipYol(); c.strokeStyle = KR_KONTUR; c.lineWidth = 10; c.stroke();
       ipYol(); c.strokeStyle = krBoya(c, it.renk, P[0], P[1], P[6], P[7]); c.lineWidth = 6.4; c.stroke();
-      if (it.sekil === 'kizgin') { c.strokeStyle = window.KuyuKarakter.telBoya(c, P[0], P[1], P[6], P[7], 0); c.stroke(); } // Şubat 2027 sezonu: Kızgın tel
+      var ipOz = (window.KuyuKarakter.IP || {})[it.sekil]; if (ipOz) { c.strokeStyle = ipOz.boya(c, P[0], P[1], P[6], P[7], 0); c.stroke(); } // sezon ipleri (js/karakter.js → IP)
       c.save(); c.translate(1.1, 1.1); ipYol(); c.strokeStyle = 'rgba(26,15,46,.32)'; c.lineWidth = 2.2; c.stroke(); c.restore();
       c.strokeStyle = 'rgba(26,15,46,.38)'; c.lineWidth = 1.1; c.beginPath();
       for (var b = 1; b < 16; b++) { var q = nokta(b / 16), L = Math.hypot(q[2], q[3]) || 1, ux = q[2] / L, uy = q[3] / L; c.moveTo(q[0] - uy * 2.6 - ux * 1.4, q[1] + ux * 2.6 - uy * 1.4); c.lineTo(q[0] + uy * 2.6 + ux * 1.4, q[1] - ux * 2.6 + uy * 1.4); }
       c.stroke();
       c.save(); c.translate(-1.2, -1.2); c.setLineDash([16, 400]); c.lineDashOffset = -4; ipYol(); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.5; c.stroke(); c.restore();
+      if (ipOz && ipOz.yaprak) [0.24, 0.44, 0.64, 0.84].forEach(function (u, i) { var y = nokta(u); ipOz.yaprak(c, y[0], y[1], Math.atan2(y[3], y[2]), i, 4.6); });
       c.beginPath(); c.arc(P[0], P[1], 4.6, 0, 6.29); c.strokeStyle = KR_KONTUR; c.lineWidth = 5; c.stroke(); c.strokeStyle = '#d08a45'; c.lineWidth = 2.4; c.stroke();
       var son = nokta(1), sL = Math.hypot(son[2], son[3]) || 1;
       krKanca(c, P[6] + son[2] / sL * 5, P[7] + son[3] / sL * 5, 1.5, 'ok', Math.atan2(son[3], son[2]));
@@ -2760,6 +2761,7 @@
     c.strokeStyle = G.renk(L.ip, now); c.lineWidth = Math.max(2.5, Y.r * 0.06); c.lineCap = 'round';
     var cs = Math.max(6, Y.r * 0.16), ks = Math.max(1.7, Y.r / 26);
     c.beginPath(); c.moveTo(Y.ax, Y.ay + cs * 0.6); c.lineTo(cx, cy - Y.r * 0.9); c.stroke();
+    if (window.KuyuKarakter && window.KuyuKarakter.ipSus) window.KuyuKarakter.ipSus(c, L.ipSekil, Y.ax, Y.ay + cs * 0.6, cx, cy - Y.r * 0.9, c.lineWidth); // sezon ipinin süsü
     c.save(); c.translate(Y.ax, Y.ay - cs * 1.2); c.scale(ks, ks); G.kancaCiz(c, L.kanca, null, -Math.PI / 2); c.restore();
     ring(c, Y.ax, Y.ay, cs);
     hero(c, cx, cy, Y.r, o.bak || { x: Math.sin(t * 0.8) * 0.5, y: -0.3 }, null, L);

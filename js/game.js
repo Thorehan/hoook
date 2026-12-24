@@ -138,7 +138,7 @@
   }
   // İp çizgisinin rengi (x0,y0 → x1,y1): kuzey ışığında akan geçiş, diğerlerinde düz renk
   function ipBoya(c, ip, x0, y0, x1, y1, t) {
-    if (look().ipSekil === 'kizgin' && KK && KK.telBoya) return KK.telBoya(c, x0, y0, x1, y1, t || performance.now()); // Şubat 2027 sezonu: Kızgın tel
+    if (KK && KK.IP && KK.IP[look().ipSekil]) return KK.IP[look().ipSekil].boya(c, x0, y0, x1, y1, t || performance.now()); // sezon ipleri (js/karakter.js → IP)
     if (ip !== 'kuzey') return renk(ip, t);
     var g = c.createLinearGradient(x0, y0, x1, y1); t = t || performance.now();
     for (var k = 0; k <= 4; k++) g.addColorStop(k / 4, kuzeyRenk(t, k / 4));
@@ -2279,6 +2279,7 @@
       for (var di = 1; di <= 12; di++) { var u = di / 12, w = Math.sin(u * Math.PI * 3 - (1 - ipD) * 9) * Math.sin(u * Math.PI) * 9 * ipD; ctx.lineTo(p.x + ddx * u + nx * w, p.y - 2 + ddy * u + ny * w); }
     } else ctx.lineTo(tx, ty);
     ctx.stroke();
+    if (KK && KK.ipSus) KK.ipSus(ctx, look().ipSekil, tx, ty, p.x, p.y - 2, 2); // sezon ipinin süsü (Sarmaşık yaprakları)
     if (sim.hook) {
       var a = Math.atan2(sim.hook.dy, sim.hook.dx);
       ctx.save(); ctx.translate(tx, ty);
