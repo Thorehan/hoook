@@ -229,7 +229,10 @@ s = yeni(); P.kayit(s, '2027-01').pp = 700; P.al(s, '2027-01', '2027-01-20', 1, 
 P.kayit(s, '2027-09'); // saat 8 ay ileri alındı
 P.olay(s, '2027-09', '2027-09-02', 'gorev', { tier: 2 }); s.pass.pp = 320; P.al(s, '2027-09', '2027-09-02', 1, 'u', rnd);
 P.kayit(s, '2027-01'); // düzeltildi
-bilinen(s.pass.ay === '2027-01', 'saat aylarca ileri alınıp düzeltilirse pass o ay gelene dek ileri ayda kilitli kalır (' + s.pass.ay + ')');
+ok(s.pass.ay === '2027-01' && s.pass.pp === 320 && s.pass.alinan.u.join() === '1', 'saat aylarca ileri alınıp düzeltilirse pass bugünkü aya döner, PP ve alınanlar kalır');
+ok(P.al(s, '2027-01', '2027-01-21', 1, 'u', rnd).neden === 'alindi', 'geri dönüşte alınmış basamak yeniden verilmez');
+const bekN = s.pass.bekleyen.length; P.kayit(s, '2027-01'); P.kayit(s, '2026-12'); P.kayit(s, '2020-01'); P.kayit(s, '1970-01');
+ok(s.pass.ay === '2027-01' && s.pass.bekleyen.length === bekN, 'bir ay geri ya da bozuk saat (2020, 1970): sezon geri gitmez');
 
 // ---------- 7. iki cihaz, kalıcı hesap (js/hesap.js: kayıt bütün olarak seçilir, birleştirilmez) ----------
 s = yeni(); P.kayit(s, '2026-12').pp = 1200; const A1 = kopya(s), B1 = kopya(s);

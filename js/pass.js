@@ -8,7 +8,8 @@
    - Aralık 2026 ön sezon: 15 basamak, yalnız ücretsiz şerit (ilk 15 basamak; rozet yok); ilk gerçek sezon Ocak 2027.
    - Pass kutusu video istemez ve kutunun günde 2 sınırına sayılmaz; pass altını günlük altın tavanına sayılmaz.
    - Sezon bitince alınmamış ödüller kaybolmaz: sezon sonu kartında verilir (bekleyen). Satın alma Faz C (aktif hep false).
-   - Saat: cihaz saati geri alınırsa sezon geri gitmez (kayıttaki ay en büyük ay); ileri alınırsa sezon geçer. */
+   - Saat: cihaz saati geri alınırsa sezon geri gitmez (kayıttaki ay en büyük ay); ileri alınırsa sezon geçer. Kayıt gerçek aydan
+     2 ay ya da daha ileride kalmışsa (saat ileri alınıp düzeltilmiş) kayıt bugünkü aya döner, PP silinmez. */
 (function (root) {
   'use strict';
   var EKO = typeof module !== 'undefined' && module.exports ? require('./ekonomi.js') : root.KuyuEkonomi;
@@ -74,8 +75,12 @@
     for (var k in y) if (p[k] == null || (typeof y[k] === 'object' && y[k] !== null && typeof p[k] !== 'object')) p[k] = y[k];
     if (!Array.isArray(p.alinan.u)) p.alinan.u = []; if (!Array.isArray(p.alinan.p)) p.alinan.p = [];
     if (ay && ay > p.ay) gec(p, ay); // ay < p.ay: saat geri alındı, sezon geri gitmez
+    else if (ay && ay >= EN_ERKEN && ayNo(p.ay) - ayNo(ay) >= 2) p.ay = ay; // saat aylarca ileri kaçmış, düzeldi: PP ve alınanlar aynı kalır, sezon o aya dek kilitlenmez
     return p;
   }
+  // Pass'in başladığı ay: bundan eski bir cihaz saati bozuktur (pili bitmiş telefon), ona göre geri gidilmez
+  var EN_ERKEN = '2026-12';
+  function ayNo(ay) { return +ay.slice(0, 4) * 12 + +ay.slice(5, 7); }
   // Sezon geçişi: alınmamış ücretsiz (ve pass varsa ücretli) ödüller bekleyene; şerit sıfırlanır
   function gec(p, ay) {
     var S = sezon(p.ay), b = basamak(p.pp, S.adet), L = [];
