@@ -89,7 +89,7 @@
 | 7 | 25 ateşböceği | 15 altın | | 22 | 40 ateşböceği | 15 altın |
 | 8 | 25 ateşböceği | 60 ateşböceği | | 23 | 40 ateşböceği | 80 ateşböceği |
 | 9 | 25 ateşböceği | 15 altın | | 24 | Kutu | **Kar tanesi** (rozet) |
-| 10 | 5 altın | Kutu | | 25 | 10 altın | 15 altın |
+| 10 | 5 altın | 150 ateşböceği (24/12: kutunun yerine) | | 25 | 10 altın | 15 altın |
 | 11 | 30 ateşböceği | 70 ateşböceği | | 26 | 40 ateşböceği | 90 ateşböceği |
 | 12 | Kutu | **Buz çerçeve** (profil çerçevesi) | | 27 | 45 ateşböceği | 25 altın |
 | 13 | 30 ateşböceği | 15 altın | | 28 | 45 ateşböceği | 90 ateşböceği |
@@ -101,15 +101,15 @@
 | Şerit | Ateşböceği | Altın | Kutu | Görünüm |
 |---|---|---|---|---|
 | Ücretsiz | 690 | **40** | 2 | 0 |
-| Ücretli | 810 | **200** | 1 | 6 |
+| Ücretli | 960 | **200** | 0 | 6 |
 
 **Ekonomiye etkisi** (ortalama oyuncu ayı bitirir; günlük pay = toplam ÷ 30; taban5 ölçümü ~152 ateşböceği/gün, altın ölçümü ~8,9 altın/gün):
 
 | | Bugün | + ücretsiz şerit | + iki şerit |
 |---|---|---|---|
-| Ateşböceği/gün | ~152 | ~175 (+%15) | ~202 (+%33) |
+| Ateşböceği/gün | ~152 | ~175 (+%15) | ~207 (+%36) |
 | Altın/gün | ~8,9 | ~10,2 | ~16,9 |
-| Dolap (satılık hepsi, başarımlar düşülür) | ~85 gün | ~74 gün | ~64 gün |
+| Dolap (satılık hepsi, başarımlar düşülür) | ~85 gün | ~74 gün | ~62 gün |
 
 - **Ateşböceği:**
   - Ücretsiz şeridin etkisi bir "seri ödülü" büyüklüğünde (+%15). Dolap 85 günden 74 güne iner; bu, İstişare 4'ün ~12 haftalık Market hedefinin içinde kalır.
@@ -211,7 +211,7 @@ Kodla çizildi (`docs/istisare-12/pass-taslak.js` → `tuval()`); `js/karakter.j
 4. **Kilitli ücretli şerit:**
    - Ücretli etikete ya da "Sezon kartı" başlığına dokununca alttan bir kart açılır.
    - İçerik:
-     - Bu sezonun 6 görünümü, 200 altın ve 810 ateşböceği.
+     - Bu sezonun 6 görünümü, 200 altın ve 960 ateşböceği.
      - "Alınca geçtiğin basamakların ödülleri de verilir."
      - "Deneme sınırı ve hak videosu yok."
      - "Sezon görünümleri Market'te satılmaz."

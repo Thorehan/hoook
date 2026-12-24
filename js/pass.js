@@ -33,7 +33,10 @@
   function GR(i) { return { t: 'g', i: i }; } // sezonun görünüm listesindeki sıra
   var UCRETSIZ = [A(15), A(15), A(20), A(20), AL(5), A(20), A(25), A(25), A(25), AL(5), A(30), KT(), A(30), A(30), AL(5),
     A(30), A(35), A(35), A(35), AL(5), A(40), A(40), A(40), KT(), AL(10), A(40), A(45), A(45), A(50), AL(10)];
-  var UCRETLI = [GR(0), AL(15), A(60), AL(15), A(60), GR(1), AL(15), A(60), AL(15), KT(), A(70), GR(2), AL(15), A(70), AL(15),
+  // Ücretli şeritte rastgele ödül yok (Törehan 24/12): 10. basamaktaki kutunun yerine sabit ödül. 150: kutunun ölçülen ortalama
+  // karşılığı (docs/istisare-13-pass-satin-alma.md §2). Öteki seçenekler: A(90) kutunun ortancası · AL(15) altın
+  var KUTU_YERINE = A(150);
+  var UCRETLI = [GR(0), AL(15), A(60), AL(15), A(60), GR(1), AL(15), A(60), AL(15), KUTU_YERINE, A(70), GR(2), AL(15), A(70), AL(15),
     A(70), AL(15), GR(3), A(80), AL(25), A(80), AL(15), A(80), GR(4), AL(15), A(90), AL(25), A(90), AL(15), GR(5)];
   // Sezonlar. gorunum: ücretli şeridin 6 görünümü (sıra: ip ya da alev, baş, çerçeve, yüz ya da sırt, rozet, karakter);
   // bedel: basamak başına PP (yazılmazsa 150).

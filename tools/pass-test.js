@@ -24,7 +24,17 @@ ok(o30.length === 2 && o30[0].t === 'g' && o30[0].id === 'rozet-kar-sade' && o30
 ok(P.odul(OC, 24, 'p')[0].id === 'rozet-kar' && P.odul(OC, 30, 'p')[0].id === 'kr-buz', 'ücretli 24 süslü rozet, 30 karakter');
 const TU = P.toplam(OC, 'u'), TP = P.toplam(OC, 'p');
 ok(TU.a === 690 && TU.al === 40 && TU.kutu === 2 && TU.g.length === 1, 'ücretsiz toplam 690 ateşböceği, 40 altın, 2 kutu, 1 rozet: ' + JSON.stringify(TU));
-ok(TP.g.length === 6 && TP.kutu === 1, 'ücretli 6 görünüm, 1 kutu: ' + JSON.stringify(TP));
+ok(TP.g.length === 6 && TP.a === 960 && TP.al === 200 && P.odul(OC, 10, 'p')[0].t === 'a', 'ücretli 6 görünüm, 960 ateşböceği, 200 altın: ' + JSON.stringify(TP));
+['2027-01', '2027-02', '2027-03', '2027-12'].forEach(ay => { for (let no = 1; no <= 30; no++) ok(P.odul(P.sezon(ay), no, 'p').every(o => ['a', 'al', 'g'].includes(o.t)), ay + ' ücretli ' + no + ': rastgele ödül yok'); });
+{ // Ocak tablosu değişti: ücretli şerit kimseye açık değil; açık olsaydı da 10. basamak bir kez verilir, alınan geri gitmez
+  const k = yeni(); P.kayit(k, '2027-01').pp = 150 * 12; ok(P.al(k, '2027-01', '2027-01-12', 10, 'p', rnd).neden === 'kilitli', 'ücretli 10. basamak kilitli');
+  const eski = yeni(); P.kayit(eski, '2027-01').pp = 150 * 12; eski.pass.aktif = true; eski.pass.alinan.p = [10]; eski.dolap.sahip.push('ip-altin'); // kutuyu eski tabloyla almış
+  const once = JSON.stringify([eski.cuzdan, eski.dolap]);
+  ok(P.al(eski, '2027-01', '2027-01-12', 10, 'p', rnd).neden === 'alindi' && JSON.stringify([eski.cuzdan, eski.dolap]) === once, 'eski tabloyla alınmış 10. basamak yeniden verilmez, eşya geri alınmaz');
+  P.kayit(eski, '2027-02'); ok(P.bekleyenSon(eski).odul.filter(o => o.t === 'a' && o.n === 150).length === 0 && eski.dolap.sahip.includes('ip-altin'), 'sezon sonunda da ikinci kez verilmez');
+  const acik = yeni(); P.kayit(acik, '2027-01').pp = 150 * 12; acik.pass.aktif = true; const a0 = acik.cuzdan.ates;
+  ok(P.al(acik, '2027-01', '2027-01-12', 10, 'p', rnd).ok && acik.cuzdan.ates === a0 + 150 && !P.al(acik, '2027-01', '2027-01-12', 10, 'p', rnd).ok, 'açık şeritte 150 ateşböceği bir kez');
+}
 ok(new Set(TP.g.concat(TU.g)).size === 7, 'ayda 7 çizim');
 // sezon eşyaları katalogda: etkinlikli (Market'te, kutuda satılmaz), sezon alanı var
 [...TP.g, ...TU.g].forEach(id => { const it = E.item(id); ok(it && it.etkinlik && it.sezon === '2027-01' && !E.satilir(it), id + ' katalogda, satılmaz'); });
