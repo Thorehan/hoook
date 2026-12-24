@@ -126,14 +126,22 @@
     { id: 'rozet-kar', tur: 'rozet', ad: 'Kar tanesi', renk: 'kar', nadir: 'efsane', sezon: '2027-01', pass: 'p', basamak: 24, etkinlik: 'Ocak 2027 sezonu' },
     { id: 'kr-buz', tur: 'karakter', ad: 'Buz feneri', renk: 'buz', nadir: 'efsane', sezon: '2027-01', pass: 'p', basamak: 30, etkinlik: 'Ocak 2027 sezonu' },
     { id: 'rozet-kar-sade', tur: 'rozet', ad: 'Kar tanesi (sade)', renk: 'kar-sade', nadir: 'nadir', sezon: '2027-01', pass: 'u', basamak: 30, etkinlik: 'Ocak 2027 sezonu' },
-    // Şubat 2027 "Demirhane" (İstişare 13). İpte renk düz karşılığı (menüler), sekil 'kizgin' koşudaki akan boya (karakter.js telBoya)
+    // Şubat 2027 "Demirhane" (İstişare 13). İpte renk düz karşılığı (menüler), sekil 'kizgin' koşudaki boya ve süs (karakter.js → IP)
     { id: 'ip-kizgin', tur: 'ip', ad: 'Kızgın tel', renk: '#ff9a3c', sekil: 'kizgin', nadir: 'destansi', sezon: '2027-02', pass: 'p', basamak: 1, etkinlik: 'Şubat 2027 sezonu' },
     { id: 'bas-siper', tur: 'bas', ad: 'Kaynak siperi', renk: 'siper', nadir: 'destansi', sezon: '2027-02', pass: 'p', basamak: 6, etkinlik: 'Şubat 2027 sezonu' },
     { id: 'cerceve-demir', tur: 'cerceve', ad: 'Dövme demir', renk: 'demir', nadir: 'destansi', sezon: '2027-02', pass: 'p', basamak: 12, etkinlik: 'Şubat 2027 sezonu' },
     { id: 'atki-cekic', tur: 'atki', ad: 'Çapraz çekiçler', renk: '#a8683a', sekil: 'cekic', nadir: 'destansi', sezon: '2027-02', pass: 'p', basamak: 18, etkinlik: 'Şubat 2027 sezonu' },
     { id: 'rozet-ors', tur: 'rozet', ad: 'Örs', renk: 'ors', nadir: 'efsane', sezon: '2027-02', pass: 'p', basamak: 24, etkinlik: 'Şubat 2027 sezonu' },
     { id: 'kr-pota', tur: 'karakter', ad: 'Pota', renk: 'pota', nadir: 'efsane', sezon: '2027-02', pass: 'p', basamak: 30, etkinlik: 'Şubat 2027 sezonu' },
-    { id: 'rozet-ors-sade', tur: 'rozet', ad: 'Örs (sade)', renk: 'ors-sade', nadir: 'nadir', sezon: '2027-02', pass: 'u', basamak: 30, etkinlik: 'Şubat 2027 sezonu' }
+    { id: 'rozet-ors-sade', tur: 'rozet', ad: 'Örs (sade)', renk: 'ors-sade', nadir: 'nadir', sezon: '2027-02', pass: 'u', basamak: 30, etkinlik: 'Şubat 2027 sezonu' },
+    // Mart 2027 "Kristal Bahçe" (İstişare 13)
+    { id: 'ip-sarmasik', tur: 'ip', ad: 'Sarmaşık', renk: '#79b04c', sekil: 'sarmasik', nadir: 'destansi', sezon: '2027-03', pass: 'p', basamak: 1, etkinlik: 'Mart 2027 sezonu' },
+    { id: 'bas-cicektac', tur: 'bas', ad: 'Çiçek tacı', renk: 'cicektac', nadir: 'destansi', sezon: '2027-03', pass: 'p', basamak: 6, etkinlik: 'Mart 2027 sezonu' },
+    { id: 'cerceve-kristaldal', tur: 'cerceve', ad: 'Kristal dal', renk: 'kristaldal', nadir: 'destansi', sezon: '2027-03', pass: 'p', basamak: 12, etkinlik: 'Mart 2027 sezonu' },
+    { id: 'yuz-yaprakmonokl', tur: 'yuz', ad: 'Yaprak monokl', renk: 'yaprakmonokl', nadir: 'destansi', sezon: '2027-03', pass: 'p', basamak: 18, etkinlik: 'Mart 2027 sezonu' },
+    { id: 'rozet-kristalcicek', tur: 'rozet', ad: 'Kristal çiçek', renk: 'kristalcicek', nadir: 'efsane', sezon: '2027-03', pass: 'p', basamak: 24, etkinlik: 'Mart 2027 sezonu' },
+    { id: 'kr-tomurcuk', tur: 'karakter', ad: 'Kristal tomurcuk', renk: 'tomurcuk', nadir: 'efsane', sezon: '2027-03', pass: 'p', basamak: 30, etkinlik: 'Mart 2027 sezonu' },
+    { id: 'rozet-kristalcicek-sade', tur: 'rozet', ad: 'Kristal çiçek (sade)', renk: 'kristalcicek-sade', nadir: 'nadir', sezon: '2027-03', pass: 'u', basamak: 30, etkinlik: 'Mart 2027 sezonu' }
   ];
   // v0.99.54 (Sarnıç, Törehan onayı 07/12; docs/sarnic-yayin-taslak.md §2): 4 Market eşyası + bölge sonu ödülü. Sarnıç gizliyken
   // katalogda hiç yok (Market, vitrin, kutu, haftanın ürünü bugünkü gibi); yalnız ?sarnic=1 ile (Node'da SARNIC=1) eklenir.

@@ -509,23 +509,50 @@
   };
   function rozet(c, renk, x, y, r, t) { if (ROZET[renk]) ROZET[renk](c, x, y, r, t || 0); }
 
+  // ---------- sezon çizimlerinin ortak yardımcıları ----------
+  // yol: [['M',x,y],['L',x,y],['Q',a,b,x,y],['C',…]], r cinsinden, (x, y) merkezli
+  function yol(c, x, y, r, L) {
+    c.beginPath();
+    L.forEach(function (p) {
+      var q = p.slice(1).map(function (v, i) { return (i % 2 ? y : x) + v * r; });
+      if (p[0] === 'M') c.moveTo(q[0], q[1]); else if (p[0] === 'L') c.lineTo(q[0], q[1]); else if (p[0] === 'Q') c.quadraticCurveTo(q[0], q[1], q[2], q[3]); else c.bezierCurveTo(q[0], q[1], q[2], q[3], q[4], q[5]);
+    });
+    c.closePath();
+  }
+  function dolu(c, x, y, r, L, renk, k) { yol(c, x, y, r, L); c.fillStyle = renk; c.fill(); if (k !== 0) { cizgi(c, r, k); c.stroke(); } }
+  function daire(c, x, y, a, renk) { c.fillStyle = renk; c.beginPath(); c.arc(x, y, a, 0, 6.29); c.fill(); }
+  function halka(c, x, y, a, w, renk, r) { c.beginPath(); c.arc(x, y, a, 0, 6.29); c.strokeStyle = KONTUR; c.lineWidth = w + kalinlik(r) * 1.7; c.stroke(); c.strokeStyle = renk; c.lineWidth = w; c.stroke(); }
+  function altigen(c, x, y, a) { c.beginPath(); for (var i = 0; i < 6; i++) { var q = i / 6 * 6.283 - Math.PI / 2; c.lineTo(x + Math.cos(q) * a, y + Math.sin(q) * a); } c.closePath(); }
+  // Sezon rozeti kalıbı (Ocak'ınki gibi): altıgen, amblem(c, x, y, a, sade mi); süslüde iki kurdele
+  function rozetKalip(dis, ic, k1, k2, sadeRenk, amblem) {
+    return {
+      suslu: function (c, x, y, r, t) {
+        c.lineJoin = 'round'; c.strokeStyle = KONTUR; c.lineWidth = Math.max(1.5, r * 0.11);
+        [[-1, k1], [1, k2]].forEach(function (q) { var s = q[0]; yol(c, x, y, r, [['M', s * 0.65, 0.5], ['L', s * 0.85, 1.65], ['L', s * 0.45, 1.4], ['L', s * 0.15, 1.7], ['L', s * 0.05, 0.6]]); c.fillStyle = q[1]; c.fill(); c.stroke(); });
+        altigen(c, x, y, r); c.fillStyle = dis; c.fill(); c.lineWidth = Math.max(1.5, r * 0.13); c.stroke();
+        altigen(c, x, y, r * 0.74); c.fillStyle = ic; c.fill(); c.lineWidth = Math.max(1, r * 0.07); c.stroke();
+        amblem(c, x, y, r * 0.62, false);
+      },
+      sade: function (c, x, y, r) {
+        c.lineJoin = 'round'; c.strokeStyle = KONTUR; altigen(c, x, y, r * 0.92); c.fillStyle = sadeRenk; c.fill(); c.lineWidth = Math.max(1.5, r * 0.13); c.stroke();
+        amblem(c, x, y, r * 0.72, true);
+      }
+    };
+  }
+  // Sezon ipleri (katalogda sekil): boya(c, x0, y0, x1, y1, t ms) ipin rengi; yaprak(c, x, y, aci, i, w) ip boyunca i. süs (w ip kalınlığı)
+  var IP = {};
+  // Düz ipin süsü: halkadan (x0, y0) başlayarak eşit aralıkla; ip kısalınca süs kaymaz, uçtakiler kaybolur
+  function ipSus(c, sekil, x0, y0, x1, y1, w) {
+    var I = IP[sekil]; if (!I || !I.yaprak || !((w = +w) > 0)) return; // w 0 ise aralık da 0 olur, döngü bitmez
+    var u = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0), ara = w * 7;
+    for (var i = 0, d = ara; d < u - w * 6; i++, d += ara) I.yaprak(c, x0 + Math.cos(a) * d, y0 + Math.sin(a) * d, a, i, w);
+  }
+
   // ---------- aylık pass, Şubat 2027 "Demirhane" (İstişare 13, Törehan 24/12; docs/istisare-13-pass-sezonlar.md) ----------
   // Ayın bütün çizimleri tek blokta. Pota Çıra'yla karışmasın diye gövde kara demir, maden kehribar; siper ve çekiçler de gri demir.
-  var telBoya;
   (function () {
     var BAKIR = '#d9924b', KREM = '#f8ead0', KOR = '#ff7f33', AMBER = '#ffb648', OYUK = '#6b3416', GOLGE = KOYU;
     OZGUN.pota = ['#ffb036', '#e8552a']; GOZ.pota = -0.18; BAS.pota = -0.82; ATKI.pota = 0.18;
-    function yol(c, x, y, r, L) {
-      c.beginPath();
-      L.forEach(function (p) {
-        var q = p.slice(1).map(function (v, i) { return (i % 2 ? y : x) + v * r; });
-        if (p[0] === 'M') c.moveTo(q[0], q[1]); else if (p[0] === 'L') c.lineTo(q[0], q[1]); else if (p[0] === 'Q') c.quadraticCurveTo(q[0], q[1], q[2], q[3]); else c.bezierCurveTo(q[0], q[1], q[2], q[3], q[4], q[5]);
-      });
-      c.closePath();
-    }
-    function dolu(c, x, y, r, L, renk, k) { yol(c, x, y, r, L); c.fillStyle = renk; c.fill(); if (k !== 0) { cizgi(c, r, k); c.stroke(); } }
-    function daire(c, x, y, a, renk) { c.fillStyle = renk; c.beginPath(); c.arc(x, y, a, 0, 6.29); c.fill(); }
-    function halka(c, x, y, a, w, renk, r) { c.beginPath(); c.arc(x, y, a, 0, 6.29); c.strokeStyle = KONTUR; c.lineWidth = w + kalinlik(r) * 1.7; c.stroke(); c.strokeStyle = renk; c.lineWidth = w; c.stroke(); }
     // Karakter "Pota": ağzı erimiş maden dolu döküm kabı; kulakları iki bakır halka
     GOVDE.pota = function (c, x, y, r, t, R) {
       hale(c, x, y - r * 0.3, r, '#ff963c', 0.34);
@@ -585,10 +612,10 @@
         halka(c, x + r * 0.02, y + r * 0.63, r * 0.16, r * 0.09, BAKIR, r);
       }
     };
-    // İp "Kızgın tel": sıcak uçtan soğuyan uca ağır akan kor; yanıp sönmez. t: ms. Çizen: js/game.js → ipBoya, js/screens.js → resimYeni
+    // İp "Kızgın tel": sıcak uçtan soğuyan uca ağır akan kor; yanıp sönmez. t: ms. 
     var KIZGIN = [[255, 226, 150], [255, 166, 60], [240, 92, 44], [170, 62, 48]];
     function akan(P, t, k) { var n = P.length, f = ((t / 1400 + k * 1.6) % n + n) % n, i = Math.floor(f), a = P[i], b = P[(i + 1) % n], q = f - i; return 'rgb(' + [0, 1, 2].map(function (j) { return Math.round(a[j] + (b[j] - a[j]) * q); }).join(',') + ')'; }
-    telBoya = function (c, x0, y0, x1, y1, t) { var g = c.createLinearGradient(x0, y0, x1, y1); for (var k = 0; k <= 4; k++) g.addColorStop(k / 4, akan(KIZGIN, t || 0, k / 4)); return g; };
+    IP.kizgin = { boya: function (c, x0, y0, x1, y1, t) { var g = c.createLinearGradient(x0, y0, x1, y1); for (var k = 0; k <= 4; k++) g.addColorStop(k / 4, akan(KIZGIN, t || 0, k / 4)); return g; } };
     // Çerçeve "Dövme demir": demir kare, içte kor çizgi, köşelerde perçin, üstte iki askı halkası, altta üç kor damlası
     CERCEVE.demir = function (c, x, y, s) {
       var q = s * 0.22, L = Math.max(2, s * 0.125), e = Math.max(1, s * 0.035);
@@ -602,25 +629,102 @@
     };
     // Rozet "Örs": Ocak'ın kalıbı (altıgen, amblem, süslüde kurdele). 'ors' ücretli şerit, 'ors-sade' ücretsiz şerit
     var ORS = [['M', -0.74, -0.26], ['Q', -0.42, -0.2, -0.28, 0.02], ['L', -0.1, 0.1], ['L', -0.16, 0.3], ['L', -0.38, 0.48], ['L', 0.4, 0.48], ['L', 0.2, 0.3], ['L', 0.14, 0.1], ['L', 0.46, 0.02], ['L', 0.54, -0.36], ['L', -0.3, -0.36], ['L', -0.32, -0.26]];
-    function altigen(c, x, y, a) { c.beginPath(); for (var i = 0; i < 6; i++) { var q = i / 6 * 6.283 - Math.PI / 2; c.lineTo(x + Math.cos(q) * a, y + Math.sin(q) * a); } c.closePath(); }
     function yildiz(c, x, y, a, u, ic) { c.beginPath(); for (var i = 0; i < u * 2; i++) { var q = -Math.PI / 2 + i * Math.PI / u, b = i % 2 ? a * ic : a; c.lineTo(x + Math.cos(q) * b, y + Math.sin(q) * b); } c.closePath(); }
     function amblemOrs(c, x, y, a, sade) {
       yol(c, x, y + a * 0.12, a * 1.12, ORS); c.fillStyle = sade ? KONTUR : KREM; c.fill();
       if (!sade) { yildiz(c, x + a * 0.02, y - a * 0.5, a * 0.36, 4, 0.36); c.fillStyle = AMBER; c.fill(); }
     }
-    ROZET.ors = function (c, x, y, r) {
-      c.lineJoin = 'round'; c.strokeStyle = KONTUR; c.lineWidth = Math.max(1.5, r * 0.11);
-      [[-1, '#6d6c84'], [1, KOR]].forEach(function (q) { var s = q[0]; yol(c, x, y, r, [['M', s * 0.65, 0.5], ['L', s * 0.85, 1.65], ['L', s * 0.45, 1.4], ['L', s * 0.15, 1.7], ['L', s * 0.05, 0.6]]); c.fillStyle = q[1]; c.fill(); c.stroke(); });
-      altigen(c, x, y, r); c.fillStyle = BAKIR; c.fill(); c.lineWidth = Math.max(1.5, r * 0.13); c.stroke();
-      altigen(c, x, y, r * 0.74); c.fillStyle = '#3a2434'; c.fill(); c.lineWidth = Math.max(1, r * 0.07); c.stroke();
-      amblemOrs(c, x, y, r * 0.62, false);
-    };
-    ROZET['ors-sade'] = function (c, x, y, r) {
-      c.lineJoin = 'round'; c.strokeStyle = KONTUR; altigen(c, x, y, r * 0.92); c.fillStyle = '#9b9ab0'; c.fill(); c.lineWidth = Math.max(1.5, r * 0.13); c.stroke();
-      amblemOrs(c, x, y, r * 0.72, true);
-    };
+    var orsR = rozetKalip(BAKIR, '#3a2434', '#6d6c84', KOR, '#9b9ab0', amblemOrs); ROZET.ors = orsR.suslu; ROZET['ors-sade'] = orsR.sade;
   })();
 
-  var api = { telBoya: telBoya, kur: kur, ekle: ekle, ciz: ciz, ayrinti: ayrinti, cerceve: cerceve, rozet: rozet, kar: kar, OZGUN: OZGUN, KARAKTERLER: Object.keys(GOVDE), BASLAR: Object.keys(BAS_CIZ), YUZLER: Object.keys(YUZ_CIZ) };
+  // ---------- aylık pass, Mart 2027 "Kristal Bahçe" (İstişare 13, Törehan 24/12) ----------
+  // Dolaptaki kristal ip, kristal kanat ve monokldan yeşil filizle ayrılır: her parçada yaprak var, mor yalnız taşta ve çiçekte.
+  (function () {
+    var YESIL = '#6cc777', ACIK = '#a9e88f', KOYU_Y = '#3b8a52', MOR = '#b99bff', LILA = '#e9dcff', AMBER = '#ffb648', GOLGE = KOYU;
+    OZGUN.tomurcuk = ['#b99bff', '#7d5bd0']; GOZ.tomurcuk = -0.14; BAS.tomurcuk = -0.76; ATKI.tomurcuk = 0.16;
+    // yaprak: (x, y) sapından aci yönüne, b boy; k kontur kalınlığı (0: yok)
+    function yaprak(c, x, y, b, aci, renk, k, koyu) {
+      c.save(); c.translate(x, y); c.rotate(aci);
+      var y1 = function () { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(b * 0.34, -b * 0.52, b, 0); c.quadraticCurveTo(b * 0.34, b * 0.52, 0, 0); c.closePath(); };
+      y1(); c.fillStyle = renk; c.fill();
+      if (koyu) { c.fillStyle = koyu; c.beginPath(); c.moveTo(0, 0); c.lineTo(b, 0); c.quadraticCurveTo(b * 0.34, b * 0.52, 0, 0); c.fill(); }
+      if (k) { y1(); c.strokeStyle = KONTUR; c.lineWidth = k; c.lineJoin = 'round'; c.stroke(); }
+      c.restore();
+    }
+    // altı taç yapraklı kristal çiçek; k kontur (0: yok); tek: tek renk (sade rozet)
+    function cicek(c, x, y, a, k, tek) {
+      var i, tac = function () { yol(c, 0, 0, a, [['M', 0, -1], ['L', 0.33, -0.52], ['L', 0, -0.08], ['L', -0.33, -0.52]]); };
+      for (var kat = k ? 0 : 1; kat < 2; kat++) for (i = 0; i < 6; i++) {
+        c.save(); c.translate(x, y); c.rotate(i * Math.PI / 3); tac();
+        if (!kat) { c.strokeStyle = KONTUR; c.lineWidth = k * 2; c.lineJoin = 'round'; c.stroke(); } else { c.fillStyle = tek || (i % 2 ? LILA : MOR); c.fill(); }
+        c.restore();
+      }
+      if (!tek) daire(c, x, y, a * 0.27, AMBER);
+    }
+    // kristal kıymık: tabanı (x, y), aci yönüne, b boy
+    function kiymik(c, x, y, b, aci, k) {
+      c.save(); c.translate(x, y); c.rotate(aci);
+      yol(c, 0, 0, b, [['M', 0, -0.22], ['L', 0.68, -0.22], ['L', 1, 0], ['L', 0.68, 0.22], ['L', 0, 0.22]]); c.fillStyle = MOR; c.fill();
+      yol(c, 0, 0, b, [['M', 0, -0.22], ['L', 0.68, -0.22], ['L', 1, 0], ['L', 0, 0]]); c.fillStyle = LILA; c.fill();
+      yol(c, 0, 0, b, [['M', 0, -0.22], ['L', 0.68, -0.22], ['L', 1, 0], ['L', 0.68, 0.22], ['L', 0, 0.22]]); c.strokeStyle = KONTUR; c.lineWidth = k; c.lineJoin = 'round'; c.stroke();
+      c.restore();
+    }
+    // Karakter "Kristal tomurcuk": yeşil çanak yaprakların tuttuğu kesme taş; tepede iki yapraklı filiz
+    GOVDE.tomurcuk = function (c, x, y, r, t, R) {
+      var k = kalinlik(r), sal = 0.05 * Math.sin(t * 1.1), d = ayrinti(r);
+      hale(c, x, y, r, '#a98cff', 0.3);
+      [-1, 1].forEach(function (s) { yaprak(c, x + s * 0.3 * r, y + 0.9 * r, r * 1.22, -Math.PI / 2 + s * 1.02, s < 0 ? YESIL : KOYU_Y, k, GOLGE); });
+      c.strokeStyle = KONTUR; c.lineCap = 'round'; c.lineWidth = r * 0.12 + k * 1.6; c.beginPath(); c.moveTo(x, y - r); c.lineTo(x, y - r * 1.3); c.stroke();
+      c.strokeStyle = YESIL; c.lineWidth = r * 0.12; c.stroke();
+      yaprak(c, x, y - r * 1.26, r * 0.56, -Math.PI + 0.5 + sal, ACIK, k * 0.9, d ? 'rgba(59,138,82,.45)' : null); yaprak(c, x, y - r * 1.26, r * 0.62, -0.62 + sal, YESIL, k * 0.9, d ? 'rgba(26,15,46,.25)' : null);
+      var g = [['M', 0, -1.1], ['L', 0.68, -0.56], ['L', 0.88, 0.28], ['L', 0.46, 0.96], ['L', -0.46, 0.96], ['L', -0.88, 0.28], ['L', -0.68, -0.56]];
+      yol(c, x, y, r, g); c.fillStyle = R.ana; c.fill();
+      icineBoya(c, function () { yol(c, x, y, r, g); }, function () {
+        dolu(c, x, y, r, [['M', 0.68, -0.56], ['L', 0.88, 0.28], ['L', 0.46, 0.96], ['L', 0.3, 0.3], ['L', 0.38, -0.44]], R.koyu, 0);
+        dolu(c, x, y, r, [['M', -0.46, 0.96], ['L', 0.46, 0.96], ['L', 0.3, 0.3], ['L', -0.4, 0.34]], 'rgba(26,15,46,.22)', 0);
+        dolu(c, x, y, r, [['M', 0, -1.1], ['L', -0.68, -0.56], ['L', -0.38, -0.46], ['L', 0.38, -0.44]], 'rgba(255,255,255,.5)', 0);
+        dolu(c, x, y, r, [['M', -0.68, -0.56], ['L', -0.38, -0.46], ['L', -0.4, 0.34], ['L', -0.88, 0.28]], 'rgba(255,255,255,.26)', 0);
+      });
+      yol(c, x, y, r, g); cizgi(c, r); c.stroke();
+      // önde çanak: üç sivri yaprak
+      dolu(c, x, y, r, [['M', -0.56, 1.02], ['Q', -0.82, 0.8, -0.78, 0.52], ['Q', -0.42, 0.62, -0.28, 0.84], ['Q', -0.18, 0.66, 0, 0.54], ['Q', 0.18, 0.66, 0.28, 0.84], ['Q', 0.42, 0.62, 0.78, 0.52], ['Q', 0.82, 0.8, 0.56, 1.02], ['Q', 0, 1.2, -0.56, 1.02]], YESIL);
+      if (d) { c.strokeStyle = ISIK; c.lineWidth = r * 0.05; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 0.67 * r, y + 0.66 * r); c.quadraticCurveTo(x - 0.65 * r, y + 0.82 * r, x - 0.5 * r, y + 0.94 * r); c.stroke(); }
+    };
+    // Baş "Çiçek tacı": sarmaşık bant, yapraklar, üç kristal çiçek
+    BAS_CIZ.cicektac = function (c, x, y, r) {
+      var k = kalinlik(r) * 0.9, bant = function () { c.beginPath(); c.moveTo(x - 0.76 * r, y - 0.04 * r); c.quadraticCurveTo(x, y + 0.3 * r, x + 0.76 * r, y - 0.04 * r); };
+      [[-0.74, -2.5], [-0.24, -2.1], [0.24, -1.04], [0.74, -0.64]].forEach(function (q, i) { yaprak(c, x + q[0] * r, y + 0.04 * r, r * 0.46, q[1], i % 2 ? ACIK : YESIL, k); });
+      c.lineCap = 'round'; bant(); c.strokeStyle = KONTUR; c.lineWidth = r * 0.17 + k * 1.8; c.stroke(); bant(); c.strokeStyle = KOYU_Y; c.lineWidth = r * 0.17; c.stroke();
+      cicek(c, x - 0.5 * r, y, r * 0.27, k); cicek(c, x + 0.5 * r, y, r * 0.27, k); cicek(c, x, y - 0.04 * r, r * 0.42, k);
+    };
+    // Yüz "Yaprak monokl": yaprak biçimli cam, zincir yerine kıvrık sap (altın halkalı monokldan biçimiyle de ayrılır)
+    YUZ_CIZ.yaprakmonokl = function (c, x, y, r) {
+      var k = kalinlik(r), cam = function () { yol(c, x, y, r, [['M', -0.52, 0.46], ['C', -0.7, -0.2, -0.2, -0.66, 0.64, -0.56], ['C', 0.66, 0.24, 0.2, 0.66, -0.52, 0.46]]); };
+      var sap = function () { c.beginPath(); c.moveTo(x - 0.54 * r, y + 0.48 * r); c.quadraticCurveTo(x - 0.92 * r, y + 0.62 * r, x - 0.8 * r, y + 1.02 * r); };
+      c.lineCap = 'round'; sap(); c.strokeStyle = KONTUR; c.lineWidth = r * 0.09 + k * 1.5; c.stroke(); sap(); c.strokeStyle = YESIL; c.lineWidth = r * 0.09; c.stroke();
+      yaprak(c, x - 0.8 * r, y + 0.98 * r, r * 0.36, 0.9, ACIK, k * 0.8);
+      cam(); c.fillStyle = 'rgba(169,232,143,.24)'; c.fill();
+      cam(); c.lineJoin = 'round'; c.strokeStyle = KONTUR; c.lineWidth = r * 0.13 + k * 1.6; c.stroke(); cam(); c.strokeStyle = YESIL; c.lineWidth = r * 0.13; c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = r * 0.06; c.beginPath(); c.moveTo(x - 0.38 * r, y - 0.18 * r); c.quadraticCurveTo(x - 0.18 * r, y - 0.44 * r, x + 0.14 * r, y - 0.5 * r); c.stroke();
+    };
+    // İp "Sarmaşık": durgun yeşil sap, eşit aralıklı yapraklar; hiçbir şey kıpırdamaz (göz yormama)
+    IP.sarmasik = {
+      boya: function (c, x0, y0, x1, y1) { var g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#5f9a3f'); g.addColorStop(1, '#8cc255'); return g; },
+      yaprak: function (c, x, y, aci, i, w) { var s = i % 2 ? 1 : -1; yaprak(c, x, y, w * 3.6, aci + s * 0.95, i % 2 ? '#b6ec7f' : '#86cf5e', w > 4 ? 1.4 : 0); }
+    };
+    // Çerçeve "Kristal dal": yeşil dal kare, iki köşede kristal öbeği, kenarlarda yaprak
+    CERCEVE.kristaldal = function (c, x, y, s) {
+      var q = s * 0.22, L = Math.max(2, s * 0.115), e = Math.max(1, s * 0.032);
+      [[0, 0.62, 2.6], [0, 0.36, 3.7], [1, 0.4, 0.55], [1, 0.66, -0.55], [0.34, 0, -2.1], [0.6, 0, -1.0], [0.38, 1, 2.2], [0.64, 1, 0.95]].forEach(function (p, i) { yaprak(c, x + s * p[0], y + s * p[1], s * 0.19, p[2], i % 2 ? ACIK : YESIL, e); });
+      c.lineJoin = 'round'; c.lineWidth = L; c.strokeStyle = KONTUR; yuvarlakKare(c, x, y, s, q); c.stroke();
+      var g = c.createLinearGradient(x, y, x + s, y + s); g.addColorStop(0, '#8fdc8a'); g.addColorStop(0.5, '#4f9f5c'); g.addColorStop(1, '#37794a'); c.lineWidth = L * 0.56; c.strokeStyle = g; c.stroke();
+      [[0.06, 0.06, -2.36], [0.94, 0.94, 0.78]].forEach(function (p) { [-0.95, 0.95, 0].forEach(function (a, i) { kiymik(c, x + s * p[0] - Math.cos(p[2]) * s * 0.05, y + s * p[1] - Math.sin(p[2]) * s * 0.05, s * (i === 2 ? 0.3 : 0.23), p[2] + a, e); }); });
+      cicek(c, x + s * 0.93, y + s * 0.07, s * 0.13, e); cicek(c, x + s * 0.07, y + s * 0.93, s * 0.11, e);
+    };
+    var cr = rozetKalip('#5fbf7a', '#2c1f4a', MOR, YESIL, '#a99fc4', function (c, x, y, a, sade) { cicek(c, x, y, a, 0, sade ? KONTUR : null); });
+    ROZET.kristalcicek = cr.suslu; ROZET['kristalcicek-sade'] = cr.sade;
+  })();
+
+  var api = { IP: IP, ipSus: ipSus, telBoya: IP.kizgin.boya, kur: kur, ekle: ekle, ciz: ciz, ayrinti: ayrinti, cerceve: cerceve, rozet: rozet, kar: kar, OZGUN: OZGUN, KARAKTERLER: Object.keys(GOVDE), BASLAR: Object.keys(BAS_CIZ), YUZLER: Object.keys(YUZ_CIZ) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KuyuKarakter = api;
 })(typeof window !== 'undefined' ? window : this);
