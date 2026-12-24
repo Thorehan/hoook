@@ -94,7 +94,7 @@ Play'in tanımı, başka kullanıcıların gördüğü içeriği kapsıyor; takm
 | Şikâyet et / engelle | **Yok** → karar verildi (24/12/2026): ilk sürümden önce. Seçenekler ve öneri [ana-kol-istekleri.md](ana-kol-istekleri.md) §6. Bildirim kaydı form yanıtına yeni satır ekleyebilir ⚑ |
 | Kabul edilen kurallar | **Yok** → ad yazılan yerde tek cümle |
 
-## 5 · `privacy.html` ile uymayan yerler (metin değiştirilmedi)
+## 5 · `privacy.html` ile uymayan yerler (1–5 düzeltildi, 6–10 bekliyor)
 
 | # | Yer | Metin | Gerçek |
 |---|---|---|---|
@@ -109,6 +109,6 @@ Play'in tanımı, başka kullanıcıların gördüğü içeriği kapsıyor; takm
 | 9 | §2 | Apple ile giriş geçmiyor | iPhone sürümünde var |
 | 10 | — | Satın alma geçmiyor | Aylık pass satılacak |
 
-TR/EN metin önerileri: [ana-kol-istekleri.md](ana-kol-istekleri.md) §5. 1–5 bugün web için de geçerli; mağazayı beklemeden düzeltilebilir. 6–7 reklamlı metinle gelir ([taslak](gizlilik-reklamli-taslak.md)). 8–10 paketten önce yayımlanmalı.
+TR/EN metin önerileri: [ana-kol-istekleri.md](ana-kol-istekleri.md) §5. 1–5 v0.99.176'da düzeltildi (24/12/2026). 6–7 reklamlı metinle gelir ([taslak](gizlilik-reklamli-taslak.md)). 8–10 paketten önce yayımlanmalı.
 
 Çelişki değil ama eksik: §10, yüklü uygulamadaki misafire silme için e-posta yolunu gösteriyor. Uygulama içi düğme açılırsa bu cümle değişir.

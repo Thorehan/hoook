@@ -112,11 +112,11 @@ if (!H.ACIK) {
 ## 4 · Oyun dosyasında gerekmeyenler
 
 - **Kayıt kopyası** bütünüyle `js/paket.js`'te. `KuyuGame.kayitKilit` zaten var; yeni kanca istenmiyor. Tek koşul: `kuyu.v2` anahtarı ya da `kayitKilit` adı değişirse `tools/paket-denetle.js` hata verir, iki yer birlikte değişmeli.
-- İsteğe bağlı: `js/game.js:4763`'teki "Devam?" video teklifi kullanılmıyor (devam hakkı v0.64'te kalktı), silinebilir.
+- İsteğe bağlı: `js/game.js:4763`'teki "Devam?" video teklifi normal oyunda kullanılmıyor (devam hakkı v0.64'te kalktı). Silinmedi (Görev 79): `?kural=sarkit` deneme modunda hâlâ çıkabiliyor; o mod kalkınca birlikte silinir.
 
 ## 5 · `privacy.html` önerileri (Törehan onaylar)
 
-İlk beşi bugünkü web oyunu için de geçerli, mağazayı beklemez. Yayınlandığı gün `:43`'teki iki yürürlük tarihi de değişir.
+**İlk beşi v0.99.176'da yayımlandı (Görev 79).** Metinleri kodla karşılaştırılıp düzeltildi: (1) koda katılmak ve maç aramak hesap açmaz; (2) IP'den birden çok kısa ömürlü özet üretilir; (4) sayaçlar sonraki istekte ya da günlük temizlikte silinir, en geç bir gün kadar. Yayımlanan metin `privacy.html`'dedir. 6–9 yayın öncesi listesinde. Yayınlandığı gün `:43`'teki iki yürürlük tarihi de değişir.
 
 **1. Anonim hesap ne zaman açılıyor (§2).** `:54` ve `:104`'ün ilk cümlesinin yerine:
 > EN: The game creates an anonymous account with Google Firebase Authentication the first time it contacts our server. While "Anonymous statistics" is on, this happens the first time you open the game with an internet connection; if you turn it off, it happens only when you use an online feature.
