@@ -479,8 +479,10 @@
   var YENILEME = { gunluk: { en: 5, artan: true }, haftalik: { en: 4, artan: false } };
   var HAK_ESKI_HAFTALIK = 5; // v0.99.31'e kadar haftada 5 deneme (devir hesabı için)
   var HAFTA_UCRETSIZ = HAK.haftalik * 7; // ölçüm: haftada ücretsiz Haftalık denemesi
-  // Aylık pass (Görev 4) için tek denetim: pass varsa deneme sınırı ve hak videosu yok. Pass gelene kadar hep false.
-  function passAktif(save) { return !!(save && save.pass && save.pass.aktif && (!save.pass.bitis || save.pass.bitis > Date.now())); }
+  // Aylık pass için tek denetim: abonelik hakkı açıksa deneme sınırı ve hak videosu yok. Hak kayıttan okunmaz; js/pass.js bağlar (İstişare 13), bağlanmadıysa false.
+  var hakKaynak = null;
+  function hakBagla(f) { hakKaynak = f; }
+  function passAktif() { return !!(hakKaynak && hakKaynak()); }
   function hakKayit(save, tur, key, hafta) {
     if (!save.haklar) save.haklar = {};
     var h = save.haklar[tur];
@@ -505,7 +507,7 @@
   }
   function hakKullan(save, tur, key, hafta) {
     var h = hakKayit(save, tur, key, hafta);
-    if (passAktif(save)) { h.kullanilan++; return true; }
+    if (passAktif(save)) { if (h.kullanilan < HAK[tur] + h.ek) h.kullanilan++; return true; } // fazlası sayılmaz: hak gün içinde biterse hak videosu yine bir deneme kazandırır
     if (h.kullanilan < HAK[tur] + h.ek) { h.kullanilan++; return true; } // önce günün hakkı
     var dv = devir(save, tur, hafta);
     if (dv && dv.n > 0) { dv.n--; return true; } // sonra eski haftadan devreden
@@ -682,7 +684,7 @@
   }
 
   var api = { SARNIC_ESYA: SARNIC_ESYA, bolgeOdul: bolgeOdul, bolgeOdulAnahtar: bolgeOdulAnahtar, ALTIN: ALTIN, altinId: altinId, altinUygun: altinUygun, altinBitisIdler: altinBitisIdler, altinOlasilik: altinOlasilik, altinKayit: altinKayit, altinTasir: altinTasir, altinOde: altinOde, altinTavanda: altinTavanda, altinVer: altinVer, altinHediye: altinHediye, altinEksik: altinEksik, altinGiris: altinGiris, altinSonuc: altinSonuc,
-    HAK: HAK, YENILEME_EN: YENILEME_EN, YENILEME: YENILEME, HAFTA_UCRETSIZ: HAFTA_UCRETSIZ, passAktif: passAktif, hakDurum: hakDurum, hakKullan: hakKullan, hakVideo: hakVideo,
+    HAK: HAK, YENILEME_EN: YENILEME_EN, YENILEME: YENILEME, HAFTA_UCRETSIZ: HAFTA_UCRETSIZ, passAktif: passAktif, hakBagla: hakBagla, hakDurum: hakDurum, hakKullan: hakKullan, hakVideo: hakVideo,
     YILDIZ_ODUL: YILDIZ_ODUL, gunHedef: gunHedef, yildizSay: yildizSay, GUN_BITIS: GUN_BITIS, gunBitisli: gunBitisli, gunBitisPuan: gunBitisPuan, gunSureYildiz: gunSureYildiz, gunYildizOdul: gunYildizOdul, gunYildizKaydet: gunYildizKaydet, gunYildizDurum: gunYildizDurum,
     SERI_ODUL: SERI_ODUL, gecmisYaz: gecmisYaz,
     HAFTA_YILDIZ_ODUL: HAFTA_YILDIZ_ODUL, haftaHedef: haftaHedef, haftaYildizSay: haftaYildizSay, haftaYildizKaydet: haftaYildizKaydet, haftaYildizDurum: haftaYildizDurum,

@@ -97,9 +97,10 @@ ok(dv.cuzdan.harcanan === 75, 'harcanan sayılır');
   const ho2 = { haklar: { haftalik: { key: '2026-11-30', kullanilan: 1, ek: 0, yenileme: 0, izlenen: 0 } } }; K.ensure(ho2);
   K.hakKullan(ho2, 'haftalik', '2026-12-05', '2026-11-30');
   ok(K.hakDurum(ho2, 'haftalik', '2026-12-06', '2026-11-30').kalan === 5 && K.hakDurum(ho2, 'haftalik', '2026-12-07', '2026-12-07').kalan === 1, 'geçiş: devir hafta içinde kalır, yeni haftada biter');
-  const hp = { pass: { aktif: true } }; K.ensure(hp);
+  const hp = { pass: { aktif: true } }; K.ensure(hp); ok(!K.passAktif(hp), 'kayıttaki eski aktif alanı hak vermez'); K.hakBagla(() => true);
   for (let i = 0; i < 9; i++) K.hakKullan(hp, 'haftalik', '2026-12-08', '2026-12-07');
   ok(K.passAktif(hp) && K.hakDurum(hp, 'haftalik', '2026-12-08', '2026-12-07').sinirsiz && K.hakKullan(hp, 'gunluk', 'G') && K.hakVideo(hp, 'gunluk', 'G') === null, 'pass: sınır ve hak videosu yok');
+  K.hakBagla(null); ok(K.hakDurum(hp, 'haftalik', '2026-12-08', '2026-12-07').kalan === 0 && K.hakVideo(hp, 'haftalik', '2026-12-08', '2026-12-07').yenilendi && K.hakDurum(hp, 'haftalik', '2026-12-08', '2026-12-07').kalan === 1, 'hak gün içinde biterse video yine deneme verir');
   const g = K.gunHedef('2026-11-20');
   ok(K.gunYildizKaydet(hs, '2026-11-20', g.metre * 2).yildiz === 3 && K.gunYildizKaydet(hs, '2026-11-20', g.metre * 2).odul === 0, 'yıldız ödülü bir kez');
   // v0.96: bitişli Günlük (28/11'den): yıldız süreden, puan süreden, bitiremeyen yıldızsız

@@ -28,12 +28,13 @@ ok(TP.g.length === 6 && TP.a === 960 && TP.al === 200 && P.odul(OC, 10, 'p')[0].
 ['2027-01', '2027-02', '2027-03', '2027-12'].forEach(ay => { for (let no = 1; no <= 30; no++) ok(P.odul(P.sezon(ay), no, 'p').every(o => ['a', 'al', 'g'].includes(o.t)), ay + ' ücretli ' + no + ': rastgele ödül yok'); });
 { // Ocak tablosu değişti: ücretli şerit kimseye açık değil; açık olsaydı da 10. basamak bir kez verilir, alınan geri gitmez
   const k = yeni(); P.kayit(k, '2027-01').pp = 150 * 12; ok(P.al(k, '2027-01', '2027-01-12', 10, 'p', rnd).neden === 'kilitli', 'ücretli 10. basamak kilitli');
-  const eski = yeni(); P.kayit(eski, '2027-01').pp = 150 * 12; eski.pass.aktif = true; eski.pass.alinan.p = [10]; eski.dolap.sahip.push('ip-altin'); // kutuyu eski tabloyla almış
+  const eski = yeni(); P.kayit(eski, '2027-01').pp = 150 * 12; P.hakKur({ acik: true }); P.hakYaz({ durum: 'aktif', bitis: Date.now() + 9e8, yenilenir: true, simdi: Date.now() }); eski.pass.alinan.p = [10]; eski.dolap.sahip.push('ip-altin'); // kutuyu eski tabloyla almış
   const once = JSON.stringify([eski.cuzdan, eski.dolap]);
   ok(P.al(eski, '2027-01', '2027-01-12', 10, 'p', rnd).neden === 'alindi' && JSON.stringify([eski.cuzdan, eski.dolap]) === once, 'eski tabloyla alınmış 10. basamak yeniden verilmez, eşya geri alınmaz');
   P.kayit(eski, '2027-02'); ok(P.bekleyenSon(eski).odul.filter(o => o.t === 'a' && o.n === 150).length === 0 && eski.dolap.sahip.includes('ip-altin'), 'sezon sonunda da ikinci kez verilmez');
-  const acik = yeni(); P.kayit(acik, '2027-01').pp = 150 * 12; acik.pass.aktif = true; const a0 = acik.cuzdan.ates;
+  const acik = yeni(); P.kayit(acik, '2027-01').pp = 150 * 12; const a0 = acik.cuzdan.ates;
   ok(P.al(acik, '2027-01', '2027-01-12', 10, 'p', rnd).ok && acik.cuzdan.ates === a0 + 150 && !P.al(acik, '2027-01', '2027-01-12', 10, 'p', rnd).ok, 'açık şeritte 150 ateşböceği bir kez');
+  P.hakKur({ acik: false }); // bundan sonrası bugünkü oyun: anahtar kapalı
 }
 ok(new Set(TP.g.concat(TU.g)).size === 7, 'ayda 7 çizim');
 // sezon eşyaları katalogda: etkinlikli (Market'te, kutuda satılmaz), sezon alanı var

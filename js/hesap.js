@@ -15,7 +15,7 @@
   // cihazın tercihleri: sunucuya gitmez, gelen kayıtta bu cihazınki kalır ("online": eski cihaz kimliği)
   var CIHAZ = ['mute', 'haptics', 'muzik', 'hayalet', 'nisan', 'buyukYazi', 'online'];
   // anlamlı değişiklik: bunlardan biri değişmediyse kayıt gönderilmez ve iki cihaz arasında soru çıkmaz
-  var ANLAMLI = { best: 1, ikinci: 1, cuzdan: ['ates'], dolap: 1, altin: ['bakiye'], pass: ['ay', 'pp', 'alinan', 'toplamPP', 'aktif', 'bekleyen'], profile: ['name'], gecmis: 1, finaller: 1, notlar: 1, ach: 1, giris: 1, rank: ['puan', 'mac', 'galip', 'enIyi', 'gorev', 'odul', 'gecmis'], haftalik: 1 };
+  var ANLAMLI = { best: 1, ikinci: 1, cuzdan: ['ates'], dolap: 1, altin: ['bakiye'], pass: ['ay', 'pp', 'alinan', 'toplamPP', 'pAcik', 'bekleyen'], profile: ['name'], gecmis: 1, finaller: 1, notlar: 1, ach: 1, giris: 1, rank: ['puan', 'mac', 'galip', 'enIyi', 'gorev', 'odul', 'gecmis'], haftalik: 1 };
   var OYNANAN = { best: 1, dolap: ['sahip'], gecmis: 1 };
 
   // ---------- saf işler ----------
