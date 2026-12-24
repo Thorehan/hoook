@@ -940,18 +940,19 @@
     $('passIc').innerHTML = h; if (window.KuyuTakim) window.KuyuTakim.sayfa('pass'); // v0.99.155, yalnız ?takim=1
   }
   function passOdulGoster(verilen, el) {
-    var ates = 0, altin = 0, gor = [], kutu = null;
-    verilen.forEach(function (v) { if (v.t === 'a') ates += v.n; else if (v.t === 'al') altin += v.n; else if (v.t === 'g' && v.id) gor.push(window.KuyuEkonomi.item(v.id).ad); else if (v.t === 'kutu' && v.kutu && !kutu) kutu = v.kutu; });
+    var ates = 0, altin = 0, gor = [], kutu = [];
+    verilen.forEach(function (v) { if (v.t === 'a') ates += v.n; else if (v.t === 'al') altin += v.n; else if (v.t === 'g' && v.id) gor.push(window.KuyuEkonomi.item(v.id).ad); else if (v.t === 'kutu' && v.kutu) kutu.push(v.kutu); });
     var L = [];
     if (ates) L.push(tx('+{n} ateşböceği', { n: ates }));
     if (altin) L.push(tx('+{n} altın', { n: altin }));
     if (gor.length) L.push(tx('{ad} Koleksiyon\'da', { ad: gor.join(', ') }));
-    if (kutu) SIRA.yolda(500);
+    if (kutu.length) SIRA.yolda(500);
     if (L.length) toast(L.join(' · '), gor.length ? 3200 : 2000, 'bekle');
     if (his() && (ates || altin || gor.length)) his().olay('odul', { ates: ates, altin: altin, el: el, tik: el && el.querySelector('.tk-h .ik') }); // v0.99.160, yalnız ?takim=1
     else if (ates || altin || gor.length) { if (G.sfx) G.sfx.firefly(); if (el) kutla(el); }
     if (gor.length) resimBellek = {};
-    if (kutu) setTimeout(function () { SIRA.pencere('kutu', function () { kutuGoster(kutu, tx('Sezon kutusu')); }); }, ates || altin ? 500 : 0);
+    // birden çok kutu: biri kapanınca öteki (v0.99.171; ad aynı olsaydı sıraya yalnız sonuncusu girerdi)
+    if (kutu.length) setTimeout(function () { kutu.forEach(function (k, i) { SIRA.pencere('kutu' + (i || ''), function () { kutuGoster(k, tx('Sezon kutusu')); }); }); }, ates || altin ? 500 : 0);
   }
   $('passIc').addEventListener('click', function (e) {
     var u = e.target.closest('[data-u]'), p = e.target.closest('[data-p]');
@@ -978,6 +979,7 @@
     var d = G.passDurum(), S = d.onSezon ? G.passSezon(G.passIlk) : null, gor = S ? S.gorunum : d.gorunum, EK = window.KuyuEkonomi;
     var al = d.onSezon ? 200 : d.toplamP.al, at = d.onSezon ? 810 : d.toplamP.a;
     $('passKilitMetin').textContent = d.onSezon ? tx('Sezon kartı Ocak\'ta başlıyor: {g} görünüm, {al} altın ve {a} ateşböceği.', { g: gor.length, al: al, a: at })
+      : !gor.length ? tx('{ay} sezonu: {al} altın ve {a} ateşböceği ücretli şeritte. Görünümler yakında.', { ay: ayAd(d.ay), al: al, a: at }) // içeriği yazılmamış ay (v0.99.171)
       : tx('{ay} sezonunun {g} görünümü, {al} altın ve {a} ateşböceği ücretli şeritte.', { ay: ayAd(d.ay), g: gor.length, al: al, a: at });
     $('passKilitIzgara').innerHTML = gor.map(function (id) { var it = EK.item(id); return it ? '<button type="button" class="pk-gor" data-kol="' + id + '" aria-label="' + tx('{ad}, önizle', { ad: it.ad }) + '"><img src="' + resim(it, 54) + '" alt=""><small>' + it.ad + '</small></button>' : ''; }).join('');
     $('passKilitListe').innerHTML = '<li>' + IK.svg('kilit') + tx('Kartı alınca geçtiğin basamakların ödülleri hemen verilir') + '</li>' +

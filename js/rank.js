@@ -32,7 +32,7 @@
     if (!r || typeof r !== 'object' || r.sezon !== SEZON) return yeni(ay);
     var y = yeni(); for (var k in y) if (typeof r[k] !== typeof y[k] || (Array.isArray(y[k]) && !Array.isArray(r[k]))) r[k] = y[k];
     if (r.puan < 0) r.puan = 0;
-    if (ay) { if (!r.ay) r.ay = ay; else if (r.ay !== ay) sezonGec(r, ay); }
+    if (ay) { if (!r.ay) r.ay = ay; else if (ay > r.ay) sezonGec(r, ay); } // yalnız ileri (v0.99.171): saat ya da saat dilimi geri gidince kademe düşmez, sezon altını yeniden yazılmaz
     return r;
   }
   function sezonGec(r, ay) {
@@ -48,9 +48,10 @@
   // Sezon sonu kartı: bekleyen ilk kayıt (yoksa null); al() onu 'alindi' yapar ve altını döndürür (veren oyun tarafı)
   function bekleyenOdul(r) { for (var i = 0; r && r.odul && i < r.odul.length; i++) if (r.odul[i].durum === 'bekliyor') return r.odul[i]; return null; }
   function odulAl(r) { var o = bekleyenOdul(r); if (!o) return 0; o.durum = 'alindi'; return o.altin || 0; }
-  // Ay anahtarı ve sezonun kalan günü (yerel takvim; t: Date)
-  function ayAnahtar(t) { var m = t.getMonth() + 1; return t.getFullYear() + '-' + (m < 10 ? '0' : '') + m; }
-  function kalanGun(t) { var son = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(); return son - t.getDate() + 1; }
+  // Ay anahtarı ve sezonun kalan günü: Türkiye saatiyle, pass.js ve canlı Ranked (sunucu) ile aynı (v0.99.171; t: Date)
+  var GUN_KAYMA = 3 * 3600e3;
+  function ayAnahtar(t) { return new Date(+t + GUN_KAYMA).toISOString().slice(0, 7); }
+  function kalanGun(t) { var d = new Date(+t + GUN_KAYMA); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate() - d.getUTCDate() + 1; }
   function kademe(puan) { var i = 0; while (i + 1 < KADEMELER.length && puan >= KADEMELER[i + 1].esik) i++; return i; }
   // Kademe içinde ilerleme: { k, alt, ust, oran } (Challenger'da ust null, oran 1)
   function ilerleme(puan) {

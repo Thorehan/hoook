@@ -1598,6 +1598,7 @@
     'Bu ödül alındı': 'Reward already claimed',
     '{n}. basamakta açılır · {k} PP kaldı': 'Unlocks at step {n} · {k} PP to go',
     "Sezon kartı Ocak'ta başlıyor: {g} görünüm, {al} altın ve {a} ateşböceği.": 'The season card starts in January: {g} looks, {al} gold and {a} fireflies.',
+    '{ay} sezonu: {al} altın ve {a} ateşböceği ücretli şeritte. Görünümler yakında.': 'The {ay} season: {al} gold and {a} fireflies on the paid track. Looks coming soon.',
     '{ay} sezonunun {g} görünümü, {al} altın ve {a} ateşböceği ücretli şeritte.': 'The {ay} season has {g} looks, {al} gold and {a} fireflies on the paid track.',
     '{ad}, önizle': '{ad}, preview',
     'Kartı alınca geçtiğin basamakların ödülleri hemen verilir': 'With the card you instantly get the rewards of the steps you already passed',

@@ -495,6 +495,11 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 154. Sezon dönüşü (v0.99.171, 1 Ocak'ta 2 dk)
+- [ ] 1 Ocak'ta ilk açılışta tek kart geliyor: Aralık'ın alınmamış ödülleri ve Ranked altını. İkinci açılışta bir daha gelmiyor.
+- [ ] "Ocak sezonuna bak": Buz Feneri, 0/30, kalan gün 31.
+- [ ] Ranked kademen bir kez iniyor; telefonu kapatıp açınca aynı.
+
 ## 153. Sade sonuç kartı (v0.99.170, `?takim=1`, 4 dk)
 - [ ] Bir bölüm bitir: yıldızların altındaki cümle sıradaki hedefi söylüyor; bir bakışta "tekrar mı, devam mı" belli.
 - [ ] Günlük Kuyu'da suya yakalan: "Tepeye … m kaldı" yazıyor, kart kaymıyor.

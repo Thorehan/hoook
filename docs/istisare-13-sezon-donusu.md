@@ -21,6 +21,8 @@
 
 ## Kusurlar
 
+> v0.99.171: K1, K2, K3, K4 ve K7 düzeltildi. Açık: K5, K6, K8, K9.
+
 | No | Ağırlık | Kusur | Yer |
 |---|---|---|---|
 | K1 | **Yüksek etki, seyrek** | Rank sezonu geri de döner (`r.ay !== ay`). 1 Ocak'tan sonra batıya uçan ya da saati geri giden oyuncunun kademesi önce Aralık'a dönerken, sonra Ocak'a dönerken yeniden düşer; saatle oynayan aynı sezon altınını tekrar alabilir | `js/rank.js` → `duzelt` |

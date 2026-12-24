@@ -166,14 +166,14 @@ function saatte(tz, iso) { // o saat diliminde, o anda oyunun gördükleri
   process.env.TZ = tz; const ms = Date.parse(iso);
   class D extends Date { constructor(...a) { if (a.length) super(...a); else super(ms); } static now() { return ms; } }
   const S = saatKur(D, null), t = new D();
-  return { ay: S.ay(), gun: S.gun(), rank: R.ayAnahtar(t), kalan: P.kalanGun(t), passAy: P.ayAnahtar(t) };
+  return { ay: S.ay(), gun: S.gun(), rank: R.ayAnahtar(t), kalan: P.kalanGun(t), rankKalan: R.kalanGun(t), passAy: P.ayAnahtar(t) };
 }
 const trOnce = saatte('Europe/Istanbul', '2026-12-31T20:59:59Z'), trSonra = saatte('Europe/Istanbul', '2026-12-31T21:00:00Z');
 ok(trOnce.ay === '2026-12' && trOnce.gun === '2026-12-31' && trOnce.rank === '2026-12' && trOnce.kalan === 1, 'Türkiye 23:59:59: Aralık, son gün ' + JSON.stringify(trOnce));
 ok(trSonra.ay === '2027-01' && trSonra.gun === '2027-01-01' && trSonra.rank === '2027-01' && trSonra.kalan === 31, 'Türkiye 00:00: ay, gün ve rank birlikte döner ' + JSON.stringify(trSonra));
 const ny = saatte('America/New_York', '2026-12-31T21:00:00Z'), tk = saatte('Asia/Tokyo', '2026-12-31T16:00:00Z');
 ok(ny.ay === ny.rank && tk.ay === tk.rank, 'pass ve bot rankı her saat diliminde aynı anda döner');
-bilinen(ny.ay === ny.gun.slice(0, 7) && tk.ay === tk.gun.slice(0, 7), 'game.js passAy: ay yerel saatle, gün Türkiye saatiyle döner: New York 31/12 16:00 → ' + ny.ay + ' ama ' + ny.gun + '; Tokyo 01/01 01:00 → ' + tk.ay + ' ama ' + tk.gun);
+ok([ny, tk].every(x => x.ay === x.gun.slice(0, 7) && x.rank === x.ay && x.rankKalan === x.kalan), 'oyunda pass, rank ve gün Türkiye saatiyle aynı anda döner: New York ' + ny.ay + '/' + ny.rank + '/' + ny.gun + ', Tokyo ' + tk.ay + '/' + tk.rank + '/' + tk.gun);
 ok([ny, tk].every(x => x.passAy === x.gun.slice(0, 7)) && ny.kalan === 31 && tk.kalan === 1, 'pass.js ay anahtarı ve kalan gün Türkiye saatiyle: New York ' + ny.kalan + ', Tokyo ' + tk.kalan);
 if (TZ0 == null) delete process.env.TZ; else process.env.TZ = TZ0;
 
@@ -223,7 +223,18 @@ ok(R.odulAl(s.rank) === R.ODUL[4] && R.odulAl(s.rank) === 0 && P.sonAl(s, '2027-
 // saat geri: pass yerinde; rank?
 s.rank.mac = 1; R.duzelt(s.rank, '2026-12'); P.kayit(s, '2026-12');
 ok(s.pass.ay === '2027-01', 'saat bir ay geri: pass Ocak\'ta kalır');
-bilinen(s.rank.ay === '2027-01', 'rank.js duzelt() ayı geri de çevirir (r.ay !== ay): saat ya da saat dilimi geri gidince kademe düşer, sezon ödülü yeniden yazılır (puan 1000 → ' + s.rank.puan + ')');
+ok(s.rank.ay === '2027-01' && s.rank.puan === 1000, 'rank sezonu da geri gitmez, kademe düşmez (v0.99.171)');
+{ // geri giden saat, aynı ay, ileri ay, iki ay atlama; sezon altını bir kez
+  const kur = (ay, puan, mac) => { const r = R.duzelt(null, ay); r.puan = puan; r.enIyi = R.kademe(puan); r.mac = mac; return r; }, al = r => { let n = 0, a; while ((a = R.odulAl(r))) n += a; return n; };
+  let r = kur('2026-12', 1500, 9), z = JSON.stringify(r);
+  R.duzelt(r, '2026-12'); ok(JSON.stringify(r) === z, 'rank, aynı ay: kayıt değişmez');
+  for (const a of ['2026-11', '2025-12', '1970-01']) { R.duzelt(r, a); ok(JSON.stringify(r) === z, 'rank, saat geride (' + a + '): kayıt değişmez'); }
+  R.duzelt(r, '2027-01'); ok(r.ay === '2027-01' && r.puan === 1000 && r.mac === 0 && r.odul.length === 1, 'rank, ileri ay: Diamond → Platinum, bir ödül');
+  let altin = al(r); r.mac = 3; for (const a of ['2026-12', '2027-01', '2026-12', '2027-01']) { R.duzelt(r, a); altin += al(r); }
+  ok(altin === R.ODUL[4] && r.puan === 1000 && r.gecmis.length === 1, 'rank: saat dört kez ileri geri alınınca sezon altını bir kez (' + altin + '), kademe aynı');
+  r = kur('2026-12', 700, 4); R.duzelt(r, '2027-02'); ok(r.ay === '2027-02' && r.odul.length === 1 && r.gecmis.length === 1 && r.puan === 300, 'rank, iki ay atlama: geçiş bir kez (Gold → Silver)');
+  r = kur('2026-12', 700, 4); r.ay = ''; R.duzelt(r, '2027-01'); ok(r.ay === '2027-01' && r.puan === 700 && !r.odul.length, 'rank, aysız eski kayıt: bugünkü ay yazılır, geçiş yok');
+}
 
 // ---------- 6. ileri kaçmış saat ----------
 s = yeni(); P.kayit(s, '2027-01').pp = 700; P.al(s, '2027-01', '2027-01-20', 1, 'u', rnd);

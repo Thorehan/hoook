@@ -368,7 +368,7 @@
   // yerel ay); ?ay=2027-01 deneme için ayı değiştirir. Kademeli açılışta pass Görevler'le (5. bölüm) açılır; öncesinde PP birikir ama
   // sonuç kartında satır yok. Koşu sırasında yazı yok; sonuç kartında tek satır (+PP, çubuk, basamak).
   var PASS = window.KuyuPass || null, PASS_AY = (/[?&]ay=(\d{4}-\d{2})(&|$)/.exec(location.search) || [])[1] || null;
-  function passAy() { if (PASS_AY) return PASS_AY; var t = new Date(), m = t.getMonth() + 1; return t.getFullYear() + '-' + (m < 10 ? '0' : '') + m; }
+  function passAy() { return PASS_AY || todayKey().slice(0, 7); } // Türkiye saati: gün, pass ve rank aynı anda döner (v0.99.171)
   function passAcik() { return !!PASS && !!(window.KuyuScreens && window.KuyuScreens.ozAcik ? window.KuyuScreens.ozAcik('gorev') : true); }
   function passKayit() { var ay0 = save.pass && save.pass.ay, p = PASS.kayit(save, passAy()); if (p.ay !== ay0) persist(); return p; }
   var passKos = null; // bu sonuç kartının PP'si: { pp, once, sonra, adet }

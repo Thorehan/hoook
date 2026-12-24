@@ -312,11 +312,16 @@ async function baytTesti() {
   // v0.99.153 (Görev 67): sezon sonu kartının yalnız açılış sırası değişti (js/sira.js); bilinen iki satır geri çevrilir, kalan kod donmuş sürümle aynı olmalı
   const SIRA = [['function sezonBak(sirada) {', 'function sezonBak() {'], ["    if (!o && !ps) { anBak(); return; }\n    if (sirada !== true) { if (anada()) SIRA.pencere('sezon', function () { sezonBak(true); }, anada); return; } // v0.99.153: açık pencere kapanınca\n", "    if ((!o && !ps) || current !== 'ekAna' || pencereAcik('girisKatman') || pencereAcik('altinKatman') || pencereAcik('sezonKatman') || pencereAcik('kutuKatman')) { if (!o && !ps) anBak(); return; }\n"]];
   ok(SIRA.every(([y]) => ekran.split(y).length === 2), 'sezon sonu sırası bilinen satırlarda');
+  SIRA.push(["IK.svg('sikke', '', 18) + tx('Sezon ödülü", "IK.svg('sikke') + tx('Sezon ödülü"]); // v0.99.168: simgenin boyu
   const f2 = farkli(SIRA.reduce((x, [y, e]) => x.replace(y, () => e), ekran), eskiEkran, ['rankSayfa', 'rankProfil', 'sezonBak', 'kapRanked', 'kapBasla']);
   ok(!f2.length, 'bugünkü Ranked\'in ekran kodu aynı' + (f2.length ? ' (farklı: ' + f2 + ')' : ''));
   // v0.99.134: canlı tırmanmanın dokunuş kaydı (js/kayit.js) çıkarılınca kalanı aynı mı
   const kayitsiz = s => s.replace(/  var KY = .*\n/, '').replace(/    \/\/ v0\.99\.\d+ \(Görev 53\).*\n    this\.kayit = .*\n    this\.imza = .*\n/, '').replace(/  \/\/ Canlı tırmanmada \(v0\.99\.\d+\).*\n  Mac\.prototype\.dokun = .*\n/, '').replace(/ if \(this\.kayit[^;]*;/g, '');
-  ok(oku('js/rank.js') === eskiRank && kayitsiz(oku('js/kapisma.js')).replace(/  Mac\.prototype\.ozet = function \(\) \{\n    var d = AG\.ozet[^]*?\n  \};/, '  Mac.prototype.ozet = function () { return AG.ozet(this.oy.durum()); };') === eskiKap, 'js/rank.js değişmedi; js/kapisma.js\'de yalnız özet (tırmanmada iki sayaç) ve dokunuş kaydı');
+  // v0.99.171 (Görev 75): rank'te yalnız ay: sezon geri dönmez, ay anahtarı ve kalan gün Türkiye saatiyle. Bilinen satırlar geri çevrilir; puan, kademe ve güç hesabı donmuş sürümle aynı
+  const AY = [
+    ["else if (ay > r.ay) sezonGec(r, ay); } // yalnız ileri (v0.99.171): saat ya da saat dilimi geri gidince kademe düşmez, sezon altını yeniden yazılmaz", "else if (r.ay !== ay) sezonGec(r, ay); }"],
+    [/  \/\/ Ay anahtarı ve sezonun kalan günü: Türkiye[^]*?  function kalanGun\(t\) .*\n/, "  // Ay anahtarı ve sezonun kalan günü (yerel takvim; t: Date)\n  function ayAnahtar(t) { var m = t.getMonth() + 1; return t.getFullYear() + '-' + (m < 10 ? '0' : '') + m; }\n  function kalanGun(t) { var son = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(); return son - t.getDate() + 1; }\n"]];
+  ok(AY.reduce((x, [y, e]) => x.replace(y, () => e), oku('js/rank.js')) === eskiRank && kayitsiz(oku('js/kapisma.js')).replace(/  Mac\.prototype\.ozet = function \(\) \{\n    var d = AG\.ozet[^]*?\n  \};/, '  Mac.prototype.ozet = function () { return AG.ozet(this.oy.durum()); };') === eskiKap, 'js/rank.js\'te yalnız ay kuralı (v0.99.171); js/kapisma.js\'de yalnız özet (tırmanmada iki sayaç) ve dokunuş kaydı');
   // online kilidi
   const eskiW = global.window, yol = require.resolve('../js/online.js');
   const dene = g => { global.window = { KuyuGorunum: g }; delete require.cache[yol]; const O = require('../js/online.js'); return { r: O.rankedAcik() + ',' + O.acik(), O }; };
