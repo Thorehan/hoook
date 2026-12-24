@@ -78,7 +78,7 @@ Belirli bir eşya önerilmez: ona sahip oyuncu boş basamak görür. Ölçüm 20
 | Yeni telefon, aynı mağaza hesabı | Açılışta sessiz denetim; bulunmazsa "Satın almayı geri yükle" |
 | Yeni telefon, öbür mağaza (Android → iPhone) | Yalnız aynı oyun hesabına girince açılır |
 | Uygulama silinip kuruldu, misafir | Yeni kimlik doğar; geri yükleme aynı aboneliği ona da bağlar. Oyun kaydı geri gelmez, kart gelir |
-| İki mağazada birden abone olma | Hak açıkken satın alma düğmesi çıkmaz, "Kartın Google Play'den açık" yazar |
+| İki mağazada birden abone olma | Hak açıkken satın alma düğmesi çıkmaz; yerine "Kartın açık" satırı gelir (metinler §4, "Mağaza adı") |
 | Aile bireyi aynı mağaza hesabında | 5 kimlik sınırı içinde çalışır |
 
 Satın almaya hesap izi: Firebase kimliğinden türetilen bir UUID (SHA-256'nın ilk 16 baytı, UUID biçiminde). Apple UUID istiyor [A5]; Google aynı değeri `obfuscatedAccountId` olarak alır. E-posta ya da ham kimlik gönderilmez. İz tutmasa da geri yükleme çalışır; yalnız inceleme içindir.
@@ -86,6 +86,14 @@ Satın almaya hesap izi: Firebase kimliğinden türetilen bir UUID (SHA-256'nın
 ## 4. İstemci: ekran ekran
 
 Yeni dosya `js/magaza.js` (DOM yok; `window.KuyuMagaza`). Pencereler bugünkü `passKatman` üzerine kurulur, yeni ekran açılmaz. Web'de satın alma yoktur: düğme yerine "Kart telefondaki uygulamadan alınır"; bağlı hesapta hak web'de de geçerlidir.
+
+**Mağaza adı.** Bir platformda öbür mağazanın adı hiçbir yazıda geçmez (Apple 2.3.10). iPhone'da yalnız "App Store", Android'de yalnız "Google Play" yazılabilir; web'de ad yazılmaz. Metin `hakHal().magaza` ile cihazın mağazasına göre seçilir:
+
+| Abonelik nereden | Türkçe | İngilizce |
+|---|---|---|
+| Bu cihazın mağazası, iPhone | Kartın açık. Aboneliğini App Store'dan yönetebilirsin. | Your card is active. Manage your subscription in the App Store. |
+| Bu cihazın mağazası, Android | Kartın açık. Aboneliğini Google Play'den yönetebilirsin. | Your card is active. Manage your subscription on Google Play. |
+| Öbür mağaza ya da web | Kartın açık. Aboneliğini, satın aldığın cihazdan yönetebilirsin. | Your card is active. Manage your subscription on the device you bought it on. |
 
 **E1 · Sezon şeridi.** Ücretli tarafın başındaki kilit E2'yi açar. Hak açıksa kilit yerine tik ve bitiş günü.
 
@@ -116,11 +124,11 @@ Apple bu ekranda ad, süre, tam yenileme fiyatı ve geri yükleme yolu; uygulama
 **E4 · Aboneliği yönet.** Ayarlar'da ve hak açıkken E2'de: durum satırı, "Aboneliği yönet", "Satın almayı geri yükle".
 - Google: `https://play.google.com/store/account/subscriptions?sku=season_pass&package=com.fundaymorninggames.hoook` [G2]
 - Apple: `https://apps.apple.com/account/subscriptions/` [A6]
-- Aboneliği başka mağazadansa hangi mağazada yönetileceği yazar.
+- Her platformda yalnız kendi mağazasının bağlantısı açılır. Abonelik öbür mağazadansa ya da oyun web'deyse "Aboneliği yönet" düğmesi çıkmaz, yukarıdaki adsız cümle yazar.
 
 **E5 · Ödeme sorunu.** Ek sürede: "Ödemen alınamadı. {gün} gününe kadar kartın açık." Askıda: "Ödemen alınamadığı için kartın kapalı. Düzeltince kaldığın yerden sürer." Yalnız ana ekranda ve şeritte, koşuda asla. Google kendi uyarısını da gösterebilir.
 
-**E6 · Hesap silme.** Abonelik açıksa silmeden önce: "Hesabını silmek aboneliğini iptal etmez. Ücret alınmaya devam eder; önce mağazadan iptal et." + "Aboneliği yönet" + "Yine de sil". Apple bu bildirimi açıkça istiyor, silmeyi abonelik bitimine zorla erteletmeye izin vermiyor [A6]; Google iptal adımının açık yazılmasını istiyor [G10]. `hesap-sil.html`'de de aynı uyarı olur.
+**E6 · Hesap silme.** Abonelik açıksa silmeden önce: "Hesabını silmek aboneliğini iptal etmez. Ücret alınmaya devam eder; önce mağazadan iptal et." + "Aboneliği yönet" (abonelik bu cihazın mağazasındansa; değilse "Aboneliğini, satın aldığın cihazdan iptal edebilirsin." / "You can cancel it on the device you bought it on.") + "Yine de sil". Apple bu bildirimi açıkça istiyor, silmeyi abonelik bitimine zorla erteletmeye izin vermiyor [A6]; Google iptal adımının açık yazılmasını istiyor [G10]. `hesap-sil.html`'de de aynı uyarı olur.
 
 **Sıra (satın alma):**
 1. Eklenti `autoFinishTransactions: false`, `autoAcknowledgePurchases: false` ile kurulur. Öntanımlısı kendisi onaylıyor; o zaman sunucumuz doğrulamadan satın alma kesinleşir.
@@ -306,7 +314,7 @@ App Store'un ABD ve Türkiye sayfalarındaki uygulama içi satın alma listeleri
 
 **Apple, Sandbox hesabıyla** (aylık dönem 5 dakika, en çok 12 yenileme; hız 3 dakika ile 1 saat arası seçilir [A9]): aynı liste; ayrıca onay isteği, kesintiye uğrayan alım, abonelik yönetimi penceresi. TestFlight'ta bir kez baştan sona.
 
-**Mağazalar arası:** Android'de al, bağla, iPhone'da aynı hesaba gir → açık, satın alma düğmesi yok. Web'de aynı.
+**Mağazalar arası:** Android'de al, bağla, iPhone'da aynı hesaba gir → açık, satın alma düğmesi yok, hiçbir yazıda "Google Play" geçmiyor. Tersi de denenir. Web'de aynı.
 
 **Gerçek para:** çıkıştan hemen önce ortaklardan biri bir kez alır, iade eder; `iade` durumu görülür. Claude satın alma yapmaz.
 
