@@ -80,6 +80,13 @@ Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
 - **"Yeni", "Söndün", kısa soru:** `.yeni-rozet` ve `.soru-rozet` başlık levhasıdır; Söndün kül. Tek ana düğme.
 - **Koşu içi sayaçlar (HUD)** takıma geçmez; yalnız duraklat halkası geçer. Koşarken görünen hiçbir şeye hareket ve parıltı eklenmez.
 
+## Açılış, tanıtım ve oyun dışı sayfalar (v0.99.165, Dilim 9)
+- **Koşu içi ip kısadır:** `#oyunEkrani` pencerelerinde levhanın üstünde en çok 50 px, son 24 px'i solar. Sayaçların ve notun üstünden geçmez. Menü pencerelerinde ip yukarıya kadar uzanır.
+- **Kayan kart:** düğme şeridinin üstünde solma kenarı; kart sığıyorsa ya da sona gelindiyse görünmez (`tkSolma`, kaydırmaya bağlı; zamanla oynamaz).
+- **Açılış (`#ekAcilis`):** ipe dizili altı kül halka, `#yuklemeDolgu` genişledikçe soldan yanar. Kendi hareketi yoktur, süreyi uzatmaz.
+- **Tanıtım (`#ekTanitim`):** adın halkaları koşudaki halka; alt yazı iki kısa iple asılı ahşap levha.
+- **`privacy.html`, `hesap-sil.html`:** takım dosyasını yüklemez, anahtarsızdır. Aynı renkler sayfanın kendi stilindedir: asılı krem başlık, düz ahşap bölümler, kabartma düğmeler. Süs bundan fazla olmaz; hareket ve dış kaynak yok.
+
 ## Kararlar (Fable, 23/12)
 - Uzun ayar açıklamaları Dilim 2'de bilgi penceresine taşınır, satırda en çok bir kısa satır kalır. Anonim istatistik metni kısaltılmaz, tek dokunuşla tamamı açılır.
 - İki ana düğmeli pencerede ayrı "Vazgeç" yok; köşe halkası, geri tuşu ve Esc kapatır.
@@ -183,3 +190,4 @@ Az harekette uçuş, iniş, yaylanma ve sallanma yok; yerine tek solma. Uçuş y
 5. Market ve Koleksiyon'un ürün sayfası, bölüm sayfası. **Yapıldı (v0.99.157).**
 6. Yarışma, Kapışma, arkadaş odası ve maç sonucu. **Yapıldı (v0.99.159).**
 7. Ses ve dokunuş (Görev 69). **Yapıldı (v0.99.160).**
+8. Ana ekran, Market, Koleksiyon, harita, sonuç kartları, duraklatma, açılış ve tanıtım. **Yapıldı (v0.99.162–165).** Açma kararı `docs/takim-acma.md`.

@@ -854,6 +854,34 @@ html.takim:is(*, #tk.a.b) #oyunEkrani .kart.devam-kart { border: 0; border-radiu
 html.takim.buyuk-yazi:is(*, #tk.a.b) #oyunEkrani #kart.sk :is(.odul-hesap, .yildiz-ipucu, .gun-hedef, .rekor-satir, .kazanimlar li small, .kz-daha, .sonuc-izgara .cip.buyuk-cip b, .bolge-sonu span, :is(.bolge-sonu, .seri-odul, .dolap-kisayol, .acl-satir, .skor-tablo, .sonuc-kagit) small) { font-size: 15px; line-height: 20px; }
 @media (prefers-reduced-motion: reduce) { html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk .o4p .ps-cubuk i { transition: none; } }
 /* ---------- v0.99.164 8b son ---------- */
+/* ---------- v0.99.165 · Dilim 9: açılış, tanıtım ve kalan geçiciler (Görev 66). Yalnız kılık: yer, sıra ve süre aynı ---------- */
+/* koşu içinde ip kısa: levhanın üstünde ~40 px, sonra solar; sayaçların ve notun üstünden geçmez. Menü pencerelerinde ip uzun kalır */
+html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk .sonuc-bas h2::before, html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk .sonuc-bas h2::after { height: 50px; -webkit-mask: linear-gradient(transparent, #000 24px); mask: linear-gradient(transparent, #000 24px); }
+html.takim:is(*, #tk.a.b) #oyunEkrani :is(.yeni-rozet, .soru-rozet)::before, html.takim:is(*, #tk.a.b) #oyunEkrani :is(.yeni-rozet, .soru-rozet)::after { height: 48px; -webkit-mask: linear-gradient(transparent, #000 26px); mask: linear-gradient(transparent, #000 26px); }
+html.takim:is(*, #tk.a.b) :is(#duraklat, #kapCik).tk-perde .pano-tabela::before, html.takim:is(*, #tk.a.b) :is(#duraklat, #kapCik).tk-perde .pano-tabela::after { height: 50px; -webkit-mask: linear-gradient(transparent, #000 24px); mask: linear-gradient(transparent, #000 24px); }
+/* kayan sonuç kartı: düğme şeridinin üstünde solma; kart sonuna gelince (ya da hiç kaymıyorsa) görünmez */
+html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk:not(.kap-b) > .sonuc-dugmeler::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 34px; pointer-events: none; background: linear-gradient(rgba(58, 35, 23, 0), rgba(58, 35, 23, .94)); opacity: 0; }
+@supports (animation-timeline: scroll()) { @keyframes tkSolma { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk:not(.kap-b) > .sonuc-dugmeler::before { animation: tkSolma linear both; animation-timeline: scroll(nearest block); } }
+@supports not (animation-timeline: scroll()) { html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk:not(.kap-b) > .sonuc-dugmeler::before { height: 16px; opacity: .8; } }
+/* açılış: ipe dizili altı halka, yükleme ilerledikçe soldan yanar */
+html.takim:is(*, #tk.a.b) #ekAcilis .yukleme { box-sizing: border-box; width: 228px; height: 38px; border: 0; border-radius: 0; overflow: visible; background: var(--tk-halka-kul) 0 0 / 38px 38px repeat-x, radial-gradient(circle at 19px 21px, #140e12 9px, transparent 9.6px) 0 0 / 38px 38px repeat-x, linear-gradient(var(--tk-k) 0 1.5px, transparent 1.5px 6.5px, var(--tk-k) 6.5px) 0 50% / 100% 8px no-repeat, repeating-linear-gradient(50deg, #b9a882 0 1.2px, #eadfc4 1.2px 7px) 0 50% / 100% 8px no-repeat; box-shadow: none; }
+html.takim:is(*, #tk.a.b) #ekAcilis #yuklemeDolgu { min-width: 0; height: 38px; border: 0; border-radius: 0; background: var(--tk-halka-tam) 0 0 / 38px 38px repeat-x; box-shadow: none; transition: none; }
+html.takim:is(*, #tk.a.b) #ekAcilis .yukleme-not { color: var(--tk-krem); } html.takim:is(*, #tk.a.b) #ekAcilis .ek-surum { color: var(--tk-soluk); }
+/* tanıtım: adın halkaları koşudaki halka; alt yazı iki kısa iple asılı ahşap levha */
+html.takim:is(*, #tk.a.b) #ekTanitim .tb-o { border-color: #d08a45; box-shadow: 0 0 0 2px var(--tk-k), inset 0 0 0 2px var(--tk-k), inset 0 3px 0 2px rgba(255, 220, 170, .5); }
+html.takim:is(*, #tk.a.b) #ekTanitim .tanitim-baslik .alt-hap { position: relative; padding: 7px 20px 9px; border: 0; border-radius: 11px; background: var(--tk-ahsap); box-shadow: var(--tk-iki-4); color: var(--tk-krem); font: 700 17px/22px var(--g-font-baslik); letter-spacing: .03em; }
+html.takim:is(*, #tk.a.b) #ekTanitim .tanitim-baslik .alt-hap::before { content: ''; position: absolute; left: 20px; right: 20px; bottom: calc(100% + 3px); height: 20px; -webkit-mask: linear-gradient(transparent, #000); mask: linear-gradient(transparent, #000); background: var(--tk-ip-kenar) 0 0 / 8px 100% no-repeat, var(--tk-ip-oru) 0 0 / 8px 100% no-repeat, var(--tk-ip-kenar) 100% 0 / 8px 100% no-repeat, var(--tk-ip-oru) 100% 0 / 8px 100% no-repeat; }
+html.takim:is(*, #tk.a.b) #ekTanitim :is(.dokun, .sunar span) { color: var(--tk-krem); } html.takim:is(*, #tk.a.b) #ekTanitim .tanitim-imza { color: var(--tk-krem); }
+/* deneme notu ve "Yeni: Kapışma!" etiketi */
+html.takim:is(*, #tk.a.b) .deneme-not { border: 0; border-radius: 12px; background: var(--tk-ahsap); box-shadow: var(--tk-iki-4); color: var(--tk-krem); } html.takim:is(*, #tk.a.b) .deneme-not p { font: 600 15px/20px var(--g-font-govde); } html.takim:is(*, #tk.a.b) .deneme-not button { border: 0; border-radius: 10px; background: var(--tk-iki); box-shadow: var(--tk-iki-3); color: var(--tk-krem); font: 700 17px/22px var(--g-font-baslik); } html.takim:is(*, #tk.a.b) .deneme-not button.bas { transform: translateY(3px); box-shadow: var(--tk-basik); }
+html.takim:is(*, #tk.a.b) #ekAna.e2 .e-vs .kap-yeni { border: 0; border-radius: 8px; background: var(--tk-levha); box-shadow: 0 0 0 2.5px var(--tk-k); color: var(--tk-yazi-koyu); font: 700 13px/18px var(--g-font-govde); animation: none; transform: none; } html.takim:is(*, #tk.a.b) #ekAna.e2 .e-vs .kap-yeni::after { border-top-color: var(--tk-k); bottom: -9px; }
+html.takim.buyuk-yazi:is(*, #tk.a.b) :is(#ekTanitim .tanitim-baslik .alt-hap, .deneme-not p) { font-size: 17px; line-height: 23px; } html.takim.buyuk-yazi:is(*, #tk.a.b) #ekAna.e2 .e-vs .kap-yeni { font-size: 15px; line-height: 20px; }
+html.takim:is(*, #tk.a.b) #ekProfil .pr-defter .hk-notlar li:not(.bulundu) i { background: #6a4a36; }
+/* deneme notu görünürken bildirim notun altına iner */
+html.takim.dn-var:is(*, #tk.a.b) body #bildirim.bildirim:is([data-yer], :not([data-yer])) { top: calc(var(--dn-boy, 0px) + 42px + env(safe-area-inset-top, 0px)); }
+/* uzun ad ikinci satıra iner; harf kuyruğu kesilmez */
+html.takim:is(*, #tk.a.b) #ekProfil .pr-ad b { overflow: visible; white-space: normal; }
+/* ---------- v0.99.165 son ---------- */
 /* ---------- v0.99.160 · dokunuş efektleri (Görev 69 Aşama 2; js/takim-his.js). Yalnız transform ve opacity, tek seferlik ---------- */
 /* katman: ekranın üstünde, dokunuşu engellemez, boşken çizilmez */
 html.takim #thKat { position: fixed; z-index: 69; inset: 0; overflow: hidden; pointer-events: none; } html.takim #thKat:empty { display: none; }

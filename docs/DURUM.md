@@ -28,9 +28,10 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.164)
+## Son durum (v0.99.165)
 
-- **v0.99.164** (24/12/2026, Görev 66 Dilim 8, yalnız `?takim=1`): sonuç kartları, duraklatma ve koşu içi pencereler ("Yeni", "Söndün", kısa soru) Askıda takımında. Bölüm listesi üçlü ızgaraya döndü, Market tablette dört sütun. Herkese açık tek değişiklik: bölüm listesinin altındaki yazı artık doğru ("Bir bölümü geçince sıradaki açılır."). Sırada Dilim 9, Fable yazacak.
+- **v0.99.165** (24/12/2026, Görev 66 Dilim 9, `?takim=1`): açılış, tanıtım, deneme notu ve "Yeni: Kapışma!" etiketi takımda; koşu içi pencerelerin ipleri kısa. Dilim 1–9 bitti. Herkese açık: `privacy.html` ve `hesap-sil.html` oyunun görünüşünde, metinleri aynı. **Bekleyen karar (Törehan):** takım herkese açılsın mı? Ne değişeceği ve 25 dakikalık telefon listesi `docs/takim-acma.md`.
+- **v0.99.164** (24/12/2026, Görev 66 Dilim 8, yalnız `?takim=1`): sonuç kartları, duraklatma ve koşu içi pencereler ("Yeni", "Söndün", kısa soru) Askıda takımında. Bölüm listesi üçlü ızgaraya döndü, Market tablette dört sütun. Herkese açık tek değişiklik: bölüm listesinin altındaki yazı artık doğru ("Bir bölümü geçince sıradaki açılır.").
 - **v0.99.163** (24/12/2026, Görev 66 Dilim 7b, yalnız `?takim=1`): Hikâye haritası ve bölüm listesi Askıda takımında; Dilim 7 bitti. Halkaların yeri ve kaydırma aynı.
 - **v0.99.162** (24/12/2026, Görev 66 Dilim 7a, yalnız `?takim=1`): ana ekran, Market ve Koleksiyon gövdeleri Askıda takımında. Yer, sıra ve davranış aynı.
 - **v0.99.161** (24/12/2026, Görev 70, yalnız `?takim=1`): alt panel beş ayrı halka, altlarında yazı yok, ortadaki Oyna büyük (Törehan'ın seçimi: "3 · Halkalar, Oyna büyük"). Ana ekranda Oyna yalnız altın halka, öteki sayfalarda dolu turuncu; bu ayrım Törehan'ın onayını bekliyor. Üç örnek `vitrin/alt-panel.html`.

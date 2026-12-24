@@ -495,6 +495,16 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 151. Açılış, tanıtım ve mağaza sayfaları (v0.99.165, Dilim 9, 4 dk)
+
+Adres `https://thorehan.github.io/hoook/?takim=1` (geri dönüş `?takim=0`). Takımı herkese açma kararı için tek sayfalık liste: `docs/takim-acma.md`.
+
+1. Oyunu tamamen kapatıp aç: halkalar soldan yanıyor mu, açılış eskisi kadar kısa mı?
+2. Ayarlar'dan "Tanıtımı yeniden izle": alt yazının levhası ve halkalar oyunun parçası gibi mi?
+3. Koşarken duraklat: kısa ipler sayaçların üstüne biniyor mu?
+4. Günlük Kuyu'yu bitir: kartın altında devamı olduğu anlaşılıyor mu, kaydırınca son satır okunuyor mu?
+5. `https://thorehan.github.io/hoook/privacy.html` ve `hesap-sil.html`: yazılar rahat okunuyor mu, dil düğmeleri çalışıyor mu? (Silme düğmesine basma.)
+
 ## 150. Sonuç kartları, duraklatma ve koşu içi pencereler takımda (v0.99.164, Dilim 8, 6 dk)
 
 Adres `https://thorehan.github.io/hoook/?takim=1` (geri dönüş `?takim=0`).
