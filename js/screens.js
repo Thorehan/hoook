@@ -940,8 +940,8 @@
           : '<button type="button" class="ps-od p" data-p="' + a.no + '" aria-label="' + tx('{n}. basamak, sezon kartı: {o}, kilitli', { n: a.no, o: a.p.map(odulYazi).join(', ') }) + '">' + odulIc(a.p) + '<span class="ps-kil" aria-hidden="true">' + IK.svg('kilit', '', 18) + '</span></button>') +
         '</div>';
     });
-    h += '</div><p class="not">' + tx('Sezon ayın son günü biter; alınmayan ödüller kaybolmaz, sezon sonunda verilir. Pass puanı (PP) her moddan gelir, en çok görevlerden.') + (d.aktif && !d.onSezon ? '' : ' ' + tx(d.onSezon ? 'Ocak\'ta 30 basamaklı ilk sezon ve sezon kartı başlıyor.' : PAKET ? 'Sezon kartı henüz satışta değil.' : 'Sezon kartı (ücretli şerit) mağaza sürümünde gelecek.')) + '</p>';
-    $('passIc').innerHTML = h; if (window.KuyuTakim) window.KuyuTakim.sayfa('pass'); // v0.99.155, yalnız ?takim=1
+    h += '</div><p class="not">' + tx('Sezon ayın son günü biter; alınmayan ödüller kaybolmaz, sezon sonunda verilir. Pass puanı (PP) her moddan gelir, en çok görevlerden.') + ((d.aktif || window.KuyuMagazaEkran) && !d.onSezon ? '' : ' ' + tx(d.onSezon ? 'Ocak\'ta 30 basamaklı ilk sezon ve sezon kartı başlıyor.' : PAKET ? 'Sezon kartı henüz satışta değil.' : 'Sezon kartı (ücretli şerit) mağaza sürümünde gelecek.')) + '</p>';
+    $('passIc').innerHTML = h; if (window.KuyuMagazaEkran) window.KuyuMagazaEkran.serit(d); /* v0.99.183, yalnız ?abone=1 */ if (window.KuyuTakim) window.KuyuTakim.sayfa('pass'); // v0.99.155, yalnız ?takim=1
   }
   function passOdulGoster(verilen, el) {
     var ates = 0, altin = 0, gor = [], kutu = [];
@@ -961,7 +961,7 @@
   $('passIc').addEventListener('click', function (e) {
     var u = e.target.closest('[data-u]'), p = e.target.closest('[data-p]');
     var d = G.passDurum(), a = p && d.adimlar[+p.dataset.p - 1], pAcik = !!a && (a.pHazir || a.pAlindi || (d.aktif && !d.onSezon && !a.gecti)); // ücretli ödül dokunulabilir (yalnız ?abone=1)
-    if (e.target.closest('#passSutunP') || (p && !pAcik)) { if (d.aktif && !d.onSezon) toast(tx('Sezon kartın açık'), 1400); else passKilitAc(); return; }
+    if (e.target.closest('#passSutunP') || (p && !pAcik)) { if (d.aktif && !d.onSezon && !window.KuyuMagazaEkran) toast(tx('Sezon kartın açık'), 1400); else passKilitAc(); return; }
     var serit = u ? 'u' : p ? 'p' : null; if (!serit) return;
     var no = +(u || p).dataset[serit]; a = d.adimlar[no - 1];
     if (u ? a.uAlindi : a.pAlindi) { toast(tx('Bu ödül alındı'), 1400); return; }
@@ -990,8 +990,9 @@
     $('passKilitListe').innerHTML = '<li>' + IK.svg('kilit') + tx('Kartı alınca geçtiğin basamakların ödülleri hemen verilir') + '</li>' +
       '<li><i class="ikon-ates" aria-hidden="true"></i>' + tx('Günlük ve Haftalık Kuyu\'da deneme sınırı ve hak videosu yok') + '</li>' +
       '<li>' + sezonIk((S || d).simge) + tx('Sezon görünümleri Market\'te satılmaz') + '</li>';
+    var ab = window.KuyuMagazaEkran; if (ab) ab.hazirla(); // v0.99.183, yalnız ?abone=1: satın alma hâlleri aynı pencerede
     pencereAc('passKatman');
-    $('passKilitTamam').focus({ preventScroll: true });
+    if (ab) ab.odak(); else $('passKilitTamam').focus({ preventScroll: true });
   }
   $('passKilitTamam').addEventListener('click', function () { pencereKapat('passKatman'); });
   $('passKatman').addEventListener('click', function (e) { if (e.target === this) pencereKapat('passKatman'); });
@@ -1257,7 +1258,7 @@
     $('ePassSay').textContent = acik ? d.basamak + '/' + top : '';
     $('ePassCubuk').style.width = Math.round(oran * 100) + '%';
     $('ePassAlt').textContent = acik ? '' : tx('{n}. bölümü geçince açılır', { n: acilisBul('gorev').n });
-    var hz = $('ePassHazir'); hz.hidden = !(acik && d.hazir > 0); if (!hz.hidden) hz.textContent = tx('Ödül hazır');
+    var hz = $('ePassHazir'); hz.hidden = !(acik && d.hazir > 0); if (!hz.hidden) hz.textContent = tx('Ödül hazır'); if (window.KuyuMagazaEkran) window.KuyuMagazaEkran.ana(hz); // yalnız ?abone=1: ödeme sorunu
     var so = passSiradaki(d, acik), od = $('ePassOdul');
     od.className = 'ep-odul' + (so ? ' ' + so.durum : '') + (so && so.son ? ' son' : '');
     od.innerHTML = so ? passOdulCiz(so) : '';
@@ -3459,6 +3460,7 @@
     $('nisanAnahtar').setAttribute('aria-checked', G.nisanAyar() ? 'true' : 'false'); // v0.99.91
     if (window.KuyuOnline && window.KuyuOnline.olcumIzinli) $('istatGonderAnahtar').setAttribute('aria-checked', window.KuyuOnline.olcumIzinli() ? 'true' : 'false'); // v0.99.11
     if (window.KuyuHesapEkran) window.KuyuHesapEkran.satir(); // v0.99.141
+    if (window.KuyuMagazaEkran) window.KuyuMagazaEkran.satir(); // v0.99.183, yalnız ?abone=1
     if (PAKET && REKLAM) REKLAM.gizlilikSecenekleriGerekli().then(function (g) { $('reklamGizlilikBtn').hidden = !g; }, function () {}); // v0.99.177
     adHakYaz();
     $('adDegis').value = (s.profile && s.profile.name) || '';
@@ -3892,6 +3894,7 @@
     showGame: function (g) { show('oyun'); if (g) gecisHazir(); }, // v0.99.74 g: OYNA geçişi (ana ekran oyunun üstünde kalır)
     gecisBasla: gecisBasla, gecisSon: gecisSon, donusIste: function () { return YENI && !reduceMotion; },
     passTaze: function () { if (current === 'ekPass') { var y = $('ekPass').scrollTop; renderPass(); $('ekPass').scrollTop = y; } else if (current === 'ekGorevler') passSatirYaz(); else if (current === 'ekAna') anaPassYaz(); }, // js/magaza.js, yalnız ?abone=1
+    passKart: passKilitAc, passSayfa: openPass, // js/magaza-ekran.js, yalnız ?abone=1
     toast: toast,
     hikaye: hikaye,
     hikayeBosalt: hikayeBosalt,

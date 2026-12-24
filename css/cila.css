@@ -1698,3 +1698,13 @@ html.cila button.hs-kart:focus-visible { outline: 2px solid var(--c-odak); outli
 html.cila .hs-satir { color: var(--c-yazi); font: 600 15px/20px var(--g-font-govde); }
 html.cila .katman-ust.pano button.pano-dugme.hs-tehlike, html.cila #hesapKatman .hs-sil { color: #ff9f8c; }
 html.cila.buyuk-yazi .pano .hs-not, html.cila.buyuk-yazi button.hs-kart small, html.cila.buyuk-yazi button.hs-kart span { font-size: 15px; line-height: 20px; }
+
+/* ---------- sezon kartı satın alma (yalnız ?abone=1) ---------- */
+html.cila .ab-durum { color: var(--c-yazi); font: 600 15px/20px var(--g-font-govde); } html.cila .ab-durum.uyari { color: var(--c-amber); }
+html.cila .ab-fiyat { color: var(--c-yazi); font: 700 24px/28px var(--g-font-baslik); }
+html.cila .ab-kosul { color: var(--c-soluk); font: 600 12px/16px var(--g-font-govde); }
+html.cila .pano .ab-bag > * { border: 0; background: none; box-shadow: none; color: var(--c-soluk); font: 600 13px/16px var(--g-font-govde); }
+html.cila .pano .ab-bag > *:focus-visible { outline: 2px solid var(--c-odak); outline-offset: -2px; }
+html.cila #ekPass .ab-uyari { border: 1px solid var(--c-amber); background: var(--c-kart-2); box-shadow: none; color: var(--c-yazi); font: 600 15px/20px var(--g-font-govde); }
+html.cila #ekPass .ps-sutun .ab-ad { border: 0; font: inherit; } html.cila #ekPass .ps-sutun .ab-ad small { font: 600 12px/14px var(--g-font-govde); }
+html.cila.buyuk-yazi .ab .ab-kosul { font-size: 15px; line-height: 20px; } html.cila.buyuk-yazi .pano .ab-bag > * { font-size: 15px; line-height: 20px; } html.cila.buyuk-yazi .ab .ab-durum { font-size: 17px; line-height: 22px; }

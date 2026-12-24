@@ -104,7 +104,15 @@
     var y = H.hal().yedek; if (!y) return yonet();
     goster('geri', { bas: 'Önceki kayda dön', metin: tx('Yedekteki: {k}, {t}. Şimdiki kaydın onun yerine yedeğe geçer.', { k: kayitYazi(y.ozet), t: zaman(y.zaman) }), dugme: [{ ad: 'Geri dön', sinif: 'ana buyuk genis', is: function () { calistir('Kayıt hazırlanıyor…', H.geri); } }, { ad: 'Vazgeç', sinif: 'metin-btn', is: yonet }], geri: yonet });
   }
-  function silSor() {
+  // Abonelik sürerken hesap silinirse mağaza ücret almaya devam eder: önce bu söylenir (v0.99.183, yalnız ?abone=1; İstişare 13 E6)
+  function aboneSor(sil, geri) {
+    var M = window.KuyuMagaza, u = M && M.ACIK ? M.silUyari() : null; if (!u) return false;
+    goster('silAbone', { bas: 'Aboneliğin sürüyor', metin: tx('Hesabını silmek aboneliğini iptal etmez. Ücret alınmaya devam eder; önce mağazadan iptal et.') + (u.kendi ? '' : ' ' + tx('Aboneliğini, satın aldığın cihazdan iptal edebilirsin.')),
+      dugme: [u.kendi ? { ad: 'Aboneliği yönet', sinif: 'ana buyuk genis', is: function () { window.KuyuMagazaEkran.yonet(); } } : null, { ad: 'Yine de sil', sinif: 'genis pano-dugme krem hs-tehlike', is: function () { sil(true); } }, { ad: 'Vazgeç', sinif: u.kendi ? 'metin-btn' : 'ana buyuk genis', is: geri }].filter(Boolean), geri: geri });
+    return true;
+  }
+  function silSor(bildi) {
+    if (bildi !== true && aboneSor(silSor, yonet)) return;
     telefonSil = false;
     goster('sil', { bas: 'Hesabı sil', metin: tx('Hesabındaki oyun kaydı, sıralama puanların, rank\'in ve yarış ödüllerin kalıcı olarak silinir. Geri alınamaz.'),
       ic: '<div class="hs-satir"><span id="hsTel">' + kacis(tx('Bu telefondaki ilerlemeyi de sil')) + '</span><button type="button" class="anahtar" id="hsTelefon" role="switch" aria-checked="false" aria-labelledby="hsTel"><i></i></button></div>',
@@ -117,7 +125,8 @@
       dugme: [{ ad: 'Kalıcı olarak sil', sinif: 'genis pano-dugme krem hs-tehlike', is: function () { calistir('Siliniyor…', H.silOnay); } }, { ad: 'Vazgeç', sinif: 'ana buyuk genis', is: silVazgec }], geri: silVazgec });
   }
   function silVazgec() { H.vazgec(); kapat(); }
-  function misafirSil() {
+  function misafirSil(bildi) {
+    if (bildi !== true && aboneSor(misafirSil, kapat)) return;
     goster('misafirSil', { bas: 'Çevrimiçi verilerimi sil', metin: tx('Sıralama puanların, rank\'in ve yarış ödüllerin sunucudan silinir. Geri alınamaz. Bu telefondaki ilerlemen kalır; çevrimiçi oynarsan yeni veri oluşur.'),
       dugme: [{ ad: 'Sil', sinif: 'genis pano-dugme krem hs-tehlike', is: function () { calistir('Siliniyor…', H.misafirSil); } }, { ad: 'Vazgeç', sinif: 'ana buyuk genis', is: kapat }] });
   }

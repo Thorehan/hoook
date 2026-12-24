@@ -3261,3 +3261,23 @@ button.hs-kart[aria-checked="true"]::after { border: 6px solid #ffd36a; }
 #ekYarisma .sr-p.sr-gizli .sr-ad { white-space: normal; } /* kürsü dar: iki satıra sığar, kesilmez */
 .ad-kural { display: block; margin: 8px 0 0; color: var(--s-soluk); font: 600 13px/18px var(--font-metin); text-align: left; }
 .tk-form .ad-kural { color: var(--tk-soluk); }
+
+/* ---------- sezon kartı satın alma (v0.99.183, yalnız ?abone=1; js/magaza-ekran.js) ---------- */
+.ab { display: flex; flex-direction: column; gap: 6px; }
+.ab[hidden], .ab > [hidden] { display: none; }
+.ab p { margin: 0; text-align: center; } .ab #abDugme { margin: 6px 0; }
+.ab-durum { font: 700 15px/20px var(--font-metin); color: var(--s-krem); }
+.ab-durum.uyari { color: #ffd36a; }
+.ab-fiyat { font: 700 24px/28px var(--font-metin); color: #fff; }
+.ab-kosul { font: 600 12px/16px var(--font-metin); color: #d9cfe6; }
+.ab #abDugme[aria-disabled="true"] { opacity: .62; }
+.ab-bag { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; }
+.pano .ab-bag > :is(a, button) { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0 2px; border: 0 !important; background: none !important; box-shadow: none; color: #d9cfe6; font: 700 13px/16px var(--font-metin); text-align: center; text-decoration: underline; text-underline-offset: 3px; text-shadow: none; transform: none; }
+.ab-uyari { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin: 0 0 10px; padding: 8px 12px; border: 2px solid #ffd36a; border-radius: 13px; background: #3a2417; color: #ffe9c4; font: 700 15px/20px var(--font-metin); text-align: left; }
+.ab-uyari svg { flex: none; width: 22px; height: 22px; }
+.ps-sutun .ab-ad { display: grid; padding: 0; min-height: 0; border: 0; box-shadow: none; background: none; color: inherit; font: inherit; }
+.ps-sutun .ab-ad small { font: 600 12px/14px var(--font-metin); }
+@media (max-width: 400px) { html:not(.buyuk-yazi) .pano .ab-bag[id] { gap: 0 4px; } html:not(.buyuk-yazi) .pano .ab-bag[id] > * { font-size: 12px; } }
+html:not(.takim) #passKatman[data-abone] .kart { max-height: 100%; overflow-y: auto; } /* büyük yazıda kart kayar */
+@media (max-height: 700px) { .pass-kilit-kart[class] .ab { gap: 3px; } #passKatman[data-abone] .pk-liste li:last-child { display: none; } html:not(.takim) #passKatman[data-abone] .pk-gor { padding: 3px 4px; } html:not(.takim) #passKatman[data-abone] .pk-gor img { width: 44px; height: 44px; } }
+.buyuk-yazi .ab :is(.ab-kosul, .ab-bag > *) { font-size: 15px; line-height: 20px; } .buyuk-yazi .ab .ab-durum { font-size: 17px; line-height: 22px; }

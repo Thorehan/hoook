@@ -138,6 +138,10 @@ function kur(secenek) {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         return res.end('<!doctype html><meta name="viewport" content="width=device-width"><title>Sahte Google</title><h1>Sahte Google (yerel deneme)</h1>' + ['ayse', 'mehmet', 'zeynep'].map(s => '<p><a id="g-' + s + '" href="' + don(s).replace(/&/g, '&amp;') + '">' + s + '</a>').join('') + '<p><a id="g-vazgec" href="' + don('').replace(/&/g, '&amp;') + '">Vazgeç</a>');
       }
+      if (u.pathname === '/sahte-magaza') { // tools/sahte-magaza.js: senaryoyu imzalı belgeye çevirir
+        let x = null; try { x = JSON.parse(u.searchParams.get('s')); } catch (e) { /* */ } if (!x || typeof x !== 'object') return yanit(res, 400, {});
+        return yanit(res, 200, { belge: await require('../sunucu/src/abone.js').sahteBelge(ABONE_SAHTE, x) });
+      }
       if (u.pathname.startsWith('/v1/')) { // sahte Firebase
         if (req.method === 'OPTIONS') { res.writeHead(204, CORS); return res.end(); }
         if (u.pathname === '/v1/accounts:signUp') { const uid = 'yerel-' + (++sayac) + '-' + Math.random().toString(36).slice(2, 8); return yanit(res, 200, { idToken: 'sahte.' + uid, refreshToken: 'yenile.' + uid, expiresIn: '3600', localId: uid }); }

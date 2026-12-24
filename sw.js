@@ -14,7 +14,7 @@ const MEDIA = 'hoook-media-v1';
 const CORE = [
   './', 'index.html', 'privacy.html', 'manifest.webmanifest',
   'css/kuyu.css', 'css/ekranlar.css', 'css/arayuz.css', 'css/cila.css', 'css/takim.css',
-  'js/gorunum.js', 'js/dil/en.js', 'js/dil.js', 'js/engine.js', 'js/levels.js', 'js/bolumler.js', 'js/pilot.js', 'js/uyarlama.js', 'js/gen.js', 'js/sarnic.js', 'js/kapisma-ag.js', 'js/yaris-parca.js', 'js/yaris.js', 'js/ogretim.js', 'js/kayit.js', 'js/kapisma.js', 'js/rank.js', 'js/odul.js', 'js/gorevler.js', 'js/ekonomi.js', 'js/pass.js', 'js/istatistik.js', 'js/muzik.js', 'js/notlar.js', 'js/hayalet.js', 'js/online.js', 'js/oda.js', 'js/karakter.js', 'js/odul-ciz.js', 'js/gecis.js', 'js/ikon.js', 'js/reklam.js', 'js/paket.js', 'js/tanitim.js', 'js/sira.js', 'js/hesap.js', 'js/game.js', 'js/screens.js', 'js/hesap-ekran.js', 'js/bildir.js', 'js/magaza.js', 'js/takim.js', 'js/takim-his.js', 'js/arkadas.js', 'js/canli.js', 'js/olcum.js',
+  'js/gorunum.js', 'js/dil/en.js', 'js/dil.js', 'js/engine.js', 'js/levels.js', 'js/bolumler.js', 'js/pilot.js', 'js/uyarlama.js', 'js/gen.js', 'js/sarnic.js', 'js/kapisma-ag.js', 'js/yaris-parca.js', 'js/yaris.js', 'js/ogretim.js', 'js/kayit.js', 'js/kapisma.js', 'js/rank.js', 'js/odul.js', 'js/gorevler.js', 'js/ekonomi.js', 'js/pass.js', 'js/istatistik.js', 'js/muzik.js', 'js/notlar.js', 'js/hayalet.js', 'js/online.js', 'js/oda.js', 'js/karakter.js', 'js/odul-ciz.js', 'js/gecis.js', 'js/ikon.js', 'js/reklam.js', 'js/paket.js', 'js/tanitim.js', 'js/sira.js', 'js/hesap.js', 'js/game.js', 'js/screens.js', 'js/hesap-ekran.js', 'js/bildir.js', 'js/magaza.js', 'js/magaza-ekran.js', 'js/takim.js', 'js/takim-his.js', 'js/arkadas.js', 'js/canli.js', 'js/olcum.js',
 ];
 const CORE_MEDIA = [
   'assets/funday-morning-logo.webp',

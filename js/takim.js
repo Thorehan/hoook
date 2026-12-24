@@ -66,7 +66,7 @@
     altinKatman: { esc: true, kapat: function () { $('altinTamam').click(); }, karartma: false, kur: function (k) { odulHalka(k.querySelector('.altin-buyuk'), 'altin'); } },
     sezonKatman: { esc: true, kapat: function () { $('sezonKapat').click(); }, karartma: false }, // ödül kapatınca da verilir (sezonAl)
     secimKatman: { esc: true, kapat: function () { $('secimKapat').click(); }, karartma: false }, // harcama: yanlış dokunuş kapatmasın
-    passKatman: { esc: true, kapat: function () { $('passKilitTamam').click(); }, karartma: false, kur: function () { $('passKilitTamam').className = 'ana'; } }, // bilgi penceresi: karartmayı screens.js dinler; satın alma yok
+    passKatman: { esc: true, kapat: function () { $('passKilitTamam').click(); }, karartma: false, kur: function (k) { if (!k.dataset.abone) $('passKilitTamam').className = 'ana'; } }, // bilgi penceresi: karartmayı screens.js dinler; satın alma hâlleri yalnız ?abone=1 (js/magaza-ekran.js)
     yedekKatman: { kapat: function () { $('yedekKapat').click(); }, karartma: function () { return !$('yedekKod').value; } },
     // Dilim 5: ikisinin de karartması ve ürün sayfasının Escape'i screens.js'te; harcama varken karartma kapatmaz (aşağıda)
     urunKatman: { kapat: function () { $('urunKapat').click(); }, karartma: false },
@@ -115,7 +115,7 @@
     });
   };
   // Yalnız pencereyi kapatan düğme: köşe halkası aynı işi yapar, düğme çizilmez (Fable 24/12: yıkıcı ya da harcama olmayan pencerede tek birincil kalır)
-  function kapatMi(k, b) { return b.id === 'hakKapat' || b.id === 'girisKapat' || b.id === 'hrVazgec' || (b.id === 'urunKapat' && !k.dataset.harca) || b.id === 'sezonKapat' || (b.id === 'yedekKapat' && k.dataset.hal === 'al') || b.matches('.hs-kapat'); }
+  function kapatMi(k, b) { return b.id === 'hakKapat' || b.id === 'girisKapat' || b.id === 'hrVazgec' || (b.id === 'urunKapat' && !k.dataset.harca) || b.id === 'sezonKapat' || (b.id === 'passKilitTamam' && b.matches('.metin-btn')) || (b.id === 'yedekKapat' && k.dataset.hal === 'al') || b.matches('.hs-kapat'); }
   function serit(yer, B, k) { // düğme şeridi: B yer'in düğmeleri; roller sınıftan (TK.duzen)
     var p = PEN[k.id] || {}, serit = yer.querySelector('.tk-serit'), odakta = B.indexOf(document.activeElement) >= 0 ? document.activeElement : null;
     if (!serit) { serit = document.createElement('div'); serit.className = 'tk-serit'; }
@@ -213,6 +213,7 @@
   yeni.querySelectorAll('.tk-tus, .tk-an').forEach(function (y) { var a = $(y.dataset.yer); if (y.matches('.tk-tus')) { a.insertAdjacentHTML('beforeend', (a.id === 'sesAnahtar' ? ik('sesK') : '') + ik({ sesAnahtar: 'ses', muzikAnahtar: 'muzik', titresimAnahtar: 'titresim' }[a.id])); y.insertBefore(a, y.firstChild); } else y.appendChild(a);
     y.addEventListener('click', function (e) { if (!e.target.closest('button')) a.click(); }); }); // anahtarın çevresi de çevirir; ad açıklamayı açar
   var hs = yeni.querySelector('[data-yer="hesap"]'), hy = $('hesapYazi'), hb = $('hesapBtn'); hs.querySelector('b').appendChild(hy); if (hb) { hb.className = 'tk-kucuk'; hs.appendChild(hb); }
+  var ab = $('aboneSatir'), abB = $('aboneBtn'), abY = $('aboneYazi'); if (ab) { ab.className = 'tk-satir'; ab.innerHTML = window.KuyuIkon.e('pass', 34) + '<b></b>'; ab.querySelector('b').append(tx('Sezon kartı'), abY); abB.className = 'tk-kucuk'; ab.appendChild(abB); hs.after(ab); } // yalnız ?abone=1
   $('tamEkranBtn').className = 'tk-kucuk'; $('tkEkran').appendChild($('tamEkranBtn'));
   var gz = $('gizlilikBtn'), vb = $('hesapVeriBtn'); gz.className = 'tk-satir'; gz.innerHTML = ik('gizli') + '<b>Gizlilik politikası</b>' + OK; yeni.querySelector('.tk-obek:last-child').appendChild(gz);
   var rg = $('reklamGizlilikBtn'); if (rg) { rg.className = 'tk-satir'; rg.innerHTML = ik('gizli') + '<b>' + rg.textContent + '</b>' + OK; gz.after(rg); } // yalnız mağaza paketinde (v0.99.177)

@@ -922,3 +922,16 @@ html.takim .th-sil { display: inline-grid; overflow: hidden; } html.takim .th-si
 /* ---------- v0.99.168 · simge ailesi "C · Kuyudan" (Görev 73, Törehan 24/12; çizimler js/ikon.js → CC). Üç renk yerinden gelir: Oyna'nın dolgusu ve video levhası zemine, başarımın halkası kademeye göre ---------- */
 html.takim #altMenu { --ik-oyna: #f8ead0; } html.takim button.ana { --ik-levha: #4a2616; } html.takim :is(.kz-basarim, .b-rozet) svg { --ik-kademe: currentColor; }
 html.takim .msik-kart .ik-c.ik-d { opacity: .5; } /* kazanılmamış madalya: aynı simge, sönük */
+
+/* ---------- sezon kartı satın alma (yalnız ?abone=1; js/magaza-ekran.js). Düğme penceredeki alt şeride taşınır ---------- */
+html.takim #passKatman.katman-ust.pano.tk-pen .ab-durum { color: var(--tk-krem); font: 600 15px/20px var(--g-font-govde); text-shadow: none; } html.takim #passKatman.katman-ust.pano.tk-pen .ab-durum.uyari { color: #ffcf8f; }
+html.takim #passKatman.katman-ust.pano.tk-pen .ab-fiyat { color: #ffd98c; font: 700 24px/28px var(--g-font-baslik); text-shadow: none; } html.takim #passKatman.katman-ust.pano.tk-pen .ab-kosul { color: var(--tk-soluk); font: 600 12px/16px var(--g-font-govde); text-shadow: none; }
+html.takim #passKatman.katman-ust.pano.tk-pen .ab-bag > :is(a, button) { width: auto; min-height: 44px; padding: 0 2px; border: 0 !important; background: none !important; box-shadow: none; color: var(--tk-soluk); font: 600 13px/16px var(--g-font-govde); text-shadow: none; }
+html.takim #passKatman.katman-ust.pano.tk-pen .ab-bag > .bas { color: var(--tk-krem); transform: translateY(1px); }
+html.takim #passKatman.katman-ust.pano.tk-pen .tk-serit #abDugme[aria-disabled="true"] { opacity: .62; }
+html.takim #ekPass.ekran.tk-sayfa .ab-uyari { width: auto; margin: 0 3px 14px; padding: 8px 14px; border: 0; border-radius: 12px; background: var(--tk-ahsap); box-shadow: 0 0 0 2px #ffcf8f, var(--tk-ahsap-golge); color: #ffcf8f; font: 600 15px/20px var(--g-font-govde); text-shadow: none; }
+html.takim #ekPass.ekran.tk-sayfa .ps-sutun > .p.ab-acik { color: #ffd98c; } html.takim #ekPass.ekran.tk-sayfa .ps-sutun .ab-ad small { color: var(--tk-soluk); font: 600 12px/14px var(--g-font-govde); }
+html.takim .tk-satir #aboneYazi { display: block; margin: 0; color: var(--tk-soluk); font: 600 13px/17px var(--g-font-govde); } html.takim .tk-satir[id="aboneSatir"] > svg { flex: none; width: 34px; height: 34px; }
+html.takim.buyuk-yazi #passKatman.katman-ust.pano.tk-pen :is(.ab-kosul, .ab-bag > *) { font-size: 15px; line-height: 20px; } html.takim.buyuk-yazi #passKatman.katman-ust.pano.tk-pen .ab-durum { font-size: 17px; line-height: 22px; } html.takim.buyuk-yazi .tk-satir #aboneYazi { font-size: 15px; line-height: 20px; }
+@media (max-width: 400px) { html.takim:not(.buyuk-yazi) #passKatman.katman-ust.pano.tk-pen .ab-bag > :is(a, button) { font-size: 12px; } }
+@media (max-height: 700px) { html.takim #passKatman[data-abone].katman-ust.pano.tk-pen .pk-liste li:last-child { display: none; } }

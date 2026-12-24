@@ -376,6 +376,21 @@ Hepsi `?abone=1` arkasında ve göç 008'e bağlı. Anahtar yoksa ücretli şeri
 4. Açılışta: `hakKim(uid)`; `hakHal().sor` ise `GET /abone/durum` → `hakYaz(yanit, uid)`. Yanıttan sonra `passDurum()` ve kayıt (`persist`): `pAcik` o anda yazılır.
 5. Hesap değişince ve silinince `hakKim(yeni uid)`.
 
+### Satın alma ekranları (v0.99.183, Görev 84)
+
+`js/magaza.js` köprü ve kuyruk (DOM yok), `js/magaza-ekran.js` ekranlar. İkisi de yalnız `?abone=1`; anahtar yokken sayfa birebir aynıdır.
+
+- **Köprü:** mağazaya giden her çağrı `KuyuMagaza.kopruKur({ magaza, fiyat, al, geriYukle, bekleyen, bitir })` ile verilen tek nesneden geçer (sözleşme dosyanın başında). Pakete eklenti gelince yalnız bu nesne yazılır.
+- **Yerelde deneme:** `node tools/sahte-sunucu.js` ve `python -m http.server 8766`, sonra `http://localhost:8766/?abone=1&online=yerel&ay=2027-01&magaza=google` (iPhone yazıları için `magaza=apple`; fiyat hâlleri `&fiyat=yok` ve `&fiyat=yavas`). Sahte fiyat örnektir, karar değildir. Sahte mağaza yayındaki adreste ve pakette kurulmaz.
+- **Kullanım koşulları:** `js/magaza-ekran.js` → `KOSUL` boş. Adres yazılana kadar pakette satış düğmesi çıkmaz; bağlantının yeri hazır.
+- **Tasarımdan farklar:**
+  - Durum yazısı varken kartın getirdikleri listesi gizlenir, 700 px'ten kısa ekranda listenin üçüncü maddesi de çıkmaz (360×640'ta kaydırmasız sığsın).
+  - Ana ekranda ödeme sorunu iki sözcüklük etikettir ("Ödeme sorunu"); uzun cümle sezon şeridinde ve pencerede.
+  - Doğrulanmamış ya da askıda bir alım varken "Abone ol" çıkmaz: ikinci kez para alınmasın.
+  - Ön sezonda (Aralık) satış yok.
+- **Kalan:** gerçek eklenti, `terms.html`, `hesap-sil.html`'deki abonelik uyarısı, web'deki "Mağaza sürümünde" yazılarının satış açılınca kalkması.
+- Test: `node tools/magaza-ekran-test.js`.
+
 ### Sunucu
 
 - **Eski istemci:** `/abone`'u çağırmaz, fark görmez. Canlı yarışın protokol sürümü artmaz; `/abone` kendi sürümünü `/abone/saglik` → `surum: 1` ile verir. Yeni istemci eski Worker'dan 404, göçsüz Worker'dan 503 alır; ikisinde de eldeki hak durur.
