@@ -50,33 +50,10 @@
   Object.keys(NESNE).forEach(function (k) { H.style.setProperty(k, NESNE[k]); });
 
   // ---------- satır simgeleri: oyunun kalın çizgili dili (48'lik ızgara, koyu kontur, dolu nesne) ----------
-  var KR = '#f6ead2', KM = '#cfc3ae', KOR = '#ff7a2f', AM = '#ffb03f', TU = '#6fcabd';
-  function d(p, r, k) { return '<path d="' + p + '" fill="' + r + '" stroke="' + K + '" stroke-width="' + (k || 3.2) + '" stroke-linejoin="round" stroke-linecap="round"/>'; }
-  function l(p, r, k) { k = k || 3.4; return '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="' + p + '" stroke="' + K + '" stroke-width="' + (k + 3) + '"/><path d="' + p + '" stroke="' + r + '" stroke-width="' + k + '"/></g>'; }
-  function c(x, y, r) { return 'M' + (x - r) + ' ' + y + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0z'; }
-  function i(p) { return '<path d="' + p + '" fill="none" stroke="' + K + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'; }
-  var IK = {
-    ses: d('M7 18.500h8L26 9v30l-11-9.500H7z', KR) + l('M32 18q4 6 0 12', AM) + l('M38 12.500q8 11.500 0 23', AM), sesK: d('M4.500 15h12L33 4v40L16.500 33h-12z', KR) + l('M40 17q4 7 0 14', AM),
-    muzik: l('M18 34V13l20-4v21', KR, 4.4) + d(c(13.5, 35, 6), AM) + d(c(33.5, 31, 6), AM),
-    titresim: d('M18.500 7h11q3.500 0 3.500 3.500v27q0 3.500-3.500 3.500h-11q-3.500 0-3.500-3.500v-27q0-3.500 3.500-3.500z', KR) + i('M21.500 35h5') + l('M8.500 17q-4 7 0 14', AM) + l('M39.500 17q4 7 0 14', AM),
-    ad: d('M10 13h28q4 0 4 4v17q0 4-4 4H10q-4 0-4-4V17q0-4 4-4z', KR) + d(c(24, 12.5, 4), KM, 2.8) + i('M14 24.500h20M14 31h12'),
-    hesap: d('M24 3.500c4 6 10 8.500 9 16H15c-1-7.500 5-10 9-16z', AM) + d(c(24, 30, 13.5), KOR) + '<circle cx="24" cy="29.500" r="7" fill="#fff" stroke="' + K + '" stroke-width="2.400"/><circle cx="25.800" cy="28.500" r="3.400" fill="' + K + '"/>',
-    dil: d('M10 8.500h28q4 0 4 4v16q0 4-4 4H25l-9.500 8.500v-8.500H10q-4 0-4-4v-16q0-4 4-4z', KR) + i('M18.500 27L24 14l5.500 13M20.600 22.800h6.800'),
-    nisan: '<path d="M16 32l3-3.400M22 25.200l3-3.400" stroke="' + KR + '" stroke-width="4" stroke-linecap="round"/><g fill="none"><circle cx="32.500" cy="14.500" r="8.500" stroke="' + K + '" stroke-width="9.500"/><circle cx="32.500" cy="14.500" r="8.500" stroke="' + TU + '" stroke-width="4.800"/></g>' + d(c(11.5, 36.5, 7), KOR),
-    hayalet: d('M9 41V22a15 15 0 0 1 30 0v19l-5-4.500-5 4.500-5-4.500-5 4.500-5-4.500z', '#dfe6ea') + '<g fill="' + K + '"><circle cx="19" cy="22" r="3"/><circle cx="29" cy="22" r="3"/></g>',
-    yazi: d('M5 39L15.500 10h5L31 39h-7l-2-6h-8l-2 6z', KR) + i('M15.500 27h5L18 19z') + d('M28 39l6-17h4l6 17h-5l-1-3h-4l-1 3z', AM, 2.8),
-    ekran: l('M8 17V8h9M31 8h9v9M40 31v9h-9M17 40H8v-9', KR, 4.4) + d('M17 17h14v14H17z', TU),
-    nasil: d('M24 14Q17 8 6 9v27q11-1 18 5z', KR) + d('M24 14q7-6 18-5v27q-11-1-18 5z', KM) + i('M11.500 17q4 0 7 2M11.500 24.500q4 0 7 2M36.500 17q-4 0-7 2M36.500 24.500q-4 0-7 2'),
-    tanitim: d('M24 6a18 18 0 1 0 0 36a18 18 0 0 0 0-36z', KR) + d('M20 16.500v15L32.500 24z', KOR),
-    ipucu: d('M13 7h22q3 0 3 3v28q0 3-3 3H13q-3 0-3-3V10q0-3 3-3z', KR) + d(c(24, 19, 6), AM, 2.8) + i('M17 32h14'),
-    istat: d('M7 27h9v14H7z', KR) + d('M19.500 17h9v24h-9z', TU) + d('M32 7.500h9V41h-9z', AM),
-    yedek: d('M7 27h9q1 5 8 5t8-5h9v9q0 5-5 5H12q-5 0-5-5z', KR) + l('M24 7v15M17 16l7 7 7-7', AM, 4),
-    anonim: d('M8 10h32q3 0 3 3v22q0 3-3 3H8q-3 0-3-3V13q0-3 3-3z', KR) + l('M11.500 29l7-7 6 5 11-11', TU, 3.6),
-    gizli: d('M24 6l16 5-1 14c-1 8-6 13-15 17-9-4-14-9-15-17L8 11z', TU) + '<circle cx="24" cy="21" r="4" fill="' + K + '"/>' + i('M24 23v7') };
-  var BIL = '<svg class="tk-i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.200" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.200v5" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/><circle cx="10" cy="5.900" r="1.400" fill="currentColor"/></svg>';
-  function ik(ad) { return '<svg class="tk-ik" viewBox="3 2.500 42 43" aria-hidden="true">' + IK[ad] + '</svg>'; }
-  var OK = '<svg class="tk-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var CARPI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11" fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round"/></svg>';
+  var BIL = window.KuyuIkon.al('bilgi');
+  function ik(ad) { return window.KuyuIkon.al('a-' + ad, { boy: 34 }); }
+  var OK = window.KuyuIkon.al('ileri');
+  var CARPI = window.KuyuIkon.al('carpi');
 
   // ---------- pencere kabuğu ----------
   // Dilim 1'in pencereleri. kapat: köşedeki halka (ve karartma) hangi yolu izler; karartma: false ise dışarı dokunmak kapatmaz.
@@ -96,12 +73,12 @@
     hrKatman: { esc: true, kapat: function () { $('hrVazgec').click(); }, karartma: false },
     hesapKatman: { kapat: function () { if (window.KuyuHesapEkran) window.KuyuHesapEkran.geri(); }, karartma: function (k) { return !k.querySelector('.tk-tehlike, .hs-kart, .hs-don'); } } };
   // ---------- ödül: ipten sarkan geniş halka, içinde ödülün simgesi; miktar pencerenin en büyük yazısı ----------
-  function sim(ad) { return window.KuyuIkon.e(ad, 24); } // 24'lük çizim: kendi küçük halkası olmayan kırpım
-  function odulHalka(e, ad) { var v = e && e.querySelector(':scope > svg'); if (!v) return; e.classList.add('tk-odul'); v.outerHTML = '<span class="tk-oh" aria-hidden="true">' + sim(ad) + '</span>'; }
+  function sim(ad, boy) { return window.KuyuIkon.e(ad, boy || 18); } // halka içindeki simge en çok 20 px'tir: küçük çizim; büyük yerler boyunu söyler
+  function odulHalka(e, ad) { var v = e && e.querySelector(':scope > svg'); if (!v) return; e.classList.add('tk-odul'); v.outerHTML = '<span class="tk-oh" aria-hidden="true">' + sim(ad, 40) + '</span>'; }
   function girisKur(k) {
     var g = window.KuyuGame.giris(), kutu = g.gun === g.takvim.length - 1, o = $('tkGiris'), T = $('girisTakvim');
     if (!o) { o = document.createElement('div'); o.id = 'tkGiris'; o.className = 'tk-odul yan'; T.parentNode.insertBefore(o, $('girisAlt')); T.parentNode.insertBefore(T, $('girisAlt')); }
-    o.innerHTML = '<span class="tk-oh" aria-hidden="true">' + sim(kutu ? 'hediye' : 'ates') + '</span><span class="tk-om"><small>' + tx(g.hazir ? 'Bugünün ödülü' : 'Yarının ödülü') + '</small><b>' + (kutu ? tx('Kutu') : '+' + g.takvim[g.gun]) + '</b></span>';
+    o.innerHTML = '<span class="tk-oh" aria-hidden="true">' + sim(kutu ? 'hediye' : 'ates', 28) + '</span><span class="tk-om"><small>' + tx(g.hazir ? 'Bugünün ödülü' : 'Yarının ödülü') + '</small><b>' + (kutu ? tx('Kutu') : '+' + g.takvim[g.gun]) + '</b></span>';
     var m = T.querySelector('.kutu-cizim'); if (m) m.innerHTML = sim('hediye');
   }
   function kutuKur(k) {
@@ -289,7 +266,7 @@
   $('ekPass').classList.add('tk-sayfa');
   // halka: altın = alınabilir, bakır + tik = alındı, kül = kilitli ya da sürüyor (günlük girişteki dil)
   function hlk(sinif, ic) { return '<span class="tk-h' + (sinif ? ' ' + sinif : '') + '" aria-hidden="true">' + ic + '</span>'; }
-  var TIK = window.KuyuIkon.svg('tik'), KALIP = {};
+  var TIK = window.KuyuIkon.svg('tik', '', 18), KALIP = {};
   function hlkE(sinif, ad) { var a = sinif + '|' + ad, k = KALIP[a]; if (!k) { k = document.createElement('div'); k.innerHTML = hlk(sinif, ad === 'tik' ? TIK : ad === '?' ? '<b>?</b>' : sim(ad)); k = KALIP[a] = k.firstChild; } return k.cloneNode(true); } // şeritte 60 halka var: çizim bir kez ayrıştırılır, sonra kopyalanır
   function oduller(o) { // şeritteki bir ödül düğmesi
     var al = o.classList.contains('al'), v = o.classList.contains('alindi'), s = al ? 'altin' : v ? 'bakir' : 'kul';
@@ -310,7 +287,7 @@
   };
   // ---------- Dilim 5: ürün sayfası ve bölüm sayfası. Alttan gelen sayfa yerine askıdaki pencere; mantık ve metinler screens.js'te ----------
   // Fiyat ve bakiye: tek bileşen (.tk-para). ek: 'yetmez' (sönük), 'eski' (üstü çizili)
-  function para(n, ek) { return '<span class="tk-para' + (ek ? ' ' + ek : '') + '">' + sim('ates') + '<b>' + n + '</b></span>'; }
+  function para(n, ek) { return '<span class="tk-para' + (ek ? ' ' + ek : '') + '">' + sim('ates', 24) + '<b>' + n + '</b></span>'; }
   function durum(halka, ad, alt, cubuk) { return '<div class="tk-satir">' + halka + '<b>' + ad + (alt ? '<small>' + alt + '</small>' : '') + '</b></div>' + (cubuk == null ? '' : '<span class="tk-cubuk" aria-hidden="true"><i style="width:' + cubuk + '%"></i></span>'); }
   (function () { // iskelet bir kez: ad levhada, altında çizim, sonra tür, durum
     var k = $('urunKatman'), s = $('urunSayfa'), h = $('urunAd'); k.classList.remove('alt-sayfa', 'e3'); k.classList.add('pano'); s.className = 'kart tk-urun'; h.className = 'pano-tabela'; s.insertBefore(h, s.firstChild);
@@ -351,10 +328,10 @@
     if (e) o.firstChild.insertAdjacentHTML('beforeend', '<span class="tk-rozet' + (H5 === 'siradaki' ? ' altin' : '') + '">' + (H5 === 'gecildi' ? TIK : '') + tx(e) + '</span>');
     s.insertBefore(o, ust); if (y && !kapali) s.insertBefore(y, ust); ust.remove();
     if (kapi) { kapi.querySelector('.pk-bas').remove(); kapi.className = 'pilot-kapi'; s.querySelector('#hrVazgec').className = 'ana'; s.querySelector('#hrVazgec').textContent = tx('Tamam'); }
-    [].forEach.call(s.querySelectorAll('.hr-madalya'), function (m) { var i = m.querySelector('svg'), v = m.classList.contains('var'); m.removeAttribute('style'); if (!i) return; var k = document.createElement('span'); k.innerHTML = hlk(v ? 'bakir' : 'kul', v ? TIK : ''); k = k.firstChild; if (!v) { i.setAttribute('class', 'ik'); k.appendChild(i); } else i.remove(); m.insertBefore(k, m.firstChild); });
+    [].forEach.call(s.querySelectorAll('.hr-madalya'), function (m) { var i = m.querySelector('svg'), v = m.classList.contains('var'); m.removeAttribute('style'); if (!i) return; var k = document.createElement('span'); k.innerHTML = hlk(v ? 'bakir' : 'kul', v ? TIK : ''); k = k.firstChild; if (!v) { i.setAttribute('class', 'ik ik-c'); window.KuyuIkon.kucult(i); k.appendChild(i); } else i.remove(); m.insertBefore(k, m.firstChild); });
   };
   // ---------- Dilim 6: Yarışma, Kapışma, arkadaş odası, maçtan çık, yarış ödülleri. Mantık screens.js, game.js ve arkadas.js'te; sonuç kartı ve maç öncesi perde yalnız css ----------
-  var GERIOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var GERIOK = window.KuyuIkon.al('geri-t', { boy: 20 });
   function halkaDugme(yer, kapat) { yer.insertAdjacentHTML('afterbegin', '<button type="button" class="tk-kapat" aria-label="Kapat">' + CARPI + '</button>'); yer.firstChild.addEventListener('click', kapat); }
   function satirDugme(b, ikon, ad, alt) { b.className = 'tk-satir'; b.innerHTML = hlk('bos', sim(ikon)) + '<b>' + ad + '</b>' + OK; if (alt) b.querySelector('b').appendChild(alt); }
   // iki satırlı levha düğme: solda halka, ortada ad ve açıklama
@@ -396,7 +373,7 @@
     koy([$('kapSeritKap')], 'kap'); var sk = q('.sr-sekmeler'), not = q('.not'); sk.className = 'tk-sekmeler';
     koy([sk, $('tabloBilgi'), $('srKart')], 'lig'); koy([$('srDurum'), $('srPodyum'), $('tabloListe')], 'tablo'); koy([baslik('Sıralama nasıl işler', null, not)], 'nasil');
   });
-  (function () { var e = $('ekYarisma'), ic = e.querySelector('.sayfa-ic'), y = $('tabloYenile'); ic.insertBefore($('srBen'), ic.querySelector('.tk-eski')); y.className = 'ps-geri tk-yenile'; y.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12.500a7 7 0 1 1-2.200-5.600" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round"/><path d="M19.500 2.500v6h-6" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg>'; })();
+  (function () { var e = $('ekYarisma'), ic = e.querySelector('.sayfa-ic'), y = $('tabloYenile'); ic.insertBefore($('srBen'), ic.querySelector('.tk-eski')); y.className = 'ps-geri tk-yenile'; y.innerHTML = window.KuyuIkon.al('yenile-t'); })();
   var LIG_RENK = ['#e59a5c', '#d7e0e3', '#ffc43d', '#7fdcff', '#ffe066'];
   function kalkan(n) { return '<svg class="ik" viewBox="2 1.500 20 21" aria-hidden="true"><path d="M12 2.500l8 3v6.200c0 4.600-3.300 8.300-8 9.800-4.700-1.500-8-5.200-8-9.800V5.500z" fill="' + (LIG_RENK[n] || '#8b7a6c') + '" stroke="' + K + '" stroke-width="2"/><path d="M12 7l1.500 3.100 3.400.4-2.500 2.300.7 3.400L12 14.500l-3.100 1.700.7-3.400-2.500-2.300 3.400-.4z" fill="' + K + '"/></svg>'; }
   function deger(ust, ic, alt) { return '<span class="tk-dgr"><small>' + ust + '</small>' + ic + '<small>' + alt + '</small></span>'; }
@@ -474,23 +451,15 @@
   // bölüm listesi (v0.99.163): başlık levhası ve ip çubuk ortak sınıflardan, süzgeç .tk-sekmeler; satırları js/screens.js yazar, biçimi css'te
   $('ekBolumler').classList.add('tk-sayfa'); $('ekBolumler').querySelector('.filtre').classList.add('tk-sekmeler');
   // ---------- alt panel (v0.99.161, Görev 70; Törehan 24/12: "3 · Halkalar, Oyna büyük"): beş ayrı halka, yazı yok; ad ekran okuyucuya aria-label ile ----------
-  var ALT = { // 24 birim, tek kalınlıkta çizgi
-    ekDolap: ['Market', '<path d="M5 9.5h14l-1.2 9.6a1.4 1.4 0 0 1-1.4 1.2H7.6a1.4 1.4 0 0 1-1.4-1.2z"/><path d="M8.6 9.5V8a3.4 3.4 0 0 1 6.8 0v1.5"/>'],
-    ekKoleksiyon: ['Koleksiyon', '<path d="M8.6 4.2L3.6 6.8l1.9 4.1 2-.8v9.4h9v-9.4l2 .8 1.9-4.1-5-2.6a3.5 3.5 0 0 1-6.8 0z"/>'],
-    ekAna: ['Oyna', '<path d="M8.4 5.2v13.6L19 12z" fill="currentColor"/>'],
-    ekYarisma: ['Yarışma', '<path d="M7.6 4.2h8.8v5a4.4 4.4 0 0 1-8.8 0z"/><path d="M7.6 5.8H4.4c0 2.8 1.3 4.4 3.6 4.6M16.4 5.8h3.2c0 2.8-1.3 4.4-3.6 4.6M12 13.6v3.2M8.4 19.8c.3-2 1.6-3 3.6-3s3.3 1 3.6 3z"/>'],
-    ekProfil: ['Profil', '<circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20c.6-4 3.4-6.1 7.4-6.1s6.8 2.1 7.4 6.1"/>'] };
-  function cizgi(y) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + y + '</svg>'; }
+  var ALT = { ekDolap: ['Market', 'market'], ekKoleksiyon: ['Koleksiyon', 'dolap'], ekAna: ['Oyna', 'oyna'], ekYarisma: ['Yarışma', 'kupa'], ekProfil: ['Profil', 'profil'] };
   [].forEach.call(document.querySelectorAll('#altMenu [data-sekme]'), function (b) {
     var t = ALT[b.dataset.sekme], y = b.querySelector('span:not(.am-ik):not(.oz-kilit-ik)'); if (!t) return;
     b.setAttribute('aria-label', t[0]); if (y) y.hidden = true; // js/dil.js aria-label'i çevirir
-    b.querySelector('.am-ik').innerHTML = cizgi(t[1]);
+    b.querySelector('.am-ik').innerHTML = window.KuyuIkon.al('p-' + t[1]);
   });
   $('altMenu').classList.add('tk-alt');
   // ana ekranın yan halkaları (v0.99.162): aynı çizgi ailesi; Dolap, alt paneldeki Koleksiyon'la aynı simge
-  var YAN = { yanGunluk: '<circle cx="12" cy="12" r="4"/><path d="M12 3.200v2M12 18.800v2M3.200 12h2M18.800 12h2M5.800 5.800l1.400 1.400M16.800 16.800l1.400 1.400M18.200 5.800l-1.400 1.400M7.200 16.800l-1.400 1.400"/>',
-    yanHaftalik: '<path d="M19.600 14.400A8 8 0 0 1 9.600 4.400a8 8 0 1 0 10 10z"/>', eDolap: ALT.ekKoleksiyon[1],
-    anaGorevBtn: '<rect x="5" y="5.200" width="14" height="14.600" rx="2.400"/><path d="M9 3.400v3.400M15 3.400v3.400M8.800 13.200l2.300 2.200 4.200-4.400"/>' };
-  Object.keys(YAN).forEach(function (id) { var e = document.querySelector('#' + id + ' .e-daire'); if (e) e.innerHTML = cizgi(YAN[id]); });
+  var YAN = { yanGunluk: 'gunes', yanHaftalik: 'ay', eDolap: 'dolap', anaGorevBtn: 'takvim' };
+  Object.keys(YAN).forEach(function (id) { var e = document.querySelector('#' + id + ' .e-daire'); if (e) e.innerHTML = window.KuyuIkon.al('p-' + YAN[id]); });
   document.querySelectorAll('.katman-ust:not([hidden])').forEach(TK.donat); // açılışta (Google'dan dönüş) bu dosyadan önce açılmış pencere
 })();

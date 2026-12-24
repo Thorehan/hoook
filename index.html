@@ -19,10 +19,10 @@
 <link rel="preload" href="fonts/baloo2-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/kuyu.css?v=0.99.167">
-<link rel="stylesheet" href="css/ekranlar.css?v=0.99.167">
-<link rel="stylesheet" href="css/arayuz.css?v=0.99.167">
-<script src="js/gorunum.js?v=0.99.167"></script>
+<link rel="stylesheet" href="css/kuyu.css?v=0.99.168">
+<link rel="stylesheet" href="css/ekranlar.css?v=0.99.168">
+<link rel="stylesheet" href="css/arayuz.css?v=0.99.168">
+<script src="js/gorunum.js?v=0.99.168"></script>
 </head>
 <body>
 <!-- v0.90: oyun alanı tam ekran; bölüm adı, göstergeler ve duraklat düğmesi oyunun içinde, saydam çıkartmalar.
@@ -128,7 +128,7 @@
   <img id="acilisLogo" class="marka-logo" src="assets/funday-morning-logo.webp" alt="Funday Morning Games">
   <div class="yukleme" aria-hidden="true"><div id="yuklemeDolgu"></div></div>
   <div class="yukleme-not" id="yuklemeNot">Yükleniyor…</div>
-  <div class="ek-surum">Hoook v0.99.167</div>
+  <div class="ek-surum">Hoook v0.99.168</div>
 </section>
 
 <!-- Giriş: yalnızca ilk açılışta -->
@@ -180,14 +180,14 @@
   <div class="ana-ust">
     <button type="button" class="selam" id="profilBtn" aria-label="Profil"><span class="avatar" aria-hidden="true"></span><span class="selam-yazi"><b id="selamAd" data-dil-yok>Tırmanıcı</b></span></button>
     <button type="button" class="para-hap" id="paraBtn" aria-label="Ateşböceği bakiyesi, Market'i aç"><i class="ikon-ates" aria-hidden="true"></i><b id="toplamAtes">0</b><span class="arti" aria-hidden="true">+</span></button>
-    <button type="button" class="para-hap altin-hap" id="altinBtn" hidden aria-label="Altın bakiyesi: ne işe yarar"><i class="ikon-altin" aria-hidden="true"><svg data-ike="altin" class="ik ik-sikke" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.6" r="8.6" fill="#15112a"/><circle cx="12" cy="11.6" r="8.2" fill="#e8961c" stroke="#15112a" stroke-width="2.2"/><circle cx="12" cy="11.6" r="5.2" fill="#ffd24a"/><path d="M10.4 8.6v6M13.6 8.6v6" stroke="#e8961c" stroke-width="1.6" stroke-linecap="round"/><rect x="8.2" y="7.4" width="2" height="2" fill="#fff6c8"/></svg></i><b id="toplamAltin">0</b></button>
-    <button type="button" class="cark-btn" id="ayarBtn" aria-label="Ayarlar"><svg data-ike="ayarlar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.38 10.19L22.46 10.31L22.46 13.69L19.38 13.81A7.6 7.6 0 0 1 18.50 15.94L20.59 18.21L18.21 20.59L15.94 18.50A7.6 7.6 0 0 1 13.81 19.38L13.69 22.46L10.31 22.46L10.19 19.38A7.6 7.6 0 0 1 8.06 18.50L5.79 20.59L3.41 18.21L5.50 15.94A7.6 7.6 0 0 1 4.62 13.81L1.54 13.69L1.54 10.31L4.62 10.19A7.6 7.6 0 0 1 5.50 8.06L3.41 5.79L5.79 3.41L8.06 5.50A7.6 7.6 0 0 1 10.19 4.62L10.31 1.54L13.69 1.54L13.81 4.62A7.6 7.6 0 0 1 15.94 5.50L18.21 3.41L20.59 5.79L18.50 8.06A7.6 7.6 0 0 1 19.38 10.19Z" fill="#fff4dc" stroke="#1a0f2e" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.4" fill="#9b6bff" stroke="#1a0f2e" stroke-width="1.8"/></svg></button>
+    <button type="button" class="para-hap altin-hap" id="altinBtn" hidden aria-label="Altın bakiyesi: ne işe yarar"><i class="ikon-altin" aria-hidden="true"><i data-iks="e-altin"></i></i><b id="toplamAltin">0</b></button>
+    <button type="button" class="cark-btn" id="ayarBtn" aria-label="Ayarlar"><i data-iks="e-ayarlar" data-boy="20"></i></button>
     <span class="sr">Toplam ödül puanı <b id="toplamOdul">0</b></span>
   </div>
   <!-- İstişare 5 (v0.82): Askıda Menü. Kirişe ip ve çengelle asılı etiketler; alttaki etiket üsttekine zincirli -->
   <div class="askilar">
-    <div class="aski-sutun sol"><div class="aski a-gunluk"><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i><button type="button" class="yan-kart k-cam" id="yanGunluk"><i class="nokta-say" id="yanGunlukNokta" hidden></i><svg data-ike="gunluk" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="#fff" stroke="#1a0f2e" stroke-width="2"/><path d="M3 10h18" stroke="#1a0f2e" stroke-width="2"/><path d="M8 3v4M16 3v4" stroke="#1a0f2e" stroke-width="2.5" stroke-linecap="round"/><path d="M8.5 15.5l2.2 2 4.8-4.6" fill="none" stroke="#1a93b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Günlük</b><small id="yanGunlukAlt"></small><small class="g-altin" id="yanGunlukAltin" hidden></small></button><div class="aski kisa a-gorev"><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i><button type="button" class="yan-kart k-yesil" id="anaGorevBtn"><i class="nokta-say" id="anaGorevNokta" hidden>!</i><svg data-ike="gorev" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.4" fill="#fff" stroke="#1a0f2e" stroke-width="2"/><path d="M8.5 9l1.6 1.6 3-3M8.5 15.5h7" fill="none" stroke="#2a9a43" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="anaGorevBaslik">Görevler</b><small id="anaGorevAlt"></small><span class="ag-cubuk" id="anaGorevCubuk" aria-hidden="true"></span></button></div></div></div>
-    <div class="aski-sutun sag"><div class="aski a-haftalik"><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i><button type="button" class="yan-kart k-mor" id="yanHaftalik"><svg data-ike="haftalik" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z" fill="#ffd23f" stroke="#1a0f2e" stroke-width="2"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" fill="none" stroke="#1a0f2e" stroke-width="2"/><path d="M10 13h4v4h-4zM8 20h8" stroke="#1a0f2e" stroke-width="2" fill="#ffd23f"/></svg><b>Haftalık</b><small id="yanHaftalikAlt"></small></button><div class="aski kisa a-kapisma"><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i><button type="button" class="yan-kart k-kap" id="kapismaBtn" hidden aria-label="Kapışma: bir rakiple aynı kuyuda"><i class="nokta-say kap-nokta" id="kapNokta" hidden></i><span class="kap-yeni" id="kapYeni" hidden aria-hidden="true">Yeni: Kapışma!</span><span class="kap-vs" aria-hidden="true">VS</span><b>Kapışma</b><small>1v1</small><i class="kap-rozet" id="kapRozet" hidden aria-hidden="true"></i></button></div></div></div>
+    <div class="aski-sutun sol"><div class="aski a-gunluk"><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i><button type="button" class="yan-kart k-cam" id="yanGunluk"><i class="nokta-say" id="yanGunlukNokta" hidden></i><i data-iks="e-gunluk"></i><b>Günlük</b><small id="yanGunlukAlt"></small><small class="g-altin" id="yanGunlukAltin" hidden></small></button><div class="aski kisa a-gorev"><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i><button type="button" class="yan-kart k-yesil" id="anaGorevBtn"><i class="nokta-say" id="anaGorevNokta" hidden>!</i><i data-iks="e-gorev"></i><b id="anaGorevBaslik">Görevler</b><small id="anaGorevAlt"></small><span class="ag-cubuk" id="anaGorevCubuk" aria-hidden="true"></span></button></div></div></div>
+    <div class="aski-sutun sag"><div class="aski a-haftalik"><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i><button type="button" class="yan-kart k-mor" id="yanHaftalik"><i data-iks="e-haftalik"></i><b>Haftalık</b><small id="yanHaftalikAlt"></small></button><div class="aski kisa a-kapisma"><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i><button type="button" class="yan-kart k-kap" id="kapismaBtn" hidden aria-label="Kapışma: bir rakiple aynı kuyuda"><i class="nokta-say kap-nokta" id="kapNokta" hidden></i><span class="kap-yeni" id="kapYeni" hidden aria-hidden="true">Yeni: Kapışma!</span><span class="kap-vs" aria-hidden="true">VS</span><b>Kapışma</b><small>1v1</small><i class="kap-rozet" id="kapRozet" hidden aria-hidden="true"></i></button></div></div></div>
   </div>
   <!-- v0.83: OYNA kuyunun ortasındaki bir duvar halkasından sarkar; altta "Başlamak için dokun" (boş yere dokunmak da başlatır) -->
   <div class="oyna-blok"><div class="aski a-oyna"><i class="duvar-halka" aria-hidden="true"></i><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i><button type="button" class="oyna-dugme" id="dokunBtn"><span id="dokunBaslik">OYNA</span><small class="oyna-alt" id="dokunAlt">1. bölüm · İlk Halka</small></button><div class="aski kisa a-bolum"><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i><button type="button" class="bolum-hap" id="bolumHap" aria-label="Hikâye haritasını aç">
@@ -200,10 +200,10 @@
 <!-- Sıralama (v0.89, İstişare 5 Aşama 3): Yarışma sekmesi skor tablosu oldu (Günlük ve Haftalık ana ekranda).
      Haftalık | Günlük seçimi, lig kartı, kancalara asılı ilk üç, 4–50 şeritler, altta hep görünen kendi satırın -->
 <section class="ekran sayfa-ekran sekmeli askida siralama" id="ekYarisma" hidden>
-  <div class="sayfa-ust"><h2>Sıralama</h2><button type="button" class="sr-yenile" id="tabloYenile" aria-label="Tabloyu yenile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="#15112a" stroke-width="3" stroke-linecap="round"/><path d="M19.5 3.5v5h-5" fill="none" stroke="#15112a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <div class="sayfa-ust"><h2>Sıralama</h2><button type="button" class="sr-yenile" id="tabloYenile" aria-label="Tabloyu yenile"><i data-iks="h-yenile"></i></button></div>
   <div class="sayfa-ic">
     <div class="kap-serit yaris-serit" id="yarisSerit" hidden><b>deneme: tırmanma yarışı</b><button type="button" class="r" id="yarisBasla">Başla</button><button type="button" id="yarisRakip" hidden>Rakip ara</button><small id="yarisRanked" hidden></small><button type="button" class="r" id="yarisRankedBtn" hidden>Ranked ara</button></div>
-    <div class="kap-serit-kap" id="kapSeritKap"><div class="kap-serit" id="kapSerit" hidden><span class="kap-vs" aria-hidden="true">VS</span><b>Kapışma</b><button type="button" id="kapSeritSiradan" data-dil-yok>Sıradan</button><button type="button" id="kapSeritRanked" class="r"><svg data-ike="altin" class="ik ik-sikke" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.6" r="8.6" fill="#15112a"/><circle cx="12" cy="11.6" r="8.2" fill="#e8961c" stroke="#15112a" stroke-width="2.2"/><circle cx="12" cy="11.6" r="5.2" fill="#ffd24a"/><path d="M10.4 8.6v6M13.6 8.6v6" stroke="#e8961c" stroke-width="1.6" stroke-linecap="round"/><rect x="8.2" y="7.4" width="2" height="2" fill="#fff6c8"/></svg>Ranked</button></div><div class="kap-serit-alt" id="kapSeritAlt" hidden><span class="kr-cubuk"><i id="kapSeritDolu"></i></span><small id="kapSeritYazi"></small></div></div>
+    <div class="kap-serit-kap" id="kapSeritKap"><div class="kap-serit" id="kapSerit" hidden><span class="kap-vs" aria-hidden="true">VS</span><b>Kapışma</b><button type="button" id="kapSeritSiradan" data-dil-yok>Sıradan</button><button type="button" id="kapSeritRanked" class="r"><i data-iks="e-altin"></i>Ranked</button></div><div class="kap-serit-alt" id="kapSeritAlt" hidden><span class="kr-cubuk"><i id="kapSeritDolu"></i></span><small id="kapSeritYazi"></small></div></div>
     <div class="kol-sekmeler sr-sekmeler" role="tablist" aria-label="Tablo">
       <button type="button" role="tab" id="tabloHaftalik" aria-selected="true">Haftalık</button>
       <button type="button" role="tab" id="tabloGunluk" aria-selected="false">Günlük</button>
@@ -222,13 +222,13 @@
 <section class="ekran harita-ekran" id="ekHarita" hidden aria-label="Hikâye haritası">
   <div class="hr-kuyu" id="hrKuyu"><div class="hr-duvar" id="hrDuvar"></div></div>
   <!-- v0.99 (İstişare 8 P0·1): sıradaki halka ekranın dışındayken altta çıkar; basınca kamera tek kaymayla sıradakine döner -->
-  <button type="button" class="hr-don" id="hrDon" aria-hidden="true" tabindex="-1"><span class="hr-don-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 14.5L12 8.5l6 6" fill="none" stroke="#15112a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Sıradakine dön</button>
+  <button type="button" class="hr-don" id="hrDon" aria-hidden="true" tabindex="-1"><span class="hr-don-ok" aria-hidden="true"><i data-iks="h-yukari" data-boy="18"></i></span>Sıradakine dön</button>
   <!-- v0.97: en üste gelince kirişin altından iki iple inen tabela (karanlık perde) -->
   <div class="hr-ust-tabela" id="hrUstTabela" aria-hidden="true"><i class="hut-ip sol"></i><i class="hut-ip sag"></i><div class="hut-kart"><span data-ik="kilit"></span><span class="hut-yazi"><b>Karanlık</b><small>Bölüm geçtikçe açılır</small></span></div></div>
   <div class="hr-kiris">
     <h2 class="hr-tabela">Hikâye</h2>
     <div class="hr-sag">
-      <span class="hr-cip" id="hrToplam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><b id="hrToplamSayi">0/0</b></span>
+      <span class="hr-cip" id="hrToplam"><i data-iks="h-yildiz" data-boy="18"></i><b id="hrToplamSayi">0/0</b></span>
       <button type="button" class="hr-liste" id="hrListe">Liste</button>
     </div>
   </div>
@@ -277,7 +277,7 @@
 
 <!-- Sezon şeridi (v0.99.65, İstişare 12 aylık pass): başlık kartı, iki şerit (ücretsiz açık, sezon kartı kilitli) -->
 <section class="ekran sayfa-ekran sekmeli askida pass-sayfa" id="ekPass" hidden>
-  <div class="sayfa-ust"><button type="button" class="ps-geri" id="passGeri" aria-label="Bugün'e dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#15112a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="passBaslik">Sezon</h2></div>
+  <div class="sayfa-ust"><button type="button" class="ps-geri" id="passGeri" aria-label="Bugün'e dön"><i data-iks="h-geri" data-boy="20"></i></button><h2 id="passBaslik">Sezon</h2></div>
   <div class="sayfa-ic" id="passIc"></div>
 </section>
 
@@ -346,7 +346,7 @@
       <div class="pr-kimlik">
         <span class="avatar pr-avatar" id="prAvatar" aria-hidden="true"></span>
         <div class="pr-ad"><span class="pr-ad-satir"><img class="pr-rozet-ik" id="prRozet" alt="" hidden><b id="pAd" data-dil-yok>Tırmanıcı</b></span><span id="pHesap">Misafir · bu cihaz</span></div>
-        <button type="button" class="pr-duzenle" id="prAdBtn" aria-label="Adını değiştir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="#ffe066" stroke="#15112a" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="#15112a" stroke-width="2.2"/></svg></button>
+        <button type="button" class="pr-duzenle" id="prAdBtn" aria-label="Adını değiştir"><i data-iks="h-kalem" data-boy="20"></i></button>
       </div>
       <div class="pr-rozetler"><span class="pr-rozet" id="prLig">Lig yok</span><span class="pr-rozet seri" id="prSeri">Seri 0 gün</span></div>
     </div>
@@ -449,17 +449,17 @@
     <button type="button" class="ay-git" id="ipucuSifirBtn">Tanıtım kartlarını yeniden göster</button>
     <a class="ay-git" id="gizlilikBtn" href="privacy.html" target="_blank" rel="noopener">Gizlilik politikası</a>
     </div>
-    <p class="surum">Hoook v0.99.167 · prototip · Funday Morning Games</p>
+    <p class="surum">Hoook v0.99.168 · prototip · Funday Morning Games</p>
   </div>
 </section>
 
 <!-- Alt gezinme (v0.75): Market · Koleksiyon · OYNA · Yarışma · Profil (başparmak bölgesinde; OYNA ortada ve büyük) -->
 <nav class="alt-menu" id="altMenu" aria-label="Ana gezinme" hidden>
-  <button type="button" data-sekme="ekDolap" data-mod="market"><i class="nokta" id="marketNokta" hidden></i><span class="am-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9.2a.8.8 0 0 1-.8.8H4.8a.8.8 0 0 1-.8-.8z" fill="#fff4dc" stroke="#1a0f2e" stroke-width="2" stroke-linejoin="round"/><rect x="9.6" y="14.4" width="4.8" height="6.6" rx=".8" fill="#ff6fa8" stroke="#1a0f2e" stroke-width="1.8"/><path d="M2.6 9.6L4.6 3.6h14.8l2 6c0 1.5-1.2 2.6-2.6 2.6s-2.5-1.1-2.5-2.4c0 1.3-1.1 2.4-2.6 2.4s-2.5-1.1-2.6-2.4c0 1.3-1.1 2.4-2.5 2.4S8 11.1 8 9.8c0 1.3-1.2 2.4-2.7 2.4-1.5 0-2.7-1.1-2.7-2.6z" fill="#ff7a2f" stroke="#1a0f2e" stroke-width="2" stroke-linejoin="round"/><path d="M9.6 3.8L8.7 9.6M14.4 3.8l.9 5.8" stroke="#fff" stroke-width="1.6"/></svg></span><span>Market</span></button>
-  <button type="button" data-sekme="ekKoleksiyon"><span class="am-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 3.6L3 6.6l2.3 4.4 2.3-1.1v10.6h8.8V9.9l2.3 1.1L21 6.6l-5.2-3c-.6 1.6-2.1 2.6-3.8 2.6s-3.2-1-3.8-2.6z" fill="#5ec8ff" stroke="#1a0f2e" stroke-width="2" stroke-linejoin="round"/><path d="M12 10.6l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="#ffe066" stroke="#1a0f2e" stroke-width="1.3" stroke-linejoin="round"/></svg></span><span>Koleksiyon</span></button>
-  <button type="button" data-sekme="ekAna" class="oyna-sekme"><span class="am-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 4.6v14.8c0 .9 1 1.4 1.7.9l10.3-7.4c.6-.4.6-1.4 0-1.8L9.9 3.7c-.7-.5-1.7 0-1.7.9z" fill="#fff" stroke="#1a0f2e" stroke-width="2.2" stroke-linejoin="round"/></svg></span><span>OYNA</span><i class="nokta" id="gorevNokta" hidden></i></button>
-  <button type="button" data-sekme="ekYarisma"><span class="am-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.4H4.3a3.1 3.1 0 0 0 3.4 4.8M17 5.4h2.7a3.1 3.1 0 0 1-3.4 4.8" fill="none" stroke="#1a0f2e" stroke-width="2"/><path d="M7 3.4h10v5.2a5 5 0 0 1-10 0z" fill="#ffd23f" stroke="#1a0f2e" stroke-width="2" stroke-linejoin="round"/><path d="M10.6 13.4h2.8v3h-2.8z" fill="#ffd23f" stroke="#1a0f2e" stroke-width="1.8"/><rect x="7" y="16.4" width="10" height="4.4" rx="1.2" fill="#a2693a" stroke="#1a0f2e" stroke-width="2"/><path d="M9.4 5.4v2.8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></span><span>Yarışma</span></button>
-  <button type="button" data-sekme="ekProfil"><span class="am-ik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 21c.6-4.7 3.9-7.4 8.2-7.4s7.6 2.7 8.2 7.4z" fill="#5fd38d" stroke="#1a0f2e" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="8.4" r="4.5" fill="#fff4dc" stroke="#1a0f2e" stroke-width="2"/><circle cx="10.4" cy="8.3" r=".9" fill="#1a0f2e"/><circle cx="13.6" cy="8.3" r=".9" fill="#1a0f2e"/></svg></span><span>Profil</span></button>
+  <button type="button" data-sekme="ekDolap" data-mod="market"><i class="nokta" id="marketNokta" hidden></i><span class="am-ik"><i data-iks="h-market"></i></span><span>Market</span></button>
+  <button type="button" data-sekme="ekKoleksiyon"><span class="am-ik"><i data-iks="h-dolap"></i></span><span>Koleksiyon</span></button>
+  <button type="button" data-sekme="ekAna" class="oyna-sekme"><span class="am-ik"><i data-iks="h-oyna"></i></span><span>OYNA</span><i class="nokta" id="gorevNokta" hidden></i></button>
+  <button type="button" data-sekme="ekYarisma"><span class="am-ik"><i data-iks="h-kupa"></i></span><span>Yarışma</span></button>
+  <button type="button" data-sekme="ekProfil"><span class="am-ik"><i data-iks="h-profil"></i></span><span>Profil</span></button>
 </nav>
 
 <!-- Pencereler (v0.90, İstişare 5 Aşama 3): yukarıdan iki iple inen pano; kapanınca yukarı çekilir -->
@@ -543,7 +543,7 @@
         <div class="aski kap-aski"><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i><button type="button" class="kap-sec k-ranked" id="kapRankedBtn"><span class="ks-rank-bas"><span class="ks-rozet" id="kapRankRozet" hidden></span><b>Ranked</b></span><span class="ks-rank" id="kapRankBilgi" hidden><em id="kapRankAd"></em><span class="kr-cubuk"><i id="kapRankDolu"></i></span></span><small id="kapRankedAlt"></small><span class="acl-ilerle" id="kapRankedIlerle" hidden><span class="kr-cubuk"><i id="kapRankedDolu"></i></span><b id="kapRankedOran"></b></span></button></div>
       </div>
       <!-- v0.99.42 arkadaş odası (Görev 5a): bu sürümde yalnız yerel sunucuyla görünür (?online=yerel) -->
-      <div class="aski kap-aski kap-ark-aski" id="kapArkAski" hidden><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i><button type="button" class="kap-sec k-arkadas" id="kapArkadasBtn"><svg class="ka-ik" viewBox="0 0 40 28" aria-hidden="true"><circle cx="13" cy="9" r="6" fill="#ff7a2f" stroke="#15112a" stroke-width="2.4"/><path d="M3 26c0-6 4.5-9.5 10-9.5s10 3.5 10 9.5z" fill="#ff7a2f" stroke="#15112a" stroke-width="2.4" stroke-linejoin="round"/><circle cx="27" cy="9" r="6" fill="#5ec8ff" stroke="#15112a" stroke-width="2.4"/><path d="M17 26c0-6 4.5-9.5 10-9.5s10 3.5 10 9.5z" fill="#5ec8ff" stroke="#15112a" stroke-width="2.4" stroke-linejoin="round"/></svg><span class="ka-yazi"><b>Arkadaşla</b><small>oda kur ya da koda katıl</small></span></button></div>
+      <div class="aski kap-aski kap-ark-aski" id="kapArkAski" hidden><i class="aski-ip" aria-hidden="true"></i><i class="cengel" aria-hidden="true"></i><button type="button" class="kap-sec k-arkadas" id="kapArkadasBtn"><i data-iks="h-arkadas"></i><span class="ka-yazi"><b>Arkadaşla</b><small>oda kur ya da koda katıl</small></span></button></div>
       <p class="kap-sezon" id="kapSezon" hidden></p>
       <p class="kap-altin-bilgi" id="kapAltinBilgi"></p>
       <button type="button" class="metin-btn" id="kapKapat">Kapat</button>
@@ -587,7 +587,7 @@
 <div class="katman-ust pano" id="altinKatman" hidden role="dialog" aria-modal="true" aria-labelledby="altinBaslik">
   <div class="kart altin-kart">
     <h2 class="pano-tabela" id="altinBaslik">Altın</h2>
-    <div class="altin-buyuk" aria-hidden="true"><svg data-ike="altin" data-ike-boy="48" class="ik ik-sikke" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.6" r="8.6" fill="#15112a"/><circle cx="12" cy="11.6" r="8.2" fill="#e8961c" stroke="#15112a" stroke-width="2.2"/><circle cx="12" cy="11.6" r="5.2" fill="#ffd24a"/><path d="M10.4 8.6v6M13.6 8.6v6" stroke="#e8961c" stroke-width="1.6" stroke-linecap="round"/><rect x="8.2" y="7.4" width="2" height="2" fill="#fff6c8"/></svg><b id="altinKartSayi">0</b></div>
+    <div class="altin-buyuk" aria-hidden="true"><i data-iks="e-altin" data-boy="48"></i><b id="altinKartSayi">0</b></div>
     <p class="pano-bilgi" id="altinMetin"></p>
     <p class="altin-bugun" id="altinBugun"></p>
     <button type="button" class="ana buyuk genis g-dugme" id="altinTamam">Tamam</button>
@@ -665,48 +665,48 @@
 <!-- Kapalı deneme bildirimi (v0.99.86, Görev 24): ?deneme= ile gelen cihazda menü ekranlarında, "Tamam"a basılana kadar; oyunu durdurmaz -->
 <div class="deneme-not" id="denemeNot" role="status" hidden><p>Bu bir deneme sürümü; anonim oynanış sayıları toplanır</p><button type="button" id="denemeNotKapat">Tamam</button></div>
 
-<script src="js/dil/en.js?v=0.99.167"></script>
-<script src="js/dil.js?v=0.99.167"></script>
-<script src="js/engine.js?v=0.99.167"></script>
-<script src="js/levels.js?v=0.99.167"></script>
-<script src="js/bolumler.js?v=0.99.167"></script>
-<script src="js/pilot.js?v=0.99.167"></script>
-<script src="js/uyarlama.js?v=0.99.167"></script>
-<script src="js/gen.js?v=0.99.167"></script>
-<script src="js/sarnic.js?v=0.99.167"></script>
-<script src="js/kapisma-ag.js?v=0.99.167"></script>
-<script src="js/yaris-parca.js?v=0.99.167"></script>
-<script src="js/yaris.js?v=0.99.167"></script>
-<script src="js/ogretim.js?v=0.99.167"></script>
-<script src="js/kayit.js?v=0.99.167"></script>
-<script src="js/kapisma.js?v=0.99.167"></script>
-<script src="js/rank.js?v=0.99.167"></script>
-<script src="js/odul.js?v=0.99.167"></script>
-<script src="js/gorevler.js?v=0.99.167"></script>
-<script src="js/ekonomi.js?v=0.99.167"></script>
-<script src="js/pass.js?v=0.99.167"></script>
-<script src="js/istatistik.js?v=0.99.167"></script>
-<script src="js/muzik.js?v=0.99.167"></script>
-<script src="js/notlar.js?v=0.99.167"></script>
-<script src="js/hayalet.js?v=0.99.167"></script>
-<script src="js/online.js?v=0.99.167"></script>
-<script src="js/oda.js?v=0.99.167"></script>
-<script src="js/karakter.js?v=0.99.167"></script>
-<script src="js/odul-ciz.js?v=0.99.167"></script>
-<script src="js/gecis.js?v=0.99.167"></script>
-<script src="js/ikon.js?v=0.99.167"></script>
-<script src="js/reklam.js?v=0.99.167"></script>
-<script src="js/paket.js?v=0.99.167"></script>
-<script src="js/tanitim.js?v=0.99.167"></script>
-<script src="js/sira.js?v=0.99.167"></script>
-<script src="js/hesap.js?v=0.99.167"></script>
-<script src="js/game.js?v=0.99.167"></script>
-<script src="js/screens.js?v=0.99.167"></script>
-<script src="js/hesap-ekran.js?v=0.99.167"></script>
-<script src="js/takim.js?v=0.99.167"></script>
-<script src="js/takim-his.js?v=0.99.167"></script>
-<script src="js/arkadas.js?v=0.99.167"></script>
-<script src="js/canli.js?v=0.99.167"></script>
-<script src="js/olcum.js?v=0.99.167"></script>
+<script src="js/dil/en.js?v=0.99.168"></script>
+<script src="js/dil.js?v=0.99.168"></script>
+<script src="js/engine.js?v=0.99.168"></script>
+<script src="js/levels.js?v=0.99.168"></script>
+<script src="js/bolumler.js?v=0.99.168"></script>
+<script src="js/pilot.js?v=0.99.168"></script>
+<script src="js/uyarlama.js?v=0.99.168"></script>
+<script src="js/gen.js?v=0.99.168"></script>
+<script src="js/sarnic.js?v=0.99.168"></script>
+<script src="js/kapisma-ag.js?v=0.99.168"></script>
+<script src="js/yaris-parca.js?v=0.99.168"></script>
+<script src="js/yaris.js?v=0.99.168"></script>
+<script src="js/ogretim.js?v=0.99.168"></script>
+<script src="js/kayit.js?v=0.99.168"></script>
+<script src="js/kapisma.js?v=0.99.168"></script>
+<script src="js/rank.js?v=0.99.168"></script>
+<script src="js/odul.js?v=0.99.168"></script>
+<script src="js/gorevler.js?v=0.99.168"></script>
+<script src="js/ekonomi.js?v=0.99.168"></script>
+<script src="js/pass.js?v=0.99.168"></script>
+<script src="js/istatistik.js?v=0.99.168"></script>
+<script src="js/muzik.js?v=0.99.168"></script>
+<script src="js/notlar.js?v=0.99.168"></script>
+<script src="js/hayalet.js?v=0.99.168"></script>
+<script src="js/online.js?v=0.99.168"></script>
+<script src="js/oda.js?v=0.99.168"></script>
+<script src="js/karakter.js?v=0.99.168"></script>
+<script src="js/odul-ciz.js?v=0.99.168"></script>
+<script src="js/gecis.js?v=0.99.168"></script>
+<script src="js/ikon.js?v=0.99.168"></script>
+<script src="js/reklam.js?v=0.99.168"></script>
+<script src="js/paket.js?v=0.99.168"></script>
+<script src="js/tanitim.js?v=0.99.168"></script>
+<script src="js/sira.js?v=0.99.168"></script>
+<script src="js/hesap.js?v=0.99.168"></script>
+<script src="js/game.js?v=0.99.168"></script>
+<script src="js/screens.js?v=0.99.168"></script>
+<script src="js/hesap-ekran.js?v=0.99.168"></script>
+<script src="js/takim.js?v=0.99.168"></script>
+<script src="js/takim-his.js?v=0.99.168"></script>
+<script src="js/arkadas.js?v=0.99.168"></script>
+<script src="js/canli.js?v=0.99.168"></script>
+<script src="js/olcum.js?v=0.99.168"></script>
 </body>
 </html>

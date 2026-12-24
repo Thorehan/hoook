@@ -18,7 +18,7 @@
   function takim() { var T = window.KuyuTakim; return T && T.ACIK ? T : null; } // Askıda takımı, yalnız ?takim=1 (js/takim.js bu dosyadan sonra yüklenir)
   function his() { var T = takim(); return T && T.his || null; } // v0.99.160: takımın sesi ve dokunuşu (js/takim-his.js); yoksa bugünkü sesler
   var IK = window.KuyuIkon; // v0.90: çizilmiş SVG ikonlar (js/ikon.js), yazı simgeleri yerine
-  function yildizTekrar(n) { var h = ''; for (var i = 0; i < n; i++) h += IK.svg('yildiz'); return h; }
+  function yildizTekrar(n) { var h = ''; for (var i = 0; i < n; i++) h += IK.svg('yildiz', '', 18); return h; }
 
   // v0.99.15: çeviri yardımcısı (js/dil.js; yoksa Türkçe, yer tutucular doldurulur)
   function yerKod() { return window.KuyuDil && window.KuyuDil.aktif() !== 'tr' ? 'en-US' : 'tr-TR'; }
@@ -71,7 +71,7 @@
         el.classList.toggle('oz-kilit', !acik);
         var ik = el.querySelector(':scope > .oz-kilit-ik');
         // v0.99.41 açılış yolu (c): kilit rozetinde bölüm numarası
-        if (!acik && !ik) el.insertAdjacentHTML('beforeend', '<span class="oz-kilit-ik sayili" aria-hidden="true">' + IK.svg('kilit') + '<b>' + acilisBul(o[0]).n + '</b></span>');
+        if (!acik && !ik) el.insertAdjacentHTML('beforeend', '<span class="oz-kilit-ik sayili" aria-hidden="true">' + IK.svg('kilit', '', 18) + '<b>' + acilisBul(o[0]).n + '</b></span>');
         if (acik && ik) ik.remove();
         if (!acik) el.setAttribute('aria-description', tx('{n}. bölümü geçince açılır', { n: acilisBul(o[0]).n })); else el.removeAttribute('aria-description');
       });
@@ -109,9 +109,9 @@
   // v0.99.51 (iki yol, Fable 06/12): Sarnıç'ın açılışı 83. Kademeden bağımsız (eski "hepsi açık" kayıt da görür), yalnız Sarnıç yayındayken.
   // ACILIS listesinde değil (ozAcik/kademe kuralları ona uymaz); hap, tabela, bölüm sayfası ve sonuç satırı ayrıca bakar.
   var SARNIC_ACL = { id: 'sarnic', n: 83, ad: 'Sarnıç' };
-  var SU_IK = '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8C9 7.4 6.2 10.6 6.2 14.4a5.8 5.8 0 0 0 11.6 0C17.8 10.6 15 7.4 12 2.8z" fill="#6fe3d3" stroke="#15112a" stroke-width="2.3" stroke-linejoin="round"/><path d="M9.4 14.6a2.7 2.7 0 0 0 2.4 2.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
-  var KUYU_IK = '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14v11.5H5z" fill="#b98a5a" stroke="#15112a" stroke-width="2.3" stroke-linejoin="round"/><path d="M5 13.2h14M9.6 9v4.2M14.4 13.2v4.6M9.6 17.8v2.7" stroke="#15112a" stroke-width="1.8"/><path d="M3.5 9h17M12 3.4v5.6" stroke="#15112a" stroke-width="2.3" stroke-linecap="round"/></svg>';
-  var DEGIS_IK = '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h12.5M14 5l3.5 3.5L14 12M19 15.5H6.5M10 12l-3.5 3.5L10 19" fill="none" stroke="#15112a" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 8.5h12.5M14 5l3.5 3.5L14 12M19 15.5H6.5M10 12l-3.5 3.5L10 19" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var SU_IK = IK.al('s-su');
+  var KUYU_IK = IK.al('s-kuyu');
+  var DEGIS_IK = IK.al('s-degis');
   function sarnicYayin() { return !!(G.sarnicYayin && G.sarnicYayin()); }
   function sarnicBekliyor() { var b = (save().best || {})[SARNIC_ACL.n]; return sarnicYayin() && !(b && b.done); } // yayında ve 83 geçilmedi
   var ACL_IK = { market: 'atesbocegi', gorev: 'tik', yarisma: 'metre', kutu: 'hediye' };
@@ -185,7 +185,7 @@
     var yan = aclYanlar[n] != null ? { sag: !aclYanlar[n] } : hrYan(n, W, 44, 36);
     if (yan.x == null) yan.x = Math.max(34, Math.min(W - 34, k.x + (yan.sag ? 1 : -1) * (hrYaricap(n) + 40)));
     return '<div class="ogr-isaret" data-n="' + n + '" style="left:' + Math.round(yan.x) + 'px;top:' + (hrUstten(k.y) - 20) + 'px;--e:' + (yan.sag ? 3 : -3) + 'deg" aria-hidden="true">' +
-      '<div class="ogr-k">' + IK.svg(YENI_IS[n]) + '<b>' + IK.svg('yeni') + tx('Yeni') + '</b></div></div>';
+      '<div class="ogr-k">' + IK.svg(YENI_IS[n]) + '<b>' + IK.svg('yeni', '', 18) + tx('Yeni') + '</b></div></div>';
   }
   // b) haritada kirişin altında küçük hap: "Ranked'e 3 bölüm" (son 3 bölümde sarı, sarıya döndüğü ilk görüşte bir kez salınır)
   function aclHap() {
@@ -546,7 +546,7 @@
     $('ekAna').classList.toggle('altinli', hap); // 360 px: ad hapında yalnız yüz, ateşböceği hapında "+" yok
     var ga = $('yanGunlukAltin');
     if (hap) { $('toplamAltin').textContent = A.bakiye; $('altinBtn').setAttribute('aria-label', tx('Altın: {n} · ne işe yarar', { n: A.bakiye })); }
-    if (altinAc) { ga.innerHTML = IK.svg('sikke') + tx('bugün {a}/{b}', { a: A.bugun, b: A.tavan }); ga.hidden = false; }
+    if (altinAc) { ga.innerHTML = IK.svg('sikke', '', 18) + tx('bugün {a}/{b}', { a: A.bugun, b: A.tavan }); ga.hidden = false; }
     else ga.hidden = true;
     rankEtiket();
   }
@@ -574,7 +574,7 @@
     $('kapRankRozet').innerHTML = IK.rozet(R.k);
     $('kapRankAd').textContent = R.ad + ' · ' + R.puan;
     $('kapRankDolu').style.width = (R.oran * 100).toFixed(1) + '%';
-    $('kapSezon').innerHTML = '<span>' + sezonYazi(R) + '</span><span class="ks-odul">' + IK.svg('sikke') + tx('Sezon ödülü: {k} {n}', { k: window.KuyuRank.KADEMELER[R.enIyi].ad, n: R.odul }) + '</span>';
+    $('kapSezon').innerHTML = '<span>' + sezonYazi(R) + '</span><span class="ks-odul">' + IK.svg('sikke', '', 18) + tx('Sezon ödülü: {k} {n}', { k: window.KuyuRank.KADEMELER[R.enIyi].ad, n: R.odul }) + '</span>';
     $('kapSezon').classList.toggle('son', R.kalan <= 3);
   }
   // Profil'de Kapışma kartı (gizli güç gösterilmez)
@@ -704,11 +704,11 @@
   function kapDoldur() {
     var rOk = ozAcik('ranked');
     var rA = acilisBul('ranked'), rG = Math.max(0, Math.min(nextLevel() - 1, rA.n));
-    $('kapRankedAlt').innerHTML = rOk ? IK.svg('sikke') + tx('{n} altın', { n: 10 }) : IK.svg('kilit') + tx('{n}. bölümde açılır', { n: rA.n });
+    $('kapRankedAlt').innerHTML = rOk ? IK.svg('sikke', '', 18) + tx('{n} altın', { n: 10 }) : IK.svg('kilit', '', 18) + tx('{n}. bölümde açılır', { n: rA.n });
     // v0.99.41 açılış yolu (c): kilitli Ranked kartında ilerleme çubuğu (gri kartta sarı kalır)
     $('kapRankedIlerle').hidden = rOk;
     if (!rOk) { $('kapRankedDolu').style.width = Math.round(rG / rA.n * 100) + '%'; $('kapRankedOran').textContent = rG + '/' + rA.n; }
-    if (rOk) { var A = G.altin(); $('kapAltinBilgi').innerHTML = IK.svg('sikke') + tx('Altının: {n} · kazanan {k} alır', { n: A.bakiye, k: A.kazanc }); }
+    if (rOk) { var A = G.altin(); $('kapAltinBilgi').innerHTML = IK.svg('sikke', '', 18) + tx('Altının: {n} · kazanan {k} alır', { n: A.bakiye, k: A.kazanc }); }
     else $('kapAltinBilgi').textContent = tx('Ranked\'te giriş altınla; kazanan potu alır.');
     rankSayfa();
     var son = G.kapSon ? G.kapSon() : null, h = '';
@@ -858,7 +858,7 @@
   // Ana ekrana yeni öğe yok: "Bugün" kartının köşesinde basamak rozeti (ödül hazırsa sarı, salınır; kırmızı nokta yerine),
   // Bugün sayfasının üstünde sezon satırı, ayrı şerit sayfası (ekPass), kilitli sezon kartı, ana ekranda üstten inen basamak
   // etiketi, rank ödülüyle tek sezon sonu kartı. Kademeli açılışta Görevler'le (5. bölüm) açılır. Yükleniyor yok (yerel kayıt).
-  var KAR_SVG = '<svg class="ps-kar" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#15112a" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g><g stroke="#bfeaff" stroke-width="1.2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g></svg>';
+  var KAR_SVG = IK.al('kar');
   function yay(oran, boy, kal, renk) {
     var r = boy / 2 - kal / 2, c = 2 * Math.PI * r, o = Math.max(0, Math.min(1, oran || 0));
     return '<svg class="ps-yay" viewBox="0 0 ' + boy + ' ' + boy + '" aria-hidden="true"><circle cx="' + boy / 2 + '" cy="' + boy / 2 + '" r="' + r + '" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="' + kal + '"/>' +
@@ -924,7 +924,7 @@
     h += '<div class="ps-bas"><div class="ps-bas-ust"><span class="ps-halka buyuk">' + yay(d.basamak / d.adet, 52, 5) + '<b>' + d.basamak + '</b></span><span class="ps-bas-yazi"><h3>' + tx(d.ad) + '</h3><small>' + ust + '</small></span>' + KAR_SVG + '</div>' +
       '<div class="ps-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + d.bedel + '" aria-valuenow="' + d.icinde + '"><i style="width:' + (d.oran * 100).toFixed(1) + '%"></i><span>' + (d.tamam ? tx('Şerit tamam · {n} PP', { n: d.pp }) : tx('{a} / {b} PP', { a: d.icinde, b: d.bedel })) + '</span></div>' +
       '<div class="ps-kaynak">' + (d.pp === 0 ? '<span class="ilk">' + tx('Bugün bir görev yap: +{n} PP', { n: P.gorev[0] }) + '</span>' : '') + haplar.map(function (x) { return '<span>' + x[0] + ' <b>' + x[1] + '</b></span>'; }).join('') + '</div></div>';
-    h += '<div class="ps-sutun"><span class="u">' + tx('Ücretsiz') + '</span><i></i><button type="button" class="p" id="passSutunP">' + IK.svg('kilit') + tx(d.onSezon ? 'Ocak\'ta' : 'Sezon kartı') + '</button></div>';
+    h += '<div class="ps-sutun"><span class="u">' + tx('Ücretsiz') + '</span><i></i><button type="button" class="p" id="passSutunP">' + IK.svg('kilit', '', 18) + tx(d.onSezon ? 'Ocak\'ta' : 'Sezon kartı') + '</button></div>';
     h += '<div class="ps-serit" id="passSerit">';
     d.adimlar.forEach(function (a) {
       var al = a.gecti && !a.uAlindi, sinif = a.gecti ? 'gecti' : a.no === d.basamak + 1 ? 'siradaki' : 'gelecek';
@@ -933,7 +933,7 @@
           odulIc(a.u) + (a.uAlindi ? '<span class="ps-tik" aria-hidden="true">' + IK.svg('tik') + '</span>' : '') + (al ? '<em class="ps-al" aria-hidden="true">' + tx('AL') + '</em>' : '') + '</button>' +
         '<span class="ps-no" aria-hidden="true">' + a.no + '</span>' +
         (d.onSezon ? '<button type="button" class="ps-od p bos" data-p="' + a.no + '" aria-label="' + tx('Sezon kartı Ocak\'ta başlıyor') + '"><small>' + tx('Ocak\'ta') + '</small></button>'
-          : '<button type="button" class="ps-od p" data-p="' + a.no + '" aria-label="' + tx('{n}. basamak, sezon kartı: {o}, kilitli', { n: a.no, o: a.p.map(odulYazi).join(', ') }) + '">' + odulIc(a.p) + '<span class="ps-kil" aria-hidden="true">' + IK.svg('kilit') + '</span></button>') +
+          : '<button type="button" class="ps-od p" data-p="' + a.no + '" aria-label="' + tx('{n}. basamak, sezon kartı: {o}, kilitli', { n: a.no, o: a.p.map(odulYazi).join(', ') }) + '">' + odulIc(a.p) + '<span class="ps-kil" aria-hidden="true">' + IK.svg('kilit', '', 18) + '</span></button>') +
         '</div>';
     });
     h += '</div><p class="not">' + tx('Sezon ayın son günü biter; alınmayan ödüller kaybolmaz, sezon sonunda verilir. Pass puanı (PP) her moddan gelir, en çok görevlerden.') + ' ' + tx(d.onSezon ? 'Ocak\'ta 30 basamaklı ilk sezon ve sezon kartı başlıyor.' : 'Sezon kartı (ücretli şerit) mağaza sürümünde gelecek.') + '</p>';
@@ -1518,7 +1518,7 @@
   // Haftalık | Günlük. Üstte lig (ya da günün) kartı; ilk 3 kancalara asılı etiketler, 4–50 şeritler.
   // Senin satırın altta hep görünür (50 dışındaysan da); dokununca listede kendi yerine kayar. Durumlar: yükleniyor, boş, hata, kapalı.
   var tabloTur = 'haftalik', tabloIstek = 0, tabloBen = null;
-  var KANCA_SVG = '<svg viewBox="0 0 40 64" aria-hidden="true"><path d="M20 2v30a10 10 0 1 1-10 10" fill="none" stroke="#15112a" stroke-width="9" stroke-linecap="round"/><path d="M20 2v30a10 10 0 1 1-10 10" fill="none" stroke="#d9dde0" stroke-width="4.5" stroke-linecap="round"/><path d="M10 42l-4-5" stroke="#15112a" stroke-width="9" stroke-linecap="round"/><path d="M10 42l-4-5" stroke="#d9dde0" stroke-width="4.5" stroke-linecap="round"/></svg>';
+  var KANCA_SVG = IK.al('sr-kanca');
   function sayi(n) { return window.KuyuDil.sayi(n); }
   // v0.99.76: kullanıcı girdisi (oyuncu adı) sözlük çevirisinden geçmez (dil.js → data-dil-yok); "Deneme" adı İngilizcede "Tries" olmasın
   function adEl(ad) { var e = document.createElement('bdi'); e.setAttribute('data-dil-yok', ''); e.textContent = adYazi(ad); return e; }
@@ -1555,7 +1555,7 @@
       var oran = ust ? Math.max(0, Math.min(1, (hf.best - alt) / (ust - alt))) : 1;
       if (takim()) { takim().sayfa('lig', { hf: hf, oran: oran }); return; }
       k.className = 'sr-kart lig' + hf.lig;
-      k.innerHTML = '<span class="sr-rozet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6.2c0 4.6-3.3 8.3-8 9.8-4.7-1.5-8-5.2-8-9.8V5.5z"/><path class="yildiz" d="M12 7l1.5 3.1 3.4.4-2.5 2.3.7 3.4L12 14.5l-3.1 1.7.7-3.4-2.5-2.3 3.4-.4z"/></svg></span>' +
+      k.innerHTML = '<span class="sr-rozet" aria-hidden="true">' + IK.al('sr-lig') + '</span>' +
         '<span class="sr-kart-yazi"><small>Bu haftaki ligin</small><b>' + (hf.ligAd || 'Lig yok') + '</b>' +
         '<span class="sr-cubuk" aria-hidden="true"><i style="width:' + Math.round(oran * 100) + '%"></i></span>' +
         '<span>' + (hf.sonraki ? tx('{lig} ligine {p} puan', { lig: tx(hf.sonraki.ad), p: sayi(hf.sonraki.puan - hf.best) }) : tx('En üst lig')) + (hf.best ? ' · ' + tx('en iyin {p}', { p: sayi(hf.best) }) : '') + '</span></span>' +
@@ -1564,7 +1564,7 @@
       var di = G.dailyInfo();
       if (takim()) { takim().sayfa('lig', { di: di, en: di.best ? (di.hedef.bitis ? puanYazi('gunluk', di.best) : tx('{p} puan', { p: sayi(di.best) })) : tx('Henüz yok') }); return; }
       k.className = 'sr-kart gun';
-      k.innerHTML = '<span class="sr-rozet gun" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path class="cizgi" d="M3 10h18M8 3v4M16 3v4"/></svg></span>' +
+      k.innerHTML = '<span class="sr-rozet gun" aria-hidden="true">' + IK.al('sr-gun') + '</span>' +
         '<span class="sr-kart-yazi"><small>Bugünkü en iyin</small><b>' + (di.best ? (di.hedef.bitis ? puanYazi('gunluk', di.best) : tx('{p} puan', { p: sayi(di.best) })) : 'Henüz yok') + '</b>' +
         '<span class="sr-yildiz">' + [0, 1, 2].map(function (i) { return '<i class="' + (i < di.yildiz ? 'var' : '') + '">' + IK.svg('yildiz') + '</i>'; }).join('') + '</span>' +
         '<span>' + di.kural.ad + ' · ' + di.hedef.yazi + (di.streak ? ' · ' + tx('{n} gün seri', { n: di.streak }) : '') + '</span></span>' +
@@ -1772,13 +1772,13 @@
 
   // ---------- görevler ve başarımlar ----------
   var KADEME_AD = ['', 'Bronz', 'Gümüş', 'Altın'], ZORLUK = ['Kolay', 'Orta', 'Zor'], ODUL = [5, 10, 15]; // ateşböceği
-  var ROZET = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6.2" fill="currentColor" opacity=".22"/><circle cx="12" cy="9" r="6.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.6 14l-1.6 7.5L12 19l5 2.5-1.6-7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  var ROZET = IK.al('b-rozet');
   function openTasks() { renderTasks(); renderBugun(); show('ekGorevler'); $('ekGorevler').scrollTop = 0; }
   function renderGirisSatir() {
     var gd = G.giris();
     $('girisSatir').innerHTML = '<i class="ikon-ates" aria-hidden="true"></i><span><b>' + tx('Günlük giriş · {n}. gün', { n: gd.gun + 1 }) + '</b><small>' +
       tx(gd.hazir ? 'Bugünün ödülü {n} ateşböceği' : 'Bugün alındı · yarın {n} ateşböceği', { n: gd.odul }) + '</small></span>' +
-      (gd.hazir ? '<button type="button" class="ana g-al" id="girisSatirBtn">Aç</button>' : '<span class="g-alindi" aria-label="' + tx('alındı') + '">' + IK.svg('tik') + '</span>');
+      (gd.hazir ? '<button type="button" class="ana g-al" id="girisSatirBtn">Aç</button>' : '<span class="g-alindi" aria-label="' + tx('alındı') + '">' + IK.svg('tik', '', 18) + '</span>');
     var b = $('girisSatirBtn'); if (b) b.onclick = openGiris; if (window.KuyuTakim) window.KuyuTakim.sayfa('giris');
   }
   function renderTasks() {
@@ -1787,9 +1787,9 @@
     $('gorevSure').textContent = tx('yenisi {t} sonra', { t: zm((hh ? hh + ' sa ' : '') + mm + ' dk') });
     $('gorevListe').innerHTML = G.gorevler().map(function (m, i) {
       var pct = Math.round(m.prog / m.target * 100), text = window.KuyuGorev.missionText(m);
-      var sag = m.claimed ? '<span class="g-alindi">' + IK.svg('tik') + 'Alındı</span>'
+      var sag = m.claimed ? '<span class="g-alindi">' + IK.svg('tik', '', 18) + 'Alındı</span>'
         : m.done ? '<span class="g-al-ikili"><button type="button" class="ana g-al" data-al="' + i + '">' + tx('Al +{n}', { n: ODUL[m.tier] }) + '</button>' +
-          '<button type="button" class="g-al video-btn" data-al2="' + i + '" aria-label="' + tx('Video izle, {n} ateşböceği al', { n: ODUL[m.tier] * 2 }) + '">' + IK.svg('video') + '+' + ODUL[m.tier] * 2 + '</button></span>'
+          '<button type="button" class="g-al video-btn" data-al2="' + i + '" aria-label="' + tx('Video izle, {n} ateşböceği al', { n: ODUL[m.tier] * 2 }) + '">' + IK.svg('video', '', 18) + '+' + ODUL[m.tier] * 2 + '</button></span>'
         : '<span class="g-odul"><i class="ikon-ates" aria-hidden="true"></i>' + ODUL[m.tier] + '</span>';
       return '<div class="gorev' + (m.done ? ' tamam' : '') + (m.claimed ? ' alindi' : '') + '">' +
         '<div class="g-ic"><small class="g-zor z' + m.tier + '">' + tx(ZORLUK[m.tier]) + '</small><b>' + text + '</b>' +
@@ -1950,7 +1950,7 @@
       h += '<div class="gun ' + durum + (i === 6 ? ' buyuk-gun' : '') + '" style="--e:' + egim + 'deg" aria-label="' + tx('{n}. gün', { n: i + 1 }) + ', ' + (i === 6 ? tx('kutu') : tx('{n} ateşböceği', { n: gd.takvim[i] })) +
         (durum === 'alindi' ? ', ' + tx('alındı') : durum === 'bugun' ? ', ' + tx('bugün') : durum === 'yarin' ? ', ' + tx('yarın') : '') + '"><small>' + tx('{n}. gün', { n: i + 1 }) + '</small>' +
         (i === 6 ? '<span class="kutu-cizim mini" aria-hidden="true"><i class="kc-kapak"></i><i class="kc-govde"></i></span>' : '<i class="ikon-ates" aria-hidden="true"></i>') + '<b>' + (i === 6 ? 'Kutu' : gd.takvim[i]) + '</b>' +
-        (durum === 'alindi' ? '<span class="gun-damga" aria-hidden="true">' + IK.svg('tik') + '</span>' : durum === 'bugun' ? '<em aria-hidden="true">BUGÜN</em>' : durum === 'yarin' ? '<em aria-hidden="true">YARIN</em>' : '') + '</div>';
+        (durum === 'alindi' ? '<span class="gun-damga" aria-hidden="true">' + IK.svg('tik', '', 18) + '</span>' : durum === 'bugun' ? '<em aria-hidden="true">BUGÜN</em>' : durum === 'yarin' ? '<em aria-hidden="true">YARIN</em>' : '') + '</div>';
     }
     $('girisTakvim').innerHTML = h;
     var kutuGunu = G.girisKutuMu && G.girisKutuMu(); // v0.96: 7. gün ateşböceği yerine kutu
@@ -1995,21 +1995,10 @@
   // v0.97: resim nadirlik renginde mini çerçevede; köşedeki taş sayısı nadirliği renksiz de söyler (Nadir 1, Destansı 2, Efsane 3).
   // Yeni gelen ürünün köşesinde "yeni" rozeti (ürün sayfası açılınca silinir).
   var TAS = { baslangic: 0, sira: 0, nadir: 1, destansi: 2, efsane: 3 };
-  function yeniRozet(id) { return '<i class="m-yeni"' + (id ? ' id="' + id + '"' : '') + ' aria-hidden="true">' + IK.svg('yeni') + '</i>'; }
+  function yeniRozet(id) { return '<i class="m-yeni"' + (id ? ' id="' + id + '"' : '') + ' aria-hidden="true">' + IK.svg('yeni', '', 18) + '</i>'; }
   function cerceve(it, nad) { var t = ''; for (var i = 0; i < (TAS[nad] || 0); i++) t += '<i></i>'; return '<span class="m-cerceve"><img src="' + resim(it) + '" alt="">' + (t ? '<span class="m-taslar" aria-hidden="true">' + t + '</span>' : '') + '</span>'; }
   // v0.99.15: önerilenlerde (vitrin, haftanın ürünü) türü belli eden küçük ikon: karakter, renk, baş, yüz, sırt, kanca, ip, iz, alev
-  var TUR_IK = {
-    karakter: '<circle cx="12" cy="13" r="8" fill="#ff7a2f"/><circle cx="12" cy="12" r="3.2" fill="#fff"/><circle cx="12.6" cy="12.4" r="1.5" fill="#15112a"/>',
-    govde: '<path d="M12 3c3 4.5 6 7.6 6 11a6 6 0 0 1-12 0c0-3.4 3-6.5 6-11z" fill="#5ec8ff"/><path d="M9 14a3 3 0 0 0 3 3" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
-    bas: '<path d="M4 16c0-5 3.6-9 8-9s8 4 8 9z" fill="#9b6bff"/><rect x="2.5" y="15" width="19" height="3.4" rx="1.6" fill="#9b6bff"/>',
-    yuz: '<circle cx="8" cy="12" r="3.6" fill="none" stroke="#fff4dc" stroke-width="2.2"/><circle cx="16" cy="12" r="3.6" fill="none" stroke="#fff4dc" stroke-width="2.2"/><path d="M11.6 12h.8" stroke="#fff4dc" stroke-width="2.2"/>',
-    atki: '<path d="M5 5c4 2 10 2 14 0v4c-4 2-10 2-14 0z" fill="#ff6fa8"/><path d="M13 9l2 10h-4l1-10z" fill="#ff6fa8"/>',
-    kanca: '<path d="M12 3v10a4 4 0 1 1-4-4" fill="none" stroke="#fff4dc" stroke-width="2.4" stroke-linecap="round"/>',
-    ip: '<path d="M5 6c4 0 4 4 7 4s3-4 7-4M5 12c4 0 4 4 7 4s3-4 7-4" fill="none" stroke="#efe2c4" stroke-width="2.4" stroke-linecap="round"/>',
-    iz: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="#ffe066"/><circle cx="18" cy="18" r="1.6" fill="#ffe066"/>',
-    alev: '<path d="M12 3c2.5 3.5 5 5.8 5 9.5A5 5 0 0 1 7 12.5C7 10 8.6 8.4 9.6 7c.3 1.8 1 2.8 2 3.3C11.6 7.6 11.4 5.4 12 3z" fill="#ff7a2f"/>'
-  };
-  function turIkon(it) { var p = TUR_IK[it.tur]; return p ? '<svg class="m-tur" viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>' : ''; }
+  function turIkon(it) { return IK.turKucuk(it.tur); }
   function urunKart(it, ek, turGoster) {
     var EK = window.KuyuEkonomi, nad = EK.nadirlik(it), d = urunDurum(it), yeni = G.urunYeni(it.id);
     return '<button type="button" class="m-urun n-' + nad + (d.sinif === 'kilit' ? ' kilit' : '') + (yeni ? ' yeni' : '') + '" data-urun="' + it.id + '" aria-label="' + it.ad + (yeni ? ', ' + tx('yeni') : '') + ', ' + tx(EK.NADIRLIK[nad]) + ', ' + tx(d.metin.replace(/<[^>]+>/g, '')) + '">' +
@@ -2254,36 +2243,7 @@
   function ndRozet(it, cls) { var n = ndOf(it); return '<span class="nd nd-' + n + (cls ? ' ' + cls : '') + '">' + ndSvg(n) + ndAd(it).toLocaleUpperCase(yerKod()) + '</span>'; }
   function turAd(t) { return tx(window.KuyuEkonomi.TURLER[t]); }
   // tür ikonları: seçili sekmede E (konturlu dolu), edilgen D (tek çizgi, currentColor)
-  var TK = 'stroke="#1a0f2e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
-  var TUR_E = {
-    karakter: '<path d="M9.4 8.4c.3-2.4 1.4-3.8 2.6-5.4 1.2 1.6 2.3 3 2.6 5.4" fill="#ffb03f" ' + TK + '/><circle cx="12" cy="14.4" r="7" fill="#f26a3a" ' + TK + '/><circle cx="12" cy="13.6" r="3.1" fill="#fff" ' + TK + '/><circle cx="12.7" cy="12.8" r="1.4" fill="#1a1210"/>',
-    govde: '<path d="M12 3c3.2 4.4 6 7.4 6 10.8a6 6 0 0 1-12 0C6 10.4 8.8 7.4 12 3z" fill="#5ec8ff" ' + TK + '/><path d="M9.2 14.2a3 3 0 0 0 2.4 2.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
-    bas: '<path d="M5 15.6c0-5 3.2-8.4 7-8.4s7 3.4 7 8.4z" fill="#ff3b4e" ' + TK + '/><rect x="4" y="14.6" width="16" height="4.2" rx="2" fill="#fff" ' + TK + '/><circle cx="12" cy="5.8" r="2.1" fill="#fff" ' + TK + '/>',
-    yuz: '<path d="M6.4 11.2L2.6 10M17.6 11.2l3.8-1.2" fill="none" ' + TK + '/><rect x="6.2" y="7.4" width="11.6" height="10" rx="4.4" fill="#2a2140" ' + TK + '/><path d="M8.6 9.4l2.2 0-2 5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>',
-    atki: '<path d="M14 12.4l1.2 7.8 3.4-.8-1.6-7.6z" fill="#e2445c" ' + TK + '/><path d="M3.6 8.4c5.4 2.4 11.4 2.4 16.8 0v4.6c-5.4 2.4-11.4 2.4-16.8 0z" fill="#e2445c" ' + TK + '/>',
-    kanca: '<path d="M12 3.4v9.8a4.4 4.4 0 1 1-4.4-4.4" fill="none" stroke="#1a0f2e" stroke-width="5" stroke-linecap="round"/><path d="M12 3.4v9.8a4.4 4.4 0 1 1-4.4-4.4" fill="none" stroke="#f6ead2" stroke-width="2.2" stroke-linecap="round"/>',
-    ip: '<path d="M3.6 7.4c4.2 0 4.2 4 8.4 4s4.2-4 8.4-4M3.6 14.2c4.2 0 4.2 4 8.4 4s4.2-4 8.4-4" fill="none" stroke="#1a0f2e" stroke-width="4.6" stroke-linecap="round"/><path d="M3.6 7.4c4.2 0 4.2 4 8.4 4s4.2-4 8.4-4M3.6 14.2c4.2 0 4.2 4 8.4 4s4.2-4 8.4-4" fill="none" stroke="#e9dcc0" stroke-width="2.2" stroke-linecap="round"/>',
-    iz: '<path d="M3.4 20.4l5-5M6.8 21.6l3-3" stroke="#1a0f2e" stroke-width="4.2" stroke-linecap="round"/><path d="M3.4 20.4l5-5M6.8 21.6l3-3" stroke="#ffe066" stroke-width="2" stroke-linecap="round"/><path d="M14.6 3L16.15 7.47 20.88 7.56 17.11 10.42 18.48 14.94 14.6 12.24 10.72 14.94 12.09 10.42 8.32 7.56 13.05 7.47z" fill="#ffe066" ' + TK + '/>',
-    alev: '<path d="M12 2.8c2.8 3.6 5.6 6 5.6 9.8A5.6 5.6 0 0 1 6.4 12.6c0-2.6 1.8-4.4 2.8-5.8.3 2 1.1 3 2.2 3.6C11.6 7.8 11.3 5.2 12 2.8z" fill="#ff7a2f" ' + TK + '/><path d="M12 13c1.2 1.3 2 2.3 2 3.5a2 2 0 0 1-4 0c0-1.2.8-2.2 2-3.5z" fill="#ffe066"/>',
-    cerceve: '<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5" fill="#8fd6ff" ' + TK + '/><rect x="7.4" y="7.4" width="9.2" height="9.2" rx="3" fill="#241d3a" stroke="#1a0f2e" stroke-width="1.6"/>',
-    rozet: '<path d="M8.4 15.6l-1.6 6 3-1.4 2.2 2 .4-6.4M15.6 15.6l1.6 6-3-1.4" fill="#3b4fc4" ' + TK + '/><path d="M12 2.6l7 4v8l-7 4-7-4v-8z" fill="#ffcf3f" ' + TK + '/>'
-  };
-  var TUR_D = {
-    karakter: '<circle cx="12" cy="14" r="7"/><circle cx="12" cy="13.4" r="2.6"/><path d="M10 7.6c.4-1.8 1-3 2-4.4 1 1.4 1.6 2.6 2 4.4"/>',
-    govde: '<path d="M12 3c3.2 4.4 6 7.4 6 10.8a6 6 0 0 1-12 0C6 10.4 8.8 7.4 12 3z"/>', bas: '<path d="M5 15.6c0-5 3.2-8.4 7-8.4s7 3.4 7 8.4M4.4 15.6h15.2v3H4.4z"/>',
-    yuz: '<rect x="6.2" y="7.4" width="11.6" height="10" rx="4.4"/><path d="M6.2 11L2.6 10M17.8 11l3.6-1"/>', atki: '<path d="M3.6 8.4c5.4 2.4 11.4 2.4 16.8 0v4.6c-5.4 2.4-11.4 2.4-16.8 0zM14.4 13.6l1 6.4 2.8-.6-1.2-6.4"/>',
-    kanca: '<path d="M12 3.4v9.8a4.4 4.4 0 1 1-4.4-4.4"/>', ip: '<path d="M3.6 7.4c4.2 0 4.2 4 8.4 4s4.2-4 8.4-4M3.6 14.2c4.2 0 4.2 4 8.4 4s4.2-4 8.4-4"/>',
-    iz: '<path d="M3.4 20.4l5-5M6.8 21.6l3-3M14.6 3L16.15 7.47 20.88 7.56 17.11 10.42 18.48 14.94 14.6 12.24 10.72 14.94 12.09 10.42 8.32 7.56 13.05 7.47z"/>',
-    alev: '<path d="M12 2.8c2.8 3.6 5.6 6 5.6 9.8A5.6 5.6 0 0 1 6.4 12.6c0-2.6 1.8-4.4 2.8-5.8.3 2 1.1 3 2.2 3.6C11.6 7.8 11.3 5.2 12 2.8z"/>',
-    cerceve: '<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5"/><rect x="7.6" y="7.6" width="8.8" height="8.8" rx="2.6"/>', rozet: '<path d="M12 2.6l7 4v8l-7 4-7-4v-8z"/>'
-  };
-  if (OD) { // Kombo izi sekmesinin ikonu: fırlayan nokta ve üç kısa iz
-    TUR_D.kombo = '<circle cx="15.6" cy="8" r="4"/><path d="M10 11.4L4.6 16.8M12.6 14L8 19.4M8.6 8.6L5 11.8"/>'; TUR_E.kombo = '<circle cx="15.6" cy="8" r="4.6" fill="#ffb03f" ' + TK + '/><path d="M10 11.4L4.6 16.8M12.6 14L8 19.4M8.6 8.6L5 11.8" fill="none" stroke="#ffe08a" stroke-width="2.4" stroke-linecap="round"/>';
-  }
-  function turIk(t) {
-    return '<svg class="ik tik-d" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + (TUR_D[t] || '') + '</g></svg>' +
-      '<svg class="ik tik-e" viewBox="0 0 24 24" aria-hidden="true">' + (TUR_E[t] || '') + '</svg>';
-  }
+  function turIk(t) { return IK.tur(t); }
   function ikE(ad, boy) { return IK.e(ad, boy || 24) || IK.svg(ad); }
   // ürünün Market'teki durumu (urunDurum'un yeni görünüşü): fiyat hapı, kilit hapı ya da sende
   function durum3(it) {
@@ -2302,7 +2262,7 @@
   }
   function urunKart3(it, ind) {
     var st = durum3(it), n = ndOf(it), yeni = G.urunYeni(it.id);
-    var serit = ind && !st.sahip ? '<span class="m3-serit">' + (G.vitrinIndirimde(it.id) ? tx('%50 İNDİRİM') : ikE('video', 16) + tx('%{n}', { n: 50 })) + '</span>' : '';
+    var serit = ind && !st.sahip ? '<span class="m3-serit">' + (G.vitrinIndirimde(it.id) ? tx('%50 İNDİRİM') : ikE('video', 22) + tx('%{n}', { n: 50 })) + '</span>' : '';
     var aria = it.ad + (yeni ? ', ' + tx('yeni') : '') + ', ' + ndAd(it) + ', ' + turAd(it.tur) + ', ' + st.metin;
     return '<button type="button" class="g-kart m3-urun' + (st.sahip ? ' sahip' : '') + (st.kilit ? ' kilitli' : '') + '" data-urun="' + it.id + '" aria-label="' + aria.replace(/"/g, '&quot;') + '">' +
       (yeni ? '<i class="g-rozet-nokta m3-yeni" aria-hidden="true"></i>' : '') + serit +
@@ -2664,7 +2624,7 @@
   }
   function k3Kart(it) {
     var EK = window.KuyuEkonomi, sv = save(), has = sahipMi(it.id), on = kusOlan()[it.tur] === it.id, n = ndOf(it), sec = it.id === kolSecili, satilir = EK.satilir(it), yeni = has && kolYeniMi(it.id);
-    var neden = has ? '' : satilir && !G.satista(it.id) ? tx('HAFTASINDA') : satilir ? ikE('ates', 16) + G.fiyat(it.id) : k3KilitKisa(it);
+    var neden = has ? '' : satilir && !G.satista(it.id) ? tx('HAFTASINDA') : satilir ? ikE('ates', 22) + G.fiyat(it.id) : k3KilitKisa(it);
     var aria = tx(it.ad) + ', ' + ndAd(it) + ', ' + (on ? tx('kuşanıldı') : has ? tx('sende') : tx('kilitli') + (neden ? ' ' + neden.replace(/<[^>]+>/g, '') : '')) + (yeni ? ', ' + tx('yeni') : '');
     return '<button type="button" role="option" class="k3-kart' + (has ? '' : ' kilitli') + (on ? ' kusanili' : '') + '" data-kol-id="' + it.id + '" aria-selected="' + sec + '" aria-label="' + aria.replace(/"/g, '&quot;') + '">' +
       '<span class="k3-nd nd-' + n + '" aria-hidden="true">' + ndSvg(n) + '</span>' +
@@ -2961,13 +2921,13 @@
         dots += '<i class="m' + (b.perfect ? ' var' : '') + '"></i><i class="m' + (b.flow ? ' var' : '') + '"></i>';
         cards += '<button type="button" class="bkart' + (done ? ' gecildi' : '') + (full ? ' tam' : '') + (isNext ? ' siradaki' : '') + (kilitli ? ' kilitli' : '') + '" data-n="' + n + '"' +
           (isNext ? ' data-siradaki aria-current="true"' : '') + ' aria-label="' + tx('Bölüm {n}, {ad}', { n: n, ad: adOf(g.d) }) + (done ? ', ' + tx('geçildi, {y} yıldız', { y: g.y }) : kilitli ? ', ' + tx('kilitli') : '') + ', ' + tx('{a}/{b} hedef', { a: g.got, b: g.total }) + '">' +
-          '<span class="bk-ust"><span class="no">' + n + '</span>' + (kilitli ? '<span class="bk-kilit" aria-hidden="true">' + IK.svg('kilit') + '</span>' : kartIsaret(g, isNext)) + '</span>' +
+          '<span class="bk-ust"><span class="no">' + n + '</span>' + (kilitli ? '<span class="bk-kilit" aria-hidden="true">' + IK.svg('kilit', '', 18) + '</span>' : kartIsaret(g, isNext)) + '</span>' +
           '<b>' + adOf(g.d) + '</b><span class="rozet">' + dots + '</span></button>';
         shown++;
       }
       if (cards) {
         var pct = gTot ? Math.round(gGot / gTot * 100) : 0;
-        h += '<div class="bgrup" data-bolge="' + gr.bolge + '"><div class="bgrup-ust"><b>' + (gr.ad ? gr.ad.split(' · ').map(function (p) { return tx(p); }).join(' · ') + ' · ' : '') + gr.a + '–' + gr.b + '</b><span>' + tx('{a}/{b} geçildi', { a: gDone, b: gr.b - gr.a + 1 }) + ' · ' + gY + '/' + (gr.b - gr.a + 1) * 3 + IK.svg('yildiz') + '</span></div>' +
+        h += '<div class="bgrup" data-bolge="' + gr.bolge + '"><div class="bgrup-ust"><b>' + (gr.ad ? gr.ad.split(' · ').map(function (p) { return tx(p); }).join(' · ') + ' · ' : '') + gr.a + '–' + gr.b + '</b><span>' + tx('{a}/{b} geçildi', { a: gDone, b: gr.b - gr.a + 1 }) + ' · ' + gY + '/' + (gr.b - gr.a + 1) * 3 + IK.svg('yildiz', '', 14) + '</span></div>' +
           '<div class="cubuk ince" aria-hidden="true"><i style="width:' + pct + '%"></i></div><div class="liste">' + cards + '</div></div>';
       }
       ga = gr.b + 1;
@@ -2995,12 +2955,12 @@
   var hrKonum = {}, hrH = 0, hrCiraN = 1, hrRaf = 0, hrUcus = null, hrSavrulT = 0, hrSonW = 0, hrAcikN = 0;
   var HR_IK = {
     // v0.99.20: bölge tabelasının feneri (bölge bitince yanar)
-    fener: '<svg class="hr-bfener" viewBox="0 0 20 26" aria-hidden="true"><path d="M7 3h6M10 1v2" stroke="#15112a" stroke-width="2.2" stroke-linecap="round"/><path d="M5 6h10l-1 14H6z" fill="#ffd25a" stroke="#15112a" stroke-width="2.2" stroke-linejoin="round"/><path d="M4 22h12" stroke="#15112a" stroke-width="2.6" stroke-linecap="round"/><circle cx="10" cy="13" r="2.4" fill="#fff6d6"/></svg>',
+    fener: IK.al('hr-fener', { boy: 16 }),
     // v0.99.19: kraliçe ateşböceği tacı (dolu: alındı)
-    tac: '<svg class="hr-isaret tac" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 19l-1-10 6 5 4-8 4 8 6-5-1 10z" fill="#fff4dc" stroke="#15112a" stroke-width="2.4" stroke-linejoin="round"/></svg>',
-    tacDolu: '<svg class="hr-isaret tac" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 19l-1-10 6 5 4-8 4 8 6-5-1 10z" fill="#d7b8ff" stroke="#15112a" stroke-width="2.4" stroke-linejoin="round"/><circle cx="13" cy="15" r="1.8" fill="#fff"/></svg>',
-    gunes: '<svg class="hr-isaret" viewBox="0 0 26 26" aria-hidden="true"><g stroke-linecap="round"><path d="M13 2v3M13 21v3M2 13h3M21 13h3M5.2 5.2l2.1 2.1M18.7 18.7l2.1 2.1M5.2 20.8l2.1-2.1M18.7 7.3l2.1-2.1" stroke="#15112a" stroke-width="5"/><path d="M13 2v3M13 21v3M2 13h3M21 13h3M5.2 5.2l2.1 2.1M18.7 18.7l2.1 2.1M5.2 20.8l2.1-2.1M18.7 7.3l2.1-2.1" stroke="#ffe066" stroke-width="2.2"/></g><circle cx="13" cy="13" r="5.6" fill="#ffe066" stroke="#15112a" stroke-width="2.4"/></svg>',
-    kagit: '<svg class="hr-isaret" viewBox="0 0 26 26" aria-hidden="true"><path d="M5 4h12l4 4v14H5z" fill="#fff4dc" stroke="#15112a" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 11h8M9 15h8M9 19h5" stroke="#15112a" stroke-width="2" stroke-linecap="round"/></svg>'
+    tac: IK.al('hr-tac'),
+    tacDolu: IK.al('hr-tacDolu'),
+    gunes: IK.al('hr-gunes'),
+    kagit: IK.al('hr-kagit')
   };
   // v0.99.51 iki yol: harita bir yolu çizer (hrYol). Kuyu 1–166 (bugünkü), Sarnıç 167–206 (dört kısım). Sekmeler kirişte, "Hikâye" tabelasının yerinde.
   var hrYol = 'kuyu', HR_RENK_S = ['#11302c', '#14403a', '#17463f', '#1b4d46'];
@@ -3041,7 +3001,7 @@
       var ky = hrUstten(b.tabelaY + 30);
       h += '<div class="hr-bkiris" style="top:' + ky + 'px" aria-hidden="true"></div>';
       var yandi = G.i10 && gs[son].b.done; // v0.99.20 (İstişare 10): bölge bitince tabelada fener yanar
-      h += '<div class="hr-btabela' + (yandi ? ' yandi' : '') + '" data-bolge="' + (b.r.kisim ? 's-' : ikinci ? '2-' : '1-') + b.r.bi + '" style="top:' + (ky + 32) + 'px;--egim:' + (b.g % 2 ? 2 : -2) + 'deg"><b>' + (yandi ? HR_IK.fener : '') + ad + '</b><small>' + a + '–' + son + ' · ' + top + '/' + (son - a + 1) * 3 + IK.svg('yildiz') + '</small></div>';
+      h += '<div class="hr-btabela' + (yandi ? ' yandi' : '') + '" data-bolge="' + (b.r.kisim ? 's-' : ikinci ? '2-' : '1-') + b.r.bi + '" style="top:' + (ky + 32) + 'px;--egim:' + (b.g % 2 ? 2 : -2) + 'deg"><b>' + (yandi ? HR_IK.fener : '') + ad + '</b><small>' + a + '–' + son + ' · ' + top + '/' + (son - a + 1) * 3 + IK.svg('yildiz', '', 18) + '</small></div>';
       if (b.ikinciBas) h += '<div class="hr-btabela buyuk" style="top:' + hrUstten(b.alt + 78) + 'px;--egim:-1.5deg"><b>İkinci yolculuk</b><small>Su baştan izler</small></div>';
     });
     var renk = bantlar.slice().reverse().map(function (b) { return (b.r.kisim ? HR_RENK_S : b.r.ikinci ? HR_RENK2 : HR_RENK)[b.r.bi] + ' ' + (hrUstten((b.alt + b.ust) / 2) / hrH * 100).toFixed(2) + '%'; });
@@ -3064,7 +3024,7 @@
       h += '<button type="button" class="hr-halka ' + durum + (kapi ? ' kapi' : '') + (final ? ' final' : '') + (r > G.kisaSayi && !sy ? ' ikinci' : '') + (G.i10 && done && g.y >= 3 ? ' tam3' : '') + '" data-n="' + r + '" style="left:' + hrKonum[r].x + 'px;top:' + hrUstten(hrKonum[r].y) + 'px"' +
         (durum === 'siradaki' ? ' aria-current="step"' : '') + ' aria-label="' + tx('Bölüm {n}, {ad}', { n: r, ad: adOf(g.d) }) + (done ? ', ' + tx('{n} yıldız', { n: g.y }) : durum === 'siradaki' ? ', ' + tx('sıradaki') : !G.acikMi(r) ? ', ' + tx('kilitli') + (kapi ? ', ' + tx('{n} yıldız daha', { n: PK.eksik }) : '') : '') + '">' +
         '<i class="h" aria-hidden="true"></i><span class="no" aria-hidden="true">' + r + '</span>' +
-        (durum === 'bekliyor kilitli' ? '<span class="hr-kilit" aria-hidden="true">' + IK.svg('kilit') + '</span>' : '') +
+        (durum === 'bekliyor kilitli' ? '<span class="hr-kilit" aria-hidden="true">' + IK.svg('kilit', '', 18) + '</span>' : '') +
         (kapi ? '<span class="hr-kapi ' + (hrKonum[r].x > W / 2 ? 'sol' : 'sag') + '" aria-hidden="true">' + G.yildizHtml(1, 'hr-kapi-y') + tx('{n} yıldız daha', { n: PK.eksik }) + '</span>' : '') +
         (final ? HR_IK.gunes : tf && tf.not && r <= G.kisaSayi ? HR_IK.kagit : !sy && G.kraliceBolum && G.kraliceBolum(r) ? (g.b.kralice ? HR_IK.tacDolu : HR_IK.tac) : '') +
         (done ? G.yildizHtml(g.y, 'hr-yildiz') : '') +
@@ -3406,7 +3366,7 @@
     if (!sarnicYayin()) { if (sec) sec.remove(); h2.hidden = false; $('hrToplam').hidden = false; k.classList.remove('iki'); return; }
     if (!sec) { sec = document.createElement('div'); sec.id = 'hrYolSec'; sec.className = 'yol-sec'; sec.setAttribute('role', 'tablist'); sec.setAttribute('aria-label', tx('Yollar')); h2.parentNode.insertBefore(sec, h2.nextSibling); }
     h2.hidden = true; $('hrToplam').hidden = true; k.classList.add('iki');
-    var kilit = !G.sarnicAcik(), YD = '<svg class="ik yk-y" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="#ffe066" stroke="#15112a" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+    var kilit = !G.sarnicAcik(), YD = IK.al('y-yildiz', { boy: 14 });
     function tk(y, ad, ik, alt, ek) {
       var et = hrYol === y;
       return '<button type="button" class="yol-tk' + (y === 'sarnic' ? ' su' : '') + (et ? ' etkin' : '') + ek + '" role="tab" aria-selected="' + et + '" data-yol="' + y + '">' + ik +

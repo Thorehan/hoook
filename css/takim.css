@@ -899,3 +899,6 @@ html.takim .th-sil { display: inline-grid; overflow: hidden; } html.takim .th-si
 }
 @keyframes tkIn { 0% { transform: translateY(var(--p1, -100vh)); animation-timing-function: cubic-bezier(.3, .1, .35, 1); } 46% { transform: none; animation-timing-function: ease-in-out; } 66% { transform: rotate(.8deg); animation-timing-function: ease-in-out; } 86% { transform: rotate(-.3deg); animation-timing-function: ease-in-out; } 100% { transform: none; } }
 @keyframes tkCek { from { transform: translateY(var(--p1, 0px)); } to { transform: translateY(-100vh); } }
+/* ---------- v0.99.168 · simge ailesi "C · Kuyudan" (Görev 73, Törehan 24/12; çizimler js/ikon.js → CC). Üç renk yerinden gelir: Oyna'nın dolgusu ve video levhası zemine, başarımın halkası kademeye göre ---------- */
+html.takim #altMenu { --ik-oyna: #f8ead0; } html.takim button.ana { --ik-levha: #4a2616; } html.takim :is(.kz-basarim, .b-rozet) svg { --ik-kademe: currentColor; }
+html.takim .msik-kart .ik-c.ik-d { opacity: .5; } /* kazanılmamış madalya: aynı simge, sönük */

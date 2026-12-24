@@ -149,7 +149,7 @@
     if (f && !A.sorCik && document.activeElement && !$('odaIc').contains(document.activeElement)) f.focus({ preventScroll: true });
     takim('oda');
   }
-  var TAC = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 14l1.5-8 4 4L10 4l1.5 6 4-4L17 14z" fill="#ffd24a" stroke="#15112a" stroke-width="1.8" stroke-linejoin="round"/><rect x="3" y="14.5" width="14" height="3" rx="1" fill="#ffd24a" stroke="#15112a" stroke-width="1.6"/></svg>';
+  var TAC = window.KuyuIkon.al('oda-tac');
   // "Oda 10 dk açık kalır · 9:41"; son dakika sarı. Süre yalnız beklerken işler (maç başlayınca durur).
   function sureYaz() {
     var el = $('odaSure'); if (!el || !A.oda) return;

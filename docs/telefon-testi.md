@@ -495,6 +495,14 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 152. Simge ailesi "C · Kuyudan" (v0.99.168, `?takim=1`, 5 dk)
+
+1. Alt panelde yazı yok: çanta (Market), tişört (Koleksiyon), oynat, kupa, kişi. Oyunu bilmeyen biri beşini de söyleyebiliyor mu?
+2. Ateşböceği ile altın fiyat satırında bir bakışta ayrılıyor mu?
+3. Sonuç kartında süre (kum saati), hız (iki ok), TAM (halka ve nokta) küçük boyda okunuyor mu? Kazanılmayan madalya sönük mü?
+4. Koleksiyon'da kategori şeridindeki simgeler (renk, baş, yüz, atkı, ip, iz) yazıyı okumadan anlaşılıyor mu?
+5. Emoji gibi duran ya da öbürlerine benzemeyen bir simge var mı? Adını yaz.
+
 ## 151. Açılış, tanıtım ve mağaza sayfaları (v0.99.165, Dilim 9, 4 dk)
 
 Adres `https://thorehan.github.io/hoook/?takim=1` (geri dönüş `?takim=0`). Takımı herkese açma kararı için tek sayfalık liste: `docs/takim-acma.md`.

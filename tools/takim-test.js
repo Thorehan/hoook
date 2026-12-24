@@ -113,7 +113,7 @@ const denet = (ad, L, onay) => { const d = D(L, onay), P = d.rol.filter((x, n) =
   // bilgi penceresi: metin sayfadaki açıklamanın kendisi; anonim istatistik eksiksiz
   const L = /\['nisanAnahtar'[^\]]*\]/.exec(kod); ok(L, 'açıklama listesi'); for (const id of eval(L[0])) { const i = h.indexOf('id="' + id + '"'), sat = h.slice(h.lastIndexOf('<div class="ayar-satir', i), i), m = /<span[^>]*>([^<]{40,})<\/span>/.exec(sat); ok(m && kod.includes("'" + id + "'"), id + ': açıklama sayfada'); if (m && !/tamEkran/.test(id)) ok(oku('js/dil/en.js').includes(m[1].replace(/'/g, "\\'")) || oku('js/dil/en.js').includes(m[1]), id + ': açıklama çevrili'); if (id === 'istatGonderAnahtar') ok(m && /yalnız toplam sayılar/.test(m[1]) && /Kişisel veri, reklam takibi yok/.test(m[1]), 'anonim istatistik metni eksiksiz'); }
   ok(!/slice\(|substr|text-overflow|line-clamp/.test(kod.split("'click', function (e) {\n    var b = e.target.closest('[data-tk]')")[1].slice(0, 500)) && !/text-overflow|line-clamp/.test(css), 'açıklama kısaltılmaz');
-  ok(/sesK: /.test(kod) && /aria-checked="false"\] \.tk-ik:nth-of-type\(2\)/.test(css), 'kapalı Ses için ayrı hoparlör'); }
+  ok(/sesK: /.test(oku('js/ikon.js')) && /aria-checked="false"\] \.tk-ik:nth-of-type\(2\)/.test(css), 'kapalı Ses için ayrı hoparlör'); }
 { // Dilim 4: sayfalar. Öğeler taşınır, kimlik kaybolmaz; ödül mantığı takim.js'te yok; kapalıyken kanca boş
   const h = oku('index.html'), ek = kod.slice(kod.indexOf('// ---------- Dilim 4:')); ok(TK.sayfa('pass') === undefined, 'kapalı: sayfa kancası boş');
   for (const m of ek.slice(0, ek.indexOf('// halka: altın')).matchAll(/\$\('((?!tkBilgi)[^']+)'\)/g)) ok(h.includes('id="' + m[1] + '"'), 'sayfada var: ' + m[1]);
@@ -150,6 +150,34 @@ ok(D([{ sinif: 'metin-btn', yazi: 'Vazgeç' }, { sinif: 'ana', yazi: 'Kaydet' }]
   for (const q of ['#oyunEkrani #kart.sk .sonuc-bas h2::after', '#oyunEkrani :is(.yeni-rozet, .soru-rozet)::after', ':is(#duraklat, #kapCik).tk-perde .pano-tabela::after']) { const m = B.split(q + ' { height: ')[1] || ''; ok(parseInt(m, 10) <= 50 && /^\d+px; -webkit-mask: linear-gradient\(transparent/.test(m), 'koşu içi ip kısa ve solarak biter: ' + q); }
   const dolgu = /#ekAcilis #yuklemeDolgu \{([^}]*)\}/.exec(css); ok(dolgu && /repeat-x/.test(dolgu[1]) && !/animation: tk/.test(dolgu[1]), 'açılış göstergesi halka dizisi, sonsuz hareket yok');
   for (const f of ['hesap-sil.html', 'privacy.html']) { const h = oku(f), st = /<style>([\s\S]*?)<\/style>/.exec(h)[1]; ok(!/url\((?!["']?fonts\/)/.test(st) && !/@import/.test(st) && !/<link[^>]+stylesheet/.test(h), f + ': stil sayfanın içinde, yazı tipi pakette, dış kaynak yok'); ok(/min-height: 44px/.test(st) && /:focus-visible/.test(st) && !/animation|transition/.test(st), f + ': dokunma alanı, odak çizgisi, hareket yok'); } }
+// ---------- 4c) simge ailesi "C · Kuyudan" (v0.99.168, Görev 73): tek kaynak js/ikon.js, aile tek yerde seçilir ----------
+{ const src = oku('js/ikon.js'), yap = takim => { const w = { KuyuGorunum: { takim } }; new Function('window', src)(w); return w.KuyuIkon; }, E = yap(false), C = yap(true), k = C.c;
+  ok(E.aile === 'eski' && C.aile === 'c' && (src.match(/\.takim\b/g) || []).length === 1, 'aile tek yerde seçilir');
+  // ikon.js dışında satır içi çizim yok; izinli liste: ad → en çok kaç tane
+  const IZIN = { 'js/game.js': [['devam sayacı', /^<svg viewBox="0 0 44 44"><circle/, 1], ['öğretici sahne', /^<svg viewBox="0 0 240 140"/, 1], ['tanıtım: oyun nesnesi', /^<svg (class="kr-cark" )?viewBox="0 0 64 64"/, 26]], 'js/hesap-ekran.js': [['Google işareti', /^<svg class="hs-g"/, 1]],
+    'js/odul-ciz.js': [['ödül çizimi: boy değişimi', /^<svg ', '<svg /, 1], ['ödül çizimi: boy değişimi', /^<svg xmlns="[^"]+" width="96"/, 1]], 'js/screens.js': [['sezon yayı', /^<svg class="ps-yay"/, 1], ['nadirlik', /^<svg viewBox="0 0 16 16" aria-hidden="true">' \+ \(ND_YOL/, 1], ['harita ipleri', /^<svg class="hr-(ipler|atis)"/, 2]],
+    'js/takim.js': [['halka, kanca, ip zemini', /^<svg xmlns=[^>]+viewBox="' \+ vb/, 1], ['lig rozeti', /^<svg class="ik" viewBox="2 1.500 20 21"/, 1]], 'index.html': [['öğretici el', /^<svg viewBox="-30 -12 64 100"/, 1], ['koşu içi bayrak', /^<svg class="kr-bayrak"/, 1], ['Hoook! harfleri', /^<svg class="tb-harf/, 6]] };
+  for (const f of fs.readdirSync(path.join(__dirname, '../js')).filter(f => /\.js$/.test(f) && f !== 'ikon.js').map(f => 'js/' + f).concat('index.html')) { const t = oku(f), say = {};
+    for (const m of t.matchAll(/<svg[ >]/g)) { const p = t.slice(m.index, m.index + 160), z = (IZIN[f] || []).find(z => z[1].test(p)); if (!z) { ok(false, f + ': satır içi çizim: ' + p.slice(0, 90)); continue; } say[z[1]] = (say[z[1]] || 0) + 1; }
+    for (const z of IZIN[f] || []) ok(say[z[1]] >= 1 && say[z[1]] <= z[2], f + ' izinli: ' + z[0] + ' ' + say[z[1]]); }
+  // her kavram iki ailede de var
+  const esk = a => k.O[a] || k.VAR(a) || k.TUR[1][a], c2 = a => k.ADLAR.includes(a); ok(k.ADLAR.length >= 65, 'C ailesi ' + k.ADLAR.length + ' kavram');
+  for (const [L, ad] of [[k.CAD, 'ad'], [k.CO, 'çizim'], [k.CTUR, 'tür']]) for (const a in L) ok(esk(a) && c2(L[a]), ad + ' iki ailede: ' + a + ' → ' + L[a]);
+  const bag = new Set(['yildizBos'].concat(...[k.CAD, k.CO, k.CTUR].map(L => Object.values(L)))); ok(k.ADLAR.every(a => bag.has(a)), 'eski karşılığı olmayan: ' + k.ADLAR.filter(a => !bag.has(a))); ok(k.KUCUK.every(c2), 'küçük çizimin büyüğü var');
+  ok(k.TUR.slice(0, 2).every(T => Object.keys(k.CTUR).every(t => T[t])), 'eşya türleri eski ailede tam');
+  // iki yönde de istenen ad çiziliyor; koşu içi sayaçlar iki görünüşte aynı
+  for (const a in k.CAD) { ok(/ik-c"/.test(C.svg(a)) && !/ik-c/.test(E.svg(a)) && E.svg(a).length > 60, 'svg ' + a); ok(C.svg(a, '', 0, 'eski') === E.svg(a) && C.e(a, 16, { tur: 'd', aile: 'eski' }) === E.e(a, 16, { tur: 'd' }), 'koşu içi eski çizim: ' + a); }
+  for (const a in k.O) ok(E.al(a) === k.O[a] && (k.CO[a] ? /<use href="#ikc-/.test(C.al(a)) : C.al(a) === E.al(a)), 'al ' + a);
+  ok(/#ikc-ates-k"/.test(C.svg('ates', '', 16)) && /#ikc-ates"/.test(C.svg('ates', '', 24)) && /#ikc-yildizBos-k/.test(C.yildizlar(0)), '20 px ve altında küçük çizim');
+  for (const a of ['carpi', 'bilgi', 'ileri', 'yenile-t', 'h-yenile', 'ok']) ok(k.O[a] && !k.CO[a], 'değişmeyen işaret: ' + a); ok(!Object.keys(k.CAD).some(a => /^(n_|og)|duraklat/.test(a)), 'oyun nesneleri ailede değil');
+  // tek renk + en çok bir vurgu: dolgu renkleri (hat ve gölge dışında) en çok üç; para birimleri işaretini korur
+  const renk = a => [...new Set([...k.ciz(a).matchAll(/fill="(?:var\([^,]+, )?(#[0-9a-f]{6})/g)].map(m => m[1]))]; ok(k.ADLAR.every(a => renk(a).length <= 4), 'renk kalabalığı: ' + k.ADLAR.filter(a => renk(a).length > 4).map(a => a + ' ' + renk(a)));
+  ok(!/<(image|text|filter|linearGradient)/.test(k.ADLAR.map(a => k.ciz(a) + k.ciz(a, true)).join('')), 'düz çizim: yazı, resim, geçiş yok');
+  // anahtarsız oyunun çizimleri donuk: v0.99.167'deki DOM ile bire bir karşılaştırıldı (Görev 73). Bilerek değiştirilirse özet yenilenir.
+  const oz = require('crypto').createHash('sha1').update(Object.keys(k.O).sort().map(a => E.al(a)).concat(Object.keys(k.CAD).sort().map(a => E.svg(a) + E.e(a, 16) + E.e(a, 24) + E.e(a, 40) + E.e(a, 24, { tur: 'd' })), Object.keys(k.CTUR).map(t => E.tur(t) + E.turKucuk(t)), [0, 1, 2].map(i => E.kartYildiz(i < 2, i)), E.yildizlar(2)).join('\n')).digest('hex').slice(0, 12);
+  ok(oz === 'b6eff83ee9ef', 'eski çizim değişmiş: ' + oz);
+  const h = oku('index.html'); for (const m of h.matchAll(/data-iks="([^"]+)"/g)) ok(k.O[m[1]], 'sayfadaki simge tanımlı: ' + m[1]); ok((h.match(/data-iks=/g) || []).length >= 16, 'sayfada yer tutucular');
+}
 // ---------- 5) yeni metinler çevrili ----------
 { const en = oku('js/dil/en.js'); for (const m of ['Bugünün ödülü', 'Yarının ödülü', 'Kutu', 'Bilgi', 'Tamam', 'Ses', 'Müzik', 'Titreşim', 'Oyuncu adı', 'Hesap', 'Dil', 'Nişan çizgisi', 'Kancanın hedefi', 'Hayalet ve rekor', 'Büyük yazı', 'Tam ekran', 'Nasıl oynanır', 'Tanıtımı yeniden izle', 'İpuçlarını yeniden göster', 'İstatistikler', 'Yedek', 'Anonim istatistik', 'Kişisel veri gönderilmez', 'Gizlilik politikası', 'Kapat', 'Vazgeç', 'Emin misin?', 'Oynanış sayıların sıfırlanır. İlerlemen, rekorların ve ödüllerin kalır.', 'Sıfırla']) ok(kod.includes("'" + m) || kod.includes('"' + m + '"') || kod.includes('>' + m) ? en.includes("'" + m + "':") : false, 'çeviri: ' + m); }
 console.log(bad ? bad + ' hata / ' + say : 'Tamam: Askıda takımı, ' + say + ' denetim'); process.exit(bad ? 1 : 0);

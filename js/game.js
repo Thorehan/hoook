@@ -382,7 +382,7 @@
     persist();
     return r;
   }
-  var KAR_IK = '<svg class="ps-kar" viewBox="0 0 24 24" aria-hidden="true"><g stroke="#15112a" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g><g stroke="#bfeaff" stroke-width="1.2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></g></svg>';
+  var KAR_IK = IKA('kar');
   function passOran(o) { var B = PASS.BEDEL; return o.basamak >= passKos.adet ? 1 : (o.pp - o.basamak * B) / B; }
   function passIcYazi(o) { var B = PASS.BEDEL; return o.basamak >= passKos.adet ? passKos.adet + '/' + passKos.adet : (o.pp - o.basamak * B) + '/' + B; }
   // Sonuç kartı satırı (kar tanesi, +PP, çubuk, basamak); PP yoksa ya da pass kilitliyse boş
@@ -452,13 +452,15 @@
   function setMuteIcon() {
     if (!$('sesBtn')) return; // ses düğmesi artık duraklatma panelinde
     $('sesBtn').innerHTML = save.mute
-      ? '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8h3l4-3v10l-4-3H4z" fill="currentColor"/><path d="M14 8l4 4M18 8l-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
-      : '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8h3l4-3v10l-4-3H4z" fill="currentColor"/><path d="M14 7.5c1.2 1.3 1.2 3.7 0 5M16.3 5.5c2.3 2.5 2.3 6.5 0 9" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+      ? IKA('sesKapali')
+      : IKA('sesAcik');
     $('sesBtn').setAttribute('aria-label', dl(save.mute ? 'Sesi aç' : 'Sesi kapat'));
   }
 
   // v0.90: arayüz ikonları (js/ikon.js); yazı simgeleri yerine çizilmiş SVG
-  function IKS(ad, cls) { return window.KuyuIkon ? window.KuyuIkon.svg(ad, cls) : ''; }
+  function IKS(ad, cls, boy) { return window.KuyuIkon ? window.KuyuIkon.svg(ad, cls, boy) : ''; }
+  function IKH(ad) { return window.KuyuIkon ? window.KuyuIkon.svg(ad, '', 0, 'eski') : ''; } // koşu içi sayaçlar: iki görünüşte de eski çizim (göz yormama)
+  function IKA(ad, boy) { return window.KuyuIkon ? window.KuyuIkon.al(ad, { boy: boy }) : ''; } // eskiden bu dosyada duran çizimler
 
   // ---------- titreşim (Android tarayıcıları; iOS Safari desteklemez, sessizce atlanır) ----------
   var acilisSatirF = null;
@@ -1189,11 +1191,11 @@
 
   // Üst şerit: bölüm adı ve altında küçük göstergeler. Dar ekranda kesilmesin diye kısa tutulur.
   var IK = {
-    tam: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1l1.2 3.8L11 6 7.2 7.2 6 11 4.8 7.2 1 6l3.8-1.2z" fill="currentColor"/></svg>',
-    atis: '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6" cy="6" r="1.6" fill="currentColor"/></svg>',
-    akis: '<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6.5C2.8 2.5 4.8 2.5 6 6.5S9.2 10.5 10.5 6.5 13.7 2.5 15 6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
-    hiz: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5L6 3l3.5 3.5M2.5 10L6 6.5 9.5 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    metre: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M3 4.5L6 1.5l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    tam: IKA('m-tam', 16),
+    atis: IKA('m-atis', 16),
+    akis: IKA('m-akis', 16),
+    hiz: IKA('m-hiz', 16),
+    metre: IKA('m-metre', 16)
   };
   function cip(cls, icon, text, label) { return '<span class="cip ' + cls + '" title="' + label + '" aria-label="' + label + '">' + icon + '<b>' + text + '</b></span>'; }
   var lastHud = '';
@@ -1218,9 +1220,10 @@
   var HUD_E = { atesbocegi: 'ates', kanca: 'kanca', akis: 'akis' };
   function hudIk(ik, tam, kart) { // kart: sonuç kartı boyu (E 28, D 24)
     var KI = window.KuyuIkon;
-    if (!O4 || !KI || !KI.e) return IKS(ik);
-    if (tam && HUD_E[ik]) return KI.e(HUD_E[ik], kart ? 28 : 20);
-    return HUD_D[ik] ? KI.e(HUD_D[ik], kart ? 24 : 16, { tur: 'd' }) : IKS(ik);
+    if (!O4 || !KI || !KI.e) return kart ? IKS(ik) : IKH(ik);
+    var ai = kart ? '' : 'eski'; // aile: koşu içinde hep eski çizim
+    if (tam && HUD_E[ik]) return KI.e(HUD_E[ik], kart ? 28 : 20, { aile: ai });
+    return HUD_D[ik] ? KI.e(HUD_D[ik], kart ? 24 : 16, { tur: 'd', aile: ai }) : kart ? IKS(ik) : IKH(ik);
   }
   // Sık madalya satırı (duraklatma, sonuç kartı): [{ ik, deger, aria, var, kacti, yeni, alt }]
   function madalyaSik(L, kart) {
@@ -1313,7 +1316,7 @@
       var keyB = 'b' + Math.floor(sn) + '|' + m + '|' + combo + '|' + sim.alev;
       if (keyB === lastHud && !force) return; lastHud = keyB;
       $('puan').innerHTML = window.KuyuDil.sure(sn, true) + '<small>' + dl('süre') + '</small>';
-      hudHedef(IKS('yildiz') + hd);
+      hudHedef(IKH('yildiz') + hd);
       $('cipler').innerHTML = rozet('r-metre' + (m >= BM ? ' tam' : ''), 'metre', Math.min(m, BM) + '/' + BM, dl('tepe'), dl('tepeye {n} metre kaldı', { n: Math.max(0, BM - m) })) +
         rozet('r-akis' + (combo >= 2 ? ' aktif' : ''), 'akis', 'x' + combo, dl('akış'), dl('akış x{n}', { n: combo }), alevPip(combo));
     } else if (mode === 'endless') {
@@ -1322,7 +1325,7 @@
       var hdf = weekKey && !meydan ? haftaSiradaki() : null;
       if (key === lastHud && !force) return;
       $('puan').innerHTML = sc + '<small>' + dl('puan') + '</small>';
-      hudHedef(hdf ? IKS(hdf.ik) + dl('Sıradaki: {ad} · {p} puan', { ad: hdf.ad === 'rekorun' ? dl('rekorun') : dl(hdf.ad), p: hdf.puan }) : '');
+      hudHedef(hdf ? IKH(hdf.ik) + dl('Sıradaki: {ad} · {p} puan', { ad: hdf.ad === 'rekorun' ? dl('rekorun') : dl(hdf.ad), p: hdf.puan }) : '');
       if (key === lastHud && !force) return; lastHud = key;
       $('cipler').innerHTML = rozet('r-metre', 'metre', m + ' m', dl('yükseklik'), dl('{n} metre', { n: m })) +
         rozet('r-akis' + (combo >= 2 ? ' aktif' : ''), 'akis', 'x' + combo, dl('akış'), dl('akış x{n}', { n: combo }), alevPip(combo)) +
@@ -3707,7 +3710,7 @@
         (kap.yeniOyuncu ? '<p class="kp-ipucu">' + dl('Sol yarı sola, sağ yarı sağa kanca atar') + '</p>' : '') + // v0.99.38: ilk bölümleri geçmemiş oyuncuya
         (kap.gorev ? '<div class="kp-gorev-aski"><i class="kp-ip" aria-hidden="true"></i><div class="kp-gorev" role="note" aria-label="' + dl('Görev: {g}', { g: kapGorevYazi(kap.gorev) }) + ' · +' + RNK.GOREV + '">' +
           IKS(KAP_GOREV_IK[kap.gorev.id]) + '<span><small>' + dl('Görev') + '</small><b>' + kapGorevYazi(kap.gorev) + '</b></span><em>+' + RNK.GOREV + '</em></div></div>' : '') +
-        (A.ranked ? '<div class="kp-pot" id="kpPot">' + IKS('sikke') + '<span>' + dl('{a} + {a} → Kazanan {k}', { a: EKO.ALTIN.giris, k: EKO.ALTIN.kazanc }).replace('→', '<svg class="kp-ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M8.5 3.5L13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>') + '</span></div>' : '') +
+        (A.ranked ? '<div class="kp-pot" id="kpPot">' + IKS('sikke') + '<span>' + dl('{a} + {a} → Kazanan {k}', { a: EKO.ALTIN.giris, k: EKO.ALTIN.kazanc }).replace('→', IKA('ok')) + '</span></div>' : '') +
         '<div class="kp-sayim-aski" id="kpSayim" hidden><i class="kp-ip" aria-hidden="true"></i><b id="kpSayi">3</b></div>';
       kapKartCiz();
       // v0.99.57: parkurda makara varsa ve kart görülmediyse maç öncesi bir kez makara kartı (maç sırasında kart açılmaz). Botla: sayım
@@ -4090,8 +4093,8 @@
     if (kap.gorev) { // görev mini sayacı (≤14 px): akış ve TAM "12/30"; diğerleri yalnız ikon, bozulunca soluk; tamamlanınca bir kez sallanır
       var gv = kap.gorev, gi = KAP.gorevIlerleme(gv, a), sayac = gv.id === 'akis' || gv.id === 'tam';
       var bozuk = !gi.tamam && (gv.id === 'bossuz' || gv.id === 'azKanca');
-      hh += '<span class="kg-mini' + (gi.tamam ? ' tamam' : bozuk ? ' bozuk' : '') + '" role="img" aria-label="' + dl('Görev: {g}', { g: kapGorevYazi(gv) }) + '">' + IKS(KAP_GOREV_IK[gv.id]) +
-        (gi.tamam ? IKS('tik') : sayac ? Math.min(gi.deger, gi.hedef) + '/' + gi.hedef : '') + '</span>';
+      hh += '<span class="kg-mini' + (gi.tamam ? ' tamam' : bozuk ? ' bozuk' : '') + '" role="img" aria-label="' + dl('Görev: {g}', { g: kapGorevYazi(gv) }) + '">' + IKH(KAP_GOREV_IK[gv.id]) +
+        (gi.tamam ? IKH('tik') : sayac ? Math.min(gi.deger, gi.hedef) + '/' + gi.hedef : '') + '</span>';
       if (gi.tamam && !kap.gorevOk && gv.id !== 'bossuz' && gv.id !== 'azKanca') { kap.gorevOk = true; [784, 1046].forEach(function (f, i) { setTimeout(function () { tone(f, 0.12, 'triangle', 0.035); }, i * 90); }); buzz([6, 30, 6]); }
     }
     hudHedef(hh);
@@ -4312,7 +4315,7 @@
   // ---------- arkadaş odası sonucu (Görev 5a, docs/istisare-11-arkadas-odasi.md §6) ----------
   // Önce biten tarafta kart açılır, tabela yerine "{ad} bekleniyor" ve salınan kanca; karar gelince tabela iner.
   // Altın, rank ve görev satırı yok. Rövanş iki taraflı (aynı mod, yeni parkur), Odaya dön, Ana menü.
-  var AG_KOPUK_IK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 6.5a9 9 0 0 1 12 0M4.3 9a5.6 5.6 0 0 1 7.4 0M6.6 11.4a2.2 2.2 0 0 1 2.8 0" fill="none" stroke="#dff3f6" stroke-width="1.6" stroke-linecap="round"/><path d="M2.5 2.5l11 11" stroke="#ff6b5e" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  var AG_KOPUK_IK = IKA('kopuk');
   var KAP_AG_NEDEN = { terk: 'Maçtan çıkan yenilir', kopma: 'Bağlantı koptu', gecersiz: 'Olanaksız sonuç reddedildi' };
   function kapAgSonuc() {
     var M = kap.mac, s = M.sonuc, A = KAP.AYAR[kap.mod], ad = kapAdTemiz(M.rakip.ad), ilk = !resultShown;
@@ -4491,18 +4494,17 @@
     var e = pilotKapiEksik(PILOT.KAPI.bolum), kapi = n < PILOT.KAPI.bolum && e > 0 && n >= PILOT.KAPI.bolum - 6 ? dl('{b}. bölüm için {n} yıldız daha', { b: PILOT.KAPI.bolum, n: e }) : '';
     return '<p class="pilot-satir">' + (yz ? '<span>' + yz + '</span>' : '') + (kapi ? '<span>' + kapi + '</span>' : '') + '<small>' + dl('Pilot: ateşböceği, görev ve pass sayılmaz.') + '</small></p>';
   }
-  var YILDIZ_YOL = 'M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z';
   function yildizHtml(n, cls) {
     var h = '<span class="yildizlar' + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + (window.KuyuDil ? window.KuyuDil.T('{n} yıldız', { n: n }) : n + ' yıldız') + '">';
-    for (var i = 0; i < 3; i++) h += '<svg viewBox="0 0 24 24" class="' + (i < n ? 'dolu' : '') + '" style="--i:' + i + '" aria-hidden="true"><path d="' + YILDIZ_YOL + '"/></svg>';
+    for (var i = 0; i < 3; i++) h += window.KuyuIkon ? window.KuyuIkon.kartYildiz(i < n, i, cls === 'hr-s-yildiz' ? 44 : 14) : '';
     return h + '</span>';
   }
   // Bir sonraki yıldız için ipucu (3★ ise boş). v0.99.97: 3★ yalnız üç madalya aynı koşuda alınınca (eksik madalya listesi kalktı).
   function yildizIpucu(b, ffT) {
     var n = yildiz(b, ffT);
     if (n >= 3 || n < 1) return '';
-    if (n === 1) return dl('{y} için bir madalya kazan', { y: '2' + IKS('yildiz') });
-    return dl('{y}: üç madalyayı aynı koşuda al', { y: '3' + IKS('yildiz') });
+    if (n === 1) return dl('{y} için bir madalya kazan', { y: '2' + IKS('yildiz', '', 17) });
+    return dl('{y}: üç madalyayı aynı koşuda al', { y: '3' + IKS('yildiz', '', 17) });
   }
   // v0.99.83 (Aşama 4, karar 1 B): bölüm sonu madalyaları sık satırda (E kazanılan, D kazanılmamış, ad ekran okuyucuda)
   function madalyaSonuc(ff, ffT, shots, perfect, flow, newFF, newPerfect, newFlow) {
@@ -4524,7 +4526,7 @@
   function stat(icon, text, label, rec) {
     return '<span class="cip buyuk-cip' + (rec ? ' rekor-cip' : '') + '" aria-label="' + label + '">' + icon + '<b>' + text + '</b>' + (rec ? '<em>REKOR</em>' : '') + '</span>';
   }
-  var SURE_IK = '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6.5" r="4.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 4.3v2.4l1.6 1M4.6 1.4h2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  var SURE_IK = IKA('m-sure', 16);
   // Büyük sayı 0'dan sayarak gelir (hareket azaltma açıksa hemen).
   function countUp(el, to) {
     if (reduceMotion || to <= 0) { el.textContent = to; return; }
@@ -4552,8 +4554,8 @@
     return r;
   }
   var KAZ_IK = {
-    gorev: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    basarim: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.6 9.4L4.5 15 8 13.2 11.5 15l-1.1-5.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+    gorev: IKA('m-gorev'),
+    basarim: IKA('m-basarim')
   };
   function kazanimHtml(r, ates, al) {
     var items = [];
@@ -4638,7 +4640,7 @@
     var kraliceOd = sim.kralice && !b.kralice && !PILOT ? EKO.kazan(save, EKO.KRALICE_ATES) : 0; // v0.99.19: bir kez (v0.99.92: pilotta ödül yok)
     var yYeni = yildiz(yeniKayit, ffT), yIpucu = yildizIpucu(yeniKayit, ffT);
     // sonuç kartı bu koşunun yıldızını gösterir; rekor değilse küçük satırda en iyi tek koşu (v0.99.97)
-    var yEniyi = yKosu < yEski ? dl('en iyi: {y}', { y: yYeni + IKS('yildiz') }) : ''; // v0.99.98: yalnız bu koşu en iyiden düşükse
+    var yEniyi = yKosu < yEski ? dl('en iyi: {y}', { y: yYeni + IKS('yildiz', '', 14) }) : ''; // v0.99.98: yalnız bu koşu en iyiden düşükse
     noteStats(speed, reward);
     if (levelNo < BOLUM_SAYI && levelNo + 1 > save.maxLevel) save.maxLevel = levelNo + 1;
     if (levelNo === SARNIC_KAPI && first && SARNIC_YAYIN) { save.yol = 'sarnic'; save.sarnicDuyuru = true; } // v0.99.51 (Fable S1): 83 ilk kez geçilince etkin yol Sarnıç; açılış kartı gerekmez (sonuç kartı duyurur)
