@@ -3,6 +3,7 @@
 html, html body { position: static; width: auto; height: auto; min-height: 100%; overflow: visible; margin: 0; background: #0c0911; color: #f3e7d3; font: 500 15px/21px var(--g-font-govde); user-select: none; -webkit-user-select: none; touch-action: manipulation; overscroll-behavior: auto; }
 #his { max-width: 430px; margin: 0 auto; } #his button { cursor: pointer; touch-action: manipulation; } #his [hidden] { display: none !important; }
 #his .his-ust { position: sticky; z-index: 20; top: 0; padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 10px; background: #120e17; box-shadow: 0 2px 0 #2a2033, 0 10px 14px rgba(12, 9, 17, .8); }
+#his .his-ust [role="radio"] small { display: block; font-size: 12px; font-weight: 600; line-height: 1.1; opacity: .8; }
 #his .his-set, #his .his-ayar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 #his .his-ayar { margin-top: 6px; }
 #his :is(.his-set, .his-ayar) button { min-height: 44px; margin: 0; padding: 4px 2px; border: 0; border-radius: 9px; background: #1d1626; color: #cdbfd4; font: 700 15px/18px var(--g-font-baslik); box-shadow: none; text-shadow: none; }

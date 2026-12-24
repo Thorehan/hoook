@@ -121,13 +121,13 @@
     var ust = YIGIN[YIGIN.length - 1];
     [].forEach.call(document.querySelectorAll('.app, .ekran, .alt-menu, .katman-ust'), function (e) { var v = !!ust && e !== ust && !e.contains(ust) && !ust.contains(e); if (!!e.inert !== v) e.inert = v; });
   }
-  function acildi(k) { YIGIN = YIGIN.filter(function (e) { return e === k || !e.hidden; }); if (YIGIN.indexOf(k) >= 0) return; k._don = document.activeElement; k._yer = k._don && k._don.parentNode && k._don.parentNode.closest ? k._don.parentNode.closest('[id]') : null; YIGIN.push(k); arka(); }
+  function acildi(k) { YIGIN = YIGIN.filter(function (e) { return e === k || !e.hidden; }); if (YIGIN.indexOf(k) >= 0) return; k._don = document.activeElement; k._yer = k._don && k._don.parentNode && k._don.parentNode.closest ? k._don.parentNode.closest('[id]') : null; YIGIN.push(k); arka(); if (TK.his) TK.his.pencere(k, true); }
   function odakla(k) { // açan kod odak vermediyse, ya da odak görünmeyen bir öğeye düştüyse
     if (YIGIN[YIGIN.length - 1] !== k || k.hidden) return; var a = document.activeElement; if (a !== k && k.contains(a) && gorunur(a)) return;
     var x = k.querySelector('.tk-kapat'), b = [].filter.call(k.querySelectorAll('.tk-birincil'), gorunur)[0], e = PEN[k.id].odak === 'birincil' && b ? b : gorunur(x) ? x : b || k; e.focus({ preventScroll: true });
   }
   TK.kapandi = function (k) { // screens.js pencereKapat
-    var n = YIGIN.indexOf(k), a = document.activeElement, e = k._don, w, i; if (n < 0) return; YIGIN.splice(n, 1); arka();
+    var n = YIGIN.indexOf(k), a = document.activeElement, e = k._don, w, i; if (n < 0) return; YIGIN.splice(n, 1); arka(); if (TK.his) TK.his.pencere(k, false);
     if (a && a !== document.body && !k.contains(a)) return; // odak çoktan başka yerde (üstte yeni pencere açıldı)
     for (i = 0; i < 6 && e && e.closest && (w = e.closest('.katman-ust')) && YIGIN.indexOf(w) < 0 && w._don !== undefined; i++) e = w._don; // açan pencere de kapandıysa onu açan
     if (e && e !== document.body && gorunur(e)) e.focus({ preventScroll: true });
@@ -454,7 +454,7 @@
     PEN.kapCik = { odak: 'birincil', karartma: false, kapat: function () { $('kapDonBtn').click(); } }; serit(kart, [$('kapDonBtn'), $('kapCikBtn'), $('kapSiraBtn')], k);
     new MutationObserver(function () { if (k.hidden) TK.kapandi(k); else TK.donat(k); }).observe(k, { attributes: true, attributeFilter: ['hidden'] });
   })();
-  TK.sayfa = function (ad, x) { SAYFA[ad](x); };
+  TK.sayfa = function (ad, x) { SAYFA[ad](x); if (TK.his) TK.his.sayfa(ad); };
   EK.classList.add('tk-sayfa'); TK.ayar();
   document.querySelectorAll('.katman-ust:not([hidden])').forEach(TK.donat); // açılışta (Google'dan dönüş) bu dosyadan önce açılmış pencere
 })();

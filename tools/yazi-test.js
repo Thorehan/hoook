@@ -26,5 +26,12 @@ for (const f of ['screens', 'takim', 'arkadas', 'hesap-ekran']) {
   ok(!/>Al \+' \+/.test(k), f + '.js: "Al +" parçası sözlükten');
   for (const p of k.matchAll(/\btx\('((?:[^'\\]|\\.)*)'/g)) { const a = p[1].replace(/\\'/g, "'"); if (a !== 'süre.' && !(a in S)) ok(false, f + '.js: İngilizcesi yok: ' + a); }
 }
+// v0.99.160: çeviriye değişkenden giden ya da düz yazılan metin de sözlükte olmalı ("Tepeye vardın", "Oyna ›" İngilizcede Türkçe kalıyordu)
+const OZEL = /^(Kor Kanca|Mavi İp|Gece Çırası|Bakır Halka|Kıvrak|Çark Ustası|Fener Bekçisi|Kaya Kuşu|Kule Kedisi|Taş Yürek|Işıltı|Tek taraf|Bronze|Silver|Gold|Platinum|Diamond|Master|Challenger|Bronze Silver|Spam|Sekil|Hoook!?|Google|Bearer|Escape|Enter|Content-Type|ParentalGuidance|IntersectionObserver|DOMContentLoaded|Aa1 .*|Hikâye haritası çizilemedi)$/; // yapay rakip adları, rank adları, tarayıcı adları, geliştirici iletisi
+let duz = 0;
+for (const f of ['game', 'screens', 'takim', 'arkadas', 'canli', 'hesap-ekran', 'kapisma', 'rank', 'gorevler', 'ekonomi', 'pass', 'notlar', 'oda'].filter(f => fs.existsSync(path.join(__dirname, '..', 'js', f + '.js')))) oku('js/' + f + '.js').split('\n').forEach((l, i) => {
+  for (const p of l.replace(/(^|\s)\/\/ .*$/, '').matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g)) for (const a of (p[1] === undefined ? p[2] : p[1]).replace(/\\(.)/g, '$1').replace(/<[^>]*>/g, '|').split('|').map(x => x.trim())) {
+    if (!/^[A-ZÇĞİÖŞÜ][^=;(){}<>"]*[a-zçğıöşü]{2}/.test(a) || /["=;]/.test(a) || OZEL.test(a)) continue; duz++; ok(a in S, f + '.js:' + (i + 1) + ': İngilizcesi yok: ' + a); } });
+ok(duz > 300, 'düz metinler okundu (' + duz + ')');
 const GEN = require('../js/gen.js'); for (let i = 1; i <= 83; i++) { const h = GEN.createKisa(i).hint; if (h) ok(h in S, 'bölüm ' + i + ' ipucunun İngilizcesi yok'); }
 console.log(hata ? hata + ' HATA / ' + n : 'Tamam: yazı düzeni, ' + n + ' denetim'); process.exit(hata ? 1 : 0);

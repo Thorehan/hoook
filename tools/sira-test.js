@@ -38,5 +38,6 @@ function dunya() {
   const oku = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), e = oku('js/screens.js'), m = oku('js/sira.js');
   for (const ad of ['giris', 'hediye', 'sezon', 'kutu', 'basamak']) ok(e.includes("SIRA.pencere('" + ad + "'"), ad + ' sıradan geçer');
   ok(/G\.altinHediye\(\); kapEtiket\(\);\n {4}SIRA\.yolda\(700\)/.test(e.replace(/\r/g, '')), 'hediye altını kart beklemeden yazılır'); ok(!/altinKartAc\(true\)/.test(e.replace(/SIRA\.pencere\('hediye'[^\n]*/, '')), 'hediye kartının başka yolu yok');
+  ok(/PERDE = \['odaPerde', 'kapPerde'\]/.test(e) && /acik: function \(\) \{ return acikPencere\(\) \|\| perdeVar\(\)/.test(e) && /PERDE\.forEach\([^\n]*pencereIzci\.observe/.test(e), 'oda ve maç öncesi perdesi de pencere sayılır, kapanışı izlenir');
   ok(!/KuyuGame|localStorage|persist|save/.test(m.replace(/\/\*[\s\S]*?\*\//g, '')), 'sıra kayda dokunmaz'); }
 console.log(bad ? bad + ' hata' : 'Tamam: pencere ve bildirim sırası, ' + n + ' denetim'); process.exit(bad ? 1 : 0);

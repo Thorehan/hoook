@@ -112,7 +112,43 @@ Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
 ## Alt panel ve bildirim (v0.99.159, Törehan 24/12: "oyuna uygun durmuyor")
 
 - **Alt panel (`#altMenu`):** ahşap kiriş, üst kenarında gerili ip. Seçili sekme ipe asılı altın halka (48 px, kirişten 10 px yukarı taşar), öbürleri krem çizgi simge. Boy (60 px), sıra ve dokunma alanı değişmedi. Seçilince tek küçük salınım.
-- **Bildirim (`#bildirim`):** yukarıdan iki iple inen ahşap levha; solda halkada çan. Ana ekran, Market ve Koleksiyon'da cüzdanın, takım sayfalarında başlık levhasının altında; pencere açıkken en üstte. `pointer-events: none`: altındaki düğmeye dokunulabilir. Sıra ve süre `js/sira.js`'te, aynı.
+- **Bildirim (`#bildirim`):** yukarıdan iki iple inen ahşap levha; solda halkada çan. Ana ekran, Market ve Koleksiyon'da cüzdanın, takım sayfalarında başlık levhasının altında; pencere açıkken en üstte. Başlığın altından asılı belirir, üstünden kaymaz (v0.99.160). `pointer-events: none`: altındaki düğmeye dokunulabilir. Sıra ve süre `js/sira.js`'te, aynı.
+
+## Ses ve dokunuş (v0.99.160, Törehan 24/12: C takımı, "Karışık")
+
+Kod `js/takim-his.js`, stil `css/takim.css` sonundaki v0.99.160 bölümü, test `node tools/takim-his-test.js`. Tahta `vitrin/his.html` durur; A ve B "seçilmedi". Koşu içi sesler ve anahtarsız oyun değişmedi.
+
+**Rol → ses.** Rol yazıdan değil sınıftan okunur; ilk uyan kazanır, `data-rol="…"` hepsinin önüne geçer.
+
+| Rol | Nereden | Ses |
+|---|---|---|
+| anahtar | `.anahtar`, `role="switch"` | aç: kanca halkaya geçer (metal); kapa: tok |
+| kilitli | `disabled`, `aria-disabled`, `.kilitli` | kısa, boğuk iki tık |
+| tehlikeli | `tk-tehlike`, `hs-tehlike`, `hs-sil`, `#istatSifirla` | tek boğuk vuruş, çınlama yok |
+| sekme | alt panel, `.tk-sekmeler`, `role="tab"` | hafif tahta |
+| tik | seçenek (dil, `role="radio"`) | küçük tık |
+| halka | `.tk-kapat`, `.ps-geri`, `.tk-yenile`, `.pr-duzenle` | metal halka |
+| birincil | `tk-birincil`, `ana` | dolgun tahta ve gerilen ip |
+| levha | öbür bütün düğmeler | kısa tahta |
+| sonuc | Al, Kuşan, Çıkar | basışta ses yok; satın alma ya da kuşanma sesi sonuçla gelir |
+
+Pencere açılınca ip ve tahta, kapanınca çekilme sesi. Düzey bugünkü `dokun` / `dokunAna` ölçüsündedir. Oyunun tek ses kabı kullanılır; kap askıdayken basılırsa yalnız son dokunuş çalar (yarım saniyeden eskiyse o da çalmaz).
+
+**Efektler.** `EFEKT` listesinden adı silinen efekt kapanır, sesi kalır.
+
+| Ad | Ne olur | Süre |
+|---|---|---|
+| `inis` | pencere ipten iner, bir kez sallanır; kapanınca çekilir | 560 / 220 ms |
+| `otur` | bırakılan düğme yerine oturur | kısa |
+| `isik` | halka ve açılan anahtar bir kez parlar; bakiye yetmiyorsa fiyat satırı | 260–300 ms |
+| `olmaz` | kilitli düğme sağa sola gider | 260 ms |
+| `ucus` | ateşböcekleri ödülden sayaca, satın almada bakiyeden ürüne uçar | en çok ~0,7 sn |
+| `nabiz` | alınan ya da kuşanılan ürünün çevresi aydınlanır | tek sefer |
+| `sekme` | seçilen sekmenin halkası ışır (ikinci tur) | 280 ms |
+| `kor` | dolan çubuğun ucu yanar (ikinci tur) | 300 ms |
+| `tik` | alınan görevin tiki çizilir (ikinci tur) | 220 ms |
+
+Az harekette uçuş, iniş, yaylanma ve sallanma yok; yerine tek solma. Uçuş yalnız gösterimdir: ödül kayda önce yazılır, uçuş nasıl biterse bitsin sayaç kayıttaki bakiyeyi okur. Uçuş sürerken `js/sira.js` yeni pencere ve bildirim açmaz.
 
 ## Yeni pencere giydirmek
 `js/takim.js` → `PEN` listesine kimliği ve kapatma yolunu ekle; `pencereAc` her açılışta `KuyuTakim.donat` çağırır. `esc: true`, pencerenin kendi Esc'i yoksa; `kur`, her açılışta içeriği hazırlayan işlev. Düğme sınıfları: `ana` birincil, `metin-btn` vazgeç, `hs-tehlike` tehlikeli.
@@ -123,3 +159,4 @@ Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
 4. Profil, İstatistikler, Görevler ve pass sayfaları. **Yapıldı (v0.99.155).**
 5. Market ve Koleksiyon'un ürün sayfası, bölüm sayfası. **Yapıldı (v0.99.157).**
 6. Yarışma, Kapışma, arkadaş odası ve maç sonucu. **Yapıldı (v0.99.159).**
+7. Ses ve dokunuş (Görev 69). **Yapıldı (v0.99.160).**

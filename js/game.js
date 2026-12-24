@@ -4112,6 +4112,9 @@
   function kapGoster() { showSheet(); if (SK) sonucCiraBasla(); }
   var KAP_NEDEN = { tepe: 'Tepeye ilk varan kazanır', hiz: 'En yüksek hıza ulaşan kazanır', yukseklik: 'Hızlar eşit: yüksekte olan kazandı', puan: 'Puanı yüksek olan kazanır', su: 'İlk sönen kaybeder',
     ikisi: 'İkiniz de söndünüz: yüksekte olan kazandı', sure: 'Süre doldu: yüksekte olan kazandı', terk: 'Maçtan çıktın: yenilmiş sayılırsın' };
+  // v0.99.160: berabere bitince kazananı anlatan cümle yazılmaz (yalnız metin; karar js/kapisma.js'te)
+  var KAP_BERABERE = { ikisi: 'Berabere: ikiniz de aynı yükseklikte söndünüz.', sure: 'Berabere: süre dolduğunda aynı yükseklikteydiniz.', yukseklik: 'Berabere: hızınız da yüksekliğiniz de aynı.' };
+  function kapNeden(s) { return s.kazanan === 'berabere' && KAP_BERABERE[s.neden] || KAP_NEDEN[s.neden] || ''; }
   function kapSonuc() {
     if (resultShown) return;
     if (kap.ag && kap.mod === 'tirman') { yarisAgSonuc(); return; }
@@ -4155,7 +4158,7 @@
       : '<div class="kap-altin eksi">' + IKS('sikke') + '<b>' + dl('−{n} altın', { n: EKO.ALTIN.giris }) + '</b></div>';
     $('kart').className = kapSinif(ben ? 'kazandi' : ber ? 'berabere' : 'kayip');
     $('kart').innerHTML =
-      kapBas(title, dl(KAP_AD[kap.mod]) + (R ? ' · ' + dl('Ranked') : ''), dl(KAP_NEDEN[s.neden] || '')) +
+      kapBas(title, dl(KAP_AD[kap.mod]) + (R ? ' · ' + dl('Ranked') : ''), dl(kapNeden(s))) +
       '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, ben) + satir('rakip', M.ag ? adBdi(kapAdTemiz(M.rakip.ad)) : dl(M.rakip.ad), ' <small class="kp-yapay">' + dl('yapay') + '</small>', b, s.kazanan === 'rakip') + '</div>' +
       altinHtml + kapRankHtml(rankSonuc) + passSatir() +
       kapDugmeler(R ? '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeni maç') + '</button>' +
@@ -4336,7 +4339,7 @@
     var ben = s.kazanan === 'oy', ber = s.kazanan === 'berabere';
     if (!kap.passVerildi) { kap.passVerildi = true; passKos = null; passOlay('kapisma', { sonuc: s.neden === 'terk' && !ben ? 'terk' : ben ? 'galip' : ber ? 'berabere' : 'yenik' }); } // v0.99.60: oda maçı da PP
     if (ben) SFX.won(); else tone(330, 0.25, 'triangle', 0.05, 220);
-    var nd = s.neden === 'kopma' ? (ben ? dl('{ad} bağlantıyı kaybetti', { ad: ad }) : dl('Bağlantı koptu')) : s.neden === 'terk' && ben ? dl('{ad} maçtan çıktı', { ad: ad }) : dl(KAP_AG_NEDEN[s.neden] || KAP_NEDEN[s.neden] || '');
+    var nd = s.neden === 'kopma' ? (ben ? dl('{ad} bağlantıyı kaybetti', { ad: ad }) : dl('Bağlantı koptu')) : s.neden === 'terk' && ben ? dl('{ad} maçtan çıktı', { ad: ad }) : dl(KAP_AG_NEDEN[s.neden] || kapNeden(s));
     $('kart').className = kapSinif(ben ? 'kazandi' : ber ? 'berabere' : 'kayip');
     $('kart').innerHTML =
       kapBas(dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin'), dl(KAP_AD[kap.mod]) + ' · ' + dl(canli ? 'Sıradan' : 'Arkadaş odası'), nd) +
@@ -5858,7 +5861,8 @@
     toggleNisan: function () { save.nisan = save.nisan === false; persist(); return save.nisan; }, // v0.99.91: Ayarlar → Nişan çizgisi (kayıtta save.nisan, varsayılan açık)
     nisanAyar: function () { return save.nisan !== false; },
     // v0.78: menü düğmesine basınca ses ve hafif titreşim (efekt sesi ve titreşim ayarlarına uyar)
-    dokunus: function (ana) { ac(); if (ana) SFX.dokunAna(); else SFX.dokun(); buzz(ana ? 12 : 6); },
+    dokunus: function (ana, el) { ac(); var h = window.KuyuTakim && window.KuyuTakim.his; if (!(h && h.dokun(el, ana))) { if (ana) SFX.dokunAna(); else SFX.dokun(); } buzz(ana ? 12 : 6); }, // v0.99.160: h yalnız ?takim=1 (js/takim-his.js)
+    sesYolu: function () { return save.mute ? null : ac(); }, titre: function (n) { buzz(n); }, // yalnız takim-his.js: tek ses kabı
     toggleHaptics: function () { save.haptics = save.haptics === false; persist(); if (save.haptics) buzz(20); return save.haptics; },
     unlockAudio: function () { ac(); },
     pause: function () { pauseGame(); },

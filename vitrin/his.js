@@ -4,7 +4,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); }, SES = new window.HisSes.Calici(), Q = new URLSearchParams(location.search), kok = $('his'), IK = window.KuyuIkon;
   var hiz = Q.get('hiz') === '0.25' ? 0.25 : 1, az = Q.get('hareket') === 'az' || (Q.get('hareket') !== 'tam' && !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)), tit = true, bekleyen = {};
-  var NOT = { a: 'Ahşap: her şey tahta ve ip. Kuru, kısa, sakin.', b: 'Metal: her şey halka ve sac. Parlak, hafif çınlar.', c: 'Karışık: her nesne kendi malzemesi. Levha ve pencere ahşap, halka, kanca ve sayaç metal.', eski: 'Bugünkü oyunun sesleri, karşılaştırman için. Kilitli düğme, pencere ipi ve sayaç bugün sessiz.' };
+  var NOT = { a: 'Seçilmedi. Ahşap: her şey tahta ve ip. Kuru, kısa, sakin.', b: 'Seçilmedi. Metal: her şey halka ve sac. Parlak, hafif çınlar.', c: 'Seçilen takım (Törehan 24/12), oyunda ?takim=1 ile. Karışık: her nesne kendi malzemesi. Levha ve pencere ahşap, halka, kanca ve sayaç metal.', eski: 'Bugünkü oyunun sesleri, karşılaştırman için. Kilitli düğme, pencere ipi ve sayaç bugün sessiz.' };
   var YUMUSAK = 'cubic-bezier(.2, .7, .3, 1)', INIS = 'cubic-bezier(.3, .1, .35, 1)', KALKIS = 'cubic-bezier(.5, 0, .8, .5)';
   document.querySelectorAll('[data-ik]').forEach(function (e) { e.innerHTML = IK.e(e.dataset.ik, 24) || IK.svg(e.dataset.ik); });
 

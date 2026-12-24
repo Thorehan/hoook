@@ -296,10 +296,11 @@ async function baytTesti() {
   const farkli = (a, b, L) => L.filter(x => !govde(a, x) || govde(a, x) !== govde(b, x));
   // v0.99.139 (Görev 63): iki sonuç kartının yalnız kabuğu ortak işlevlere geçti (kapali görünüşte aynı HTML: tools/kapisma-karti-test.js). Bilinen satırlar birebir geri çevrilir, kalan kod donmuş sürümle aynı olmalı
   const KABUK = [
+    ["dl(KAP_AG_NEDEN[s.neden] || kapNeden(s))", "dl(KAP_AG_NEDEN[s.neden] || KAP_NEDEN[s.neden] || '')", 1], // v0.99.160: berabere cümlesi, yalnız metin
     ["= kapSinif(ben ? 'kazandi' : ber ? 'berabere' : 'kayip');", "= 'kart sonuc kap-sonuc' + (ben ? ' kazandi' : '');", 1],
     ["= kapSinif('bekle');", "= 'kart sonuc kap-sonuc ag-bekliyor';", 1],
     ["kapGoster();", "showSheet();", 0],
-    ["kapBas(title, dl(KAP_AD[kap.mod]) + (R ? ' · ' + dl('Ranked') : ''), dl(KAP_NEDEN[s.neden] || '')) +", "'<div class=\"sonuc-bas\"><h2>' + title + '</h2><span>' + dl(KAP_AD[kap.mod]) + (R ? ' · ' + dl('Ranked') : '') + ' · ' + dl(KAP_NEDEN[s.neden] || '') + '</span></div>' +", 1],
+    ["kapBas(title, dl(KAP_AD[kap.mod]) + (R ? ' · ' + dl('Ranked') : ''), dl(kapNeden(s))) +", "'<div class=\"sonuc-bas\"><h2>' + title + '</h2><span>' + dl(KAP_AD[kap.mod]) + (R ? ' · ' + dl('Ranked') : '') + ' · ' + dl(KAP_NEDEN[s.neden] || '') + '</span></div>' +", 1],
     ["kapBekleBas(neden, ad) +", "'<div class=\"sonuc-bas\"><span class=\"ag-kanca\" aria-hidden=\"true\"><i></i></span><span>' + dl(neden) + ' · ' + dl('{ad} bekleniyor', { ad: ad }) + '</span></div>' +", 1],
     ["kapBas(dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin'), dl(KAP_AD[kap.mod]) + ' · ' + dl(canli ? 'Sıradan' : 'Arkadaş odası'), nd) +", "'<div class=\"sonuc-bas\"><h2>' + dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin') + '</h2><span>' + dl(KAP_AD[kap.mod]) + ' · ' + dl(canli ? 'Sıradan' : 'Arkadaş odası') + ' · ' + nd + '</span></div>' +", 1],
     ["kapDugmeler(R ? ", "(R ? ", 1], ["kapDugmeler('<button", "'<button", 1], ["dl('Ana menü') + '</button></div>');\n    showSheet();", "dl('Ana menü') + '</button></div>';\n    showSheet();", 0, 'kapAgSonuc']

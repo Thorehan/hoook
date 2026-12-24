@@ -16,6 +16,7 @@
   var deepLink = /^[A-Za-z0-9]{4}$/.test(q.get('oda') || '') ? { mode: 'oda', kod: q.get('oda') } : q.get('deneme') === 'yuzen' ? { mode: 'yuzen', n: /^[1-9]$/.test(q.get('d') || '') ? +q.get('d') : 1 } : q.get('deneme') === 'tasiyici' ? { mode: 'makara', n: /^[1-9]$/.test(q.get('d') || '') ? +q.get('d') : 1 } : q.get('deneme') === 'sarnic' ? { mode: 'imza', no: /^\d{3}$/.test(q.get('b') || '') ? +q.get('b') : 0 } : meydanLink ? { mode: 'meydan', m: meydanLink } : /^(yaris|otuz|su|cark)$/.test(q.get('kapisma') || '') ? { mode: 'kapisma', m: q.get('kapisma'), bot: /^[0-4]$/.test(q.get('bot') || '') ? +q.get('bot') : 1, tohum: /^\d+$/.test(q.get('tohum') || '') ? +q.get('tohum') : null } : q.get('mod') === 'gunluk' ? { mode: 'daily' } : q.get('mod') === 'haftalik' ? { mode: 'weekly' } : q.get('mod') === 'sonsuz' ? { mode: 'endless' } : q.get('bolum') ? { mode: 'level', n: parseInt(q.get('bolum'), 10) || 1 } : q.get('hikaye') ? { mode: 'hikaye', n: parseInt(q.get('hikaye'), 10) || 1 } : null;
   var save = function () { return G.save(); };
   function takim() { var T = window.KuyuTakim; return T && T.ACIK ? T : null; } // Askıda takımı, yalnız ?takim=1 (js/takim.js bu dosyadan sonra yüklenir)
+  function his() { var T = takim(); return T && T.his || null; } // v0.99.160: takımın sesi ve dokunuşu (js/takim-his.js); yoksa bugünkü sesler
   var IK = window.KuyuIkon; // v0.90: çizilmiş SVG ikonlar (js/ikon.js), yazı simgeleri yerine
   function yildizTekrar(n) { var h = ''; for (var i = 0; i < n; i++) h += IK.svg('yildiz'); return h; }
 
@@ -309,19 +310,24 @@
   var dokunusta = false;
   window.addEventListener('click', function () { dokunusta = true; setTimeout(function () { dokunusta = false; }, 0); }, true);
   function acikPencere() { return !!document.querySelector('.katman-ust:not([hidden]):not(.kapaniyor)'); }
+  // v0.99.160: arkadaş odasının ve maç öncesinin perdesi de pencere sayılır; ödül penceresi ve duyuru altında açılmaz, perde kapanınca gelir
+  var PERDE = ['odaPerde', 'kapPerde'];
+  function perdeVar() { return PERDE.some(function (id) { return $(id) && !$(id).hidden; }); }
   function anada() { return current === 'ekAna'; }
   var SIRA = window.KuyuSira.kur({
-    acik: acikPencere, menude: function () { return current !== 'oyun' && !gB; }, goster: toastGoster,
+    acik: function () { return acikPencere() || perdeVar() || !!(his() && his().ucuyor()); }, menude: function () { return current !== 'oyun' && !gB; }, goster: toastGoster,
     gizle: function () { clearTimeout(toastT); $('bildirim').hidden = true; $('bildirim').classList.remove('cik'); },
     simdi: function () { return performance.now(); }, bekle: function (f, ms) { return setTimeout(f, ms); }, birak: function (t) { clearTimeout(t); }
   });
   // pencerelerin açılıp kapandığı tek yerden izlenir (hepsi .katman-ust; sonradan eklenenler sayfa yüklenince)
   var pencereIzci = new MutationObserver(function (L) { L.forEach(function (m) { if (m.target.hidden) SIRA.degisti(); else if (m.oldValue !== null) SIRA.acildi(); }); });
-  function pencereIzle() { document.querySelectorAll('.katman-ust').forEach(function (k) { pencereIzci.observe(k, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true }); }); }
+  function pencereIzle() { if (his()) his().sira(function () { SIRA.degisti(); }); document.querySelectorAll('.katman-ust').forEach(function (k) { pencereIzci.observe(k, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true }); });
+    PERDE.forEach(function (id) { if ($(id)) pencereIzci.observe($(id), { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true }); }); }
   window.addEventListener('load', pencereIzle);
   function toast(msg, ms, tur) { SIRA.bildirim(msg, ms || 2400, tur ? tur === 'cevap' : dokunusta, tur === 'bekle'); }
   function toastGoster(msg, ms) {
     var b = $('bildirim');
+    if (takim()) b.dataset.yer = acikPencere() ? '' : document.querySelector('.ekran.tk-sayfa:not([hidden])') ? 'sayfa' : $('altMenu').hidden ? '' : 'alt'; // levhanın yeri: başlığın ya da cüzdanın altı
     b.textContent = msg; b.hidden = false;
     clearTimeout(toastT);
     if (CILA) { b.classList.remove('cik'); if (G.sfx && G.sfx.cBildirim) G.sfx.cBildirim(); }
@@ -942,7 +948,8 @@
     if (gor.length) L.push(tx('{ad} Koleksiyon\'da', { ad: gor.join(', ') }));
     if (kutu) SIRA.yolda(500);
     if (L.length) toast(L.join(' · '), gor.length ? 3200 : 2000, 'bekle');
-    if (ates || altin || gor.length) { if (G.sfx) G.sfx.firefly(); if (el) kutla(el); }
+    if (his() && (ates || altin || gor.length)) his().olay('odul', { ates: ates, altin: altin, el: el, tik: el && el.querySelector('.tk-h .ik') }); // v0.99.160, yalnız ?takim=1
+    else if (ates || altin || gor.length) { if (G.sfx) G.sfx.firefly(); if (el) kutla(el); }
     if (gor.length) resimBellek = {};
     if (kutu) setTimeout(function () { SIRA.pencere('kutu', function () { kutuGoster(kutu, tx('Sezon kutusu')); }); }, ates || altin ? 500 : 0);
   }
@@ -989,7 +996,7 @@
   var anT = 0;
   function anBak() {
     if (current !== 'ekAna' || !passAcik() || !$('passAn').hidden) return;
-    if (acikPencere()) { SIRA.pencere('basamak', anBak, anada); return; } // v0.99.153: pencere kapanınca iner
+    if (acikPencere() || perdeVar()) { SIRA.pencere('basamak', anBak, anada); return; } // v0.99.153: pencere kapanınca iner
     var a = G.passAn(); if (!a || a.yeni <= 0) return;
     G.passAnGordu();
     var ilk = a.d.adimlar.filter(function (x) { return x.gecti && !x.uAlindi; })[0];
@@ -1585,7 +1592,7 @@
     } else {
       b.appendChild(yeniEl('b', 'sr-halka', '–'));
       b.appendChild(yeniEl('span', 'sr-ad', tx(tur === 'haftalik' ? 'Bu hafta henüz puanın yok' : 'Bugün henüz puanın yok')));
-      b.appendChild(yeniEl('em', 'sr-oyna', takim() ? tx('Oyna') + ' ›' : 'Oyna ›'));
+      b.appendChild(yeniEl('em', 'sr-oyna', tx('Oyna') + ' ›'));
       b.setAttribute('aria-label', tx(tur === 'haftalik' ? 'Haftalık Kuyu\'yu oyna: henüz puanın yok' : 'Günlük Kuyu\'yu oyna: henüz puanın yok'));
     }
   }
@@ -1809,8 +1816,9 @@
     if (b2) { video(function () { var r2 = G.gorevAl(+b2.dataset.al2, 2); if (r2) { if (G.sfx) G.sfx.firefly(); toast(tx('+{n} ateşböceği', { n: r2 })); } renderTasks(); }); return; }
     var b = e.target.closest('[data-al]'); if (!b) return;
     var r = G.gorevAl(+b.dataset.al);
-    if (r) { if (G.sfx) G.sfx.firefly(); toast(tx('+{n} ateşböceği', { n: r })); }
+    if (r) { if (!his() && G.sfx) G.sfx.firefly(); toast(tx('+{n} ateşböceği', { n: r })); }
     renderTasks();
+    if (r && his()) his().olay('odul', { ates: r, tik: document.querySelector('#gorevListe > :nth-child(' + (+b.dataset.al + 1) + ') .tk-h .ik') });
   });
 
   // ---------- ödüllü video (yer tutucu) ----------
@@ -1918,7 +1926,7 @@
   function kutuKapat() { kutuSonuc = null; clearTimeout(kutuT1); clearTimeout(kutuT2); pencereKapat('kutuKatman'); if (current === 'ekDolap') renderMarket(); else if (current === 'ekAna') home2(); }
   $('kutuSahne').addEventListener('click', kutuAcilsin);
   $('kutuTamam').addEventListener('click', kutuKapat);
-  $('kutuGiy').addEventListener('click', function () { var id = $('kutuGiy').dataset.urun; if (id && G.kusan(id)) toast(YENI ? tx('{ad} kuşanıldı', { ad: tx(window.KuyuEkonomi.item(id).ad) }) : tx('Giyildi: {ad}', { ad: tx(window.KuyuEkonomi.item(id).ad) }), 0, 'bekle'); kutuKapat(); });
+  $('kutuGiy').addEventListener('click', function () { var id = $('kutuGiy').dataset.urun; if (id && his()) his().olay('kusan'); if (id && G.kusan(id)) toast(YENI ? tx('{ad} kuşanıldı', { ad: tx(window.KuyuEkonomi.item(id).ad) }) : tx('Giyildi: {ad}', { ad: tx(window.KuyuEkonomi.item(id).ad) }), 0, 'bekle'); kutuKapat(); });
 
   // ---------- seçim panosu (v0.96): ad değiştirme hakkı ----------
   function secimAc(baslik, metin, videoYazi, atesYazi, atesOk, onVideo, onAtes) {
@@ -1956,7 +1964,7 @@
   function home2() { $('toplamAtes').textContent = G.cuzdan().ates; }
   function girisAl(kat) {
     var r = G.girisAl(kat);
-    if (r) { if (G.sfx) G.sfx.firefly(); toast(tx('+{n} ateşböceği', { n: r }), 0, 'bekle'); }
+    if (r) { if (his()) his().olay('odul', { ates: r, el: document.querySelector('#tkGiris .tk-oh') }); else if (G.sfx) G.sfx.firefly(); toast(tx('+{n} ateşböceği', { n: r }), 0, 'bekle'); }
     closeGiris();
   }
   $('girisAlBtn').addEventListener('click', function () {
@@ -2038,7 +2046,7 @@
   function vatesTikla(acId) {
     if (!G.videoAtesDurum().kalan) { toast(tx('Bugünün videoları tamam · yarın yeniden'), 2000); return; } // son basamaktan sonra video açılmaz
     if (acId) urunKapat(true);
-    video(function () { var n = G.videoAtesAl(); if (n) { if (G.sfx) G.sfx.firefly(); toast(tx('+{n} ateşböceği', { n: n }), 0, acId ? 'cevap' : 'bekle'); } renderMarket(); if (acId) urunAc(acId); });
+    video(function () { var n = G.videoAtesAl(); if (n) { if (!his() && G.sfx) G.sfx.firefly(); toast(tx('+{n} ateşböceği', { n: n }), 0, acId ? 'cevap' : 'bekle'); } renderMarket(); if (acId) urunAc(acId); if (n && his()) his().olay('odul', { ates: n, el: acId ? null : $('mVideoAtes') }); });
   }
   $('mVideoAtes').addEventListener('click', function () { vatesTikla(); });
   function renderMarket() {
@@ -2146,7 +2154,7 @@
   function kutla(el) {
     if (!el) return;
     salla(el);
-    bocekUcur(el);
+    if (his()) his().nabiz(el); else bocekUcur(el);
   }
   function bocekUcur(el) { // ateşböceği parçacıkları yükselir (büyüme yok)
     if (!el || reduceMotion) return;
@@ -2191,9 +2199,9 @@
   $('urunAl').addEventListener('click', function () {
     var it = window.KuyuEkonomi.item(urunId); if (!it) return;
     var simdi = Date.now(); if (simdi - alKilit < 700) return; alKilit = simdi;
-    if (sahipMi(it.id)) { G.kusan(it.id); resimBellek = {}; toast(tx('{ad} kuşanıldı', { ad: tx(it.ad) }), 1600); urunKapat(); renderMarket(); marketKutla(it.id); return; }
+    if (sahipMi(it.id)) { G.kusan(it.id); if (his()) his().olay('kusan'); resimBellek = {}; toast(tx('{ad} kuşanıldı', { ad: tx(it.ad) }), 1600); urunKapat(); renderMarket(); marketKutla(it.id); return; }
     var r = G.satinAl(it.id);
-    if (r.ok && YENI) { resimBellek = {}; if (G.sfx) G.sfx.won(); renderMarket(); urunBasari(it); return; } // sayfa açık kalır: "Alındı ve kuşanıldı"
+    if (r.ok && YENI) { resimBellek = {}; if (his()) his().olay('satin'); else if (G.sfx) G.sfx.won(); renderMarket(); urunBasari(it); return; } // sayfa açık kalır: "Alındı ve kuşanıldı"
     if (r.ok) { resimBellek = {}; if (G.sfx) G.sfx.won(); toast(tx('{ad} alındı ve kuşanıldı', { ad: tx(it.ad) })); urunKapat(); renderMarket(); marketKutla(it.id); return; }
     if (r.neden === 'yetersiz') toast(tx('{n} ateşböceği eksik. Bölümlerde ateşböceği topla; Günlük ve Haftalık Kuyu, görev ve günlük giriş de ateşböceği verir.', { n: r.eksik }));
     urunAc(it.id);
@@ -2433,7 +2441,7 @@
     $('urunAl').hidden = true; $('urunVideo').hidden = true; $('urunBakiye').hidden = true; $('urunYardim').hidden = true; $('urunVates').hidden = true; $('urunNot').textContent = '';
     $('urunBasari').hidden = false; $('urunBasari').innerHTML = ikE('tik', 28) + tx('Alındı ve kuşanıldı');
     $('urunKolGit').hidden = false; $('urunKapat').textContent = tx('Tamam');
-    bocekUcur($('urunSayfa')); if (takim()) takim().sayfa('urun', { it: it, basari: true });
+    if (!his()) bocekUcur($('urunSayfa')); if (takim()) takim().sayfa('urun', { it: it, basari: true });
     urunBasOdak(); // v0.99.104: başarıda da odak başlıkta ("Koleksiyon'da gör" çerçevesiz; Tab ile ilk gelir)
   }
   if (YENI) m3Kur();
@@ -2813,7 +2821,7 @@
       if (ey === 'kusan' || ey === 'cikar') {
         if (ey === 'kusan') { G.kusan(it.id); kolGordu(it.id); toast(tx('{ad} kuşanıldı', { ad: tx(it.ad) }), 1600); }
         else { if (it.yaris) G.odulBirak(it.tur); else G.kusan(EK.VARSAYILAN[it.tur]); toast(tx('{ad} çıkarıldı', { ad: tx(it.ad) }), 1600); }
-        resimBellek = {}; if (G.sfx) G.sfx.won(); renderKol(); k3Itki = { t0: performance.now(), a: 0.3 }; bocekUcur($('k3Sahne'));
+        resimBellek = {}; if (his()) his().olay(ey, { el: $('k3Cira') }); else if (G.sfx) G.sfx.won(); renderKol(); k3Itki = { t0: performance.now(), a: 0.3 }; if (!his()) bocekUcur($('k3Sahne'));
         var yb = K.querySelector('.k3-eylem-d'); if (yb) yb.focus({ preventScroll: true });
       } else if (ey === 'market') { dolapTur = it.tur; openDolap(); urunAc(it.id); }
       else if (ey === 'haftalik') openYarisma('haftalik');
@@ -3969,7 +3977,7 @@
     basKalk(e.pointerId); basili[e.pointerId] = { el: el, x: e.clientX, y: e.clientY }; el.classList.add('bas');
     if (++basiliSay === 1) window.addEventListener('pointermove', basKay, { capture: true, passive: true });
   }, { capture: true, passive: true });
-  window.addEventListener('pointerup', function (e) { var b = basili[e.pointerId]; basKalk(e.pointerId); if (b && b.ses && G.dokunus) G.dokunus(b.ses > 1); }, { capture: true, passive: true });
+  window.addEventListener('pointerup', function (e) { var b = basili[e.pointerId]; basKalk(e.pointerId); if (b && b.ses && G.dokunus) G.dokunus(b.ses > 1, b.el); }, { capture: true, passive: true });
   window.addEventListener('pointercancel', function (e) { basKalk(e.pointerId); }, { capture: true, passive: true });
   // v0.99.133 (Fable Görev 58; Törehan: herkes için): kayan bir listedeki kart ve satırda dokunma sesi ile titreşim, kaydırma olmadığı
   // anlaşılınca (parmak yerinde kalkınca) verilir; ana düğmelerde ve kaymayan yerlerde hemen. Farede kaydırma sürüklemeyle olmaz: hep hemen.
@@ -4001,7 +4009,7 @@
     if (as) { as.classList.remove('savrul'); void as.offsetWidth; as.classList.add('savrul'); }
     var dolgun = b.matches('.ana, .oyna-dugme, .oyna-sekme, .yan-kart, .m-haftalik'), bs = basili[e.pointerId];
     if (e.pointerType !== 'mouse' && bs && !b.matches('.ana, .g-dugme, .oyna-dugme, .oyna-sekme') && kayanYerde(b)) { bs.ses = dolgun ? 2 : 1; return; }
-    if (G.dokunus) G.dokunus(dolgun);
+    if (G.dokunus) G.dokunus(dolgun, b);
   }, { passive: true });
 
   // savrulma bitince etiket olağan salınımına döner (iç içe etiketlerde yalnız kendi animasyonu)

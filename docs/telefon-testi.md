@@ -495,6 +495,18 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 146. Askıda takımının sesi ve dokunuşu (v0.99.160, Görev 69 Aşama 2, 6 dk)
+
+Adres `https://thorehan.github.io/hoook/?takim=1` (geri dönüş `?takim=0`). Telefonun sesi açık olsun; iPhone'da yandaki sessiz anahtarı da açık.
+
+1. Menülerde gez: düğme, sekme, halka ve pencere sesleri oyuna uyuyor mu? Hızlı hızlı basınca rahatsız ediyor mu?
+2. Ayarlar'da anahtarları aç kapat: açma ve kapama ayrı duyuluyor mu? Ses'i kapatınca hepsi susmalı.
+3. Bir pencere aç, inerken kapat, hemen yeniden aç: hareket takılıyor mu?
+4. Bugün'den bir ödül al, Market'ten bir şey satın al: uçan ateşböcekleri takılmadan mı gidiyor, sayaç doğru sayıda mı duruyor?
+5. Kilitli bir düğmeye ve İstatistikler'deki "sıfırla"ya bas: "olmaz" ve "dikkat" hissi geliyor mu?
+6. Uygulamadan çık, bir dakika sonra dön, düğmeye bas: tek ses gelmeli, birikmiş sesler değil (özellikle iPhone).
+7. Bir bölüm oyna: koşudaki sesler eskisi gibi mi?
+
 ## 145. Askıda takımı: yarışma ve kapışma (v0.99.159, Görev 66 Dilim 6, 10 dk)
 
 Adres `https://thorehan.github.io/hoook/?takim=1` (geri dönüş `?takim=0`). İki telefon olursa 4. madde de denenir.
