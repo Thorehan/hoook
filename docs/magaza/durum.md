@@ -15,10 +15,10 @@
 | [reklam.md](reklam.md) | Rıza sırası ve test sayısı eski; "Şu an reklam yok" artık uygulanmış | Güncel; 8 çağrı yeri koddan. Reklam herkese kişiselleştirilmemiş, rıza her yerde (karar ve kod 24/12) |
 | [gizlilik-reklamli-taslak.md](gizlilik-reklamli-taslak.md) | Canlı metin o günden beri üç kez değişti | Başına güncelleme notu; metin çıkışta canlı sayfayla birleştirilir |
 | [hesaplar.md](hesaplar.md) | 07/12 tarihli | Yeniden yazıldı: önce şirket ile kişisel başlayıp aktarma karşılaştırması |
-| [giris-paket.md](giris-paket.md) | yoktu | Karar belgesi: giriş ilk sürümde; satır satır hazırlık |
+| [giris-paket.md](giris-paket.md) | yoktu | Kod yazıldı (v0.99.189), kapalı; konsol adımları ve cihaz listesi |
 | [satin-alma.md](satin-alma.md) | yoktu | Yeni: aylık pass'in mağaza, sözleşme, vergi ve form adımları |
 | [kapali-deneme-magaza.md](kapali-deneme-magaza.md) | yoktu (`docs/kapali-deneme.md` web grubunu anlatır, Play şartını değil) | Yeni: 12 kişi × 14 gün |
-| [cikis-listesi.md](cikis-listesi.md) | yoktu | Yeni: tek sayfalık liste |
+| [cikis-listesi.md](cikis-listesi.md) | yoktu | Dört başlıkta güncel liste (25/12/2026) |
 | `docs/istisare-9-cikis.md` | "Hesap bağlama yapılacak" diyor; web'de `?giris=1` arkasında hazır | Plan geçmişi olarak kalır; güncel liste cikis-listesi |
 
 ## v0.99.64'ten beri mağazayı etkileyen değişiklikler

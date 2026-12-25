@@ -161,4 +161,4 @@ Kaynak: [uygulama aktarımı](https://support.google.com/googleplay/android-deve
 
 1. Mali müşavirden "şirket şu tarihte hazır olur" diye bir gün alındı mı?
 2. Alınamazsa hangi ortak kendi adının ve adresinin mağazada görünmesini kabul eder?
-3. ~~iPhone sürümü Android ile aynı gün mü?~~ **Yanıtlandı (Törehan, 24/12/2026):** birlikte. Hesaplar ve ödemeler en sonda, tek seferde; takvim [cikis-listesi.md](cikis-listesi.md) §4.
+3. ~~iPhone sürümü Android ile aynı gün mü?~~ **Yanıtlandı (Törehan, 24/12/2026):** birlikte. Hesaplar ve ödemeler en sonda, tek seferde; takvim [cikis-listesi.md](cikis-listesi.md) Ek 2.

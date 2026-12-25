@@ -122,6 +122,8 @@ if (!H.ACIK) {
 
 ## 5 · `privacy.html` önerileri (Törehan onaylar)
 
+> **7 ve 8 v0.99.190'da yayımlandı (Görev 91),** son hâli `privacy.html`'de: metinler sunucunun gerçek tablolarına göre yeniden yazıldı, aşağıdakilerden farklıdır. 6 ve 9 (paketteki kayıt kopyası, Android yedeği) mağaza sürümüyle, reklam cümleleri gerçek reklamla gelir ([taslak](gizlilik-reklamli-taslak.md)).
+
 **İlk beşi v0.99.176'da yayımlandı (Görev 79).** Metinleri kodla karşılaştırılıp düzeltildi: (1) koda katılmak ve maç aramak hesap açmaz; (2) IP'den birden çok kısa ömürlü özet üretilir; (4) sayaçlar sonraki istekte ya da günlük temizlikte silinir, en geç bir gün kadar. Yayımlanan metin `privacy.html`'dedir. 6–9 yayın öncesi listesinde. Yayınlandığı gün `:43`'teki iki yürürlük tarihi de değişir.
 
 **1. Anonim hesap ne zaman açılıyor (§2).** `:54` ve `:104`'ün ilk cümlesinin yerine:

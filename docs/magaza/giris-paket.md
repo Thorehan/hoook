@@ -24,7 +24,7 @@ Karşılığı:
 2. Oyundaki cümle pakette ayrı: "Adını ve e-postanı oyunda göstermeyiz, reklam için kullanmayız."
 3. Eklenti belgeyi telefonda sakladığı için giriş biter bitmez çıkış yaptırılır.
 4. Apple'dan ad ve e-posta istenmez (`scopes: []`).
-5. `privacy.html` ve mağaza formları (Görev 91) ([veri-guvenligi.md](veri-guvenligi.md), [ana-kol-istekleri.md](ana-kol-istekleri.md) §5).
+5. ✅ `privacy.html`, `hesap-sil.html` ve form yanıtları (v0.99.190) ([veri-guvenligi.md](veri-guvenligi.md), [ana-kol-istekleri.md](ana-kol-istekleri.md) §5).
 6. Sunucumuz (Worker) e-postayı saklamaz. Firebase'in kendi belgesinde e-posta alanı bulunabilir; `kimlik.js` onu okumuyor, böyle kalır.
 
 ## Android'de Apple girişi
