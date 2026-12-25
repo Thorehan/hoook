@@ -2828,6 +2828,7 @@
   // Sol ve sağ dokunuşun kancayı nereye atacağı: sol hedef turkuaz, sağ hedef sarı halka ve ok.
   var COL_SOL = '#2fb3a6', COL_SAG = '#f2b23a';
   var K2_CIZGI_SON = 6; // Kanca 2: nişan yardımı (çizgi; v0.99.106: halka işaretleri, × ve sıradaki halka önizlemesi) yalnız Hikâye'nin ilk 6 bölümünde
+  var ISARET_HER = K2 && !!(window.KuyuGorunum && window.KuyuGorunum.isaret); // v0.99.192: ?isaret=1, işaretler her yerde (çizgi değil)
   function nisanYardim() { return !K2 || (mode === 'level' && levelNo <= K2_CIZGI_SON) || dersYardim(); }
   // v0.99.112: öğretim derslerinde açık; son derste kuyunun yarısı geçilince kapanır (düşünce geri açılmaz)
   function dersYardim() {
@@ -2841,7 +2842,7 @@
     if (DNM) dnmIzle(L.bekle || L, R.bekle || R); // v0.99.86: gösterilen hedefin geçmişi (kapalı deneme nişan sayacı)
     if (nisanAcik() && nisanYardim()) nisanCizgi(L, R, t); // v0.99.87, v0.99.91 herkese açık: nişan çizgisi (işaretlerin altında)
     if (L.rescue || R.rescue) { drawRescueMarker(L.rescue ? L : R, t); return; }
-    if (!nisanYardim()) return;
+    if (!nisanYardim() && !ISARET_HER) return;
     // bekleme koşulu sağlanıyorsa işaret, kancanın bekleyip atılacağı yukarı hedefi soluk gösterir (hemen değil, az sonra)
     var bL = !!L.bekle, bR = !!R.bekle;
     if (bL) L = L.bekle; if (bR) R = R.bekle;

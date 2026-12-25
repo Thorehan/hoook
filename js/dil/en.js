@@ -1879,6 +1879,7 @@
     'Asılı bekleme: hep havada kal.': 'Don\'t hang around: stay in the air.',
     'Akışta üç TAM: bir fırlatma daha.': 'Three PERFECTs in a flow: one more launch.',
     'Buradan sonra işaret yok: halkalara bak.': 'No markers from here: watch the rings.',
+    'Buradan sonra çizgi yok: halkalara bak.': 'No line from here: watch the rings.',
     // v0.99.106: kanca 2 denemesinde yeni kurala göre metinler (js/dil.js → K2M)
     'Yukarıdaki halka hangi yandaysa ekranın o yanına bas. Basılı tut: ipe sarıl. Bırak: savrul.': 'Tap the side of the screen where the ring above you is. Hold: reel in. Release: swing.',
     'Yukarıdaki halka hangi yandaysa ekranın o yanına bas.': 'Tap the side of the screen where the ring above you is.',

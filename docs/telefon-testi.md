@@ -495,6 +495,27 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 156. Yeni kurallar: açmadan önce son deneme (v0.99.192, 20 dk)
+Sırayla yap; her adımda tek soru var. Deneme ayrı bir kayıtta sürer: asıl ilerlemen, puanın ve ateşböceğin değişmez, sıralamaya bir şey gitmez. Koşarken ekranın en altında "deneme: tırmanma yarışı" yazar.
+
+**A · İşaretler her yerde açıkken (12 dk)**
+1. [ ] Aç: https://thorehan.github.io/hoook/?yaris=2&isaret=1&ogretim=1 · Yedi ders kendiliğinden başlar; hepsini bitir (4 dk). **Soru:** takıldığın ya da anlamadığın ders hangisi?
+2. [ ] Ana ekrandan Hikâye → 3. bölüm (1 dk). **Soru:** kancanın nereye gideceğini basmadan önce bildin mi?
+3. [ ] Hikâye → 8. bölüm, sonra 12. bölüm (2 dk). Burada çizgi yok, halkaların üstündeki işaretler var. **Soru:** işaretler yardım mı ediyor, göz mü yoruyor?
+4. [ ] Aynı bölümlerde art arda üç kez tam zamanında bırak ("TAM!"). Üçüncüde yukarı fırlarsın; mavi oklu halka da hep yukarı atar. **Soru:** fırlatmayı "bunu ben yaptım" diye hissettin mi?
+5. [ ] Yarışma → Günlük Kuyu, bir koşu (2 dk). Akış x3, x6, x9 olunca (o akışta üç TAM varsa) bir fırlatma daha gelir. **Soru:** yandıysan nedenini anladın mı?
+6. [ ] Yarışma → "deneme: tırmanma yarışı" → Başla (2 dk). Tek başına ısınma yeter. **Soru:** bitince "bir daha" dedin mi?
+7. [ ] İstersen aynı yerde "Rakip ara". Karşına biri çıkmazsa üstte "rakip aranıyor" yazar ve ısınma kuyusu sürer; süre sınırı yok, bot gelmez. Düğmede "Canlı: yakında" yazıyorsa sunucuya ulaşılamadı. **Soru:** beklerken oynamak hoşuna gitti mi?
+
+**B · İşaretler yalnız ilk 6 bölümdeyken (6 dk)**
+8. [ ] Aç: https://thorehan.github.io/hoook/?yaris=2&isaret=0 · Hikâye → 8. bölüm, sonra 12. bölüm (3 dk). Halkalarda işaret yok. **Soru:** nereye basacağını kendin görebildin mi?
+9. [ ] Yarışma → Günlük Kuyu, bir koşu (2 dk). **Soru:** A mı B mi: hangisiyle oynamak istersin?
+
+**Kapatmak için:** https://thorehan.github.io/hoook/?kanca=0&hiz=0&yaris=0&isaret=0 (asıl oyun ve asıl kaydın geri gelir).
+
+- **Karar 1:** işaretler: her yerde (A) / yalnız ilk 6 bölüm (B).
+- **Karar 2:** yeni kurallar herkese açılsın mı? Evet / Şunlar düzelince: … / Hayır. Ayrıntı: `docs/kural-acma.md`.
+
 ## 155. Ad bildirme ve gizleme (v0.99.181, 3 dk)
 - [ ] Yarışma → Sıralama: başka gerçek oyuncunun satırına dokununca pencere açılıyor; kendi satırında ve "yapay" satırda açılmıyor.
 - [ ] "Bu oyuncuyu gizle": satırda "Gizlenen oyuncu" yazıyor, sırası ve puanı duruyor. Oyunu kapatıp açınca aynı; "Adı göster" geri getiriyor.

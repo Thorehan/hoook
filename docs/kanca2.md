@@ -30,7 +30,7 @@ Karar tek yerden: `E.aim` + `E.k2Bekle` (oyun, bot, tampon); araçlar `E.k2Bekle
 
 **Süzülüş** (`k2Suzul`; öntanımlı kapalı, `?suzul=N` ile): ipsiz düşüşte yerçekimi `1 − (hız/sınır)²` ile azalır; sınırdan hızlıysa yumuşakça frenler. Yükseliş, yatay hız, ip ve yay süzülmesi aynı.
 
-**Nişan yardımı** (çizgi, halka işaretleri, boş yandaki ×, sıradaki halka önizlemesi): yalnız Hikâye 1–6 (`game.js` → `nisanYardim`, v0.99.106). Her yerde kalan: kurtarma kancasının işareti ve boşa atıştan sonraki "bu tarafta yok".
+**Nişan yardımı** (çizgi, halka işaretleri, boş yandaki ×, sıradaki halka önizlemesi): yalnız Hikâye 1–6 (`game.js` → `nisanYardim`, v0.99.106). `?isaret=1` (v0.99.192, cihazda kalır, `?isaret=0` kapatır): işaretler, × ve önizleme her yerde; çizgi yine yalnız 1–6'da ve derslerde. Karar telefon denemesinden sonra (`docs/telefon-testi.md` §156). Her yerde kalan: kurtarma kancasının işareti ve boşa atıştan sonraki "bu tarafta yok".
 
 ## Süzülüş kalktı (Görev 54, v0.99.130)
 Törehan 22/12'de telefonda denedi: "süzülme çok yavaş, eski hâline dönsün ya da eski hâline yakın hızda olsun." Sınır kalktı: ipsiz düşüş canlı oyununkiyle bit bit aynı (`tools/kanca2-test.js`), 1,2 sn'de 1000 birim/sn'yi geçer (460'ta takılıyordu).

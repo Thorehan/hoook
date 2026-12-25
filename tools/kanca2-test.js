@@ -130,7 +130,7 @@ ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && 
 // ---- nişan yardımı (v0.99.106): işaretler ve × yalnız Hikâye 1–6 ----
 { const js = lf('js/game.js');
   const al = ad => { const i = js.indexOf('  function ' + ad + '('), j = js.indexOf('\n  }\n', i), k = js.indexOf('\n', i); return js.slice(i, /\}$/.test(js.slice(i, k).trim()) ? k : j + 4); };
-  const ciz = (k2, mode, levelNo, sol, sag, kap, y) => new Function('K2', 'mode', 'levelNo', 'K2_CIZGI_SON', 'sol', 'sag', 'kap', 'y', `
+  const ciz = (k2, mode, levelNo, sol, sag, kap, y, her) => new Function('K2', 'mode', 'levelNo', 'K2_CIZGI_SON', 'sol', 'sag', 'kap', 'y', 'ISARET_HER', `
     var n = { isaret: 0, bos: 0, cizgi: 0, onizleme: 0, kurtarma: 0 }, sim = { status: 'play', p: { y: y }, def: { isaretY: 500 } }, DNM = null, ctx = {}, COL_SOL = '', COL_SAG = '';
     var E = { aim: function (s, f) { return f < 0.5 ? sol : sag; } };
     function nisanAcik() { return true; } function nisanCizgi() { n.cizgi++; } function marker() { n.isaret++; } function arrow() { n.isaret++; }
@@ -138,7 +138,7 @@ ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && 
     ${al('dersYardim')}
     ${al('nisanYardim')}
     ${al('drawAimMarkers')}
-    drawAimMarkers(0); return n;`)(k2, mode, levelNo, +/K2_CIZGI_SON = (\d+);/.exec(js)[1], sol, sag, kap, y);
+    drawAimMarkers(0); return n;`)(k2, mode, levelNo, +/K2_CIZGI_SON = (\d+);/.exec(js)[1], sol, sag, kap, y, !!her);
   const halka = { kind: 'ring', x: 90, y: 800 }, yok = { kind: 'none', miss: true, x: 300, y: 800 }, kurt = { kind: 'ring', x: 90, y: 500, rescue: true };
   const tam = n => n.isaret === 1 && n.bos === 1 && n.cizgi === 1 && n.onizleme === 1, hic = n => !n.isaret && !n.bos && !n.cizgi && !n.onizleme;
   for (let b = 1; b <= 6; b++) ok(tam(ciz(true, 'level', b, halka, yok)), 'işaret: Hikâye ' + b + ' var');
@@ -149,6 +149,17 @@ ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && 
   const drs = { ders: 7 }; ok(tam(ciz(true, 'kapisma', 1, halka, yok, drs, 900)), 'işaret: öğretim dersinde var');
   ok(hic(ciz(true, 'kapisma', 1, halka, yok, drs, 480)) && hic(ciz(true, 'kapisma', 1, halka, yok, drs, 900)), 'işaret: dersin işaret sınırından sonra kapalı kalır');
   ok(hic(ciz(true, 'kapisma', 1, halka, yok, { ders: 0 }, 900)), 'işaret: ders olmayan yarışta yok');
+  // v0.99.192 (Görev 93): ?isaret=1 → işaretler, × ve önizleme her yerde, nişan çizgisi yine yalnız 1–6 ve derslerde
+  const cizgisiz = n => n.isaret === 1 && n.bos === 1 && n.onizleme === 1 && !n.cizgi;
+  for (const [m, b] of [['level', 7], ['level', 90], ['endless', 1], ['kapisma', 1]]) ok(cizgisiz(ciz(true, m, b, halka, yok, null, 0, true)), 'isaret=1: işaret var, çizgi yok (' + m + ' ' + b + ')');
+  ok(tam(ciz(true, 'level', 3, halka, yok, null, 0, true)) && tam(ciz(true, 'kapisma', 1, halka, yok, { ders: 7 }, 900, true)) && cizgisiz(ciz(true, 'kapisma', 1, halka, yok, { ders: 7 }, 480, true)), 'isaret=1: 1–6 ve derste çizgi de var, ders 7 yarısından sonra yalnız işaret');
+  { const g = lf('js/gorunum.js'), kur = (arama, depo) => { const w = {}, d = Object.assign({}, depo); const doc = { documentElement: { classList: { add() {}, remove() {} } }, write() {}, head: { appendChild() {} }, createElement: () => ({}), currentScript: null };
+      const st = o => ({ getItem: k => k in o ? o[k] : null, setItem: (k, v) => { o[k] = String(v); }, removeItem: k => { delete o[k]; } });
+      new Function('window', 'document', 'location', 'localStorage', 'sessionStorage', g)(w, doc, { search: arama }, st(d), st({})); return { g: w.KuyuGorunum, d }; };
+    const a = kur('?yaris=2&isaret=1', {}); ok(a.g.isaret && a.g.kanca && a.d['hoook.isaret'] === '1' && kur('', a.d).g.isaret, 'isaret=1 açar ve cihazda kalır');
+    ok(!kur('?isaret=0', a.d).g.isaret && !('hoook.isaret' in kur('?isaret=0', a.d).d) && kur('?isaret=0', a.d).g.kanca, 'isaret=0 yalnız işareti kapatır');
+    ok(!kur('?isaret=1', {}).g.isaret && !kur('', {}).g.isaret && !kur('', {}).g.kanca, 'kanca 2 kapalıyken etkisi yok, öntanımlı kapalı');
+    ok(/var ISARET_HER = K2 && /.test(js), 'isaret=1: game.js yalnız kanca 2 ile okur'); }
   ok(ciz(true, 'endless', 1, kurt, kurt).kurtarma === 1, 'işaret: kurtarma kancası her yerde');
   const bos = js.split('\n').find(l => l.includes("e.type === 'missShot'")); ok(/floatText\([^;]*'bu tarafta yok'/.test(bos) && !/K2|nisanYardim/.test(bos), 'işaret: boşa atış yazısı koşulsuz'); }
 

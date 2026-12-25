@@ -65,6 +65,14 @@
     yaris = localStorage.getItem('hoook.yaris') === '2';
     if (yaris) { hiz = true; kanca = true; }
   } catch (e) {}
+  // v0.99.192 (Görev 93, docs/kural-acma.md): ?isaret=1 kanca 2 açıkken halka işaretlerini, boş yandaki ×'i ve sıradaki halka önizlemesini her
+  // yerde gösterir (localStorage 'hoook.isaret'); nişan çizgisi yine yalnız Hikâye 1–6'da ve derslerde. ?isaret=0 kapatır. Kanca 2 kapalıyken etkisi yok.
+  var isaret = false;
+  try {
+    var mi = /[?&]isaret=(1|0)(&|$)/.exec(location.search);
+    if (mi) { if (mi[1] === '0') localStorage.removeItem('hoook.isaret'); else localStorage.setItem('hoook.isaret', '1'); }
+    isaret = kanca && localStorage.getItem('hoook.isaret') === '1';
+  } catch (e) {}
   // v0.99.141 (Görev 62 · 2c, docs/kalici-giris.md): ?giris=1 kalıcı girişi (Google'a bağlama, kaydın hesapta durması) bu cihazda açar
   // (localStorage 'hoook.giris'), ?giris=0 kapatır. Kapalıyken hiçbir ekranı görünmez, hesap uçlarına istek gitmez. Okuyan: js/hesap.js.
   var giris = false;
@@ -85,5 +93,5 @@
     document.documentElement.classList.add('takim');
     document.write('<link rel="stylesheet" href="css/takim.css' + (sv ? '?v=' + sv[1] : '') + '" onerror="KuyuGorunum.takim=false;document.documentElement.classList.remove(\'takim\')">');
   }
-  window.KuyuGorunum = { takim: takim, eski: eski, afis: afis, oyunEski: oyunEski, cila: cila, kanca: kanca, suzul: suzul, hiz: hiz, h2: h2, yaris: yaris, giris: giris };
+  window.KuyuGorunum = { takim: takim, eski: eski, afis: afis, oyunEski: oyunEski, cila: cila, kanca: kanca, suzul: suzul, hiz: hiz, h2: h2, yaris: yaris, isaret: isaret, giris: giris };
 })();

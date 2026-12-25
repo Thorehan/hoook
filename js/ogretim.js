@@ -10,6 +10,7 @@
   'use strict';
   var YR = (root && root.KuyuYaris) || (typeof require === 'function' ? require('./yaris.js') : null);
   var RANKED_MAC = 3; // öğretimden sonra bu kadar canlı Sıradan maçı bitince Ranked açılır (v0.99.113; ?ranked=1 denemede atlar)
+  var ISARET_YOK = 'Buradan sonra işaret yok: halkalara bak.';
   var DERSLER = [
     { ad: 'Yukarı', kural: 'Halka hangi yandaysa ekranın o yanına bas.', isaretPay: 1,
       halka: [[180, 0], [100, 170], [240, 340], [110, 510], [55, 680], [180, 850], [285, 1020], [150, 1190], [250, 1360], [305, 1530], [170, 1700], [80, 1870], [210, 2040], [120, 2210], [230, 2380], [180, 2560]],
@@ -34,7 +35,7 @@
       yazi: [[95, 262, 'Asılı bekleme: hep havada kal.'], [660, 262, 'Akışta üç TAM: bir fırlatma daha.']] },
     { ad: 'Mini yarış', kural: 'Bitişe en kısa sürede var', isaretPay: 0.5, sure: true,
       parcalar: ['zikzak', 'genis-zikzak', 'merdiven', 'uzun-zikzak'],
-      yazi: [[1700, 98, 'Buradan sonra işaret yok: halkalara bak.']] }
+      yazi: [[1700, 98, ISARET_YOK]] }
   ];
   var A = YR.AYAR;
   function ders(n) { return DERSLER[n - 1] || null; }
@@ -49,7 +50,9 @@
     def.kapisma = 'tirman'; def.id = 'ogretim' + n; def.name = D.ad; def.ogretim = n;
     if (D.suzul) def.suzul = true;
     def.isaretY = def.start[1] - (def.start[1] - def.bitisY) * D.isaretPay; // Çıra bu yüksekliği geçince nişan yardımı kapanır
-    def.yazilar = (D.yazi || []).map(function (y) { return { x: y[1], y: taban - y[0], m: y[2] }; });
+    // v0.99.192: ?isaret=1'de işaretler kuyunun sonuna dek kalır, yarıda yalnız çizgi biter
+    var ISR = typeof window !== 'undefined' && !!(window.KuyuGorunum && window.KuyuGorunum.isaret);
+    def.yazilar = (D.yazi || []).map(function (y) { return { x: y[1], y: taban - y[0], m: ISR && y[2] === ISARET_YOK ? 'Buradan sonra çizgi yok: halkalara bak.' : y[2] }; });
     return def;
   }
   // Atla: ?ogretim=0 (kalıcı), ?ogretim=1 geri açar ve ilerlemeyi sıfırlar
