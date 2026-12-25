@@ -305,7 +305,12 @@ async function baytTesti() {
   const govde = (s, ad) => { const i = s.indexOf('\n  function ' + ad + '('); if (i < 0) return null; const tek = s.indexOf('\n', i + 1); return s.slice(i, /\}\s*(\/\/.*)?$/.test(s.slice(i, tek)) ? tek : s.indexOf('\n  }\n', i)); };
   const farkli = (a, b, L) => L.filter(x => !govde(a, x) || govde(a, x) !== govde(b, x));
   // v0.99.139 (Görev 63): iki sonuç kartının yalnız kabuğu ortak işlevlere geçti (kapali görünüşte aynı HTML: tools/kapisma-karti-test.js). Bilinen satırlar birebir geri çevrilir, kalan kod donmuş sürümle aynı olmalı
+  // v0.99.194 (Görev 96): kart sadeleşti; yalnız dizen satırlar. Puan, altın ve kayıt satırları yine birebir karşılaştırılır
   const KABUK = [
+    ["    var kr = kapSozu(s, dl(kapNeden(s)));\n", '', 1, 'kapSonuc'], ["    var kr = kapSozu(s, nd);\n", '', 1, 'kapAgSonuc'],
+    [" ' · ' + dl('Ranked') : ''), kr.bas) +", " ' · ' + dl('Ranked') : ''), dl(kapNeden(s))) +", 1, 'kapSonuc'], ["dl(canli ? 'Sıradan' : 'Arkadaş odası'), kr.bas) +", "dl(canli ? 'Sıradan' : 'Arkadaş odası'), nd) +", 1, 'kapAgSonuc'],
+    ["(S2() ? kapKazanc({ altin: !(R && kap.ucret) ? 0 : ben ? altin : ber ? 0 : -EKO.ALTIN.giris }) + kapRankHtml(rankSonuc) + kapAyrinti([kr.ayr, R && kap.ucret && ber ? dl('Giriş altını geri verildi') : '', rankSonuc && rankSonuc.gorevVar && !rankSonuc.gorevPuan ? dl('görev olmadı') : ''], rankSonuc ? kapSezonNot() : '')\n        : altinHtml + kapRankHtml(rankSonuc) + passSatir()) +", "altinHtml + kapRankHtml(rankSonuc) + passSatir() +", 1, 'kapSonuc'],
+    ["(S2() ? kapKazanc({}) : passSatir()) +", "passSatir() +", 1, 'kapAgSonuc'], [" + (S2() ? kapAyrinti([kr.ayr]) : '') +", " +", 1, 'kapAgSonuc'],
     ["dl(KAP_AG_NEDEN[s.neden] || kapNeden(s))", "dl(KAP_AG_NEDEN[s.neden] || KAP_NEDEN[s.neden] || '')", 1], // v0.99.160: berabere cümlesi, yalnız metin
     ["= kapSinif(ben ? 'kazandi' : ber ? 'berabere' : 'kayip');", "= 'kart sonuc kap-sonuc' + (ben ? ' kazandi' : '');", 1],
     ["= kapSinif('bekle');", "= 'kart sonuc kap-sonuc ag-bekliyor';", 1],
@@ -315,8 +320,14 @@ async function baytTesti() {
     ["kapBas(dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin'), dl(KAP_AD[kap.mod]) + ' · ' + dl(canli ? 'Sıradan' : 'Arkadaş odası'), nd) +", "'<div class=\"sonuc-bas\"><h2>' + dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin') + '</h2><span>' + dl(KAP_AD[kap.mod]) + ' · ' + dl(canli ? 'Sıradan' : 'Arkadaş odası') + ' · ' + nd + '</span></div>' +", 1],
     ["kapDugmeler(R ? ", "(R ? ", 1], ["kapDugmeler('<button", "'<button", 1], ["dl('Ana menü') + '</button></div>');\n    showSheet();", "dl('Ana menü') + '</button></div>';\n    showSheet();", 0, 'kapAgSonuc']
   ];
-  const kabuksuz = ['kapSonuc', 'kapAgSonuc'].reduce((s, ad) => { const g = govde(s, ad); return s.replace(g, () => KABUK.reduce((x, [y, e, , yer]) => (yer && yer !== ad ? x : x.split(y).join(e)), g)); }, oyun);
-  ok(KABUK.every(([y, , v]) => !v || govde(oyun, 'kapSonuc').includes(y) || govde(oyun, 'kapAgSonuc').includes(y)), 'sonuç kartı kabuğu bilinen satırlarda');
+  const RANK_KART = [
+    ['kapRankHtml', "r.gorevVar && !SK ? ", "r.gorevVar ? "], ['kapRankHtml', "'</div>' + (SK ? '' : kapSezonNot()); // v0.99.194: sezon notu Ayrıntı'da", "'</div><p class=\"kr-not\" id=\"krNot\">' + kapSezonYazi() + '</p>';"],
+    ['kapRankOynat', "bitir(); var dy = dl('{k} kademesine düştün', { k: RNK.KADEMELER[r.kSonra].ad }); if (SK) $('krAlt').textContent = dy; else $('krNot').textContent = dy + ' · ' + kapSezonYazi();", "bitir(); $('krNot').textContent = dl('{k} kademesine düştün', { k: RNK.KADEMELER[r.kSonra].ad }) + ' · ' + kapSezonYazi();"]
+  ];
+  ok(RANK_KART.every(([ad, y]) => govde(oyun, ad).split(y).length === 2), 'puan kartının yalnız yazı satırları bilinen yerlerde');
+  const kabuksuz = ['kapSonuc', 'kapAgSonuc'].reduce((s, ad) => { const g = govde(s, ad); return s.replace(g, () => KABUK.reduce((x, [y, e, , yer]) => (yer && yer !== ad ? x : x.split(y).join(e)), g)); }, RANK_KART.reduce((s, [ad, y, e]) => { const g = govde(s, ad); return s.replace(g, () => g.replace(y, () => e)); }, oyun));
+  { const G = { kapSonuc: govde(oyun, 'kapSonuc'), kapAgSonuc: govde(oyun, 'kapAgSonuc') }, yok = []; KABUK.forEach(([y, e, v, yer]) => { let var_ = 0; for (const ad in G) if (!yer || yer === ad) { if (G[ad].includes(y)) var_ = 1; G[ad] = G[ad].split(y).join(e); } if (v && !var_) yok.push(y.slice(0, 60)); }); // satırlar sırayla geri çevrilir: her biri kendi sırasında bulunmalı
+    ok(!yok.length, 'sonuç kartı kabuğu bilinen satırlarda' + (yok.length ? ' (yok: ' + yok.join(' | ') + ')' : '')); }
   const f1 = farkli(kabuksuz, eskiOyun, ['startKapisma', 'kapKur', 'kapBasla', 'kapSonuc', 'kapAgSonuc', 'kapRankHtml', 'kapRankOynat', 'kapAtlamaAni', 'kapRankAlt', 'kapSezonYazi', 'rankAcik', 'rankKayit', 'kapCarkCevir', 'kapTerk']);
   ok(!f1.length, 'bugünkü Ranked\'in oyun kodu aynı' + (f1.length ? ' (farklı: ' + f1 + ')' : ''));
   // v0.99.153 (Görev 67): sezon sonu kartının yalnız açılış sırası değişti (js/sira.js); bilinen iki satır geri çevrilir, kalan kod donmuş sürümle aynı olmalı

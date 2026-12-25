@@ -120,6 +120,7 @@ html.cila .alt-sayfa .urun-kart h2 { font-weight: 700; text-shadow: none; }
 html.cila .bildirim { padding: 10px 16px 10px 32px; border-radius: 16px; background: #16111c; border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik);
   color: var(--c-yazi); font: 700 15px/20px var(--g-font-govde); animation: cBildirimGir var(--c-t-giris) var(--c-e-cikis) both; }
 html.cila .bildirim::before { content: ''; position: absolute; left: 13px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #ffb46e; box-shadow: 0 0 8px 2px rgba(255, 150, 70, .55); }
+html.cila.oyun4:not(.takim) body:has(#katman:not([hidden]) > #kart.sk) .bildirim { bottom: auto; top: calc(18px + env(safe-area-inset-top, 0px)); } /* v0.99.194: sonuç kartı açıkken ana düğmeyi örtmesin */
 html.cila .bildirim.cik { animation: cBildirimCik var(--c-t-cikis) var(--c-e-giris) both; }
 @keyframes cBildirimGir { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes cBildirimCik { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -8px); } }
@@ -261,26 +262,30 @@ html.cila #kapKatman .aski { animation: none; }
 html.cila #kapKatman .aski-ip, html.cila #kapKatman .cengel { display: none; }
 
 /* ---------- günlük giriş: 7 gün koyu karo; bugün ışık kaynağı, alınan sönük + kor tik, 7. gün sıcak ---------- */
-html.cila #girisKatman .takvim { gap: 10px 8px; padding-top: 4px; }
-html.cila #girisKatman .takvim .gun { padding: 10px 2px 12px; border-radius: var(--c-r-kucuk); background: var(--c-cukur); border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik);
-  color: var(--c-yazi); transform: none; animation: none; }
-html.cila #girisKatman .takvim .gun::before, html.cila #girisKatman .takvim .gun::after { content: none; }
-html.cila #girisKatman .takvim .gun small { color: var(--c-soluk); opacity: 1; font: 700 12px/14px var(--g-font-govde); }
-html.cila #girisKatman .takvim .gun b { color: var(--c-yazi); font: 700 20px/1 var(--g-font-baslik); text-shadow: none; }
-html.cila #girisKatman .takvim .buyuk-gun { background: radial-gradient(120% 100% at 50% 0%, rgba(255, 150, 70, .16), rgba(255, 150, 70, 0) 70%), var(--c-cukur); border-color: var(--c-cizgi-sicak); }
-html.cila #girisKatman .takvim .buyuk-gun b { color: var(--c-amber); font-size: 20px; text-shadow: none; }
-html.cila #girisKatman .takvim .gun.yarin { border-style: dashed; border-color: rgba(255, 214, 170, calc(.28 + var(--c-kk))); }
-html.cila #girisKatman .takvim .gun.alindi { background: #0f0c13; border-color: rgba(255, 214, 170, calc(.07 + var(--c-kk))); box-shadow: none; }
-html.cila #girisKatman .takvim .gun.alindi b, html.cila #girisKatman .takvim .gun.alindi small { color: var(--c-soluk); }
-html.cila #girisKatman .takvim .gun.bugun { background: radial-gradient(120% 100% at 50% 0%, rgba(255, 196, 128, .34) 0%, rgba(255, 140, 60, .08) 70%), #241a26; border-color: rgba(255, 214, 160, .7);
-  box-shadow: 0 2px 0 var(--c-zemin), inset 0 1px 0 rgba(255, 230, 200, .18), 0 0 0 1px rgba(255, 196, 128, .3), 0 10px 28px -10px rgba(255, 122, 47, .75); color: var(--c-yazi); animation: none; }
-html.cila #girisKatman .takvim .gun.bugun small { color: #e9d7bf; }
-html.cila #girisKatman .takvim .gun.bugun b { color: #ffe2bf; }
-html.cila #girisKatman .takvim .gun em { bottom: -9px; transform: translateX(-50%); padding: 1px 7px; border-radius: 999px; background: var(--c-vurgu); color: var(--c-vurgu-yazi); border: 1px solid var(--c-vurgu-kenar);
-  font: 800 12px/1.4 var(--g-font-govde); letter-spacing: .06em; }
-html.cila #girisKatman .takvim .gun.yarin em { background: var(--c-ray); color: var(--c-sekme-yazi); border-color: var(--c-cizgi); }
-html.cila #girisKatman .gun-damga { right: -6px; top: -6px; width: 22px; height: 22px; background: var(--c-cukur); border: 1px solid rgba(255, 196, 128, calc(.55 + var(--c-kk))); box-shadow: 0 0 8px -2px rgba(255, 150, 70, .55); transform: none; }
-html.cila #girisKatman .gun-damga .ik { width: 14px; height: 14px; } html.cila #girisKatman .gun-damga .ik .d { stroke: #ffbf7a; }
+/* v0.99.194 (Görev 96): günlük giriş Askıda'daki düzende: bugünün ödülü büyük ve ışıkta, günler kutusuz daireler, açıklama altta */
+html.cila #girisKatman #girisBugun { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 4px 0 6px; }
+html.cila #girisKatman .gb-isik { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 50% 42%, rgba(255, 196, 128, .38) 0%, rgba(255, 140, 60, .1) 62%), #1d1620; border: 1px solid rgba(255, 214, 160, .7); box-shadow: 0 0 34px -4px rgba(255, 140, 60, .6); }
+html.cila #girisKatman .gb-isik .ik { width: 40px; height: 40px; }
+html.cila #girisKatman .gb-yazi { display: grid; gap: 2px; text-align: left; }
+html.cila #girisKatman .gb-yazi small { color: var(--c-soluk); font: 600 15px/20px var(--g-font-govde); }
+html.cila #girisKatman .gb-yazi b { color: #ffe2bf; font: 700 32px/36px var(--g-font-baslik); font-variant-numeric: tabular-nums; }
+html.cila #girisKatman .takvim { gap: 16px 4px; padding: 16px 0 4px; margin: 0; border-top: 1px solid var(--c-cizgi); }
+html.cila #girisKatman .takvim .gun, html.cila #girisKatman .takvim .gun:is(.alindi, .bugun, .yarin, .buyuk-gun) { display: grid; justify-items: center; gap: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--c-yazi); opacity: 1; transform: none; animation: none; }
+html.cila #girisKatman .takvim .gun::before { content: none; }
+html.cila #girisKatman .takvim .gun::after { content: ''; position: static; grid-area: 1 / 1; z-index: 0; width: 46px; height: 46px; margin: 0; box-sizing: border-box; border: 1px solid var(--c-cizgi); border-radius: 50%; background: var(--c-cukur); box-shadow: none; transform: none; }
+html.cila #girisKatman .takvim .gun.bugun::after { border-color: rgba(255, 214, 160, .8); background: radial-gradient(circle at 50% 35%, rgba(255, 196, 128, .45), rgba(255, 140, 60, .14) 75%), #241a26; box-shadow: 0 0 18px -3px rgba(255, 140, 60, .7); }
+html.cila #girisKatman .takvim .gun.yarin::after { border-style: dashed; border-color: rgba(255, 214, 170, calc(.4 + var(--c-kk))); }
+html.cila #girisKatman .takvim .gun :is(.ikon-ates, .kutu-cizim, .gun-damga) { position: relative; inset: auto; z-index: 1; grid-area: 1 / 1; align-self: center; display: grid; place-items: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; background-color: transparent; box-shadow: none; transform: none; opacity: .6; }
+html.cila #girisKatman .takvim .gun:is(.bugun, .yarin) :is(.ikon-ates, .kutu-cizim), html.cila #girisKatman .takvim .gun .gun-damga { opacity: 1; }
+html.cila #girisKatman .takvim .gun.alindi :is(.ikon-ates, .kutu-cizim) { display: none; }
+html.cila #girisKatman .takvim .gun :is(.kutu-cizim, .gun-damga) .ik { width: 24px; height: 24px; } html.cila #girisKatman .gun-damga .ik .d { stroke: #ffbf7a; }
+html.cila #girisKatman .takvim .gun b, html.cila #girisKatman .takvim .buyuk-gun b { grid-row: 2; margin-top: 4px; color: var(--c-yazi); font: 700 17px/20px var(--g-font-baslik); letter-spacing: 0; text-shadow: none; }
+html.cila #girisKatman .takvim .gun small, html.cila #girisKatman .takvim .gun em { position: static; grid-row: 3; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--c-soluk); font: 600 13px/16px var(--g-font-govde); font-style: normal; letter-spacing: 0; opacity: 1; transform: none; white-space: nowrap; }
+html.cila #girisKatman .takvim .gun:has(em) small { display: none; }
+html.cila #girisKatman .takvim .gun.bugun :is(b, em) { color: var(--c-amber); font-weight: 700; }
+html.cila #girisKatman .takvim .gun.alindi b { color: var(--c-soluk); }
+html.cila #girisKatman #girisAlt { margin: 2px 0 6px; text-wrap: balance; font-size: 13px; line-height: 18px; }
+@media (max-height: 700px) { html.cila #girisKatman .gb-isik { width: 64px; height: 64px; } html.cila #girisKatman .gb-isik .ik { width: 32px; height: 32px; } html.cila #girisKatman .takvim { gap: 10px 4px; padding-top: 12px; } html.cila #girisKatman .takvim .gun::after { width: 42px; height: 42px; } }
 
 /* ---------- altın kartı ve sezon sonu: büyük sayı Baloo, arkasında sıcak ışık; satırlar çukur ---------- */
 html.cila .altin-kart .altin-buyuk b { color: #ffd27a; font: 700 32px/1 var(--g-font-baslik); text-shadow: 0 0 18px rgba(255, 180, 80, .45); }
@@ -1299,10 +1304,11 @@ html.cila .pass-an .pa-al:focus-visible { outline: 2px solid var(--c-odak); outl
 html.cila #ekAcilis, html.cila #ekDil, html.cila #ekGiris { background-color: #0a080e; background-image: radial-gradient(90% 46% at 50% 30%, rgba(255, 150, 70, .13), rgba(255, 150, 70, 0) 72%); background-size: 100% 100%; background-position: 0 0; }
 html.cila #ekAcilis { background-image: radial-gradient(90% 46% at 50% 44%, rgba(255, 150, 70, .16), rgba(255, 150, 70, 0) 72%); }
 html.cila .marka-logo { mix-blend-mode: lighten; /* logonun lacivert zemini sıcak ışığın üstünde koyu disk gibi durmasın */ animation: cSolGir var(--c-t-giris) var(--c-e-sakin) both; }
-html.cila #ekAcilis .yukleme { height: 10px; border: 0; background: var(--c-ray); }
-html.cila #ekAcilis #yuklemeDolgu { min-width: 10px; background: linear-gradient(90deg, #ff7a2f, #ffd08a); box-shadow: 0 0 14px rgba(255, 150, 70, .6); }
+/* v0.99.194 (Görev 96): ilerleme çizgisi yerine soldan sağa yanan altı kor (Askıda'da altı halka) */
+html.cila #ekAcilis .yukleme { box-sizing: border-box; width: 168px; height: 28px; border: 0; border-radius: 0; overflow: visible; background: radial-gradient(circle at 14px 14px, #2c2334 5px, transparent 5.8px) 0 0 / 28px 28px repeat-x; }
+html.cila #ekAcilis #yuklemeDolgu { min-width: 0; height: 28px; border: 0; border-radius: 0; background: radial-gradient(circle at 14px 14px, #ffd9a8 0, #ff9a48 4.6px, rgba(255, 140, 60, .38) 5.6px, rgba(255, 140, 60, 0) 13px) 0 0 / 28px 28px repeat-x; box-shadow: none; }
 html.cila #ekAcilis #yuklemeDolgu::after { content: none; }
-html.cila #ekAcilis .yukleme-not { color: var(--c-sekme-yazi); font: 700 17px/22px var(--g-font-govde); letter-spacing: 0; }
+html.cila #ekAcilis .yukleme-not { color: var(--c-soluk); font: 600 15px/20px var(--g-font-govde); letter-spacing: 0; }
 html.cila #ekAcilis .ek-surum { color: var(--c-soluk); }
 /* yatay ya da çok kısa ekran: logo küçülür, içerik üstten kesilmez (kaydırılır) */
 @media (max-height: 480px) {
@@ -1327,11 +1333,25 @@ html.cila #ekDil .dil-sec:not(.secili), html.cila #ekGiris button.sosyal { borde
 html.cila #ekGiris button.sosyal { font-size: 17px; }
 html.cila #ekGiris button.ana.bas, html.cila #ekDil .dil-sec.secili.bas { transform: translateY(2px); background: var(--c-vurgu-bas); box-shadow: 0 0 0 var(--c-vurgu-kalin); }
 html.cila #ekDil .dil-sec:not(.secili).bas, html.cila #ekGiris button.sosyal.bas { transform: translateY(2px); box-shadow: 0 0 0 var(--c-ikincil-kalin); }
-@media (hover: hover) { html.cila #ekGiris button.ana:hover { background: var(--c-vurgu); border-color: #ffe1bd; } html.cila #ekDil .dil-sec:not(.secili):hover, html.cila #ekGiris button.sosyal:hover { background: linear-gradient(180deg, #2c2339 0%, #221b2d 100%); border-color: rgba(255, 214, 170, calc(.3 + var(--c-kk))); } }
+@media (hover: hover) { html.cila #ekGiris button.ana:hover { background: var(--c-vurgu); border-color: #ffe1bd; } html.cila #ekGiris button.sosyal:hover { background: linear-gradient(180deg, #2c2339 0%, #221b2d 100%); border-color: rgba(255, 214, 170, calc(.3 + var(--c-kk))); } }
 html.cila #ekGiris .veya { color: var(--c-soluk); font: 700 13px/18px var(--g-font-govde); }
 html.cila #ekGiris .veya::before, html.cila #ekGiris .veya::after { height: 1px; border-radius: 0; background: var(--c-cizgi); }
 html.cila #ekDil .dil-geri { color: var(--c-sekme-yazi); }
 html.cila #ekDil button:focus-visible, html.cila #ekGiris button:focus-visible { outline: 2px solid var(--c-odak); outline-offset: 3px; }
+
+/* v0.99.194 (Görev 96): dil ve ad Askıda'daki düzende. Logo küçük, kart kutusuz; dil seçimi iki eşit düğme yerine ışığı yanan satır; ana düğme altta tek */
+html.cila #ekDil .marka-logo.kucuk, html.cila #ekGiris .marka-logo.kucuk { width: 128px; margin-bottom: 14px; }
+html.cila #ekDil .giris-kart, html.cila #ekGiris .giris-kart { gap: 14px; padding: 24px 20px 20px; border-color: var(--c-cizgi); }
+html.cila #ekDil .dil-liste { gap: 0; margin-top: 2px; }
+html.cila #ekDil .dil-liste button.dil-sec, html.cila #ekDil .dil-liste button.dil-sec.secili { display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; min-height: 60px; margin: 0; padding: 6px 8px; border: 0 !important; border-radius: var(--c-r-kucuk); background: none; box-shadow: none; color: var(--c-yazi); text-align: left; }
+html.cila #ekDil .dil-liste button.dil-sec + button.dil-sec { border-top: 1px solid var(--c-cizgi) !important; border-radius: 0; }
+html.cila #ekDil .dil-liste button.dil-sec::before { content: ''; flex: none; box-sizing: border-box; width: 28px; height: 28px; border: 2px solid rgba(255, 214, 170, calc(.34 + var(--c-kk))); border-radius: 50%; background: var(--c-cukur); }
+html.cila #ekDil .dil-liste button.dil-sec.secili { color: var(--c-amber); }
+html.cila #ekDil .dil-liste button.dil-sec.secili::before { border-color: #ffbf7a; background: radial-gradient(circle, #ffe1b4 0, #ff9a48 5px, transparent 6.5px), var(--c-cukur); box-shadow: 0 0 16px -2px rgba(255, 150, 70, .75); }
+html.cila #ekDil .dil-liste button.dil-sec::after { content: '›'; margin-left: auto; color: var(--c-soluk); font: 700 24px/24px var(--g-font-baslik); } /* dokununca ilerlediği belli olsun */
+html.cila #ekDil .dil-liste button.dil-sec.bas { transform: none; background: rgba(255, 214, 170, .07); }
+html.cila #ekGiris .alan { gap: 8px; } html.cila #ekGiris .alan input { min-height: 54px; text-align: center; }
+html.cila #ekGiris .giris-kart button.ana { margin-top: 6px; min-height: 58px; }
 
 /* ---------- tanıtım: ad tahtasız, harfler krem; ışık son halkanın ipindeki korda ---------- */
 html.cila #ekTanitim { background: #0a080e; }
@@ -1342,7 +1362,7 @@ html.cila #ekTanitim .tb-tabela svg.tb-harf { filter: none; }
 html.cila #ekTanitim .tb-tabela svg.tb-harf path { stroke: #1a0f1c; stroke-width: 2px; }
 html.cila #ekTanitim .tb-o { border-color: #d9914a; background: rgba(9, 7, 13, .35); box-shadow: 0 0 0 1px #1a0f1c, inset 0 0 0 1px #1a0f1c, 0 2px 0 1px #1a0f1c; }
 html.cila #ekTanitim .tb-kor { border: 1px solid #ffd9a8; box-shadow: 0 0 10px rgba(255, 170, 80, .95), 0 0 34px 8px rgba(255, 130, 50, .55); }
-html.cila #ekTanitim .tanitim-baslik .alt-hap { border: 1px solid var(--c-cizgi-sicak); border-radius: 999px; box-shadow: 0 2px 0 var(--c-zemin); background: rgba(18, 14, 23, .92); color: var(--c-amber); font: 700 15px/18px var(--g-font-baslik); letter-spacing: .06em; text-shadow: none; transform: none; }
+html.cila #ekTanitim .tanitim-baslik .alt-hap { padding: 5px 26px; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(90deg, rgba(18, 14, 20, 0), rgba(18, 14, 20, .88) 14% 86%, rgba(18, 14, 20, 0)); color: var(--c-amber); font: 700 17px/22px var(--g-font-baslik); letter-spacing: .08em; text-shadow: 0 1px 0 #09070d, 0 0 16px rgba(9, 7, 13, .9); transform: none; } /* v0.99.194: çerçeveli hap yerine yalnız yazı, düğme sanılmasın */
 html.cila #ekTanitim .dokun { color: var(--c-yazi); font: 700 20px/26px var(--g-font-baslik); letter-spacing: 0; text-shadow: 0 1px 0 #09070d; }
 html.cila #ekTanitim.gun .dokun { animation: cDokunNefes 1.8s var(--c-e-sakin) 2.2s infinite alternate both; }
 @keyframes cDokunNefes { from { opacity: 0; } 30% { opacity: .7; } to { opacity: 1; } }
@@ -1410,8 +1430,6 @@ html.cila .pr-izgara small,
 html.cila .pr-duvar-kart .duvar .g b, 
 html.cila #adHak, 
 html.cila .pr-defter summary small, 
-html.cila #girisKatman .takvim .gun small, 
-html.cila #girisKatman .takvim .gun em, 
 html.cila .sezon-kart .sz-kutu small, 
 html.cila #ekKoleksiyon.e3 .k3-kart .k3-neden { font-size: 12px; line-height: 16px; }
 html.cila #ekBolumler .not, 
@@ -1452,8 +1470,6 @@ html.cila #ekBolumler .ozet-satir b,
 html.cila .askida.istat .profil-izgara b, 
 html.cila .pr-izgara b, 
 html.cila .pr-sayi.s-madalya b, 
-html.cila #girisKatman .takvim .gun b, 
-html.cila #girisKatman .takvim .buyuk-gun b, 
 html.cila #kapKatman .kap-sec.k-arkadas b, 
 html.cila #kapKatman .oda-ikincil, 
 html.cila #kapKatman button.ana, 
@@ -1708,3 +1724,65 @@ html.cila .pano .ab-bag > *:focus-visible { outline: 2px solid var(--c-odak); ou
 html.cila #ekPass .ab-uyari { border: 1px solid var(--c-amber); background: var(--c-kart-2); box-shadow: none; color: var(--c-yazi); font: 600 15px/20px var(--g-font-govde); }
 html.cila #ekPass .ps-sutun .ab-ad { border: 0; font: inherit; } html.cila #ekPass .ps-sutun .ab-ad small { font: 600 12px/14px var(--g-font-govde); }
 html.cila.buyuk-yazi .ab .ab-kosul { font-size: 15px; line-height: 20px; } html.cila.buyuk-yazi .pano .ab-bag > * { font-size: 15px; line-height: 20px; } html.cila.buyuk-yazi .ab .ab-durum { font-size: 17px; line-height: 22px; }
+
+/* =====================================================================
+   v0.99.194 · Görev 96: oyun sonu kartları sadeleşti (js/sonuc.js, iki görünüşte de; Askıda kendi renklerini css/takim.css'te üstüne koyar)
+   Kartta üç şey: sonuç, kazanç, tek ana düğme. Tek ışıklı kutu sonuç paneli; gerisi kutusuz, aralarında 14 px boşluk ve ince çizgi.
+   ===================================================================== */
+html.cila.oyun4 #oyunEkrani #kart.sk { gap: 14px; padding-top: 16px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-bas h2 { font: 700 28px/32px var(--g-font-baslik); }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-bas h2.uzun { font-size: 24px; line-height: 28px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-isik { padding: 14px 8px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-isik .odul-satir { gap: 2px 8px; align-items: baseline; }
+html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-isik .odul-satir small { margin: 0; color: var(--c-soluk); font: 600 15px/20px var(--g-font-govde); }
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-h { align-self: stretch; margin: 0; color: var(--c-yazi); font: 700 15px/20px var(--g-font-govde); text-align: center; text-wrap: balance; }
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-h .ik { width: 16px; height: 16px; vertical-align: -3px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-h small { display: block; margin-top: 2px; color: var(--c-soluk); font: 600 13px/18px var(--g-font-govde); }
+/* madalyalar kartta kutusuz üç sütun; Ayrıntı'daki sayılar ızgarada kalır */
+html.cila.oyun4 #oyunEkrani #kart.sk > .sonuc-izgara { border: 0; border-radius: 0; background: none; overflow: visible; }
+html.cila.oyun4 #oyunEkrani #kart.sk > .sonuc-izgara .msik { gap: 0; }
+html.cila.oyun4 #oyunEkrani #kart.sk > .sonuc-izgara .msik-o { min-height: 32px; padding: 2px 4px; background: none; }
+html.cila.oyun4 #oyunEkrani #kart.sk > .sonuc-izgara .msik-o + .msik-o { border-left: 1px solid var(--c-cizgi); }
+html.cila.oyun4 #oyunEkrani #kart.sk > .sonuc-izgara .msik-o.var { background: none; color: var(--c-yazi); }
+/* kazanç: tek satır, ince çizginin altında */
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-k { align-self: stretch; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin: 0; padding-top: 14px; border-top: 1px solid var(--c-cizgi); color: var(--c-amber); }
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-k span { display: inline-flex; align-items: center; gap: 7px; font: 700 20px/24px var(--g-font-baslik); white-space: nowrap; }
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-k .eksi { color: var(--c-soluk); }
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-k b { font: inherit; }
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-k .ik, html.cila.oyun4 #oyunEkrani #kart.sk .s2-k svg { flex: none; width: 22px; height: 22px; margin: 0; }
+/* skor tablosundaki yerin: tek satır, dokununca tam tablo */
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-tk { align-self: stretch; }
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-t { box-sizing: border-box; width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 6px 14px; border: 1px solid var(--c-cizgi); border-radius: 14px; background: var(--c-cukur); box-shadow: none; color: var(--c-yazi); font: 700 15px/20px var(--g-font-govde); letter-spacing: 0; text-align: left; text-shadow: none; }
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-t b, html.cila.oyun4 #oyunEkrani #kart.sk .s2-t small { display: block; color: inherit; font: inherit; }
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-t small { color: var(--c-soluk); font: 600 13px/18px var(--g-font-govde); }
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-t em { flex: none; color: var(--c-amber); font-style: normal; }
+/* Ayrıntı: sakin yazı düğmesi; içerideki yenilik sayısı küçük halkada */
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-son { align-self: stretch; display: flex; align-items: center; gap: 10px; margin: -6px 0; }
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-son .acl-satir { flex: 1 1 0; min-width: 0; }
+html.cila.oyun4 #oyunEkrani #kart.sk .ayr-b { flex: 1 0 auto; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 9px; margin: 0; padding: 0; border: 0; border-radius: var(--c-r-kucuk); background: none; box-shadow: none; color: var(--c-soluk); font: 700 15px/20px var(--g-font-govde); letter-spacing: 0; text-shadow: none; }
+html.cila.oyun4 #oyunEkrani #kart.sk .ayr-b.bas { color: var(--c-yazi); transform: none; }
+html.cila.oyun4 #oyunEkrani #kart.sk .ayr-b::after { content: ''; width: 7px; height: 7px; margin-top: -5px; border: solid currentColor; border-width: 0 2px 2px 0; border-radius: 1px; transform: rotate(45deg); }
+html.cila.oyun4 #oyunEkrani #kart.sk .ayr-b[aria-expanded="true"]::after { margin-top: 4px; transform: rotate(225deg); }
+html.cila.oyun4 #oyunEkrani #kart.sk .ayr-n { min-width: 20px; box-sizing: border-box; padding: 1px 6px; border-radius: 10px; background: rgba(255, 150, 70, .18); color: var(--c-amber); font: 700 13px/18px var(--g-font-govde); font-style: normal; text-align: center; }
+html.cila.oyun4 #oyunEkrani #kart.sk .ayr { align-self: stretch; display: flex; flex-direction: column; gap: 12px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .ayr[hidden] { display: none; }
+html.cila.oyun4 #oyunEkrani #kart.sk .ayr > p { margin: 0; color: var(--c-soluk); font: 600 13px/18px var(--g-font-govde); text-align: center; text-wrap: balance; }
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-not { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; color: var(--c-soluk); font: 600 13px/18px var(--g-font-govde); text-align: center; text-wrap: balance; }
+html.cila.oyun4 #oyunEkrani #kart.sk .s2-not .ik { width: 14px; height: 14px; vertical-align: -2px; }
+html.cila.oyun4 #oyunEkrani #kart.sk .ayr .dolap-kisayol, html.cila.oyun4 #oyunEkrani #kart.sk .ayr .pass-sonuc { width: 100%; box-sizing: border-box; }
+/* Kapışma kartları: satırlar ve rank aynı ölçüde, rank kutusuz */
+html.cila.oyun4 #oyunEkrani #kart.sk.kap-b .kap-satir { min-height: 48px; }
+html.cila.oyun4 #oyunEkrani #kart.sk.kap-b .kap-rank { padding: 14px 2px 0; border: 0; border-top: 1px solid var(--c-cizgi); border-radius: 0; background: none; }
+html.cila.oyun4 #oyunEkrani #kart.sk.kap-b .kap-rank .kr-orta small { font-size: 13px; line-height: 18px; }
+html.cila.oyun4 #oyunEkrani #kart.sk.kap-b .s2-k + .kap-rank { border-top: 0; padding-top: 0; }
+html.cila.oyun4 #oyunEkrani #kart.sk.kap-b .kr-not { text-align: center; }
+html.cila.oyun4 #oyunEkrani #kart.sk.kap-b .ag-rovans:empty { display: none; }
+@media (max-height: 700px) {
+  html.cila.oyun4 #oyunEkrani #kart.sk { gap: 11px; padding-top: 12px; }
+  html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-isik { padding: 9px 8px; }
+  html.cila.oyun4 #oyunEkrani #kart.sk .sonuc-bas h2 { font-size: 24px; line-height: 28px; }
+  html.cila.oyun4 #oyunEkrani #kart.sk .s2-k { padding-top: 10px; }
+  html.cila.oyun4 #oyunEkrani #kart.sk.kap-b .kap-rank { padding-top: 10px; }
+}
+html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .s2-h { font-size: 17px; line-height: 22px; }
+html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .s2-h small, html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .s2-not, html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .ayr > p, html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .s2-t small { font-size: 15px; line-height: 20px; }

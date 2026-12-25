@@ -914,6 +914,7 @@
     // v0.99.170 sonuç kartı S2 (yalnız ?takim=1)
     '{ad} alınabilir': '{ad} is affordable',
     'Ayrıntı': 'Details',
+    '{n} yeni': '{n} new',
     '{k}. yıldız: {n} m': 'Star {k}: {n} m',
     '{k}. yıldız: {n} puan': 'Star {k}: {n} points',
     '{lig} ligi: {n} puan': '{lig} league: {n} points',

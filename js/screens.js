@@ -2007,12 +2007,19 @@
         (durum === 'alindi' ? '<span class="gun-damga" aria-hidden="true">' + IK.svg('tik', '', 18) + '</span>' : durum === 'bugun' ? '<em aria-hidden="true">BUGÜN</em>' : durum === 'yarin' ? '<em aria-hidden="true">YARIN</em>' : '') + '</div>';
     }
     $('girisTakvim').innerHTML = h;
+    if (CILA && !takim()) girisBugun(gd); // v0.99.194 (Görev 96): Fener'de de tek büyük ödül üstte, günler altında; Askıda aynısını js/takim.js'te kurar
     var kutuGunu = G.girisKutuMu && G.girisKutuMu(); // v0.96: 7. gün ateşböceği yerine kutu
     $('girisAlBtn').hidden = !gd.hazir; $('girisVideoBtn').hidden = !gd.hazir || kutuGunu;
     $('girisAlBtn').textContent = kutuGunu ? 'Kutuyu aç' : tx('Al +{n}', { n: gd.odul });
     $('girisVideoBtn').innerHTML = IK.svg('video') + tx('Video izle, +{n} al', { n: gd.odul * 2 });
     $('girisKapat').textContent = gd.hazir ? 'Sonra' : 'Kapat';
     pencereAc('girisKatman');
+  }
+  function girisBugun(gd) {
+    var o = $('girisBugun'), T = $('girisTakvim'), kutu = gd.gun === gd.takvim.length - 1;
+    if (!o) { o = document.createElement('div'); o.id = 'girisBugun'; T.parentNode.insertBefore(o, T); T.parentNode.insertBefore($('girisAlt'), T.nextSibling); }
+    o.innerHTML = '<span class="gb-isik" aria-hidden="true">' + window.KuyuIkon.e(kutu ? 'hediye' : 'ates', 40) + '</span><span class="gb-yazi"><small>' + tx(gd.hazir ? 'Bugünün ödülü' : 'Yarının ödülü') + '</small><b>' + (kutu ? tx('Kutu') : '+' + gd.takvim[gd.gun]) + '</b></span>';
+    var m = T.querySelector('.kutu-cizim'); if (m) m.innerHTML = window.KuyuIkon.e('hediye', 24);
   }
   function closeGiris() { pencereKapat('girisKatman'); if (current === 'ekAna') { home2(); SIRA.yolda(450); setTimeout(hediyeBak, 450); } else if (current === 'ekGorevler') renderTasks(); }
   function home2() { $('toplamAtes').textContent = G.cuzdan().ates; }

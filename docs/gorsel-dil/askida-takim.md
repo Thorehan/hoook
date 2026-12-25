@@ -60,6 +60,12 @@ Yeni sayfa bunlardan kurulur; yeni biçim eklenmez. Hepsi `css/takim.css`'te.
 - Üç tuşta geniş halka seçildi (Törehan 23/12, son karar; v0.99.149'daki asılı levha seçilmedi). Halka 84'ten 92 px'e çıktı: kenarı 18 px, koşudaki oranla 19 px olurdu; iç boşluk çapın %56'sı. Halka düğmenin dışına taşar, satır yüksekliği değişmez. Levha karşılaştırma için vitrinde: `vitrin/pencere-takimi.html?yon=b&tus=levha`.
 - Açık ve kapalı yalnız renkle ayrılmaz: ip, eğim ve çizgi de değişir; anahtarda kanca yer değiştirir.
 
+## Ferahlık (v0.99.194, Görev 96, Törehan: "çok kahverengi, ağır", "çok kalabalık")
+- **Ahşap yalnız başlık levhasında ve ana düğmede.** Gövdeler, sayfa levhaları ve ikinci düğmeler koyu mor (`--tk-ahsap`), kenarı tek ince açık çizgi (`--tk-kenar`). Aşağıdaki bölümlerde geçen "ahşap gövde" bu kurala göre okunur.
+- **İp yalnız ekranın başlığında.** Kartlar, sıralar, takvim ve düğmeler iple birbirine asılmaz.
+- **Halka:** geniş halkanın kenarı tek ince çizgi (`js/takim.js` → `HALKA.genis`), toka yok; iç boşluk oranı aynı.
+- Yer, sıra ve davranış aynı.
+
 ## Ana ekran, Market ve Koleksiyon (v0.99.162, Dilim 7a)
 - **Ana ekran:** Çıra ve kuyu aynı, ortası boş. Bölüm adı iki halkadan asılı krem levhada. Dört kısayol 64 px geniş halka, içinde alt panelin çizgi ailesinden 24 px simge (`js/takim.js` → `YAN`); kilitliyken kül. Sezon şeridi ile OYNA iki iple bağlıdır. Tek birincil OYNA; Kapışma ikincil ahşap, VS krem levhada.
 - **Market:** kartlar `.tk-kart`, sıralar iple birbirine asılı. Fiyat `.tk-para` görünüşünde: altın; yetmiyorsa pembe; kilitli ve "sende" küçük soluk yazı. 768 px'ten genişte dört sütun. İndirim krem etiket.

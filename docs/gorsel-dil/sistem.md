@@ -603,6 +603,15 @@ Törehan 14/12: yön **C · Fener ışığı** (vitrin `vitrin/asama6.html`, Gö
 - **Pencere (v0.99.136'ten beri herkeste):** açılırken kapatılan ya da kapanırken açılan pencere bulunduğu görünürlük ve yerden sürer. `?cila=1`: `pencereSur`, `--p0`, `--p1`; yeni pencere hareketi bu iki değerle başlar. Bugünkü görünüş: `pencereSurEski`, o anki yerden stil dosyasındaki hareketin bittiği yere kodla; olağan açılış ve kapanış stil dosyasında kalır, sonsuz salınım kesilmez. Hareket azaltmada ikisi de hareketsiz.
 - **Yüksek karşıtlık (yalnız `?cila=1`):** `prefers-contrast: more` iken `--c-kk` .45 olur ve kenar çizgilerinin saydamlığına eklenir. Yeni kenar rengi `rgba(…, calc(.14 + var(--c-kk)))` kalıbıyla yazılır.
 
+## Oyun sonu kartları ve giriş (v0.99.194, Görev 96, iki görünüşte de)
+
+- **Kural:** kartta üç şey: sonuç (başlık, yıldız ya da iki satırlık tablo, puan), kazanç (`.s2-k`, tek satır), tek ana düğme. Gerisi "Ayrıntı"da ve kapalı başlar. Dizilişi `js/sonuc.js` kurar; `game.js` yalnız veri verir. Aşağıdaki "Sonuç kartı B" ve "Kapışma kartları" bölümlerinin görünüşü sürer, sırası buradaki gibidir.
+- **Ayrıntı'da:** puan hesabı, süre, hız, TAM ve akış sayıları, en iyiler, deneme hakkı, yeni kuyunun süresi, görev ve başarım adları, Market kısayolu, "kaç bölüm kaldı", Kapışma'nın kuralı, sezon notu ve sezon çubuğu. Düğmedeki sayı içeride bekleyen görev ve başarımdır.
+- **Satırlar:** her bilgi kendi satırında (`.s2-not`); noktalarla uzayan paragraf yok. Gruplar arası 14 px, kısa ekranda 11 px. Panel ışığı yalnız sonuçta.
+- **Bildirim:** kart açıkken yukarıda çıkar, ana düğmeyi örtmez.
+- **Giriş:** yükleme altı kor; dil satırları kor ve ok; ad kartında tek ana düğme; Günlük girişte bugünün ödülü büyük, günler kutusuz daireler, açıklama altta.
+- **Denetim:** `tools/binme-test.js` (iki görünüş, dört boy; 390×664 ve 375×553 iPhone Safari'nin çubukları açıkken kalan yer).
+
 ## Sonuç kartı B (v0.99.136, Görev 59, yalnız `?cila=1`)
 
 - **Kapsam:** `sonucSinif()` kullanan kartlar `sk` sınıfını alır: bölüm sonucu, Günlük, Haftalık, Meydan okuma, denemeler (Sarkıt, Sarnıç, makara, yüzen halka) ve pilot. Kapışma, tırmanma yarışı ve öğretim kartları v0.99.139'de aynı kalıba geçti (aşağıda). Kullanmayan yalnız "devam" teklifi (`devam-kart`). Hikâye'de ayrı bir başarısız kartı yok.

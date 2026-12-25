@@ -495,6 +495,15 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 157. Sadeleşen oyun sonu, yeni giriş, ferah Askıda (v0.99.194, 8 dk)
+Fener için adres: https://thorehan.github.io/hoook/ · Askıda için: https://thorehan.github.io/hoook/?takim=1
+- [ ] **Bölüm sonu:** kartta üstten alta yıldız ve puan, hedef, madalyalar, kazanç, tek turuncu düğme var. Bir bakışta anlaşılıyor mu?
+- [ ] **Günlük ve Haftalık sonu:** iPhone Safari'nin alt çubuğu açıkken yazılar birbirine binmiyor, ana düğme ekranda.
+- [ ] **Kapışma sonu:** kazandın ya da kaybettin, kazanç ve lig puanı hemen seçiliyor.
+- [ ] **Ayrıntı:** basınca puan hesabı, sayılar, rekorlar, görev ve başarımlar açılıyor. Kartta görmek isteyip burada bulduğun bilgi var mı?
+- [ ] **Giriş (Fener):** gizli sekmede aç; yükleme, dil, ad ve ilk ekran eski duruyor mu? Günlük giriş penceresinde bugünün ödülü ilk bakışta seçiliyor mu?
+- [ ] **Askıda:** ana ekran, Market, Koleksiyon, Yarışma, Profil hâlâ ağır ya da kalabalık geliyor mu? Hangi ekran en çok?
+
 ## 156. Yeni kurallar: açmadan önce son deneme (v0.99.192, 20 dk)
 Sırayla yap; her adımda tek soru var. Deneme ayrı bir kayıtta sürer: asıl ilerlemen, puanın ve ateşböceğin değişmez, sıralamaya bir şey gitmez. Koşarken ekranın en altında "deneme: tırmanma yarışı" yazar.
 

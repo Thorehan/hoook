@@ -1248,8 +1248,8 @@
   function sonucHal(d) { return SK && d ? ' d-' + d : ''; } // v0.99.164, yalnız görünüş (css/takim.css): kazandi, kayip
   // v0.99.136 (Fable Görev 59, Törehan B'yi seçti; yalnız ?cila=1): yıldız ile ödül yan yana, ışıklı tek panelde; madalya ve sayılar tek ızgarada; kazanımlar hap
   var SK = O4 && !!(window.KuyuGorunum && window.KuyuGorunum.cila);
-  // v0.99.170 (Görev 74, Törehan "S2 · Ayıkla"yı seçti; yalnız ?takim=1): kartta sıradaki tek hedef ve kazancın sayısı, gerisi "Ayrıntı"da (js/takim.js → TK.sonuc). Hesap ve ödül aynı yerde, burada yalnız dizilişi değişir
-  function S2() { var T = window.KuyuTakim; return SK && T && T.ACIK && T.sonuc ? T : null; }
+  // v0.99.194 (Görev 96): Törehan'ın Askıda için seçtiği "S2 · Ayıkla" iki görünüşte de: kartta sonuç, kazanç, ana düğme; gerisi "Ayrıntı"da (js/sonuc.js). Hesap ve ödül aynı yerde, burada yalnız dizilişi değişir
+  function S2() { return SK && window.KuyuSonuc || null; }
   function sonucPanel(sol, sag) { return sol || sag ? '<div class="sonuc-isik">' + (sol ? '<div class="si-yildiz">' + sol + '</div>' : '') + (sag || '') + '</div>' : ''; }
   function sonucIzgara(madalya, arada, sayilar) { // sayilar: '<div class="istatistik">…</div>'; arada: iki satırın arasındaki yazı (yeni kartta ızgaranın altında)
     if (!SK) return madalya + arada + sayilar;
@@ -4128,6 +4128,12 @@
     return '<div class="sonuc-bas">' + sonucCira() + '<div class="sonuc-baslik" role="status"><h2>' + dl(neden) + '</h2><small>' + dl('{ad} bekleniyor', { ad: ad }) + '<i class="kb-nefes" aria-hidden="true"></i></small></div></div>';
   }
   function kapDugmeler(h) { return SK ? sonucDugme(h) : h; }
+  // v0.99.194: Kapışma kartları da aynı kalıpta. Kuralın kendisi ("Tepeye ilk varan kazanır") Ayrıntı'da; olağan dışı bitiş (kopma, terk, süre) başlıkta kalır
+  var KAP_OLAGAN = ['tepe', 'hiz', 'puan', 'su'];
+  function kapSozu(s, yazi) { return SK && KAP_OLAGAN.indexOf(s.neden) >= 0 && s.kazanan !== 'berabere' ? { bas: '', ayr: yazi } : { bas: yazi, ayr: '' }; }
+  // pp: bu maçın sezon puanı (çubuk yalnız basamak atlanınca kartta); k: { ates, altin }
+  function kapKazanc(k) { var p = kazancSayi({ missions: [], ach: [] }, 0, null); return S2().kazanc({ ates: k.ates, altin: k.altin, pp: p.pp, ppIk: p.ppIk, cubuk: p.cubuk }); }
+  function kapAyrinti(notlar, ek) { var p = kazancSayi({ missions: [], ach: [] }, 0, null); return S2().ayrinti([S2().notlar(notlar), ek || '', p.cubuk ? '' : passSatir()]); }
   function kapGoster() { showSheet(); if (SK) sonucCiraBasla(); }
   var KAP_NEDEN = { tepe: 'Tepeye ilk varan kazanır', hiz: 'En yüksek hıza ulaşan kazanır', yukseklik: 'Hızlar eşit: yüksekte olan kazandı', puan: 'Puanı yüksek olan kazanır', su: 'İlk sönen kaybeder',
     ikisi: 'İkiniz de söndünüz: yüksekte olan kazandı', sure: 'Süre doldu: yüksekte olan kazandı', terk: 'Maçtan çıktın: yenilmiş sayılırsın' };
@@ -4176,10 +4182,12 @@
       : ber ? '<div class="kap-altin">' + IKS('sikke') + '<b>' + dl('Giriş altını geri verildi') + '</b></div>'
       : '<div class="kap-altin eksi">' + IKS('sikke') + '<b>' + dl('−{n} altın', { n: EKO.ALTIN.giris }) + '</b></div>';
     $('kart').className = kapSinif(ben ? 'kazandi' : ber ? 'berabere' : 'kayip');
+    var kr = kapSozu(s, dl(kapNeden(s)));
     $('kart').innerHTML =
-      kapBas(title, dl(KAP_AD[kap.mod]) + (R ? ' · ' + dl('Ranked') : ''), dl(kapNeden(s))) +
+      kapBas(title, dl(KAP_AD[kap.mod]) + (R ? ' · ' + dl('Ranked') : ''), kr.bas) +
       '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, ben) + satir('rakip', M.ag ? adBdi(kapAdTemiz(M.rakip.ad)) : dl(M.rakip.ad), ' <small class="kp-yapay">' + dl('yapay') + '</small>', b, s.kazanan === 'rakip') + '</div>' +
-      altinHtml + kapRankHtml(rankSonuc) + passSatir() +
+      (S2() ? kapKazanc({ altin: !(R && kap.ucret) ? 0 : ben ? altin : ber ? 0 : -EKO.ALTIN.giris }) + kapRankHtml(rankSonuc) + kapAyrinti([kr.ayr, R && kap.ucret && ber ? dl('Giriş altını geri verildi') : '', rankSonuc && rankSonuc.gorevVar && !rankSonuc.gorevPuan ? dl('görev olmadı') : ''], rankSonuc ? kapSezonNot() : '')
+        : altinHtml + kapRankHtml(rankSonuc) + passSatir()) +
       kapDugmeler(R ? '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeni maç') + '</button>' +
         '<div class="dur-iki"><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>'
         : '<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Rövanş') + '</button>' +
@@ -4268,10 +4276,11 @@
     if (ben) SFX.won(); else tone(330, 0.25, 'triangle', 0.05, 220);
     var nd = s.neden === 'kopma' ? (ben ? dl('{ad} bağlantıyı kaybetti', { ad: ad }) : dl('Bağlantı koptu')) : s.neden === 'terk' && ben ? dl('{ad} maçtan çıktı', { ad: ad }) : dl(YARIS_NEDEN[s.neden] || '');
     $('kart').className = kapSinif(ben ? 'kazandi' : ber ? 'berabere' : 'kayip');
+    var kr = kapSozu(s, nd);
     $('kart').innerHTML =
-      kapBas(dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin'), dl(KAP_AD.tirman) + (kap.ag.ranked ? ' · ' + dl('Ranked') : ''), nd) +
+      kapBas(dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin'), dl(KAP_AD.tirman) + (kap.ag.ranked ? ' · ' + dl('Ranked') : ''), kr.bas) +
       '<div class="kap-satirlar">' + satir('sen', dl('Sen'), a, ben) + satir('rakip', adBdi(ad), s.rakip, s.kazanan === 'rakip') + '</div>' +
-      (kap.agOdul ? '<div class="kap-altin arti">' + IKS('atesbocegi') + '<b>' + dl('+{n} ateşböceği', { n: kap.agOdul }) + '</b>' + (K2D ? '<small>' + dl('deneme') + '</small>' : '') + '</div>' : '') + yarisOdulHtml() + yarisRankHtml() +
+      (S2() ? S2().kazanc({ ates: kap.agOdul }) + yarisOdulHtml() + yarisRankHtml() + S2().ayrinti([S2().notlar([kr.ayr, kap.agOdul && K2D ? dl('+{n} ateşböceği', { n: kap.agOdul }) + ' · ' + dl('deneme') : '']), kap.ag.ranked ? kapSezonNot() : '']) : (kap.agOdul ? '<div class="kap-altin arti">' + IKS('atesbocegi') + '<b>' + dl('+{n} ateşböceği', { n: kap.agOdul }) + '</b>' + (K2D ? '<small>' + dl('deneme') + '</small>' : '') + '</div>' : '') + yarisOdulHtml() + yarisRankHtml()) +
       kapDugmeler('<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeniden') + '</button>' +
       '<div class="dur-iki"><button type="button" id="menuDonBtn">' + dl('Çık') + '</button></div>');
     kapGoster();
@@ -4361,10 +4370,11 @@
     if (ben) SFX.won(); else tone(330, 0.25, 'triangle', 0.05, 220);
     var nd = s.neden === 'kopma' ? (ben ? dl('{ad} bağlantıyı kaybetti', { ad: ad }) : dl('Bağlantı koptu')) : s.neden === 'terk' && ben ? dl('{ad} maçtan çıktı', { ad: ad }) : dl(KAP_AG_NEDEN[s.neden] || kapNeden(s));
     $('kart').className = kapSinif(ben ? 'kazandi' : ber ? 'berabere' : 'kayip');
+    var kr = kapSozu(s, nd);
     $('kart').innerHTML =
-      kapBas(dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin'), dl(KAP_AD[kap.mod]) + ' · ' + dl(canli ? 'Sıradan' : 'Arkadaş odası'), nd) +
+      kapBas(dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin'), dl(KAP_AD[kap.mod]) + ' · ' + dl(canli ? 'Sıradan' : 'Arkadaş odası'), kr.bas) +
       '<div class="kap-satirlar">' + satir('sen', dl('Sen'), '', a, ben) + satir('rakip', adBdi(ad), arkEk, s.rakip, s.kazanan === 'rakip') + '</div>' +
-      passSatir() + '<p class="ag-rovans" id="agRovans" aria-live="polite"></p>' +
+      (S2() ? kapKazanc({}) : passSatir()) + '<p class="ag-rovans" id="agRovans" aria-live="polite"></p>' + (S2() ? kapAyrinti([kr.ayr]) : '') +
       kapDugmeler('<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Rövanş') + '</button>' +
       '<div class="dur-iki"><button type="button" id="kapOdayaBtn">' + dl(canli ? 'Yeni rakip' : 'Odaya dön') + '</button><button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>');
     kapGoster();
@@ -4416,9 +4426,10 @@
       '<span class="kr-rozet" id="krRozet">' + window.KuyuIkon.rozet(r.kOnce) + '</span>' +
       '<span class="kr-orta"><b id="krAd">' + RNK.KADEMELER[r.kOnce].ad + ' · ' + r.once + '</b><span class="kr-cubuk"><i id="krDolu" style="width:' + (il.oran * 100).toFixed(1) + '%"></i></span>' +
       '<small id="krAlt">' + kapRankAlt(r.kOnce, r.once) + '</small></span>' +
-      '<span class="kr-deg">' + deg + (r.gorevPuan ? '<em class="kr-gorev">' + IKS('kanca') + dl('görev +{n}', { n: r.gorevPuan }) + '</em>' : r.gorevVar ? '<em class="kr-gorev yok">' + dl('görev olmadı') + '</em>' : '') + '</span>' +
-      '</div><p class="kr-not" id="krNot">' + kapSezonYazi() + '</p>';
+      '<span class="kr-deg">' + deg + (r.gorevPuan ? '<em class="kr-gorev">' + IKS('kanca') + dl('görev +{n}', { n: r.gorevPuan }) + '</em>' : r.gorevVar && !SK ? '<em class="kr-gorev yok">' + dl('görev olmadı') + '</em>' : '') + '</span>' +
+      '</div>' + (SK ? '' : kapSezonNot()); // v0.99.194: sezon notu Ayrıntı'da
   }
+  function kapSezonNot() { return '<p class="kr-not" id="krNot">' + kapSezonYazi() + '</p>'; }
   function kapRankAlt(k, puan) { var il = RNK.ilerleme(puan); return il.ust == null ? dl('en üst kademe') : dl('{n} puan sonra {k}', { n: il.ust - puan, k: RNK.KADEMELER[k + 1].ad }); }
   function kapSezonYazi() { var g = RNK.kalanGun(new Date()); return dl('Deneme sezonu') + ' · ' + dl(g === 1 ? 'son gün' : '{n} gün kaldı', { n: g }); }
   // Sonuç kartı açıldıktan sonra: çubuk kayar; kademe değiştiyse atlama anı ya da sessiz düşüş
@@ -4436,7 +4447,7 @@
       adim(function () { kapAtlamaAni(r, bitir); }, 1000);
     } else if (r.dustu) {
       adim(function () { dolu.style.width = '0%'; }, 350);
-      adim(function () { bitir(); $('krNot').textContent = dl('{k} kademesine düştün', { k: RNK.KADEMELER[r.kSonra].ad }) + ' · ' + kapSezonYazi(); }, 1000);
+      adim(function () { bitir(); var dy = dl('{k} kademesine düştün', { k: RNK.KADEMELER[r.kSonra].ad }); if (SK) $('krAlt').textContent = dy; else $('krNot').textContent = dy + ' · ' + kapSezonYazi(); }, 1000);
     } else adim(function () { dolu.style.width = (yeniOran * 100).toFixed(1) + '%'; ad.textContent = RNK.KADEMELER[r.kSonra].ad + ' · ' + r.sonra; $('krAlt').textContent = kapRankAlt(r.kSonra, r.sonra); }, 350);
   }
   // Sonuç kartındaki zamanlayıcılar (kart kapanınca ya da yeni maçta iptal): kap.zam'a eklenir
@@ -4687,7 +4698,7 @@
       (bOd ? '<span class="bs-odul">' + dl('Ödül:') + ' <em>' + bOd.ad + '</em> · ' + dl('Koleksiyon\'da') + '</span>' : '') + '</div>' : '';
     if (bSonu && !reduceMotion) { setTimeout(function () { tone(523, 0.18, 'triangle', 0.05); setTimeout(function () { tone(659, 0.18, 'triangle', 0.05); }, 140); setTimeout(function () { tone(784, 0.18, 'triangle', 0.05); }, 280); setTimeout(function () { tone(1047, 0.32, 'sine', 0.05); }, 420); }, 300); buzz([20, 60, 20, 60, 40]); }
     var sonucAd = noYazi(levelNo) + '. ' + (sarnicMi(levelNo) ? dl(def.name) : def.name) + (def.ikinci && dlYer() === 'tr-TR' ? ' · ikinci yolculuk' : ''), sonucKs = sonucSoz(first, deaths + 1, def.ikinci);
-    var odulHtml = '<div class="odul-satir">' + (O4 && window.KuyuIkon ? window.KuyuIkon.e('ates', 32) : '<i class="ikon-odul" aria-hidden="true"></i>') + '<b id="odulSayi">0</b>' + (recReward ? '<em class="rekor-etiket">REKOR</em>' : '') + '</div>';
+    var odulHtml = '<div class="odul-satir">' + (SK ? '' : O4 && window.KuyuIkon ? window.KuyuIkon.e('ates', 32) : '<i class="ikon-odul" aria-hidden="true"></i>') + '<b id="odulSayi">0</b>' + (SK ? '<small>' + dl('puan') + '</small>' : '') + /* v0.99.194: bu sayı bölüm puanı, kasaya giren ateşböceği değil; ikonu ikisini karıştırıyordu */ (recReward ? '<em class="rekor-etiket">REKOR</em>' : '') + '</div>';
     $('kart').className = 'kart sonuc' + (bSonu ? ' bolge-sonu-kart' : '') + sonucSinif() + sonucHal('kazandi');
     var T2 = S2(), dugmeHtml = sonucDugme('<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (sonBolumMu() || (PILOT && !acikMi(sonrakiNo())) ? dl('Hikâye') + ' ›' : dl('Bölüm {n}', { n: sonrakiNo() }) + ' ›') + '</button>' +
       '<div class="dur-iki"><button type="button" id="tekrarBtn">Tekrar</button><button type="button" id="bolumlerDonBtn">Bölümler</button></div>');
@@ -4700,14 +4711,14 @@
       (sim.tamKova && !PILOT ? stat(IK.tam, dl('TAM kova +50'), dl('kovaya akışla ve TAM bırakışla girdin, ödüle 50 eklendi'), false) : '') +
       '</div>';
     var kisaYol = PILOT ? '' : dolapKisaYol(cuzdanOnce), acilisHtml = acilisSatirF ? acilisSatirF(levelNo) : ''; // v0.99.41 açılış yolu (b): sıradaki açılışa kalan bölüm
-    var basSk = '<div class="sonuc-bas">' + sonucCira() + '<div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2>' + (sonucKs ? '<small>' + sonucKs + '</small>' : '') + '</div><span' + sonucUzun(sonucAd) + '>' + sonucAd + '</span></div>' +
+    var basSk = '<div class="sonuc-bas">' + sonucCira() + '<div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2></div><span' + sonucUzun(sonucAd) + '>' + sonucAd + '</span></div>' +
         sonucPanel(yildizO4(yKosu) + (yKosu > yEski ? '<em class="yildiz-yeni">' + dl('YENİ') + '</em>' : ''), PILOT ? '' : odulHtml); // yalnız ?cila=1
     $('kart').innerHTML = T2 ? T2.sonuc({
       bas: basSk,
-      hedef: { b: yIpucu, k: yEniyi }, ust: bolgeHtml, madalya: madalyaSonuc(ff, ffT, shots, perfect, flow, newFF, newPerfect, newFlow),
+      hedef: { b: yIpucu }, ust: bolgeHtml, madalya: madalyaSonuc(ff, ffT, shots, perfect, flow, newFF, newPerfect, newFlow),
       rekor: [recTime && { ik: SURE_IK, y: dl('{n} sn', { n: fmt(time, 1) }), a: dl('süre {n} saniye', { n: fmt(time, 1) }) }, recSpeed && { ik: IK.hiz, y: dl('{n} m/sn', { n: fmt(speed, 0) }), a: dl('en yüksek hız {n} metre/saniye', { n: fmt(speed, 1) }) }],
-      kaz: kazancSayi(kaz, odenen, altinBilgi(altinOd)), alt: (PILOT ? pilotSatir(levelNo) : '') + kisaYol, acilis: acilisHtml,
-      ayrinti: [hesapHtml, sonucIzgara('', '', istHtml), kazanimHtml(kaz, odenen, altinBilgi(altinOd), {})], dugme: dugmeHtml
+      kaz: kazancSayi(kaz, odenen, altinBilgi(altinOd)), alt: PILOT ? pilotSatir(levelNo) : '', kisayol: kisaYol, acilis: acilisHtml,
+      ayrinti: [sonucIzgara('', '', istHtml), hesapHtml, T2.notlar([sonucKs, yEniyi]), kazanimHtml(kaz, odenen, altinBilgi(altinOd), {})], dugme: dugmeHtml
     }) :
       (SK ? basSk
       : '<div class="sonuc-bas">' + sonucCira() + '<div class="sonuc-baslik"><h2>' + dl('Gün ışığı!') + '</h2>' + (O4 ? yildizO4(yKosu) : yildizHtml(yKosu, 'sonuc-yildiz')) +
@@ -4828,7 +4839,7 @@
     var bitisM = sim.def.bitisM || 0, bitti = !!bitisM && sim.status === 'won', sure = bitti ? sim.bitisT : null;
     if (bitisM) sc = bitti ? EKO.gunBitisPuan(sure) : Math.min(m, bitisM - 1);
     var isRecord, recM, recC = false, title, sub, recLine, skYildiz = '';
-    var T2 = S2(), hdf = {}, ustEk = '', ayrEk = '', yzOdul = 0; // S2: sıradaki tek hedef { b: cümle, k: altındaki küçük yazı }, kartta kalan ek satır, Ayrıntı'ya giden yazı, yıldız ödülü
+    var T2 = S2(), hdf = {}, ustEk = '', ayrEk = [], yzOdul = 0; // S2: sıradaki tek hedef { b: cümle, k: altındaki küçük yazı }, kartta kalan ek satır, Ayrıntı'ya giden satırlar, yıldız ödülü
     if (dailyKey) {
       // Günlük: günün en iyisi, deneme sayısı, seri
       var d = save.daily && save.daily.date === dailyKey ? save.daily : { date: dailyKey, best: 0, meters: 0, tries: 0 };
@@ -4869,7 +4880,7 @@
       sub = dl('Günlük Kuyu') + ' · ' + new Date(dailyKey + 'T12:00:00Z').toLocaleDateString(dlYer(), { day: 'numeric', month: 'long' }) + ' · ' + dl('{n}. deneme', { n: d.tries });
       var gh = EKO.hakDurum(save, 'gunluk', dailyKey);
       recLine = dl('Bugünün en iyisi {b} puan · seri {s} gün · {k} deneme kaldı · yeni kuyu {t} sonra', { b: d.best, s: st.count, k: gh.kalan, t: dl('{s} sa {d} dk', { s: hh, d: mm }) });
-      if (T2) ayrEk = hedefYazi + ' · ' + dl('yeni kuyu {t} sonra', { t: dl('{s} sa {d} dk', { s: hh, d: mm }) });
+      if (T2) ayrEk = [hedefYazi].concat(recLine.split(' · '));
     } else if (meydan) {
       // Meydan okuma: iki puan karşılaştırılır; Sonsuz rekoruna yazılmaz (tohum ve kural bağlantıdan geldi)
       isRecord = false; recM = false;
@@ -4896,8 +4907,8 @@
         (hd.sonraki ? ' · ' + dl('{lig} için {n} puan daha', { lig: dl(hd.sonraki.ad), n: hd.sonraki.puan - hd.best }) : '') + (SK ? ' · ' + kalanDeneme : '') + ' · ' + dl('yeni kuyu {t} sonra', { t: kalanYazi(msHaftaSonu()) });
       if (T2) { // yakın olan önce: sıradaki yıldız ya da sıradaki lig
         var sirada = [hy.yildiz < 3 && [hh.esik[hy.yildiz], dl('{k}. yıldız: {n} puan', { k: hy.yildiz + 1, n: hh.esik[hy.yildiz] })], hd.sonraki && [hd.sonraki.puan, dl('{lig} ligi: {n} puan', { lig: dl(hd.sonraki.ad), n: hd.sonraki.puan })]].filter(Boolean).sort(function (a, b) { return a[0] - b[0]; });
-        hdf = { b: sirada[0] ? sirada[0][1] : '', k: sirada[1] ? sirada[1][1] : '' }; yzOdul = hy.odul;
-        ayrEk = dl('Haftanın hedefi {l} puan', { l: hh.esik.join(' · ') }) + ' · ' + dl('yeni kuyu {t} sonra', { t: kalanYazi(msHaftaSonu()) });
+        hdf = { b: sirada[0] ? sirada[0][1] : '' }; yzOdul = hy.odul;
+        ayrEk = [dl('Haftanın hedefi {l} puan', { l: hh.esik.join(' · ') })].concat(recLine.split(' · '));
       }
     } else if (sarkitDeneme) {
       // v0.99.21: sarkıt denemesi: rekor, ödül, görev yok
@@ -4912,7 +4923,7 @@
       title = dl(isRecord ? 'Yeni rekor!' : 'Su yetişti');
       sub = dl('Sonsuz Kuyu') + ' · ' + dl('{n} sn', { n: fmt(sim.t, 0) });
       recLine = dl('Rekor {p} puan · en yüksek {m} m', { p: save.endless.score, m: save.endless.meters });
-      if (T2) { hdf = { b: isRecord ? '' : dl('Rekora {n} puan kaldı', { n: Math.max(1, save.endless.score - sc) }) }; ayrEk = recLine; }
+      if (T2) { hdf = { b: isRecord ? '' : dl('Rekora {n} puan kaldı', { n: Math.max(1, save.endless.score - sc) }) }; ayrEk = [recLine]; }
     }
     if (!sarkitDeneme) noteStats(speed, 0);
     if (HY && isRecord) HY.sakla(hayaletYeri(), hayaletKayit, sc); // rekor koşu (Günlük'te günün en iyisi) hayalet olur
@@ -4943,8 +4954,8 @@
     $('kart').innerHTML = T2 ? T2.sonuc({
       bas: bas + sonucPanel(skYildiz, odulHtml), hedef: hdf, ust: ustEk,
       rekor: [recM && !isRecord && { ik: IK.metre, y: m + ' m', a: dl('{n} metre', { n: m }) }, recC && { ik: IK.akis, y: 'x' + sim.maxCombo, a: dl('en uzun akış x{n}', { n: sim.maxCombo }) }],
-      kaz: kazancSayi(kaz, odenen, altinBilgi(altinOd), yzOdul), tablo: !!tahta, alt: dolapKisaYol(cuzdanOnce),
-      ayrinti: [hesapHtml, sonucIzgara('', '', istHtml), ayrEk ? '<p class="rekor-satir">' + ayrEk + '</p>' : '', kazanimHtml(kaz, odenen, altinBilgi(altinOd), { yildiz: yzOdul })], dugme: dugmeHtml
+      kaz: kazancSayi(kaz, odenen, altinBilgi(altinOd), yzOdul), tablo: !!tahta, kisayol: dolapKisaYol(cuzdanOnce),
+      ayrinti: [sonucIzgara('', '', istHtml), hesapHtml, T2.notlar(ayrEk), kazanimHtml(kaz, odenen, altinBilgi(altinOd), { yildiz: yzOdul })], dugme: dugmeHtml
     }) : bas +
       (SK ? sonucPanel(skYildiz, odulHtml) : odulHtml) + hesapHtml +
       sonucIzgara('', '', istHtml) +
@@ -5109,7 +5120,7 @@
     kural = kural.filter(gorulmedi);
     try { tur = mode === 'endless' && sonsuzUret ? TAN.golge(function () { return newEndlessDef(sonsuzUret); }, E, 300) : TAN.tara(sim); } catch (e) { tur = []; }
     tur.forEach(function (e) { if (INTRO[e.k] && gorulmedi(e.k) && oge.indexOf(e.k) < 0) oge.push(e.k); });
-    // v0.99.170 (yalnız ?takim=1): ilk akışın açıklaması sonuç kartından buraya geldi. Yine ömür boyu bir kez ve gösterilince işaretlenir; yer kalmazsa sonraki koşuyu bekler. Yeni kayıt alanı yok: en uzun akış totals'ta zaten durur
+    // v0.99.170 (v0.99.194'ten beri iki görünüşte de): ilk akışın açıklaması sonuç kartından buraya geldi. Yine ömür boyu bir kez ve gösterilince işaretlenir; yer kalmazsa sonraki koşuyu bekler. Yeni kayıt alanı yok: en uzun akış totals'ta zaten durur
     if (S2() && gorulmedi('akis') && save.totals && save.totals.maxCombo >= 2) oge.push('akis');
     var kart = kural.concat(oge).slice(0, 2), EN = save.etiketN || (save.etiketN = {});
     kart.forEach(function (k) {

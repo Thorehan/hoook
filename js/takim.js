@@ -25,8 +25,8 @@
     sira = sira.filter(function (n) { return !fazla[n]; }).concat(sira.filter(function (n) { return fazla[n]; })); // görünmeyen düğme sonda: ilk düğmeye verilen odak boşa düşmesin
     return { rol: rol, fazla: fazla, sira: sira, say: G.length, cift: G.length === 2 && G.reduce(function (t, n) { return t + B[n].boy + (B[n].simge ? 8 : 0); }, 0) <= 24 }; // sığmıyorsa alt alta
   };
-  // Halka ölçüleri (28 birimlik kare; tools/takim-test.js de okur). kosu: yalnız asar, oranı oyundaki halka. genis: içinde işaret taşır; kenar ince, iç boşluk %41 yerine %64. tus: üç büyük tuş; iç boşluk %56, kenar koşudaki kalınlığa yakın.
-  TK.HALKA = { kosu: { r: 9, k: 6.4, a: 4, u: 2.8 }, genis: { r: 11, k: 4.2, a: 2.7, u: 1.8 }, tus: { r: 10.65, k: 5.49, a: 3.5, u: 2.4 } }; // yarıçap, dış çizgi, alt ve üst çizgi
+  // Halka ölçüleri (28 birimlik kare; tools/takim-test.js de okur). kosu: yalnız asar, oranı oyundaki halka. genis: içinde işaret taşır; v0.99.194'ten beri tek ince çizgi (ekranda çok halka yan yana gelince kalabalık ediyordu), iç boşluk %41 yerine %64. tus: üç büyük tuş; iç boşluk %56, kenar koşudaki kalınlığa yakın.
+  TK.HALKA = { kosu: { r: 9, k: 6.4, a: 4, u: 2.8 }, genis: { r: 10.1, k: 2.4, a: 1.6, u: 1.6 }, tus: { r: 10.65, k: 5.49, a: 3.5, u: 2.4 } }; // yarıçap, dış çizgi, alt ve üst çizgi
   TK.bosluk = function (tur, px) { var h = TK.HALKA[tur]; return (2 * h.r - h.k) * px / 28; };
   var S = window.KuyuScreens, P = S && S.pencere; if (!TK.ACIK || !P) return;
   var $ = function (id) { return document.getElementById(id); }, D = window.KuyuDil, H = document.documentElement;
@@ -38,13 +38,14 @@
   function uri(vb, ic) { return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '">' + ic + '</svg>') + '")'; }
   function genis(ust, alt, tur) {
     var h = TK.HALKA[tur || 'genis'];
-    return uri('-14 -14 28 28', '<rect x="-4" y="-13.700" width="8" height="5" rx="1" fill="#1b1310" stroke="#4a372a" stroke-width=".8"/><g fill="none"><circle cy=".5" r="' + h.r + '" stroke="' + K + '" stroke-width="' + h.k + '"/><circle cy=".9" r="' + h.r + '" stroke="' + alt + '" stroke-width="' + h.a + '"/><circle cy=".2" r="' + h.r + '" stroke="' + ust + '" stroke-width="' + h.u + '"/><path d="M-8.100-7.240A10.900 10.900 0 0 1 4-10.050" stroke="#ffe6be" stroke-opacity=".75" stroke-width=".8" stroke-linecap="round"/></g>');
+    if (!tur) return uri('-14 -14 28 28', '<g fill="none"><circle cy=".5" r="' + h.r + '" stroke="' + K + '" stroke-width="' + h.k + '"/><circle cy=".5" r="' + h.r + '" stroke="' + ust + '" stroke-width="' + h.u + '"/></g>');
+    return uri('-14 -14 28 28', '<g fill="none"><circle cy=".5" r="' + h.r + '" stroke="' + K + '" stroke-width="' + h.k + '"/><circle cy=".9" r="' + h.r + '" stroke="' + alt + '" stroke-width="' + h.a + '"/><circle cy=".2" r="' + h.r + '" stroke="' + ust + '" stroke-width="' + h.u + '"/><path d="M-8.100-7.240A10.900 10.900 0 0 1 4-10.050" stroke="#ffe6be" stroke-opacity=".75" stroke-width=".8" stroke-linecap="round"/></g>');
   }
   function halka(ust, alt) {
     return uri('-14 -14 28 28', '<rect x="-4.600" y="-13.600" width="9.200" height="7" rx="1" fill="#1b1310" stroke="#4a372a"/><g fill="none"><circle cy=".5" r="9" stroke="' + K + '" stroke-width="6.400"/><circle cy="1" r="9" stroke="' + alt + '" stroke-width="4"/><circle r="9" stroke="' + ust + '" stroke-width="2.800"/><path d="M-6.640-6.080A9 9 0 0 1 3.260-8.390" stroke="#ffe6be" stroke-opacity=".75" stroke-width="1.100" stroke-linecap="round"/></g>');
   }
   var ok1 = 'M-7 0H4M0-5L4 0L0 5', NESNE = { '--tk-halka': halka('#d08a45', '#7a4b22'), '--tk-halka-tam': halka('#ffd36a', '#a8661e'), '--tk-halka-kul': halka('#6e6862', '#3a3532'), '--tk-halka-gumus': halka('#d7e0e3', '#7c8a90'),
-    '--tk-genis': genis('#d08a45', '#7a4b22'), '--tk-genis-tam': genis('#ffd36a', '#a8661e'), '--tk-genis-kul': genis('#7d766f', '#3a3532'), '--tk-tus': genis('#d08a45', '#7a4b22', 'tus'), '--tk-tus-kul': genis('#7d766f', '#3a3532', 'tus'),
+    '--tk-genis': genis('#b98a5e', '#b98a5e'), '--tk-genis-tam': genis('#ffd36a', '#a8661e'), '--tk-genis-kul': genis('#5d5568', '#5d5568'), '--tk-tus': genis('#d08a45', '#7a4b22', 'tus'), '--tk-tus-kul': genis('#7d766f', '#3a3532', 'tus'),
     '--tk-kanca': uri('-9.800 -8.300 16.600 16.600', '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="' + ok1 + '" stroke="' + K + '" stroke-width="5.400"/><path d="' + ok1 + '" stroke="#e4eae7" stroke-width="3"/></g>'), // kutu kancanın kendisi kadar: ölçü doğrudan okunur
     '--tk-ip': uri('0 0 8 12', '<path fill="' + K + '" d="M0 0h8v12H0z"/><path fill="#eadfc4" d="M1.600 0h4.800v12H1.600z"/><path d="M1.600 8L6.400 4M1.600 14L6.400 10M1.600 2L6.400-2" stroke="#b9a882"/>') };
   Object.keys(NESNE).forEach(function (k) { H.style.setProperty(k, NESNE[k]); });
@@ -386,29 +387,6 @@
     if (h) k.innerHTML = '<div class="tk-satir">' + hlk('bos', kalkan(h.lig)) + '<b>' + tx(h.ligAd || 'Lig yok') + '<small>' + tx('Bu haftaki ligin') + '</small></b>' + deger(tx('Lig ödülü'), para(h.odul || 0), tx('pazartesi')) + '</div><span class="tk-cubuk" aria-hidden="true"><i style="width:' + Math.round(x.oran * 100) + '%"></i></span><p>' + (h.sonraki ? tx('{lig} ligine {p} puan', { lig: tx(h.sonraki.ad), p: sy(h.sonraki.puan - h.best) }) : tx('En üst lig')) + (h.best ? ' · ' + tx('en iyin {p}', { p: sy(h.best) }) : '') + '</p>';
     else k.innerHTML = '<div class="tk-satir">' + hlk(d.best ? 'bakir' : 'bos', sim('gunluk')) + '<b>' + x.en + '<small>' + tx('Bugünkü en iyin') + '</small></b>' + deger(tx('Deneme'), '<b>' + d.hak.kalan + '/' + d.hak.toplam + '</b>', tx('bugün')) + '</div><span class="tk-yz" role="img" aria-label="' + tx('{n} yıldız', { n: d.yildiz }) + '">' + [0, 1, 2].map(function (i) { return i < d.yildiz ? window.KuyuIkon.e('yildiz', 24) : window.KuyuIkon.e('yildiz', 24, { tur: 'd' }); }).join('') + '</span><p>' + tx(d.kural.ad) + ' · ' + tx(d.hedef.yazi) + (d.streak ? ' · ' + tx('{n} gün seri', { n: d.streak }) : '') + '</p>';
   };
-  // ---------- v0.99.170 · sonuç kartı "S2 · Ayıkla" (Görev 74, Törehan 24/12). Veri js/game.js'ten hazır HTML parçalarıyla gelir; burada yalnız dizilir: başlık, yıldız ve puan, sıradaki tek hedef,
-  // madalyalar, kazancın sayıları, skor tablosu satırı, Market kısa yolu ve açılış; gerisi "Ayrıntı"da (her kartta kapalı başlar) ----------
-  TK.sonuc = function (v) {
-    var I = window.KuyuIkon, h = v.hedef || {}, k = v.kaz || {}, S = [], kisa = /class="acl-satir acik"/.test(v.acilis || ''); // "Ranked açıldı!" kısadır: Ayrıntı düğmesiyle yan yana
-    function ekle(ik, yazi, ad, cls) { S.push('<span role="img" aria-label="' + ad + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + ik + '<b>' + yazi + '</b>' + (cls ? '<em>' + tx('REKOR') + '</em>' : '') + '</span>'); }
-    (v.rekor || []).forEach(function (r) { if (r) ekle(r.ik, r.y, r.a + ', ' + tx('REKOR'), 'rekor'); });
-    if (k.ates > 0) ekle(I.e('ates', 22), '+' + k.ates, tx('+{n} ateşböceği', { n: k.ates }));
-    if (k.altin > 0) ekle(I.svg('sikke', '', 22), '+' + k.altin, tx('+{n} altın', { n: k.altin }));
-    if (k.pp > 0 && !k.cubuk) ekle(I.al(k.ppIk || 'sezon', { boy: 22 }), tx('+{n} PP', { n: k.pp }), tx('+{n} PP', { n: k.pp }));
-    if (k.gorev) { var g = k.gorev === 1 ? tx('1 görev') : tx('{n} görev', { n: k.gorev }); ekle(I.al('m-gorev', { boy: 22 }), g, g); }
-    if (k.basarim) { var b = k.basarim === 1 ? tx('1 başarım') : tx('{n} başarım', { n: k.basarim }); ekle(I.al('m-basarim', { boy: 22 }), b, b); }
-    return v.bas + (h.b || h.k ? '<p class="s2-h">' + (h.b || '') + (h.k ? '<small>' + h.k + '</small>' : '') + '</p>' : '') + (v.ust || '') +
-      (v.madalya ? '<div class="sonuc-izgara">' + v.madalya + '</div>' : '') + (S.length ? '<div class="s2-k">' + S.join('') + '</div>' : '') + (k.cubuk || '') +
-      (v.tablo ? '<div class="s2-tk" id="skorTablo" aria-live="polite"><button type="button" class="s2-t" id="tamTabloBtn"><span>' + tx('Skor tablosu yükleniyor…') + '</span><em>' + tx('Tablo') + ' ›</em></button></div>' : '') + (v.alt || '') + (kisa ? '' : v.acilis || '') +
-      '<div class="s2-son">' + (kisa ? v.acilis : '') + '<button type="button" class="ayr-b" aria-expanded="false" aria-controls="sonucAyr">' + tx('Ayrıntı') + '</button></div><div class="ayr" id="sonucAyr" hidden>' + v.ayrinti.join('') + '</div>' + v.dugme;
-  };
-  if ($('kart')) $('kart').addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('.ayr-b'), a = $('sonucAyr'), k = $('katman'); if (!b || !a) return;
-    a.hidden = !a.hidden; b.setAttribute('aria-expanded', String(!a.hidden)); if (a.hidden) return;
-    // açılınca kart kayar: Ayrıntı düğmelerin üstünde görünene kadar, ama "Ayrıntı" düğmesi ekranda kalacak kadar
-    var d = $('kart').querySelector('.sonuc-dugmeler').getBoundingClientRect().top, y = Math.min(a.getBoundingClientRect().bottom + 10 - d, b.getBoundingClientRect().top - 12);
-    if (y > 0) k.scrollBy({ top: y, behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  });
   // Boş, yükleniyor, hata, kapalı ve çevrimdışı: ortak durumlar. Çevrimdışıyken bağlantı gelince kendiliğinden yeniden denenir
   var CEVRIM = null;
   TK.durumHtml = function (tur, metin) { return (tur === 'yukleniyor' ? '<span class="tk-bekle" aria-hidden="true"></span>' : hlk('kul', sim({ bos: 'yarisma', kapali: 'kilit' }[tur] || 'kanca'))) + '<p>' + metin + '</p>'; };
