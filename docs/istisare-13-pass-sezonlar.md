@@ -169,3 +169,112 @@ Basamak 150 PP (31 gün), ödül tablosu Ocak ile aynı. Sezon `js/pass.js` → 
 - Sarmaşık kıpırdamaz: yapraklar halkaya göre sabit durur, ip kısalınca kaymaz, uçtakiler kaybolur.
 - Sezon ipleri artık `karakter.js` → `IP` listesinde. Yeni ip eklemek için `game.js` ve `screens.js`'e dokunmak gerekmez.
 - Yan yana karşılaştırma: `vitrin/pass-sezonlar.html` → Kristal Bahçe; görüntüler `docs/istisare-13/kristal-bahce/`.
+
+## Nisan ve Mayıs 2027 sezonları (25/12/2026)
+
+> **Karar (25/12/2026): Nisan Saat Kulesi (145 PP), Mayıs Bal Kovanı (150 PP); v0.99.191'de oyuna işlendi**, aylarında kendiliğinden başlar. Törehan altı temayı da beğendi, sırayı Fable seçti.
+> **Yedek, sırası belli değil:** Bahar Yağmuru, Kâğıt Atölyesi, Mantar Oyuğu, Rasathane. Silinmez; ileriki aylar için eskizleri `vitrin/pass-bahar.js`'te. Seçilirse baş, sırt ya da yüz, çerçeve ve ip süsü sonradan çizilir.
+> Vitrin: `vitrin/pass-sezonlar.html` (ilk altı bölüm), çizimler `vitrin/pass-bahar.js`; oyun bu dosyayı yüklemez. Vitrin görüntüleri `docs/istisare-13/nisan-mayis/`, oyun içi görüntüler `docs/istisare-13/saat-kulesi/` ve `docs/istisare-13/bal-kovani/` (koşu görüntüsünde sağdaki dolaptaki Ateş böceği).
+
+- **Nisan önerisi Saat Kulesi, 145 PP. Mayıs önerisi Bal Kovanı, 150 PP.** İkisinin altı görünümü, sade rozeti ve sezon simgesi çizildi; öteki dört tema eskiz (karakter, iki rozet, simge, ip rengi, palet).
+- Renk sırası: buz mavisi, kor, mor-yeşil, **patina-pirinç, bal sarısı**.
+- Hiçbiri resmî ya da dinî güne bağlı değil; bayrak yok. Bütün eşyalar yalnız süs. Takıların türü dönüşümlü: Nisan sırt, Mayıs yüz.
+
+### Nisan (30 gün, 145 PP)
+
+| | **Saat Kulesi** (seçildi) | Bahar Yağmuru | Kâğıt Atölyesi |
+|---|---|---|---|
+| İngilizce | The Clock Tower | Spring Rain | Paper Workshop |
+| Oyunun dünyasından | evet: Eski Kule | hayır | evet: bekçinin notları |
+| His | Kulenin saati durmuş; bekçi her akşam biraz kuruyor | Ilık yağmur, kuyunun ağzında renkli şemsiyeler | Bekçi eski notlarından kuş, uçak, fener katlıyor |
+| Sezon simgesi | çalar saat | şemsiye | kâğıt uçak |
+| 1 · ip | Saat zinciri / Watch chain | Boncuk damla / Beaded rain | Kâğıt zincir / Paper chain |
+| 6 · baş | Kurma anahtarı / Wind-up key | Şemsiye şapka / Umbrella hat | Kâğıt şapka / Paper hat |
+| 12 · çerçeve | Kadran / Clock face | Nilüfer / Water lily | Kıvrık kenar / Folded edge |
+| 18 · sırt | Saat çarkları / Clockwork gears | Yağmurluk / Raincoat | Kâğıt yelpaze / Paper fan |
+| 24 · rozet | Masa saati / Clock | Şemsiye / Umbrella | Kâğıt uçak / Paper plane |
+| 30 · karakter | Çalar saat / Alarm clock | Salyangoz / Snail | Kâğıt kuş / Paper bird |
+| Palet | `#3fa893` `#1f6b66` `#e3b04b` `#f8ead0` `#16302f` | `#ff8f9c` `#ffd95c` `#9fd4f5` `#5f7fb8` `#243352` | `#fff3e0` `#ff8a80` `#8ecfd0` `#ffc65c` `#3a2a44` |
+| Sade rozet (ücretsiz, 30) | soluk yeşil altıgen, koyu saat | mavi gri altıgen, koyu şemsiye | kum rengi altıgen, koyu uçak |
+
+**Neden Saat Kulesi:** hikâyeye en bağlı olan bu, bekçiye yeni bir iş veriyor. Karakterin silueti dolaptakilerin hiçbirine benzemiyor. **Riskleri:** Demirhane'den iki ay sonra yine madenî bir tema; ayıran şey yeşermiş bakır, o yüzden pirinç öne geçmemeli. Dişli, oyundaki döner çarkı andırır; koşuda karakterin arkasında kaldığı için karışması beklenmez, telefonda bakılmalı. Kulede saat olduğu `docs/hikaye.md`'de yazmıyor; seçilirse bir cümle eklenmeli.
+**Bahar Yağmuru'nun riski:** oyunda tek tehlike su; yağmur teması karışık mesaj verebilir. Kuyuyla bağı zayıf.
+**Kâğıt Atölyesi'nin riski:** köşeli kâğıt çizimi öteki eşyaların yuvarlak diline uzak. Uçak ve kuş çocuk oyuncağı gibi; 23 Nisan'a bağlanmış sanılabilir.
+Elde kalan Uçurtma Rüzgârı bu yüzden yeniden önerilmedi: Nisan'da çocuk bayramı çağrışımı en güçlü olan o.
+
+### Mayıs (31 gün, 150 PP)
+
+| | **Bal Kovanı** (seçildi) | Mantar Oyuğu | Rasathane |
+|---|---|---|---|
+| İngilizce | The Beehive | Mushroom Hollow | The Observatory |
+| Oyunun dünyasından | kısmen: kuyu duvarında kovuk | evet: Taş Kuyu | evet: Eski Kule'nin çatısı |
+| His | Kovukta arılar yuva yapmış, taşlardan bal kokusu geliyor | Nemli köşede minik bir orman | Bulutsuz bahar gecesi, bekçinin teleskobu |
+| Sezon simgesi | petek | mantar | halkalı gezegen |
+| 1 · ip | Bal ipi / Honey thread | Kök ip / Root rope | Yörünge ipi / Orbit line |
+| 6 · baş | Hasır kovan / Straw hive | Uğur böceği / Ladybug | Gökbilimci külahı / Stargazer hat |
+| 12 · çerçeve | Kovan çıtası / Hive frame | Ağaç kabuğu / Tree bark | Pirinç yörünge / Brass orbit |
+| 18 · yüz | Papatya / Daisy | Yosun sakal / Moss beard | Büyüteç / Magnifier |
+| 24 · rozet | Petek / Honeycomb | Benekli mantar / Toadstool | Halkalı gezegen / Ringed planet |
+| 30 · karakter | Arı / Bee | Mantar / Mushroom | Gezegen / Planet |
+| Palet | `#ffc233` `#ffe48a` `#fff4d6` `#d98a1c` `#5a3420` | `#ee7557` `#fff0dc` `#8a5a3c` `#8fb35f` `#2b1c20` | `#7488e8` `#ffe39a` `#9db0ff` `#d9924b` `#141a3a` |
+| Sade rozet (ücretsiz, 30) | kum rengi altıgen, koyu petek | toprak rengi altıgen, koyu mantar | mor gri altıgen, koyu gezegen |
+
+**Neden Bal Kovanı:** altı görünüm de ilk bakışta tanınıyor, koşu boyunda da. Petek zaten rozet kalıbının altıgeni. Yaza geçerken en parlak renk. **Riskleri:** dolapta Ateş böceği karakteri var; vitrinde yan yana kondu, renk ve gövde ayrı, duyarga ve kanat ortak. Bal ipi Altın ipe yakın renkte; ayıran şey damlalar. Sarı Çıra'nın koruna yakın, takılar bu yüzden krem ve kahve konturla ayrıldı. Bal damlaları durgun, akmıyor.
+**Mantar Oyuğu'nun riski:** mercan rengi Demirhane'ye yakın; benekli mantar yaygın bir oyun simgesi, özgün durmayabilir.
+**Rasathane'nin riski:** dolapta Samanyolu, Gece, Yıldız kayması ve Hilal var; rengi Ocak'a dönüyor.
+
+### Ödüller
+
+Tablo Ocak'tan beri aynı ve iki ay için de aynı kalsın (tam liste vitrinde, `js/pass.js`'ten okunur).
+
+| | Ücretsiz | Ücretli (ek) |
+|---|---|---|
+| Ateşböceği | 690 | 960 (10. basamaktaki sabit 150 dahil) |
+| Altın, **değişebilir** | 40 | 200 (12 basamak) |
+| Kutu | 2 | yok |
+| Görünüm | sade rozet | 6 |
+
+Altın Ranked kararına bağlı. Ücretli şeritten çıkarsa 15 altın yerine 40, 25 altın yerine 60 ateşböceği konur; ücretli şerit 1480 ateşböceği olur. Hiçbir görünüm altına bağlı değil.
+
+### Basamak bedeli
+
+`GUN=30 BASAMAK=… node tools/pass-olcum.js`; model oyuncular, gerçek veri değil. 30. basamağa varılan gün, parantez içi sezon sonundaki basamak:
+
+| Oyuncu | Mayıs, 31 gün, 150 | Nisan, 30 gün, 150 | **Nisan, 145** | Nisan, 140 |
+|---|---|---|---|---|
+| Yeni | 30 | 30 | **29** | 28 |
+| Ortalama | 20 | 20 | **19** | 18 |
+| Avcı | 15 | 15 | **14** | 14 |
+| Hikâyeyi bitirmiş | 25 | 25 | **24** | 23 |
+| Seyrek (haftada 4 gün) | 31 | bitmez (28) | **bitmez (29)** | 30 |
+| Kısa oturum | bitmez (26) | bitmez (25) | **bitmez (26)** | bitmez (27) |
+
+145, yeni oyuncuya 31 günlük aylardaki bir günlük payı geri verir ve Şubat'taki 140 ile aynı mantıktır (bedel ayın uzunluğuyla orantılı). 140 seyrek oyuncuyu da son gün yetiştirir; bedeli Nisan'ın 31 günlük aylardan kolay olması.
+
+### Ana daldaki değişiklikler (v0.99.191, yapıldı)
+
+Adlar: karakter `calarsaat`, `ari`; ip `saatzincir`, `bal`; sırt `carklar`; baş `anahtar`, `hasirkovan`; yüz `papatya`; çerçeve `kadran`, `cita`; rozet `calarsaat`, `petek`. Rank sezonunun kendi pelerini hâlâ boş.
+
+| Dosya | Değişiklik |
+|---|---|
+| `js/pass.js` | `SEZONLAR['2027-04']` (`simge: 'calarsaat'`, `bedel: 145`) ve `['2027-05']`. **`saat` adı `js/ikon.js`'te dolu** (süre simgesi), kullanılmasın |
+| `js/ekonomi.js` | ay başına 7 katalog satırı |
+| `js/karakter.js` | ay başına bir blok; `vitrin/pass-bahar.js`'ten taşınır |
+| `js/ikon.js` | `calarsaat`, `petek`: 24'lük, 48'lik ve küçük hâl, `CO` eşlemesi |
+| `js/dil/en.js` | ay başına 8 ad |
+| `js/odul.js` | rank sezonunun kendi pelerini Şubat'tan beri boş; bu işten bağımsız |
+| `docs/hikaye.md` | Saat Kulesi seçilirse kulenin saati için bir cümle |
+| `tools/pass-test.js` | iki sezonun içeriği ve 145 bedel |
+
+### Karar tablosu (kapandı, önerilenler seçildi)
+
+| # | Karar | Seçenekler | Öneri |
+|---|---|---|---|
+| 1 | Nisan teması | Saat Kulesi · Bahar Yağmuru · Kâğıt Atölyesi | Saat Kulesi: hikâyeye bağlı, altı çizimi hazır |
+| 2 | Mayıs teması | Bal Kovanı · Mantar Oyuğu · Rasathane | Bal Kovanı: en okunur, en parlak; altı çizimi hazır |
+| 3 | Nisan basamak bedeli | 150 · 145 · 140 PP | 145: ayın uzunluğuyla orantılı |
+
+### Doğrulanmayanlar
+
+- Çizimler oyunun içinde tarayıcıda denendi, telefonda denenmedi; vitrin gerçek `js/karakter.js`'i kullanıyor. Tarayıcıda 1240 ve 375 px'te bakıldı, yana taşma ve sayfa hatası yok.
+- Dört eskiz temada baş, çerçeve, yüz ve sırt parçaları çizilmedi; seçilirse baş, sırt ya da yüz, çerçeve ve ip süsü sonradan çizilir.

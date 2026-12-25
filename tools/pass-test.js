@@ -10,7 +10,7 @@ const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 21
 const yeni = () => E.ensure({ best: {} });
 
 // ---------- sezonlar ----------
-const ON = P.sezon('2026-12'), OC = P.sezon('2027-01'), SB = P.sezon('2027-02'), MR = P.sezon('2027-03'), BOS = P.sezon('2027-04');
+const ON = P.sezon('2026-12'), OC = P.sezon('2027-01'), SB = P.sezon('2027-02'), MR = P.sezon('2027-03'), NS = P.sezon('2027-04'), MY = P.sezon('2027-05'), BOS = P.sezon('2027-06');
 ok(ON.onSezon && ON.adet === 15 && ON.ad === 'Kış Işığı', 'Aralık ön sezon 15 basamak');
 ok(!OC.onSezon && OC.adet === 30 && OC.ad === 'Buz Feneri' && OC.gorunum.length === 6, 'Ocak Buz Feneri 30 basamak, 6 görünüm');
 ok(P.sezon('2026-11').onSezon, 'ilk sezondan önceki her ay ön sezon');
@@ -25,7 +25,7 @@ ok(P.odul(OC, 24, 'p')[0].id === 'rozet-kar' && P.odul(OC, 30, 'p')[0].id === 'k
 const TU = P.toplam(OC, 'u'), TP = P.toplam(OC, 'p');
 ok(TU.a === 690 && TU.al === 40 && TU.kutu === 2 && TU.g.length === 1, 'ücretsiz toplam 690 ateşböceği, 40 altın, 2 kutu, 1 rozet: ' + JSON.stringify(TU));
 ok(TP.g.length === 6 && TP.a === 960 && TP.al === 200 && P.odul(OC, 10, 'p')[0].t === 'a', 'ücretli 6 görünüm, 960 ateşböceği, 200 altın: ' + JSON.stringify(TP));
-['2027-01', '2027-02', '2027-03', '2027-12'].forEach(ay => { for (let no = 1; no <= 30; no++) ok(P.odul(P.sezon(ay), no, 'p').every(o => ['a', 'al', 'g'].includes(o.t)), ay + ' ücretli ' + no + ': rastgele ödül yok'); });
+['2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-12'].forEach(ay => { for (let no = 1; no <= 30; no++) ok(P.odul(P.sezon(ay), no, 'p').every(o => ['a', 'al', 'g'].includes(o.t)), ay + ' ücretli ' + no + ': rastgele ödül yok'); });
 { // Ocak tablosu değişti: ücretli şerit kimseye açık değil; açık olsaydı da 10. basamak bir kez verilir, alınan geri gitmez
   const k = yeni(); P.kayit(k, '2027-01').pp = 150 * 12; ok(P.al(k, '2027-01', '2027-01-12', 10, 'p', rnd).neden === 'kilitli', 'ücretli 10. basamak kilitli');
   const eski = yeni(); P.kayit(eski, '2027-01').pp = 150 * 12; P.hakKur({ acik: true }); P.hakYaz({ durum: 'aktif', bitis: Date.now() + 9e8, yenilenir: true, simdi: Date.now() }); eski.pass.alinan.p = [10]; eski.dolap.sahip.push('ip-altin'); // kutuyu eski tabloyla almış
@@ -202,7 +202,7 @@ ok(P.al(s, '2027-01', '2027-01-01', 3, 'u', rnd).neden === 'gelecek' && s.cuzdan
 ok(P.hepsiniAl(s, '2027-01', '2027-01-01', rnd).length === 0, '"hepsini al" yeni ayda eski ödülü vermez');
 
 // ---------- 3. alınmamış ödüller: her basamakta kayıp ve çift ödeme yok ----------
-for (const [ay, sonraki, adet] of [['2026-12', '2027-01', 15], ['2027-01', '2027-02', 30], ['2027-02', '2027-03', 30], ['2027-03', '2027-04', 30]]) for (let b = 0; b <= adet; b++) for (const alinan of [0, Math.floor(b / 2), b]) {
+for (const [ay, sonraki, adet] of [['2026-12', '2027-01', 15], ['2027-01', '2027-02', 30], ['2027-02', '2027-03', 30], ['2027-03', '2027-04', 30], ['2027-04', '2027-05', 30], ['2027-05', '2027-06', 30]]) for (let b = 0; b <= adet; b++) for (const alinan of [0, Math.floor(b / 2), b]) {
   const k = yeni(); P.kayit(k, ay).pp = P.sezon(ay).bedel * b + 7;
   for (let no = 1; no <= alinan; no++) P.al(k, ay, ay + '-15', no, 'u', rnd);
   P.kayit(k, sonraki); P.kayit(k, sonraki); // ikinci okuma bir şey eklemez
@@ -294,13 +294,13 @@ enVar(P.ON_SEZON.ad);
 ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'].forEach(enVar);
 
 // ---------- 9. içeriği yazılmamış ay ----------
-d = P.durum(yeni(), '2027-04');
-ok(d.adet === 30 && !d.onSezon && d.gorunum.length === 0 && d.sade === null && d.adimlar.filter(a => a.p[0].t === 'g' && a.p[0].id === null).length === 6, 'Nisan: 6 yer "Yakında", 30 basamak çalışır');
-ok(d.adimlar[29].u.length === 1 && d.adimlar[29].u[0].t === 'al', 'Nisan 30. basamak: rozet yazılmadıysa yalnız altın, boş ödül yok');
-ok(d.ad === 'Nisan' && P.sezon('2027-12').ad === 'Aralık' && sozluk[d.ad] === 'April', 'içeriksiz ayın adı ayın kendisi ("Nisan sezonu başladı" / "April season has started")');
+d = P.durum(yeni(), '2027-06');
+ok(d.adet === 30 && !d.onSezon && d.gorunum.length === 0 && d.sade === null && d.adimlar.filter(a => a.p[0].t === 'g' && a.p[0].id === null).length === 6, 'Haziran: 6 yer "Yakında", 30 basamak çalışır');
+ok(d.adimlar[29].u.length === 1 && d.adimlar[29].u[0].t === 'al', 'Haziran 30. basamak: rozet yazılmadıysa yalnız altın, boş ödül yok');
+ok(d.ad === 'Haziran' && P.sezon('2027-12').ad === 'Aralık' && sozluk[d.ad] === 'June', 'içeriksiz ayın adı ayın kendisi ("Haziran sezonu başladı" / "June season has started")');
 
 // ---------- 9b. Şubat 2027 "Demirhane": 140 PP, 1 Şubat dönüşü (24/12/2026) ----------
-ok(SB.ad === 'Demirhane' && SB.bedel === 140 && OC.bedel === 150 && ON.bedel === 150 && BOS.bedel === 150, 'yalnız Şubat 140 PP');
+ok(SB.ad === 'Demirhane' && SB.bedel === 140 && OC.bedel === 150 && ON.bedel === 150 && BOS.bedel === 150 && MY.bedel === 150 && NS.bedel === 145, 'Şubat 140, Nisan 145, ötekiler 150 PP');
 const PU = S => JSON.stringify([...Array(30)].map((_, i) => ['u', 'p'].map(q => P.odul(S, i + 1, q).map(o => o.t === 'g' ? 'g' : o.t + o.n))));
 ok(PU(SB) === PU(OC), 'Şubat ödül tablosu Ocak ile basamak basamak aynı');
 ok(P.basamak(139, 30, 140) === 0 && P.basamak(140, 30, 140) === 1 && P.basamak(4200, 30, 140) === 30, '140 PP basamak, şerit 4200 PP');
@@ -330,6 +330,24 @@ s.pass.pp = 4500; ok(P.al(s, '2027-03', '2027-03-30', 30, 'u', rnd).verilen.some
   ok(kisa.length > 3 && uzun.length > kisa.length && kisa.every((q, i) => q.join() === uzun[i].join()), 'sarmaşık yaprakları ip kısalınca yerinde kalır');
   K.ipSus(c, 'sarmasik', 0, 0, 0, 200, 0); ok(cizim.length === 0, 'kalınlık 0 iken süs yok, döngü biter');
   K.ipSus(c, 'kizgin', 0, 0, 0, 200, 2); K.ipSus(c, undefined, 0, 0, 0, 200, 2); ok(cizim.length === 0, 'öteki iplerde süs yok'); }
+// ---------- 9c. Nisan 2027 "Saat Kulesi" (145 PP) ve Mayıs 2027 "Bal Kovanı" (150 PP) (v0.99.191) ----------
+ok(NS.ad === 'Saat Kulesi' && MY.ad === 'Bal Kovanı' && PU(NS) === PU(OC) && PU(MY) === PU(OC), 'Nisan ve Mayıs ödül tablosu Ocak ile aynı');
+ok(P.basamak(144, 30, 145) === 0 && P.basamak(145, 30, 145) === 1 && P.basamak(4350, 30, 145) === 30, '145 PP basamak, şerit 4350 PP');
+s = yeni(); P.kayit(s, '2027-03').pp = 150 * 5 + 140; d = P.durum(s, '2027-04'); // 1 Nisan
+ok(P.bekleyenSon(s).basamak === 5 && d.ad === 'Saat Kulesi' && d.pp === 0 && d.bedel === 145 && P.BEDEL === 145, 'Mart 150 PP ile kapanır, Nisan sıfırdan 145 PP');
+s.pass.pp = 4350; ok(P.durum(s, '2027-04').tamam && P.al(s, '2027-04', '2027-04-30', 30, 'u', rnd).verilen.some(o => o.id === 'rozet-calarsaat-sade') && !E.sahip(s, 'rozet-calarsaat'), 'Nisan 30: sade saat rozeti; süslüsü ücretli');
+d = P.durum(s, '2027-05'); ok(s.pass.bekleyen[1].basamak === 30 && d.ad === 'Bal Kovanı' && d.pp === 0 && P.BEDEL === 150, 'Nisan 30 basamakla kapanır, Mayıs sıfırdan 150 PP');
+s.pass.pp = 4500; ok(P.al(s, '2027-05', '2027-05-31', 30, 'u', rnd).verilen.some(o => o.id === 'rozet-petek-sade') && !E.sahip(s, 'rozet-petek') && P.al(s, '2027-05', '2027-05-31', 1, 'p', rnd).neden === 'kilitli', 'Mayıs 30: sade petek rozeti; ücretli şerit kilitli');
+P.kayit(s, '2027-06'); ok(P.sezon('2027-06').ad === 'Haziran' && s.pass.ay === '2027-06' && s.pass.bekleyen.length === 3 && s.pass.bekleyen[2].ay === '2027-05', 'Mayıs Haziran\'a geçişte kapanır');
+{ // her sezon eşyasının çizimi var ve hata vermeden, geçersiz sayı üretmeden çizilir (dört boyda); türü yerine uyuyor
+  const kotu = []; const c = new Proxy({}, { get: (o, k) => k in o ? o[k] : /Gradient$/.test(k) ? (...a) => { if (a.some(v => !Number.isFinite(v))) kotu.push(k); return { addColorStop() {} }; } : (...a) => { if (a.some(v => typeof v === 'number' && !Number.isFinite(v))) kotu.push(k); if ((k === 'arc' && a[2] < 0) || (k === 'ellipse' && (a[2] < 0 || a[3] < 0))) kotu.push('eksi yarıçap'); } });
+  const yer = { ip: i => K.IP[i.sekil], bas: i => K.BASLAR.includes(i.renk), yuz: i => K.YUZLER.includes(i.renk), karakter: i => K.KARAKTERLER.includes(i.renk) && K.OZGUN[i.renk] };
+  for (const S of [SB, MR, NS, MY]) S.gorunum.concat(S.sade).forEach((id, n) => { const it = E.item(id); ok(it && it.sezon === S.ay && it.basamak === [1, 6, 12, 18, 24, 30, 30][n] && !E.satilir(it), id + ' katalogda, basamağı doğru, satılmaz'); if (yer[it.tur]) ok(yer[it.tur](it), id + ' çizimi var');
+    for (const r of [11, 17, 28, 54]) for (const t of [0, 1.7]) { let n = 0; const c2 = new Proxy(c, { get: (o, k) => { n++; return o[k]; } });
+      if (it.tur === 'cerceve') K.cerceve(c2, it.renk, 0, 0, r * 2, t); else if (it.tur === 'rozet') K.rozet(c2, it.renk, 0, 0, r, t); else if (it.tur === 'ip') { K.IP[it.sekil].boya(c2, 0, 0, 40, 90, t); K.ipSus(c2, it.sekil, 0, 0, 40, 90, r / 6); n = 9; } else K.ciz(c2, 0, 0, r, t, { karakter: it.tur === 'karakter' ? it.renk : 'cira', ozgun: true, bas: it.tur === 'bas' ? it.renk : null, yuz: it.tur === 'yuz' ? it.renk : null, atki: '#2fb3a6', atkiSekil: it.tur === 'atki' ? it.sekil : 'atki' }, { x: 0.3, y: -0.4 });
+      ok(n > 8, id + ' çizilmiyor'); } });
+  ok(!kotu.length, 'geçersiz çizim değeri: ' + [...new Set(kotu)]); }
+for (const S of [NS, MY]) ok([S.ad, ...S.gorunum.concat(S.sade).flatMap(id => [E.item(id).ad, E.item(id).etkinlik])].every(m => sozluk[m]), S.ad + ': adların İngilizcesi var');
 // K2: gerçek passKilitAc 1 Şubat'ta "0 görünüm" ya da Ocak metni yazmaz
 { const g = /  function passKilitAc\(\) \{[\s\S]*?\n  \}/.exec(ekran.replace(/\r/g, ''))[0], el = {}, kutu = id => el[id] = el[id] || { focus() {} };
   const tx = (m, v) => m.replace(/\{(\w+)\}/g, (_, a) => v && v[a] != null ? v[a] : '');
@@ -347,10 +365,10 @@ bilinen(/passSonAl: function \(\) \{[^\n]*ONLINE\.olay/.test(oyun), 'sezon sonun
 
 bilinenler.forEach(m => console.log(m));
 
-// ---------- sezon eşyaları Market vitrininde, haftanın ürününde, yeni ürün rozetinde ve kutuda çıkmaz (Ocak–Nisan 2027, 120 gün, 3000 kutu; v0.99.173) ----------
-{ const SZ = new Set(['2027-01', '2027-02', '2027-03'].flatMap(a => [...P.sezon(a).gorunum, P.sezon(a).sade])), cikan = [], gorulen = new Set(), kutudan = new Set(); ok(SZ.size === 21, 'üç sezonda 21 eşya');
+// ---------- sezon eşyaları Market vitrininde, haftanın ürününde, yeni ürün rozetinde ve kutuda çıkmaz (Ocak–Mayıs 2027, 151 gün, 3000 kutu; v0.99.173) ----------
+{ const SZ = new Set(['2027-01', '2027-02', '2027-03', '2027-04', '2027-05'].flatMap(a => [...P.sezon(a).gorunum, P.sezon(a).sade])), cikan = [], gorulen = new Set(), kutudan = new Set(); ok(SZ.size === 35, 'beş sezonda 35 eşya');
   const gez = (o, yer) => { if (typeof o === 'string') { if (E.item(o)) gorulen.add(o); if (SZ.has(o)) cikan.push(yer + ' ' + o); } else if (o && typeof o === 'object') Object.values(o).forEach(x => gez(x, yer)); };
-  for (let d = 0; d < 120; d++) { const g = new Date(Date.UTC(2027, 0, 1) + d * 864e5).toISOString().slice(0, 10), p = new Date(Date.UTC(2027, 0, 1) + d * 864e5); p.setUTCDate(p.getUTCDate() - (p.getUTCDay() + 6) % 7); const h = p.toISOString().slice(0, 10);
+  for (let d = 0; d < 151; d++) { const g = new Date(Date.UTC(2027, 0, 1) + d * 864e5).toISOString().slice(0, 10), p = new Date(Date.UTC(2027, 0, 1) + d * 864e5); p.setUTCDate(p.getUTCDate() - (p.getUTCDay() + 6) % 7); const h = p.toISOString().slice(0, 10);
     gez(E.vitrin(g), 'vitrin ' + g); gez(E.haftalikUrun(h), 'hafta ' + h); }
   for (let i = 0; i < 3000; i++) { const y = yeni(); E.kutuAc(y, '2027-02-10', 'pass', rnd); y.dolap.sahip.forEach(id => kutudan.add(id)); }
   ok(gorulen.size > 25 && kutudan.size > 40 && !cikan.length && ![...kutudan].some(id => SZ.has(id)), 'sezon dışı satış yok: vitrin ' + gorulen.size + ', kutu ' + kutudan.size + ' çeşit ' + cikan.slice(0, 3)); }
@@ -370,7 +388,7 @@ bilinenler.forEach(m => console.log(m));
   r = R.duzelt(null, '2029-05'); r.puan = 300; r.mac = 2; R.duzelt(r, '2027-01'); ok(r.ay === '2027-01' && r.puan === 300 && r.mac === 2, 'ileri saatle başlamış kayıt: puan kalır, ay düzelir'); }
 // ---------- sezonun küçük işareti (v0.99.173): her ayın çizimi var, satırlarda kar tanesi sabit değil ----------
 { const ik = fs.readFileSync(path.join(__dirname, '../js/ikon.js'), 'utf8'), ek = fs.readFileSync(path.join(__dirname, '../js/screens.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '../js/game.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '../js/takim.js'), 'utf8');
-  for (const [ay, ad] of [['2026-12', 'kar'], ['2027-01', 'kar'], ['2027-02', 'ors'], ['2027-03', 'cicek'], ['2027-04', 'sezon']]) { const g = P.sezon(ay).simge; ok(g === ad && ik.includes("    '" + g + "': '<svg") && new RegExp('CO = \\{[^\\n]*\\b' + g + ':').test(ik), 'sezon işareti ' + ay + ': ' + g); }
+  for (const [ay, ad] of [['2026-12', 'kar'], ['2027-01', 'kar'], ['2027-02', 'ors'], ['2027-03', 'cicek'], ['2027-04', 'calarsaat'], ['2027-05', 'petek'], ['2027-06', 'sezon']]) { const g = P.sezon(ay).simge; ok(g === ad && ik.includes("    '" + g + "': '<svg") && new RegExp('CO = \\{[^\\n]*\\b' + g + ':').test(ik), 'sezon işareti ' + ay + ': ' + g); }
   ok(!/al\('kar'|IKA\('kar'/.test(ek), 'kar tanesi hiçbir yerde sabit değil');
 }
 

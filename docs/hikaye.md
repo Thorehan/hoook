@@ -17,6 +17,7 @@ Hikâye **sözsüz başlar** (dil gerektirmez), sonra kısa, sade Türkçe cüml
 | Ateşböcekleri | Çıra'nın düşerken saçılan ışığı; topladıkça güçlenir, kuyu aydınlanır |
 | Kova (bölüm sonu) | Fener bekçisinin kovası; her bölüm sonunda Çıra'yı bir kat yukarı taşır |
 | Gün ışığı | Kuyunun ağzı, fenere giden yol |
+| Kulenin saati (Nisan 2027 sezonu) | Eski Kule'nin saati çoktan durmuş; bekçi onu her akşam biraz kuruyor. |
 | Akış | Çıra'nın en parlak hâli: durmadan savrulunca alevi büyür |
 
 ## Karakterler

@@ -35,7 +35,7 @@
 | 7 | Sezon şeridi | Alınmış ve sıradaki ödüller | A season every month | Her ay yeni sezon |
 | 8 | Koleksiyon | Giydirilmiş Çıra | Make Ember yours | Çıra'yı giydir |
 
-**7. karedeki sezon:** çıkış ayının sezonu çekilir. Şubat 2027 Demirhane (The Forge), Mart 2027 Kristal Bahçe (Crystal Garden). Kare başlığında sezon adı yazmaz, her ay eskimesin. Ücretli şerit görünüyorsa ücretli olduğu okunmalı.
+**7. karedeki sezon:** çıkış ayının sezonu çekilir. Şubat 2027 Demirhane (The Forge), Mart 2027 Kristal Bahçe (Crystal Garden), Nisan 2027 Saat Kulesi (The Clock Tower), Mayıs 2027 Bal Kovanı (The Beehive). Kare başlığında sezon adı yazmaz, her ay eskimesin. Ücretli şerit görünüyorsa ücretli olduğu okunmalı.
 
 Koşu ekranları 1–4 `?takim=1`den etkilenmez; 5–8 yeni görünüşün açılmasını bekler. Kostüm sonda: sayfa çocuklara yönelik görünmesin ([metinler.md](metinler.md) §6).
 

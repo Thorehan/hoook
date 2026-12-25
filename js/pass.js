@@ -2,7 +2,7 @@
    (ay ve gün anahtarı dışarıdan verilir, rank.js gibi). Tarayıcıda window.KuyuPass; Node'da require (tools/pass-test.js).
    Onaylı (Törehan 07/12, docs/istisare-12-pass.md):
    - Sezon takvim ayı (rank sezonuyla aynı gün döner). 30 basamak, her basamak 150 PP (eşit; ilk basamaklar ucuz değil).
-     Sezon kendi bedelini yazabilir (SEZONLAR → bedel): Şubat 2027 140 PP, çünkü 28 gün.
+     Sezon kendi bedelini yazabilir (SEZONLAR → bedel): Şubat 2027 140 PP, çünkü 28 gün; Nisan 145 PP, çünkü 30 gün.
    - Pass puanı (PP) her moddan; en büyük pay görevde. Günlük tavan yok; her kaynakta puan azalır (PP tablosu).
    - İki şerit: ücretsiz (açık) ve ücretli (görünür, kilitli: "Mağaza sürümünde"; fiyat yok). Ücretli şeritte ayda 6 görünüm
      (1, 6, 12, 18, 24, 30); ücretsiz şeridin 30. basamağında ayın rozetinin sade hâli (ücretli şeritteki süslü hâli).
@@ -47,7 +47,9 @@
   var SEZONLAR = {
     '2027-01': { ad: 'Buz Feneri', gorunum: ['ip-kuzey', 'bas-kulaklik', 'cerceve-buz', 'yuz-kayak', 'rozet-kar', 'kr-buz'], sade: 'rozet-kar-sade', simge: 'kar' },
     '2027-02': { ad: 'Demirhane', gorunum: ['ip-kizgin', 'bas-siper', 'cerceve-demir', 'atki-cekic', 'rozet-ors', 'kr-pota'], sade: 'rozet-ors-sade', simge: 'ors', bedel: 140 },
-    '2027-03': { ad: 'Kristal Bahçe', gorunum: ['ip-sarmasik', 'bas-cicektac', 'cerceve-kristaldal', 'yuz-yaprakmonokl', 'rozet-kristalcicek', 'kr-tomurcuk'], sade: 'rozet-kristalcicek-sade', simge: 'cicek' }
+    '2027-03': { ad: 'Kristal Bahçe', gorunum: ['ip-sarmasik', 'bas-cicektac', 'cerceve-kristaldal', 'yuz-yaprakmonokl', 'rozet-kristalcicek', 'kr-tomurcuk'], sade: 'rozet-kristalcicek-sade', simge: 'cicek' },
+    '2027-04': { ad: 'Saat Kulesi', gorunum: ['ip-saatzincir', 'bas-anahtar', 'cerceve-kadran', 'atki-carklar', 'rozet-calarsaat', 'kr-calarsaat'], sade: 'rozet-calarsaat-sade', simge: 'calarsaat', bedel: 145 },
+    '2027-05': { ad: 'Bal Kovanı', gorunum: ['ip-bal', 'bas-hasirkovan', 'cerceve-cita', 'yuz-papatya', 'rozet-petek', 'kr-ari'], sade: 'rozet-petek-sade', simge: 'petek' }
   };
   var ILK_SEZON = '2027-01';
   // İçeriği yazılmamış ayın adı ayın kendisi ("Şubat sezonu başladı"); İngilizceleri js/dil/en.js'te var

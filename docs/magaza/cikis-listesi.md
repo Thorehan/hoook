@@ -126,6 +126,7 @@ Gecikmenin en olası kaynağı ilk ve üçüncü satır; takvimde ikisi için 1�
 | Ücretsiz deneme, ilk ay indirimi | Yok |
 | Ücretli şeritteki rastgele kutu | Sabit ödül (v0.99.173) |
 | Şubat ve Mart 2027 sezonları | Demirhane (The Forge), Kristal Bahçe (Crystal Garden) |
+| Nisan ve Mayıs 2027 sezonları | Saat Kulesi (The Clock Tower), Bal Kovanı (The Beehive) |
 | Bağlantı ve `app-ads.txt` yolu | Hesap yolunu izler: Yol A'da alınacak alan adı, Yol B'de kök depo + `hoook://`. Yol kararı bekliyor |
 | Android yedeği | Cihazda denendikten sonra, gizlilik cümlesiyle birlikte açılır |
 | Sıralamadaki adı bildirme ve gizleme | İlk sürümden önce küçük çözüm ([§6](ana-kol-istekleri.md)) |

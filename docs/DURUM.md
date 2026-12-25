@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.190)
+## Son durum (v0.99.191)
 
+- **v0.99.191** (25/12/2026): Nisan "Saat Kulesi" (145 PP) ve Mayıs "Bal Kovanı" (150 PP) sezonları oyunda, aylarında kendiliğinden başlar; bugünkü sezon aynı. Yedekte dört tema var (Bahar Yağmuru, Kâğıt Atölyesi, Mantar Oyuğu, Rasathane; sırası belli değil). Belge `docs/istisare-13-pass-sezonlar.md`. Telefonda denenmedi.
 - **v0.99.190** (25/12/2026): gizlilik ve hesap silme sayfalarında yüklü uygulamadaki giriş (Google, Apple) ve sezon kartı aboneliğinin kayıtları yazıyor; hepsi "oyununda açıksa / alırsan" koşuluyla, bugün de doğru. Çıkış listesi dört başlıkta yenilendi: `docs/magaza/cikis-listesi.md`. Oyun aynı. Dağıtım gerekmez.
 - **v0.99.189** (25/12/2026): Google ve Apple girişinin mağaza paketi tarafı yazıldı (kapalı; `js/giris-kopru.js`, eklenti `@capgo/capacitor-social-login` 9.0.3). Apple yalnız iPhone'da. **Sunucu değişti, dağıtım gerekir, göç yok.** Derlenmedi, cihazda denenmedi; cihaz listesi `docs/magaza/giris-paket.md`.
 - **v0.99.188** (25/12/2026): satın alma köprüsünün mağaza paketi tarafı eklendi (`js/magaza-kopru.js`, eklenti `@capgo/native-purchases` 9.0.1). Web'de ve anahtar kapalıyken hiçbir şey yapmaz; derlenmedi, cihazda denenmedi. Cihaz listesi: `docs/magaza/satin-alma-eklentisi.md`.

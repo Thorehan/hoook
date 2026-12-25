@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="tr" class="takim"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Hoook · Şubat ve Mart sezonları</title>
+<html lang="tr" class="takim"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Hoook · 2027 bahar sezonları</title>
 <link rel="stylesheet" href="../css/takim.css"><link rel="stylesheet" href="ortak.css">
-<script>window.KuyuGorunum = { takim: true };</script><script src="../js/ikon.js"></script><script src="../js/karakter.js"></script><script src="pass-sezonlar.js"></script>
+<script>window.KuyuGorunum = { takim: true };</script><script src="../js/ikon.js"></script><script src="../js/karakter.js"></script><script src="../js/ekonomi.js"></script><script src="../js/pass.js"></script><script src="pass-sezonlar.js"></script><script src="pass-bahar.js"></script>
 <style>
 html, body { overflow: visible; height: auto; position: static; } body { --bas: 'Baloo 2', Figtree, sans-serif; }
 canvas { display: block; }
@@ -20,9 +20,18 @@ canvas { display: block; }
 .od { display: grid; grid-template-columns: 1fr 56px; align-items: center; justify-items: end; gap: 0 8px; } .od.p { grid-template-columns: 56px 1fr; justify-items: start; } .od b { font: 700 20px/24px var(--bas); } .od:not(.p) small { text-align: right; } .od small { color: var(--tk-krem); font-weight: 700; line-height: 16px; } .od .hk { width: 56px; height: 56px; } .od .pl { padding: 2px; border-radius: 12px; background: linear-gradient(#6b4630, #4a2e20); box-shadow: 0 0 0 2px var(--tk-k), inset 0 1px 0 rgba(255, 214, 160, .3); }
 .tema { padding-top: 14px; border-top: 1px solid rgba(255, 220, 176, .2); } .tema h3 { margin: 0; } .tema h3 small { display: block; } .tema p { margin: 6px 0 10px; } .tema ul { columns: 2; margin-top: 10px; font-size: 15px; } .tema ul small { display: block; } .tema li { break-inside: avoid; margin-bottom: 6px; } .tema canvas { width: 100%; max-width: 330px; height: auto; } .renk { display: flex; height: 18px; margin: 10px 0; max-width: 330px; } .renk i { flex: 1; } .et { color: #ffb648; font-weight: 700; }
 .boy { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px 26px; margin-top: 12px; } .boy figure { text-align: center; } .boy figcaption { margin: 6px 0 0; font-size: 13px; } .boy canvas { margin: 0 auto; }
+.tema h3 { display: flex; align-items: center; gap: 10px; } .tema h3 svg, .simge svg { flex: none; } .simge { display: flex; flex-wrap: wrap; gap: 16px 34px; margin-top: 14px; } .simge figure { display: flex; align-items: center; gap: 10px; } .simge figcaption { margin: 0; font-size: 14px; }
+.odul { width: 100%; min-width: 0; border-collapse: collapse; margin-top: 14px; font-size: 15px; } .odul th, .odul td { padding: 8px 10px 8px 0; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(255, 220, 176, .2); } .odul td:first-child, .odul th:first-child { width: 2.6em; font-variant-numeric: tabular-nums; }
 </style></head><body><main>
-<h1>Şubat ve Mart sezonları</h1><p>Şubat için Demirhane, Mart için Kristal Bahçe seçildi; ikisinin çizimleri oyundan geliyor. Öteki dört tema eskiz olarak duruyor.</p>
-<nav aria-label="Bölümler"><a href="#demirhane">Demirhane</a><a href="#kristal">Kristal Bahçe</a><a href="#yerinde">Oyundaki yerinde</a><a href="#boylar">Küçük boylar</a><a href="#subat">Şubat seçenekleri</a><a href="#mart">Mart seçenekleri</a></nav>
+<h1>2027 bahar sezonları</h1><p>Nisan için Saat Kulesi, Mayıs için Bal Kovanı seçildi; ikisinin çizimleri oyundan geliyor. Öteki dört tema eskiz olarak yedekte, sırası belli değil. Şubat ve Mart'ın sezonları aşağıda duruyor.</p>
+<nav aria-label="Bölümler"><a href="#nisan">Nisan seçenekleri</a><a href="#mayis">Mayıs seçenekleri</a><a href="#saat">Saat Kulesi</a><a href="#bal">Bal Kovanı</a><a href="#baharboy">Küçük boylar</a><a href="#oduller">Ödüller</a><a href="#demirhane">Demirhane</a><a href="#kristal">Kristal Bahçe</a><a href="#yerinde">Oyundaki yerinde</a><a href="#boylar">Şubat ve Mart, küçük boylar</a><a href="#subat">Şubat seçenekleri</a><a href="#mart">Mart seçenekleri</a></nav>
+<section id="nisan"><h2>Nisan seçenekleri</h2><p>30 gün, basamak 145 PP.</p><div class="yan" id="tNisan"></div></section>
+<section id="mayis"><h2>Mayıs seçenekleri</h2><p>31 gün, basamak 150 PP.</p><div class="yan" id="tMayis"></div></section>
+<section id="saat"><h2>Nisan: Saat Kulesi</h2><p>Pirinç ve yeşermiş bakır. Kristal Bahçe'nin mor çiçeğinden sonra renk değişiyor, kuyunun hikâyesi Eski Kule'ye çıkıyor.</p><ul class="alti" id="altiN"></ul></section>
+<section id="bal"><h2>Mayıs: Bal Kovanı</h2><p>Bal sarısı, hasır ve papatya. İlk beş sezonun en neşelisi.</p><ul class="alti" id="altiB"></ul>
+<h3>Dolaptaki benzerleriyle yan yana</h3><p>Solda bugün oyunda olan eşya, sağda Mayıs görünümü.</p><div class="yan" id="karsB"></div></section>
+<section id="baharboy"><h2>Küçük boylar</h2><p>Üstte Nisan, altta Mayıs. Simgeler 20, 28 ve 44 piksel.</p><div class="boy" id="boyNis"></div><div class="boy" id="boyMay"></div><div class="simge" id="simgeler"></div></section>
+<section id="oduller"><h2>Ödüller</h2><p>Tablo Ocak'tan beri aynı; iki ay için de değişmesin. Altın basamakları Ranked kararına bağlı, <b>değişebilir</b>: altın çıkarsa 15 altının yerine 40, 25 altının yerine 60 ateşböceği.</p><div style="overflow-x:auto"><table class="odul"><thead><tr><th>Basamak</th><th>Ücretsiz</th><th>Ücretli</th></tr></thead><tbody id="odul"></tbody></table></div></section>
 <section id="demirhane"><h2>Şubat: Demirhane</h2><p>Kancalar ve halkalar burada dövülüyor. Ocak'ın buz mavisinden sonra kor, bakır ve kara demir.</p><ul class="alti" id="alti"></ul></section>
 <section id="kristal"><h2>Mart: Kristal Bahçe</h2><p>Kristal Mağara'ya bahar geliyor. Her parçada yeşil yaprak var; mor yalnız taşta ve çiçekte.</p><ul class="alti" id="alti2"></ul>
 <h3>Dolaptaki benzerleriyle yan yana</h3><p>Solda bugün dolapta olan eşya, sağda Mart görünümü. İpler koşudaki kalınlıkta da çizildi.</p><div class="yan" id="kars"></div></section>
@@ -33,7 +42,7 @@ canvas { display: block; }
 <section id="boylar"><h2>Küçük boylar</h2><p>Sırayla Mart, Şubat ve Ocak (Buz Feneri): aynı çizgi kalınlığı, aynı ışık yönü.</p><div class="boy" id="boyMar"></div><div class="boy" id="boySub"></div><div class="boy" id="boyOca"></div></section>
 <section id="subat"><h2>Şubat seçenekleri</h2><div class="yan" id="tSubat"></div></section>
 <section id="mart"><h2>Mart seçenekleri</h2><div class="yan" id="tMart"></div></section>
-<p class="son">İstişare 13 · v0.99.169 üzerinde çizildi · 24 Aralık 2026 · Ayrıntı docs/istisare-13-pass-sezonlar.md</p></main>
+<p class="son">İstişare 13 · Nisan ve Mayıs v0.99.186 üzerinde çizildi · 25 Aralık 2026 · Ayrıntı docs/istisare-13-pass-sezonlar.md</p></main>
 <script>
 (function () {
   var KK = KuyuKarakter, P = PassSezon, C = KuyuIkon.c, S = P.bul('demirhane'), DPR = Math.min(2, window.devicePixelRatio || 1), SAKIN = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -89,11 +98,12 @@ canvas { display: block; }
   // Karşılaştırma: dolaptaki eşya ile Mart görünümü, büyük ve koşu boyunda
   function ciftIp(c, x, t, sekil, renk) { oyunIp(c, x + 30, 14, x, 150, t, sekil, renk, 5); oyunIp(c, x + 74, 14, x + 44, 150, t, sekil, renk, 2); }
   function ciftKisi(c, x, t, k) { KK.ciz(c, x, 84, 36, t, k, BAK); KK.ciz(c, x + 66, 120, 11, t, k, BAK); }
+  function cift(kutu, q) {
+    var f = document.createElement('figure'), cv = yeni(320, 164, q[0] + ' ve ' + q[1], q[2]); f.className = 'tel'; f.insertAdjacentHTML('beforeend', '<figcaption style="display:grid;grid-template-columns:1fr 1fr"><span>' + q[0] + '</span><b>' + q[1] + '</b></figcaption>'); cv.style.cssText = 'width:100%;height:auto;background:linear-gradient(#2a2038,#1b1426)'; f.appendChild(cv); el(kutu).appendChild(f);
+  }
   var KANAT = kisi(); KANAT.atki = '#c4b2ff'; KANAT.atkiSekil = 'kanat';
   [['Kristal ip', 'Sarmaşık', function (c, t) { ciftIp(c, 36, t, null, '#b48cff'); ciftIp(c, 206, t, 'sarmasik'); }], ['Zümrüt ip', 'Sarmaşık', function (c, t) { ciftIp(c, 36, t, null, '#5fd39a'); ciftIp(c, 206, t, 'sarmasik'); }],
-    ['Kristal kanat', 'Kristal tomurcuk', function (c, t) { ciftKisi(c, 58, t, KANAT); ciftKisi(c, 224, t, kisi('tomurcuk')); }], ['Monokl', 'Yaprak monokl', function (c, t) { ciftKisi(c, 58, t, kisi('cira', null, null, 'monokl')); ciftKisi(c, 224, t, kisi('cira', null, null, 'yaprakmonokl')); }]].forEach(function (q) {
-    var f = document.createElement('figure'), cv = yeni(320, 164, q[0] + ' ve ' + q[1], q[2]); f.className = 'tel'; f.insertAdjacentHTML('beforeend', '<figcaption style="display:grid;grid-template-columns:1fr 1fr"><span>' + q[0] + '</span><b>' + q[1] + '</b></figcaption>'); cv.style.cssText = 'width:100%;height:auto;background:linear-gradient(#2a2038,#1b1426)'; f.appendChild(cv); el('kars').appendChild(f);
-  });
+    ['Kristal kanat', 'Kristal tomurcuk', function (c, t) { ciftKisi(c, 58, t, KANAT); ciftKisi(c, 224, t, kisi('tomurcuk')); }], ['Monokl', 'Yaprak monokl', function (c, t) { ciftKisi(c, 58, t, kisi('cira', null, null, 'monokl')); ciftKisi(c, 224, t, kisi('cira', null, null, 'yaprakmonokl')); }]].forEach(function (q) { cift('kars', q); });
   // Koşu karesi (375 × 520 mantıksal px, r = 11)
   tuval(el('kosu'), 372, 520, function (c, t, w, h) {
     var g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2b2136'); g.addColorStop(1, '#17111f'); c.fillStyle = g; c.fillRect(0, 0, w, h);
@@ -126,13 +136,44 @@ canvas { display: block; }
     var f = document.createElement('figure'); f.appendChild(yuzKutu(50, cer, k)); f.insertAdjacentHTML('beforeend', '<figcaption>çerçeve 36</figcaption>'); el(kutu).appendChild(f);
   }
   boy('boyMar', kisi('tomurcuk', 'cicektac', null, 'yaprakmonokl'), 'kristaldal', 'kristalcicek', 'kristalcicek-sade'); boy('boySub', kisi('pota', 'siper', 'cekic'), 'demir', 'ors', 'ors-sade'); boy('boyOca', kisi('buz', 'kulaklik', null, 'kayak'), 'buz', 'kar', 'kar-sade');
+  // Nisan ve Mayıs önerileri: altı görünüm, karşılaştırma, küçük boylar, simgeler
+  function altili(kutu, id, zemin, ipS, bas, sirt, yuz, cer, acik) {
+    var Z = P.bul(id), CIZ = {
+      'Karakter': function (c, t, w, h) { KK.ciz(c, w / 2, h / 2 + 12, h * 0.25, t, kisi(Z.karakter), BAK); },
+      'Baş': function (c, t, w, h) { KK.ciz(c, w / 2, h / 2 + 20, h * 0.24, t, kisi('cira', bas), BAK); },
+      'Sırt': function (c, t, w, h) { KK.ciz(c, w / 2, h / 2 + 4, h * 0.22, t, kisi('cira', null, sirt), BAK); },
+      'Yüz': function (c, t, w, h) { KK.ciz(c, w / 2, h / 2 + 8, h * 0.26, t, kisi('cira', null, null, yuz), BAK); },
+      'Çerçeve': function (c, t, w, h) { var a = h * 0.6, x = (w - a) / 2, y = h * 0.2; c.fillStyle = zemin; c.beginPath(); c.roundRect(x, y, a, a, a * 0.2); c.fill(); KK.ciz(c, w / 2, y + a * 0.58, a * 0.24, t, kisi(), BAK); KK.cerceve(c, cer, x, y, a, t); },
+      'Rozet': function (c, t, w, h) { KK.rozet(c, Z.rz[0], w * 0.36, h * 0.42, h * 0.25, t); KK.rozet(c, Z.rz[1], w * 0.79, h * 0.47, h * 0.14, t); },
+      'İp': function (c, t, w, h) { P.halka(c, w * 0.72, h * 0.2, 13, 5, '#d9924b', 11); oyunIp(c, w * 0.72, h * 0.29, w * 0.34, h * 0.68, t, ipS, null, 3.5); KK.ciz(c, w * 0.34, h * 0.76, 17, t, kisi(), { x: 0.6, y: -0.8 }); }
+    };
+    Z.g.map(function (g, i) { return [g, BAS[i]]; }).reverse().forEach(function (q) { var g = q[0], li = document.createElement('li'); li.appendChild(yeni(168, 158, g[1], CIZ[g[0]])); li.insertAdjacentHTML('beforeend', '<b>' + g[1] + '</b><small>' + g[2] + ' · ' + g[0].toLocaleLowerCase('tr') + ', ' + q[1] + '. basamak</small><small>' + acik[g[0]] + '</small>'); el(kutu).appendChild(li); });
+  }
+  altili('altiN', 'saat', '#16302f', 'saatzincir', 'anahtar', 'carklar', null, 'kadran', { 'Karakter': 'Yeşermiş bakır kadran, iki çan', 'Baş': 'Tepede pirinç kelebek anahtar', 'Sırt': 'İki dişli, dakikada bir turdan yavaş', 'Çerçeve': 'Pirinç kenarda dakika çizgileri', 'Rozet': 'Sağdaki sade hâli ücretsiz şeritte', 'İp': 'Halkalar durur, hiçbir şey kıpırdamaz' });
+  altili('altiB', 'bal', '#4a2a1a', 'bal', 'hasirkovan', null, 'papatya', 'cita', { 'Karakter': 'Tombul gövde, küçük kanatlar', 'Baş': 'Üç kat hasır, önünde kapı', 'Yüz': 'Göz papatyanın ortası olur', 'Çerçeve': 'Ahşap çıta, üstten sızan bal, petek', 'Rozet': 'Sağdaki sade hâli ücretsiz şeritte', 'İp': 'Durgun bal damlaları' });
+  [['Ateş böceği', 'Arı', function (c, t) { ciftKisi(c, 58, t, kisi('bocek')); ciftKisi(c, 224, t, kisi('ari')); }], ['Çiçek tacı', 'Papatya', function (c, t) { ciftKisi(c, 58, t, kisi('cira', 'cicektac')); ciftKisi(c, 224, t, kisi('cira', null, null, 'papatya')); }],
+    ['Altın ip', 'Bal ipi', function (c, t) { ciftIp(c, 36, t, null, '#ffd23f'); ciftIp(c, 206, t, 'bal'); }], ['Kızgın tel', 'Bal ipi', function (c, t) { ciftIp(c, 36, t, 'kizgin'); ciftIp(c, 206, t, 'bal'); }]].forEach(function (q) { cift('karsB', q); });
+  function rozetV(b, id, sade) { return yeni(b, b * 1.25, '', function (c) { KK.rozet(c, P.bul(id).rz[sade ? 1 : 0], b / 2, b * 0.5, b * 0.42, 0); }); }
+  [['boyNis', 'saat', kisi('calarsaat', 'anahtar', 'carklar'), 'kadran'], ['boyMay', 'bal', kisi('ari', 'hasirkovan', null, 'papatya'), 'cita']].forEach(function (q) {
+    var ekle = function (cv, ad) { var f = document.createElement('figure'); f.appendChild(cv); f.insertAdjacentHTML('beforeend', '<figcaption>' + ad + '</figcaption>'); el(q[0]).appendChild(f); };
+    [[11, 'koşu 11'], [17, 'vitrin 17'], [28, 'kart 28'], [54, 'ana ekran 54']].forEach(function (b) { var w = Math.max(60, b[0] * 4.8); ekle(yeni(w, b[0] * 4.8, 'karakter', function (c, t) { KK.ciz(c, w / 2, b[0] * 2.6, b[0], t, q[2], BAK); }), b[1]); });
+    [[20, false], [34, false], [20, true], [34, true]].forEach(function (b) { ekle(rozetV(b[0], q[1], b[1]), 'rozet ' + b[0]); });
+    ekle(yuzKutu(50, q[3], q[2]), 'çerçeve 36');
+  });
+  P.SEZON.filter(function (z) { return z.simge; }).forEach(function (z) { el('simgeler').insertAdjacentHTML('beforeend', '<figure>' + P.simge(z.simge, 20) + P.simge(z.simge, 28) + P.simge(z.simge, 44) + '<figcaption>' + z.ad + '</figcaption></figure>'); });
+  // Ödül tablosu: js/pass.js'ten okunur; görünüm adları iki sezonun adları
+  (function () {
+    var PS = window.KuyuPass, N = P.bul('saat').g, M = P.bul('bal').g;
+    function yaz(o) { return o.t === 'a' ? o.n + ' ateşböceği' : o.t === 'al' ? o.n + ' altın <small>(değişebilir)</small>' : o.t === 'kutu' ? 'Kutu' : N[o.i][1] + ' / ' + M[o.i][1]; }
+    for (var i = 0; i < 30; i++) el('odul').insertAdjacentHTML('beforeend', '<tr><td>' + (i + 1) + '</td><td>' + (i === 29 ? 'Sade rozet, ' : '') + yaz(PS.UCRETSIZ[i]) + '</td><td>' + yaz(PS.UCRETLI[i]) + '</td></tr>');
+  })();
   // Tema kartları
   P.SEZON.forEach(function (z) {
     var d = document.createElement('div'), et = [z.oneri ? 'Seçildi' : '', z.dunya ? 'oyunun dünyasından' : ''].filter(Boolean).join(' · '); d.className = 'tema';
-    d.innerHTML = '<h3>' + z.ad + ' <small>' + z.en + (et ? ' · <span class="et">' + et + '</span>' : '') + '</small></h3><p>' + z.his + '</p>';
-    var cv = yeni(330, 150, z.ad + ' eskizi', function (c, t) { ip(c, 74, 0, 74, 52, t, z.ip, 3.5); KK.ciz(c, 74, 86, 32, t, kisi(z.karakter || z.id), BAK); if (z.rz) { KK.rozet(c, z.rz[0], 192, 62, 34, t); KK.rozet(c, z.rz[1], 278, 68, 25, t); } else { P.rozet(c, 192, 62, 34, z.rozet, false); P.rozet(c, 278, 68, 25, z.rozet, true); } }); cv.style.height = 'auto'; cv.style.width = '100%';
+    d.innerHTML = '<h3>' + (z.simge ? P.simge(z.simge, 32) : '') + '<span>' + z.ad + ' <small>' + z.en + (et ? ' · <span class="et">' + et + '</span>' : '') + '</small></span></h3><p>' + z.his + '</p>';
+    var cv = yeni(330, 150, z.ad + ' eskizi', function (c, t) { if (z.ipSekil) oyunIp(c, 74, 0, 74, 52, t, z.ipSekil, null, 3.5); else ip(c, 74, 0, 74, 52, t, z.ip, 3.5); KK.ciz(c, 74, 86, 32, t, kisi(z.karakter || z.id), BAK); if (z.rz) { KK.rozet(c, z.rz[0], 192, 62, 34, t); KK.rozet(c, z.rz[1], 278, 68, 25, t); } else { P.rozet(c, 192, 62, 34, z.rozet, false); P.rozet(c, 278, 68, 25, z.rozet, true); } }); cv.style.height = 'auto'; cv.style.width = '100%';
     d.appendChild(cv); d.insertAdjacentHTML('beforeend', '<div class="renk" aria-hidden="true">' + z.palet.map(function (r) { return '<i style="background:' + r + '"></i>'; }).join('') + '</div><ul>' + z.g.slice().reverse().map(function (g) { return '<li>' + g[1] + '<small>' + g[2] + ' · ' + g[0].toLocaleLowerCase('tr') + '</small></li>'; }).join('') + '</ul><small>Sade rozet: ' + z.sadeMetin + '</small>');
-    el(z.ay === 'Mart' ? 'tMart' : 'tSubat').appendChild(d);
+    el({ Mart: 'tMart', Nisan: 'tNisan', Mayıs: 'tMayis' }[z.ay] || 'tSubat').appendChild(d);
   });
   // Yalnız ekrandaki tuvaller, saniyede ~30 kare; hareket azaltmada durağan
   if (SAKIN) return;

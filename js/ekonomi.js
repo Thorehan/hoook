@@ -141,7 +141,23 @@
     { id: 'yuz-yaprakmonokl', tur: 'yuz', ad: 'Yaprak monokl', renk: 'yaprakmonokl', nadir: 'destansi', sezon: '2027-03', pass: 'p', basamak: 18, etkinlik: 'Mart 2027 sezonu' },
     { id: 'rozet-kristalcicek', tur: 'rozet', ad: 'Kristal çiçek', renk: 'kristalcicek', nadir: 'efsane', sezon: '2027-03', pass: 'p', basamak: 24, etkinlik: 'Mart 2027 sezonu' },
     { id: 'kr-tomurcuk', tur: 'karakter', ad: 'Kristal tomurcuk', renk: 'tomurcuk', nadir: 'efsane', sezon: '2027-03', pass: 'p', basamak: 30, etkinlik: 'Mart 2027 sezonu' },
-    { id: 'rozet-kristalcicek-sade', tur: 'rozet', ad: 'Kristal çiçek (sade)', renk: 'kristalcicek-sade', nadir: 'nadir', sezon: '2027-03', pass: 'u', basamak: 30, etkinlik: 'Mart 2027 sezonu' }
+    { id: 'rozet-kristalcicek-sade', tur: 'rozet', ad: 'Kristal çiçek (sade)', renk: 'kristalcicek-sade', nadir: 'nadir', sezon: '2027-03', pass: 'u', basamak: 30, etkinlik: 'Mart 2027 sezonu' },
+    // Nisan 2027 "Saat Kulesi" (İstişare 13)
+    { id: 'ip-saatzincir', tur: 'ip', ad: 'Saat zinciri', renk: '#e3b04b', sekil: 'saatzincir', nadir: 'destansi', sezon: '2027-04', pass: 'p', basamak: 1, etkinlik: 'Nisan 2027 sezonu' },
+    { id: 'bas-anahtar', tur: 'bas', ad: 'Kurma anahtarı', renk: 'anahtar', nadir: 'destansi', sezon: '2027-04', pass: 'p', basamak: 6, etkinlik: 'Nisan 2027 sezonu' },
+    { id: 'cerceve-kadran', tur: 'cerceve', ad: 'Kadran', renk: 'kadran', nadir: 'destansi', sezon: '2027-04', pass: 'p', basamak: 12, etkinlik: 'Nisan 2027 sezonu' },
+    { id: 'atki-carklar', tur: 'atki', ad: 'Saat çarkları', renk: '#3fa893', sekil: 'carklar', nadir: 'destansi', sezon: '2027-04', pass: 'p', basamak: 18, etkinlik: 'Nisan 2027 sezonu' },
+    { id: 'rozet-calarsaat', tur: 'rozet', ad: 'Masa saati', renk: 'calarsaat', nadir: 'efsane', sezon: '2027-04', pass: 'p', basamak: 24, etkinlik: 'Nisan 2027 sezonu' },
+    { id: 'kr-calarsaat', tur: 'karakter', ad: 'Çalar saat', renk: 'calarsaat', nadir: 'efsane', sezon: '2027-04', pass: 'p', basamak: 30, etkinlik: 'Nisan 2027 sezonu' },
+    { id: 'rozet-calarsaat-sade', tur: 'rozet', ad: 'Masa saati (sade)', renk: 'calarsaat-sade', nadir: 'nadir', sezon: '2027-04', pass: 'u', basamak: 30, etkinlik: 'Nisan 2027 sezonu' },
+    // Mayıs 2027 "Bal Kovanı" (İstişare 13)
+    { id: 'ip-bal', tur: 'ip', ad: 'Bal ipi', renk: '#ffc233', sekil: 'bal', nadir: 'destansi', sezon: '2027-05', pass: 'p', basamak: 1, etkinlik: 'Mayıs 2027 sezonu' },
+    { id: 'bas-hasirkovan', tur: 'bas', ad: 'Hasır kovan', renk: 'hasirkovan', nadir: 'destansi', sezon: '2027-05', pass: 'p', basamak: 6, etkinlik: 'Mayıs 2027 sezonu' },
+    { id: 'cerceve-cita', tur: 'cerceve', ad: 'Kovan çıtası', renk: 'cita', nadir: 'destansi', sezon: '2027-05', pass: 'p', basamak: 12, etkinlik: 'Mayıs 2027 sezonu' },
+    { id: 'yuz-papatya', tur: 'yuz', ad: 'Papatya', renk: 'papatya', nadir: 'destansi', sezon: '2027-05', pass: 'p', basamak: 18, etkinlik: 'Mayıs 2027 sezonu' },
+    { id: 'rozet-petek', tur: 'rozet', ad: 'Petek', renk: 'petek', nadir: 'efsane', sezon: '2027-05', pass: 'p', basamak: 24, etkinlik: 'Mayıs 2027 sezonu' },
+    { id: 'kr-ari', tur: 'karakter', ad: 'Arı', renk: 'ari', nadir: 'efsane', sezon: '2027-05', pass: 'p', basamak: 30, etkinlik: 'Mayıs 2027 sezonu' },
+    { id: 'rozet-petek-sade', tur: 'rozet', ad: 'Petek (sade)', renk: 'petek-sade', nadir: 'nadir', sezon: '2027-05', pass: 'u', basamak: 30, etkinlik: 'Mayıs 2027 sezonu' }
   ];
   // v0.99.54 (Sarnıç, Törehan onayı 07/12; docs/sarnic-yayin-taslak.md §2): 4 Market eşyası + bölge sonu ödülü. Sarnıç gizliyken
   // katalogda hiç yok (Market, vitrin, kutu, haftanın ürünü bugünkü gibi); yalnız ?sarnic=1 ile (Node'da SARNIC=1) eklenir.

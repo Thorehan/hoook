@@ -185,7 +185,7 @@ ok(D([{ sinif: 'metin-btn', yazi: 'Vazgeç' }, { sinif: 'ana', yazi: 'Kaydet' }]
   const renk = a => [...new Set([...k.ciz(a).matchAll(/fill="(?:var\([^,]+, )?(#[0-9a-f]{6})/g)].map(m => m[1]))]; ok(k.ADLAR.every(a => renk(a).length <= 4), 'renk kalabalığı: ' + k.ADLAR.filter(a => renk(a).length > 4).map(a => a + ' ' + renk(a)));
   ok(!/<(image|text|filter|linearGradient)/.test(k.ADLAR.map(a => k.ciz(a) + k.ciz(a, true)).join('')), 'düz çizim: yazı, resim, geçiş yok');
   // anahtarsız oyunun çizimleri donuk: v0.99.167'deki DOM ile bire bir karşılaştırıldı (Görev 73). Bilerek değiştirilirse özet yenilenir.
-  const oz = require('crypto').createHash('sha1').update(Object.keys(k.O).filter(a => !/^(ors|cicek|sezon)$/.test(a)).sort().map(a => E.al(a)).concat(Object.keys(k.CAD).sort().map(a => E.svg(a) + E.e(a, 16) + E.e(a, 24) + E.e(a, 40) + E.e(a, 24, { tur: 'd' })), Object.keys(k.CTUR).map(t => E.tur(t) + E.turKucuk(t)), [0, 1, 2].map(i => E.kartYildiz(i < 2, i)), E.yildizlar(2)).join('\n')).digest('hex').slice(0, 12);
+  const oz = require('crypto').createHash('sha1').update(Object.keys(k.O).filter(a => !/^(ors|cicek|calarsaat|petek|sezon)$/.test(a)).sort().map(a => E.al(a)).concat(Object.keys(k.CAD).sort().map(a => E.svg(a) + E.e(a, 16) + E.e(a, 24) + E.e(a, 40) + E.e(a, 24, { tur: 'd' })), Object.keys(k.CTUR).map(t => E.tur(t) + E.turKucuk(t)), [0, 1, 2].map(i => E.kartYildiz(i < 2, i)), E.yildizlar(2)).join('\n')).digest('hex').slice(0, 12);
   ok(oz === 'b6eff83ee9ef', 'eski çizim değişmiş: ' + oz);
   const h = oku('index.html'); for (const m of h.matchAll(/data-iks="([^"]+)"/g)) ok(k.O[m[1]], 'sayfadaki simge tanımlı: ' + m[1]); ok((h.match(/data-iks=/g) || []).length >= 16, 'sayfada yer tutucular');
 }
