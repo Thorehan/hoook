@@ -1,0 +1,89 @@
+// Görev 90: mağaza paketinde Google ve Apple girişi. Sahte eklenti (@capgo/capacitor-social-login'in 9.0.3'teki yanıt biçimi) + gerçek köprü, gerçek hesap.js,
+// gerçek Worker kodu + sahte Firebase. Gerçek ağ yok, uydurma kimlikler. node tools/giris-kopru-test.js
+'use strict';
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), { kur } = require('./sahte-sunucu.js'), H = require('../js/hesap.js'), GK = require('../js/giris-kopru.js'), AG = require('../sunucu/src/apple-giris.js'), W = require('../sunucu/src/index.js');
+let n = 0, hata = 0; const ok = (c, m) => { n++; if (!c) { hata++; console.log('  HATA ' + m); } }, oz = s => crypto.createHash('sha256').update(s).digest('hex');
+const kok = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n'), AYAR = { google: 'web-istemci', googleIos: 'ios-istemci' };
+const jwt = g => 'bas.' + Buffer.from(JSON.stringify(g)).toString('base64url') + '.imza', bekle = async f => { try { return await f(); } catch (e) { return { tur: 'HATA', neden: e.tur || String(e) }; } };
+// kim: Google ya da Apple hesabı; boz(belge) içeriği bozar; hata: eklentinin ret kodu
+function eklenti(plt, sec) {
+  const E = { cagri: [], initialize: async o => { E.cagri.push(['initialize', o]); if (sec.kurHata) { sec.kurHata = false; throw Object.assign(new Error('kur')); } },
+    login: async o => { E.cagri.push(['login', o]); if (sec.hata) throw Object.assign(new Error('User cancelled'), { code: sec.hata }); const ap = o.provider === 'apple';
+      if (plt === 'android' && o.options.scopes) throw new Error('You CANNOT use scopes without modifying the main activity');
+      const g = Object.assign({ sub: sec.kim, nonce: o.options.nonce, aud: ap ? GK.PAKET : plt === 'ios' && !sec.webAud ? 'ios-istemci' : 'web-istemci' }, sec.boz); return { provider: o.provider, result: Object.assign({ idToken: sec.belgesiz ? null : jwt(g), profile: {} }, ap ? { authorizationCode: 'kod-' + sec.kim } : { responseType: 'online' }) }; },
+    logout: async o => { E.cagri.push(['logout', o]); if (sec.cikisHata) throw new Error('oturum yok'); } }; return E;
+}
+const adlar = E => E.cagri.map(c => c[0]).join();
+(async () => {
+  let r, S, E, K;
+  // ---------- köprü: Android ----------
+  S = { kim: 'ayse' }; E = eklenti('android', S); K = GK.olustur(E, 'android', () => AYAR); ok(K.google() && !K.apple() && !E.cagri.length, 'Android: Google var, Apple yok, basılana kadar eklentiye çağrı yok');
+  ok((await bekle(() => K.giris('apple', 't'))).neden === 'kapali' && !E.cagri.length, 'Android: Apple girişi hiç başlamaz');
+  r = await K.giris('google', 'tek1'); ok(adlar(E) === 'initialize,login,logout' && r.belge && r.tek === null && r.kod === null, 'Google: belge alındı, eklentinin oturumu hemen kapatıldı'); ok(E.cagri[1][1].options.nonce === 'tek1' && !('scopes' in E.cagri[1][1].options), 'Android: nonce aynen gider, kapsam istenmez');
+  { const g = E.cagri[0][1]; ok(g.google.webClientId === 'web-istemci' && g.google.mode === 'online' && g.google.skipAuthOnlyAuthorizationAfterSignIn === true && !g.google.iOSClientId && !g.apple, 'Android: kurulum'); }
+  await K.giris('google', 'tek2'); ok(adlar(E) === 'initialize,login,logout,login,logout', 'kurulum bir kez');
+  for (const [ad, boz] of [['başka nonce', { nonce: 'x' }], ['başka alıcı', { aud: 'baska' }], ['iPhone istemcisi Android\'de', { aud: 'ios-istemci' }]]) { S.boz = boz; ok((await bekle(() => K.giris('google', 't'))).neden === 'google', 'kabul edilmez: ' + ad); } S.boz = null;
+  S.belgesiz = true; ok((await bekle(() => K.giris('google', 't'))).neden === 'google', 'belgesiz yanıt kabul edilmez'); S.belgesiz = false; S.cikisHata = true; ok((await K.giris('google', 't')).belge, 'çıkış reddi girişi bozmaz'); S.cikisHata = false;
+  S.hata = 'USER_CANCELLED'; ok((await bekle(() => K.giris('google', 't'))).neden === 'vazgecti', 'oyuncu vazgeçti'); S.hata = 'BASKA'; ok((await bekle(() => K.giris('google', 't'))).neden === 'google', 'başka hata'); S.hata = null;
+  { const s = { kim: 'a', kurHata: true }, e = eklenti('android', s), k = GK.olustur(e, 'android', () => AYAR); ok((await bekle(() => k.giris('google', 't'))).neden === 'google' && (await k.giris('google', 't')).belge, 'kurulum hatası sonraki denemede yinelenir'); }
+  ok(!GK.olustur(eklenti('android', {}), 'android', () => ({ google: '' })).google(), 'istemci kimliği yoksa Google yok');
+  // ---------- köprü: iPhone ----------
+  S = { kim: 'elma' }; E = eklenti('ios', S); K = GK.olustur(E, 'ios', () => AYAR); ok(K.google() && K.apple(), 'iPhone: ikisi de var'); r = await K.giris('apple', 'ham');
+  ok(E.cagri[1][1].options.nonce === oz('ham') && JSON.stringify(E.cagri[1][1].options.scopes) === '[]' && r.tek === 'ham' && r.kod === 'kod-elma', 'Apple: isteğe özet gider, ham değer ve kod döner, ad ve e-posta istenmez');
+  { const g = E.cagri[0][1]; ok(g.google.iOSClientId === 'ios-istemci' && g.google.iOSServerClientId === 'web-istemci' && g.apple.useProperTokenExchange === true, 'iPhone: kurulum'); }
+  S.boz = { aud: 'web-istemci' }; ok((await bekle(() => K.giris('apple', 'h'))).neden === 'google', 'Apple: alıcı paket adı olmalı'); S.boz = { nonce: 'h' }; ok((await bekle(() => K.giris('apple', 'h'))).neden === 'google', 'Apple: ham değer belgede kabul edilmez'); S.boz = null;
+  ok((await K.giris('google', 't')).belge && (S.webAud = true) && (await K.giris('google', 't')).belge, 'iPhone Google: alıcı iOS ya da web istemcisi');
+  { const k = GK.olustur(eklenti('ios', {}), 'ios', () => ({ google: 'web-istemci', googleIos: '' })); ok(!k.google() && k.apple(), 'iOS istemci kimliği boşken yalnız Apple'); }
+
+  // ---------- Apple belgesi ve iptal (sunucu) ----------
+  const DK = 60e3; let T = Date.UTC(2026, 11, 25, 9); const cift = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }), jwk = Object.assign(cift.publicKey.export({ format: 'jwk' }), { kid: 'a1', alg: 'RS256', use: 'sig' });
+  const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url'), imzali = (g, bas) => { const x = b64(Object.assign({ alg: 'RS256', kid: 'a1' }, bas)) + '.' + b64(Object.assign({ iss: 'https://appleid.apple.com', aud: GK.PAKET, sub: 'elma', iat: T / 1000, exp: T / 1000 + 600 }, g)); return x + '.' + crypto.sign('RSA-SHA256', Buffer.from(x), cift.privateKey).toString('base64url'); };
+  ok(AG.AYAR.paket === GK.PAKET && JSON.parse(kok('capacitor.config.json')).appId === GK.PAKET, 'paket adı üç yerde aynı');
+  ok((await AG.kimlikOku(imzali({ nonce: 'z' }), [jwk], T)).tek === 'z', 'Apple belgesi okunur');
+  for (const [ad, b, L] of [['başka uygulama', imzali({ aud: 'x' })], ['başka veren', imzali({ iss: 'x' })], ['süresi geçmiş', imzali({ exp: T / 1000 - 1 })], ['gelecekte', imzali({ iat: T / 1000 + 900 })], ['kimliksiz', imzali({ sub: '' })], ['alg none', imzali({}, { alg: 'none' })], ['bilinmeyen anahtar', imzali({}, { kid: 'b' })], ['imza', imzali({}).slice(0, -8) + 'AAAAAAAA'], ['boş', ''], ['anahtar listesi yok', imzali({}), null]]) ok(await AG.kimlikOku(b, L === undefined ? [jwk] : L, T) === null, 'Apple belgesi reddedilir: ' + ad);
+  const ec = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' }), env0 = { APPLE_GIRIS_ANAHTAR: ec.privateKey.export({ type: 'pkcs8', format: 'pem' }), APPLE_GIRIS_ANAHTAR_NO: 'NO1', APPLE_EKIP: 'EKIP1' };
+  const gercek = globalThis.fetch; let istek = [], cevap = {}; // Apple'a giden her istek burada durur
+  const tak = () => { globalThis.fetch = async (u, s) => { const a = String(u); if (!a.startsWith('https://appleid.apple.com')) return gercek(u, s); const y = a.slice(25), f = Object.fromEntries(new URLSearchParams(s.body || '')); istek.push([y, f]);
+    if (cevap[y] === 'ag') throw new TypeError('ağ'); if (cevap[y]) return new Response('{}', { status: cevap[y] }); if (y === '/auth/keys') return new Response(JSON.stringify({ keys: [jwk] })); if (y === '/auth/token') return new Response(JSON.stringify({ refresh_token: 'yb', id_token: imzali({ sub: f.code.slice(4) }) })); return new Response('', { status: 200 }); }; };
+  tak(); ok(await AG.iptal(env0, 'kod-elma', 'elma', T) === true && istek.map(x => x[0]).join() === '/auth/token,/auth/keys,/auth/revoke', 'iptal: kod → belge → iptal');
+  { const f = istek[0][1], p = f.client_secret.split('.'), g = JSON.parse(Buffer.from(p[1], 'base64url')); ok(f.grant_type === 'authorization_code' && f.client_id === GK.PAKET && JSON.parse(Buffer.from(p[0], 'base64url')).kid === 'NO1' && g.iss === 'EKIP1' && g.sub === GK.PAKET && g.aud === 'https://appleid.apple.com' && g.exp - g.iat === 300, 'iptal: istemci sırrı Apple\'ın istediği alanlarla');
+    ok(crypto.verify('sha256', Buffer.from(p[0] + '.' + p[1]), { key: ec.publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(p[2], 'base64url')), 'iptal: sır doğru anahtarla imzalı'); ok(istek[2][1].token === 'yb' && istek[2][1].token_type_hint === 'refresh_token', 'iptal edilen yenileme belgesi'); }
+  istek = []; ok(await AG.iptal(env0, 'kod-baska', 'elma', T) === false && !istek.some(x => x[0] === '/auth/revoke'), 'başka kişinin kodu iptal edilmez'); istek = [];
+  ok(await AG.iptal({}, 'kod-elma', 'elma', T) === false && await AG.iptal(env0, '', 'elma', T) === false && await AG.iptal(env0, 'k'.repeat(1001), 'elma', T) === false && await AG.iptal(env0, 'kod-elma', null, T) === false && !istek.length, 'anahtar, kod ya da Apple bağlantısı yoksa istek yok');
+  for (const y of ['/auth/token', '/auth/keys', '/auth/revoke']) for (const c of [500, 'ag']) { cevap = { [y]: c }; ok(await AG.iptal(env0, 'kod-elma', 'elma', T) === false, 'Apple yanıt vermezse false: ' + y + ' ' + c); } cevap = {};
+  ok(await AG.iptal(Object.assign({}, env0, { APPLE_GIRIS_ANAHTAR: 'bozuk' }), 'kod-elma', 'elma', T) === false, 'bozuk anahtar çökertmez');
+
+  // ---------- uçtan uca: paket + hesap.js + Worker ----------
+  const N = kur({ saat: () => T }); await new Promise(z => N.sunucu.listen(0, '127.0.0.1', z)); const url = 'http://127.0.0.1:' + N.sunucu.address().port, src = kok('js/online.js'); let sayac = 0, yol = [], kop = null;
+  class Saat extends Date { constructor(...a) { super(...(a.length ? a : [T])); } static now() { return T; } }
+  const getir = (u, s) => { const y = new URL(u).pathname; yol.push(y); if (kop && kop(y)) throw new TypeError('ağ yok'); return gercek(u, Object.assign({}, s, { headers: Object.assign({ Origin: 'https://hoook.localhost' }, s.headers) })); };
+  const kayit = b => { const best = {}; for (let i = 1; i <= b; i++) best[i] = { done: true, ff: 3, yz: 2 }; return { best, last: b + 1, hikayeV: 8, profile: { name: 'Deneme', createdAt: 1 }, cuzdan: { ates: 5, harcanan: 1 }, seen: {} }; };
+  const ls = d => ({ getItem: k => (k in d ? d[k] : null), setItem: (k, v) => { d[k] = String(v); }, removeItem: k => { delete d[k]; } });
+  function ac(plt, sec, d) { d = d || {}; d['kuyu.online'] = JSON.stringify({ url, firebase: 'deneme', kimlikUrl: url, yenileUrl: url, google: 'web-istemci', googleIos: 'ios-istemci' }); const L = ls(d), m = { exports: {} }; new Function('localStorage', 'fetch', 'Date', 'module', 'window', 'document', src)(L, getir, Saat, m, undefined, undefined); m.exports.AYAR.url = ''; m.exports.AYAR.firebase = '';
+    const e = eklenti(plt, sec), c = { d, sec, e, plt }; c.H = H.kur({ O: m.exports, acik: () => true, depo: L, yerel: GK.olustur(e, plt, () => AYAR), kok: 'http://localhost', git: () => { throw new Error('pakette sayfa gitmez'); }, adres: { hash: '', temizle() {} }, simdi: () => T, bekle: async ms => { T += ms; }, kilit() {}, musait: () => true, bicim: 8, rasgele: () => 'r' + (++sayac) }); c.O = m.exports; return c; }
+  const otur = c => JSON.parse(c.d['kuyu.oturum'] || 'null'), say = u => N.db.prepare('SELECT COUNT(*) AS n FROM kayit WHERE uid = ?').get(u).n;
+  { const c = ac('android', { kim: 'ayse' }, { 'kuyu.v2': JSON.stringify(kayit(12)) }), mis = (await c.O.oturum()).uid; let h = c.H.hal(); ok(h.yerel && h.google && !h.apple && h.saglayici === null, 'Android hâli'); r = await bekle(() => c.H.yerelGit('google', 'bagla'));
+    ok(r.tur === 'bagli' && otur(c).uid === mis && say(mis) === 1 && c.H.hal().saglayici === 'google' && !('saglayici' in otur(c)), 'Android: misafir Google\'a bağlandı, kimlik aynı'); ok(N.guncelleme.length === 1 && N.guncelleme[0].uid === mis && N.guncelleme[0].sil.join() === 'DISPLAY_NAME,PHOTO_URL', 'ad ve fotoğraf Firebase\'den silindi');
+    ok(!Object.values(c.d).some(v => v.includes('imza') && v.includes('bas.')), 'giriş belgesi cihaza yazılmaz'); ok((await bekle(() => c.H.yerelGit('apple', 'bagla'))).neden === 'kapali', 'Android: Apple yolu kapalı');
+    const x = ac('ios', { kim: 'ayse' }); r = await bekle(() => x.H.yerelGit('google', 'bagla')); ok(r.tur === 'indi' && otur(x).uid === mis, 'iPhone\'da aynı Google hesabı: aynı kayıt'); }
+  const A = ac('ios', { kim: 'elma' }, { 'kuyu.v2': JSON.stringify(kayit(9)) }), au = (await A.O.oturum()).uid;
+  { A.sec.hata = 'USER_CANCELLED'; ok((await bekle(() => A.H.yerelGit('apple', 'bagla'))).neden === 'vazgecti' && !otur(A).bagli, 'Apple: vazgeçti, misafir kaldı'); A.sec.hata = null; kop = y => /accounts:update/.test(y); r = await bekle(() => A.H.yerelGit('apple', 'bagla')); kop = null;
+    ok(r.tur === 'bagli' && otur(A).uid === au && otur(A).saglayici === 'apple' && A.H.hal().saglayici === 'apple' && say(au) === 1, 'Apple\'a bağlandı; ad silme isteği takılsa da giriş tamam');
+    T += 70 * DK; await A.O.oturum(); ok(otur(A).saglayici === 'apple' && otur(A).bagli === 1, 'belge yenilenince sağlayıcı korunur'); const y = ac('ios', A.sec, A.d); ok(y.H.hal().saglayici === 'apple', 'oyun yeniden açılınca da'); }
+  // silme: anahtarlar yokken, varken, Apple yanıtsızken
+  const silDene = async (kim, env, ayar) => { Object.keys(env0).forEach(k => delete N.env[k]); Object.assign(N.env, env); cevap = ayar || {}; istek = []; const c = ac('ios', { kim }, { 'kuyu.v2': JSON.stringify(kayit(7)) }); await c.O.oturum(); const u = otur(c).uid; await bekle(() => c.H.yerelGit('apple', 'bagla')); r = await bekle(() => c.H.yerelGit('apple', 'sil', { telefon: true })); const once = say(u); ok(r.tur === 'silOnay' && once === 1 && !istek.length, kim + ': son onaydan önce hiçbir şey silinmez, Apple\'a gidilmez'); r = await bekle(() => c.H.silOnay()); cevap = {}; ok(r.tur === 'silindi' && say(u) === 0 && N.silinen.has(u) && !c.d['kuyu.v2'], kim + ': hesap silindi'); return r; };
+  ok((await silDene('s1', {})).appleKaldi === true && !istek.length, 'anahtarlar girilmemişse silme sürer, oyuncuya elle kaldırma yolu söylenir'); ok((await silDene('s2', env0)).appleKaldi === false && istek.some(x => x[0] === '/auth/revoke'), 'anahtarlar varken Apple bağlantısı da kaldırıldı');
+  ok((await silDene('s3', env0, { '/auth/revoke': 'ag' })).appleKaldi === true, 'Apple yanıt vermezse silme yine tamam'); { const g = await (await gercek(url + '/hesap/saglik')).json(); ok(g.ok && g.apple === true, 'sağlık: apple'); }
+  { r = await bekle(() => A.H.yerelGit('google', 'sil', {})); ok(r.neden === 'baska' && say(au) === 1, 'Apple hesabı başka sağlayıcıyla silinmez'); A.sec.kim = 'yabanci'; r = await bekle(() => A.H.yerelGit('apple', 'sil', {})); ok(r.neden === 'baska' && say(au) === 1, 'başka Apple hesabı: hiçbir şey silinmez'); }
+  { const c = ac('android', { kim: 'gs' }, { 'kuyu.v2': JSON.stringify(kayit(5)) }); await c.O.oturum(); await c.H.yerelGit('google', 'bagla'); istek = []; await c.H.yerelGit('google', 'sil', {}); r = await c.H.silOnay(); ok(r.tur === 'silindi' && r.appleKaldi === false && !istek.length && c.d['kuyu.v2'], 'Google hesabı silinirken Apple\'a gidilmez, telefondaki ilerleme kalır'); }
+  globalThis.fetch = gercek; N.sunucu.closeAllConnections && N.sunucu.closeAllConnections(); N.sunucu.close();
+
+  // ---------- web'de ve paket düzeninde ----------
+  { const cal = w => { new Function('window', 'module', kok('js/giris-kopru.js'))(w, undefined); return !!w.KuyuGirisKopru; }, O = { ayar: () => AYAR }, C = { Plugins: { SocialLogin: {} } };
+    ok(!cal({ KuyuOnline: O }) && !cal({ KuyuOnline: O, KuyuPaket: { yerel: false }, Capacitor: C }) && !cal({ KuyuOnline: O, KuyuPaket: { yerel: true, platform: 'ios' }, Capacitor: { Plugins: {} } }), 'web\'de ve eklenti yokken köprü kurulmaz'); ok(cal({ KuyuOnline: O, KuyuPaket: { yerel: true, platform: 'ios' }, Capacitor: C }), 'pakette kurulur'); }
+  { const h = kok('index.html'); ok(h.indexOf('js/online.js?') < h.indexOf('js/giris-kopru.js?') && h.indexOf('js/paket.js?') < h.indexOf('js/giris-kopru.js?') && h.indexOf('js/giris-kopru.js?') < h.indexOf('js/hesap.js?') && !kok('hesap-sil.html').includes('giris-kopru'), 'sayfada hesap.js\'ten önce; silme sayfasında yok');
+    const p = JSON.parse(kok('package.json')), c = JSON.parse(kok('capacitor.config.json')); ok(p.dependencies['@capgo/capacitor-social-login'] === '9.0.3' && JSON.parse(kok('package-lock.json')).packages['node_modules/@capgo/capacitor-social-login'].version === '9.0.3', 'eklenti sürümü sabit'); ok(c.plugins.SocialLogin.providers.facebook === false && c.plugins.SocialLogin.providers.google === true, 'Facebook pakete girmez');
+    ok(/:capgo-capacitor-social-login/.test(kok('android/capacitor.settings.gradle')) && /:capgo-capacitor-social-login/.test(kok('android/app/capacitor.build.gradle')), 'gradle satırları'); }
+  { const en = kok('js/dil/en.js'), e = kok('js/hesap-ekran.js'), L = e.split('\n').filter(s => !/^\s*(\/\/|\/?\*)/.test(s)).flatMap(s => [...s.replace(/ \/\/ .*$/, '').matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(m => m[1])).filter(s => /Apple/.test(s) && / /.test(s)); ok(L.length >= 16, 'Apple metinleri okundu'); for (const s of L) ok(en.includes("'" + s + "':"), 'İngilizcesi yok: ' + s); }
+  console.log((hata ? 'HATA: ' + hata + ' / ' : 'Tamam: ') + 'paketteki giriş, ' + n + ' denetim'); process.exit(hata ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

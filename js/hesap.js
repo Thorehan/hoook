@@ -3,6 +3,7 @@
    Yalnız ?giris=1 açıkken çalışır (js/gorunum.js); kapalıyken ACIK false, hiçbir uca istek gitmez.
 
    - Google girişi sayfa yönlendirmesiyle (dış betik yok), yalnız "openid" istenir: e-posta ve ad bize gelmez.
+   - Mağaza paketinde giriş telefonun kendi penceresiyle (js/giris-kopru.js, E.yerel): Google, iPhone'da Apple da. Belge e-posta içerebilir; ad ve fotoğraf Firebase'den hemen silinir (Görev 90).
    - Misafirin Firebase kimliği Google'a eklenir (uid aynı kalır). Google hesabı başka bir Hoook hesabına bağlıysa o hesaba girilir.
    - Bağlı oyuncunun kaydı (localStorage 'kuyu.v2') sürüm numarasıyla sunucuya yazılır. Sürüm tutmazsa hiçbir şey ezilmez, oyuncu seçer.
    - Durum 'hoook.hesap' anahtarında; kayda ve yedek koduna girmez. */
@@ -95,8 +96,10 @@
       try { return await f(); } catch (e) { if (e.tur !== 'sik' || !(e.bekle <= 25)) throw e; await E.bekle(e.bekle * 1000 + 300); return f(); }
     }
 
-    // ---- Google ----
-    function googleVar() { return hazir() && !!O.ayar().google; }
+    // ---- Google, pakette Apple ----
+    var YER = E.yerel || null;
+    function googleVar() { return hazir() && (YER ? YER.google() : !!O.ayar().google); }
+    function appleVar() { return hazir() && !!YER && YER.apple(); }
     function googleGit(amac, ek) {
       if (!googleVar()) throw Hata('kapali');
       var a = O.ayar(), b = { amac: amac, ek: ek || null, durum: E.rasgele(), tek: E.rasgele(), zaman: E.simdi() };
@@ -115,13 +118,25 @@
       try { y = JSON.parse(new TextDecoder().decode(b64coz(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))); } catch (e) { /* okunamayan belge */ }
       gelen = y && y.nonce === b.tek && y.aud === O.ayar().google ? { belge: t, amac: b.amac, ek: b.ek } : { hata: 'google', amac: b.amac };
     })();
-    async function idp(g, eski) {
-      var a = O.ayar(), b = { postBody: 'id_token=' + encodeURIComponent(g) + '&providerId=google.com', requestUri: E.kok, returnSecureToken: true, returnIdpCredential: false };
+    // Pakette: sayfa değişmez, sonuç aynı donus() yolundan geçer. Döner: donus() ile aynı
+    async function yerelGit(saglayici, amac, ek) {
+      if (!YER || !(saglayici === 'apple' ? appleVar() : googleVar())) throw Hata('kapali');
+      var y = await YER.giris(saglayici, E.rasgele()); gelen = { belge: y.belge, tek: y.tek, kod: y.kod, saglayici: saglayici, amac: amac, ek: ek || null };
+      return donus();
+    }
+    async function adSil(X) { // yerel girişin belgesindeki ad ve fotoğraf Firebase hesabında kalmasın (e-postayı silme seçeneği yok); olmazsa giriş bozulmaz
+      var a = O.ayar(); await ic.getir((a.kimlikUrl || ic.KIMLIK_URL) + '/v1/accounts:update?key=' + encodeURIComponent(a.firebase), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: X.belge, deleteAttribute: ['DISPLAY_NAME', 'PHOTO_URL'], returnSecureToken: false }) });
+    }
+    async function idp(g, eski) { // g: { belge, saglayici?, tek? }
+      var a = O.ayar(), b = { postBody: 'id_token=' + encodeURIComponent(g.belge) + '&providerId=' + (g.saglayici || 'google') + '.com' + (g.tek ? '&nonce=' + encodeURIComponent(g.tek) : ''), requestUri: E.kok, returnSecureToken: true, returnIdpCredential: false };
       if (eski) b.idToken = eski.belge;
       var y = await ag(ic.getir((a.kimlikUrl || ic.KIMLIK_URL) + '/v1/accounts:signInWithIdp?key=' + encodeURIComponent(a.firebase), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }));
       var m = String((y.veri.error && y.veri.error.message) || y.veri.errorMessage || '').split(/[\s:]/)[0];
       if (m === 'FEDERATED_USER_ID_ALREADY_LINKED') return { baskasina: true };
-      if (y.kod === 200 && !m && y.veri.idToken && y.veri.localId) return { oturum: ic.yap(y.veri.localId, y.veri.idToken, y.veri.refreshToken, y.veri.expiresIn, 1), yeni: !!y.veri.isNewUser };
+      if (y.kod === 200 && !m && y.veri.idToken && y.veri.localId) {
+        var X = ic.yap(y.veri.localId, y.veri.idToken, y.veri.refreshToken, y.veri.expiresIn, 1); if (g.saglayici === 'apple') X.saglayici = 'apple';
+        if (YER) await adSil(X).catch(function () {}); return { oturum: X, yeni: !!y.veri.isNewUser };
+      }
       if (eski && /^(INVALID_ID_TOKEN|USER_NOT_FOUND|TOKEN_EXPIRED)$/.test(m)) return idp(g, null); // misafir hesabı artık yok
       throw Hata(y.kod >= 500 || y.kod === 429 || y.kod === 408 ? 'ag' : /^(OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND)/.test(m) ? 'kapali' : 'google', { m: m });
     }
@@ -211,7 +226,7 @@
     async function bagla(g) {
       var o = oturum(), eski = null, r;
       if (o && !o.bagli) { await belge(null); eski = oturum(); }
-      r = await idp(g.belge, eski); if (r.baskasina) r = await idp(g.belge, null); if (r.baskasina) throw Hata('google');
+      r = await idp(g, eski); if (r.baskasina) r = await idp(g, null); if (r.baskasina) throw Hata('google');
       var X = r.oturum;
       if (eski && X.uid === eski.uid) { ic.oturumYaz(X); durumYaz({ hesap: O.hesapOzet(), surum: null }); return karsilastir(null, null); }
       if (o && o.bagli && o.uid === X.uid) { // yeniden giriş, aynı hesap
@@ -274,33 +289,35 @@
     }
     // Silme: önce sunucudaki satırlar, sonra Firebase hesabı, en son cihaz. Bağlı hesapta son 10 dakikada Google ile giriş yapılmış olmalı (sunucu denetler).
     // Dönüş: true her şey silindi; satırlar silindi ama giriş hesabı kapanmadıysa false (Firebase yeni giriş istiyor) ya da null (yanıt alınamadı)
-    async function satirlariSil(X) {
-      ic.kapat(true);
-      try { await uc('POST', '/sil', { onay: true }, X); } catch (e) { ic.kapat(false); throw e; }
+    // kod: Apple'ın tek kullanımlık kodu; sunucu Apple'daki bağlantıyı da kaldırır. Kaldıramadıysa appleKaldi: oyuncuya elle kaldırma yolu söylenir
+    var appleKaldi = false;
+    async function satirlariSil(X, kod) {
+      ic.kapat(true); appleKaldi = false;
+      try { var y = await uc('POST', '/sil', kod ? { onay: true, appleKod: kod } : { onay: true }, X); appleKaldi = X.saglayici === 'apple' && y.veri.apple !== true; } catch (e) { ic.kapat(false); throw e; }
       var oldu = null; try { oldu = await firebaseSil(await belge(X)); } catch (e) { /* aşağıda */ }
       return oldu;
     }
     async function silGoogle(g) {
-      var o = oturum(), telefon = !!(g.ek && g.ek.telefon), oz = null, r = await idp(g.belge, null); if (r.baskasina) throw Hata('google');
+      var o = oturum(), telefon = !!(g.ek && g.ek.telefon), oz = null, r = await idp(g, null); if (r.baskasina) throw Hata('google');
       if (!o || r.oturum.uid !== o.uid) { if (r.yeni) await firebaseSil(r.oturum.belge).catch(function () {}); throw Hata('baska'); } // başka Google hesabı seçildi: hiçbir şey silinmez, yanlışlıkla açılan boş hesap kaldırılır
       ic.oturumYaz(r.oturum);
-      if (durum().silYarim) return silBitir(r.oturum, telefon); // son onay daha önce verildi, satırlar silindi: yalnız giriş hesabı kaldı
+      if (durum().silYarim) return silBitir(r.oturum, telefon, g.kod); // son onay daha önce verildi, satırlar silindi: yalnız giriş hesabı kaldı
       try { var y = (await uc('GET', '/kayit?ozet=1')).veri; oz = y.surum ? y.ozet : null; } catch (e) { /* özet yalnız pencerede görünür, silmeyi engellemez */ }
-      silBekle = { X: r.oturum, telefon: telefon }; return { tur: 'silOnay', telefon: telefon, ozet: oz };
+      silBekle = { X: r.oturum, telefon: telefon, kod: g.kod }; return { tur: 'silOnay', telefon: telefon, ozet: oz };
     }
     var silBekle = null; // Google doğrulaması yapıldı, oyuncunun son onayı bekleniyor (yalnız bellekte: sayfa kapanırsa hiçbir şey silinmez)
-    async function silOnay() { if (!silBekle) throw Hata('google'); return silBitir(silBekle.X, silBekle.telefon); }
-    async function silBitir(X, telefon) {
-      var oldu = await satirlariSil(X); silBekle = null;
+    async function silOnay() { if (!silBekle) throw Hata('google'); return silBitir(silBekle.X, silBekle.telefon, silBekle.kod); }
+    async function silBitir(X, telefon, kod) {
+      var oldu = await satirlariSil(X, kod), ap = appleKaldi; silBekle = null;
       if (!oldu) { var d = durum(); d.silYarim = 1; d.silTelefon = telefon ? 1 : 0; durumYaz(d); ic.kapat(false); return { tur: 'silYarim' }; }
-      E.kilit(true); temizle(telefon); return { tur: 'silindi', telefon: telefon, yenile: true };
+      E.kilit(true); temizle(telefon); return { tur: 'silindi', telefon: telefon, yenile: true, appleKaldi: ap };
     }
     // Web'den silme sayfası (hesap-sil.html, v0.99.142): oyun açılmadan, bu tarayıcıda oturum olmasa da. Google girişi hesabı bulur, silme ayrı onayla olur.
     var web = null;
     async function silWebBak() {
       var g = gelen; gelen = null; if (!g) return null; if (g.hata) throw Hata(g.hata);
       try {
-        var r = await idp(g.belge, null); if (r.baskasina) throw Hata('google');
+        var r = await idp(g, null); if (r.baskasina) throw Hata('google');
         if (r.yeni) { await firebaseSil(r.oturum.belge).catch(function () {}); return { tur: 'hesap-yok' }; } // bu Google hesabı oyuna hiç bağlanmamış: girişin açtığı boş hesap kaldırılır
         var y = (await uc('GET', '/kayit?ozet=1', null, r.oturum)).veri; web = r.oturum; return { tur: 'onay', ozet: y.surum ? y.ozet : null };
       } catch (e) { if (e.tur === 'ag' || e.tur === 'sunucu') gelen = g; throw e; }
@@ -317,10 +334,10 @@
     }
     function hal() {
       var o = oturum(), d = durum(), s = kayit();
-      return { acik: hazir(), google: googleVar(), hal: o && o.bagli ? (o.bitti ? 'bitti' : d.silYarim ? 'silYarim' : 'bagli') : 'misafir', oturum: !!o, son: d.son || null, bekliyor: !!s && imza(s) !== d.imza, silTelefon: !!d.silTelefon, yedek: d.yedek && d.yedek.biter > E.simdi() ? d.yedek : null, geldi: !!gelen, amac: gelen ? gelen.amac : null };
+      return { acik: hazir(), google: googleVar(), apple: appleVar(), yerel: !!YER, saglayici: o && o.bagli ? o.saglayici || 'google' : null, hal: o && o.bagli ? (o.bitti ? 'bitti' : d.silYarim ? 'silYarim' : 'bagli') : 'misafir', oturum: !!o, son: d.son || null, bekliyor: !!s && imza(s) !== d.imza, silTelefon: !!d.silTelefon, yedek: d.yedek && d.yedek.biter > E.simdi() ? d.yedek : null, geldi: !!gelen, amac: gelen ? gelen.amac : null };
     }
     function oynandi() { var i = imza(kayit(), OYNANAN); if (i !== oynanan) { oynanan = i; koyRahat(OYUN, E.simdi()); } else if (al(OYUN) == null && gecilen(ACILIS).length) koyRahat(OYUN, E.simdi()); }
-    return { hal: hal, googleGit: googleGit, oynandi: oynandi, vazgec: function () { sonuc = null; gelen = null; silBekle = null; },
+    return { hal: hal, googleGit: googleGit, yerelGit: function (s, a, ek) { return tek(function () { return yerelGit(s, a, ek); }); }, oynandi: oynandi, vazgec: function () { sonuc = null; gelen = null; silBekle = null; },
       donus: function () { return tek(donus); }, sec: function (h) { return tek(function () { return sec(h); }); }, esitle: function (s) { return tek(function () { return esitle(s); }); },
       cik: function () { return tek(cik); }, geri: function () { return tek(geri); }, misafirSil: function () { return tek(misafirSil); },
       silOnay: function () { return tek(silOnay); }, silWebBak: function () { return tek(silWebBak); }, silWebOnay: function () { return tek(silWebOnay); } };
@@ -328,13 +345,14 @@
 
   var saf = { kur: kur, imza: imza, ozetYap: ozetYap, bosMu: bosMu, paketle: paketle, ac: ac, ANLAMLI: ANLAMLI, CIHAZ: CIHAZ, ARALIK: ARALIK, ARKA: ARKA };
   if (typeof module !== 'undefined' && module.exports) { module.exports = saf; return; }
-  // Deneme modlarında (?kanca, ?hiz, ?yaris, ?pilot) ve mağaza paketinde kapalı: oradaki kayıt bu oyunun asıl kaydı değil / giriş eklentiyle yapılacak (Faz C)
+  // Deneme modlarında (?kanca, ?hiz, ?yaris, ?pilot) kapalı: oradaki kayıt bu oyunun asıl kaydı değil. Mağaza paketinde yalnız giriş eklentisi varken (Görev 90)
   // VERI (v0.99.177, Görev 80): pakette giriş kapalıyken yalnız misafirin çevrimiçi verisini silme
   var G = root.KuyuGorunum || {}, PAKET = !!(root.KuyuPaket && root.KuyuPaket.yerel), TEMEL = !!(!G.kanca && !(root.KuyuPilot && root.KuyuPilot.ACIK) && root.KuyuOnline && root.KuyuOnline.ic),
-    ACIK = TEMEL && !!G.giris && !PAKET, VERI = TEMEL && PAKET;
+    KOPRU = (PAKET && root.KuyuGirisKopru) || null,
+    ACIK = TEMEL && !!G.giris && (!PAKET || !!KOPRU), VERI = TEMEL && PAKET && !ACIK;
   root.KuyuHesap = { ACIK: ACIK }; if (VERI) root.KuyuHesap.VERI = true; if (!ACIK && !VERI) return;
   Object.assign(root.KuyuHesap, kur({
-    O: root.KuyuOnline, acik: function () { return true; }, depo: root.localStorage, kok: location.origin + location.pathname.replace(/index\.html$/, ''),
+    O: root.KuyuOnline, acik: function () { return true; }, depo: root.localStorage, yerel: ACIK ? KOPRU : null, kok: PAKET ? 'http://localhost' : location.origin + location.pathname.replace(/index\.html$/, ''), // pakette Firebase'in istediği adres yalnız biçimseldir (yönlendirme yok)
     git: function (u) { location.assign(u); }, adres: { hash: location.hash, temizle: function () { try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { location.hash = ''; } } },
     simdi: Date.now, bekle: function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); }, kilit: function (k) { if (root.KuyuGame && root.KuyuGame.kayitKilit) root.KuyuGame.kayitKilit(k); },
     musait: function () { var e = document.getElementById('oyunEkrani'); return !e || e.hidden; },

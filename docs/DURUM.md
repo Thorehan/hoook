@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.188)
+## Son durum (v0.99.189)
 
+- **v0.99.189** (25/12/2026): Google ve Apple girişinin mağaza paketi tarafı yazıldı (kapalı; `js/giris-kopru.js`, eklenti `@capgo/capacitor-social-login` 9.0.3). Apple yalnız iPhone'da. **Sunucu değişti, dağıtım gerekir, göç yok.** Derlenmedi, cihazda denenmedi; cihaz listesi `docs/magaza/giris-paket.md`.
 - **v0.99.188** (25/12/2026): satın alma köprüsünün mağaza paketi tarafı eklendi (`js/magaza-kopru.js`, eklenti `@capgo/native-purchases` 9.0.1). Web'de ve anahtar kapalıyken hiçbir şey yapmaz; derlenmedi, cihazda denenmedi. Cihaz listesi: `docs/magaza/satin-alma-eklentisi.md`.
 - **v0.99.187** (25/12/2026): sunucuda gerçek Google Play ve App Store doğrulayıcıları ve bildirim uçları yazıldı (`docs/istisare-13-pass-satin-alma.md` §16). Anahtar girilmediği için ikisi de kapalı, satış kapalı, oyun aynı. **Sunucu değişti, dağıtım gerekir; göç yok.** Hesap açılınca: `docs/magaza/sunucu-anahtarlari.md`.
 - **v0.99.186** (24/12/2026): kullanım koşulları taslağı okunmak için yayında (`terms.html`); yürürlükte değil, oyundan bağlantı yok, hukuki denetimden geçmedi. Oyun aynı. Dağıtım gerekmez.

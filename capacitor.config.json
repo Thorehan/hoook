@@ -24,6 +24,14 @@
     },
     "NativePurchases": {
       "autoFinishTransactions": false
+    },
+    "SocialLogin": {
+      "providers": {
+        "google": true,
+        "facebook": false,
+        "apple": true,
+        "twitter": false
+      }
     }
   }
 }

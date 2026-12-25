@@ -1,14 +1,14 @@
 # Pakette kalıcı giriş (Google, Apple) · karar ve hazırlık
 
-> **Karar (Törehan, 24/12/2026): Google ve Apple ile giriş ilk sürümde var.** Bu belge uygulama görevinin hazırlığıdır; kod yazılmadı, eklenti kurulmadı, hiçbiri denenmedi. Satırlar v0.99.169'a göre.
-> Web tarafı hazır ve `?giris=1` arkasında ([kalici-giris.md](../kalici-giris.md)). **⚠** cihazda ya da konsolda doğrulanacak.
+> **Karar (Törehan, 24/12/2026): Google ve Apple ile giriş ilk sürümde var.** Kod v0.99.189'da yazıldı (Görev 90), sahte eklentiyle sınandı. **Paket derlenmedi, cihazda ve gerçek Apple ya da Google ile hiçbiri denenmedi.**
+> Giriş anahtarı kapalı: web'de `?giris=1` ister, pakette adres sorgusu olmadığı için hep kapalı ([kalici-giris.md](../kalici-giris.md)). **⚠** cihazda ya da konsolda doğrulanacak.
 > Kaynaklar (24/12/2026): [eklenti](https://github.com/Cap-go/capacitor-social-login) · [Firebase REST](https://firebase.google.com/docs/reference/rest/auth) · [Firebase'de Apple, iOS](https://firebase.google.com/docs/auth/ios/apple) · [Android](https://firebase.google.com/docs/auth/android/apple) · [Apple belge iptali, TN3194](https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple) · [App Store 4.8, 5.1.1(v)](https://developer.apple.com/app-store/review/guidelines/)
 
 ## Kısaca
 
 | Platform | Google | Apple |
 |---|---|---|
-| Android | **Var.** Telefonun hesap penceresi, eklentiyle | **İlk sürümde önerilmiyor** (aşağıda) |
+| Android | **Var.** Telefonun hesap penceresi, eklentiyle | **Yok**, düğme çıkmaz. Karar Törehan'da (aşağıda) |
 | iPhone | **Var.** Aynı eklentiyle | **Var, zorunlu.** Google girişi olan uygulama eşdeğer bir gizli seçenek sunmalı (kural 4.8) |
 | Web | Hazır | Yok. iPhone'da Apple ile bağlanan oyuncu web'den giremez |
 
@@ -17,20 +17,22 @@ Elenenler: kendi eklentimiz (iki platformda bakım), tarayıcıyla giriş (en k�
 
 ## ⚠ Gizlilik sözümüz pakette değişiyor
 
-Web'de Google'dan yalnız `openid` istiyoruz; oyunda "E-postanı ve adını istemeyiz", `privacy.html` §2'de "almayız" yazıyor. **Android'de bu cümleler doğru olmaz:** Google'ın yerel girişinden dönen belgenin içinde e-posta var ([kaynak](https://developers.google.com/identity/android-credential-manager/android/reference/com/google/android/libraries/identity/googleid/GoogleIdTokenCredential)), ad ve fotoğraf adresi de olabilir. Eklenti bu kapsamların baştan dahil olduğunu ve çıkarılamadığını yazıyor. Belge Firebase'e gidince Firebase bunları hesaba yazar.
+Web'de Google'dan yalnız `openid` istiyoruz; oyunda "E-postanı ve adını istemeyiz", `privacy.html` §2'de "almayız" yazıyor. **Pakette bu cümleler doğru olmaz:** Google'ın yerel girişinden dönen belgenin içinde e-posta var ([kaynak](https://developers.google.com/identity/android-credential-manager/android/reference/com/google/android/libraries/identity/googleid/GoogleIdTokenCredential)), ad ve fotoğraf adresi de olabilir. Eklenti bu kapsamların baştan dahil olduğunu ve çıkarılamadığını yazıyor. Belge Firebase'e gidince Firebase bunları hesaba yazar.
 
-Yapılacaklar:
-1. Bağladıktan hemen sonra ad ve fotoğraf Firebase'den silinir (`accounts:update`, `deleteAttribute`). E-posta için böyle bir seçenek belgede yok ⚠.
-2. Oyundaki cümle pakette değişir: "Adını ve e-postanı oyunda göstermeyiz, reklam için kullanmayız."
-3. `privacy.html` ve mağaza formları güncellenir ([veri-guvenligi.md](veri-guvenligi.md), [ana-kol-istekleri.md](ana-kol-istekleri.md) §5).
-4. Sunucumuz (Worker) e-postayı saklamaz. Firebase'in kendi belgesinde e-posta alanı bulunabilir; `kimlik.js` onu okumuyor, böyle kalır.
+Karşılığı:
+1. Bağladıktan hemen sonra ad ve fotoğraf Firebase'den silinir (`js/hesap.js` → `adSil`). E-posta için böyle bir seçenek belgede yok. İstek takılırsa giriş bozulmaz, ad kalabilir ⚠.
+2. Oyundaki cümle pakette ayrı: "Adını ve e-postanı oyunda göstermeyiz, reklam için kullanmayız."
+3. Eklenti belgeyi telefonda sakladığı için giriş biter bitmez çıkış yaptırılır.
+4. Apple'dan ad ve e-posta istenmez (`scopes: []`).
+5. `privacy.html` ve mağaza formları (Görev 91) ([veri-guvenligi.md](veri-guvenligi.md), [ana-kol-istekleri.md](ana-kol-istekleri.md) §5).
+6. Sunucumuz (Worker) e-postayı saklamaz. Firebase'in kendi belgesinde e-posta alanı bulunabilir; `kimlik.js` onu okumuyor, böyle kalır.
 
 ## Android'de Apple girişi
 
-**Öneri: ilk sürümde yok.** Eklenti Android'de Apple için tarayıcı akışı kullanıyor ve dönüşü karşılayacak bir sunucu sayfası istiyor. Bu, yeni bir uç, ayrı bir Apple kimliği (Services ID) ve en kırılgan dönüş yolu demek. Play bunu istemiyor.
+**Bugün yok, karar Törehan'da.** Eklenti Android'de Apple için tarayıcı akışı kullanıyor ve dönüşü karşılayacak bir sunucu sayfası istiyor. Bu, yeni bir uç, ayrı bir Apple kimliği (Services ID) ve en kırılgan dönüş yolu demek. Play bunu istemiyor.
 
 **Bedeli:** iPhone'da yalnız Apple ile bağlanan oyuncu Android'e geçerse ilerlemesine giremez. Azaltmak için:
-- iPhone'da bağlı oyuncuya "Google'ı da ekle" düğmesi. Firebase aynı hesaba ikinci girişi destekliyor; Apple ek onay istenmesini şart koşuyor ([kaynak](https://firebase.google.com/docs/auth/ios/apple)).
+- iPhone'da bağlı oyuncuya "Google'ı da ekle" düğmesi (yapılmadı). Firebase aynı hesaba ikinci girişi destekliyor; Apple ek onay istenmesini şart koşuyor ([kaynak](https://firebase.google.com/docs/auth/ios/apple)).
 - Yedek kodu iki platformda da çalışır.
 - Talep gelirse Android'e Apple girişi sonraki güncellemede eklenir.
 
@@ -51,60 +53,53 @@ Anahtar, parola ya da kimlik dosyası depoya konmaz, sohbete yapıştırılmaz.
 6. Apple Developer → Identifiers → uygulama kimliği → "Sign in with Apple" açılır.
 7. Keys → Sign in with Apple için yeni anahtar. Dosya **bir kez** indirilir, iki yerde saklanır. Anahtar numarası ve ekip numarası not edilir.
 8. Firebase'e iOS uygulaması eklenir (Bundle ID) ve Apple sağlayıcısı açılır. Firebase'in iOS sayfası ayrıca Services ID, dönüş adresi, ekip numarası ve anahtar istiyor; yalnız yerel girişte hepsi gerekli mi ⚠ konsolda görülür.
-9. Google Cloud → yeni **iOS** istemcisi (Bundle ID).
-10. Worker'a dört gizli değer: Apple ekip numarası, anahtar numarası, uygulama kimliği, anahtar. Törehan terminalde `wrangler secret put` ile kendisi yazar.
+9. Google Cloud → yeni **iOS** istemcisi (Bundle ID). Kimliği herkese açıktır: `js/online.js` → `AYAR.googleIos`. Ters yazılmış hâli iOS projesinin `Info.plist` dosyasına adres şeması olarak girer (eklentinin kurulum sayfası).
+10. Worker'a üç gizli değer: `APPLE_GIRIS_ANAHTAR`, `APPLE_GIRIS_ANAHTAR_NO`, `APPLE_EKIP` ([sunucu-anahtarlari.md](sunucu-anahtarlari.md)).
+11. Firebase'in Google sağlayıcısında Android ve iOS istemcileri izinli istemciler listesinde mi bakılır ⚠.
 
-## Kod hazırlığı, satır satır
+## Kod (v0.99.189)
 
-**`js/hesap.js`**
+| Dosya | Ne |
+|---|---|
+| `js/giris-kopru.js` | Eklentiyi çağırır, belgeyi denetler (tek kullanımlık değer, alıcı), eklentinin oturumunu kapatır. Yalnız pakette ve eklenti varken kurulur |
+| `js/hesap.js` | `yerelGit(saglayici, amac, ek)`: sonuç web'deki dönüşle aynı yoldan geçer. Oturumda `saglayici: 'apple'` (yoksa Google) |
+| `js/hesap-ekran.js` | iPhone'da iki düğme; bağlı hesabın adına göre metinler. Web'de düğmeler ve metinler aynı |
+| `js/online.js` | `AYAR.googleIos`: iOS istemci kimliği, bugün boş (boşken iPhone'da yalnız Apple düğmesi çıkar) |
+| `sunucu/src/apple-giris.js` | Apple kimlik belgesi doğrulayıcısı ve hesap silinirken Apple'daki bağlantının iptali |
+| `capacitor.config.json` | Yalnız Google ve Apple açık; Facebook ve X kitaplıkları pakete girmez |
 
-| Yer | Bugün | Değişiklik |
-|---|---|---|
-| `:99` `googleVar` | Yalnız Google | Yanına `appleVar`: iOS paketi ve eklenti varsa |
-| `:100` `googleGit(amac, ek)` | Sayfayı Google'a götürür | Pakette yeni `yerelGit(saglayici, amac, ek)`: nonce üretir, eklentiyi çağırır, sonucu `gelen`'e yazar. Sayfa değişmediği için `BEKLE` ve `state` gerekmez |
-| `:107–117` `donusOku` | nonce ve alıcı denetimi adres çubuğundan | Aynı denetim ortak işleve çıkar. Google: `nonce` eşit, `aud` web istemcisi. Apple: belgede nonce'un SHA-256 özeti, `aud` uygulama kimliği |
-| `:118` `idp(g, eski)` | `providerId=google.com` sabit | `g.saglayici`'dan. Apple'da `postBody`'ye ham `nonce` eklenir |
-| `idp` başarı dönüşü | Oturumu verir | Pakette ardından ad ve fotoğraf silme isteği; başarısızlığı girişi bozmaz |
-| `:208–209` | `gelen`'i işler | Değişmez; yerel giriş de buraya düşer |
-| `:283` `silGoogle` | Google ile yeniden doğrular | Sağlayıcıdan bağımsız ad; oyuncunun **bağlı olduğu** sağlayıcıyla doğrular. Apple'da yetki kodu da sunucuya gider |
-| `:320` `hal()` | `google` | `apple` ve `saglayici` ('google', 'apple') eklenir |
-| `:332` `ACIK` | Pakette kapalı | Pakette eklenti varsa açık. [ana-kol-istekleri.md](ana-kol-istekleri.md) §2c'deki geçici `VERI` yoluna gerek kalmaz |
+**Google istemci kimlikleri neden sunucuda değil:** Google'ın belgesini bizim sunucumuz değil Firebase doğrular; Worker yalnız Firebase'in belgesini görür. Android ve iOS kimlikleri bu yüzden Firebase konsolunda ve oyunda durur, ortam değişkeni gerekmez.
 
-Oturuma `saglayici` alanı eklenir; eski oturumlarda yoksa `google` sayılır.
+**Apple iptali:** oyuncu silmek için Apple ile yeniden doğrular → tek kullanımlık kod son onayla `/hesap/sil`'e gider → önce satırlar silinir → kod Apple'da belgeye çevrilir, belgenin bu oyuncunun olduğu denetlenir, iptal edilir. Kod ve belge saklanmaz. Kod 5 dakika geçerli. İptal olmazsa silme yine tamamdır; oyuncuya iPhone ayarlarından kaldırma yolu gösterilir.
 
-**`js/hesap-ekran.js`** · `:75` `googleAc` pakette söz (promise) döndürür: beklerken düğme kapalı, iptalde sessiz dönüş. `:92`, `:95`, `:111` iOS'ta iki düğme gösterir. `:97`, `:130`, `:133` "Google'a bağlı" yerine sağlayıcıya göre yazar. `:128` Apple düğmesini iOS paketinde açar. `:49` ve `:54` hata metinleri "Google" yerine sağlayıcı adını alır.
+Test: `node tools/giris-kopru-test.js`.
 
-**`index.html:157`** Apple düğmesi var ama gizli. Apple'ın düğme kurallarına uygun biçim gerekir.
+## Apple düğmesi
 
-**`js/online.js:17`** iOS istemci kimliği `AYAR`'a eklenir (herkese açık kimlik, sır değil).
+Pakette iki düğme de beyaz, siyah yazılı ve aynı boyda; iPhone'da Apple üstte. Yazılar Apple'ın kalıplarında: "Apple ile devam et", "Apple ile giriş yap". Logo bugün bizim çizimimiz: incelemeden önce Apple'ın kendi dosyasıyla değiştirilir, Türkçe yazı Apple'ın düğmesinden doğrulanır ⚠ ([kaynak](https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple)).
 
-**Yeni metinler** (Türkçe / İngilizce): `Apple ile bağla` / `Link with Apple`; `Apple'a bağlı` / `Linked with Apple`; `Apple'a bağlı · son kayıt {t}` / `Linked with Apple · last saved {t}`; `Google'ı da ekle` / `Add Google too`; `Adını ve e-postanı oyunda göstermeyiz, reklam için kullanmayız.` / `We don't show your name or email in the game or use them for ads.`
+## Cihazda denenecekler
 
-**`sunucu/src/kimlik.js`: değişiklik gerekmiyor.** `belgeOku` `apple.com`'u zaten bağlı sayıyor (`:39`). Yalnız `tools/hesap-test.js`'e Apple örneği eklenir; bugün yalnız Google sınanıyor.
+**İki telefonda da**
+- [ ] Misafiri bağla: ilerleme ve sıralama puanı yerinde, kimlik aynı.
+- [ ] Vazgeç: pencere sessizce kapanıyor, hata yazısı yok.
+- [ ] Dolu hesaba boş telefondan gir: kayıt iniyor. İki farklı kayıtta seçim penceresi.
+- [ ] Uçak modunda bağla: hata yazısı, "Yeniden dene" çalışıyor.
+- [ ] Çıkış, yeniden giriş; uygulamayı kaldırıp yeniden kurma.
+- [ ] Hesabı sil, sonra aynı hesapla yeniden bağla.
+- [ ] Giriş penceresi açıkken ses duruyor, dönünce sürüyor; geri tuşu.
+- [ ] Android ile iPhone arasında aynı Google hesabı: aynı kayıt.
+- [ ] Firebase konsolunda bağlanan hesabın adı ve fotoğrafı boş.
 
-**`sunucu/src/hesap.js`: Apple belgesinin iptali (yeni iş).** Apple hesap silinince belgenin de iptalini bekliyor. Saklama gerektirmeyen yol:
-1. Oyuncu silmek için Apple ile yeniden doğrular (bugünkü 10 dakika kuralı zaten bunu istiyor).
-2. Eklentinin verdiği tek kullanımlık yetki kodu yeni `POST /hesap/apple` ucuna gider. Kod kısa ömürlü olduğu için son onay beklenmeden değiştirilir.
-3. Worker, gizli anahtarla imza üretip Apple'dan yenileme belgesini alır ve oyuncu onaylayana dek en çok 10 dakika tutar.
-4. `/hesap/sil` onayında önce Apple'da iptal, sonra satırlar silinir. İptal olmazsa silme durmaz; oyuncuya iPhone ayarlarından kaldırma yolu gösterilir. Apple belgesiz kalınan durumda bu yolu kabul ediyor.
+**Android**
+- [ ] Belgedeki tek kullanımlık değer aynen dönüyor ⚠ (dönmezse giriş "tamamlanamadı" der).
+- [ ] Hesapsız telefon ve Google Play hizmeti olmayan telefon: anlaşılır hata.
+- [ ] Mağazadan inen sürüm (Play imzası): giriş çalışıyor.
 
-**`hesap-sil.html`** yalnız Google ile çalışıyor. Apple ile bağlanan oyuncu uygulamadan siler; sayfaya bunu söyleyen tek cümle eklenir.
+**iPhone**
+- [ ] Google belgesinin alıcısı web ya da iOS istemcisi ⚠; Firebase kabul ediyor.
+- [ ] Apple: "E-postamı gizle" ile ve onsuz; ad ve e-posta sorulmuyor ⚠.
+- [ ] Apple hesabını sil: iPhone Ayarları → Apple ile Giriş Yap listesinde Hoook kalmıyor.
+- [ ] Son onayda 5 dakikadan uzun bekle: silme tamam, elle kaldırma yolu görünüyor.
 
-## Denenecekler
-
-- Eklenti Android'de nonce'u belgeye aynen koyuyor mu ⚠; iOS'ta Google belgesinin alıcısı web istemcisi mi ⚠; Apple'a özet mi ham değer mi veriliyor ⚠; Apple kapsamsız istenince e-posta geliyor mu ⚠; yetki kodu hangi ayarda dönüyor ⚠ (`useProperTokenExchange`).
-- Misafiri bağlama, dolu hesaba giriş (`FEDERATED_USER_ID_ALREADY_LINKED`), vazgeçme, hesapsız telefon, çevrimdışı, silme, silmeden sonra yeniden bağlama.
-- Android ile iPhone arasında Google ile aynı kayda ulaşma.
-- Mağaza incelemesi: oyun girişsiz oynandığı için deneme hesabı gerekmez; inceleme notuna yazılır.
-
-## İş yükü ve sıra
-
-| # | İş | Kim | Ön koşul | Süre (tahmin) |
-|---|---|---|---|---|
-| 1 | Ortak denetim işlevi, sağlayıcı alanı, metinler, sahte eklentiyle test | Claude | — | 1 oturum |
-| 2 | Android'de Google, hata ayıklama imzasıyla | Claude + Törehan | Android Studio, konsol 1–5 | 1–2 gün |
-| 3 | Mağaza imzasıyla yeniden deneme | Törehan | Play hesabı, iç deneme | yarım gün |
-| 4 | Apple iptal ucu ve testleri | Claude | — (gerçek deneme 6–10'dan sonra) | 1 oturum |
-| 5 | iPhone'da Apple ve Google | Mustafa + Claude | Mac, Apple üyeliği | 2–4 gün |
-
-1 ve 4 bugün başlayabilir. İki platform birlikte çıkacağı için (karar, 24/12/2026) yayın 5'i de bekler. 5'in Google yarısı üyeliksiz denenir; Apple yarısı ücretli üyelik ister.
+Mağaza incelemesi: oyun girişsiz oynandığı için deneme hesabı gerekmez; inceleme notuna yazılır.

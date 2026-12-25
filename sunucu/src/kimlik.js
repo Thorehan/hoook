@@ -19,7 +19,7 @@ async function anahtarBul(kid, an) {
 }
 // Geçerliyse oyuncu kimliğini (uid) döner, değilse null. anahtarlar: test için verilebilir (yoksa Google'dan alınır).
 export async function belgeDogrula(belge, proje, anahtarlar, simdi) { const k = await belgeOku(belge, proje, anahtarlar, simdi); return k ? k.uid : null; }
-// Aynı denetim, bağlı mı bilgisiyle (v0.99.140, hesap.js): { uid, bagli, giris } ya da null. bagli: hesaba Google ya da Apple eklenmiş (Firebase'in imzaladığı alan). giris: oturumun açıldığı an, sn (auth_time; belge yenilenince değişmez).
+// Aynı denetim, bağlı mı bilgisiyle (v0.99.140, hesap.js): { uid, bagli, giris, apple } ya da null. bagli: hesaba Google ya da Apple eklenmiş (Firebase'in imzaladığı alan). giris: oturumun açıldığı an, sn (auth_time; belge yenilenince değişmez). apple: bağlı Apple kimliği ya da null (yalnız silerken, apple-giris.js; saklanmaz).
 export async function belgeOku(belge, proje, anahtarlar, simdi) {
   try {
     const p = String(belge || '').split('.');
@@ -35,7 +35,7 @@ export async function belgeOku(belge, proje, anahtarlar, simdi) {
     if (icerik.aud !== proje || icerik.iss !== 'https://securetoken.google.com/' + proje) return null;
     if (!(icerik.exp > sn) || !(icerik.iat <= sn + 60) || !(icerik.auth_time <= sn + 60)) return null;
     if (typeof icerik.sub !== 'string' || !icerik.sub || icerik.sub.length > 128) return null;
-    const f = icerik.firebase || {}, id = f.identities || {};
-    return { uid: icerik.sub, giris: icerik.auth_time, bagli: ['google.com', 'apple.com'].some(s => f.sign_in_provider === s || (Array.isArray(id[s]) && id[s].length > 0)) };
+    const f = icerik.firebase || {}, id = f.identities || {}, ap = Array.isArray(id['apple.com']) ? id['apple.com'][0] : null;
+    return { uid: icerik.sub, giris: icerik.auth_time, bagli: ['google.com', 'apple.com'].some(s => f.sign_in_provider === s || (Array.isArray(id[s]) && id[s].length > 0)), apple: typeof ap === 'string' ? ap : null };
   } catch (e) { return null; }
 }

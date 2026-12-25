@@ -17,7 +17,7 @@
 | `js/reklam.js` | Reklam katmanı (`reklam.md`). |
 | `.gitignore` | `www/` eklendi (`node_modules/` zaten vardı). |
 
-Eklentiler (hepsi Capacitor 9): `@capacitor/app` 9.0.2 (geri tuşu, bağlantılar), `@capacitor/preferences` 9.0.3 (kayıt kopyası), `@capacitor/browser` 9.0.2 (dış bağlantı), `@capacitor/share` 9.0.2, `@capacitor/clipboard` 9.0.2, `@capacitor/haptics` 9.0.0, `@capacitor-community/admob` 9.0.0, `@capgo/native-purchases` 9.0.1 (satın alma, v0.99.188, satış kapalı; [satin-alma-eklentisi.md](satin-alma-eklentisi.md)). İlk altısını `npx cap sync android` ekledi; `preferences` ve `native-purchases`'ın gradle satırları elle yazıldı, kurulumdan sonraki ilk `cap sync` aynısını üretmeli.
+Eklentiler (hepsi Capacitor 9): `@capacitor/app` 9.0.2 (geri tuşu, bağlantılar), `@capacitor/preferences` 9.0.3 (kayıt kopyası), `@capacitor/browser` 9.0.2 (dış bağlantı), `@capacitor/share` 9.0.2, `@capacitor/clipboard` 9.0.2, `@capacitor/haptics` 9.0.0, `@capacitor-community/admob` 9.0.0, `@capgo/native-purchases` 9.0.1 (satın alma, v0.99.188, satış kapalı; [satin-alma-eklentisi.md](satin-alma-eklentisi.md)), `@capgo/capacitor-social-login` 9.0.3 (Google ve Apple girişi, v0.99.189, kapalı; [giris-paket.md](giris-paket.md)). İlk altısını `npx cap sync android` ekledi; `preferences`, `native-purchases` ve `social-login`'in gradle satırları elle yazıldı, kurulumdan sonraki ilk `cap sync` aynısını üretmeli.
 
 Android'e elle eklenenler: AdMob uygulama kimliği (TEST), `VIBRATE` izni, dikey ekran, `allowBackup="false"`, oyunun simgesi ve koyu açılış ekranı, açıkça yazılı `targetSdkVersion`. AdMob'un reklam arayüzü bağımlılığı 1.2.3'e sabitlendi (`gradle.properties`), yoksa her derlemede sürümü değişebilir.
 

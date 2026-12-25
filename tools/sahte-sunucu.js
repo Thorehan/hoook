@@ -116,14 +116,14 @@ function kur(secenek) {
   // --koken <adres>: başka bir yerel sayfaya da izin (ör. ayrı çalışma ağacı http://localhost:8768)
   const ek = process.argv.indexOf('--koken') > 0 ? ',' + process.argv[process.argv.indexOf('--koken') + 1] : '';
   const ag = secenek.ag || { gecikme: +arg('--gecikme', 0), titreme: +arg('--titreme', 0), kayip: +arg('--kayip', 0) };
-  const belgeOku = b => { const m = /^(sahte|bagli)\.([\w-]{1,64})(?:\.(\d+))?$/.exec(b); return m ? { uid: m[2], bagli: m[1] === 'bagli', giris: +m[3] || 0 } : null; }; // "bagli.<uid>.<giriş anı, sn>": Google'a bağlı hesap (v0.99.140); belge yenilenince giriş anı aynı kalır (auth_time)
+  const belgeOku = b => { const m = /^(sahte|bagli)\.([\w-]{1,64})(?:\.(\d+))?$/.exec(b); return m ? { uid: m[2], bagli: m[1] === 'bagli', giris: +m[3] || 0, apple: ([...google].find(([s, v]) => v === m[2] && s.startsWith('apple:')) || [''])[0].slice(6) || null } : null; }; // "bagli.<uid>.<giriş anı, sn>": Google'a bağlı hesap (v0.99.140); belge yenilenince giriş anı aynı kalır (auth_time)
   const DB = d1(db), dogrula = async b => { const k = belgeOku(b); return k ? k.uid : null; }; // sahte Firebase: belge "sahte.<uid>", yenileme belgesi "yenile.<uid>"
   const N = sahteNesneler(secenek.odaModul || require('../sunucu/src/oda.js'), { DB }, dogrula);
   const env = { DB, FIREBASE_PROJE: 'yerel', KOKENLER: 'http://localhost:8766,http://127.0.0.1:8766' + ek, ODA: N.ODA, KUYRUK: N.KUYRUK, ABONE_SAHTE: ABONE_SAHTE };
   const saat = secenek.saat || Date.now;
   let sayac = 0, baglanti = 0;
   // v0.99.141 (Görev 62 · 2c): sahte Google. Hesap adı → uid; silinen kimlikler. Belge sahte JWT: baş.{sub, nonce, aud}.imza
-  const google = secenek.google || new Map(), silinen = new Set(), eskiGiris = new Set();
+  const google = secenek.google || new Map(), silinen = new Set(), eskiGiris = new Set(), guncelleme = [];
   const fbHata = (res, m) => yanit(res, 400, { error: { code: 400, message: m } });
   const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
   const yanit = (res, kod, veri) => { res.writeHead(kod, Object.assign({ 'Content-Type': 'application/json' }, CORS)); res.end(JSON.stringify(veri)); };
@@ -146,12 +146,13 @@ function kur(secenek) {
         if (req.method === 'OPTIONS') { res.writeHead(204, CORS); return res.end(); }
         if (u.pathname === '/v1/accounts:signUp') { const uid = 'yerel-' + (++sayac) + '-' + Math.random().toString(36).slice(2, 8); return yanit(res, 200, { idToken: 'sahte.' + uid, refreshToken: 'yenile.' + uid, expiresIn: '3600', localId: uid }); }
         if (u.pathname === '/v1/accounts:signInWithIdp') { // bağlama (idToken ile) ya da giriş
-          let b, g; try { b = JSON.parse(govde); g = JSON.parse(Buffer.from(new URLSearchParams(b.postBody).get('id_token').split('.')[1], 'base64url').toString()); } catch (e) { return fbHata(res, 'INVALID_IDP_RESPONSE : okunamadı'); }
+          let b, g; try { b = JSON.parse(govde); const f = new URLSearchParams(b.postBody); g = JSON.parse(Buffer.from(f.get('id_token').split('.')[1], 'base64url').toString()); if (f.get('providerId') === 'apple.com') { if (!f.get('nonce') || require('crypto').createHash('sha256').update(f.get('nonce')).digest('hex') !== g.nonce) return fbHata(res, 'MISSING_OR_INVALID_NONCE : özet tutmuyor'); g.sub = 'apple:' + g.sub; } else if (f.get('providerId') !== 'google.com') return fbHata(res, 'INVALID_IDP_RESPONSE'); } catch (e) { return fbHata(res, 'INVALID_IDP_RESPONSE : okunamadı'); }
           const mis = b.idToken ? belgeOku(b.idToken) : null, var_ = google.get(g.sub); if (b.idToken && (!mis || silinen.has(mis.uid))) return fbHata(res, 'USER_NOT_FOUND');
           if (mis && var_ && var_ !== mis.uid) return fbHata(res, 'FEDERATED_USER_ID_ALREADY_LINKED');
-          const uid = var_ || (mis ? mis.uid : 'google-' + g.sub + '-' + (++sayac)); google.set(g.sub, uid); eskiGiris.delete(uid); const an = '.' + Math.floor(saat() / 1000);
+          const uid = var_ || (mis ? mis.uid : 'google-' + g.sub.replace(':', '-') + '-' + (++sayac)); google.set(g.sub, uid); eskiGiris.delete(uid); const an = '.' + Math.floor(saat() / 1000);
           return yanit(res, 200, { localId: uid, idToken: 'bagli.' + uid + an, refreshToken: 'yenileb.' + uid + an, expiresIn: '3600', isNewUser: !var_ && !mis });
         }
+        if (u.pathname === '/v1/accounts:update') { let b = null; try { b = JSON.parse(govde); } catch (e) { /* */ } const k = b && belgeOku(b.idToken); if (!k) return fbHata(res, 'INVALID_ID_TOKEN'); guncelleme.push({ uid: k.uid, sil: b.deleteAttribute }); return yanit(res, 200, {}); } // paketteki giriş: ad ve fotoğraf silinir (Görev 90)
         if (u.pathname === '/v1/accounts:delete') {
           let k = null; try { k = belgeOku(JSON.parse(govde).idToken); } catch (e) { /* */ } if (!k) return fbHata(res, 'INVALID_ID_TOKEN'); if (silinen.has(k.uid)) return fbHata(res, 'USER_NOT_FOUND');
           if (eskiGiris.has(k.uid)) return fbHata(res, 'CREDENTIAL_TOO_OLD_LOGIN_AGAIN');
@@ -222,7 +223,7 @@ function kur(secenek) {
     const ekle = db.prepare('INSERT OR REPLACE INTO skorlar (tahta, uid, ad, puan, metre, zaman) VALUES (?, ?, ?, ?, ?, ?)');
     adlar.forEach((ad, i) => ekle.run(tahta, 'ornek-' + i, ad + ' (örnek)', 800 + i * i * 900, 400 + i * 350, saat() - 6e4));
   }
-  return { sunucu, db, env, ornekDoldur, odalar: N.odalar, kuyruk: N.kuyruk, sayim, ag, google, silinen, eskiGiris };
+  return { sunucu, db, env, ornekDoldur, odalar: N.odalar, kuyruk: N.kuyruk, sayim, ag, google, silinen, eskiGiris, guncelleme };
 }
 
 if (require.main === module) {

@@ -1,18 +1,19 @@
 // Hoook · kalıcı hesap (Fable Görev 62 · 2b; docs/kalici-giris.md). Bağlı (Google) oyuncunun oyun kaydı, çakışma yedeği, ödül taşıma, hesap silme.
 // D1 tabloları kayit ve kayit_yedek (göç goc/006-kayit.sql); Worker bunları kendisi KURMAZ, yokken uçlar 503 döner.
-//   GET  /hesap/saglik  → { ok, kayit }                                   (giriş gerekmez)
+//   GET  /hesap/saglik  → { ok, kayit, apple }                            (giriş gerekmez; apple: Apple bağlantısını kaldırma anahtarları girili mi)
 //   GET  /hesap/kayit   → { surum, veri, ozet, guncel, yedek }            (?ozet=1: veri olmadan; ?yedek=1: yedeğin verisi de; kayıt yoksa surum 0)
 //   POST /hesap/kayit   { taban, veri, ozet, sec?, elle? } → { surum, guncel }   (taban: cihazın bildiği sürüm; tutmazsa 409, hiçbir şey yazılmaz; elle: oyuncu başlattı, ör. çıkış)
 //   POST /hesap/yedek   { veri, ozet } → { ok }                           (çakışmada hesaptaki seçildi: cihazdaki 30 gün yedekte)
 //   POST /hesap/geri    { taban, zaman? } → { surum, guncel }             (yedek ile kayıt yer değiştirir; zaman: istemcinin baktığı yedek, değiştiyse 409)
 //   POST /hesap/tasi    { eski } → { ok }                                 (eski: misafirin belgesi; yarış ödülleri bağlı hesaba geçer, rank geçmez)
-//   POST /hesap/sil     { onay: true } → { ok }                           (bağlı ve misafir; bu kimliğin bütün satırları; bağlı hesapta giriş en çok 10 dakika önce yapılmış olmalı, yoksa 403)
+//   POST /hesap/sil     { onay: true, appleKod? } → { ok, apple? }        (appleKod: Apple'ın tek kullanımlık kodu, bağlantı Apple'da da kaldırılır; apple: kaldırıldı mı. bağlı ve misafir; bu kimliğin bütün satırları; bağlı hesapta giriş en çok 10 dakika önce yapılmış olmalı, yoksa 403)
 // Göç 007 (hesap_sinir, hesap_bagli) yoksa sınırlar yalnız kayit satırından okunur, işaret yazılmaz: önceki davranış.
 // GÜVEN: kayıt istemcinin beyanıdır. Rank, yarış ödülü, sayaç ve puan bu tablolardan ASLA okunmaz; bu dosya dışında kimse kayit okumaz
 // (tek istisna tirman-odul.js: "bu kimlik bağlı mı" diye satırın varlığına bakar, içine değil).
 import { kazanOku, odulVar } from './tirman-odul.js';
 import { aboneTasi } from './abone.js';
 import { gizliTasi } from './bildir.js';
+import { girisVar, iptal } from './apple-giris.js';
 
 export const AYAR = {
   veriUst: 160000,   // bir kaydın en çok harfi (bugünkü en büyük kayıt düz 67 bin, sıkıştırılmış 18 bin)
@@ -164,10 +165,10 @@ export async function hesapTemizle(env, simdi) {
   if (await ekVar(env)) await env.DB.prepare('DELETE FROM hesap_sinir WHERE gun < ?').bind(Math.floor(simdi / GUN) - 1).run(); // bugün ve dün kalır (silme anı gece yarısını aşan eski oturumlar için)
 }
 
-// belgeOku(belge) → { uid, bagli, giris (oturumun açıldığı an, sn) } | null (kimlik.js)
+// belgeOku(belge) → { uid, bagli, giris (oturumun açıldığı an, sn), apple (bağlı Apple kimliği) } | null (kimlik.js)
 export async function hesapYol(istek, env, url, belgeOku, simdi) {
   const yol = url.pathname.slice(6), g = istek.method === 'GET', p = istek.method === 'POST';
-  if (g && yol === '/saglik') return json({ ok: true, kayit: await kayitVar(env) });
+  if (g && yol === '/saglik') return json({ ok: true, kayit: await kayitVar(env), apple: girisVar(env) });
   if (!((g && yol === '/kayit') || (p && /^\/(kayit|yedek|geri|tasi|sil)$/.test(yol)))) return json({ hata: 'yok' }, 404);
   const belge = (istek.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''), k = belge ? await belgeOku(belge) : null;
   if (!k) return json({ hata: 'kimlik' }, 401);
@@ -186,5 +187,6 @@ export async function hesapYol(istek, env, url, belgeOku, simdi) {
   if (b.onay !== true) return json({ hata: 'onay' }, 400);
   if (k.bagli && !(k.giris * 1000 > simdi - AYAR.silGiris)) return json({ hata: 'yeniden-giris' }, 403); // belge yenilense de giriş anı ilk girişinkidir: Google ile yeni giriş gerekir
   const cok = await sinirAl(env, k.uid, simdi, AYAR.gunUst + AYAR.silPay, { sil: true }); if (cok) return cok;
-  await uidSil(env, k.uid); return json({ ok: true });
+  await uidSil(env, k.uid); // önce bizim satırlarımız: Apple'daki iş takılsa da silme tamamdır
+  return json(k.apple && b.appleKod ? { ok: true, apple: await iptal(env, b.appleKod, k.apple, simdi) } : { ok: true });
 }

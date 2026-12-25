@@ -1,6 +1,6 @@
 {
   "name": "hoook",
-  "version": "0.99.188",
+  "version": "0.99.189",
   "private": true,
   "description": "Hoook! mağaza paketi (Capacitor). Web oyunu derlemesiz; bu dosya yalnız paket araçları için (docs/magaza/paket.md).",
   "license": "UNLICENSED",
@@ -23,6 +23,7 @@
     "@capacitor/ios": "9.1.1",
     "@capacitor/preferences": "9.0.3",
     "@capacitor/share": "9.0.2",
+    "@capgo/capacitor-social-login": "9.0.3",
     "@capgo/native-purchases": "9.0.1"
   },
   "devDependencies": {

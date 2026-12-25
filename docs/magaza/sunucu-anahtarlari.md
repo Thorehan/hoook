@@ -1,4 +1,4 @@
-# Sunucunun mağaza anahtarları (hesap açılınca)
+# Sunucunun mağaza ve Apple girişi anahtarları (hesap açılınca)
 
 > Görev 88 (v0.99.187). Kod hazır; aşağıdaki değerler girilene kadar `/abone/saglik` iki mağaza için `false` döner ve satın alma doğrulanmaz.
 > **Değerler yalnız Törehan tarafından girilir.** Dosyaya, belgeye, sohbete yazılmaz. İndirilen anahtar dosyaları depo klasörüne konmaz.
@@ -44,6 +44,18 @@ npx wrangler@4 secret put ZIL_YOL
 1. App Store Connect → Users and Access → Integrations → **In-App Purchase** → Generate. `.p8` **yalnız bir kez** indirilir ([kaynak](https://developer.apple.com/documentation/appstoreserverapi/creating-api-keys-to-authorize-api-requests)).
 2. Uygulama → App Information → App Store Server Notifications: üretim ve deneme (sandbox) adresleri aynı olabilir, `https://<Worker adresi>/abone/zil/apple/<ZIL_YOL>`, **Version 2**.
 3. Abonelik grubunda **Billing Grace Period** açılır (ek süre ekranı buna bağlı). Family Sharing kapalı kalır.
+
+## Apple ile giriş (Görev 90, v0.99.189)
+
+Yalnız hesap silinirken Apple'daki bağlantıyı kaldırmak için. Girilmezse giriş ve silme yine çalışır, oyuncuya elle kaldırma yolu gösterilir.
+
+| Ad | Ne | Nereden |
+|---|---|---|
+| `APPLE_GIRIS_ANAHTAR` | `.p8` dosyasının içeriği, olduğu gibi | Apple Developer → Keys → **Sign in with Apple** |
+| `APPLE_GIRIS_ANAHTAR_NO` | O anahtarın Key ID'si | aynı sayfa |
+| `APPLE_EKIP` | Team ID | Apple Developer → Membership |
+
+Bu anahtar satın almanınkinden (`APPLE_ANAHTAR`) ayrıdır; dosyası da bir kez indirilir. Girilince `/hesap/saglik` → `"apple": true` olur (yalnız üç değerin girildiğini gösterir).
 
 ## Bittiğinde
 

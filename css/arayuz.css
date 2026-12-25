@@ -3237,6 +3237,11 @@ html.oyun4.buyuk-yazi .hikaye-kart span { font-size: 16px; line-height: 22px; }
 #girisSosyal:not([hidden]) { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 #girisSosyal button.sosyal[hidden] { display: none; }
 .hs-google, #girisSosyal button.sosyal:not([hidden]) { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; }
+/* Paketteki giriş düğmeleri (Görev 90): üç görünüşte de beyaz zemin, siyah yazı; renk, sert gölge ve kalın kontur yok ve aynı boy (Apple ve Google'ın düğme kuralları). :not(#_#_#_) yalnız önceliği yükseltir: takımın düğme kuralları da !important */
+button.hs-marka:not(#_#_#_) { width: 100% !important; min-height: 52px !important; margin: 0 !important; padding: 8px 16px !important; border: 1px solid #fff !important; border-radius: 14px !important; background: #fff !important; box-shadow: none !important; color: #000 !important; font: 700 17px/22px var(--font-metin) !important; text-shadow: none !important; }
+button.hs-marka:not(#_#_#_)::before, button.hs-marka:not(#_#_#_)::after { display: none !important; }
+button.hs-marka:not(#_#_#_).bas { background: #e6e6e6 !important; }
+button.hs-marka:not(#_#_#_):focus-visible { outline: 3px solid #ffcf7a !important; outline-offset: 3px; }
 .pano .hs-not { margin: 14px 0 -2px; color: #d9cfe6; font: 700 13px/18px var(--font-metin); text-align: center; }
 .hs-kartlar { display: flex; flex-direction: column; gap: 8px; }
 .pano button.hs-kart { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 44px; position: relative; padding: 10px 48px 10px 14px; border-radius: 14px; border: 3px solid var(--s-cizgi) !important; background: var(--s-gece) !important; color: #fff; text-align: left; box-shadow: none; }
