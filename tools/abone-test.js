@@ -94,11 +94,11 @@ const jws = o => 'x.' + Buffer.from(JSON.stringify(o)).toString('base64url') + '
     ok((await y.dogrula('ayse', b)).aktif, 'mağazadaki abonelik sürüyorsa geri yükleme satırı yeniden açar'); T += 13 * AY; await y.durum('ayse'); T += 181 * GUN; await y.gunluk(); ok(y.say('abone') === 0 && y.say('abone_uid') === 0, '180 gündür kapalı abonelik silinir');
   });
   await bol('canlıda sahte mağaza yok', async () => {
-    const y = yer(), b = await belge({ kac: 12 }), canli = { adres: 'https://hoook-skor.ornek.workers.dev' }; const s = await y.cagir('GET', '/abone/saglik', null, undefined, canli); ok(!s.sahte && !s.google && !s.apple, 'canlı adreste sahte kapalı, gerçek yuvalar boş');
+    const y = yer(), b = await belge({ kac: 12 }), canli = { adres: 'https://hoook-skor.ornek.workers.dev' }; const s = await y.cagir('GET', '/abone/saglik', null, undefined, canli); ok(!s.sahte && !s.google && !s.apple, 'canlı adreste sahte kapalı, sır girilmemiş mağazalar kapalı');
     let r = await y.dogrula('a', b, 'google', canli); ok(r.kod === 422 && y.say('abone') === 0, 'anahtar canlıya yanlışlıkla girilse de sahte belge reddedilir'); r = await y.dogrula('a', b, 'apple', canli); ok(r.kod === 422, 'Apple için de'); ok((await y.dogrula('a', 'gercek-gibi-duran-bir-belge', 'google', canli)).hata === 'magaza-kapali', 'gerçek mağaza bağlanana dek 503 magaza-kapali');
     for (const a of ['http://localhost.kotu.com', 'http://127.0.0.1.kotu.com', 'https://kotu.com/?localhost']) ok(!A.sahteAcik(y.env, new URL(a)), 'yerel sayılmaz: ' + a); ok(!A.sahteAcik({ ABONE_SAHTE: 'kisa' }, new URL('http://localhost')) && !A.sahteAcik({}, new URL('http://localhost')) && !A.sahteAcik(y.env, null), 'anahtarsız ya da kısa anahtarla yerelde de kapalı');
     ok((await yer({ ABONE_SAHTE: undefined }).dogrula('a', b)).kod === 422, 'yerelde anahtar yoksa sahte belge 422'); const w = oku('sunucu/wrangler.toml'); ok(!/ABONE_SAHTE|PLAY_HESAP|APPLE_|ZIL_YOL/.test(w), 'wrangler.toml içinde anahtar yok');
-    ok(Object.values(A.GERCEK).every(g => !g.yazildi && !g.hazir(Object.fromEntries(g.sirlar.map(a => [a, 'x'])))), 'boş yuva, sırlar girilse de hazır sayılmaz');
+    ok(Object.values(A.GERCEK).every(g => !g.hazir({}) && !g.hazir(Object.fromEntries(g.sirlar.map(a => [a, 'x'])))), 'sır yoksa ya da anahtar okunamıyorsa mağaza kapalı');
     ok(await A.GERCEK.google.anahtar('a'.repeat(40)) !== null && await A.GERCEK.google.anahtar('kötü belge') === null && await A.GERCEK.apple.anahtar('2000000123456789') === 'a:2000000123456789' && await A.GERCEK.apple.anahtar("1' OR 1") === null, 'gerçek belge biçimleri');
   });
   await bol('göç 008', async () => {

@@ -141,7 +141,7 @@ Apple bu ekranda ad, süre, tam yenileme fiyatı ve geri yükleme yolu; uygulama
 
 ## 5. Sunucu
 
-`sunucu/src/abone.js` ve göç `sunucu/goc/008-abonelik.sql` (üç tablo: `abone`, `abone_uid`, `abone_sinir`) yazıldı. Google ve Apple doğrulayıcıları boş yuva. Tasarımdan farklar §15'te.
+`sunucu/src/abone.js` ve göç `sunucu/goc/008-abonelik.sql` (üç tablo: `abone`, `abone_uid`, `abone_sinir`) yazıldı. Google ve Apple doğrulayıcıları v0.99.187'de yazıldı (§16), anahtarlar girilene kadar kapalı. Tasarımdan farklar §15 ve §16'da.
 
 | Uç | Kim çağırır | İş |
 |---|---|---|
@@ -402,7 +402,7 @@ Hepsi `?abone=1` arkasında ve göç 008'e bağlı. Anahtar yoksa ücretli şeri
   - Dönem dolmuş ve mağaza yanıtsızsa "bitti" denmez, 503 döner.
 - **Hesap:** `/hesap/tasi` kartı misafirden bağlı hesaba taşır; `/hesap/sil` bağı siler. Satır günlük işte gider, mağazadaki abonelik sürer.
 - **Sahte mağaza:** `ABONE_SAHTE` verilmiş **ve** adres localhost olmalı. Canlıda sahte belge 422 alır. Yerelde: `node tools/sahte-sunucu.js`, belge için `node tools/sahte-abone.js`.
-- **Gerçek mağaza bağlanınca:** `abone.js` → `GERCEK` içinde `sor` ve `onayla` yazılır, `yazildi: true` olur. Sırların adları: `PLAY_HESAP`, `APPLE_ANAHTAR`, `APPLE_ANAHTAR_NO`, `APPLE_YAYINCI`, `ZIL_YOL`.
+- **Gerçek mağaza:** §16. Sırların adları: `PLAY_HESAP`, `APPLE_ANAHTAR`, `APPLE_ANAHTAR_NO`, `APPLE_YAYINCI`, `ZIL_YOL`.
 
 ### Dağıtım (istişare oturumu yapar)
 
@@ -413,3 +413,24 @@ Hepsi `?abone=1` arkasında ve göç 008'e bağlı. Anahtar yoksa ücretli şeri
 3. `/abone/saglik` yanıtı `{"ok":true,"surum":1,"tablo":true,"google":false,"apple":false,"sahte":false}` olmalı.
 
 Ters sırada bozulan yok. `ABONE_SAHTE` canlıya girilmez.
+
+## 16. Gerçek mağaza doğrulayıcıları (v0.99.187, Görev 88)
+
+Dosyalar: `sunucu/src/magaza-google.js`, `sunucu/src/magaza-apple.js`, ortak imza işleri `sunucu/src/imza.js`. Dış kütüphane yok. Göç yok. Anahtarları girme adımları: [magaza/sunucu-anahtarlari.md](magaza/sunucu-anahtarlari.md). Test `node tools/magaza-dogrula-test.js` (ağa çıkmaz; Apple'ın herkese açık gerçek sertifika zinciri `tools/ornek/apple-sertifika.json`).
+
+| Konu | Google Play | App Store |
+|---|---|---|
+| Kimlik | Servis hesabı, RS256 → 1 saatlik erişim belgesi (bellekte) | Her istekte 10 dakikalık ES256 belge |
+| Durum | `purchases.subscriptionsv2.get` | Get All Subscription Statuses; üretim `4040010` derse deneme ortamı |
+| Onay | `purchases.subscriptions.acknowledge` | Yok, işlemi telefon kapatır |
+| Bildirim | Pub/Sub itmesi, gizli yol | Gizli yol **ve** Apple köküne kadar imza denetimi |
+
+**Tasarımdan farklar:**
+- **App Store belgesi imzalı metindir, işlem numarası değil.** Numaralar tahmin edilebilir: çıplak numara kabul edilseydi başkasının aboneliği bağlanabilirdi. İmza sunucuda denetlenir, veritabanına yalnız numara yazılır. Eklenti iOS'ta StoreKit 2'nin imzalı metnini vermeli.
+- **Google'da iade** abonelik yanıtında ayrı bir hal değil, `EXPIRED` görünür. Süresi bitmiş alımda son sipariş (`orders.get`) sorulur; iade edilmişse `iade`, sipariş okunamazsa `bitti`. Erişim geri alınmadan yapılan iadede (mağaza öyle seçerse) kart dönem sonuna kadar açık kalır.
+- Ek sürenin sonu App Store'da `gracePeriodExpiresDate`, Google'da `expiryTime` (Google ek sürede bunu ileri alır).
+- Günlük iş 40 yerine en çok 20 satır sorar: ücretsiz Worker'da bir çalışmada 50 dış istek sınırı var.
+- Bilinmeyen yeni bir durum gelirse hak verilmez, "sonra yeniden" denir (503).
+- İptal edilmiş sertifika sorgusu (OCSP) yapılmaz; Apple'ın bildirimi zaten yalnız "yeniden sor" demektir.
+
+Kaynaklar (25/12/2026): [Play alan tanımları](https://androidpublisher.googleapis.com/$discovery/rest?version=v3), [abonelik yaşam döngüsü](https://developer.android.com/google/play/billing/lifecycle/subscriptions), [RTDN](https://developer.android.com/google/play/billing/rtdn-reference), [servis hesabı](https://developers.google.com/identity/protocols/oauth2/service-account), [App Store Server API](https://developer.apple.com/documentation/appstoreserverapi), [bildirimler](https://developer.apple.com/documentation/appstoreservernotifications), [Apple'ın kendi kitaplığı](https://github.com/apple/app-store-server-library-node), [Apple PKI](https://www.apple.com/certificateauthority/).

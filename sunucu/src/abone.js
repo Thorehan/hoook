@@ -7,10 +7,16 @@
 //   HAK: { aktif, durum, bitis, magaza, yenilenir, simdi }   durum: aktif | iptal | ek | askida | bitti | iade | yok   (js/pass.js → hakYaz olduğu gibi okur)
 // Hata kodları: 401 kimlik · 409 cok-cihaz · 413 büyük · 422 belge (mağaza tanımadı) · 429 çok sık · 503 yakinda (göç yok) | magaza-kapali | magaza (yanıt yok; istemci son bildiği hakkı korur)
 //
-// DOĞRULAYICI (takılabilir): { sirlar, hazir(env), anahtar(belge), sor(env, belge, simdi), onayla(env, belge) }
+// DOĞRULAYICI (takılabilir): { sirlar, hazir(env), anahtar(belge), istemci?(belge), sor(env, belge, simdi), onayla(env, belge), zil(gövde) }
 //   anahtar → 'g:…' | 'a:…' ya da null (biçim bozuk)
+//   istemci → telefonun yolladığı belge saklanandan farklıysa: { anahtar, belge } ya da null (App Store: imzalı metin → işlem numarası)
+//   zil     → bildirimdeki alımın anahtarı | null (deneme bildirimi, başka uygulama) | false (imza yanlış); gövde bozuksa hata fırlatabilir
 //   sor     → null (mağaza tanımıyor ya da başka uygulamanın) | { bekliyor: true } | { urun, durum, bitis, yenilenir, deneme, onayli, onceki }   yanıt alınamazsa hata fırlatır
 //             onceki: bu alımın yerine geçtiği eski aboneliğin anahtarı (Google linkedPurchaseToken) ya da null
+
+import { googleMagaza } from './magaza-google.js';
+import { appleMagaza } from './magaza-apple.js';
+import { b64coz, govdeOku } from './imza.js';
 
 export const SURUM = 1; // /abone uçlarının kendi sürümü; canlı yarışın protokolüyle (kapisma-ag.js) ilgisi yok
 export const AYAR = {
@@ -22,7 +28,7 @@ export const AYAR = {
   dogrulaUst: 10, durumUst: 60, pencere: 600000,       // oyuncu başına 10 dakikada
   soruAra: 10000,                                      // aynı abonelik mağazaya en sık
   taze: 864e5, tazeAski: 3600000,                      // satır bundan eskiyse /durum mağazaya sorar
-  gunlukUst: 40, sakla: 180 * 864e5
+  gunlukUst: 20, sakla: 180 * 864e5
 };
 const DURUM = ['aktif', 'iptal', 'ek', 'askida', 'bitti', 'iade'], ACIK = ['aktif', 'iptal', 'ek'];
 const json = (v, kod) => new Response(JSON.stringify(v), { status: kod || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -37,20 +43,9 @@ export async function aboneVar(env) {
   return true;
 }
 
-// ---------- gerçek mağazalar: BOŞ YUVA ----------
-// Hesaplar açılınca sor ve onayla yazılır, yazildi: true olur. sirlar: "wrangler secret put" ile girilecek değerlerin yalnız ADLARI.
-const yuva = (sirlar, anahtar) => ({
-  yazildi: false, sirlar, anahtar,
-  hazir(env) { return this.yazildi && sirlar.every(a => !!env[a]); },
-  async sor() { throw new Error('mağaza doğrulayıcısı yazılmadı'); },
-  async onayla() { throw new Error('mağaza doğrulayıcısı yazılmadı'); }
-});
-export const GERCEK = {
-  // purchases.subscriptionsv2.get + acknowledge; belge = purchaseToken
-  google: yuva(['PLAY_HESAP'], async b => (/^[\w.\-]{20,4000}$/.test(b) ? 'g:' + await ozet(b) : null)),
-  // App Store Server API; belge = originalTransactionId (istemci imzalı metinden okuyup yollar; hak Apple'ın yanıtından gelir)
-  apple: yuva(['APPLE_ANAHTAR', 'APPLE_ANAHTAR_NO', 'APPLE_YAYINCI'], async b => (/^\d{5,30}$/.test(b) ? 'a:' + b : null))
-};
+// ---------- gerçek mağazalar ----------
+// Sırlar "wrangler secret put" ile girilir; eksik ya da okunamıyorsa mağaza kapalıdır (/abone/saglik false, doğrulama 503 magaza-kapali).
+export const GERCEK = { google: googleMagaza(AYAR, ozet), apple: appleMagaza(AYAR) };
 export const ZIL_SIR = 'ZIL_YOL'; // bildirim adresindeki gizli yol parçası (en az 24 harf)
 
 // ---------- sahte mağaza ----------
@@ -92,7 +87,12 @@ export function sahteMagaza(sir, magaza) {
       if (s.bekle && simdi < s.bekle) return { bekliyor: true };
       return Object.assign(sahteDurum(s, simdi), { urun: s.urun || AYAR.urun[magaza], deneme: s.deneme === false ? 0 : 1, onayli: magaza === 'apple' ? 1 : 0, onceki: s.onceki ? await no(s.onceki) : null });
     },
-    async onayla(env, b, simdi) { const s = await coz(b); if (s && s.onayBozuk && simdi < s.onayBozuk) throw new Error('sahte onay yanıt vermiyor'); }
+    async onayla(env, b, simdi) { const s = await coz(b); if (s && s.onayBozuk && simdi < s.onayBozuk) throw new Error('sahte onay yanıt vermiyor'); },
+    async zil(govde) { // gerçek bildirimlerle aynı düzen, imzasız
+      const g = JSON.parse(govde), ac = x => JSON.parse(new TextDecoder().decode(b64coz(x)));
+      if (magaza === 'google') { const d = ac(g.message.data), n = d.subscriptionNotification || d.voidedPurchaseNotification; return d.packageName === AYAR.paket && n ? this.anahtar(String(n.purchaseToken)) : null; }
+      const d = govdeOku(g.signedPayload).data; return d.bundleId === AYAR.paket ? this.anahtar(String(govdeOku(d.signedTransactionInfo).originalTransactionId)) : null;
+    }
   };
 }
 // url yoksa (günlük iş) sahte mağaza kullanılmaz
@@ -184,15 +184,15 @@ async function dogrula(env, uid, b, simdi, url, sec) {
   const m = sec(b.magaza);
   if (b.belge.startsWith('sahte.') && m === GERCEK[b.magaza]) return json({ hata: 'belge' }, 422); // sahte belge canlıda hiçbir zaman mağazaya sorulmaz
   if (!m || !m.hazir(env)) return json({ hata: 'magaza-kapali' }, 503);
-  const a = await m.anahtar(b.belge); if (!a) return json({ hata: 'belge' }, 422);
+  const kim = m.istemci ? await m.istemci(b.belge) : { anahtar: await m.anahtar(b.belge), belge: b.belge }, a = kim && kim.anahtar; if (!a) return json({ hata: 'belge' }, 422);
   const eski = await satir(env, a);
   if (eski && eski.yerine) return enIyi(env, uid, gorunum(eski, simdi), simdi); // yerine yenisi geçmiş alımın eski belgesi: hak ve kimlik vermez
-  let s; try { s = await m.sor(env, b.belge, simdi); } catch (e) { return json({ hata: 'magaza' }, 503); }
+  let s; try { s = await m.sor(env, kim.belge, simdi); } catch (e) { return json({ hata: 'magaza' }, 503); }
   if (s && s.bekliyor) return json({ hata: 'bekliyor' }, 202);
   if (!dogruMu(s, b.magaza)) return json({ hata: 'belge' }, 422);
   const acik = ACIK.includes(s.durum) || s.durum === 'askida';
   if (!acik && !eski) return enIyi(env, uid, Object.assign(gorunum(null, simdi), { durum: s.durum, bitis: s.bitis, magaza: b.magaza }), simdi); // bitmiş alımın yeniden oynatılan belgesi: satır açılmaz
-  await yazDeyim(env, a, b.magaza, b.belge, s, simdi).run();
+  await yazDeyim(env, a, b.magaza, kim.belge, s, simdi).run();
   if (s.onceki && s.onceki !== a) await env.DB.batch([ // yeni alım eskisinin yerine geçti: kimlikler taşınır, eski belge bir daha hak vermez
     env.DB.prepare("UPDATE abone SET durum = 'bitti', yenilenir = 0, yerine = ?, guncel = ? WHERE anahtar = ? AND magaza = ? AND yerine IS NULL").bind(a, simdi, s.onceki, b.magaza),
     env.DB.prepare('INSERT OR IGNORE INTO abone_uid (uid, anahtar, zaman) SELECT uid, ?, zaman FROM abone_uid WHERE anahtar = ?').bind(a, s.onceki),
@@ -203,20 +203,14 @@ async function dogrula(env, uid, b, simdi, url, sec) {
   if (acik && !await bagla(env, a, uid, simdi)) return json({ hata: 'cok-cihaz' }, 409);
   return enIyi(env, uid, gorunum(r, simdi), simdi);
 }
-// Bildirimden yalnız hangi abonelik olduğu okunur. Döner: anahtar ya da null
-async function zilAnahtar(ad, m, govde) {
-  const coz = x => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(String(x).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
-  try {
-    const g = JSON.parse(govde);
-    if (ad === 'google') { const d = coz(g.message.data), n = d.subscriptionNotification || d.voidedPurchaseNotification; return d.packageName === AYAR.paket && n ? await m.anahtar(String(n.purchaseToken)) : null; }
-    const d = coz(g.signedPayload.split('.')[1]).data, t = coz(d.signedTransactionInfo.split('.')[1]); return d.bundleId === AYAR.paket ? await m.anahtar(String(t.originalTransactionId)) : null;
-  } catch (e) { return null; }
-}
+// Bildirimden yalnız hangi abonelik olduğu okunur (m.zil); durum mağazaya yeniden sorulur.
 async function zil(istek, env, ad, gizli, simdi, sec) {
   if (String(env[ZIL_SIR] || '').length < 24 || !esit(gizli, env[ZIL_SIR])) return json({ hata: 'yok' }, 404);
   const m = sec(ad); if (!m || !m.hazir(env)) return json({ hata: 'magaza-kapali' }, 503);
   const govde = await istek.text(); if (govde.length > 65536) return json({ hata: 'büyük' }, 413);
-  const a = await zilAnahtar(ad, m, govde), r = a ? await satir(env, a) : null;
+  let a = null; try { a = await m.zil(govde); } catch (e) { /* bozuk gövde: yeniden gelmesin */ }
+  if (a === false) return json({ hata: 'imza' }, 403);
+  const r = a ? await satir(env, a) : null;
   if (!r) return json({ ok: true }); // deneme bildirimi, başka ürün ya da bilinmeyen alım: mağaza yeniden göndermesin
   const y = await yenidenSor(env, m, r, simdi);
   return y.sonuc === 'yeni' ? json({ ok: true }) : json({ hata: 'sonra' }, 503); // mağaza bildirimi yeniden gönderir
