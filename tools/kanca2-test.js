@@ -194,7 +194,16 @@ ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && 
   ok(istek.length === 0, 'hiç istek çıkmadı (' + istek.length + ')'); ok(JSON.stringify(kasa) === once, 'bekleyen ölçüm kuyruğuna ve deneme kaydına yazılmadı');
   delete process.env.KANCA; ok(O.acik() && O.olcumAcik(), 'kapalıyken online bugünkü gibi açık'); await red(O.tablo('g-2026-12-15', 10)); ok(istek.length === 1, 'kapalıyken istek çıkar (yakalandı): kilit denetimi boşuna değil');
   const g = lf('js/game.js'), od = lf('js/oda.js'), ca = lf('js/canli.js');
-  ok(/KEY = PILOT \? 'kuyu\.kanca2\.pilot' : 'kuyu\.kanca2'/.test(g) && !/localStorage\.setItem\((ASIL_KEY|'kuyu\.)/.test(g) && /if \(K2\) HY = null/.test(g), 'kayıt ayrı anahtarda, gerçek kayda ve hayalete yazan yol yok');
+  ok(/KEY = PILOT \? 'kuyu\.kanca2\.pilot' : 'kuyu\.kanca2'/.test(g) && !/localStorage\.setItem\((ASIL_KEY|'kuyu\.)/.test(g) && /if \(K2D\) HY = null/.test(g), 'kayıt ayrı anahtarda, gerçek kayda ve hayalete yazan yol yok');
+  // v0.99.193 (Görev 94): yeni kural kartı: denemede ve kapalıyken hiç yok; kurallar asıl oyunda geçerliyken yalnız ilerlemesi olana, bir kez
+  { const gg = lf('js/gorunum.js'), ek = lf('js/screens.js'), EN = lf('js/dil/en.js');
+    ok(/var kuralDeneme = (kanca|yaris), haber = hiz && !kuralDeneme;/.test(gg), 'haber: yalnız kurallar deneme değilken');
+    const kur = (haber, save) => new Function('HABER', 'save', g.match(/  function ilerlemis\(\) \{.*\n/)[0] + g.match(/  function kuralHaber\(\) \{.*\n/)[0] + 'return kuralHaber;')(haber, save), s = o => Object.assign({ best: {}, maxLevel: 1, endless: { meters: 0 }, seen: {} }, o);
+    ok(!kur(false, s({ best: { 1: { done: true } } }))(), 'haber: bugün çıkmaz'); ok(kur(true, s({ best: { 1: { done: true } } }))() && kur(true, s({ endless: { meters: 9 } }))() && kur(true, s({ haftalik: {} }))(), 'haber: ilerlemesi olana çıkar');
+    const y = s({}), f = kur(true, y); ok(!f() && y.seen.kural === 1, 'haber: yeni oyuncuda işaretlenir'); y.best[1] = { done: true }; ok(!f(), 'haber: yeni oyuncu ilerleyince de çıkmaz'); ok(!kur(true, s({ best: { 1: {} }, seen: { kural: 1 } }))(), 'haber: bir kez');
+    ok(/if \(GOR\.haber \|\| OGR\) \{\n    document\.body\.insertAdjacentHTML/.test(ek) && /SIRA\.pencere\('kural', haberAc, anada\)/.test(ek), 'haber: kapalıyken pencere kurulmaz, sıraya girer');
+    for (const m of ['Kanca değişti', 'Dersleri gör', 'Bastığın yanda, yukarıdaki halkaya tutunursun.', 'O yanda halka yoksa atış boşa gider. Aşağıya atış yok.', 'Üç TAM üst üste seni fırlatır.']) ok(ek.includes("'" + m + "'") && EN.includes("'" + m + "'"), 'haber metni iki dilde: ' + m);
+    ok(/if \(!K2D && kap\.agOdul\) EKO\.kazan\(save, kap\.agOdul\);/.test(g), 'yarış ödülü: denemede cüzdana yazılmaz, sonra yazılır'); }
   ok(/if \(kanca2\(\)\) return Promise\.reject/.test(od) && /if \(kanca2\(\) && !this\.tirman\) \{ var k2b/.test(od) && /this\.tirman = !!\(sec && sec\.tirman && this\.yol\)/.test(od) && /!KANCA2 && \(ACIK/.test(ca), 'oda ve canlı eşleşme kilitli (v0.99.111: yalnız ?yaris=2 tırmanma eşleşme odası istisna; skor, ölçüm, giriş yine kapalı)');
   console.log(bad ? bad + ' hata (' + say + ' denetim)' : 'Tamam: kanca 2, ' + say + ' denetim');
   process.exit(bad ? 1 : 0);

@@ -64,6 +64,8 @@
   } : null;
   // v0.99.109 (Görev 37, docs/uyarlama.md): hız 2 denemesinde hız halkası ne zaman bırakılırsa bırakılsın aynı hızla atar; yalnız ?hiz=2 açıkken.
   var H2M = {
+    'Tutun, varmadan bırak: yukarı fırlarsın.':
+      'Tutun ve bırak: hep yukarı fırlarsın.', // v0.99.193: ilk karşılaşma kartı (game.js → INTRO.hiz)
     'Mavi oklu halkaya tutun ve bırak: yukarı fırlarsın. Çekilirken bırakırsan daha da hızlanırsın.':
       'Mavi oklu halkaya tutun ve bırak: hep aynı güçle yukarı fırlarsın.',
     'Çekilirken bırakırsan daha da hızlanırsın.':

@@ -1,8 +1,8 @@
-# Yeni kuralları herkese açma (Görev 93, v0.99.192)
+# Yeni kuralları herkese açma (Görev 93–94, v0.99.193)
 
 Törehan'ın kararı (25/12): çıkış yeni oynanışla olacak: **kanca 2** (`docs/kanca2.md`), **hız 2** (`docs/hiz2.md`), **tırmanma yarışı** (`docs/yaris.md`). Bugün üçü de yalnız `?yaris=2` ile açılıyor. Açma, Törehan'ın telefon denemesinden (`docs/telefon-testi.md` §156) sonra ayrı onayla.
 
-**Kısa sonuç:** kanca 2 ve hız 2 açılmaya hazır; kodu yerel `kural-ac` dalında. Tırmanma yarışı hazır değil: ödülleri gerçek cüzdana bağlı değil, eski Ranked ile yan yana duruyor, ekran metinleri "deneme" diyor. İki yol var: kurallar önce, yarış birkaç yayın sonra; ya da yarış bitince hepsi birlikte.
+**Kısa sonuç:** sıra belli (Törehan, 25/12): **önce kanca 2 ve hız 2 tek başına**, tırmanma yarışı hazır olunca ayrıca. İlk ikisi hazır; öntanımlı yapan küçük değişiklik yerel `kural-ac` dalında. Açılış için kalanlar: telefon denemesi, Worker dağıtımı, Pazartesi tarihi. Yarışı bekleten: iki Ranked'in yan yana durması (bot Ranked ve altın kararı açık) ve "deneme" yazan yerleşim.
 
 İşaretler: ✅ hazır (dalda) · 🔧 eksik (S: yarım yayın, O: bir yayın, B: birkaç yayın) · ❓ Törehan kararı.
 
@@ -26,10 +26,10 @@ Törehan'ın kararı (25/12): çıkış yeni oynanışla olacak: **kanca 2** (`d
 | **Makara ve ikinci yolculuk** bu ölçümün içinde. | ✅ |
 | **Sarnıç 167–206** gizli. Kanca 2 ile bitiyor, hız 2 ile 3★ ölçülmedi; ancak Sarnıç açılırsa gerekir. | 🔧 O, çıkışı bağlamaz |
 | **Hata yapan oyuncu daha çok yanıyor:** geçme oranı 1–6'da %10 hatalı akışta %100 → %83, 47–76'da %25 hatalı temkinlide %78 → %67. Ortalama ve iyi oyuncuda fark birkaç puan. | Telefonda bakılacak |
-| **Nişan metinleri** iki dilde hazır, kuralla birlikte değişir (`js/dil.js` → `K2M`). Tek kalan: hız halkası tanıtım kartı "varmadan bırak" diyor; hız 2'de ne zaman bırakılsa aynı. | 🔧 S |
+| **Nişan metinleri** iki dilde hazır, kuralla birlikte değişir (`js/dil.js` → `K2M`, `H2M`). Hız halkası kartı hız 2'de "Tutun ve bırak: hep yukarı fırlarsın." (v0.99.193). | ✅ |
 | **İşaretler:** `?isaret=1` (her yerde) ile `?isaret=0` (yalnız 1–6). Kazanan öntanımlı olur, tek satır. | ❓ 1 |
-| **Eski oyuncuya haber:** kural bir gecede değişiyor (aşağıya kanca yok, 6'dan sonra çizgi yok). Bugün bunu söyleyen bir kart yok. Öneri: ilk açılışta bir kez, tek kart. | 🔧 S + ❓ 2 |
-| **7 ders:** yeni oyuncu ilk açılışta 1. derse düşer (hazır). **Bugünkü kod eski oyuncuyu da** ilk dersi bitirene dek her açılışta derse sokuyor (`js/screens.js`, tanıtımın sonu). Öneri: eski oyuncuda zorlanmaz, dersler yalnız ilk yarıştan önce gelir. | 🔧 S + ❓ 2 |
+| **Eski oyuncuya haber** (karar verildi: tek kart): ilerlemesi olan oyuncuya açılıştan sonraki ilk ana ekranda bir kez "Kanca değişti": üç çizimli satır, "Tamam" ve isteğe bağlı "Dersleri gör". Pencere sırasının başında; günlük giriş ondan sonra gelir. Yeni oyuncu görmez (`save.seen.kural`). Bugün kanca 2 deneme olduğu için hiç çıkmaz (`KuyuGorunum.haber`). | ✅ v0.99.193 |
+| **Dersler** (karar verildi: zorunlu değil): yalnız yeni oyuncuda kendiliğinden açılır. Eski oyuncuya (`save.yaris.eski`) ilk yarıştan önce bir kez teklif edilir, atlanabilir; atlarsa Yarışma şeridinde "Dersler n/7" düğmesi kalır. Yarış kapalıyken haber kartından açılan dersler 6 tanedir (yedincisi yarışın kendisi). | ✅ v0.99.193 |
 
 ## 3. Günlük ve Haftalık
 
@@ -37,7 +37,7 @@ Törehan'ın kararı (25/12): çıkış yeni oynanışla olacak: **kanca 2** (`d
 |---|---|
 | **Kuyular aynı:** tohum ve yerleşim değişmez; hız halkaları en az 200 m arayla kalır, aradakiler sıradan halka olur. | ✅ |
 | **Puanlar kıyaslanamaz:** Haftalık'ta kusursuz oyuncu +%24, temkinli −%3; hata yapan daha erken yanar. | bilgi |
-| **Hangi günden:** `js/gorunum.js` → `KURAL_GUN`. Tarih yazılırsa bütün cihazlar o günün başında (UTC+3) geçer; sürüm birkaç gün önce yayınlanır. **Pazartesi** seçilirse Günlük'ün de Haftalık'ın da hiçbir tablosu iki kuralla dolmaz. O an açık duran sayfa, yenilenene dek eski kuralla sürer. | ✅ + ❓ 3 (tarih) |
+| **Hangi günden** (karar verildi: bir Pazartesi; tarih henüz yok): `js/gorunum.js` → `KURAL_GUN`. Tarih yazılınca bütün cihazlar o günün başında (UTC+3) geçer; sürüm birkaç gün önce yayınlanır. Pazartesi olduğu için Günlük'ün de Haftalık'ın da hiçbir tablosu iki kuralla dolmaz. O an açık duran sayfa, yenilenene dek eski kuralla sürer. | ✅ tarih bekliyor |
 | **Eski skorlar:** kendi günlerinin ve haftalarının tablosunda kalır. Sunucuda silme ya da göç yok. 15/12 kararı ("sıralama yeni sezonla sıfırlanır") haftanın dönmesiyle kendiliğinden olur. Profil'deki rekorlar eski kuraldan kalır. | ✅ |
 | **Ödül ve ekonomi:** günlük kazanç aynı (ortalama 159 → 160 ateşböceği, akışla oynayan 246 → 248). Lig ve yıldız eşikleri kalır. | ✅ |
 | **Su:** hatasız bot yine hiç yanmıyor. %10 hatalı akış oyuncusu Sonsuz'da çok daha erken yanıyor (6 koşu: 2:58 → 1:34). | Telefonda bakılacak |
@@ -47,12 +47,12 @@ Törehan'ın kararı (25/12): çıkış yeni oynanışla olacak: **kanca 2** (`d
 | Madde | Durum |
 |---|---|
 | **Sıradan üç mod** (Yarış, 30 Saniye, Sudan Kaç) kalır. Bot dengesi bozulmadı: güçler sırayla kazanıyor, tek yana basan kazanamıyor. 30 Saniye'nin rekoru artık hız halkasından değil fırlatmadan geliyor. | ✅ |
-| **Sunucu dürüst oyuncuyu reddedebilir:** hız 2'de Yarış'ta 400 koşudan 2'si, Sudan Kaç'ta 4'ü sunucunun 3000 hız sınırını geçti (en yüksek 3369; bugün 2004). Sonuç: "Olanaksız sonuç reddedildi" ve haksız yenilgi. Sınır 5000 olmalı (tırmanmada zaten öyle). Kod dalda; **Worker, açılıştan önce dağıtılmalı**. | ✅ kod · dağıtım gerekir |
+| **Sunucunun hız sınırı:** hız 2'de Yarış'ta 400 koşudan 2'si, Sudan Kaç'ta 4'ü 3000 sınırını geçiyordu (en yüksek 3369; bugünkü kuralla 2004): haksız yenilgi. Sınır v0.99.193'ten beri 5000 (`js/kapisma-ag.js`, tırmanmada zaten öyleydi). **Worker, açılıştan önce dağıtılmalı.** | ✅ kod · dağıtım gerekir |
 | **Aynı maçta iki kural:** eski sürümdeki oyuncu yeni sürümdekiyle eşleşirse biri yavaş kalır. `KURAL_GUN` ile herkes aynı gün geçer; güncellememiş cihaz birkaç gün kalabilir. Protokol 3 kalır. | ✅ |
-| **Arkadaş odası** üç moduyla kalır. Tırmanma odası yok. | ✅ + ❓ 6 |
+| **Arkadaş odası** üç moduyla kalır. Tırmanma odası çıkıştan sonra (karar verildi). | ✅ |
 | **Bot Ranked ve mod çarkı** 15/12 kararıyla kalkar. Kalkınca: Kapışma penceresindeki Ranked kartı, 10 altın girişi, "altının yetmiyor" sayfası, Yarışma şeridi ve Profil rozeti yeni Ranked'e bağlanmalı. Bugün `?yaris=2`'de iki Ranked yan yana duruyor. | 🔧 B |
 | **Eski rank puanı** 15/12 kararıyla sıfırlanır; hak edilmiş sezon sonu altını önce verilir. | 🔧 yukarıdakinin içinde |
-| **Altın:** bot Ranked kalkınca altının harcanacağı yer kalmaz (Günlük, sezon yolu ve hediyeyle birikiyor). | ❓ 4 |
+| **Altın:** bot Ranked kalkınca altının harcanacağı yer kalmaz (Günlük, sezon yolu ve hediyeyle birikiyor). | ❓ açık, konuşuluyor |
 
 ## 5. Tırmanma yarışı
 
@@ -60,10 +60,11 @@ Törehan'ın kararı (25/12): çıkış yeni oynanışla olacak: **kanca 2** (`d
 |---|---|
 | Kuyu, 7 ders, canlı Sıradan, Ranked (puan sunucuda), ödül görünümleri, kayıt ve oynatma denetimi `?yaris=2` ile çalışıyor. | denemede |
 | **Yarış şeridi asıl yerleşim olmalı:** "deneme" sözü, iki ayrı şerit, "yakında" yazıları. | 🔧 O |
-| **Ödül gerçek cüzdana gitmiyor:** ateşböceği ve eşya sahipliği deneme kaydında (`save.yaris`). Gerçek cüzdana, dolaba, görevlere ve sezon yoluna (PP) bağlanmalı. | 🔧 O + ❓ 5 (miktar) |
+| **Maç ödülü** (karar verildi: Sıradan 12 / 8 / 6, Ranked 18 / 12 / 9; çıkan 0): yarış deneme olmaktan çıkınca (`kuralDeneme` kapalı, `yaris` açık) ateşböceği gerçek cüzdana yazılır; `?yaris=2` denemesinde yalnız sayaç. Günün 6. maçından sonra yarısı, 11.'den sonra beşte biri. Yarısını kazanan oyuncuya günde: Sıradan 3 maç +28, 5 maç +45, 10 maç +68; Ranked +41, +68, +103 (bugün ortalama gün 160). `YARIS_ODUL=1 node tools/ekonomi-olcum.js`. | ✅ v0.99.193 |
+| **Görev ve sezon yolu (PP)** tırmanma maçını saymıyor. | 🔧 S |
 | **Açılış eşiği:** 15/12 kararı: dersler → Sıradan → 3 maç sonra Ranked. Kod böyle. Bugünkü bot Ranked ise 36. bölümden sonra açılıyor; o eşik ve ekranlardaki "36. bölümde açılır" yazıları onunla birlikte kalkmalı. | 🔧 S, ilk satırla |
 | **Rakip yoksa:** bot gelmez, süre sınırı yok, ısınma sürer (15/12 kararı). Az oyuncuyla çıkışta maç bulunmaması gerçek risk. | bilgi |
-| **Ranked'in kimliği:** bugün anonim hesap; cihaz silinirse rank kaybolur. Kalıcı giriş (`?giris=1`) aynı gün açılmalı. | ❓ 7 |
+| **Ranked'in kimliği:** bugün anonim hesap; cihaz silinirse rank kaybolur. Kalıcı giriş (`?giris=1`) Ranked ile aynı gün açılır (karar verildi). | ✅ karar |
 | **Rank kostümleri** Aralık ve Ocak için var. Çıkış ayının kostümü önceden çizilmeli. | 🔧 S, her ay |
 | **Oynatma denetimi** yalnız sayıyor. Kural olması ayrı karar (`docs/yaris.md`, Basamak 3). | çıkışı bağlamaz |
 
@@ -78,7 +79,7 @@ Törehan'ın kararı (25/12): çıkış yeni oynanışla olacak: **kanca 2** (`d
 
 İkisi açıkken 375×667'de dolaşıldı: ana ekran, harita, bölüm, sonuç kartı, sıradaki bölüm, Yarışma, Market, Koleksiyon, Profil, yarış ödülleri, tırmanma koşusu ve kartı, 1. ders. Konsol hatası yok, taşan ya da üst üste binen öğe görülmedi. Tek görünür kusur §4'teki iki Ranked. ✅
 
-`kural-ac` ile `takim-ac` aynı dosyanın (`js/gorunum.js`) ayrı yerlerini değiştiriyor; deneme birleştirmesinin sonucu Görev 93 raporunda. İkisi ayrı günlerde açılırsa, bir şikâyetin hangisinden geldiği anlaşılır.
+`kural-ac` ile `takim-ac` aynı dosyanın (`js/gorunum.js`) ayrı yerlerini değiştiriyor ve çakışmadan birleşiyor. İkisi ayrı günlerde açılırsa, bir şikâyetin hangisinden geldiği anlaşılır.
 
 ## 8. Yazılar, testler ve araçlar
 
@@ -98,24 +99,29 @@ Törehan'ın kararı (25/12): çıkış yeni oynanışla olacak: **kanca 2** (`d
 8. **Kapışma ve Ranked maddeleri:** mod çarkı, bot Ranked, altın girişi.
 9. **§4'teki denetim listesi:** `nisan.js`, `geri.js` ve taban değerler.
 
-## 9. Törehan'ın kararları
+## 9. Kararlar
 
-1. İşaretler her yerde mi, yalnız ilk 6 bölümde mi? (telefon denemesi)
-2. Eski oyuncu: tek haber kartı yeter mi, dersler zorunlu mu? Öneri: tek kart, dersler ilk yarıştan önce.
-3. Açılış günü. Öneri: bir Pazartesi; oyun birkaç gün önce yayınlanır.
-4. Bot Ranked kalkınca altın ne işe yarasın? Öneri: çıkışta yeni altın verilmesin, bakiye dursun; yeni Ranked ücretsiz.
-5. Yarış ödülü gerçek cüzdana ne kadar yazsın? Denemede: Sıradan 12 / 8 / 6, Ranked 18 / 12 / 9 (galip / berabere / yenik); günün 6. maçından sonra yarısı, 11.'den sonra beşte biri.
-6. Arkadaş odasına tırmanma eklensin mi? Öneri: çıkıştan sonra.
-7. Kalıcı giriş Ranked ile aynı gün mü açılsın? Öneri: evet.
-8. Kurallar tek başına önce mi açılsın, yarış bitince birlikte mi?
+**Karar verildi** (Törehan, 25/12):
+
+1. Eski oyuncu: tek haber kartı. Dersler zorunlu değil, ilk tırmanma yarışından önce gelir.
+2. Açılış günü bir Pazartesi; tarih henüz yok, `KURAL_GUN` boş.
+3. Arkadaş odasına tırmanma: çıkıştan sonra.
+4. Kalıcı giriş Ranked ile aynı gün açılır.
+5. Sıra: önce kanca 2 ve hız 2 tek başına, yarış hazır olunca ayrıca.
+6. Yarış ödülü gerçek cüzdana: Sıradan 12 / 8 / 6, Ranked 18 / 12 / 9 (galip / berabere / yenik).
+
+**Açık:**
+
+1. İşaretler her yerde mi, yalnız ilk 6 bölümde mi? (telefon denemesi, §156)
+2. Bot Ranked ve altın ne olacak? Karar verilene dek yarış açılmaz.
 
 ## 10. `kural-ac` dalı
 
-Yerel, push edilmedi, tek commit. İçinde yalnız §1–4'ün ✅ satırları:
+Yerel, push edilmedi, main'in ucunda tek commit. v0.99.193'ten beri yalnız öntanımlı değeri değiştirir; geri kalan her şey (haber kartı, dersler, ayrı kayıt, sunucu sınırı) main'de ve bugün etkisiz:
 
-- `js/gorunum.js`: kanca 2 ve hız 2 öntanımlı; `?kanca=0`, `?hiz=0` cihaza yazar ve kalır; `KURAL_GUN` (boş: hemen).
-- `js/game.js`, `js/online.js`, `js/canli.js`, `js/hesap.js`: ayrı kayıt, "deneme" etiketi ve çevrimiçi kilidi artık yalnız `?yaris=2`'de.
-- `js/kapisma-ag.js`: hız sınırı 5000 (Worker dağıtımı).
-- `tools/kanca2-test.js`, `tools/hiz2-test.js`: yeni öntanımlı değer ve sunucu sınırı.
+- `js/gorunum.js`: kanca 2 ve hız 2 öntanımlı; `?kanca=0`, `?hiz=0` cihaza yazar ve kalır; `KURAL_GUN` (boş: hemen); `kuralDeneme` yalnız `?yaris=2`'de.
+- `tools/` altında yeni öntanımlı değeri bekleyen testler.
 
-**Açma sırası:** kararlar → Worker dağıtımı → `KURAL_GUN` tarihi ve sürüm → tam takım ve duman denemesi → yayın.
+`takim-ac` ile çakışmıyor; birleşik hâli denendi.
+
+**Açma sırası:** telefon denemesi → Worker dağıtımı → `KURAL_GUN` tarihi ve sürüm → tam takım ve duman denemesi → yayın.

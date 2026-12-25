@@ -38,6 +38,8 @@
       yazi: [[1700, 98, ISARET_YOK]] }
   ];
   var A = YR.AYAR;
+  // v0.99.193: 7. ders yarışın kendisi. Yarış açık değilken (yalnız kanca 2 ve hız 2 herkeste, haber kartından gelen oyuncu) dersler 6'da biter
+  var YARIS_VAR = !(typeof window !== 'undefined' && window.KuyuGorunum && window.KuyuGorunum.yaris === false), SAYI = YARIS_VAR ? DERSLER.length : DERSLER.length - 1;
   function ders(n) { return DERSLER[n - 1] || null; }
   // n. dersin kuyusu (motorun def biçimi; yarış kuyusuyla aynı alanlar)
   function kur(n) {
@@ -63,11 +65,13 @@
     atla = localStorage.getItem('hoook.ogretim') === '0';
   } catch (e) {}
   // k: save.yaris (yoksa null). Biten ders sayısı; bitti mi (ya da atlandı mı); Ranked satırı için kalan maç
-  function biten(k) { return Math.max(0, Math.min(DERSLER.length, (k && k.ders) | 0)); }
-  function bitti(k) { return api.atla || biten(k) >= DERSLER.length; }
+  function biten(k) { return Math.max(0, Math.min(SAYI, (k && k.ders) | 0)); }
+  // k.eski: yarış açıldığında ilerlemesi olan oyuncu (game.js). Dersler ona zorunlu değil: ilk yarıştan önce bir kez teklif edilir, yanıt k.teklif = 1
+  function bitti(k) { return api.atla || biten(k) >= SAYI || !!(k && k.eski && k.teklif); }
+  function teklifGerek(k) { return !!(k && k.eski) && !bitti(k); }
   var rankedAtla = typeof location !== 'undefined' && /[?&]ranked=1(&|$)/.test(location.search || '');
   function rankedKalan(k) { return rankedAtla ? 0 : Math.max(0, RANKED_MAC - Math.max(0, (k && k.mac) | 0)); }
-  var api = { DERSLER: DERSLER, SAYI: DERSLER.length, RANKED_MAC: RANKED_MAC, atla: atla, bastan: bastan, ders: ders, kur: kur, biten: biten, bitti: bitti, rankedKalan: rankedKalan };
+  var api = { DERSLER: DERSLER, SAYI: SAYI, YARIS_VAR: YARIS_VAR, teklifGerek: teklifGerek, RANKED_MAC: RANKED_MAC, atla: atla, bastan: bastan, ders: ders, kur: kur, biten: biten, bitti: bitti, rankedKalan: rankedKalan };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuOgretim = api;
 })(typeof window !== 'undefined' ? window : this);

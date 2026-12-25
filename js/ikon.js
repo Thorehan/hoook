@@ -567,6 +567,11 @@
   // attr: kök öğenin ek öznitelikleri (style, width …); sınıflar eski çizimdekiyle aynı kalır ki boy kuralları tutsun
   function cSvg(ad, boy, cls, attr) { return '<svg class="' + (cls ? cls + ' ' : '') + 'ik-c" viewBox="0 0 48 48" aria-hidden="true" focusable="false"' + (attr || '') + '><use href="#' + sembol(ad, kucukMu(boy)) + '"/></svg>'; }
   // Bir çizim adı (O): anahtarsız hâlde eski metnin kendisi, C ailesinde kavramın sembolü. o: { boy: px }
+  // v0.99.193 (Görev 94): yeni kuralların kartı (screens.js → haberAc): basılan yarım, halka, ip; tek çizim, iki görünüşte de aynı
+  var KURAL = ['<path d="M24 3h17a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4H24z" fill="#ffd36a" opacity=".16"/><path d="M22 34L35 15" stroke="#eadfc4" stroke-width="2.6" stroke-linecap="round"/><circle cx="36" cy="12" r="5.500" fill="none" stroke="#d08a45" stroke-width="3.400"/><circle cx="20" cy="37" r="5" fill="#f26a3a"/>',
+    '<path d="M24 3H7a4 4 0 0 0-4 4v34a4 4 0 0 0 4 4h17z" fill="#ffd36a" opacity=".16"/><path d="M25 33L17 22" stroke="#eadfc4" stroke-width="2.600" stroke-linecap="round" stroke-dasharray="1 5"/><path d="M9 11l7 7M16 11l-7 7" stroke="#cfc8be" stroke-width="2.800" stroke-linecap="round"/><circle cx="37" cy="12" r="5.500" fill="none" stroke="#d08a45" stroke-width="3.400"/><circle cx="28" cy="37" r="5" fill="#f26a3a"/>',
+    '<path d="M24 28V8M17 14l7-7 7 7" fill="none" stroke="#ffd36a" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/><g fill="none" stroke="#ffd36a" stroke-width="3"><circle cx="9" cy="38" r="4.500"/><circle cx="24" cy="38" r="4.500"/><circle cx="39" cy="38" r="4.500"/></g>'];
+  function kural(i) { return '<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">' + KURAL[i] + '</svg>'; }
   function al(ad, o) {
     var t = O[ad]; if (!t) return ''; o = o || {};
     if (AILE === 'c' && CO[ad]) { var bas = t.slice(4, t.indexOf('>')), c = /class="([^"]*)"/.exec(bas), w = (bas.match(/ (?:width|height)="\d+"/g) || []).join(''); return cSvg(CO[ad], o.boy, c ? c[1] : '', w); }
@@ -628,7 +633,7 @@
       '<path d="' + KALKAN + '" fill="' + z.a + '" stroke="' + C + '" stroke-width="2.4" stroke-linejoin="round"/>' +
       '<path d="M7 7.6L16 5.1l9 2.5V12H7z" fill="' + z.b + '" opacity=".6"/>' + amb + '</svg>';
   }
-  window.KuyuIkon = { svg: svg, yildizlar: yildizlar, rozet: rozet, e: e, al: al, tur: tur, turKucuk: turKucuk, kartYildiz: kartYildiz, ADLAR: Object.keys(E), eski: ESKI, aile: AILE,
+  window.KuyuIkon = { kural: kural, svg: svg, yildizlar: yildizlar, rozet: rozet, e: e, al: al, tur: tur, turKucuk: turKucuk, kartYildiz: kartYildiz, ADLAR: Object.keys(E), eski: ESKI, aile: AILE,
     kucult: kucult, c: AILE !== 'c' ? null : { ciz: cIc, ADLAR: Object.keys(CC).filter(function (a) { return a !== '_k'; }), KUCUK: Object.keys(CC._k), CAD: CAD, CO: CO, CTUR: CTUR, O: O, VAR: function (a) { return !!(P[a] || E[a] || D[a]); }, TUR: [TUR_D, TUR_E, TUR_IK] } }; // c: tools/takim-test.js ve vitrin/simgeler.html
   // v0.99.82 (Aşama 4): oyun ekranındaki data-ik düğmeleri (duraklat, Devam et, Baştan başla, Ana menü, Geri) D çizgisiyle, ?eski=oyun eskisi
   var OYUN4 = !(typeof window !== 'undefined' && window.KuyuGorunum && window.KuyuGorunum.oyunEski);

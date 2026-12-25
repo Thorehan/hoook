@@ -64,7 +64,7 @@ function kuralTesti() {
   }
   ok(son.every(x => x[0] > 3000 && x[1] === null), 'dürüst ama 3000 üstü anlık hız kabul edilir: ' + JSON.stringify(son));
   { const h = (mod, v) => AG.makul(mod, { T: 20, m: 200, maxVy: v, won: false, bitisT: null, sondu: false, sonduT: null }, { T: 19.5, m: 195 }, 20.4, 1625);
-    ok(h('tirman', 3700) === null && h('tirman', 5001) === 'hiz' && h('tirman', 2 * 3700) === 'hiz' && h('yaris', 3001) === 'hiz' && h('su', 3001) === 'hiz' && h('otuz', 9001) === 'hiz', 'olanaksız hız reddedilir; öbür modların sınırı aynı'); }
+    ok(h('tirman', 3700) === null && h('tirman', 5001) === 'hiz' && h('tirman', 2 * 3700) === 'hiz' && h('yaris', 3700) === null && h('yaris', 5001) === 'hiz' && h('su', 3700) === null && h('su', 5001) === 'hiz' && h('otuz', 9001) === 'hiz', 'olanaksız hız reddedilir; Yarış ve Sudan Kaç\'ta da 5000 (hız 2)'); }
   ok(fark === 0, '3000 oda tohumunda sunucunun çizgisi oyundaki kuyunun çizgisiyle aynı (' + fark + ' fark)');
   ok(alt > 0 && red === 0 && kacan === 0, '3000 kuyuda tam çizgide biten geçer, 1 m altında biten reddedilir (' + alt + ' kuyuda çizgi 1625 m altında; ' + red + ' yanlış ret, ' + kacan + ' kaçan)');
   let f2 = 0; for (const by of [100, 579, 3000]) for (let t = 1; t <= 300; t++) if (Y.odaCizgi(t * 7919, by) !== KAP.parkur('tirman', KAP.havuzTohum('tirman', KAP.rng(t * 7919)), 0, null, null, by).bitisM) f2++;
@@ -337,8 +337,8 @@ async function baytTesti() {
   // online kilidi
   const eskiW = global.window, yol = require.resolve('../js/online.js');
   const dene = g => { global.window = { KuyuGorunum: g }; delete require.cache[yol]; const O = require('../js/online.js'); return { r: O.rankedAcik() + ',' + O.acik(), O }; };
-  ok(dene({ yaris: false, kanca: false }).r === 'false,true' && dene({ yaris: false, kanca: true }).r === 'false,false', 'anahtar kapalı: Ranked kimliği yok, online eskisi gibi');
-  const d = dene({ yaris: true, kanca: true }); ok(d.r === 'true,false', '?yaris=2: yalnız Ranked kimliği açık, skor ve ölçüm kapalı');
+  ok(dene({ yaris: false, kanca: false }).r === 'false,true' && dene({ yaris: false, kanca: true, kuralDeneme: true }).r === 'false,false' && dene({ yaris: false, kanca: true }).r === 'false,true', 'anahtar kapalı: Ranked kimliği yok; online yalnız ayrı kayıtlı denemede kapalı');
+  const d = dene({ yaris: true, kanca: true, kuralDeneme: true }); ok(d.r === 'true,false', '?yaris=2: yalnız Ranked kimliği açık, skor ve ölçüm kapalı');
   const red = p => p.then(() => false, () => true);
   ok(await red(d.O.oturum()) && await red(d.O.gonder({}, 'g-2026-12-21', 'x', 1, 1)), '?yaris=2: normal oturum ve skor gönderimi yine reddedilir');
   global.window = eskiW; delete require.cache[yol];

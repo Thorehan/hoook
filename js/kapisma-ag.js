@@ -26,7 +26,9 @@
   // hiz.tirman (v0.99.180): dürüst koşu 3000'i ara sıra geçiyordu (2000 kuyu, 6500 koşu: 12 haksız ret, en yüksek 3700). Bu gerçek hız değil, tek karelik
   // yer değiştirme: Çıra halkanın içinden ip boyu çemberine (MIN_LEN) ya da tahta köşesinden dışarı itilir. Fizikten çıkan üst sınır: halkada
   // (MAXV × 1,25 + MIN_LEN ÷ DT) × 0,97 ≈ 4190, köşede ≈ 4600. Hileye karşı asıl koruma bu değil: tirmanis (yarım sn), tirmanHiz ve RANKED.hizUst.
-  var UST = { hiz: { otuz: 9000, tirman: 5000, diger: 3000 }, tirmanis: { otuz: 320, diger: 170 }, tepe: 6, tirmanHiz: 110 }; // tirmanHiz (v0.99.111): tırmanmada en kısa bitiş = uzunluk ÷ 110 m/sn (ölçülen en hızlı ~56 m/sn'nin 2 katı)
+  // diger 5000 (v0.99.193): hız 2'de aynı tek karelik itiş Yarış ve Sudan Kaç'ta da 3000'i geçiyor (800 dürüst koşuda 6 haksız ret, en yüksek 3369; bugünkü
+  // kuralla en yüksek 2004). Worker bu dosyayla, yeni kurallar açılmadan ÖNCE dağıtılır (docs/kural-acma.md).
+  var UST = { hiz: { otuz: 9000, tirman: 5000, diger: 5000 }, tirmanis: { otuz: 320, diger: 170 }, tepe: 6, tirmanHiz: 110 }; // tirmanHiz (v0.99.111): tırmanmada en kısa bitiş = uzunluk ÷ 110 m/sn (ölçülen en hızlı ~56 m/sn'nin 2 katı)
   var MODLAR = ['yaris', 'otuz', 'su'];         // arkadaş odasının modları (değişmez)
   // v0.99.111 (Görev 39): tırmanma yarışı yalnız genel eşleşmede (?yaris=2 deneme oyuncuları birbiriyle; ayrı kuyruk). Kuyruk ve eşleşme
   // odası ESLESME_MODLAR'ı kabul eder; arkadaş odasında yok. Protokol aynı (3): eski sunucu "tirman" aramasını "gecersiz" diye reddeder,

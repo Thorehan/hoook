@@ -347,7 +347,7 @@
   if (typeof module !== 'undefined' && module.exports) { module.exports = saf; return; }
   // Deneme modlarında (?kanca, ?hiz, ?yaris, ?pilot) kapalı: oradaki kayıt bu oyunun asıl kaydı değil. Mağaza paketinde yalnız giriş eklentisi varken (Görev 90)
   // VERI (v0.99.177, Görev 80): pakette giriş kapalıyken yalnız misafirin çevrimiçi verisini silme
-  var G = root.KuyuGorunum || {}, PAKET = !!(root.KuyuPaket && root.KuyuPaket.yerel), TEMEL = !!(!G.kanca && !(root.KuyuPilot && root.KuyuPilot.ACIK) && root.KuyuOnline && root.KuyuOnline.ic),
+  var G = root.KuyuGorunum || {}, PAKET = !!(root.KuyuPaket && root.KuyuPaket.yerel), TEMEL = !!(!G.kuralDeneme && !(root.KuyuPilot && root.KuyuPilot.ACIK) && root.KuyuOnline && root.KuyuOnline.ic),
     KOPRU = (PAKET && root.KuyuGirisKopru) || null,
     ACIK = TEMEL && !!G.giris && (!PAKET || !!KOPRU), VERI = TEMEL && PAKET && !ACIK;
   root.KuyuHesap = { ACIK: ACIK }; if (VERI) root.KuyuHesap.VERI = true; if (!ACIK && !VERI) return;

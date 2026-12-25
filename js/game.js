@@ -11,9 +11,10 @@
   if (window.KuyuPilot && window.KuyuPilot.ACIK) HY = null; // v0.99.92: pilotta bölüm hayaleti yok (gerçek 'kuyu.hayalet' kaydına yazılmaz)
   // v0.99.105 (Görev 34, docs/kanca2.md): kanca 2 denemesi (?kanca=2, js/gorunum.js). Kendi kaydı var ('kuyu.kanca2', ilk açılışta gerçek
   // kaydın kopyası); gerçek kayda ve hayaletlere yazılmaz, sunucuya hiçbir şey gitmez (js/online.js → kancaAcik).
-  var K2 = !!E.K2_ACIK, HK_KEY = K2 ? 'kuyu.kanca2.hayalet' : 'kuyu.hayalet';
+  // v0.99.193: ayrı kayıt K2D'ye bakar (KuyuGorunum.kuralDeneme; bugün K2 ile aynı).
+  var K2 = !!E.K2_ACIK, K2D = K2 && !!(window.KuyuGorunum && window.KuyuGorunum.kuralDeneme), HK_KEY = K2D ? 'kuyu.kanca2.hayalet' : 'kuyu.hayalet';
   var H2 = !!E.H2_ACIK, H2_KURTAR = '#bfe6ee'; // v0.99.108 (Görev 36, docs/hiz2.md): hız 2 denemesi (?hiz=2); kanca 2 de açıktır
-  if (K2) HY = null;
+  if (K2D) HY = null;
   var $ = function (id) { return document.getElementById(id); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -29,7 +30,7 @@
   // gerçek kayda ('kuyu.v2'), hayalete ve cüzdana dokunmaz. Kayıt taşımaları pilotta çalışmaz (hikayeV en günceliyle başlar).
   var PILOT = window.KuyuPilot && window.KuyuPilot.ACIK ? window.KuyuPilot : null;
   var KEY = PILOT ? PILOT.ANAHTAR : 'kuyu.v2', ASIL_KEY = KEY;
-  if (K2) {
+  if (K2D) {
     KEY = PILOT ? 'kuyu.kanca2.pilot' : 'kuyu.kanca2';
     try { if (!localStorage.getItem(KEY) && localStorage.getItem(ASIL_KEY)) localStorage.setItem(KEY, localStorage.getItem(ASIL_KEY)); } catch (e) {}
   }
@@ -2821,7 +2822,7 @@
   }
 
   // Kanca 2 işareti: oyun ekranının dibinde küçük, sakin etiket (dokunuşu engellemez); açılışta sürümün yanında
-  if (K2) (function () {
+  if (K2D) (function () {
     var im = $('kanca2Im'), ad = dl(window.KuyuGorunum && window.KuyuGorunum.yaris ? 'deneme: tırmanma yarışı' : H2 ? 'deneme: hız 2' : 'deneme: kanca 2'); if (im) { im.textContent = ad; im.hidden = false; }
     document.querySelectorAll('.ek-surum').forEach(function (e) { e.textContent += ' · ' + ad; });
   })();
@@ -3555,8 +3556,16 @@
   // Maçta duraklat yok (iki tarafın saati aynı): duraklat düğmesi "Maçtan çık?" sorar, çıkan yenilir (ranked'de giriş altını gider).
   // Rakip yalnız konum akışından soluk çizilir (karakterin silik hattı; efekt, ses, titreşim yok); maç kuralları js/kapisma.js'de.
   var KAP = window.KuyuKapisma || null, kap = null, kapAyar = null;
-  var OGR = window.KuyuGorunum && window.KuyuGorunum.yaris ? window.KuyuOgretim || null : null; // v0.99.112: öğretim yolu, yalnız ?yaris=2
-  if (OGR && OGR.bastan && save.yaris) { save.yaris.ders = 0; persist(); } // ?ogretim=1: baştan
+  // v0.99.112: öğretim yolu, yalnız ?yaris=2; v0.99.193: yeni kurallar herkeste geçerliyken haber kartının "Dersleri gör" düğmesi için de
+  var YARIS = !!(window.KuyuGorunum && window.KuyuGorunum.yaris), HABER = !!(window.KuyuGorunum && window.KuyuGorunum.haber) && !PILOT;
+  var OGR = YARIS || HABER ? window.KuyuOgretim || null : null;
+  function ilerlemis() { return Object.keys(save.best || {}).length > 0 || save.maxLevel > 1 || !!(save.endless && save.endless.meters > 0) || !!save.daily || !!save.haftalik || !!(save.kapisma && save.kapisma.mac > 0); }
+  // eski: yarış ilk görüldüğünde ilerlemesi olan oyuncu; dersler ona kendiliğinden açılmaz (js/ogretim.js → teklifGerek)
+  if (OGR && YARIS && (!save.yaris || save.yaris.eski == null)) yarisKayit().eski = ilerlemis() ? 1 : 0;
+  if (OGR && OGR.bastan && save.yaris) { save.yaris.ders = 0; save.yaris.eski = 0; save.yaris.teklif = 0; persist(); } // ?ogretim=1: yeni oyuncu gibi baştan
+  // Kuralın değiştiğini söyleyen kart yalnız eski oyuncuya, bir kez; ilerlemesi olmayan zaten yeni kuralla başlar (işaret kayda sonraki yazışta girer)
+  function kuralHaber() { if (!HABER || save.seen.kural) return false; if (ilerlemis()) return true; save.seen.kural = 1; return false; }
+  kuralHaber();
   if (KAP && KAP.MAKARA) KAP.MAKARA.acik = MAKARA_YAYIN; // v0.99.57: Sarnıç bayrağından ayrıldı
   if (KAP && KAP.OTUZ) KAP.OTUZ.acik = !/[?&]otuz=eski(&|$)/.test(location.search); // v0.99.55: 30 Saniye puan kuralı varsayılan (Törehan 07/12); ?otuz=eski karşılaştırma
   function otuzYeni(ag) { return ag ? ag.kural === 'puan' : !!(KAP && KAP.OTUZ && KAP.OTUZ.acik); } // ağ maçı: sunucunun bildirdiği oda kuralı (protokol 2) // v0.99.53: makara Yarış ve 30 Saniye'de (176'yı geçene), bayrak arkasında
@@ -4241,6 +4250,7 @@
     if (s && !kap.macSay) { // bir kez: ödül (deneme kaydı) ve sayaç
       kap.macSay = true;
       kap.agOdul = window.KuyuYaris.odulVer(yarisKayit(), todayKey(), s.neden === 'terk' && s.kazanan === 'rakip' ? 'terk' : s.kazanan === 'oy' ? 'galip' : s.kazanan === 'berabere' ? 'berabere' : 'yenik', kap.ag.ranked, PASS ? PASS.kapismaKat : function () { return 1; }); // v0.99.113
+      if (!K2D && kap.agOdul) EKO.kazan(save, kap.agOdul); // v0.99.193: yarış deneme olmaktan çıkınca ödül gerçek cüzdana; ?yaris=2 denemesinde yalnız sayaç
       if (OD) kap.odulYeni = (kap.odulYeni || []).concat(OD.macYaz(save, { canli: kap.ag.canli === true, kazandi: s.kazanan === 'oy', neden: s.neden, bitti: a.status === 'won' && a.bitisT != null, sure: a.bitisT, // v0.99.118: başarımlar
         donus: M.oy.donus, seri: (M.oy.s.h2Say && M.oy.s.h2Say.seri) | 0 }));
       persist();
@@ -4261,7 +4271,7 @@
     $('kart').innerHTML =
       kapBas(dl(ber ? 'Berabere' : ben ? 'Kazandın!' : 'Kaybettin'), dl(KAP_AD.tirman) + (kap.ag.ranked ? ' · ' + dl('Ranked') : ''), nd) +
       '<div class="kap-satirlar">' + satir('sen', dl('Sen'), a, ben) + satir('rakip', adBdi(ad), s.rakip, s.kazanan === 'rakip') + '</div>' +
-      (kap.agOdul ? '<div class="kap-altin arti">' + IKS('atesbocegi') + '<b>' + dl('+{n} ateşböceği', { n: kap.agOdul }) + '</b><small>' + dl('deneme') + '</small></div>' : '') + yarisOdulHtml() + yarisRankHtml() +
+      (kap.agOdul ? '<div class="kap-altin arti">' + IKS('atesbocegi') + '<b>' + dl('+{n} ateşböceği', { n: kap.agOdul }) + '</b>' + (K2D ? '<small>' + dl('deneme') + '</small>' : '') + '</div>' : '') + yarisOdulHtml() + yarisRankHtml() +
       kapDugmeler('<button type="button" class="ana buyuk genis" id="yenidenBtn">' + dl('Yeniden') + '</button>' +
       '<div class="dur-iki"><button type="button" id="menuDonBtn">' + dl('Çık') + '</button></div>');
     kapGoster();
@@ -4285,13 +4295,13 @@
     $('kart').innerHTML =
       kapBas(dl(gecti ? (son ? 'Öğretim bitti' : 'Tamam!') : s.neden === 'terk' ? 'Çıktın' : 'Süre doldu'), dl('Öğretim {a}/{b}', { a: n, b: OGR.SAYI }) + ' · ' + dl(DR.ad)) +
       (DR.sure && gecti ? '<div class="kap-satirlar"><div class="kap-satir sen"><b>' + dl('Süren') + '</b><span>' + sureYazi(s.oy.bitisT) + '</span></div></div>' : '') +
-      (gecti && son ? '<p class="ag-rovans">' + dl('Tırmanma yarışı açıldı.') + '</p>' : '') +
-      kapDugmeler('<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (!gecti ? dl('Yeniden') : son ? dl('Yarışa geç') : dl('Sıradaki: {ad}', { ad: dl(OGR.ders(n + 1).ad) })) + '</button>' +
-      '<div class="dur-iki">' + (gecti ? '<button type="button" id="yenidenBtn">' + dl('Yeniden') + '</button>' : '') + '<button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button></div>');
+      (gecti && son && YARIS && !yk.eski ? '<p class="ag-rovans">' + dl('Tırmanma yarışı açıldı.') + '</p>' : '') +
+      kapDugmeler('<button type="button" class="ana buyuk genis" id="sonrakiBtn">' + (!gecti ? dl('Yeniden') : son ? dl(YARIS ? 'Yarışa geç' : 'Ana menü') : dl('Sıradaki: {ad}', { ad: dl(OGR.ders(n + 1).ad) })) + '</button>' +
+      '<div class="dur-iki">' + (gecti ? '<button type="button" id="yenidenBtn">' + dl('Yeniden') + '</button>' : '') + (gecti && son && !YARIS ? '' : '<button type="button" id="menuDonBtn">' + dl('Ana menü') + '</button>') + '</div>');
     kapGoster();
-    $('menuDonBtn').onclick = function () { goHome(); };
+    if ($('menuDonBtn')) $('menuDonBtn').onclick = function () { goHome(); };
     if (gecti) $('yenidenBtn').onclick = function () { yarisDers(n); };
-    $('sonrakiBtn').onclick = function () { if (!gecti) yarisDers(n); else if (!son) yarisDers(n + 1); else { if (window.KuyuScreens && window.KuyuScreens.girisErtele) window.KuyuScreens.girisErtele(); goHome(); if (window.KuyuScreens && window.KuyuScreens.tablo) window.KuyuScreens.tablo(); } }; // v0.99.113: günlük giriş penceresi ana ekrana sonraki gelişte
+    $('sonrakiBtn').onclick = function () { if (!gecti) yarisDers(n); else if (!son) yarisDers(n + 1); else if (!YARIS) goHome(); else { if (window.KuyuScreens && window.KuyuScreens.girisErtele) window.KuyuScreens.girisErtele(); goHome(); if (window.KuyuScreens && window.KuyuScreens.tablo) window.KuyuScreens.tablo(); } }; // v0.99.113: günlük giriş penceresi ana ekrana sonraki gelişte
     $('sonrakiBtn').focus({ preventScroll: true });
   }
 
@@ -5786,6 +5796,8 @@
     // v0.99.42 arkadaş odası (js/arkadas.js): oda iletisi maça; maçta mı; ana menüye dönüş; karakter görünümü ve ilerleme
     kapAgIleti: function (m) { return kapAgIleti(m); },
     kapOlay: function (tur, sn) { kapOlay(tur, sn); }, // v0.99.61 (js/canli.js)
+    kuralHaber: kuralHaber, kuralGordu: function () { save.seen.kural = 1; persist(); }, // v0.99.193: haber kartı
+    yarisTeklif: function () { yarisKayit().teklif = 1; persist(); }, // v0.99.193: eski oyuncu ders teklifini yanıtladı
     yarisDers: OGR ? function (n) { ac(); yarisDers(n); } : null, // v0.99.112: öğretim yolu (n yoksa sıradaki ders)
     yarisCanli: function (ranked) { ac(); yarisCanli(ranked === true); }, // v0.99.111: canlı tırmanma: ısınma koşusu + sıra (js/screens.js, js/canli.js)
     kapAgMacta: function () { return !!(kap && kap.ag && mode === 'kapisma' && !$('oyunEkrani').hidden); },
@@ -5947,7 +5959,7 @@
     sfx: SFX
   };
   // Kanca 2'de yedek gerçek kayıttan alınır (deneme kaydı yedek koduyla gerçek kayda taşınmasın)
-  if (K2) (function () {
+  if (K2D) (function () {
     var al = window.KuyuGame.yedekAl;
     window.KuyuGame.yedekAl = function () { var asil = null; try { asil = localStorage.getItem(ASIL_KEY); } catch (e) {} return asil ? 'KUYU1.' + btoa(unescape(encodeURIComponent(asil))) : al(); };
   })();

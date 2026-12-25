@@ -65,7 +65,7 @@
   // v0.99.105 (Görev 34): kanca 2 denemesinde (?kanca=2, Node'da KANCA=2) online bütünüyle kapalı: skor, ölçüm, giriş, tablo, oda ve
   // canlı eşleşme yok; bekleyen kuyruklara da yazılmaz. Adres ve ayar ne olursa olsun geçerli; getir() ikinci kilit.
   function kancaAcik() {
-    if (typeof window !== 'undefined') return !!(window.KuyuGorunum && window.KuyuGorunum.kanca);
+    if (typeof window !== 'undefined') return !!(window.KuyuGorunum && window.KuyuGorunum.kuralDeneme);
     return typeof process !== 'undefined' && !!process.env && (process.env.KANCA === '2' || process.env.HIZ === '2'); // hız 2 (v0.99.108) kanca 2'yi açar
   }
   var kapali = false; // v0.99.141 (js/hesap.js): çıkış ve silme sürerken bu sayfadan başka çevrimiçi iş başlamaz (silinen satırlar geri yazılmasın)

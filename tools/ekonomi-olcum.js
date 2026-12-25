@@ -10,6 +10,13 @@ const G = require('../js/gen.js');
 const EKO = require('../js/ekonomi.js');
 const GOREV = require('../js/gorevler.js');
 const C = E.CFG;
+// Tırmanma yarışı ödülü: maç/gün ve kazanma oranı → ateşböceği/gün (js/yaris.js odulVer, 200 gün ortalaması; berabere yok)
+function yarisOdul() {
+  const Y = require('../js/yaris.js'), kat = require('../js/pass.js').kapismaKat, r = rng(94);
+  const gunluk = (mac, oran, ranked) => { let top = 0; for (let g = 0; g < 200; g++) { const k = {}; for (let i = 0; i < mac; i++) top += Y.odulVer(k, 'g' + g, r() < oran ? 'galip' : 'yenik', ranked, kat); } return Math.round(top / 200); };
+  return ['Tırmanma yarışı ödülü (yarısını kazanan oyuncu; ayraçta hepsini kazanan):'].concat([false, true].map(R => '  ' + (R ? 'Ranked ' : 'Sıradan') + ': ' + [3, 5, 10, 20].map(m => m + ' maç +' + gunluk(m, 0.5, R) + ' (' + gunluk(m, 1, R) + ')').join(' · ')));
+}
+if (process.env.YARIS_ODUL) { yarisOdul().forEach(s => console.log(s)); process.exit(0); }
 function rng(seed) { let x = seed >>> 0 || 1; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
 const step = (s, sec, u) => { for (let i = 0; i < Math.round(sec / C.DT) && s.status === 'play'; i++) { E.step(s); if (u && u()) return; } };
 function bekle(s, f, a) { if (!a.bekle) return a; if (a.k2) return E.k2BekleKos(s, a); const son = s.t + C.BEKLE_SN; while (s.status === 'play') { E.step(s); a = E.aim(s, f); if (!a.bekle || s.t >= son || s.p.y - s.p.py >= 0) break; } return a; }
@@ -105,3 +112,5 @@ for (const [ad, tarz, p, ates] of PROFIL) {
 }
 console.log(`Dolap: ${fiyatlar.length} satılık ürün (en ucuz ${fiyatlar[0]}, en pahalı ${fiyatlar[fiyatlar.length - 1]}, hepsi ${dolapToplam}) + ${EKO.KATALOG.filter(i => i.isik).length} ışık ödülü; başarımlar bir kez ${basarimToplam}`);
 console.log(`Özet: tipik gün ortalama oyuncu ~${gunler[1]} ateşböceği (yeni ~${gunler[0]}, avcı ~${gunler[2]}, akışla ~${gunler[3]})`);
+// Tırmanma yarışının maç ödülü (v0.99.193, Görev 94): yarış deneme olmaktan çıkınca cüzdana eklenen; günün 6. maçından sonra yarım, 11.'den sonra beşte bir. Yalnız bu satırlar: YARIS_ODUL=1
+for (const satir of yarisOdul()) console.log(satir);

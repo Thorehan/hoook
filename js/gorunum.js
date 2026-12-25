@@ -93,5 +93,8 @@
     document.documentElement.classList.add('takim');
     document.write('<link rel="stylesheet" href="css/takim.css' + (sv ? '?v=' + sv[1] : '') + '" onerror="KuyuGorunum.takim=false;document.documentElement.classList.remove(\'takim\')">');
   }
-  window.KuyuGorunum = { takim: takim, eski: eski, afis: afis, oyunEski: oyunEski, cila: cila, kanca: kanca, suzul: suzul, hiz: hiz, h2: h2, yaris: yaris, isaret: isaret, giris: giris };
+  // v0.99.193 (Görev 94): kuralDeneme: ayrı kayıt, "deneme" etiketi, çevrimiçi kilidi ve deneme ödülü buna bakar (game, online, canli, hesap); bugün kanca 2'nin
+  // kendisi, yeni kurallar herkese açılınca yalnız ?yaris=2. haber: kurallar asıl oyunda geçerliyken eski oyuncuya bir kez çıkan kart (screens.js → haberBak).
+  var kuralDeneme = kanca, haber = hiz && !kuralDeneme;
+  window.KuyuGorunum = { takim: takim, eski: eski, afis: afis, oyunEski: oyunEski, cila: cila, kanca: kanca, suzul: suzul, hiz: hiz, h2: h2, yaris: yaris, kuralDeneme: kuralDeneme, haber: haber, isaret: isaret, giris: giris };
 })();

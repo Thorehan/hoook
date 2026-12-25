@@ -39,10 +39,16 @@ ok(OG.kur(0) === null && OG.kur(8) === null, 'geçersiz ders yok');
 // 4. ilerleme ve kilit
 ok(OG.biten(null) === 0 && !OG.bitti(null) && !OG.bitti({ en: 50, kos: 9 }) && !OG.bitti({ ders: 6 }) && OG.bitti({ ders: 7 }), 'yarış 7 dersten sonra açılır (eski deneme kaydı da öğretimden başlar)');
 ok(OG.rankedKalan(null) === 3 && OG.rankedKalan({ mac: 1 }) === 2 && OG.rankedKalan({ mac: 9 }) === 0, 'Ranked satırı: 3 maç');
+// 4b. eski oyuncu (v0.99.193, Görev 94): dersler zorunlu değil, ilk yarıştan önce bir kez teklif; yarış kapalıyken 6 ders
+ok(OG.teklifGerek({ eski: 1 }) && OG.teklifGerek({ eski: 1, ders: 3 }) && !OG.bitti({ eski: 1 }), 'eski oyuncu: teklif gerekir'); ok(!OG.teklifGerek(null) && !OG.teklifGerek({ eski: 0 }) && !OG.teklifGerek({ eski: 1, ders: 7 }), 'teklif: yeni oyuncuda ve dersleri bitirende yok');
+ok(OG.bitti({ eski: 1, teklif: 1 }) && !OG.teklifGerek({ eski: 1, teklif: 1, ders: 2 }) && !OG.bitti({ eski: 0, teklif: 1 }), 'yanıttan sonra yarış açık, bir daha sorulmaz; yeni oyuncuda yanıt dersleri atlatmaz');
+{ const yuk = yaris => { const w = { KuyuYaris: YR, KuyuGorunum: { yaris } }; new Function('window', 'module', lf('js/ogretim.js'))(w, undefined); return w.KuyuOgretim; }, a = yuk(false), b = yuk(true); ok(a.SAYI === 6 && a.bitti({ ders: 6 }) && !a.YARIS_VAR && a.ders(6).ad === 'Akış' && b.SAYI === 7 && !b.bitti({ ders: 6 }), 'yarış kapalıyken 6 ders (yarış sözü yok), açılınca yedincisi kalır'); }
 // 5. bağlantılar ve sözlük
 const G = lf('js/game.js'), S = lf('js/screens.js'), H = lf('index.html'), EN = lf('js/dil/en.js');
-ok(/OGR = window\.KuyuGorunum && window\.KuyuGorunum\.yaris \? window\.KuyuOgretim/.test(G) && /OGR = window\.KuyuGorunum && window\.KuyuGorunum\.yaris \? window\.KuyuOgretim/.test(S), 'anahtar kapalıyken (?yaris yok) öğretim modülü hiç kullanılmaz');
+ok(/OGR = YARIS \|\| HABER \? window\.KuyuOgretim/.test(G) && /OGR = window\.KuyuGorunum && window\.KuyuGorunum\.yaris \? window\.KuyuOgretim/.test(S), 'anahtar kapalıyken (?yaris yok) öğretim modülü hiç kullanılmaz');
 ok(H.includes('js/ogretim.js?v=') && lf('sw.js').includes("'js/ogretim.js'") && H.indexOf('js/ogretim.js') > H.indexOf('js/yaris.js'), 'sayfa ve servis çalışanı listesi');
+ok(/if \(OGR && YARIS && \(!save\.yaris \|\| save\.yaris\.eski == null\)\) yarisKayit\(\)\.eski = ilerlemis\(\) \? 1 : 0;/.test(G) && /!\(save\(\)\.yaris && save\(\)\.yaris\.eski\)\) \{ home\(true\);/.test(S), 'açılışta kendiliğinden ders yalnız yeni oyuncuda');
+for (const m of ['Kısa dersler yarışın kurallarını gösterir. Atlarsan dersler burada, Yarışma sekmesinde kalır.', 'Derslere başla', 'Atla, yarışa geç', 'Dersler {a}/{b}']) ok(S.includes("'" + m + "'") && EN.includes("'" + m + "'"), 'teklif metni iki dilde: ' + m);
 const metin = []; OG.DERSLER.forEach(d => { metin.push(d.ad, d.kural); d.yazi.forEach(y => metin.push(y[2])); });
 metin.push('Öğretim {a}/{b}', 'Öğretim bitti', 'Tamam!', 'Tırmanma yarışı açıldı.', 'Yarışa geç', 'Sıradaki: {ad}', 'Ranked: {n} maç sonra', 'Ranked: yakında', 'Devam et', 'Başla', 'Yeniden', 'Ana menü', 'Süren', 'Çıktın', 'Süre doldu');
 for (const m of metin) ok(EN.includes("'" + m + "': "), 'sözlükte yok: ' + m);

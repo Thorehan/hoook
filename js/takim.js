@@ -65,6 +65,7 @@
     kutuKatman: { esc: true, kapat: function () { $($('kutuSahne').classList.contains('acik') ? 'kutuTamam' : 'kutuSahne').click(); }, karartma: false, kur: kutuKur }, // kapalı kutuda önce açar: içindeki görülsün
     altinKatman: { esc: true, kapat: function () { $('altinTamam').click(); }, karartma: false, kur: function (k) { odulHalka(k.querySelector('.altin-buyuk'), 'altin'); } },
     sezonKatman: { esc: true, kapat: function () { $('sezonKapat').click(); }, karartma: false }, // ödül kapatınca da verilir (sezonAl)
+    kuralKatman: { esc: true, kapat: function () { window.KuyuScreens.kuralKapat(); }, karartma: false }, // v0.99.193: yeni kural kartı ve ders teklifi
     secimKatman: { esc: true, kapat: function () { $('secimKapat').click(); }, karartma: false }, // harcama: yanlış dokunuş kapatmasın
     passKatman: { esc: true, kapat: function () { $('passKilitTamam').click(); }, karartma: false, kur: function (k) { if (!k.dataset.abone) $('passKilitTamam').className = 'ana'; } }, // bilgi penceresi: karartmayı screens.js dinler; satın alma hâlleri yalnız ?abone=1 (js/magaza-ekran.js)
     yedekKatman: { kapat: function () { $('yedekKapat').click(); }, karartma: function () { return !$('yedekKod').value; } },

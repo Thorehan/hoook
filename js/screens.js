@@ -447,7 +447,7 @@
   $('ekTanitim').addEventListener('click', function () {
     G.unlockAudio();
     if (introStage === 1) introDay();
-    else if (introStage === 2 && performance.now() - dayStart > 500) { introStage = 0; if (OGR && !OGR.atla && !OGR.biten(save().yaris)) { home(true); show('ekAna'); G.yarisDers(); } else home(); } // v0.99.112: ?yaris=2 ile ilk giriş öğretime düşer (günlük giriş penceresi dersten sonra, ana ekranda)
+    else if (introStage === 2 && performance.now() - dayStart > 500) { introStage = 0; if (OGR && !OGR.atla && !OGR.biten(save().yaris) && !(save().yaris && save().yaris.eski)) { home(true); show('ekAna'); G.yarisDers(); } else home(); } // v0.99.112: ?yaris=2 ile ilk giriş öğretime düşer; v0.99.193: yalnız yeni oyuncu (günlük giriş penceresi dersten sonra, ana ekranda)
   });
 
   // ---------- ana menü ----------
@@ -517,9 +517,36 @@
     show('ekAna');
     homeSonra();
   }
+  // ---------- yeni kuralların kartı ve ders teklifi (v0.99.193, Görev 94; docs/kural-acma.md) ----------
+  // Tek pencere, iki içerik. Haber: ilerlemesi olan oyuncuya, kurallar herkeste değişince bir kez. Teklif: eski oyuncu ilk tırmanma yarışına girerken bir kez.
+  // Bugün (kanca 2 ve yarış denemeyken) haber hiç çıkmaz; ikisi de kapalıyken pencere kurulmaz.
+  var GOR = window.KuyuGorunum || {}, kuralTur = '';
+  if (GOR.haber || OGR) {
+    document.body.insertAdjacentHTML('beforeend', '<div class="katman-ust pano" id="kuralKatman" hidden role="dialog" aria-modal="true" aria-labelledby="kuralBaslik"><div class="kart kural-kart"><h2 class="pano-tabela" id="kuralBaslik"></h2>' +
+      '<ul class="kural-liste" id="kuralListe"></ul><p class="pano-bilgi" id="kuralMetin"></p><button type="button" class="ana buyuk genis g-dugme" id="kuralTamam"></button><button type="button" class="genis pano-dugme krem" id="kuralIkinci"></button></div></div>');
+    $('kuralTamam').addEventListener('click', function () { if (kuralTur === 'haber') kuralKapat(); else if (kuralTur) teklifYanit(true); });
+    $('kuralIkinci').addEventListener('click', function () { if (kuralTur === 'haber') { kuralKapat(); G.yarisDers(); } else if (kuralTur) teklifYanit(false); });
+  }
+  function kuralAc(tur, baslik, metin, bir, iki) {
+    kuralTur = tur; $('kuralBaslik').textContent = tx(baslik); $('kuralMetin').textContent = metin ? tx(metin) : ''; $('kuralMetin').hidden = !metin; $('kuralListe').hidden = tur !== 'haber';
+    $('kuralListe').innerHTML = tur !== 'haber' ? '' : ['Bastığın yanda, yukarıdaki halkaya tutunursun.', 'O yanda halka yoksa atış boşa gider. Aşağıya atış yok.', 'Üç TAM üst üste seni fırlatır.'].map(function (m, i) {
+      return '<li>' + IK.kural(i) + '<span>' + tx(m) + '</span></li>'; }).join('');
+    $('kuralTamam').textContent = tx(bir); $('kuralIkinci').textContent = tx(iki);
+    pencereAc('kuralKatman'); $('kuralTamam').focus({ preventScroll: true });
+  }
+  function haberAc() { if (G.kuralHaber()) kuralAc('haber', 'Kanca değişti', '', 'Tamam', 'Dersleri gör'); }
+  // kapatmak: haber görülmüş sayılır; teklifte yanıt değildir, bir sonraki "Başla"da yeniden sorulur
+  function kuralKapat() { if (kuralTur === 'haber') G.kuralGordu(); kuralTur = ''; pencereKapat('kuralKatman'); }
+  function teklifYanit(ders) { G.yarisTeklif(); kuralKapat(); if (ders) G.yarisDers(); else yarisKos(); }
+  function yarisKos() { G.startKapisma('tirman', null, null, { deneme: true, ara: false }); }
+  function yarisBas() {
+    if (OGR && OGR.teklifGerek(save().yaris)) kuralAc('teklif', 'Tırmanma yarışı', 'Kısa dersler yarışın kurallarını gösterir. Atlarsan dersler burada, Yarışma sekmesinde kalır.', 'Derslere başla', 'Atla, yarışa geç');
+    else if (OGR && !OGR.bitti(save().yaris)) G.yarisDers(); else yarisKos();
+  }
   var girisErtelendi = false; // v0.99.113: öğretimden Yarışma'ya ilk geçişte günlük giriş penceresi araya girmez; ana ekrana sonraki gelişte açılır
   function homeSonra() {
     if (girisErtelendi) { girisErtelendi = false; return; }
+    if (G.kuralHaber && G.kuralHaber()) SIRA.pencere('kural', haberAc, anada); // v0.99.193: sıranın başında; günlük giriş ve ödüller kapanınca gelir
     // günlük giriş: bugün alınmadıysa ana menüye ilk gelişte bir kez göster
     var gd = G.giris();
     if (gd.hazir && girisSorulan !== G.dailyInfo().key) { girisSorulan = G.dailyInfo().key; SIRA.pencere('giris', openGiris, anada); }
@@ -754,7 +781,7 @@
   $('kapSeritRanked').addEventListener('click', kapRanked);
   // v0.99.110 (Görev 38, docs/yaris.md): tırmanma yarışı denemesi, yalnız ?yaris=2 açıkken; tek başına koşu (ücret, kayıt ve ölçüm yok)
   if (window.KuyuGorunum && window.KuyuGorunum.yaris && window.KuyuYaris) {
-    $('yarisSerit').hidden = false; $('yarisBasla').addEventListener('click', function () { if (OGR && !OGR.bitti(save().yaris)) G.yarisDers(); else G.startKapisma('tirman', null, null, { deneme: true, ara: false }); });
+    $('yarisSerit').hidden = false; $('yarisBasla').addEventListener('click', yarisBas);
     // v0.99.111 (Görev 39): canlı 1v1. Sunucu "tirman"ı tanıyorsa (GET /oda/saglik → eslesmeModlar) "Rakip ara": ısınma koşusu + sıra;
     // tanımıyorsa (Worker henüz dağıtılmadı) ya da canlı kapalıysa "Canlı: yakında" (dokunulmaz).
     var yrb = $('yarisRakip');
@@ -1047,10 +1074,13 @@
   // v0.99.112 (Görev 40, js/ogretim.js): yarış şeridi: öğretim bitene dek "Öğretim n/7", bitince yarış ve kilitli Ranked satırı
   function yarisSeritCiz() {
     if (!OGR) return;
-    var y = save().yaris, b = OGR.bitti(y);
-    $('yarisSerit').querySelector('b').textContent = b ? tx('deneme: tırmanma yarışı') : tx('Öğretim {a}/{b}', { a: OGR.biten(y), b: OGR.SAYI });
-    $('yarisBasla').textContent = tx(b || !OGR.biten(y) ? 'Başla' : 'Devam et');
+    var y = save().yaris, b = OGR.bitti(y), yb = b || OGR.teklifGerek(y); // v0.99.193: eski oyuncuda şerit yarışın kendisi, dersler düğmede
+    $('yarisSerit').querySelector('b').textContent = yb ? tx('deneme: tırmanma yarışı') : tx('Öğretim {a}/{b}', { a: OGR.biten(y), b: OGR.SAYI });
+    $('yarisBasla').textContent = tx(yb || !OGR.biten(y) ? 'Başla' : 'Devam et');
     $('yarisRakip').hidden = !b;
+    var dv = b && !OGR.atla && !!(y && y.eski) && OGR.biten(y) < OGR.SAYI, db = $('yarisDersBtn');
+    if (dv && !db) { db = document.createElement('button'); db.type = 'button'; db.className = 'r'; db.id = 'yarisDersBtn'; db.addEventListener('click', function () { G.yarisDers(); }); $('yarisSerit').appendChild(db); }
+    if (db) { db.hidden = !dv; db.textContent = tx('Dersler {a}/{b}', { a: OGR.biten(y), b: OGR.SAYI }); }
     if (OD) { if (!$('yarisOdulBtn')) { var ob = document.createElement('button'); ob.type = 'button'; ob.className = 'r'; ob.id = 'yarisOdulBtn'; ob.textContent = tx('Ödüller'); ob.addEventListener('click', odulAc); $('yarisSerit').appendChild(ob); } $('yarisOdulBtn').hidden = !b; }
     yarisRankCiz(true);
   }
@@ -3875,6 +3905,7 @@
     yapayVar: function (n) { return n < YAPAY_HEDEF; }, // v0.99.179: Haftalık listesine yapay rakip katılıyor mu (n: gerçek oyuncu)
     home: home,
     ozAcik: ozAcik, // v0.99.60: aylık pass Görevler'le açılır (game.js sonuç kartı satırı)
+    kuralKapat: kuralKapat, // v0.99.193
     hikayeKapat: function () { if (!$('hikayeKart').hidden) { clearTimeout(hikayeT); hikayeKapat(); } }, // v0.99.44: Kapışma başlarken açık kalan Hikâye kartı kapanır
     hak: openHak,
     kapAc: function (g) { home(true); show('ekAna'); kapAc(g); }, // v0.99.35: sonuç kartından "Mod değiştir"
@@ -3933,6 +3964,7 @@
     if (OD && $('odulKatman') && pencereAcik('odulKatman')) { pencereKapat('odulKatman'); return true; }
     if (pencereAcik('altinKatman')) { altinKartKapat(); return true; }
     if (pencereAcik('sezonKatman')) { sezonAl(false); return true; }
+    if ($('kuralKatman') && pencereAcik('kuralKatman')) { kuralKapat(); return true; } // v0.99.193
     if (pencereAcik('passKatman')) { pencereKapat('passKatman'); return true; } // v0.99.60
     if (current === 'ekPass') { openTasks(); return true; } // şeritten geri: Bugün
     if (window.KuyuArkadas && window.KuyuArkadas.geri()) return true; // v0.99.42: bekleme odası ve oda durumları

@@ -3197,7 +3197,13 @@ html.oyun4.buyuk-yazi .hikaye-kart span { font-size: 16px; line-height: 22px; }
 #ekYarisma .yaris-serit > small.yo-rank { display: flex; align-items: center; gap: 6px; }
 .yo-rank .yo-portre { width: 48px; height: 48px; margin: -4px 0; flex: none; }
 #ekYarisma .yaris-serit > small.yo-rank .rk-rozet { flex: none; margin: 0; }
-#ekYarisma .yaris-serit #yarisOdulBtn { flex: 1 0 100%; min-height: 44px; }
+#ekYarisma .yaris-serit :is(#yarisOdulBtn, #yarisDersBtn) { flex: 1 0 100%; min-height: 44px; }
+/* v0.99.193 (Görev 94): yeni kuralların kartı (screens.js → kuralAc): üç satır, solda sakin çizim, sağda tek cümle */
+.kural-liste { display: flex; flex-direction: column; gap: 12px; width: 100%; margin: 4px 0; padding: 0; list-style: none; }
+.kural-liste[hidden] { display: none; }
+.kural-liste li { display: flex; align-items: center; gap: 12px; text-align: start; font: 700 15px/20px var(--font-metin); color: #fff4e6; }
+.kural-liste li span { flex: 1; min-width: 0; text-wrap: pretty; }
+.kural-liste svg { flex: none; border-radius: 10px; background: rgba(12, 10, 26, .5); }
 .yo-sayfa .yo-ic { display: flex; flex-direction: column; gap: 8px; max-height: min(66vh, 560px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 2px 2px 8px; }
 .yo-vitrin { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 12px 10px; border-radius: 16px; border: 1px solid rgba(255, 214, 170, .16); background: rgba(12, 10, 26, .5); color: #fff4e6; text-align: center; }
 .yo-vitrin .yo-vb { display: flex; flex-direction: column; gap: 2px; }

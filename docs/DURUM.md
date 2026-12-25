@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.192)
+## Son durum (v0.99.193)
 
+- **v0.99.193** (25/12/2026): Yeni kuralların (kanca 2, hız 2) açılış eksikleri kapandı; **oyun herkes için aynı**. Sıra (Törehan, 25/12): önce kanca 2 ve hız 2, tırmanma yarışı ayrıca; açılış günü bir Pazartesi, tarihi bekliyor. Hazır ama bugün etkisiz: eski oyuncuya "Kanca değişti" kartı, atlanabilir dersler, yarış ödülünün cüzdana yazılması. **Worker dağıtımı gerekir** (hız sınırı 3000 → 5000, göç yok). Belge `docs/kural-acma.md`, öntanımlı yapan yerel dal `kural-ac`.
 - **v0.99.192** (25/12/2026): Yeni kuralların (kanca 2, hız 2, tırmanma yarışı) herkese açılışı hazırlanıyor; **oyun herkes için aynı**. Açılış denetimi `docs/kural-acma.md`, telefon denemesi `docs/telefon-testi.md` §156 (20 dk). Kanca 2 ve hız 2 yerel `kural-ac` dalında hazır, tırmanma yarışı eksik. Yeni deneme anahtarı `?isaret=1`: kanca 2 açıkken halka işaretleri her yerde. Açma ve sekiz karar Törehan'da.
 - **v0.99.191** (25/12/2026): Nisan "Saat Kulesi" (145 PP) ve Mayıs "Bal Kovanı" (150 PP) sezonları oyunda, aylarında kendiliğinden başlar; bugünkü sezon aynı. Yedekte dört tema var (Bahar Yağmuru, Kâğıt Atölyesi, Mantar Oyuğu, Rasathane; sırası belli değil). Belge `docs/istisare-13-pass-sezonlar.md`. Telefonda denenmedi.
 - **v0.99.190** (25/12/2026): gizlilik ve hesap silme sayfalarında yüklü uygulamadaki giriş (Google, Apple) ve sezon kartı aboneliğinin kayıtları yazıyor; hepsi "oyununda açıksa / alırsan" koşuluyla, bugün de doğru. Çıkış listesi dört başlıkta yenilendi: `docs/magaza/cikis-listesi.md`. Oyun aynı. Dağıtım gerekmez.
