@@ -200,7 +200,7 @@ Apple bu ekranda ad, süre, tam yenileme fiyatı ve geri yükleme yolu; uygulama
 | Bedel | yok | yok | ayda 2.500 $ izlenen gelire kadar yok, sonra %1 |
 | Zayıf yanı | küçük topluluk | daha büyük ve kendi mağaza katmanı var | oyuncu verisi üçüncü tarafa gider, gizlilik metni ve veri formu değişir |
 
-**Öneri: Capgo.** Mağaza kolunun giriş için önerdiği eklentiyle aynı yayıncı, Capacitor 9'a hazır, elle onay ayarı var. Yayıncının bakımı durursa `js/magaza.js` tek kapı olduğu için yalnız o dosya değişir; yedek `cordova-plugin-purchase`.
+**Öneri: Capgo.** Mağaza kolunun giriş için önerdiği eklentiyle aynı yayıncı, Capacitor 9'a hazır, elle onay ayarı var. Yayıncının bakımı durursa yalnız `js/magaza-kopru.js` değişir (v0.99.188'de eklendi, `docs/magaza/satin-alma-eklentisi.md`); yedek `cordova-plugin-purchase`.
 
 **Billing sürümü:** bugün en az 8 gerekiyor (7'nin süresi 31/08/2026'da, uzatması 01/11/2026'da doldu); 8 için son gün 31/08/2027 [G6]. Son sürüm 9.2.1 (08/12/2026) [G7]. Eklenti 9.1.0 ile uygun.
 

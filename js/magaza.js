@@ -3,8 +3,8 @@
    HAK · açılışta ve en sık 30 dakikada bir öne dönünce GET /abone/durum. Oturum yoksa sorulmaz: hak sormak için hesap açılmaz.
      404 (eski Worker), 503 (göç yok, mağaza yanıtsız), 429 ve ağ hatası sessiz geçilir; cihazdaki son hak durur.
      Hesap değişince ve silinince js/hesap.js sayfayı yeniler; hakKim açılışta başka oyuncunun hakkını siler.
-   SATIN ALMA · mağazaya giden her çağrı tek köprüden geçer (kopruKur). Bugün yalnız yerel sahte mağaza var (tools/sahte-magaza.js);
-     mağaza paketine eklenti gelince aynı köprüyü o kurar, burası ve ekranlar değişmez. Köprü:
+   SATIN ALMA · mağazaya giden her çağrı tek köprüden geçer (kopruKur). Yerelde sahte mağaza (tools/sahte-magaza.js),
+     mağaza paketinde js/magaza-kopru.js kurar; burası ve ekranlar hangisi olduğunu bilmez. Köprü:
        { magaza: 'google' | 'apple',
          fiyat()      → söz: mağazanın verdiği yerel fiyat yazısı ("₺…"); burada fiyat uydurulmaz, hesaplanmaz
          al()         → söz: { tur: 'tamam', belge, islem } | { tur: 'vazgecti' } | { tur: 'bekliyor' } | { tur: 'zaten' }; ret: mağaza hatası
@@ -47,7 +47,7 @@
     function gecerli(x) { return !!x && typeof x === 'object' && typeof x.belge === 'string' && !!x.belge && (x.magaza === 'google' || x.magaza === 'apple'); }
     function kuyruk() { try { var a = JSON.parse(o.depo.getItem(KUYRUK) || '[]'); return Array.isArray(a) ? a.filter(gecerli) : []; } catch (e) { return bellek; } }
     function kuyrukYaz(a) { bellek = a; try { if (a.length) o.depo.setItem(KUYRUK, JSON.stringify(a)); else o.depo.removeItem(KUYRUK); } catch (e) { /* depo dolu: bu oturumda bellekte */ } }
-    function kuyruga(L) { var a = kuyruk(); L.forEach(function (x) { if (gecerli(x) && !a.some(function (y) { return y.belge === x.belge; })) a.push({ magaza: x.magaza, belge: x.belge, islem: x.islem == null ? null : x.islem, hal: 'sonra' }); }); kuyrukYaz(a); }
+    function kuyruga(L) { var a = kuyruk(); L.forEach(function (x) { if (gecerli(x) && !a.some(function (y) { return y.belge === x.belge || (x.islem != null && y.magaza === x.magaza && y.islem === x.islem); })) a.push({ magaza: x.magaza, belge: x.belge, islem: x.islem == null ? null : x.islem, hal: 'sonra' }); }); kuyrukYaz(a); }
     function dogrula(k) { // Döner: SIRA'dan biri
       return gonder('/abone/dogrula', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ magaza: k.magaza, belge: k.belge }) }).then(function (y) {
         if (y.kod === 200) return hakYaz(y) ? (P.hakHal().acik ? 'acik' : 'kapali') : 'sonra';

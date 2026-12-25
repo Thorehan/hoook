@@ -17,13 +17,13 @@
 | `js/reklam.js` | Reklam katmanı (`reklam.md`). |
 | `.gitignore` | `www/` eklendi (`node_modules/` zaten vardı). |
 
-Eklentiler (hepsi Capacitor 9): `@capacitor/app` 9.0.2 (geri tuşu, bağlantılar), `@capacitor/preferences` 9.0.3 (kayıt kopyası), `@capacitor/browser` 9.0.2 (dış bağlantı), `@capacitor/share` 9.0.2, `@capacitor/clipboard` 9.0.2, `@capacitor/haptics` 9.0.0, `@capacitor-community/admob` 9.0.0. İlk altısını `npx cap sync android` ekledi; `preferences`'ın iki gradle satırı elle yazıldı, kurulumdan sonraki ilk `cap sync` aynısını üretmeli.
+Eklentiler (hepsi Capacitor 9): `@capacitor/app` 9.0.2 (geri tuşu, bağlantılar), `@capacitor/preferences` 9.0.3 (kayıt kopyası), `@capacitor/browser` 9.0.2 (dış bağlantı), `@capacitor/share` 9.0.2, `@capacitor/clipboard` 9.0.2, `@capacitor/haptics` 9.0.0, `@capacitor-community/admob` 9.0.0, `@capgo/native-purchases` 9.0.1 (satın alma, v0.99.188, satış kapalı; [satin-alma-eklentisi.md](satin-alma-eklentisi.md)). İlk altısını `npx cap sync android` ekledi; `preferences` ve `native-purchases`'ın gradle satırları elle yazıldı, kurulumdan sonraki ilk `cap sync` aynısını üretmeli.
 
 Android'e elle eklenenler: AdMob uygulama kimliği (TEST), `VIBRATE` izni, dikey ekran, `allowBackup="false"`, oyunun simgesi ve koyu açılış ekranı, açıkça yazılı `targetSdkVersion`. AdMob'un reklam arayüzü bağımlılığı 1.2.3'e sabitlendi (`gradle.properties`), yoksa her derlemede sürümü değişebilir.
 
 **API düzeyi:** en düşük 26 (Android 8), hedef ve derleme 37. Play 31/08/2026'dan beri yeni uygulamada en az 36 istiyor: karşılanıyor. **16 KB sayfa:** 01/02/2027'den sonra uymayan güncelleme yayınlanamıyor; oyunun kendi yerel kütüphanesi yok, eklentilerinki derlenen pakette denetlenir.
 
-**İzinler:** `INTERNET`, `VIBRATE`. AdMob'un `AD_ID` ve ağ durumu gibi izinler eklemesi beklenir; kesin liste derlenen pakette görülür.
+**İzinler:** `INTERNET`, `VIBRATE`. AdMob'un `AD_ID` ve ağ durumu gibi izinler, Google'ın satın alma kütüphanesinin `BILLING` eklemesi beklenir; kesin liste derlenen pakette görülür.
 
 **Sürümler:** kilitli sürümler Capacitor 9.1.1 ve AdMob eklentisi 9.0.0. 24/12/2026'da yayındaki son sürümler 9.2.1 ve 9.1.2. Kurulum günü bir kez yükseltilip sınanır; şimdi değiştirilmedi.
 

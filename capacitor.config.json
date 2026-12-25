@@ -21,6 +21,9 @@
       "insetsHandling": "native",
       "initialViewportFitValueHint": "cover",
       "style": "DARK"
+    },
+    "NativePurchases": {
+      "autoFinishTransactions": false
     }
   }
 }
