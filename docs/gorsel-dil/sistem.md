@@ -609,7 +609,7 @@ Törehan 14/12: yön **C · Fener ışığı** (vitrin `vitrin/asama6.html`, Gö
 - **Ayrıntı'da:** puan hesabı, süre, hız, TAM ve akış sayıları, en iyiler, deneme hakkı, yeni kuyunun süresi, görev ve başarım adları, Market kısayolu, "kaç bölüm kaldı", Kapışma'nın kuralı, sezon notu ve sezon çubuğu. Düğmedeki sayı içeride bekleyen görev ve başarımdır.
 - **Satırlar:** her bilgi kendi satırında (`.s2-not`); noktalarla uzayan paragraf yok. Gruplar arası 14 px, kısa ekranda 11 px. Panel ışığı yalnız sonuçta.
 - **Bildirim:** kart açıkken yukarıda çıkar, ana düğmeyi örtmez.
-- **Giriş:** yükleme altı kor; dil satırları kor ve ok; ad kartında tek ana düğme; Günlük girişte bugünün ödülü büyük, günler kutusuz daireler, açıklama altta.
+- **Giriş:** yükleme altı kor; dil satırları kor ve ok; ad kartında tek ana düğme; Günlük giriş Askıda'da bugünün ödülü büyük ve günler daire; Fener'de eski kutulu düzen (v0.99.196, Törehan).
 - **Denetim:** `tools/binme-test.js` (iki görünüş, dört boy; 390×664 ve 375×553 iPhone Safari'nin çubukları açıkken kalan yer).
 
 ## Sonuç kartı B (v0.99.136, Görev 59, yalnız `?cila=1`)
@@ -632,9 +632,15 @@ Törehan 14/12: yön **C · Fener ışığı** (vitrin `vitrin/asama6.html`, Gö
 - **Yedek penceresi (`#yedekKatman`):** üç hâl: kopyala (yalnız panoya yazılamazsa açılır), yapıştır, onay. Kod onaydan önce yalnız denetlenir, kayda yazılmaz. Hata kutunun altında yazar. `prompt`, `confirm`, `alert` yeni kodda kullanılmaz (paketlenmiş uygulama).
 - **Denetim:** `tools/kapisma-karti-test.js`.
 
+## Binme ve okunaklılık (v0.99.196, Görev 96 Ek B, iki görünüşte de)
+- **Eşikler:** gövde karşıtlığı 4,5, büyük başlık ve kilitli yer 3; yazı en az 12 px (koşu içi 11); dokunma alanı 44 px. Metin kesilmez; tek istisna ana ekrandaki ad.
+- **Bildirim:** pencere, Hikâye kartı ya da koşu başı kartı açıkken bekler. Koşuda okunmadan kesilen duyuru menüye dönünce gelir (`js/sira.js` → `cek`, `duyuru`).
+- **Koşu içi yazılar:** aynı anda doğanlar alt alta dizilir, üst panelin altında kalır (`game.js` → `yaziYer`). Yalnız çizim yeri; kural ve puan aynı.
+- **Denetim:** `tools/binme-test.js` (ölçümler `tools/binme-ekran.js`).
+
 ## Ana ekran (v0.99.195, Görev 96 eki, iki görünüşte de)
 Yer, sıra ve davranış aynı. Fener'de para, sekme, kısayol, sezon ve Ayarlar simgeleri "Kuyudan" ailesinden (`js/ikon.js` → `FEN`, `FAD`); sekmenin edilgen hâli ince çizgi, seçili hâli dolu (`IK.sekme`). `?cila=0` ve koşu içi sayaçlar eski çizimde kalır.
-- **Üst satır:** sayı kırpılmaz. Sığmazsa önce "+" (`.dar`), sonra ad (`.dar2`) gizlenir (`screens.js` → `ustSigdir`).
+- **Üst satır:** sayı kırpılmaz. "+" hep görünür (v0.99.196, Törehan). Sığmazsa ad kısalır, 40 px'i kalmazsa gizlenir (`.dar2`, `screens.js` → `ustSigdir`).
 - **Kısayollar:** iki sütunda aynı satır aynı hizada (`.e-mdl` en az yüksekliği). Duvar fenerleri ve ateşböcekleri yazıların arkasına düşmez (`eFenerYer`, `eSonuk`).
 - **Bildirim:** ana ekranda üst satırın altında, 700 px ve üstünde bölüm başlığının da altında; OYNA'yı örtmez.
 - **Kilitli sezon şeridi:** kilit çipi şeridin içinde, ödülün solunda.

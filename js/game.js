@@ -1363,6 +1363,26 @@
     if (!YAZI && kalsin === 'mini') size = Math.min(size || 13, 14);
     floaters.push({ x: x, y: y, text: dl(String(text)), color: color, size: size || 15, life: 0.9, max: 0.9 });
   }
+  // v0.99.196: koşu içi yazılar birbirine ve üst panele binmez. Yeni yazı doğduğu yer doluysa altına iner; hepsi aynı hızla
+  // yükseldiği için arası açık kalır. Üst panele varan yazı panelin altında bekler. Yalnız çizim yeri; kural ve puan aynı.
+  var ustPanelT = -1e9, ustPanelY = 0;
+  function ustPanelAlt() {
+    var n = performance.now();
+    if (n - ustPanelT > 250) { var s = $('hikayeKart'); if (!s || s.hidden) s = document.querySelector('#oyunEkrani .serit'); ustPanelT = n; ustPanelY = s ? s.getBoundingClientRect().bottom - canvas.getBoundingClientRect().top : 0; }
+    return Math.max(0, ustPanelY) / K + cam + 9; // pay: akış çipi büyürken
+  }
+  function yaziCakis(a, ay, b, by) { return Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 2 && Math.abs(ay - by) < (a.size + b.size) * 0.45; }
+  function yaziYer() {
+    var en = viewW / K;
+    floaters.forEach(function (f, i) {
+      if (f.w) return;
+      ctx.font = '800 ' + f.size + 'px "Baloo 2", system-ui, sans-serif'; f.w = ctx.measureText(f.text).width + 4;
+      f.x = Math.max(f.w / 2 + 3, Math.min(en - f.w / 2 - 3, f.x));
+      for (var n = 0, d = true; d && n < 8; n++) { d = false; for (var j = 0; j < i; j++) if (yaziCakis(f, f.y, floaters[j], floaters[j].y)) { f.y = floaters[j].y + (f.size + floaters[j].size) * 0.45 + 1; d = true; } }
+    });
+    var ust = ustPanelAlt(), L = floaters.slice().sort(function (a, b) { return a.y - b.y; });
+    L.forEach(function (f, i) { f.cy = Math.max(f.y, ust + f.size * 0.45); for (var j = 0; j < i; j++) if (yaziCakis(f, f.cy, L[j], L[j].cy)) f.cy = L[j].cy + (f.size + L[j].size) * 0.45 + 1; });
+  }
 
   // ---------- güçlü sönme (v0.99.9, Törehan 30/11: "sönme daha efektif hissettirilsin") ----------
   // Suya düşünce: büyük sıçrama, yüzeyde yayılan halka, kısa ekran parlaması, derin "tıss" ve güçlü titreşim. Kural aynı.
@@ -3183,10 +3203,14 @@
       var f = floaters[i];
       f.life -= dt; if (f.life <= 0) { floaters.splice(i, 1); continue; }
       f.y -= 36 * dt;
+    }
+    if (floaters.length) yaziYer();
+    for (i = floaters.length - 1; i >= 0; i--) {
+      f = floaters[i];
       ctx.globalAlpha = Math.min(1, f.life / f.max * 1.6);
       ctx.font = '800 ' + f.size + 'px "Baloo 2", system-ui, sans-serif';
-      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,13,14,0.85)'; ctx.strokeText(f.text, f.x, f.y);
-      ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,13,14,0.85)'; ctx.strokeText(f.text, f.x, f.cy);
+      ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.cy);
     }
     ctx.globalAlpha = 1;
   }
@@ -5212,7 +5236,7 @@
     }
   }
   function etiketAc(o, metin, yeniMi) {
-    var e = $('ogEtiket'), c = INTRO[o.k];
+    var e = $('ogEtiket'), c = INTRO[o.k]; if (window.KuyuScreens && window.KuyuScreens.toastCek) window.KuyuScreens.toastCek(); // v0.99.196
     $('ogEtIkon').innerHTML = c ? introIk(o.k, 24) : ''; $('ogEtMetin').textContent = metin; $('ogEtYeni').textContent = dl('YENİ'); $('ogEtYeni').hidden = !yeniMi;
     e.classList.remove('cik'); e.hidden = false;
     et.acik = { k: o.k, ref: o.ref, t0: performance.now(), w: e.offsetWidth || 120 };

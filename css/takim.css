@@ -954,3 +954,13 @@ html.takim:is(*, #tk.a.b) #ekAna.e2 .ana-ust:not(.dar2) button.selam { padding-r
   html.takim:is(*, #tk.a.b) #ekAna.e2 .e-mdl { min-height: 90px; }
   html.takim:is(*, #tk.a.b) #ekAna.e2 :is(.e-sol, .e-sag) { gap: 2px; }
 }
+
+/* ---------- v0.99.196 · üst üste binme ve okunaklılık (Görev 96 eki; ölçüm tools/binme-test.js) ---------- */
+html.takim:is(*, #tk.a.b) #ekAna.e2 .e-vs .kap-vs { color: #96271a; }
+/* maç öncesinde yeni halka kartı açıkken üstteki oyuncular ve mod levhası yukarıda durur, kart modu örtmez */
+html.takim:is(*, #tk.a.b) #oyunEkrani:has(#yeniKatman:not([hidden])) .kap-perde { align-items: flex-start; padding-top: calc(44px + env(safe-area-inset-top, 0px)); }
+/* Hikâye kartı ve bildirim: sayfada başlık levhasının, ana ekranda cüzdan satırının altında; deneme notu açıkken o kadar daha aşağıda */
+html.takim:is(*, #tk.a.b) body:has(.ekran.tk-sayfa:not([hidden])) .hikaye-kart { top: calc(106px + env(safe-area-inset-top, 0px)); }
+html.takim.dn-var:is(*, #tk.a.b) body:has(.ekran.tk-sayfa:not([hidden])) .hikaye-kart { top: calc(var(--dn-boy, 0px) + 114px + env(safe-area-inset-top, 0px)); }
+html.takim.dn-var:is(*, #tk.a.b) body:not(#_) #bildirim.bildirim[data-yer="alt"] { top: calc(var(--dn-boy, 0px) + 88px + env(safe-area-inset-top, 0px)); }
+html.takim.dn-var:is(*, #tk.a.b) body:not(#_) #bildirim.bildirim[data-yer="sayfa"] { top: calc(var(--dn-boy, 0px) + 114px + env(safe-area-inset-top, 0px)); }

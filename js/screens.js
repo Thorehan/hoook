@@ -251,6 +251,7 @@
   var gecisSessiz = false; // v0.99.74: OYNA geçişinin sonunda ekran zaten yerinde (pop yok)
   function show(id) {
     var onceki = current;
+    if (id === 'oyun' && current !== 'oyun') SIRA.cek(); // v0.99.196: menüde kalan duyuru koşu başı kartının üstüne binmez
     current = id;
     if (!gecisSessiz) gecis(onceki, id);
     EKRANLAR.forEach(function (e) { $(e).hidden = e !== id; });
@@ -295,14 +296,16 @@
   // v0.99.67: koşu başı tanıtım kartı açıkken bekler, kart kapanınca gösterilir (game.js → closeIntro → hikayeBosalt)
   var hikayeT = null, hikayeSira = [];
   function hikaye(baslik, metin, ms) {
-    if ((G.kosuKartAcik && G.kosuKartAcik()) || gB) { hikayeSira.push([baslik, metin, ms]); return; } // v0.99.74: OYNA geçişi sürerken de bekler
+    if ((G.kosuKartAcik && G.kosuKartAcik()) || gB || current !== 'oyun' && (acikPencere() || perdeVar())) { hikayeSira.push([baslik, metin, ms]); return; } // v0.99.74: OYNA geçişi sürerken de bekler; v0.99.196: menüde açık pencereyi de
     $('hkBaslik').textContent = tx(baslik); $('hkMetin').textContent = tx(metin);
-    $('hikayeKart').hidden = false; $('hikayeKart').classList.remove('gizlen');
+    var sr = CILA && current === 'oyun' ? document.querySelector('#oyunEkrani .serit').getBoundingClientRect().bottom : 0; $('hikayeKart').style.top = sr ? Math.round(sr + 10) + 'px' : ''; // v0.99.196: koşuda üst panelin altında
+    $('hikayeKart').hidden = false; $('hikayeKart').classList.remove('gizlen'); if (current !== 'oyun') SIRA.cek(); // aynı yerde duran duyuru kart kapanınca gelir
     clearTimeout(hikayeT);
     hikayeT = setTimeout(hikayeKapat, ms || 5200);
   }
   function hikayeBosalt(at) { var q = hikayeSira; hikayeSira = []; if (!at) q.forEach(function (a) { hikaye(a[0], a[1], a[2]); }); }
-  function hikayeKapat() { $('hikayeKart').classList.add('gizlen'); setTimeout(function () { $('hikayeKart').hidden = true; }, 300); }
+  function hikayeKapat() { $('hikayeKart').classList.add('gizlen'); setTimeout(function () { $('hikayeKart').hidden = true; SIRA.degisti(); }, 300); }
+  function hikayeAcik() { return !$('hikayeKart').hidden; }
   $('hikayeKart').addEventListener('click', function () { clearTimeout(hikayeT); hikayeKapat(); });
   var toastT = null;
   // v0.99.100: Fener ışığı (html.cila, ?cila=1) açıkken bildirim solarak çıkar ve kısa bir ses verir (bugün sessiz bir an); kapalıyken aynı
@@ -317,18 +320,20 @@
   function perdeVar() { return PERDE.some(function (id) { return $(id) && !$(id).hidden; }); }
   function anada() { return current === 'ekAna'; }
   var SIRA = window.KuyuSira.kur({
-    acik: function () { return acikPencere() || perdeVar() || !!(his() && his().ucuyor()); }, menude: function () { return current !== 'oyun' && !gB; }, goster: toastGoster,
+    acik: function () { return acikPencere() || perdeVar() || hikayeAcik() || !!(his() && his().ucuyor()); }, menude: function () { return current !== 'oyun' && !gB; }, goster: toastGoster,
+    dolu: function () { return ['ogEtiket', 'skHatir', 'yeniKatman'].some(function (k) { return !$(k).hidden; }); },
     gizle: function () { clearTimeout(toastT); $('bildirim').hidden = true; $('bildirim').classList.remove('cik'); },
     simdi: function () { return performance.now(); }, bekle: function (f, ms) { return setTimeout(f, ms); }, birak: function (t) { clearTimeout(t); }
   });
   // pencerelerin açılıp kapandığı tek yerden izlenir (hepsi .katman-ust; sonradan eklenenler sayfa yüklenince)
-  var pencereIzci = new MutationObserver(function (L) { L.forEach(function (m) { if (m.target.hidden) SIRA.degisti(); else if (m.oldValue !== null) SIRA.acildi(); }); });
+  var pencereIzci = new MutationObserver(function (L) { L.forEach(function (m) { if (m.target.hidden) { SIRA.degisti(); if (hikayeSira.length && current !== 'oyun' && !acikPencere() && !perdeVar()) hikayeBosalt(); } else if (m.oldValue !== null) SIRA.acildi(); }); });
   function pencereIzle() { if (his()) his().sira(function () { SIRA.degisti(); }); document.querySelectorAll('.katman-ust').forEach(function (k) { pencereIzci.observe(k, { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true }); });
     PERDE.forEach(function (id) { if ($(id)) pencereIzci.observe($(id), { attributes: true, attributeFilter: ['hidden'], attributeOldValue: true }); }); }
   window.addEventListener('load', pencereIzle);
   function toast(msg, ms, tur) { SIRA.bildirim(msg, ms || 2400, tur ? tur === 'cevap' : dokunusta, tur === 'bekle'); }
   function toastGoster(msg, ms) {
     var b = $('bildirim');
+    if (current !== 'oyun' && hikayeAcik()) { clearTimeout(hikayeT); $('hikayeKart').hidden = true; } // v0.99.196: menüde dokunuşun cevabı kartın üstüne binmez, onun yerini alır
     if (takim()) b.dataset.yer = acikPencere() ? '' : document.querySelector('.ekran.tk-sayfa:not([hidden])') ? 'sayfa' : $('altMenu').hidden ? '' : 'alt'; // levhanın yeri: başlığın ya da cüzdanın altı
     b.textContent = msg; b.hidden = false;
     clearTimeout(toastT);
@@ -1350,18 +1355,19 @@
     if (!sh) return null;
     var blok = Math.min(h * 0.22, sh * 0.94), r = Math.max(24, blok * 0.231), ip = Math.max(8, blok - 2 * r - 14);
     var hy = sr.top - ar.top + (sh - blok) / 2 + 7;
-    var so = s.querySelector('.e-sol'), sg = s.querySelector('.e-sag'), a1 = so && so.getBoundingClientRect(), a2 = sg && sg.getBoundingClientRect();
+    var bs = A.querySelector('.e-baslik'), so = s.querySelector('.e-sol'), sg = s.querySelector('.e-sag'), a1 = so && so.getBoundingClientRect(), a2 = sg && sg.getBoundingClientRect();
     return { hx: sr.left - ar.left + sr.width / 2, hy: hy, ip: ip, r: r, cs: Math.max(6, r * 0.2),
-      sut: (a1 ? Math.min(a1.top, a2.top) : sr.top) - ar.top, sua: (a1 ? Math.max(a1.bottom, a2.bottom) : sr.bottom) - ar.top }; // kısayolların üstü ve altı
+      sut: (a1 ? Math.min(a1.top, a2.top) : sr.top) - ar.top, sua: (a1 ? Math.max(a1.bottom, a2.bottom) : sr.bottom) - ar.top, // kısayolların üstü ve altı
+      bas: bs ? bs.getBoundingClientRect().bottom - ar.top + 8 : 0 }; // bölüm başlığının altı
   }
   function eCengel(ctx, x, y, s) { ring(ctx, x, y, s); }
-  // v0.99.195 (Görev 96): üst satır sığmıyorsa önce "+" (hapın tamamı zaten Market'i açar), sonra ad gizlenir; sayılar hiç kırpılmaz, üst üste binmez
+  // v0.99.195 (Görev 96): üst satır sığmıyorsa ad kısalır; sayılar hiç kırpılmaz, üst üste binmez
   function ustSigdir() {
     var u = document.querySelector('#ekAna.e2 .ana-ust'); if (!CILA || !u || !u.clientWidth) return;
-    u.classList.remove('dar', 'dar2');
-    var ad = $('selamAd'), tas = function () { return $('ayarBtn').getBoundingClientRect().right > u.getBoundingClientRect().right + 1 || ad.scrollWidth > ad.clientWidth + 1; };
-    if (tas()) u.classList.add('dar');
-    if (tas()) u.classList.add('dar2');
+    // v0.99.196 (Törehan): "+" hep görünür. Yer yetmezse önce ad kısalır; dört harflik yeri kalmazsa ad gizlenir, yüz kalır
+    u.classList.remove('dar2');
+    var ad = $('selamAd'), kisa = ad.scrollWidth > ad.clientWidth + 1;
+    if (kisa && ad.clientWidth < 40 || $('ayarBtn').getBoundingClientRect().right > u.getBoundingClientRect().right + 1) u.classList.add('dar2');
   }
   window.addEventListener('resize', function () { if (current === 'ekAna') ustSigdir(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(ustSigdir);
@@ -1383,7 +1389,7 @@
     [ust, alt].forEach(function (y, i) { if (i || y > 0.17) { L.push([0.07, y + 0.012]); L.push([0.93, y - 0.012]); } });
     return L;
   }
-  function eSonuk(x, y, w, Y) { var ic = (x < 104 || x > w - 104) && y > Y.sut - 16 && y < Y.sua + 16; return ic ? 0.22 : 0.8; }
+  function eSonuk(x, y, w, Y) { var ic = (x < 104 || x > w - 104) && y > Y.sut - 16 && y < Y.sua + 16 || y < Y.bas; return ic ? 0.22 : 0.8; }
   function drawSceneE(now) {
     var f = fitCanvas(sceneCanvas), ctx = f.ctx, w = f.w, h = f.h, t = now / 1000, u = Math.min(w, 460) / 360;
     ctx.clearRect(0, 0, w, h);
@@ -2030,19 +2036,12 @@
         (durum === 'alindi' ? '<span class="gun-damga" aria-hidden="true">' + IK.svg('tik', '', 18) + '</span>' : durum === 'bugun' ? '<em aria-hidden="true">BUGÜN</em>' : durum === 'yarin' ? '<em aria-hidden="true">YARIN</em>' : '') + '</div>';
     }
     $('girisTakvim').innerHTML = h;
-    if (CILA && !takim()) girisBugun(gd); // v0.99.194 (Görev 96): Fener'de de tek büyük ödül üstte, günler altında; Askıda aynısını js/takim.js'te kurar
     var kutuGunu = G.girisKutuMu && G.girisKutuMu(); // v0.96: 7. gün ateşböceği yerine kutu
     $('girisAlBtn').hidden = !gd.hazir; $('girisVideoBtn').hidden = !gd.hazir || kutuGunu;
     $('girisAlBtn').textContent = kutuGunu ? 'Kutuyu aç' : tx('Al +{n}', { n: gd.odul });
     $('girisVideoBtn').innerHTML = IK.svg('video') + tx('Video izle, +{n} al', { n: gd.odul * 2 });
     $('girisKapat').textContent = gd.hazir ? 'Sonra' : 'Kapat';
     pencereAc('girisKatman');
-  }
-  function girisBugun(gd) {
-    var o = $('girisBugun'), T = $('girisTakvim'), kutu = gd.gun === gd.takvim.length - 1;
-    if (!o) { o = document.createElement('div'); o.id = 'girisBugun'; T.parentNode.insertBefore(o, T); T.parentNode.insertBefore($('girisAlt'), T.nextSibling); }
-    o.innerHTML = '<span class="gb-isik" aria-hidden="true">' + window.KuyuIkon.e(kutu ? 'hediye' : 'ates', 40) + '</span><span class="gb-yazi"><small>' + tx(gd.hazir ? 'Bugünün ödülü' : 'Yarının ödülü') + '</small><b>' + (kutu ? tx('Kutu') : '+' + gd.takvim[gd.gun]) + '</b></span>';
-    var m = T.querySelector('.kutu-cizim'); if (m) m.innerHTML = window.KuyuIkon.e('hediye', 24);
   }
   function closeGiris() { pencereKapat('girisKatman'); if (current === 'ekAna') { home2(); SIRA.yolda(450); setTimeout(hediyeBak, 450); } else if (current === 'ekGorevler') renderTasks(); }
   function home2() { $('toplamAtes').textContent = G.cuzdan().ates; }
@@ -3956,7 +3955,7 @@
     gecisBasla: gecisBasla, gecisSon: gecisSon, donusIste: function () { return YENI && !reduceMotion; },
     passTaze: function () { if (current === 'ekPass') { var y = $('ekPass').scrollTop; renderPass(); $('ekPass').scrollTop = y; } else if (current === 'ekGorevler') passSatirYaz(); else if (current === 'ekAna') anaPassYaz(); }, // js/magaza.js, yalnız ?abone=1
     passKart: passKilitAc, passSayfa: openPass, // js/magaza-ekran.js, yalnız ?abone=1
-    toast: toast,
+    toast: toast, toastCek: function () { SIRA.cek(); }, toastBekleyen: function () { return SIRA.durum().bildirim; },
     hikaye: hikaye,
     hikayeBosalt: hikayeBosalt,
     kapKapat: kapKapat, arkadasSayfa: arkadasSayfa, // v0.99.42 arkadaş odası

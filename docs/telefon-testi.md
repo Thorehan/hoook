@@ -495,9 +495,17 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 159. Üst üste binen yazı ve bildirimler (v0.99.196, 5 dk)
+- [ ] **Koşuda:** AKIŞ, TAM!, zincir ve "erken!" yazıları birbirine ya da üst panele biniyor mu? Yeni yerlerinde gözü yoruyor mu?
+- [ ] **Bildirim:** görev, başarım ve rekor aynı koşuda gelince sırayla mı görünüyor? Koşuda yarım kalan duyuru menüye dönünce geliyor; bu geç mi kalıyor?
+- [ ] **Koşu başı kartı:** "Başla" düğmesinin üstünde menüden kalma bir bildirim duruyor mu?
+- [ ] **Günlük giriş (Fener):** pencere eski kutulu hâlinde mi?
+- [ ] **Ana ekran:** ateşböceğinin yanındaki "+" hep görünüyor mu? Yer yetmezse adın kısalıyor.
+- [ ] **Okunaklılık:** VS çipi, kısayolların altındaki küçük yazılar ve kilitli yerler artık rahat okunuyor mu?
+
 ## 158. Ana ekran, iki görünüşte (v0.99.195, 4 dk)
 - [ ] Alt sekme, Günlük/Bugün/Haftalık/Dolap, ateşböceği ve Ayarlar simgeleri artık çengele asılı değil: ilk bakışta anlaşılıyor mu?
-- [ ] Üst satırda ad, ateşböceği ve altın birbirine değiyor mu? (Sığmazsa önce "+", sonra ad gizlenir; hapın kendisi yine Market'i açar.)
+- [ ] Üst satırda ad, ateşböceği ve altın birbirine değiyor mu? (v0.99.196'dan beri sığmazsa ad kısalır, "+" hep görünür.)
 - [ ] Günlük'ün altındaki "0/10" (o gün kazanılan altın) sözsüz anlaşılıyor mu?
 - [ ] Bildirim artık bölüm başlığının altına iniyor, OYNA'yı örtmüyor: rahat okunuyor mu?
 - [ ] Aynı ekrana `?takim=1` ile bak: kısa telefonda "Dolap" sezon şeridinin altında kalıyor mu?
