@@ -1232,7 +1232,7 @@
   function madalyaSik(L, kart) {
     return '<div class="msik' + (kart ? ' msik-kart' : '') + '">' + L.map(function (o, i) {
       return '<span class="msik-o' + (o.var ? ' var' : '') + (o.kacti ? ' kacti' : '') + (o.yeni ? ' yeni' : '') + '" style="--i:' + i + '" role="img" aria-label="' + o.aria + (o.yeni ? ', ' + dl('YENİ') : '') + '">' +
-        (o.yeni ? '<em class="yeni-etiket" aria-hidden="true">' + dl('YENİ') + '</em>' : '') + hudIk(o.ik, o.var, kart) + '<b>' + o.deger + '</b>' + (o.alt ? '<small>' + o.alt + '</small>' : '') + '</span>';
+        (o.yeni ? '<em class="yeni-etiket" aria-hidden="true">' + dl('YENİ') + '</em>' : '') + (kart && SK ? '<i class="msik-ik">' + hudIk(o.ik, true, kart) + (o.var ? '<i class="msik-tik">' + IKS('tik', '', 12) + '</i>' : '') + '</i>' : hudIk(o.ik, o.var, kart)) + '<b>' + o.deger + '</b>' + (o.alt ? '<small>' + o.alt + '</small>' : '') + '</span>';
     }).join('') + '</div>';
   }
   // v0.99.83 (Aşama 4, karar 1 B): sonuç kartı · Çıra kartın halkasında asılı (r 22, kuşandığı takılarla), E yıldızlar, düğmeler kartın altında
@@ -4976,7 +4976,7 @@
         : sarkitDeneme ? '<div class="dur-iki"><button type="button" id="menuDonBtn">Ana menü</button></div>'
         : '<div class="dur-iki"><button type="button" id="meydanBtn">' + (meydan ? 'Karşılık ver' : 'Meydan oku') + '</button><button type="button" id="menuDonBtn">Ana menü</button></div>'));
     $('kart').innerHTML = T2 ? T2.sonuc({
-      bas: bas + sonucPanel(skYildiz, odulHtml), hedef: hdf, ust: ustEk,
+      bas: bas + sonucPanel(skYildiz, odulHtml), hedef: hdf, kaldi: !!(dailyKey && bitisM && !bitti), ust: ustEk,
       rekor: [recM && !isRecord && { ik: IK.metre, y: m + ' m', a: dl('{n} metre', { n: m }) }, recC && { ik: IK.akis, y: 'x' + sim.maxCombo, a: dl('en uzun akış x{n}', { n: sim.maxCombo }) }],
       kaz: kazancSayi(kaz, odenen, altinBilgi(altinOd), yzOdul), tablo: !!tahta, kisayol: dolapKisaYol(cuzdanOnce),
       ayrinti: [sonucIzgara('', '', istHtml), hesapHtml, T2.notlar(ayrEk), kazanimHtml(kaz, odenen, altinBilgi(altinOd), { yildiz: yzOdul })], dugme: dugmeHtml

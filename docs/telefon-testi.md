@@ -495,6 +495,14 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 160. Başarımlar, oyun sonu kartı ve simgeler (v0.99.197, 5 dk)
+- [ ] Bugün sayfasında başarımlar bakınca başarım gibi duruyor mu, bir satırda ne kadar kaldığını ve ne kazanacağını hemen anlıyor musun?
+- [ ] En üstteki başarım gerçekten kazanmaya en yakın olan mı? Tamamlananlar en altta mı?
+- [ ] Bir bölüm bitir: önce yıldızları, sonra puanı mı görüyorsun? Üç madalyanın (ateşböceği, kanca, akış) ne olduğu simgeden anlaşılıyor mu?
+- [ ] Günlük'te seri ödülü, "tepeye N m kaldı" ya da sıran: kartta tek satır var mı, gerisi Ayrıntı'da mı?
+- [ ] Ana ekranda renkli simgeler oyuna uyuyor mu, alt sekmede hangisinin seçili olduğu belli mi? (`?dolgu=0` eski hâli)
+- [ ] Adın üst satırda kesilmeden duruyor mu?
+
 ## 159. Üst üste binen yazı ve bildirimler (v0.99.196, 5 dk)
 - [ ] **Koşuda:** AKIŞ, TAM!, zincir ve "erken!" yazıları birbirine ya da üst panele biniyor mu? Yeni yerlerinde gözü yoruyor mu?
 - [ ] **Bildirim:** görev, başarım ve rekor aynı koşuda gelince sırayla mı görünüyor? Koşuda yarım kalan duyuru menüye dönünce geliyor; bu geç mi kalıyor?

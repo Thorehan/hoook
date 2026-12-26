@@ -941,7 +941,7 @@ html.takim:is(*, #tk.a.b) #ekAna.e2 .e-pass.kilitli .ep-cubuk { display: none; }
 html.takim:is(*, #tk.a.b) #ekAna.e2 .e-pass.kilitli .ep-bilgi { gap: 2px; }
 html.takim:is(*, #tk.a.b) #ekAna.e2 :is(.e-sol, .e-sag) { gap: 14px; }
 html.takim:is(*, #tk.a.b) #ekAna.e2 .avatar { box-shadow: 0 0 0 2px var(--tk-k); }
-html.takim:is(*, #tk.a.b) #ekAna.e2 .ana-ust:not(.dar2) button.selam { padding-right: 12px; }
+html.takim:is(*, #tk.a.b) #ekAna.e2 .ana-ust:not(.dar2) button.selam { padding-right: 9px; }
 @media (min-height: 700px) { html.takim:is(*, #tk.a.b) body:has(#ekAna:not([hidden])) #bildirim.bildirim[data-yer="alt"] { top: calc(178px + env(safe-area-inset-top, 0px)); } }
 @media (max-height: 699px) {
   html.takim:is(*, #tk.a.b) #ekAna.e2 :is(.e-sol, .e-sag) { gap: 6px; }
@@ -964,3 +964,29 @@ html.takim:is(*, #tk.a.b) body:has(.ekran.tk-sayfa:not([hidden])) .hikaye-kart {
 html.takim.dn-var:is(*, #tk.a.b) body:has(.ekran.tk-sayfa:not([hidden])) .hikaye-kart { top: calc(var(--dn-boy, 0px) + 114px + env(safe-area-inset-top, 0px)); }
 html.takim.dn-var:is(*, #tk.a.b) body:not(#_) #bildirim.bildirim[data-yer="alt"] { top: calc(var(--dn-boy, 0px) + 88px + env(safe-area-inset-top, 0px)); }
 html.takim.dn-var:is(*, #tk.a.b) body:not(#_) #bildirim.bildirim[data-yer="sayfa"] { top: calc(var(--dn-boy, 0px) + 114px + env(safe-area-inset-top, 0px)); }
+
+/* Görev 97: görev ve başarım satırları Askıda'da da ayrı kart (kalıp css/cila.css'te) */
+html.takim:is(*, #tk.a.b) #ekGorevler.ekran.tk-sayfa :is(.gorev-liste, .basarim-liste) { display: grid; gap: 10px; margin: 4px 0; }
+html.takim:is(*, #tk.a.b) #ekGorevler .bs { background: rgba(9, 7, 13, .38); box-shadow: none; }
+html.takim:is(*, #tk.a.b) #ekGorevler .bs-ic b { color: var(--tk-krem); }
+html.takim:is(*, #tk.a.b) #ekGorevler.ekran.tk-sayfa .bs .g-al-ikili { display: grid; grid-column: auto; grid-template-columns: 1fr; gap: 10px; margin: 0; }
+html.takim:is(*, #tk.a.b) #ekGorevler.ekran.tk-sayfa .bs .g-al-ikili .video-btn { order: 0; }
+
+/* Görev 97 eki A: oyun sonu kartında yıldız ve puan ortada büyük (kalıp css/cila.css'te) */
+html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk:not(.kap-b) .sonuc-isik { padding: 8px 0 2px; }
+html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk:not(.kap-b) .sonuc-isik > * + * { border-left: 0; min-height: 0; }
+html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk:not(.kap-b) .sonuc-isik .o4y { gap: 8px; }
+html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk:not(.kap-b) .sonuc-isik .o4y .ik { width: 54px; height: 54px; }
+html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk:not(.kap-b) .sonuc-isik .si-yildiz .yildiz-yeni { margin: 0; }
+html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk:not(.kap-b) .sonuc-isik .odul-satir:has(> small) { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 8px; }
+html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk:not(.kap-b) .sonuc-isik .odul-satir b { flex: 0 0 100%; font: 700 40px/42px var(--g-font-baslik); }
+html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk:not(.kap-b) .sonuc-isik .odul-satir small { font: 600 15px/20px var(--g-font-govde); }
+html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk:not(.kap-b) > .seri-odul { justify-content: center; }
+@media (max-height: 700px) {
+  html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk:not(.kap-b) .sonuc-isik { padding: 4px 0 0; }
+  html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk:not(.kap-b) .sonuc-isik .o4y .ik { width: 44px; height: 44px; }
+  html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk:not(.kap-b) .sonuc-isik .odul-satir b { font-size: 36px; line-height: 38px; }
+}
+/* Görev 97: bu sayfada halat çubuk 12 px (okunsun) */
+html.takim:is(*, #tk.a.b) #ekGorevler .bs-cu .cubuk { background: var(--tk-halka-kul) 100% 0 / 24px 24px no-repeat, linear-gradient(#0e0914 0 1px, #1a1520 1px 9px, #0e0914 9px) 0 7px / calc(100% - 22px) 10px no-repeat; }
+html.takim:is(*, #tk.a.b) #ekGorevler .bs-cu .cubuk > i { background: linear-gradient(var(--tk-k) 0 1.5px, transparent 1.5px 10.5px, var(--tk-k) 10.5px) 0 6px / calc(100% - 6px) 12px no-repeat, repeating-linear-gradient(50deg, #b98a4a 0 1.2px, #ffd98c 1.2px 7px) 0 6px / calc(100% - 6px) 12px no-repeat; }

@@ -26,10 +26,12 @@
   };
   SN.sonuc = function (v) {
     var h = v.hedef || {}, k = v.kaz || {}, acildi = /class="acl-satir acik"/.test(v.acilis || '');
-    return v.bas + (h.b || h.k ? '<p class="s2-h">' + (h.b || '') + (h.k ? '<small>' + h.k + '</small>' : '') + '</p>' : '') + (v.ust || '') +
-      (v.madalya ? '<div class="sonuc-izgara">' + v.madalya + '</div>' : '') + SN.kazanc(k) +
-      (v.tablo ? '<div class="s2-tk" id="skorTablo" aria-live="polite"><button type="button" class="s2-t" id="tamTabloBtn"><span>' + tx('Skor tablosu yükleniyor…') + '</span><em>' + tx('Tablo') + ' ›</em></button></div>' : '') + (v.alt || '') +
-      SN.ayrinti((v.ayrinti || []).concat(v.kisayol || '', acildi ? '' : v.acilis || ''), (k.gorev || 0) + (k.basarim || 0), acildi ? v.acilis : '') + v.dugme;
+    // Görev 97 eki: yıldız ve puanın altında kazanç ve TEK durum satırı. Sıra: bölge bitti ya da seri ödülü → tepeye kalan yol → tablodaki yerin → sıradaki hedef. Ötekiler Ayrıntı'nın başında
+    var hedef = h.b || h.k ? '<p class="s2-h">' + (h.b || '') + (h.k ? '<small>' + h.k + '</small>' : '') + '</p>' : '',
+      tablo = v.tablo ? '<div class="s2-tk" id="skorTablo" aria-live="polite"><button type="button" class="s2-t" id="tamTabloBtn"><span>' + tx('Skor tablosu yükleniyor…') + '</span><em>' + tx('Tablo') + ' ›</em></button></div>' : '',
+      D = [v.ust, v.kaldi ? hedef : '', tablo, v.kaldi ? '' : hedef].filter(Boolean);
+    return v.bas + (v.madalya ? '<div class="sonuc-izgara">' + v.madalya + '</div>' : '') + SN.kazanc(k) + (D[0] || '') + (v.alt || '') +
+      SN.ayrinti(D.slice(1).concat(v.ayrinti || [], v.kisayol || '', acildi ? '' : v.acilis || ''), (k.gorev || 0) + (k.basarim || 0), acildi ? v.acilis : '') + v.dugme;
   };
   if ($('kart')) $('kart').addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.ayr-b'), a = $('sonucAyr'), k = $('katman'), d = $('kart').querySelector('.sonuc-dugmeler'); if (!b || !a) return;

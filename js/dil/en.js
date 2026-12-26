@@ -360,6 +360,7 @@
     'yenisi {t} sonra': 'new ones in {t}',
     'Video izle, {n} ateşböceği al': 'Watch a video, get {n} fireflies',
     'kazanılmadı': 'not earned',
+    'ödül {n} ateşböceği': 'reward {n} fireflies',
     'sıradaki {k} {t}': 'next {k} {t}',
     'tamamlandı': 'complete',
     '+{n} ateşböceği': '+{n} fireflies',

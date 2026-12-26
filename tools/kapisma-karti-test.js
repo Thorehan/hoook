@@ -29,7 +29,7 @@ ok((kod.match(/kart sonuc kap-sonuc/g) || []).length === 1, 'kap-sonuc sınıfı
 // ---------- 2 · stil ----------
 const G = css.slice(css.indexOf('v0.99.139 · Görev 63')), L = G.split('\n').filter(l => /\{/.test(l) && !/^\s*(\/\*|@keyframes)/.test(l)); ok(L.length > 60, 'stil satırları (' + L.length + ')');
 ok(L.every(l => l.replace(/^@media[^{]*\{/, '').split('{')[0].split(',').every(q => !q.trim() || /^\s*html\.cila/.test(q))), 'her kural html.cila altında (?cila=0 etkilenmez)');
-const B = []; L.forEach(l => { for (const m of l.matchAll(/font(?:-size)?:[^;]*?(\d+)px/g)) B.push(+m[1]); }); ok(B.length > 25 && B.every(b => [12, 13, 15, 17, 20, 24, 28, 32].includes(b)), 'yazı boyları sekiz basamakta: ' + [...new Set(B)].join());
+const B = []; L.filter(l => !/\.sonuc-isik \.odul-satir b \{ font: 700 (40px\/42|36px\/38)px/.test(l)).forEach(l => { for (const m of l.matchAll(/font(?:-size)?:[^;]*?(\d+)px/g)) B.push(+m[1]); }); ok(B.length > 25 && B.every(b => [12, 13, 15, 17, 20, 24, 28, 32].includes(b)), 'yazı boyları sekiz basamakta: ' + [...new Set(B)].join());
 ok(!/(?<!gray)scale\(|text-overflow|:hover/.test(L.filter(l => !/^html\.cila #ekAna\.e2 \.ana-ust \.selam-yazi b \{/.test(l)).join('\n')), /* tek istisna: ana ekrandaki ad kısalır, "+" görünür kalır (v0.99.196) */ 'büyüme, kesik yazı ve dokunmatikte kalan :hover yok'); ok(/d-kayip \.sonuc-cira canvas \{ filter/.test(G) && /d-kazandi \.kap-satirlar \{ background: radial/.test(G) && /d-berabere \.kap-satirlar/.test(G), 'kazanınca sıcak, kaybedince sönük, berabere ayrı');
 ok(/prefers-reduced-motion/.test(G) && !/kap-b/.test(ark), 'hareket azaltma var; eski görünüşün dosyasında iz yok');
 

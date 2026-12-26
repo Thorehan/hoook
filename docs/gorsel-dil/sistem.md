@@ -632,6 +632,16 @@ Törehan 14/12: yön **C · Fener ışığı** (vitrin `vitrin/asama6.html`, Gö
 - **Yedek penceresi (`#yedekKatman`):** üç hâl: kopyala (yalnız panoya yazılamazsa açılır), yapıştır, onay. Kod onaydan önce yalnız denetlenir, kayda yazılmaz. Hata kutunun altında yazar. `prompt`, `confirm`, `alert` yeni kodda kullanılmaz (paketlenmiş uygulama).
 - **Denetim:** `tools/kapisma-karti-test.js`.
 
+## Başarım ve görev satırı (v0.99.197, Görev 97, iki görünüşte de)
+- **Satır (`.bs`, `screens.js` → `bsSatir`):** solda 50 px simge ve kademe noktaları, ortada ad (17), tek açıklama (13), 10 px çubuk ve "120 / 200", sağda sıradaki ödül, "Al" ya da tik. Satırlar ayrı kart: ara 10, iç boşluk 12.
+- **Kademe rengi** simgenin çerçevesinde ve zemininde: kademesiz, Bronz, Gümüş, Altın (`.t0`–`.t3`). Sıra: kazanılmaya en yakın önce, tamamlananlar sonda.
+## Oyun sonu kartı (v0.99.197, Görev 97 eki A)
+- Yıldızlar ortada 52 px (kısa ekranda 44), altında tek başına puan. **Sonuç sayısı** basamağı: 40 px, kısa ekranda 36; yazı ölçeğine tek ek, yalnız bu puanda kullanılır.
+- Kazancın altında **tek** durum satırı: bölge bitti ya da seri ödülü → tepeye kalan yol → tablodaki yerin → sıradaki hedef. Ötekiler Ayrıntı'nın başında (`js/sonuc.js`).
+- Madalya simgesi 30 px ve hep renkli; alınana yeşil tik.
+## Dolgulu simgeler (v0.99.197, Görev 97 eki B, yalnız Fener)
+- Günlük, Haftalık, Bugün, Dolap ve alt sekme: sıcak sarı, turuncu, koyu mor (`ikon.js` → `renkli`, `DG`). Seçili olmayan sekme hafif soluk, seçili tam renk. `?dolgu=0` çizgi hâli.
+
 ## Binme ve okunaklılık (v0.99.196, Görev 96 Ek B, iki görünüşte de)
 - **Eşikler:** gövde karşıtlığı 4,5, büyük başlık ve kilitli yer 3; yazı en az 12 px (koşu içi 11); dokunma alanı 44 px. Metin kesilmez; tek istisna ana ekrandaki ad.
 - **Bildirim:** pencere, Hikâye kartı ya da koşu başı kartı açıkken bekler. Koşuda okunmadan kesilen duyuru menüye dönünce gelir (`js/sira.js` → `cek`, `duyuru`).
@@ -640,7 +650,7 @@ Törehan 14/12: yön **C · Fener ışığı** (vitrin `vitrin/asama6.html`, Gö
 
 ## Ana ekran (v0.99.195, Görev 96 eki, iki görünüşte de)
 Yer, sıra ve davranış aynı. Fener'de para, sekme, kısayol, sezon ve Ayarlar simgeleri "Kuyudan" ailesinden (`js/ikon.js` → `FEN`, `FAD`); sekmenin edilgen hâli ince çizgi, seçili hâli dolu (`IK.sekme`). `?cila=0` ve koşu içi sayaçlar eski çizimde kalır.
-- **Üst satır:** sayı kırpılmaz. "+" hep görünür (v0.99.196, Törehan). Sığmazsa ad kısalır, 40 px'i kalmazsa gizlenir (`.dar2`, `screens.js` → `ustSigdir`).
+- **Üst satır:** sayı kırpılmaz. "+" hep görünür (v0.99.196, Törehan). 9999 üstü bakiye kısa yazılır (`KuyuDil.kisa`: 12,3B). Sığmazsa ad 13 px olur (`.dar1`), sonra kısalır; 390 px'te 8, 360 px'te 6 harf hep sığar. 40 px'i kalmazsa gizlenir (`.dar2`, `screens.js` → `ustSigdir`).
 - **Kısayollar:** iki sütunda aynı satır aynı hizada (`.e-mdl` en az yüksekliği). Duvar fenerleri ve ateşböcekleri yazıların arkasına düşmez (`eFenerYer`, `eSonuk`).
 - **Bildirim:** ana ekranda üst satırın altında, 700 px ve üstünde bölüm başlığının da altında; OYNA'yı örtmez.
 - **Kilitli sezon şeridi:** kilit çipi şeridin içinde, ödülün solunda.

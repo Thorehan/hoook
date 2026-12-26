@@ -416,6 +416,7 @@
   // Yalnız ?takim=1. Aile tek yerde seçilir (AILE); aynı ad iki ailede de vardır. CK: 20 px ve altı için sadeleştirilmiş ikinci çizim;
   // CK'de olmayan simgenin küçüğü, .ay sınıflı ayrıntıları atılmış hâlidir.
   // Çizimler sayfada bir kez durur (sembol), her simge onu <use> ile gösterir: eski görünüşlerin ".x svg path" renk kuralları içine işlemez.
+  var DOLGU = FEN && !/[?&]dolgu=0(&|$)/.test(location.search); // v0.99.197: ana ekran kısayolları ve alt sekme dolgulu renkli; ?dolgu=0 eski çizgi hâli (karşılaştırma)
   var CT = { k: '#160c18', krem: '#f8ead0', kemik: '#cdbda2', bakir: '#d9924b', oyuk: '#6b3416', kor: '#ff7f33', amber: '#ffb648', ates: '#e8f27c', altin: '#f5b93f', buz: '#a9e2f5', lila: '#c9b3ff', yesil: '#a6d96c', su: '#6fd3d0' };
   var CC = AILE !== 'c' && !FEN ? null : (function () {
     var KR = CT.krem, BK = CT.bakir, KO = CT.kor, AM = CT.amber, k = CT.k, KAD = 'var(--ik-kademe, ' + CT.bakir + ')', LV = 'var(--ik-levha, ' + CT.bakir + ')', BOS = '#c2a482'; // üç renk yerinden gelir (css/takim.css): başarımın kademesi, Oyna'nın ve video levhasının zemini
@@ -514,6 +515,9 @@
       anonim: dolu('M9 8h30q4 0 4 4v24q0 4-4 4H9q-4 0-4-4V12q0-4 4-4z', KR) + iz('M12 30l7.500-8 6 5.500L36 16.500', '#b4581c', 4.4),
       gizli: dolu(KALKAN, BK) + leke('M24 15a5 5 0 0 1 2.500 9.300V32h-5v-7.700A5 5 0 0 1 24 15z')
     };
+    // Görev 97: hız göstergesi (en yüksek hız) ve rüzgâr (rüzgâr şeridi)
+    C.olcer = dolu('M4 35a20 20 0 1 1 40 0q0 4.500-4.500 4.500h-31Q4 39.500 4 35z', KR) + iz('M10.500 32a13.500 13.500 0 0 1 21.500-10.500', BK, 5) + iz('M24 34L34.500 21', k, 6.400) + iz('M24 34L34.500 21', KO, 3) + leke(yuv(24, 34, 4.400));
+    C.ruzgar = hat('M5 18h22a6 6 0 1 0-5.500-8.500', KR, 4.4) + hat('M5 27h32.500a5.500 5.500 0 1 0-5-7.800', BK, 4.4) + hat('M10 36h17.500a4.600 4.600 0 1 1-4.300 6.200', KR, 4.4);
     C.hesap = C.karakter;
     // 20 px ve altı: daha az parça, daha kalın çizgi
     var CK = {
@@ -544,7 +548,21 @@
       metre: hat('M9 7h30', BK, 5.6) + hat('M24 44V20M12.500 31L24 19.500 35.500 31', KR, 5.8),
       tam: hlk(24, 24, 16.5, 6.4) + leke(yuv(24, 24, 7.4), KR)
     };
-    CK.hesap = CK.karakter; C._k = CK; return C;
+    CK.hesap = CK.karakter;
+    if (DOLGU) { // v0.99.197 (Görev 97 eki B, Törehan "Dolgulu"): sıcak sarı, turuncu, koyu mor; yalnız kısayollar ve alt sekme (renkli())
+      var SR = '#ffc94f', TR = '#ff8534', MR = '#6d4bb0', AC = '#ffe9b8', DG = {
+        gunes: '<path d="' + isin(24, 24, 17.5, 20.4, 8) + '" stroke="' + k + '" stroke-width="10"/><path d="' + isin(24, 24, 17.5, 20.4, 8) + '" stroke="' + TR + '" stroke-width="5.600"/>' + dolu(yuv(24, 24, 11.5), SR) + ay(iz('M17.500 22a7 7 0 0 1 5-5', AC, 2.8)),
+        ay: dolu('M29.500 4.500A20 20 0 1 0 43.500 31.500 16.500 16.500 0 0 1 29.500 4.500z', SR) + ay(leke(yuv(15.5, 24, 3) + yuv(22, 34.5, 2.4), TR)) + dolu(yildiz(37, 13.5, 8.4, 0.46, 4), '#b99bff', 2.6),
+        takvim: dolu('M9.500 8h29q3.500 0 3.500 3.500v28.500q0 3.500-3.500 3.500h-29Q6 43.500 6 40V11.500Q6 8 9.500 8z', AC) + leke('M7.500 11.500q0-2 2-2h29q2 0 2 2v7.500h-33z', TR) + hat('M15.500 12V5M32.500 12V5', SR, 3.6) + iz('M15 30l6.500 6 11.500-12.500', MR, 5.4),
+        dolap: hat('M24 14v-3.500a3.600 3.600 0 1 0-3.600-3.600', SR, 3) + dolu('M16.500 12L4 19l5.500 10 4.500-2v17h20V27l4.500 2L44 19l-12.500-7q-1.500 5.500-7.500 5.500T16.500 12z', TR) + leke('M15.500 29.500h17v6h-17z', SR) + ay(leke('M15.500 38h17v3h-17z', MR)),
+        market: dolu('M8.500 15.500h31l3.500 25q.500 3.500-3 3.500H8q-3.500 0-3-3.500z', TR) + leke('M9.500 17h29l.800 6h-30.600z', SR) + hat('M16.500 25v-10.500a7.500 7.500 0 0 1 15 0V25', AC, 3.4, 4.6),
+        kupa: hat(KULP, TR, 3.8) + dolu('M11 5h26v13q0 13-13 13T11 18z', SR) + dolu('M20.500 30h7v7q7.500.500 7.500 7H13q0-6.500 7.500-7z', MR) + ay(iz('M17.500 10v8q0 4.500 3 7', AC, 2.8)),
+        profil: dolu('M5.500 44q0-16 18.500-16t18.500 16z', MR) + dolu(yuv(24, 15.5, 10.8), TR) + leke(yuv(24, 15.5, 5), AC) + leke(yuv(25, 15.5, 2.4)),
+        oyna: dolu(OYNA, TR) + ay(iz('M17.500 14.500v13', AC, 2.8))
+      };
+      Object.keys(DG).forEach(function (a) { C['r_' + a] = DG[a]; });
+    }
+    C._k = CK; return C;
   })();
   // Ad → C ailesindeki kavram. Burada olmayan ad iki ailede de aynı çizimdir: kapatma, bilgi, ileri ok, yenile; oyun nesneleri (n_*, og-*); koşu içi düğme.
   var CAD = { atesbocegi: 'ates', sikke: 'altin', hediye: 'kutu', disli: 'ayar', ayarlar: 'ayar', oynat: 'oyna', koleksiyon: 'dolap', yarisma: 'kupa', gunluk: 'gunes', haftalik: 'ay', gorev: 'takvim', pass: 'fener', sure: 'saat', nisan: 'tam',
@@ -555,9 +573,11 @@
   var CTUR = { karakter: 'karakter', govde: 'renk', bas: 'bas', yuz: 'yuz', atki: 'atki', kanca: 'kanca', ip: 'ip', iz: 'iz', alev: 'alev', cerceve: 'cerceve', rozet: 'rozet', kombo: 'kombo' };
   var FAD = { ates: 1, atesbocegi: 1, altin: 1, sikke: 1, gunluk: 1, haftalik: 1, gorev: 1, koleksiyon: 1, market: 1, yarisma: 1, profil: 1, ayarlar: 1, disli: 1, pass: 1, oyna: 1, oynat: 1 };
   function cVar(ad, aile, tur) { return aile !== 'eski' && CAD[ad] && (AILE === 'c' || FEN && FAD[ad] && tur !== 'd'); }
+  function renkli(ad, boy, cls) { return DOLGU && CC['r_' + CAD[ad]] ? cSvg('r_' + CAD[ad], 0, 'ik' + (cls ? ' ' + cls : '')) : e(ad, boy, cls ? { cls: cls } : undefined); }
   // sekmenin iki hâli: edilgen ince çizgi, seçili dolu; Fener dışında eski iki aile
   function sekme(ad) {
     var p = { market: 'market', koleksiyon: 'dolap', oyna: 'oyna', yarisma: 'kupa', profil: 'profil' }[ad];
+    if (DOLGU) return renkli(ad, 28, 'am-d') + renkli(ad, 28, 'am-e');
     return (FEN && p ? O['p-' + p].replace('<svg ', '<svg class="ik ik-d am-d" ') : e(ad, 24, { tur: 'd', cls: 'am-d' })) + e(ad, 28, { cls: 'am-e' });
   }
   function kucukMu(boy) { return !!boy && boy <= 20; }
@@ -642,8 +662,8 @@
       '<path d="' + KALKAN + '" fill="' + z.a + '" stroke="' + C + '" stroke-width="2.4" stroke-linejoin="round"/>' +
       '<path d="M7 7.6L16 5.1l9 2.5V12H7z" fill="' + z.b + '" opacity=".6"/>' + amb + '</svg>';
   }
-  window.KuyuIkon = { kural: kural, svg: svg, yildizlar: yildizlar, rozet: rozet, e: e, al: al, tur: tur, turKucuk: turKucuk, kartYildiz: kartYildiz, sekme: sekme, ADLAR: Object.keys(E), eski: ESKI, aile: AILE,
-    kucult: kucult, c: AILE !== 'c' ? null : { ciz: cIc, ADLAR: Object.keys(CC).filter(function (a) { return a !== '_k'; }), KUCUK: Object.keys(CC._k), CAD: CAD, CO: CO, CTUR: CTUR, O: O, VAR: function (a) { return !!(P[a] || E[a] || D[a]); }, TUR: [TUR_D, TUR_E, TUR_IK] } }; // c: tools/takim-test.js ve vitrin/simgeler.html
+  window.KuyuIkon = { kural: kural, svg: svg, yildizlar: yildizlar, rozet: rozet, e: e, cc: CC ? function (ad, boy, cls) { return cSvg(ad, boy, 'ik' + (cls ? ' ' + cls : '')); } : null, al: al, tur: tur, turKucuk: turKucuk, kartYildiz: kartYildiz, sekme: sekme, ADLAR: Object.keys(E), eski: ESKI, aile: AILE,
+    kucult: kucult, renkli: renkli, c: AILE !== 'c' ? null : { ciz: cIc, ADLAR: Object.keys(CC).filter(function (a) { return a !== '_k'; }), KUCUK: Object.keys(CC._k), CAD: CAD, CO: CO, CTUR: CTUR, O: O, VAR: function (a) { return !!(P[a] || E[a] || D[a]); }, TUR: [TUR_D, TUR_E, TUR_IK] } }; // c: tools/takim-test.js ve vitrin/simgeler.html
   // v0.99.82 (Aşama 4): oyun ekranındaki data-ik düğmeleri (duraklat, Devam et, Baştan başla, Ana menü, Geri) D çizgisiyle, ?eski=oyun eskisi
   var OYUN4 = !(typeof window !== 'undefined' && window.KuyuGorunum && window.KuyuGorunum.oyunEski);
   var OYUN_D = { duraklat: 'duraklat', oynat: 'oyna', bastan: 'bastan', ev: 'ev', geri: 'geri' };

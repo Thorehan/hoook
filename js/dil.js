@@ -102,6 +102,12 @@
     return dk + ':' + (s < 10 ? '0' : '') + s + (tam ? '' : (aktif() === 'tr' ? ',' : '.') + k % 10);
   }
   function sayi(n) { return (+n || 0).toLocaleString(yer()); }
+  // Dar yerdeki bakiye (v0.99.197): 9999'a kadar aynen, sonra 12,3B · 987B · 1,2Mn (öbür dillerde 12.3K · 1.2M); yukarı yuvarlanmaz
+  function kisa(n) {
+    n = Math.floor(+n || 0); if (n < 10000) return String(n);
+    var tr = aktif() === 'tr', m = n >= 1e6, v = n / (m ? 1e6 : 1e3), s = v < 100 ? ondalik(Math.floor(v * 10) / 10, 1).replace(/[.,]0$/, '') : String(Math.floor(v));
+    return s + (m ? tr ? 'Mn' : 'M' : tr ? 'B' : 'K');
+  }
 
   // ---------- sayfa çevirisi ----------
   var ATTR = ['aria-label', 'title', 'placeholder', 'alt'], izci = null;
@@ -166,6 +172,6 @@
     sayfa(); return true;
   }
 
-  root.KuyuDil = { K2_METIN: K2M, DILLER: DILLER, T: T, aktif: aktif, secildi: secildi, sec: sec, sayfa: sayfa, onerilen: onerilen, ondalik: ondalik, sure: sure, sayi: sayi };
+  root.KuyuDil = { K2_METIN: K2M, DILLER: DILLER, T: T, aktif: aktif, secildi: secildi, sec: sec, sayfa: sayfa, onerilen: onerilen, ondalik: ondalik, sure: sure, sayi: sayi, kisa: kisa };
   sayfa();
 })(typeof window !== 'undefined' ? window : this);

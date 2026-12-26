@@ -143,9 +143,10 @@
   var UCUS = null, SIRA = function () {};
   // uçuş sürerken sayfaya öğe girip çıkmaz (varan parça kendiliğinden görünmez) ve sayaç yalnız metin düğümünü değiştirir: her karede bütün sayfanın stili yeniden hesaplanmasın
   function yazSay(h, m) { var t = h.firstChild; if (t && t.nodeType === 3 && !t.nextSibling) t.data = m; else h.textContent = m; return m; }
+  function bic(h, n) { return /^toplam/.test(h.id) ? window.KuyuDil.kisa(n) : String(n); } // ana ekran üst satırı kısa yazar (js/screens.js → kisaSayi)
   function sayaclar(tur) { return tur === 'altin' ? { ids: ['toplamAltin'], n: function () { return G.altin().bakiye; } } : { ids: ['toplamAtes', 'dolapBakiye'], n: function () { return G.cuzdan().ates; } }; }
   function ucusBitir() { // sırayla ya da yarıda: sayaç gerçek bakiyeyi gösterir, uçanlar kalkar, bekleyen pencere açılır
-    var u = UCUS; if (!u) return; UCUS = null; u.z.forEach(clearTimeout); u.e.forEach(function (e) { e.remove(); }); if (u.say) yazSay(u.say, String(u.oku())); if (u.bitti) u.bitti(); SIRA();
+    var u = UCUS; if (!u) return; UCUS = null; u.z.forEach(clearTimeout); u.e.forEach(function (e) { e.remove(); }); if (u.say) yazSay(u.say, bic(u.say, u.oku())); if (u.bitti) u.bitti(); SIRA();
   }
   function ucur(p, q, n, ikon, u) { // p'den q'ya n parça; biri 300 ms, 45 ms arayla (10 parça 0,7 sn)
     ucusBitir(); u.z = []; u.e = []; UCUS = u;
@@ -163,10 +164,10 @@
     // { ates | altin: miktar, el: nereden, tik: çizilecek işaret }: kayıt çoktan yazıldı
     odul: function (x) {
       var tur = x.ates ? 'ates' : 'altin', n = x.ates || x.altin || 0, S = sayaclar(tur), h = S.ids.map($).filter(gorunur)[0], p = gorunur(x.el) ? orta(x.el) : null;
-      if (x.tik) cizTik(x.tik); if (!h || !n || !VAR.ucus || az() || !p) { G.sfx.firefly(); if (h && n) { h.textContent = S.n(); if (az()) solma(h.parentNode); } return; }
+      if (x.tik) cizTik(x.tik); if (!h || !n || !VAR.ucus || az() || !p) { G.sfx.firefly(); if (h && n) { h.textContent = bic(h, S.n()); if (az()) solma(h.parentNode); } return; }
       var son = S.n(), ilk = son - n, k = Math.min(10, n), yazdi = null, q = orta(h);
-      ucur(p, q, k, tur, { say: h, oku: S.n, her: function (i) { if (yazdi !== null && h.textContent !== yazdi) return; yazdi = yazSay(h, String(Math.round(ilk + n * (i + 1) / k))); C.cal('say', 0, 1 + i * 0.025); } }); // başkası yazdıysa sayaca karışma
-      Promise.resolve().then(function () { if (UCUS && UCUS.say === h) yazdi = yazSay(h, String(ilk)); }); setTimeout(function () { G.sfx.firefly(); }, 290);
+      ucur(p, q, k, tur, { say: h, oku: S.n, her: function (i) { if (yazdi !== null && h.textContent !== yazdi) return; yazdi = yazSay(h, bic(h, Math.round(ilk + n * (i + 1) / k))); C.cal('say', 0, 1 + i * 0.025); } }); // başkası yazdıysa sayaca karışma
+      Promise.resolve().then(function () { if (UCUS && UCUS.say === h) yazdi = yazSay(h, bic(h, ilk)); }); setTimeout(function () { G.sfx.firefly(); }, 290);
     },
     satin: function () { // bakiyeden ürüne
       var b = [].slice.call(document.querySelectorAll('#tkUrun .tk-para')).pop(), h = $('urunOnizleme'); C.cal('satin');
