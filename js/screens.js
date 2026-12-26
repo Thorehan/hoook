@@ -472,7 +472,7 @@
     for (var gn = bA.a; gn <= bA.b; gn++) if (s.best[gn] && s.best[gn].done) gGec++;
     $('dokunBaslik').textContent = bitti ? 'BÖLÜMLER' : 'OYNA';
     $('dokunAlt').textContent = bitti ? 'Bir bölümü yeniden oyna, hedefleri tamamla' : tx('{n}. bölüm · {ad}', { n: cur, ad: curAd });
-    $('dokunBolge').textContent = bitti ? tx('{n} bölüm geçildi', { n: G.bolumSayi + (G.sarnicAcik && G.sarnicAcik() ? G.sarnicSon - G.sarnicIlk + 1 : 0) }) : bAd + ' · ' + gGec + '/' + (bA.b - bA.a + 1);
+    $('dokunBolge').textContent = bitti ? tx('{n} bölüm geçildi', { n: G.bolumSayi + (G.sarnicAcik && G.sarnicAcik() ? G.sarnicSon - G.sarnicIlk + 1 : 0) }) : (CILA && bAd === curAd ? tx('Bölge') : bAd) + ' · ' + gGec + '/' + (bA.b - bA.a + 1);
     $('dokunIpucu').textContent = bitti ? 'Bölümler için dokun' : 'Başlamak için dokun';
     $('dokunBtn').setAttribute('aria-label', bitti ? 'Hikâye tamam: bölümleri aç' : tx('Başla: {n}. bölüm, {ad}, {b}', { n: cur, ad: curAd, b: bAd }));
     $('dokunBtn').classList.toggle('su', sar && !bitti);
@@ -575,8 +575,9 @@
     $('ekAna').classList.toggle('altinli', hap); // 360 px: ad hapında yalnız yüz, ateşböceği hapında "+" yok
     var ga = $('yanGunlukAltin');
     if (hap) { $('toplamAltin').textContent = A.bakiye; $('altinBtn').setAttribute('aria-label', tx('Altın: {n} · ne işe yarar', { n: A.bakiye })); }
-    if (altinAc) { ga.innerHTML = IK.svg('sikke', '', 18) + tx('bugün {a}/{b}', { a: A.bugun, b: A.tavan }); ga.hidden = false; }
+    if (altinAc) { ga.innerHTML = IK.svg('sikke', '', 18) + (CILA ? A.bugun + '/' + A.tavan : tx('bugün {a}/{b}', { a: A.bugun, b: A.tavan })); ga.hidden = false; }
     else ga.hidden = true;
+    ustSigdir();
     rankEtiket();
   }
   // ---------- Rank (v0.99.37, İstişare 11 Görev 3 §4.2, §4.5: docs/istisare-11-rank.md) ----------
@@ -1272,7 +1273,7 @@
     var SEK = { ekDolap: 'market', ekKoleksiyon: 'koleksiyon', ekAna: 'oyna', ekYarisma: 'yarisma', ekProfil: 'profil' };
     document.querySelectorAll('#altMenu [data-sekme]').forEach(function (b) {
       var ad = SEK[b.dataset.sekme], ik = b.querySelector('.am-ik'); if (!ad || !ik) return;
-      ik.innerHTML = IK.e(ad, 24, { tur: 'd', cls: 'am-d' }) + IK.e(ad, 28, { cls: 'am-e' });
+      ik.innerHTML = IK.sekme(ad);
     });
     var oy = document.querySelector('#altMenu .oyna-sekme > span:not(.am-ik)'); if (oy) oy.textContent = tx('Oyna');
     $('altMenu').classList.add('e2');
@@ -1349,9 +1350,22 @@
     if (!sh) return null;
     var blok = Math.min(h * 0.22, sh * 0.94), r = Math.max(24, blok * 0.231), ip = Math.max(8, blok - 2 * r - 14);
     var hy = sr.top - ar.top + (sh - blok) / 2 + 7;
-    return { hx: sr.left - ar.left + sr.width / 2, hy: hy, ip: ip, r: r, cs: Math.max(6, r * 0.2) };
+    var so = s.querySelector('.e-sol'), sg = s.querySelector('.e-sag'), a1 = so && so.getBoundingClientRect(), a2 = sg && sg.getBoundingClientRect();
+    return { hx: sr.left - ar.left + sr.width / 2, hy: hy, ip: ip, r: r, cs: Math.max(6, r * 0.2),
+      sut: (a1 ? Math.min(a1.top, a2.top) : sr.top) - ar.top, sua: (a1 ? Math.max(a1.bottom, a2.bottom) : sr.bottom) - ar.top }; // kısayolların üstü ve altı
   }
   function eCengel(ctx, x, y, s) { ring(ctx, x, y, s); }
+  // v0.99.195 (Görev 96): üst satır sığmıyorsa önce "+" (hapın tamamı zaten Market'i açar), sonra ad gizlenir; sayılar hiç kırpılmaz, üst üste binmez
+  function ustSigdir() {
+    var u = document.querySelector('#ekAna.e2 .ana-ust'); if (!CILA || !u || !u.clientWidth) return;
+    u.classList.remove('dar', 'dar2');
+    var ad = $('selamAd'), tas = function () { return $('ayarBtn').getBoundingClientRect().right > u.getBoundingClientRect().right + 1 || ad.scrollWidth > ad.clientWidth + 1; };
+    if (tas()) u.classList.add('dar');
+    if (tas()) u.classList.add('dar2');
+  }
+  window.addEventListener('resize', function () { if (current === 'ekAna') ustSigdir(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ustSigdir);
+  if (CILA && window.ResizeObserver) (function () { var ro = new ResizeObserver(ustSigdir); ['toplamAtes', 'toplamAltin'].forEach(function (id) { ro.observe($(id)); }); })(); // bakiye değişince yeniden
   var eYer = null; // son çizilen ana ekran Çıra'sı: { x, y, r, hx, hy, cs } (geçişin başlangıcı)
   // v0.99.133 (Görev 58, yalnız ?cila=1): ışık konisi aşağı doğru söner, altı ve yanları düz çizgiyle kesilmez (iç içe dört ince koni)
   function cKoni(c, x, ust, alt, y1, renk, al) {
@@ -1363,6 +1377,13 @@
       c.beginPath(); c.moveTo(x - ust * k, 0); c.lineTo(x + ust * k, 0); c.lineTo(x + alt * k, y1); c.lineTo(x - alt * k, y1); c.closePath(); c.fill();
     }
   }
+  // v0.99.195 (Görev 96): duvar fenerleri ve ateşböcekleri kısayol sütunlarının (Günlük, Bugün; Haftalık, Dolap) arkasına düşmez
+  function eFenerYer(Y, h) {
+    var ust = (Y.sut - 26) / h, alt = (Y.sua + 30) / h, L = [];
+    [ust, alt].forEach(function (y, i) { if (i || y > 0.17) { L.push([0.07, y + 0.012]); L.push([0.93, y - 0.012]); } });
+    return L;
+  }
+  function eSonuk(x, y, w, Y) { var ic = (x < 104 || x > w - 104) && y > Y.sut - 16 && y < Y.sua + 16; return ic ? 0.22 : 0.8; }
   function drawSceneE(now) {
     var f = fitCanvas(sceneCanvas), ctx = f.ctx, w = f.w, h = f.h, t = now / 1000, u = Math.min(w, 460) / 360;
     ctx.clearRect(0, 0, w, h);
@@ -1382,10 +1403,12 @@
       var wg = ctx.createRadialGradient(w / 2, h * 0.62, 0, w / 2, h * 0.62, h * 0.7);
       wg.addColorStop(0, 'rgba(232,230,140,' + (0.025 * sv) + ')'); wg.addColorStop(1, 'rgba(232,230,140,0)');
       ctx.fillStyle = wg; ctx.fillRect(0, 0, w, h);
-      for (var fi = 0; fi < Math.min(DUVAR_FENER.length, sv - 2); fi++) duvarFener(ctx, DUVAR_FENER[fi][0] * w, DUVAR_FENER[fi][1] * h, u, t + fi);
+      var DF = CILA ? eFenerYer(Y, h) : DUVAR_FENER;
+      for (var fi = 0; fi < Math.min(DF.length, sv - 2); fi++) duvarFener(ctx, DF[fi][0] * w, DF[fi][1] * h, u, t + fi);
     }
     flies.slice(0, 8 + 3 * sv).forEach(function (fl) {
       var x = (fl.x + Math.sin(t * 0.3 * fl.s + fl.p) * 0.05) * w, y = (fl.y + Math.cos(t * 0.4 * fl.s + fl.p) * 0.03) * h, a = 0.45 + 0.4 * Math.sin(t * 2 * fl.s + fl.p);
+      if (CILA) a *= eSonuk(x, y, w, Y); // kısayolların ve yazıların arkasında kısılır
       var g = ctx.createRadialGradient(x, y, 0, x, y, 12 * u);
       g.addColorStop(0, 'rgba(232,242,124,' + (a * 0.9) + ')'); g.addColorStop(1, 'rgba(232,242,124,0)');
       ctx.fillStyle = g; ctx.fillRect(x - 12 * u, y - 12 * u, 24 * u, 24 * u);

@@ -265,7 +265,7 @@
   }
   function e(ad, boy, o) {
     o = o || {}; boy = boy || 24;
-    if (AILE === 'c' && o.aile !== 'eski' && CAD[ad]) return cSvg(o.tur === 'd' && ad === 'yildiz' ? 'yildizBos' : CAD[ad], boy, 'ik ik-' + (o.tur === 'd' ? 'd' : 'e') + ' ik-' + ad + (o.cls ? ' ' + o.cls : ''));
+    if (cVar(ad, o.aile, o.tur)) return cSvg(o.tur === 'd' && ad === 'yildiz' ? 'yildizBos' : CAD[ad], boy, 'ik ik-' + (o.tur === 'd' ? 'd' : 'e') + ' ik-' + ad + (o.cls ? ' ' + o.cls : ''));
     var d = o.tur === 'd' && D[ad];
     if (!d && !E[ad]) return '';
     var vb = !d && kad(boy) === 24 && VB24[ad] ? VB24[ad] : '0 0 48 48';
@@ -409,13 +409,15 @@
   var YILDIZ_YOL = 'M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z';
   // Aile seçimi: tek yer. Aynı ad iki aileden birini döndürür; 'eski' çizimler anahtarsız oyunun görünüşüdür, silinmez.
   var AILE = typeof window !== 'undefined' && window.KuyuGorunum && window.KuyuGorunum.takim ? 'c' : 'eski';
+  // v0.99.195 (Görev 96): Fener'de para, sekme ve kısayol simgeleri de bu aileden; çengele asılı eski çizimleri kalktı (?cila=0'da ve koşu içinde durur)
+  var FEN = AILE !== 'c' && typeof window !== 'undefined' && !!(window.KuyuGorunum && window.KuyuGorunum.cila);
   // ---------- v0.99.168 (Görev 73, Törehan 24/12/2026: "C · Kuyudan") · Askıda takımının simge ailesi ----------
   // Her simge oyunun parçalarından kurulur: halka, kanca, ip, düğüm, tahta. 48'lik ızgara, tek renk + en çok bir vurgu, koyu kontur.
   // Yalnız ?takim=1. Aile tek yerde seçilir (AILE); aynı ad iki ailede de vardır. CK: 20 px ve altı için sadeleştirilmiş ikinci çizim;
   // CK'de olmayan simgenin küçüğü, .ay sınıflı ayrıntıları atılmış hâlidir.
   // Çizimler sayfada bir kez durur (sembol), her simge onu <use> ile gösterir: eski görünüşlerin ".x svg path" renk kuralları içine işlemez.
   var CT = { k: '#160c18', krem: '#f8ead0', kemik: '#cdbda2', bakir: '#d9924b', oyuk: '#6b3416', kor: '#ff7f33', amber: '#ffb648', ates: '#e8f27c', altin: '#f5b93f', buz: '#a9e2f5', lila: '#c9b3ff', yesil: '#a6d96c', su: '#6fd3d0' };
-  var CC = AILE !== 'c' ? null : (function () {
+  var CC = AILE !== 'c' && !FEN ? null : (function () {
     var KR = CT.krem, BK = CT.bakir, KO = CT.kor, AM = CT.amber, k = CT.k, KAD = 'var(--ik-kademe, ' + CT.bakir + ')', LV = 'var(--ik-levha, ' + CT.bakir + ')', BOS = '#c2a482'; // üç renk yerinden gelir (css/takim.css): başarımın kademesi, Oyna'nın ve video levhasının zemini
     function n(x) { return +x.toFixed(2); }
     function hat(d, r, w, dis) { return '<g fill="none"><path d="' + d + '" stroke="' + k + '" stroke-width="' + (w + (dis || 5)) + '"/><path d="' + d + '" stroke="' + r + '" stroke-width="' + w + '"/></g>'; } // ip, halka, kanca
@@ -551,6 +553,13 @@
     'hr-fener': 'fener', 'hr-tac': 'tacBos', 'hr-tacDolu': 'tac', 'hr-gunes': 'gunes', 'hr-kagit': 'kagit', 'h-yukari': 'yukari', 'h-yildiz': 'yildiz', 'h-geri': 'geri', 'h-kalem': 'kalem', 'h-arkadas': 'arkadas', 'h-market': 'market', 'h-dolap': 'dolap', 'h-oyna': 'oyna', 'h-kupa': 'kupa', 'h-profil': 'profil' };
   Object.keys(O).forEach(function (a) { var m = /^[ap]-(.+)$/.exec(a); if (m) CO[a] = m[1]; });
   var CTUR = { karakter: 'karakter', govde: 'renk', bas: 'bas', yuz: 'yuz', atki: 'atki', kanca: 'kanca', ip: 'ip', iz: 'iz', alev: 'alev', cerceve: 'cerceve', rozet: 'rozet', kombo: 'kombo' };
+  var FAD = { ates: 1, atesbocegi: 1, altin: 1, sikke: 1, gunluk: 1, haftalik: 1, gorev: 1, koleksiyon: 1, market: 1, yarisma: 1, profil: 1, ayarlar: 1, disli: 1, pass: 1, oyna: 1, oynat: 1 };
+  function cVar(ad, aile, tur) { return aile !== 'eski' && CAD[ad] && (AILE === 'c' || FEN && FAD[ad] && tur !== 'd'); }
+  // sekmenin iki hâli: edilgen ince çizgi, seçili dolu; Fener dışında eski iki aile
+  function sekme(ad) {
+    var p = { market: 'market', koleksiyon: 'dolap', oyna: 'oyna', yarisma: 'kupa', profil: 'profil' }[ad];
+    return (FEN && p ? O['p-' + p].replace('<svg ', '<svg class="ik ik-d am-d" ') : e(ad, 24, { tur: 'd', cls: 'am-d' })) + e(ad, 28, { cls: 'am-e' });
+  }
   function kucukMu(boy) { return !!boy && boy <= 20; }
   function cIc(ad, kucuk) { // sembolün içi; dışarıdan gelen fill/stroke mirası burada kesilir
     var s = CC[ad]; if (kucuk) s = CC._k[ad] || s.replace(/<(path|g) class="ay"[^>]*?(?:\/>|>.*?<\/g>)/g, '');
@@ -560,7 +569,7 @@
   var KAP = null, KONDU = {};
   function sembol(ad, kucuk) {
     var id = 'ikc-' + ad + (kucuk ? '-k' : ''); if (KONDU[id] || typeof document === 'undefined') return id; KONDU[id] = 1;
-    if (!KAP) { var d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; d.innerHTML = '<svg width="0" height="0"></svg>'; KAP = d.firstChild; document.body.insertBefore(d, document.body.firstChild); }
+    if (!KAP) { var d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; d.innerHTML = '<svg width="0" height="0"></svg>'; KAP = d.firstChild || d; document.body.insertBefore(d, document.body.firstChild); }
     KAP.insertAdjacentHTML('beforeend', '<symbol id="' + id + '" viewBox="0 0 48 48">' + cIc(ad, kucuk) + '</symbol>'); return id;
   }
   function kucult(el) { var u = el.querySelector('use'), m = u && /^#ikc-(\w+)$/.exec(u.getAttribute('href')); if (m) u.setAttribute('href', '#' + sembol(m[1], true)); } // çizilmiş simgeyi küçük boya geçirir
@@ -593,7 +602,7 @@
   var ESLE = { atesbocegi: 'ates', sikke: 'altin', kilit: 'kilit', video: 'video', saat: 'saat', hediye: 'hediye', disli: 'ayarlar' };
   // boy: ikonun gösterildiği yaklaşık piksel boyu (E ailesinin kademesini seçer; verilmezse 24)
   function svg(ad, cls, boy, aile) { // aile 'eski': koşu içi sayaçlar
-    if (AILE === 'c' && aile !== 'eski' && CAD[ad]) return cSvg(ad === 'yildiz' && cls === 'bos' ? 'yildizBos' : CAD[ad], boy, 'ik ik-' + ad + (cls ? ' ' + cls : ''));
+    if (cVar(ad, aile)) return cSvg(ad === 'yildiz' && cls === 'bos' ? 'yildizBos' : CAD[ad], boy, 'ik ik-' + ad + (cls ? ' ' + cls : ''));
     if (!ESKI && ESLE[ad]) return e(ESLE[ad], boy || 24, { cls: 'ik-' + ad + (cls ? ' ' + cls : ''), aile: aile });
     return '<svg class="ik ik-' + ad + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[ad] || '') + '</svg>';
   }
@@ -633,7 +642,7 @@
       '<path d="' + KALKAN + '" fill="' + z.a + '" stroke="' + C + '" stroke-width="2.4" stroke-linejoin="round"/>' +
       '<path d="M7 7.6L16 5.1l9 2.5V12H7z" fill="' + z.b + '" opacity=".6"/>' + amb + '</svg>';
   }
-  window.KuyuIkon = { kural: kural, svg: svg, yildizlar: yildizlar, rozet: rozet, e: e, al: al, tur: tur, turKucuk: turKucuk, kartYildiz: kartYildiz, ADLAR: Object.keys(E), eski: ESKI, aile: AILE,
+  window.KuyuIkon = { kural: kural, svg: svg, yildizlar: yildizlar, rozet: rozet, e: e, al: al, tur: tur, turKucuk: turKucuk, kartYildiz: kartYildiz, sekme: sekme, ADLAR: Object.keys(E), eski: ESKI, aile: AILE,
     kucult: kucult, c: AILE !== 'c' ? null : { ciz: cIc, ADLAR: Object.keys(CC).filter(function (a) { return a !== '_k'; }), KUCUK: Object.keys(CC._k), CAD: CAD, CO: CO, CTUR: CTUR, O: O, VAR: function (a) { return !!(P[a] || E[a] || D[a]); }, TUR: [TUR_D, TUR_E, TUR_IK] } }; // c: tools/takim-test.js ve vitrin/simgeler.html
   // v0.99.82 (Aşama 4): oyun ekranındaki data-ik düğmeleri (duraklat, Devam et, Baştan başla, Ana menü, Geri) D çizgisiyle, ?eski=oyun eskisi
   var OYUN4 = !(typeof window !== 'undefined' && window.KuyuGorunum && window.KuyuGorunum.oyunEski);
@@ -657,7 +666,7 @@
     if (!ESKI) {
       // Para birimi ateşböceği tek ikon (dokum.md sorun 1–2): CSS'teki .ikon-ates noktası (ekranlar.css) bu ikonu arka plan
       // olarak çizer; böylece JS ile üretilen bütün .ikon-ates öğeleri de aynı çizimi alır (arayuz.css → --ik-ates).
-      document.documentElement.style.setProperty('--ik-ates', 'url("data:image/svg+xml,' + encodeURIComponent(AILE === 'c' ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><style>.k{display:none}@media(max-width:20px){.b{display:none}.k{display:inline}}</style><g class="b">' + cIc('ates') + '</g><g class="k">' + cIc('ates', true) + '</g></svg>' : e('ates', 24)) + '")');
+      document.documentElement.style.setProperty('--ik-ates', 'url("data:image/svg+xml,' + encodeURIComponent(CC ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><style>.k{display:none}@media(max-width:20px){.b{display:none}.k{display:inline}}</style><g class="b">' + cIc('ates') + '</g><g class="k">' + cIc('ates', true) + '</g></svg>' : e('ates', 24)) + '")');
     }
   }
 })();

@@ -495,6 +495,13 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 158. Ana ekran, iki görünüşte (v0.99.195, 4 dk)
+- [ ] Alt sekme, Günlük/Bugün/Haftalık/Dolap, ateşböceği ve Ayarlar simgeleri artık çengele asılı değil: ilk bakışta anlaşılıyor mu?
+- [ ] Üst satırda ad, ateşböceği ve altın birbirine değiyor mu? (Sığmazsa önce "+", sonra ad gizlenir; hapın kendisi yine Market'i açar.)
+- [ ] Günlük'ün altındaki "0/10" (o gün kazanılan altın) sözsüz anlaşılıyor mu?
+- [ ] Bildirim artık bölüm başlığının altına iniyor, OYNA'yı örtmüyor: rahat okunuyor mu?
+- [ ] Aynı ekrana `?takim=1` ile bak: kısa telefonda "Dolap" sezon şeridinin altında kalıyor mu?
+
 ## 157. Sadeleşen oyun sonu, yeni giriş, ferah Askıda (v0.99.194, 8 dk)
 Fener için adres: https://thorehan.github.io/hoook/ · Askıda için: https://thorehan.github.io/hoook/?takim=1
 - [ ] **Bölüm sonu:** kartta üstten alta yıldız ve puan, hedef, madalyalar, kazanç, tek turuncu düğme var. Bir bakışta anlaşılıyor mu?

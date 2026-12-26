@@ -631,3 +631,10 @@ Törehan 14/12: yön **C · Fener ışığı** (vitrin `vitrin/asama6.html`, Gö
 - **Kapalı deneme notu:** açıkken `html.dn-var` ve `--dn-boy`; ekranlar notun altından başlar. "Tamam"a basınca ekran eski yerine döner.
 - **Yedek penceresi (`#yedekKatman`):** üç hâl: kopyala (yalnız panoya yazılamazsa açılır), yapıştır, onay. Kod onaydan önce yalnız denetlenir, kayda yazılmaz. Hata kutunun altında yazar. `prompt`, `confirm`, `alert` yeni kodda kullanılmaz (paketlenmiş uygulama).
 - **Denetim:** `tools/kapisma-karti-test.js`.
+
+## Ana ekran (v0.99.195, Görev 96 eki, iki görünüşte de)
+Yer, sıra ve davranış aynı. Fener'de para, sekme, kısayol, sezon ve Ayarlar simgeleri "Kuyudan" ailesinden (`js/ikon.js` → `FEN`, `FAD`); sekmenin edilgen hâli ince çizgi, seçili hâli dolu (`IK.sekme`). `?cila=0` ve koşu içi sayaçlar eski çizimde kalır.
+- **Üst satır:** sayı kırpılmaz. Sığmazsa önce "+" (`.dar`), sonra ad (`.dar2`) gizlenir (`screens.js` → `ustSigdir`).
+- **Kısayollar:** iki sütunda aynı satır aynı hizada (`.e-mdl` en az yüksekliği). Duvar fenerleri ve ateşböcekleri yazıların arkasına düşmez (`eFenerYer`, `eSonuk`).
+- **Bildirim:** ana ekranda üst satırın altında, 700 px ve üstünde bölüm başlığının da altında; OYNA'yı örtmez.
+- **Kilitli sezon şeridi:** kilit çipi şeridin içinde, ödülün solunda.

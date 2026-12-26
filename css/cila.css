@@ -1786,3 +1786,38 @@ html.cila.oyun4 #oyunEkrani #kart.sk.kap-b .ag-rovans:empty { display: none; }
 }
 html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .s2-h { font-size: 17px; line-height: 22px; }
 html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .s2-h small, html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .s2-not, html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .ayr > p, html.cila.oyun4.buyuk-yazi #oyunEkrani #kart.sk .s2-t small { font-size: 15px; line-height: 20px; }
+
+/* ---------- v0.99.195 (Görev 96) · ana ekran: aynı yer, aynı düğmeler; sade simgeler, hizalı kısayollar, binmeyen üst satır ---------- */
+html.cila #ekAna.e2 .ana-ust.dar #paraBtn .arti { display: none; }
+html.cila #ekAna.e2 .ana-ust.dar #paraBtn { padding-right: 12px; }
+html.cila #ekAna.e2 .ana-ust.dar2 .selam-yazi { display: none; }
+html.cila #ekAna.e2 .ana-ust.dar2 button.selam { padding-right: 3px; }
+html.cila #ekAna.e2 .ana-ust > .para-hap, html.cila #ekAna.e2 .ana-ust > .cark-btn { flex: none; }
+html.cila #ekAna.e2 .ana-ust:not(.dar) #paraBtn .arti { display: grid; }
+html.cila #ekAna.e2 .ana-ust:not(.dar2) .selam-yazi { display: flex; }
+html.cila #ekAna.e2 .ana-ust:not(.dar2) button.selam { padding-right: 12px; }
+/* kısayollar: iki sütunda aynı satır aynı hizada */
+html.cila #ekAna.e2 .e-mdl { justify-content: flex-start; gap: 4px; min-height: 102px; }
+html.cila #ekAna.e2.altinli .e-mdl { min-height: 122px; }
+html.cila #ekAna.e2 .e-mdl small { font-weight: 600; font-variant-numeric: tabular-nums; }
+html.cila #ekAna.e2 .e-pass > .oz-kilit-ik.sayili { top: 50%; right: 62px; margin-top: -10px; } /* kilit çipi şeridin içinde: kenardan ve ödülden taşmaz */
+html.cila #ekAna.e2 .e-pass.kilitli .ep-bilgi { padding-right: 52px; }
+@media (max-height: 699px) {
+  html.cila #ekAna.e2 .e-mdl, html.cila #ekAna.e2.altinli .e-mdl { min-height: 92px; gap: 3px; }
+}
+html.cila:not(.takim) #ekAna.e2 .e-sol, html.cila:not(.takim) #ekAna.e2 .e-sag { gap: 12px; }
+html.cila:not(.takim) #ekAna.e2 .e-daire > svg { width: 30px; height: 30px; filter: none; }
+html.cila:not(.takim) #ekAna.e2 .cark-btn svg { width: 24px; height: 24px; filter: none; }
+html.cila:not(.takim) #ekAna.e2 .para-hap .ikon-ates, html.cila:not(.takim) #ekAna.e2 .para-hap .ikon-altin, html.cila:not(.takim) #ekAna.e2 .para-hap .ikon-altin .ik { width: 22px; height: 22px; }
+html.cila:not(.takim) #ekAna.e2 .para-hap { gap: 7px; padding-left: 10px; }
+html.cila:not(.takim) #ekAna.e2 .ep-ik svg { width: 30px; height: 30px; filter: none; }
+html.cila:not(.takim) #ekAna.e2 .e-mdl > .oz-kilit-ik.sayili { top: 34px; }
+html.cila:not(.takim) #altMenu.e2 .am-ik .am-e { width: 26px; height: 26px; filter: none; }
+@media (max-height: 699px) {
+  html.cila:not(.takim) #ekAna.e2 .e-sol, html.cila:not(.takim) #ekAna.e2 .e-sag { gap: 6px; }
+  html.cila:not(.takim) #ekAna.e2 .e-daire > svg { width: 26px; height: 26px; }
+  html.cila:not(.takim) #ekAna.e2 .e-mdl > .oz-kilit-ik.sayili { top: 28px; }
+}
+/* bildirim ana ekranda OYNA'yı örtmez: üst satırın altına iner, uzun ekranda bölüm başlığının da altına */
+html.cila:not(.takim) body:has(#ekAna:not([hidden])):not(:has(.katman-ust:not([hidden]))) .bildirim { bottom: auto; top: calc(66px + env(safe-area-inset-top, 0px)); }
+@media (min-height: 700px) { html.cila:not(.takim) body:has(#ekAna:not([hidden])):not(:has(.katman-ust:not([hidden]))) .bildirim { top: calc(146px + env(safe-area-inset-top, 0px)); } }

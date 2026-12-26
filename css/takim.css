@@ -935,3 +935,22 @@ html.takim .tk-satir #aboneYazi { display: block; margin: 0; color: var(--tk-sol
 html.takim.buyuk-yazi #passKatman.katman-ust.pano.tk-pen :is(.ab-kosul, .ab-bag > *) { font-size: 15px; line-height: 20px; } html.takim.buyuk-yazi #passKatman.katman-ust.pano.tk-pen .ab-durum { font-size: 17px; line-height: 22px; } html.takim.buyuk-yazi .tk-satir #aboneYazi { font-size: 15px; line-height: 20px; }
 @media (max-width: 400px) { html.takim:not(.buyuk-yazi) #passKatman.katman-ust.pano.tk-pen .ab-bag > :is(a, button) { font-size: 12px; } }
 @media (max-height: 700px) { html.takim #passKatman[data-abone].katman-ust.pano.tk-pen .pk-liste li:last-child { display: none; } }
+
+/* ---------- v0.99.195 (Görev 96) · ana ekran: kısa ekranda kısayollar şeridin altına girmez, kilitli şerit ince ---------- */
+html.takim:is(*, #tk.a.b) #ekAna.e2 .e-pass.kilitli .ep-cubuk { display: none; }
+html.takim:is(*, #tk.a.b) #ekAna.e2 .e-pass.kilitli .ep-bilgi { gap: 2px; }
+html.takim:is(*, #tk.a.b) #ekAna.e2 :is(.e-sol, .e-sag) { gap: 14px; }
+html.takim:is(*, #tk.a.b) #ekAna.e2 .avatar { box-shadow: 0 0 0 2px var(--tk-k); }
+html.takim:is(*, #tk.a.b) #ekAna.e2 .ana-ust:not(.dar2) button.selam { padding-right: 12px; }
+@media (min-height: 700px) { html.takim:is(*, #tk.a.b) body:has(#ekAna:not([hidden])) #bildirim.bildirim[data-yer="alt"] { top: calc(178px + env(safe-area-inset-top, 0px)); } }
+@media (max-height: 699px) {
+  html.takim:is(*, #tk.a.b) #ekAna.e2 :is(.e-sol, .e-sag) { gap: 6px; }
+  html.takim:is(*, #tk.a.b) #ekAna.e2 .e-alt { gap: 12px; }
+  html.takim:is(*, #tk.a.b) #ekAna.e2 .e-mdl { min-height: 100px; }
+}
+@media (max-height: 599px) {
+  html.takim:is(*, #tk.a.b) #ekAna.e2 .e-ad { margin: 0 0 6px; padding: 3px 26px 5px; font-size: 20px; line-height: 24px; }
+  html.takim:is(*, #tk.a.b) #ekAna.e2 .e-mdl .e-daire { width: 54px; height: 54px; }
+  html.takim:is(*, #tk.a.b) #ekAna.e2 .e-mdl { min-height: 90px; }
+  html.takim:is(*, #tk.a.b) #ekAna.e2 :is(.e-sol, .e-sag) { gap: 2px; }
+}

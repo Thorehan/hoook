@@ -45,7 +45,7 @@ const son = (e, ad) => e.cagri.filter(c => c[0] === ad).map(c => c[1]);
     await X.fiyatAl(); ok(X.hal().fiyat === 'var', m + ': fiyat ekrana gelir'); ok(await X.al() === 'sonra' && !sira.includes('bitir') && e.bitmeyen.length === 1, m + ': sunucu yanıtsızsa alım mağazada bitirilmez');
     if (m === 'apple') e.bitmeyen[0] = Object.assign({}, e.bitmeyen[0], { jwsRepresentation: 'a.b.yeni' }); t += 2 * M.TEKRAR; await X.basla(); ok(JSON.parse(D.get(M.KUYRUK)).length === 1, m + ': aynı işlemin yeniden imzalanmış belgesi kuyruğa ikinci kez girmez');
     kod = 200; t += 2 * M.TEKRAR; sira.length = 0; await X.basla(); ok(P.hakHal().acik && sira.indexOf('/abone/dogrula') >= 0 && sira.indexOf('/abone/dogrula') < sira.indexOf('bitir') && !e.bitmeyen.length, m + ': sonraki açılışta doğrulanır, sonra biter (' + sira + ')');
-    e.bitmeyen.push((m === 'google' ? droid : ios)()); t += 2 * M.TEKRAR; e.dinleyen[1]({}); await new Promise(r => setTimeout(r, 40)); ok(e.dinleyen[0] === 'transactionUpdated' && !e.bitmeyen.length, m + ': mağazadan kendiliğinden gelen işlem de doğrulanıp biter');
+    e.bitmeyen.push((m === 'google' ? droid : ios)()); t += 2 * M.TEKRAR; e.dinleyen[1]({}); for (let i = 0; i < 80 && e.bitmeyen.length; i++) await new Promise(r => setTimeout(r, 25)); /* yüklü bilgisayarda 40 ms yetmiyordu */ ok(e.dinleyen[0] === 'transactionUpdated' && !e.bitmeyen.length, m + ': mağazadan kendiliğinden gelen işlem de doğrulanıp biter');
   }
   P.hakKur({ acik: false });
 
