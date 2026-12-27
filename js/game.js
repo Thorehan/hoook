@@ -1043,7 +1043,7 @@
     if (mode === 'endless') { sonsuzUret = endlessUretici(); def = newEndlessDef(sonsuzUret); } else sonsuzUret = null;
     // v0.99.72: fırlatma denemesinde Hikâye akış hedefi adayın çarpanıyla (def'in kopyası; bölüm önbelleği ve harita aynı)
     if (mode === 'level' && FIRLAT_ADAY && FIRLAT_ADAY.akisHedef && FIRLAT_ADAY.akisHedef !== 1 && def && def.flow && !def._firlatHedef) def = Object.assign({}, def, { flow: Math.round(def.flow * FIRLAT_ADAY.akisHedef), _firlatHedef: def.flow });
-    if (mode === 'kapisma') kapKur(); else sim = E.createSim(def); // v0.99.31: Kapışma'da sim maçın oyuncu tarafı
+    if (mode === 'kapisma') { kapTezBak(); kapKur(); } else sim = E.createSim(def); // v0.99.31: Kapışma'da sim maçın oyuncu tarafı
     if (mode === 'level' && FIRLAT_ADAY && sim) sim.firlat = FIRLAT_ADAY; // v0.99.72: fırlatma denemesi yalnız Hikâye (bot maçında kapKur → KAP.Mac)
     if (dnmBolum()) DNM.denemeBolum(levelNo); // v0.99.86: d_basla (her deneme), d_ilk (bölüme ilk başlayış)
     firlatHisSifirla();
@@ -3736,7 +3736,7 @@
     } else if (faz === 'kart' && kap.tek) { // tırmanma yarışı: rakipsiz sade kart (mod, kural, en iyi süre), sonra 3·2·1
       var yk = yarisKayit();
       ic.innerHTML = '<div class="kp-mod" style="--kp-renk:' + KAP_RENK.tirman + '"><b>' + dl(KAP_AD.tirman) + '</b><span>' + dl(KAP_KURAL.tirman) + '</span></div>' +
-        '<p class="kp-ipucu">' + (yk.en != null ? dl('En iyi süren: {s}', { s: sureYazi(yk.en) }) : dl('Düşersen son halkana dönersin')) + '</p>' +
+        '<p class="kp-ipucu">' + (yk.en != null ? dl('En iyi süren: {s}', { s: sureYazi(yk.en) }) : dl('Düşersen son halkana dönersin')) + '</p>' + kapTezYazi() +
         '<div class="kp-sayim-aski" id="kpSayim" hidden><i class="kp-ip" aria-hidden="true"></i><b id="kpSayi">3</b></div>';
       kapZam(function () { kapPerde('sayim'); }, 1600);
     } else if (faz === 'kart') {
@@ -3748,6 +3748,7 @@
         '</div>' +
         '<div class="kp-mod" style="--kp-renk:' + KAP_RENK[kap.mod] + '"><b>' + dl(KAP_AD[kap.mod]) + (A.ranked || (A.ag && A.ag.ranked) ? ' · ' + dl('Ranked') : '') + '</b><span>' + (kap.mod === 'tirman' && A.ag && A.ag.tavan ? dl('Bitişe ilk varan kazanır; {n} sn dolunca yüksekte olan', { n: A.ag.tavan }) : dl(kapKural(kap.mod, A.ag))) + '</span></div>' +
         (kap.yeniOyuncu ? '<p class="kp-ipucu">' + dl('Sol yarı sola, sağ yarı sağa kanca atar') + '</p>' : '') + // v0.99.38: ilk bölümleri geçmemiş oyuncuya
+        kapTezYazi() +
         (kap.gorev ? '<div class="kp-gorev-aski"><i class="kp-ip" aria-hidden="true"></i><div class="kp-gorev" role="note" aria-label="' + dl('Görev: {g}', { g: kapGorevYazi(kap.gorev) }) + ' · +' + RNK.GOREV + '">' +
           IKS(KAP_GOREV_IK[kap.gorev.id]) + '<span><small>' + dl('Görev') + '</small><b>' + kapGorevYazi(kap.gorev) + '</b></span><em>+' + RNK.GOREV + '</em></div></div>' : '') +
         (A.ranked ? '<div class="kp-pot" id="kpPot">' + IKS('sikke') + '<span>' + dl('{a} + {a} → Kazanan {k}', { a: EKO.ALTIN.giris, k: EKO.ALTIN.kazanc }).replace('→', IKA('ok')) + '</span></div>' : '') +
@@ -3773,6 +3774,12 @@
       adim();
     }
   }
+  // v0.99.200: "Rövanş" ile gelen bot maçında (sıradan) kart ve sayım dokununca atlanır. Kurulumdan önce bakılır (kapKur aramayı hep geri açar);
+  // makara kartı çıkacaksa dokunuş o karta aittir
+  var kapTez = 0;
+  function kapTezBak() { kapTez = !kapAyar.ag && !kapAyar.ders && !kapAyar.ranked && kapAyar.ara === false ? performance.now() : 0; }
+  function kapTezMi() { return !!kap && kapTez > 0 && !!(save.seen.makara || !kap.makara); }
+  function kapTezYazi() { return kapTezMi() ? '<p class="kp-ipucu">' + dl('Dokun, hemen başla') + '</p>' : ''; }
   var KAP_GOREV_IK = { akis: 'akis', tam: 'kanca', bossuz: 'nisan', azKanca: 'metre' };
   // Maç kartında rakip: bot "yapay" (silik siluet), arkadaş odası "arkadaş", canlı eşleşme "oyuncu" + kuşandığı çerçeve ve rozet (v0.99.61)
   function kapEtiket(ag) { return ag ? (ag.canli ? 'oyuncu' : 'arkadaş') : 'yapay'; }
@@ -5700,6 +5707,7 @@
     ac();
     if (gecis) { gecisBitir(false); return; } // v0.99.74: geçişte dokunuş geçişi bitirir (ana ekranın kalkanı da yakalar)
     if (finalT !== null) { if (finalT > 1) finalBitir(); return; }
+    if (bitisAtla()) return;
     sonmeHatirGizle(); // v0.99.66: ilk dokunuşta hatırlatma kayarak çıkar
     if (et.acik && et.acik.k === 'kurtarma') etiketKapat(); // v0.99.67: kurtarma etiketi ilk dokunuşta çıkar
     if (!sim || paused || sim.status !== 'play' || (mode === 'kapisma' && kap && (kap.mac.bitti || kap.faz !== 'mac' || pauseOpen))) return; // maç öncesi dokunuş sayılmaz
@@ -5726,6 +5734,21 @@
     bekleyen = null;
     dnmAtis(tgt); // v0.99.86: aşağı atış sayacı
     basK(tgt.x, tgt.y, { rescue: !!tgt.rescue, keep: !!tgt.miss, f: tgt.f });
+  });
+  // v0.99.200 (Görev 100-A): düşüş ve bitiş anı dokununca kısalır (dokunulmazsa süreler aynı: düşüş 0,75 / 0,6 sn, bitiş 1,1 sn). İlk an
+  // korumalı: son atışa basan parmak anı kesmesin. Sönme kartı, fenerden dönüş, final sahnesi ve ödül hesabı aynı yoldan geçer.
+  var ATLA_DUSUS = 0.25, ATLA_BITIS = 0.45;
+  function bitisAtla() {
+    if (!sim || paused || resultShown || mode === 'kapisma' && (!kap || kap.ag || pauseOpen)) return false; // odada ve canlıda kart sunucunun kararıyla
+    if (mode === 'kapisma') { if (!kap.mac.bitti) return false; if (kap.sonT > ATLA_BITIS) kap.sonT = Math.max(kap.sonT, 1.01); return true; }
+    if (sim.status === 'won' && winT !== null) { if (winT > ATLA_BITIS) winT = Math.max(winT, 1.11); return true; }
+    if (sim.status === 'dead' && deadT !== null) { if (deadT > ATLA_DUSUS) deadT = Math.max(deadT, 0.76); return true; }
+    return false;
+  }
+  // Rövanşta (bot, sıradan) maç kartına ya da sayıma dokunmak maçı hemen başlatır; dokunulmazsa kart ve 3·2·1 aynı
+  $('kapPerde').addEventListener('pointerdown', function () {
+    if (!kapTezMi() || introOpen || (kap.faz !== 'kart' && kap.faz !== 'sayim') || performance.now() - kapTez < 250) return;
+    kap.zam.forEach(clearTimeout); kap.zam = []; kapBasla();
   });
   // Bekleyen atış: yukarı hedef menzile girince ona; süre biter ya da düşmeye başlarsan o taraftaki hedefe (aşağıdaki)
   var bekleyen = null;

@@ -3293,7 +3293,7 @@
       var hedef = Math.max(hrEnUst(), y - kuyu.clientHeight * 0.55), dt = izT ? Math.min(0.05, (now - izT) / 1000) : 0.016; izT = now;
       kuyu.scrollTop += (hedef - kuyu.scrollTop) * (1 - Math.exp(-dt * 9));
     }
-    if (!o.takip && !o.kamerasiz) hrKamKay(hrKamHedef(b));
+    if (!o.takip && !o.kamerasiz) hrKamKay(hrKamHedef(b), null, o.kam);
     // yedek (v0.97): kareler durursa (arka plan, yavaş cihaz) atlama süresinden biraz sonra kendiliğinden biter
     setTimeout(function () {
       if (hrUcus !== ucus) return;
@@ -3331,11 +3331,11 @@
   function hrSira() { return Math.min(hrNext(), hrSon()); }
   function hrKamHedef(n) { var k = $('hrKuyu'); return Math.max(hrEnUst(), hrUstten(hrKonum[n].y) - k.clientHeight * 0.55); }
   var hrKay = null; // süren kamera kayması
-  function hrKamKay(top, bitti) {
+  function hrKamKay(top, bitti, enCok) {
     var k = $('hrKuyu'), y0 = k.scrollTop, d = top - y0, ben = {};
     hrKay = null;
     if (reduceMotion || Math.abs(d) < 2) { k.scrollTop = top; hrDonGuncelle(); if (bitti) bitti(); return; }
-    var sure = Math.min(800, 260 + Math.sqrt(Math.abs(d)) * 8), t0 = performance.now(); // 1 bölüm ~0,34 sn, 50 bölüm ~0,8 sn
+    var sure = Math.min(enCok || 800, 260 + Math.sqrt(Math.abs(d)) * 8), t0 = performance.now(); // 1 bölüm ~0,34 sn, 50 bölüm ~0,8 sn
     hrKay = ben;
     (function kare(now) {
       if (hrKay !== ben) return;
@@ -3429,9 +3429,9 @@
     $('ekHarita').addEventListener('pointerdown', ileriDokun, true);
     ileriT = setTimeout(function () {
       if (current !== 'ekHarita' || ileriB !== b) return;
-      if (a === b) { if (!reduceMotion) hrSavrulT = performance.now(); ileriT = setTimeout(ileriBasla, reduceMotion ? 250 : 700); return; }
-      hrAtla(a, b, function () { ileriT = setTimeout(ileriBasla, reduceMotion ? 250 : 420); });
-    }, reduceMotion ? 120 : 300);
+      if (a === b) { if (!reduceMotion) hrSavrulT = performance.now(); ileriT = setTimeout(ileriBasla, 340); return; }
+      hrAtla(a, b, function () { ileriT = setTimeout(ileriBasla, reduceMotion ? 250 : 50); }, { ip: 90, uc: 210, kam: 300 });
+    }, reduceMotion ? 120 : 50); // v0.99.200 (Görev 100-A): düğmeden yeni bölüme ~0,5 sn (önce ~1,7 sn); atlama kalır, kısalır
     ileriYedekT = setTimeout(ileriBasla, 2200); // yedek: animasyon kareleri durursa (arka plan, yavaş cihaz) bölüm yine başlar
   }
   // bölüm sayfası

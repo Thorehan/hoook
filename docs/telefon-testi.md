@@ -495,6 +495,12 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 163. Koşular arası bekleme (v0.99.200, 3 dk)
+- [ ] Bir bölümü bitir, "Bölüm N ›"e bas: yeni bölüm çabuk geliyor mu? Haritadaki kısa atlama hoş mu, yoksa çok mu hızlı geçiyor?
+- [ ] Düşünce hemen ekrana dokun: yeni deneme çabuk başlıyor mu? Acele basınca istemeden bir atış yaptığın oldu mu?
+- [ ] Bölümü bitirirken ekrana bastığın için kutlamayı ya da sonuç kartını kaçırdığın oldu mu?
+- [ ] 30 Saniye'de rövanş: "Dokun, hemen başla" yazısını gördün mü, dokununca maç hazır olmadan mı başladı?
+
 ## 162. Kullanım koşulları bağlantısı (v0.99.199, 1 dk)
 - [ ] Ayarlar'ın en altında "Kullanım koşulları" görünüyor mu, dokununca sayfa açılıyor mu? Metni bir kez oku: yanlış ya da söz vermek istemediğin bir şey var mı?
 

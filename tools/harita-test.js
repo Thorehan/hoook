@@ -44,4 +44,17 @@ for (const yol of YOL) {
 // 3. yedek: harita bir gün yine çizilemezse boş duvar kalmaz
 { const P = sayfa('', {}), s = P.G.save(), asil = P.G.yildizHtml; P.kos(200); ilerle(s, 4); P.G.yildizHtml = () => { throw new Error('deneme'); };
   P.S.ileri(4, 5); P.kos(100); ok(!P.bul('oyunEkrani').hidden && P.bul('baslik').textContent.startsWith('5.'), 'çizim hatasında sıradaki bölüm yine başlar'); P.G.yildizHtml = asil; }
+// 4. koşular arası (v0.99.200, Görev 100-A): "Bölüm N ›" yarım saniyede başlatır; düşüş ve bitiş anı dokununca kısalır, dokunulmazsa eskisi gibi
+{ const P = sayfa('', {}), s = P.G.save(), D = P.W.KuyuDebug, dok = id => (P.bul(id)._d.pointerdown || []).forEach(f => f.call(P.bul(id), { pointerId: 1, pointerType: 'touch', clientX: 100, clientY: 300, preventDefault() {}, stopPropagation() {} }));
+  P.kos(200); ilerle(s, 60); s.seen = new Proxy({}, { get: () => true }); s.finaller = s.seen; s.bolgeler = s.seen; s.notlar = s.notlar || {};
+  { const d = P.W.document, asil = d.querySelector; d.querySelector = x => x === '#oyunEkrani .serit' ? { getBoundingClientRect: () => ({ top: 0, bottom: 80 }) } : asil.call(d, x); } // sahte sayfada üst panel yok
+  P.S.ileri(20, 21); P.kos(600); ok(!P.bul('oyunEkrani').hidden && P.bul('baslik').textContent.startsWith('21.'), 'sıradaki bölüm 0,6 sn içinde açık');
+  const bitir = (gir, hal) => { gir(); P.kos(400); const q = D.state().sim; q.status = hal; q.rope = q.hook = null; q.events.push(hal === 'won' ? { type: 'won', bitis: !q.goal } : { type: 'dead', why: 'düşüş' }); return q; };
+  const bolum = () => P.G.startLevel(20), gunluk = () => { delete s.hak; P.G.startDaily(); }, kart = () => !P.bul('katman').hidden;
+  let q = bitir(bolum, 'dead'); P.kos(200); dok('oyun'); P.kos(60); ok(D.state().sim === q, 'düşüş: ilk 0,25 sn dokunuş sayılmaz'); P.kos(80); dok('oyun'); P.kos(60); ok(D.state().sim !== q && D.state().sim.status === 'play', 'düşüş: dokununca hemen yeni deneme');
+  q = bitir(bolum, 'dead'); P.kos(650); ok(D.state().sim === q, 'düşüş: dokunulmazsa 0,65 sn\'de henüz aynı koşu'); P.kos(200); ok(D.state().sim !== q, 'düşüş: dokunulmazsa 0,75 sn\'de yeni deneme');
+  const y0 = JSON.stringify(s.best[20]); q = bitir(bolum, 'won'); P.kos(300); dok('oyun'); P.kos(60); ok(!kart(), 'bitiş: ilk 0,45 sn dokunuş sayılmaz'); P.kos(150); dok('oyun'); P.kos(60); ok(kart() && !!P.bul('sonrakiBtn'), 'bitiş: dokununca kart hemen'); ok(!!s.best[20].done && y0 !== undefined, 'bitiş: kayıt yazıldı');
+  q = bitir(bolum, 'won'); P.kos(1000); ok(!kart(), 'bitiş: dokunulmazsa 1 sn\'de kart yok'); P.kos(250); ok(kart(), 'bitiş: dokunulmazsa 1,1 sn\'de kart');
+  q = bitir(gunluk, 'dead'); P.kos(320); dok('oyun'); P.kos(60); ok(kart() && !!P.bul('yenidenBtn'), 'Günlük: dokununca kart hemen');
+  for (const [ara, tez] of [[true, false], [false, true]]) { const ad = tez ? 'rövanş' : 'ilk maç'; P.G.startKapisma('otuz', null, null, { ara: ara }); D.kapFaz('kart'); P.kos(100); const f = () => D.kapisma().faz; dok('kapPerde'); ok(f() === 'kart', ad + ': çift dokunuş korumalı'); P.kos(250); dok('kapPerde'); ok(f() === (tez ? 'mac' : 'kart'), ad + ': kartta dokunuş ' + (tez ? 'başlatır' : 'sayılmaz') + ' (' + f() + ')'); } }
 console.log(bad ? bad + ' hata / ' + say : 'Tamam: Hikâye haritası, ' + say + ' denetim'); process.exit(bad ? 1 : 0);
