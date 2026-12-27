@@ -107,6 +107,19 @@ Sonsuz kuyu, ortalama metre (`tools/spam.js`, 8 tohum):
 
 **Sallanırken taraf değiştirme** (yavaş bot asılıyken, 0,2 sn arayla iki an): halka Çıra'nın öbür yanına geçti %1,3; bir yanın adayıyken yalnız öbür yanın adayı oldu %0; aynı yana basınca gelen hedef değişti %1,4.
 
+## Kilitteyken kalkan hızlı dokunuş: ölçüldü, yapılmadı (Görev 100-C, 27/12)
+Boşa atış kilidi bitmeden kalkan dokunuş silinir. Bunu en çok 120 ms saklayıp kilit bitince basılan yana atan bir deneme anahtarı düşünüldü, yazılmadı (Fable kararı). Ölçüm: 200 koşu (5 yapay oyuncu × 40; Hikâye 1–76'dan 28, Sonsuz'dan 12 kuyu, en çok 90 sn), her kural için ayrı. Yüzde: kilidi 120 ms içinde bitecek olan, yani saklamanın kurtaracağı dokunuşların bütün dokunuşlara oranı.
+
+| Yapay oyuncu | Bugünkü kural | Kanca 2 |
+|---|---|---|
+| Bakarak oynayan | %0 | %0 |
+| Bakarak oynayan, ara sıra yanlış yana basıp hemen düzelten | %0,2 | %1,0 |
+| Rastgele basan | %0,8 | %1,5 |
+| Uzun tutup sırayla basan | %0 | %0 |
+| Ezbere hızlı sağ-sol basan | %18,7 | %22,9 |
+
+Kazanç neredeyse yalnız ezbere basana gidiyor ve kilidin amacını (yanlış tarafa basmak bedava olmasın) zayıflatıyor. **Sınır:** yapay oyuncu, telefon kaydı değil. Telefon denemesinde "bastım ama atmadı" denirse yeniden açılır; o zaman gerçek dokunuş kaydıyla ölçülmeli.
+
 ## Metinler (v0.99.106, `js/dil.js` → `K2M`)
 Yalnız deneme açıkken; Türkçe ve İngilizce. Karşılığı olmayan dilde yeni Türkçe metin çıkar. Kapalıyken eski metinler.
 

@@ -1357,31 +1357,42 @@
       parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: life, max: life, color: color, g: grav == null ? 600 : grav, r: 1.5 + Math.random() * 1.8 });
     }
   }
-  function floatText(x, y, text, color, size, kalsin) {
+  function floatText(x, y, text, color, size, kalsin, once) {
     // v0.99.23: büyük yazılar yok; v0.99.25 (Törehan 01/12): sayı ve küçük bilgi gösteren mini yazılar ('mini') kalır, küçük boyutta
     if (!YAZI && !kalsin) return;
     if (!YAZI && kalsin === 'mini') size = Math.min(size || 13, 14);
-    floaters.push({ x: x, y: y, text: dl(String(text)), color: color, size: size || 15, life: 0.9, max: 0.9 });
+    var f = { x: x, y: y, text: dl(String(text)), color: color, size: size || 15, life: 0.9, max: 0.9, once: once == null ? 1 : once, cik: null };
+    if (!YAZI) for (var i = floaters.length - 1; i >= 0; i--) { // v0.99.201 (Görev 100-B): aynı anda tek mini yazı
+      var s = floaters[i]; if (s.cik !== null) continue;
+      if (f.once < s.once && s.max - s.life < MINI_EN_AZ) return;
+      if (s.cy == null) floaters.splice(i, 1); else s.cik = MINI_CIK; // aynı karede doğup hiç çizilmeyen yazı iz bırakmaz
+    }
+    floaters.push(f);
   }
+  // Öncelik (once): 4 uyarı (akış bitti, el kaydı, su, fener) · 3 akış · 2 TAM · 1 zincir ve küçük kazanç · 0 erken, boş yan. Yeni yazı eskisinin
+  // yerini alır; önceliği düşükse ekrandakinin en az MINI_EN_AZ sn görünmesi beklenir, o ana denk gelen küçük yazı hiç çıkmaz. Yalnız çizim:
+  // puan, ses, kıvılcım ve titreşim aynı. Yerini bırakan yazı MINI_CIK içinde söner.
+  var MINI_EN_AZ = 0.4, MINI_CIK = 0.12;
   // v0.99.196: koşu içi yazılar birbirine ve üst panele binmez. Yeni yazı doğduğu yer doluysa altına iner; hepsi aynı hızla
   // yükseldiği için arası açık kalır. Üst panele varan yazı panelin altında bekler. Yalnız çizim yeri; kural ve puan aynı.
-  var ustPanelT = -1e9, ustPanelY = 0;
+  var ustPanelT = -1e9, ustPanelY = 0, altSinir = 1e9; // v0.99.201: açık bildirim de sayılır (üstteyse altında, alttaysa üstünde kalınır)
   function ustPanelAlt() {
     var n = performance.now();
-    if (n - ustPanelT > 250) { var s = $('hikayeKart'); if (!s || s.hidden) s = document.querySelector('#oyunEkrani .serit'); ustPanelT = n; ustPanelY = s ? s.getBoundingClientRect().bottom - canvas.getBoundingClientRect().top : 0; }
+    if (n - ustPanelT > 120) { var s = $('hikayeKart'); if (!s || s.hidden) s = document.querySelector('#oyunEkrani .serit'); ustPanelT = n; var c = canvas.getBoundingClientRect(); ustPanelY = s ? s.getBoundingClientRect().bottom - c.top : 0; altSinir = 1e9;
+      ['bildirim', 'skHatir'].forEach(function (k) { var b = $(k), r = b && !b.hidden ? b.getBoundingClientRect() : null; if (!r || !r.height) return; if (r.top + r.bottom < 2 * c.top + c.height) ustPanelY = Math.max(ustPanelY, r.bottom - c.top); else altSinir = Math.min(altSinir, r.top - c.top); }); }
     return Math.max(0, ustPanelY) / K + cam + 9; // pay: akış çipi büyürken
   }
   function yaziCakis(a, ay, b, by) { return Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 2 && Math.abs(ay - by) < (a.size + b.size) * 0.45; }
   function yaziYer() {
     var en = viewW / K;
     floaters.forEach(function (f, i) {
-      if (f.w) return;
+      if (f.w || f.cik !== null) return;
       ctx.font = '800 ' + f.size + 'px "Baloo 2", system-ui, sans-serif'; f.w = ctx.measureText(f.text).width + 4;
       f.x = Math.max(f.w / 2 + 3, Math.min(en - f.w / 2 - 3, f.x));
-      for (var n = 0, d = true; d && n < 8; n++) { d = false; for (var j = 0; j < i; j++) if (yaziCakis(f, f.y, floaters[j], floaters[j].y)) { f.y = floaters[j].y + (f.size + floaters[j].size) * 0.45 + 1; d = true; } }
+      for (var n = 0, d = true; d && n < 8; n++) { d = false; for (var j = 0; j < i; j++) if (floaters[j].cik === null && yaziCakis(f, f.y, floaters[j], floaters[j].y)) { f.y = floaters[j].y + (f.size + floaters[j].size) * 0.45 + 1; d = true; } }
     });
-    var ust = ustPanelAlt(), L = floaters.slice().sort(function (a, b) { return a.y - b.y; });
-    L.forEach(function (f, i) { f.cy = Math.max(f.y, ust + f.size * 0.45); for (var j = 0; j < i; j++) if (yaziCakis(f, f.cy, L[j], L[j].cy)) f.cy = L[j].cy + (f.size + L[j].size) * 0.45 + 1; });
+    var ust = ustPanelAlt(), L = floaters.filter(function (f) { return f.cik === null; }).sort(function (a, b) { return a.y - b.y; });
+    L.forEach(function (f, i) { f.cy = Math.max(Math.min(f.y, altSinir / K + cam - 4 - f.size * 0.45), ust + f.size * 0.45); for (var j = 0; j < i; j++) if (yaziCakis(f, f.cy, L[j], L[j].cy)) f.cy = L[j].cy + (f.size + L[j].size) * 0.45 + 1; });
   }
 
   // ---------- güçlü sönme (v0.99.9, Törehan 30/11: "sönme daha efektif hissettirilsin") ----------
@@ -1447,13 +1458,13 @@
         // fener yanması: duvar boyunca yayılan ışık dalgası ve üç notalı kısa tını
         [659, 988, 1319].forEach(function (f, i) { setTimeout(function () { tone(f, 0.4 - i * 0.06, 'sine', 0.05); }, i * 70); });
         anlar.dalga.push({ x: e.x, y: e.y - 32, t0: lastT });
-        burst(e.x, e.y - 26, 20, '#ffd36a', 160, 0.7, -50); floatText(e.x, e.y - 46, 'fener yandı', '#ffd36a', 15, 'mini'); buzz([15, 30, 15]);
+        burst(e.x, e.y - 26, 20, '#ffd36a', 160, 0.7, -50); floatText(e.x, e.y - 46, 'fener yandı', '#ffd36a', 15, 'mini', 4); buzz([15, 30, 15]);
       }
       else if (e.type === 'fenerDon') {
         // fenerden dönüş: kor küçük bir kıvılcımdan yeniden alevlenir
         anlar.sonme = null; anlar.yanma = { t0: lastT };
         setTimeout(function () { tone(330, 0.4, 'triangle', 0.05, 660); }, 120);
-        floatText(e.x, e.y - 40, 'fenerden devam', '#ffd36a', 14, 'mini');
+        floatText(e.x, e.y - 40, 'fenerden devam', '#ffd36a', 14, 'mini', 4);
       }
       else if (e.type === 'kalkan') { perde = Math.max(perde, 0.55); tone(523, 0.15, 'triangle', 0.06, 1047); burst(e.x, e.y, 22, 'rgb(127,214,255)', 220, 0.6, -40); floatText(e.x, e.y - 34, 'kalkan kurtardı!', 'rgb(127,214,255)', 15); buzz([20, 40, 20]); }
       else if (e.type === 'cekildi') burst(e.x, e.y, 4, COL.atesbocegi, 80, 0.25, 0);
@@ -1469,9 +1480,9 @@
         burst(e.x, e.y, 18, '#ffd36a', 200, 0.6, -30);
         floatText(e.x, e.y + 40, 'TAM KOVA!', '#ffd36a', 18);
       }
-      else if (e.type === 'erken') { if (sim.combo >= 2) { floatText(e.x, e.y - 24, 'erken!', '#8fa09c', 13, 'mini'); burst(e.x, e.y, 5, 'rgba(143,160,156,0.8)', 60, 0.35, 40); } }
+      else if (e.type === 'erken') { if (sim.combo >= 2) { floatText(e.x, e.y - 24, 'erken!', '#8fa09c', 13, 'mini', 0); burst(e.x, e.y, 5, 'rgba(143,160,156,0.8)', 60, 0.35, 40); } }
       else if (e.type === 'kilit') tone(180, 0.05, 'square', 0.025);
-      else if (e.type === 'missShot') { if (mode === 'level') sk.bos = sim.t; ogYanlis('bos'); tone(300, 0.08, 'triangle', 0.04, 200); floatText(sim.p.x + (aim.x < 0 ? -30 : 30), sim.p.y - 26, 'bu tarafta yok', '#8fa09c', 12, 'mini'); burst(sim.p.x + (aim.x < 0 ? -44 : 44), sim.p.y - 52, 7, 'rgba(143,160,156,0.85)', 80, 0.45, 90); }
+      else if (e.type === 'missShot') { if (mode === 'level') sk.bos = sim.t; ogYanlis('bos'); tone(300, 0.08, 'triangle', 0.04, 200); floatText(sim.p.x + (aim.x < 0 ? -30 : 30), sim.p.y - 26, 'bu tarafta yok', '#8fa09c', 12, 'mini', 0); burst(sim.p.x + (aim.x < 0 ? -44 : 44), sim.p.y - 52, 7, 'rgba(143,160,156,0.85)', 80, 0.45, 90); }
       else if (e.type === 'boost') { SFX.combo(8); if (!firlatHisBas(e.x, e.y, 0.8, '111,211,255')) buzz(15); burst(e.x, e.y + 8, 12, '#6fd3ff', 180, 0.45, 200); floatText(e.x, e.y - 30, 'HIZ!', '#6fd3ff', 18); hizIz = reduceMotion ? 0 : 0.6; hizIzRenk = '111,211,255'; dalga(e.x, e.y, 'rgba(111,211,255,0.9)', 12, 44, 0.35, 3); }
       else if (e.type === 'h2') h2His(e);
       else if (e.type === 'rescue') { SFX.fire(); buzz(25); floatText(sim.p.x, sim.p.y - 26, 'kurtarma kancası', COL.gok, 14); }
@@ -1505,11 +1516,11 @@
         }
         var pts = Math.min(e.combo, CFG.COMBO_CAP) * CFG.COMBO_PTS;
         if (e.ek) { dalga(e.x, e.y, 'rgba(255,211,106,0.95)', CFG.RING_R + 2, CFG.RING_R + 22, 0.35, 3); tone(akisNota(e.combo) * 2, 0.12, 'sine', 0.03); } // v0.99.72 deneme: fırlatmayla gelen ek akış
-        floatText(e.x, e.y - 16, dl('AKIŞ x{n}', { n: e.combo }) + (e.ek ? ' (+' + e.ek + ')' : '') + (mode === 'endless' ? '  +' + pts : ''), e.combo >= 8 ? COL.atesbocegi : COL.gok, 13 + Math.min(e.combo, 10), 'mini');
+        floatText(e.x, e.y - 16, dl('AKIŞ x{n}', { n: e.combo }) + (e.ek ? ' (+' + e.ek + ')' : '') + (mode === 'endless' ? '  +' + pts : ''), e.combo >= 8 ? COL.atesbocegi : COL.gok, 13 + Math.min(e.combo, 10), 'mini', 3);
         if (!YAZI) dalga(e.x, e.y, e.combo >= 8 ? COL.atesbocegi : COL.gok, CFG.RING_R, CFG.RING_R + 10 + Math.min(e.combo, 12) * 1.5, 0.3, 2);
-      } else if (e.type === 'comboBreak') { if (e.combo >= 3) SFX.kopus(e.combo); floatText(sim.p.x, sim.p.y - 26, dl('akış bitti ({w})', { w: dl(e.why) }), '#8fa09c', 12, 'mini'); if (e.combo >= 2) rozetKopus(); }
+      } else if (e.type === 'comboBreak') { if (e.combo >= 3) SFX.kopus(e.combo); floatText(sim.p.x, sim.p.y - 26, dl('akış bitti ({w})', { w: dl(e.why) }), '#8fa09c', 12, 'mini', 4); if (e.combo >= 2) rozetKopus(); }
       else if (e.type === 'basDus') { burst(e.x, e.y, 7, '#c9a27a', 90, 0.45, 260); } // başlangıç çengeli düştü (v0.83)
-      else if (e.type === 'slip') { SFX.slip(); buzz(30); floatText(sim.p.x, sim.p.y - 24, 'el kaydı!', COL.kahraman, 15, 'mini'); burst(sim.p.x, sim.p.y - CFG.R, 8, '#ffd36a', 140, 0.35, 260); }
+      else if (e.type === 'slip') { SFX.slip(); buzz(30); floatText(sim.p.x, sim.p.y - 24, 'el kaydı!', COL.kahraman, 15, 'mini', 4); burst(sim.p.x, sim.p.y - CFG.R, 8, '#ffd36a', 140, 0.35, 260); }
       else if (e.type === 'tam') {
         // Tam zamanında bırakma: altın ışıltı, iki notalı tını; sonsuzda puanı da yazar. Her 3. art arda TAM'da ek itiş.
         var seri3 = e.seri && e.seri % 3 === 0;
@@ -1517,7 +1528,7 @@
         durak = seri3 ? 0.085 : 0.065; // kısa donma: bırakış anı "oturur"
         if (!reduceMotion && !H2) nefes = NEFES_SURE; // hız 2: yakınlaşma yok
         burst(e.x, e.y, seri3 ? 18 : 10, '#ffd36a', 190, 0.35, -30);
-        floatText(e.x + 18, e.y - 14, (seri3 ? dl('TAM x{n}!', { n: e.seri }) : 'TAM!') + (mode === 'endless' ? ' +' + CFG.TAM_PTS : ''), '#ffd36a', seri3 ? 17 : 14, 'mini');
+        floatText(e.x + 18, e.y - 14, (seri3 ? dl('TAM x{n}!', { n: e.seri }) : 'TAM!') + (mode === 'endless' ? ' +' + CFG.TAM_PTS : ''), '#ffd36a', seri3 ? 17 : 14, 'mini', 2);
         dalga(e.x, e.y, 'rgba(255,211,106,0.95)', 8, seri3 ? 46 : 32, 0.32, seri3 ? 4 : 3); if (seri3 && !H2) dalga(e.x, e.y, 'rgba(255,240,190,0.8)', 6, 26, 0.4, 2);
       }
       else if (e.type === 'itis') {
@@ -1603,7 +1614,7 @@
       else if (e.type === 'gecit') {
         tone(330, 0.25, 'sine', 0.08, 990); buzz([10, 30, 10]);
         burst(e.x, e.y, 14, 'rgb(' + GECIT_COL + ')', 160, 0.45, 0); burst(e.x2, e.y2, 18, 'rgb(' + GECIT_COL + ')', 200, 0.55, -40);
-        floatText(e.x2, e.y2 - 24, dl('GEÇİT +{n} m', { n: Math.round((e.y - e.y2) / 20) }), 'rgb(' + GECIT_COL + ')', 16, 'mini');
+        floatText(e.x2, e.y2 - 24, dl('GEÇİT +{n} m', { n: Math.round((e.y - e.y2) / 20) }), 'rgb(' + GECIT_COL + ')', 16, 'mini', 3);
         dalga(e.x2, e.y2, 'rgb(' + GECIT_COL + ')', 46, 10, 0.35, 4); dalga(e.x, e.y, 'rgb(' + GECIT_COL + ')', 10, 40, 0.3, 3);
         trail = [];
       }
@@ -1614,11 +1625,11 @@
       else if (e.type === 'kapi') {
         SFX.combo(e.combo + 3); buzz(10); burst(e.x, e.y, 14, COL.atesbocegi, 170, 0.5, -60);
         var kp = Math.min(e.combo, CFG.COMBO_CAP) * CFG.COMBO_PTS;
-        floatText(e.x, e.y - 18, dl('RÜZGÂR · AKIŞ x{n}', { n: e.combo }) + (mode === 'endless' ? '  +' + kp : ''), COL.atesbocegi, 14, 'mini');
+        floatText(e.x, e.y - 18, dl('RÜZGÂR · AKIŞ x{n}', { n: e.combo }) + (mode === 'endless' ? '  +' + kp : ''), COL.atesbocegi, 14, 'mini', 3);
         dalga(e.x, e.y, COL.atesbocegi, 14, 46, 0.35, 3);
       }
       else if (e.type === 'gateOpen') { SFX.gate(); buzz(35); shake = Math.max(shake, 5); }
-      else if (e.type === 'waterStart') { if (!sim.def.suTakip) { floatText(sim.p.x, sim.p.y + 40, 'su yükseliyor', COL.suAcik, 14, 'mini'); tone(70, 0.7, 'sine', 0.05, 55); shake = Math.max(shake, 2); } }
+      else if (e.type === 'waterStart') { if (!sim.def.suTakip) { floatText(sim.p.x, sim.p.y + 40, 'su yükseliyor', COL.suAcik, 14, 'mini', 4); tone(70, 0.7, 'sine', 0.05, 55); shake = Math.max(shake, 2); } }
       else if (e.type === 'devam') { perde = Math.max(perde, 0.7); tone(523, 0.12, 'triangle', 0.06, 784); burst(e.x, e.y, 18, '#ffd36a', 180, 0.5, -40); floatText(e.x, e.y - 34, 'devam!', '#ffd36a', 16); }
       else if (e.type === 'dead') {
         sk.why = e.why; // v0.99.66: sönme kartı nedeni (düşüş sınırı)
@@ -2232,7 +2243,7 @@
       }
     }
     if (sim.def.suTakip && wyGorsel == null) {
-      if (sim.surunuyor && !surunmeDuyuruldu) { surunmeDuyuruldu = true; floatText(sim.p.x, sim.p.y + 40, 'su yükseliyor', COL.suAcik, 13, 'mini'); tone(70, 0.7, 'sine', 0.04, 55); }
+      if (sim.surunuyor && !surunmeDuyuruldu) { surunmeDuyuruldu = true; floatText(sim.p.x, sim.p.y + 40, 'su yükseliyor', COL.suAcik, 13, 'mini', 4); tone(70, 0.7, 'sine', 0.04, 55); }
       if (!sim.surunuyor) surunmeDuyuruldu = false;
     }
     if (wy > alt + 20) return;
@@ -3202,13 +3213,13 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (var i = floaters.length - 1; i >= 0; i--) {
       var f = floaters[i];
-      f.life -= dt; if (f.life <= 0) { floaters.splice(i, 1); continue; }
+      f.life -= dt; if (f.cik !== null) f.cik -= dt; if (f.life <= 0 || (f.cik !== null && f.cik <= 0)) { floaters.splice(i, 1); continue; }
       f.y -= 36 * dt;
     }
     if (floaters.length) yaziYer();
     for (i = floaters.length - 1; i >= 0; i--) {
       f = floaters[i];
-      ctx.globalAlpha = Math.min(1, f.life / f.max * 1.6);
+      ctx.globalAlpha = Math.min(1, f.life / f.max * 1.6, f.cik === null ? 1 : 0.34 * f.cik / MINI_CIK);
       ctx.font = '800 ' + f.size + 'px "Baloo 2", system-ui, sans-serif';
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,13,14,0.85)'; ctx.strokeText(f.text, f.x, f.cy);
       ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.cy);

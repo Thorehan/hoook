@@ -495,6 +495,12 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 164. Koşuda tek yazı (v0.99.201, 2 dk)
+- [ ] Hızlı bir seri yap: yazılar artık üst üste binmiyor, okunuyor mu?
+- [ ] "AKIŞ" sayısını, "TAM!"ı ya da "erken!"i beklediğin hâlde görmediğin oldu mu? Hangisi?
+- [ ] Bir yazının yerini ötekine bırakması göze batıyor mu?
+- [ ] Hızlı basarken "bastım ama atmadı" dediğin oldu mu? (docs/kanca2.md, Görev 100-C)
+
 ## 163. Koşular arası bekleme (v0.99.200, 3 dk)
 - [ ] Bir bölümü bitir, "Bölüm N ›"e bas: yeni bölüm çabuk geliyor mu? Haritadaki kısa atlama hoş mu, yoksa çok mu hızlı geçiyor?
 - [ ] Düşünce hemen ekrana dokun: yeni deneme çabuk başlıyor mu? Acele basınca istemeden bir atış yaptığın oldu mu?
