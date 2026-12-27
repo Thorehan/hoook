@@ -1823,11 +1823,14 @@ html.cila:not(.takim) body:has(#ekAna:not([hidden])):not(:has(.katman-ust:not([h
 
 /* ---------- v0.99.196 · üst üste binme ve okunaklılık (Görev 96 eki; ölçüm tools/binme-test.js) ---------- */
 /* kapalı deneme notu açıkken Hikâye kartı ve bildirim de onun altından başlar (ekranlar gibi) */
+/* Hikâye kartı yerinde solar: kayarak girip çıkarken sayfa başlığına değmesin */
+html.cila .hikaye-kart { animation-name: hikayeSol; } html.cila .hikaye-kart.gizlen { transform: translateX(-50%); }
+@keyframes hikayeSol { from { opacity: 0; } }
 html.cila.dn-var .hikaye-kart { top: calc(var(--dn-boy, 58px) + 72px + env(safe-area-inset-top, 0px)); }
 html.cila.dn-var:not(.takim) body:has(#ekAna:not([hidden])):not(:has(.katman-ust:not([hidden]))) .bildirim { top: calc(var(--dn-boy, 58px) + 74px + env(safe-area-inset-top, 0px)); }
 /* koşu içi başlık duvarın ve ahşabın üstünde de okunur */
-html.cila.oyun4:not(.takim) #oyunEkrani #baslik { width: fit-content; padding: 1px 7px; margin-left: -5px; border-radius: 7px; background: rgba(10, 8, 14, .66); color: #d9cfe2; }
-html.cila.oyun4:not(.takim) #oyunEkrani #hudHedef { width: fit-content; padding: 1px 7px; margin-left: -5px; border-radius: 7px; background: rgba(10, 8, 14, .66); }
+html.cila.oyun4 #oyunEkrani #baslik { width: fit-content; padding: 1px 7px; margin-left: -5px; border-radius: 7px; background: rgba(10, 8, 14, .66); color: #d9cfe2; }
+html.cila.oyun4 #oyunEkrani #hudHedef { width: fit-content; padding: 1px 7px; margin-left: -5px; border-radius: 7px; background: rgba(10, 8, 14, .66); }
 /* ana ekran: kısayol altı sayılar ve VS */
 html.cila:not(.takim) #ekAna.e2 .e-mdl small { color: #e6ddf0; text-shadow: 0 0 3px #06050a, 0 1px 2px #06050a; }
 html.cila:not(.takim) #ekAna.e2 .e-vs .kap-vs { background: #c8323f; color: #fff4e6; }
@@ -1944,3 +1947,48 @@ html.cila #ekAna.e2 .ana-ust.dar1 .avatar { width: 26px; height: 26px; }
 html.cila #ekAna.e2 .ana-ust.dar1 > .para-hap b { font-size: 13px; }
 html.cila #ekAna.e2 .ana-ust.dar1 > .para-hap .ikon-ates, html.cila #ekAna.e2 .ana-ust.dar1 > .para-hap .ikon-altin, html.cila #ekAna.e2 .ana-ust.dar1 > .para-hap .ikon-altin .ik { width: 20px; height: 20px; }
 html.cila #ekAna.e2 .ana-ust.dar1 > .para-hap { gap: 3px; padding-left: 6px; padding-right: 6px; }
+
+/* ---------- Görev 98 · Market ve Koleksiyon ---------- */
+/* ürün kartı: nadirlik resmin altında düz satır, resmin üstüne hiçbir yazı binmez */
+html.cila #ekDolap.e3 .m3-res canvas[data-res], html.cila #ekKoleksiyon.e3 .m3-res canvas[data-res] { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+html.cila #ekDolap.e3 .nd.nd-sat { align-self: flex-start; height: 18px; margin: 2px 0 -4px; padding: 0; border: 0; background: none; box-shadow: none; }
+html.cila #ekDolap.e3 .m3-ekler { align-items: stretch; }
+/* bilgi düğmesi */
+html.cila #ekDolap.e3 button.m3-bil { display: inline-grid; place-items: center; width: 44px; height: 44px; min-height: 44px; margin: -10px 0 -10px -8px; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; color: var(--c-amber); }
+html.cila #ekDolap.e3 button.m3-bil svg { width: 20px; height: 20px; }
+html.cila #ekDolap.e3 button.m3-bil.bas { background: rgba(255, 190, 120, .14); }
+html.cila #ekDolap.e3 .m3-kutu-sar { position: relative; display: grid; min-width: 0; }
+html.cila #ekDolap.e3 .m3-kutu-sar > .m3-bil { position: absolute; z-index: 2; right: 0; top: 0; margin: 0; }
+html.cila #bilgiKatman .bilgi-ic { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; text-align: left; }
+html.cila #bilgiKatman .bilgi-ic .pano-bilgi { margin: 0; text-align: left; }
+html.cila #bilgiKatman .m3-olas { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+html.cila #bilgiKatman .m3-ol-sira { display: grid; gap: 10px; }
+html.cila #bilgiKatman .m3-ol { display: flex; align-items: center; gap: 8px; color: var(--c-yazi); font: 700 15px/20px var(--g-font-govde); }
+html.cila #bilgiKatman .m3-ol svg { width: 18px; height: 18px; }
+html.cila #bilgiKatman .m3-olas p { margin: 12px 0 0; color: var(--c-soluk); font: 600 15px/20px var(--g-font-govde); }
+/* tür sekmeleri: devamı olan kenar solar */
+html.cila .e3 .m3-yatay[role="tablist"].sag { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+html.cila .e3 .m3-yatay[role="tablist"].sol { -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px); mask-image: linear-gradient(90deg, transparent, #000 44px); }
+html.cila .e3 .m3-yatay[role="tablist"].sol.sag { -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 44px calc(100% - 44px), transparent); }
+/* Koleksiyon: nadirlik · tür koyu zeminde, tek satırda; parlak karakterin ışığı yazıyı soldurmaz */
+html.cila #ekKoleksiyon.e3 .k3-ust-satir .m3-nd-satir { align-self: flex-start; flex-wrap: nowrap; margin: 0 0 2px -8px; padding: 2px 8px; border-radius: 999px; background: rgba(10, 8, 14, .8); white-space: nowrap; }
+/* ürün sayfası: not hep ortada */
+html.cila #urunKatman.e3 #urunNot { width: 100%; text-align: center; }
+/* Bugün: giriş satırındaki Al */
+html.cila #ekGorevler .bugun-satir .bg-al { flex: none; display: inline-grid; place-items: center; min-width: 64px; min-height: 36px; }
+/* üç sütunlu ızgara (?izgara=0: eski şerit); önizleme ekranın %38'i, kısa ekranda en az 152 px */
+html.cila #ekKoleksiyon.e3.izgara .k3-sahne { flex: 0 0 max(calc(38vh - 118px), 152px); min-height: 0; }
+html.cila #ekKoleksiyon.e3.izgara .k3-serit { flex: 1 1 0; min-height: 0; padding-top: 0; padding-bottom: 0; }
+html.cila #ekKoleksiyon.e3.izgara #kolIzgara { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 10px; height: 100%; box-sizing: border-box; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 8px 3px 14px; scroll-padding: 8px 0 12px; scroll-snap-type: y mandatory; }
+html.cila #ekKoleksiyon.e3.izgara .k3-kart { scroll-snap-align: start; width: auto; min-height: 0; justify-content: flex-start; padding: 15px 7px 8px; } /* üst pay: köşe işaretleri resme değmesin */
+html.cila #ekKoleksiyon.e3.izgara .k3-kart .m3-res { flex: none; width: 100%; height: auto; aspect-ratio: 1 / .82; }
+html.cila:not(.takim) #ekKoleksiyon.e3.izgara .k3-isaret { top: -5px; right: -5px; }
+html.cila #ekKoleksiyon.e3.izgara .k3-kart .k3-neden { display: inline-flex; }
+html.cila #ekKoleksiyon.e3.izgara .k3-bos { grid-column: 1 / -1; width: auto; }
+/* yazı ölçeği: iki eski boy (14 ve 16) 15'e */
+html.cila #urunKatman.e3 .m3-bakiye { font-size: 15px; line-height: 20px; }
+html.cila #ekKoleksiyon.e3 button.g-dugme.k3-eylem-d { font-size: 15px; line-height: 20px; }
+@media (max-height: 700px) {
+  html.cila #ekKoleksiyon.e3.izgara .k3-kart { gap: 3px; padding-bottom: 6px; }
+  html.cila #ekKoleksiyon.e3.izgara .k3-kart .m3-res { aspect-ratio: 1 / .68; }
+}

@@ -495,6 +495,15 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 161. Market kartları ve Koleksiyon ızgarası (v0.99.198, 5 dk)
+- [ ] **Market:** kartlarda ürünün tamamı görünüyor mu, neyi satın alacağın bakınca belli mi? Nadirlik resmin altında rahat okunuyor mu?
+- [ ] **(i) düğmeleri:** Kutu'nun köşesinde ve Raflar'ın yanında; ne işe yaradığı anlaşılıyor mu, parmağın rahat basıyor mu?
+- [ ] **Tür sekmeleri:** sağda devamı olduğu belli mi? Seçtiğin sekme ortaya geliyor mu?
+- [ ] **Koleksiyon:** ızgarada aradığın eşyayı şeritten daha çabuk buluyor musun? (`?izgara=0` eski şerit)
+- [ ] Izgarayı parmağınla kaydır: sıraya oturması rahat mı, yoksa takılıyor gibi mi?
+- [ ] Üstteki karakter yeterince büyük mü, eşya üstünde nasıl durduğu görülüyor mu?
+- [ ] **Bugün:** tek "Günlük giriş" satırı yeterli mi, "Al" düğmesini hemen görüyor musun?
+
 ## 160. Başarımlar, oyun sonu kartı ve simgeler (v0.99.197, 5 dk)
 - [ ] Bugün sayfasında başarımlar bakınca başarım gibi duruyor mu, bir satırda ne kadar kaldığını ve ne kazanacağını hemen anlıyor musun?
 - [ ] En üstteki başarım gerçekten kazanmaya en yakın olan mı? Tamamlananlar en altta mı?

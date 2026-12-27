@@ -66,6 +66,11 @@
     'Kutu': 'Box',
     'Günlük vitrin': 'Daily picks',
     'Kategoriler': 'Categories',
+    'Kutunun olasılıkları': 'Box odds',
+    'Raflar hakkında': 'About the shelves',
+    'Hepsi yalnızca görünüş; güçlendirme satılmaz. Kutunun olasılıkları Kutu\'nun bilgi düğmesinde yazar.': 'Everything is cosmetic; no power-ups are sold. The box odds are behind the info button on the Box.',
+    'Ateşböceği bölümlerden, Günlük ve Haftalık Kuyu\'dan, görevlerden ve günlük girişten gelir.': 'Fireflies come from levels, the Daily and Weekly Well, missions and daily login.',
+    'Efsane ürünler yalnız haftanın ürünü oldukları hafta satılır; "Işık", lig ve etkinlik ürünleri satılmaz.': 'Legendary items are sold only in their item-of-the-week week; "Light", league and event items are not for sale.',
     'Dokun, önizle, al': 'Tap, preview, buy',
     'Hepsi yalnızca görünüş; güçlendirme satılmaz; kutunun olasılıkları üstünde yazar. Ateşböceği bölümlerden, Günlük ve Haftalık Kuyu\'dan, görevlerden ve günlük girişten gelir. Efsane ürünler yalnız haftanın ürünü oldukları hafta satılır; "Işık", lig ve etkinlik ürünleri satılmaz.':
       'Everything is cosmetic; no power-ups are sold, and the box shows its odds. Fireflies come from levels, the Daily and Weekly Well, missions and daily login. Legendary items are sold only in their item-of-the-week week; "Light", league and event items are not for sale.',

@@ -65,6 +65,7 @@
     girisKatman: { esc: true, kapat: function () { $('girisKapat').click(); }, karartma: false, odak: 'birincil', kur: girisKur },
     kutuKatman: { esc: true, kapat: function () { $($('kutuSahne').classList.contains('acik') ? 'kutuTamam' : 'kutuSahne').click(); }, karartma: false, kur: kutuKur }, // kapalı kutuda önce açar: içindeki görülsün
     altinKatman: { esc: true, kapat: function () { $('altinTamam').click(); }, karartma: false, kur: function (k) { odulHalka(k.querySelector('.altin-buyuk'), 'altin'); } },
+    bilgiKatman: { esc: true, kapat: function () { $('bilgiTamam').click(); }, karartma: false }, // Görev 98: Market bilgileri; karartmayı screens.js dinler
     sezonKatman: { esc: true, kapat: function () { $('sezonKapat').click(); }, karartma: false }, // ödül kapatınca da verilir (sezonAl)
     kuralKatman: { esc: true, kapat: function () { window.KuyuScreens.kuralKapat(); }, karartma: false }, // v0.99.193: yeni kural kartı ve ders teklifi
     secimKatman: { esc: true, kapat: function () { $('secimKapat').click(); }, karartma: false }, // harcama: yanlış dokunuş kapatmasın

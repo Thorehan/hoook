@@ -826,10 +826,12 @@
   // ---------- Bugün (v0.99.7, İstişare 8 P2·9, Törehan 30/11) ----------
   // Günün işleri tek yerde: günlük giriş, Günlük Kuyu, görevler, vitrin, kutu. Ana ekranda Görevler etiketi "Bugün 2/5" olur;
   // sayfada üstte bu liste, altında giriş ve görevler. Kademeli açılışta kilitli olanlar sayılmaz, kilitli görünür.
+  var BG = CILA && !(window.KuyuGorunum && window.KuyuGorunum.takim); // Görev 98: Günlük giriş tek yerde (listede); Askıda'da zaten tekti
   function bugunListe() {
     var gi = G.giris(), di = G.dailyInfo(), gl = G.gorevler(), gb = gl.filter(function (m) { return m.done; }).length, kd = G.kutuDurum(), vb = G.vitrinBugun();
     var L = [
-      { id: 'giris', ad: 'Günlük giriş', alt: gi.hazir ? 'Ödül hazır · aşağıda' : 'Alındı', tamam: !gi.hazir },
+      BG ? { id: 'giris', ad: tx('Günlük giriş · {n}. gün', { n: gi.gun + 1 }), alt: tx(gi.hazir ? 'Bugünün ödülü {n} ateşböceği' : 'Bugün alındı · yarın {n} ateşböceği', { n: gi.odul }), tamam: !gi.hazir, al: gi.hazir }
+        : { id: 'giris', ad: 'Günlük giriş', alt: gi.hazir ? 'Ödül hazır · aşağıda' : 'Alındı', tamam: !gi.hazir },
       { id: 'gunluk', oz: 'yarisma', ad: 'Günlük Kuyu', alt: di.playedToday ? tx('{n} yıldız', { n: di.yildiz }) : 'Bugün oynanmadı', tamam: !!di.playedToday, git: function () { G.startDaily(); } },
       { id: 'gorev', ad: 'Görevler', alt: tx('{a}/{b} tamam', { a: gb, b: gl.length }), tamam: gb === gl.length },
       { id: 'vitrin', oz: 'market', ad: 'Günlük vitrin', alt: vb ? 'Bakıldı' : 'Bugünün ürünleri', tamam: vb, git: function () { openDolap('market'); } },
@@ -845,15 +847,16 @@
     el.innerHTML = L.map(function (x) {
       var ik = x.tamam ? IK.svg('tik') : x.kilit ? IK.svg('kilit') : '<i class="bg-bos"></i>';
       var alt = x.kilit ? tx('{n}. bölümü geçince açılır', { n: acilisBul(x.oz).n }) : x.alt;
-      return '<button type="button" class="bugun-satir' + (x.tamam ? ' tamam' : '') + (x.kilit ? ' kilitli' : '') + (x.git && !x.kilit && !x.tamam ? ' gidilir' : '') + '" data-bugun="' + x.id + '">' +
+      return '<button type="button" class="bugun-satir' + (x.tamam ? ' tamam' : '') + (x.kilit ? ' kilitli' : '') + ((x.git || x.al) && !x.kilit && !x.tamam ? ' gidilir' : '') + '" data-bugun="' + x.id + '">' +
         '<span class="bg-ik" aria-hidden="true">' + ik + '</span><span class="bg-yazi"><b>' + x.ad + '</b><small>' + alt + '</small></span>' +
-        (x.git && !x.kilit && !x.tamam ? '<span class="bg-git" aria-hidden="true">›</span>' : '') + '</button>';
+        (x.al ? '<span class="ana g-al bg-al">' + tx('Al') + '</span>' : x.git && !x.kilit && !x.tamam ? '<span class="bg-git" aria-hidden="true">›</span>' : '') + '</button>';
     }).join(''); if (window.KuyuTakim) window.KuyuTakim.sayfa('bugun');
   }
   $('bugunListe').addEventListener('click', function (e) {
     var b = e.target.closest('[data-bugun]'); if (!b) return;
     var x = bugunListe().filter(function (y) { return y.id === b.dataset.bugun; })[0]; if (!x) return;
     if (x.kilit) { toast(tx('{ad} {n}. bölümü geçince açılır', { ad: tx(acilisBul(x.oz).ad), n: acilisBul(x.oz).n }), 1800); return; }
+    if (x.id === 'giris' && BG) { if (x.al) openGiris(); return; }
     if (x.id === 'giris') { var gs = $('girisSatir'); if (gs) gs.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
     if (x.id === 'gorev') { var gl2 = $('gorevListe'); if (gl2) gl2.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
     if (x.git) x.git();
@@ -1866,10 +1869,11 @@
   }
   function openTasks() { renderTasks(); renderBugun(); show('ekGorevler'); $('ekGorevler').scrollTop = 0; }
   function renderGirisSatir() {
+    if (BG) { $('girisSatir').hidden = true; return; }
     var gd = G.giris();
     $('girisSatir').innerHTML = '<i class="ikon-ates" aria-hidden="true"></i><span><b>' + tx('Günlük giriş · {n}. gün', { n: gd.gun + 1 }) + '</b><small>' +
       tx(gd.hazir ? 'Bugünün ödülü {n} ateşböceği' : 'Bugün alındı · yarın {n} ateşböceği', { n: gd.odul }) + '</small></span>' +
-      (gd.hazir ? '<button type="button" class="ana g-al" id="girisSatirBtn">Aç</button>' : '<span class="g-alindi" aria-label="' + tx('alındı') + '">' + IK.svg('tik', '', 18) + '</span>');
+      (gd.hazir ? '<button type="button" class="ana g-al" id="girisSatirBtn">' + (CILA ? tx('Al') : 'Aç') + '</button>' : '<span class="g-alindi" aria-label="' + tx('alındı') + '">' + IK.svg('tik', '', 18) + '</span>');
     var b = $('girisSatirBtn'); if (b) b.onclick = openGiris; if (window.KuyuTakim) window.KuyuTakim.sayfa('giris');
   }
   function renderTasks() {
@@ -2088,7 +2092,7 @@
   // Haftanın ürünü (Destansı/Efsane, pazartesi döner), günlük vitrin (4 ürün, biri video ile %50), kategoriler.
   // Ürüne dokunmak ürün kartını açar: büyük önizleme, nadirlik, fiyat; Al ya da (sende varsa) Giy. Rastgele kutu yok.
   var dolapTur = 'karakter', dolapMod = 'market', urunId = null, urunRaf = 0;
-  function openDolap() { renderMarket(); show('ekDolap'); $('ekDolap').scrollTop = 0; if ($('m3Kay')) { $('m3Kay').scrollTop = 0; m3Baslat(); kartResimleri('m3Ic'); } G.vitrinGordu(); $('marketNokta').hidden = true; }
+  function openDolap() { renderMarket(); show('ekDolap'); if (CILA) cipGor($('m3Ic').querySelector('.m3-yatay')); $('ekDolap').scrollTop = 0; if ($('m3Kay')) { $('m3Kay').scrollTop = 0; m3Baslat(); kartResimleri('m3Ic'); } G.vitrinGordu(); $('marketNokta').hidden = true; }
   // alt menüdeki Market noktası (v0.97): bugün Market'e girilmedi ve görülmemiş yeni ürün var; Market'e girmek siler
   function marketNoktaYaz(id) { $('marketNokta').hidden = !G.vitrinYeni() || (id || current) === 'ekDolap'; }
   function urunDurum(it) {
@@ -2269,7 +2273,7 @@
     setTimeout(function () { document.querySelectorAll('#ekDolap [data-urun="' + id + '"]').forEach(kutla); }, 180);
   }
   function urunOnizle() {
-    var cv = $('urunOnizleme'), dpr = ekranOrani(), w = cv.clientWidth || 300, h = window.innerHeight <= 700 ? (takim() ? 160 : 150) : takim() ? 220 : 180; // v0.84: sayfa küçük ekrana sığsın
+    var cv = $('urunOnizleme'), dpr = ekranOrani(), w = cv.clientWidth || 300, h = window.innerHeight <= 700 ? (takim() || CILA ? 160 : 150) : takim() ? 220 : CILA ? 190 : 180; // v0.84: sayfa küçük ekrana sığsın
     cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
     var c = cv.getContext('2d');
     cancelAnimationFrame(urunRaf);
@@ -2283,9 +2287,9 @@
   }
   // v0.99.80: ürün sayfası önizlemesi Koleksiyon sahnesinin çizimiyle (asiliCira), panele sığan en büyük boyda. Büyüme animasyonu yok
   function urunOnizle3(c, w, h, now, L, it) {
-    var A5 = !!takim(), alt = A5 && it.tur === 'karakter' ? 1.75 : 1.25; // askıda: Kibrit ve Mum'un gövdesi alt kenarda kesilmesin
-    var t = now / 1000, iz = it.tur === 'iz', r = Math.max(18, Math.min((h - 43) / (alt + 2.05), w * 0.2));
-    var ay = 14, cy = h - 8 - r * alt, Y = { ax: w / 2, ay: ay, ip: Math.max(r * 1.4, cy - ay), r: r };
+    var A5 = !!takim(), alt = (A5 || CILA) && it.tur === 'karakter' ? 1.75 : 1.25; // askıda: Kibrit ve Mum'un gövdesi alt kenarda kesilmesin
+    var t = now / 1000, iz = it.tur === 'iz', ay = CILA ? 31 : 14, r = Math.max(18, Math.min((h - 29 - ay) / (alt + 2.05), w * 0.2)); // CILA: halkanın üstündeki kanca da görünsün
+    var cy = h - 8 - r * alt, Y = { ax: w / 2, ay: ay, ip: Math.max(r * 1.4, cy - ay), r: r };
     c.fillStyle = CILA ? '#0a080e' : '#1c1838'; c.fillRect(0, 0, w, h); // v0.99.139: Fener'de Koleksiyon'un zemini (css/cila.css #ekKoleksiyon)
     if (CILA) cKoni(c, w / 2, w * 0.1, w * 0.35, h, '255,222,170', 0.066);
     else { c.fillStyle = 'rgba(255,222,170,.055)'; c.beginPath(); c.moveTo(w * 0.4, 0); c.lineTo(w * 0.6, 0); c.lineTo(w * 0.85, h); c.lineTo(w * 0.15, h); c.closePath(); c.fill(); }
@@ -2376,7 +2380,7 @@
     var aria = it.ad + (yeni ? ', ' + tx('yeni') : '') + ', ' + ndAd(it) + ', ' + turAd(it.tur) + ', ' + st.metin;
     return '<button type="button" class="g-kart m3-urun' + (st.sahip ? ' sahip' : '') + (st.kilit ? ' kilitli' : '') + '" data-urun="' + it.id + '" aria-label="' + aria.replace(/"/g, '&quot;') + '">' +
       (yeni ? '<i class="g-rozet-nokta m3-yeni" aria-hidden="true"></i>' : '') + serit +
-      '<span class="m3-res n-' + n + '">' + kartResim(it) + ndRozet(it, 'hap-ic') + '</span>' +
+      '<span class="m3-res n-' + n + '">' + kartResim(it) + (CILA ? '</span>' + ndRozet(it, 'nd-sat') : ndRozet(it, 'hap-ic') + '</span>') +
       '<span class="m3-ad">' + it.ad + '</span><span class="m3-tur">' + turAd(it.tur) + '</span>' + st.hap + '</button>';
   }
   function kutuKart3() {
@@ -2394,6 +2398,15 @@
     return '<button type="button" id="mVideoAtes" class="g-kart m3-ek m3-vates' + (vd.kalan ? '' : ' bitti') + '" data-eylem="vates" aria-label="' + aria + '"><span class="m3-ek-ik">' + ikE('video', 48) + '</span><span class="m3-ek-bilgi"><b>' + bas + '</b><small>' +
       (vd.kalan ? tx('Video izle · toplanan {a}/{b}', { a: vd.toplanan, b: vd.toplam }) : tx('yarın yeniden')) + '</small><span class="m3-pip" aria-hidden="true">' + pip + '</span></span></button>';
   }
+  // Görev 98: uzun metinler sayfada durmaz; başlıktaki bilgi düğmesi aynı metni küçük pencerede açar (kutunun olasılıkları tek dokunuşta: mağaza kuralı)
+  function bilgiDug(k, ad) { return '<button type="button" class="m3-bil" data-bilgi="' + k + '" aria-haspopup="dialog" aria-label="' + ad + '">' + IK.al('bilgi') + '</button>'; }
+  function bilgiAc(k) {
+    $('bilgiBaslik').textContent = tx(k === 'kutu' ? 'Kutunun olasılıkları' : 'Raflar');
+    $('bilgiIc').innerHTML = k === 'kutu' ? olasilik3() : '<p class="pano-bilgi">' + tx('Hepsi yalnızca görünüş; güçlendirme satılmaz. Kutunun olasılıkları Kutu\'nun bilgi düğmesinde yazar.') + '</p><p class="pano-bilgi">' + tx('Ateşböceği bölümlerden, Günlük ve Haftalık Kuyu\'dan, görevlerden ve günlük girişten gelir.') + '</p><p class="pano-bilgi">' + tx('Efsane ürünler yalnız haftanın ürünü oldukları hafta satılır; "Işık", lig ve etkinlik ürünleri satılmaz.') + '</p>';
+    pencereAc('bilgiKatman'); $('bilgiTamam').focus({ preventScroll: true });
+  }
+  $('bilgiTamam').addEventListener('click', function () { pencereKapat('bilgiKatman'); });
+  $('bilgiKatman').addEventListener('click', function (e) { if (e.target === this) pencereKapat('bilgiKatman'); });
   function olasilik3() {
     var EK = window.KuyuEkonomi, kd = G.kutuDurum();
     return '<div class="m3-olas"><div class="m3-ol-sira">' + kd.olasilik.map(function (o) {
@@ -2402,6 +2415,15 @@
     }).join('') + '</div><p>' + tx('Sende olan eşya çıkarsa ateşböceğine döner.') + '</p></div>';
   }
   var m3Raf = 0, m3Cv = null;
+  // Görev 98: tür sekmeleri. Devamı olan kenar solar (.sol, .sag); seçilen sekme ortaya kayar, iki yanındaki sekme de görünür
+  function cipKenar(b) { b.classList.toggle('sol', b.scrollLeft > 3); b.classList.toggle('sag', b.scrollLeft + b.clientWidth < b.scrollWidth - 3); }
+  function cipGor(b, x) {
+    if (!b || !b.clientWidth) return; if (x != null) b.scrollLeft = x;
+    var s = b.querySelector('[aria-selected="true"]'); if (s) { var h = Math.max(0, Math.min(b.scrollWidth - b.clientWidth, s.offsetLeft - b.offsetLeft - (b.clientWidth - s.offsetWidth) / 2)); if (Math.abs(h - b.scrollLeft) > 2) b.scrollTo({ left: h, behavior: reduceMotion || x == null ? 'auto' : 'smooth' }); }
+    cipKenar(b);
+  }
+  if (CILA) document.addEventListener('scroll', function (e) { var b = e.target; if (b.classList && b.classList.contains('m3-yatay')) cipKenar(b); }, true);
+  if (CILA) window.addEventListener('resize', function () { [].forEach.call(document.querySelectorAll('.m3-yatay[role=tablist]'), cipKenar); });
   function m3Render() {
     var EK = window.KuyuEkonomi, Tb = G.tahtalar(), kay = $('m3Kay'), y = kay ? kay.scrollTop : 0;
     $('dolapBakiye').textContent = G.cuzdan().ates;
@@ -2417,10 +2439,10 @@
     h += '<div class="m3-bas"><h3>' + tx('Günlük vitrin') + (G.yeniVar('vitrin') ? '<i class="g-rozet-nokta" aria-label="' + tx('yeni') + '"></i>' : '') + '</h3><small>' + ikE('saat', 16) + tx('{s} sonra yenilenir', { s: zm(Tb.gunKalan) }) + '</small></div>';
     if (hepsi) h += '<p class="m3-bos">' + tx('Bugünün vitrini sende. Yarın yenisi gelir.') + '</p>';
     h += '<div class="m3-izgara">' + v.urunler.map(function (id) { return urunKart3(EK.item(id), id === v.indirimli); }).join('') + '</div>';
-    h += '<div class="m3-bas"><h3>' + tx('Video ile') + '</h3><small>' + tx('yalnız sen seçersen') + '</small></div><div class="m3-ekler">' + kutuKart3() + vatesKart3() + '</div>' + olasilik3();
+    h += '<div class="m3-bas"><h3>' + tx('Video ile') + '</h3><small>' + tx('yalnız sen seçersen') + '</small></div><div class="m3-ekler">' + (CILA ? '<div class="m3-kutu-sar">' + kutuKart3() + bilgiDug('kutu', tx('Kutunun olasılıkları')) + '</div>' : kutuKart3()) + vatesKart3() + '</div>' + (CILA ? '' : olasilik3());
     var turler = EK.satilikTurler ? EK.satilikTurler() : Object.keys(EK.TURLER);
     if (turler.indexOf(dolapTur) < 0) dolapTur = 'karakter';
-    h += '<div class="m3-bas"><h3>' + tx('Raflar') + '</h3><small>' + tx('Dokun, önizle, al') + '</small></div>';
+    h += '<div class="m3-bas"><h3>' + tx('Raflar') + (CILA ? bilgiDug('raf', tx('Raflar hakkında')) + '</h3></div>' : '</h3><small>' + tx('Dokun, önizle, al') + '</small></div>');
     h += '<div class="m3-cip-bar"><div class="m3-yatay" role="tablist" aria-label="' + tx('Market bölümü') + '">' + turler.map(function (t) {
       var y2 = G.sekmeYeni(t);
       return '<button type="button" class="m3-cip" role="tab" data-mtur="' + t + '" aria-selected="' + (t === dolapTur) + '"' + (y2 ? ' aria-label="' + tx('{t}, yeni ürün var', { t: turAd(t) }) + '"' : '') + '>' + turIk(t) + '<span>' + turAd(t) + '</span>' + (y2 ? '<i class="g-rozet-nokta" aria-hidden="true"></i>' : '') + '</button>';
@@ -2429,9 +2451,10 @@
     h += '<div class="m3-izgara">' + EK.KATALOG.filter(function (it) { return it.tur === dolapTur && it.fiyat !== 0 && !it.sezon && !it.yaris; })
       .sort(function (a, b) { return (sahipMi(a.id) - sahipMi(b.id)) || (NS[EK.nadirlik(a)] - NS[EK.nadirlik(b)]) || ((a.fiyat || 0) - (b.fiyat || 0)); })
       .map(function (it) { return urunKart3(it, false); }).join('') + '</div>';
-    h += '<p class="m3-not">' + tx('Hepsi yalnızca görünüş; güçlendirme satılmaz; kutunun olasılıkları üstünde yazar. Ateşböceği bölümlerden, Günlük ve Haftalık Kuyu\'dan, görevlerden ve günlük girişten gelir. Efsane ürünler yalnız haftanın ürünü oldukları hafta satılır; "Işık", lig ve etkinlik ürünleri satılmaz.') + '</p>';
+    if (!CILA) h += '<p class="m3-not">' + tx('Hepsi yalnızca görünüş; güçlendirme satılmaz; kutunun olasılıkları üstünde yazar. Ateşböceği bölümlerden, Günlük ve Haftalık Kuyu\'dan, görevlerden ve günlük girişten gelir. Efsane ürünler yalnız haftanın ürünü oldukları hafta satılır; "Işık", lig ve etkinlik ürünleri satılmaz.') + '</p>';
+    var cb = CILA && $('m3Ic').querySelector('.m3-yatay'), cx = cb ? cb.scrollLeft : 0;
     $('m3Ic').innerHTML = h;
-    kay.scrollTop = y; kartResimleri('m3Ic');
+    kay.scrollTop = y; kartResimleri('m3Ic'); if (CILA) cipGor($('m3Ic').querySelector('.m3-yatay'), cx);
     m3Cv = $('m3HaftaCv'); m3Baslat();
     kilitleriUygula(); // kutunun kademeli açılış kilidi (mKutu) yeniden çizilen kartta da
   }
@@ -2442,7 +2465,7 @@
       if (current !== 'ekDolap' || !m3Cv || !m3Cv.isConnected) { m3Raf = 0; return; }
       var hu = window.KuyuEkonomi.item(G.haftaUrun());
       if (hu && m3Cv.clientWidth) {
-        var f = fitCanvas(m3Cv), ek = {}; ek[hu.tur] = hu.id;
+        var f = fitCanvas(m3Cv), ek = CILA ? sadeEk(hu) : {}; ek[hu.tur] = hu.id;
         var L = G.gorunumIle(ek), t = now / 1000, r = Math.min(f.w * 0.27, f.h * 0.2), ax = f.w / 2, ay = Math.max(14, r * 0.55), ip = f.h - ay - r * 1.55;
         var ang = reduceMotion ? 0 : Math.sin(t * 1.3) * 0.1, x = ax + Math.sin(ang) * (ip + r * 0.2), yy = ay + Math.cos(ang) * (ip + r * 0.2);
         f.ctx.clearRect(0, 0, f.w, f.h);
@@ -2463,8 +2486,9 @@
       '<span class="g3-hap" id="m3AltinHap" role="img" aria-label="' + tx('altın') + '">' + ikE('altin', 24) + '<b id="m3Altin">0</b></span></div>' +
       '<div class="m3-kay" id="m3Kay"><div class="m3-ic" id="m3Ic"></div></div>';
     D.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-urun], [data-mtur], [data-eylem]'); if (!b || !D.contains(b)) return;
-      if (b.dataset.mtur) { dolapTur = b.dataset.mtur; if (G.sekmeYeni(dolapTur)) G.sekmeGordu(dolapTur); renderMarket(); var c = D.querySelector('.m3-cip[aria-selected="true"]'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest', inline: 'nearest' }); return; }
+      var b = e.target.closest('[data-urun], [data-mtur], [data-eylem], [data-bilgi]'); if (!b || !D.contains(b)) return;
+      if (b.dataset.bilgi) { bilgiAc(b.dataset.bilgi); return; }
+      if (b.dataset.mtur) { dolapTur = b.dataset.mtur; if (G.sekmeYeni(dolapTur)) G.sekmeGordu(dolapTur); renderMarket(); var c = !CILA && D.querySelector('.m3-cip[aria-selected="true"]'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest', inline: 'nearest' }); return; }
       if (b.dataset.urun) { salla(b); urunAc(b.dataset.urun); return; }
       if (b.dataset.eylem === 'kutu') kutuTikla(); else if (b.dataset.eylem === 'vates') vatesTikla();
     });
@@ -2519,7 +2543,10 @@
   // Karakterler ve takılar: nadirlik çerçeveli ızgara, büyük önizleme; sende olanı GİY, olmayanın nasıl açıldığı yazar.
   var kolTur = 'karakter', kolSecili = null, kolRaf = 0, resimBellek = {};
   var NAD_SIRA = { baslangic: 0, sira: 1, nadir: 2, destansi: 3, efsane: 4 };
-  function kolEk(it) { var ek = {}; ek[it.tur] = it.id; if (it.tur === 'karakter') { ek.govde = 'govde-turuncu'; ek.bas = 'bas-yok'; ek.yuz = 'yuz-yok'; ek.atki = 'atki-turkuaz'; } return ek; }
+  // Görev 98 (yalnız html.cila): kart resminde sade Çıra ve yalnız satılan ürün; oyuncunun kuşandıkları ürün sayfasındaki önizlemede görünür
+  var sadeResim = false;
+  function sadeEk(it) { var ek = {}, V = window.KuyuEkonomi.VARSAYILAN; Object.keys(V).forEach(function (t) { ek[t] = V[t]; }); if (it) ek[it.tur] = it.id; return ek; }
+  function kolEk(it) { if (sadeResim) return sadeEk(it); var ek = {}; ek[it.tur] = it.id; if (it.tur === 'karakter') { ek.govde = 'govde-turuncu'; ek.bas = 'bas-yok'; ek.yuz = 'yuz-yok'; ek.atki = 'atki-turkuaz'; } return ek; }
   // v0.99.79: ip, kanca, uçuş izi ve renk küçük resimleri yeni dilde (kontur en çok 4 px, iki ton, tek parlama, ışık sol üstten). ?eski=1 eskisi
   var KR_KONTUR = '#1a0f2e', KR_KANCA_UC = { ok: 12, capa: 26, hilal: 17, elmas: 19, kalp: 16, yildiz: 17 };
   function krBoya(c, renk, x0, y0, x1, y1) {
@@ -2565,9 +2592,9 @@
       return true;
     }
     if (it.tur === 'iz') {
-      var izR = it.renk === 'atki' ? G.gorunum().atki : it.renk, tc = document.createElement('canvas'), x2, hx = 52, hy = 26, N = 24, yolN = [];
+      var izR = it.renk === 'atki' ? (sadeResim ? G.gorunumIle(sadeEk()) : G.gorunum()).atki : it.renk, izE = sadeResim ? 12.5 : 8.4, tc = document.createElement('canvas'), x2, hx = 52, hy = 26, N = 24, yolN = [];
       tc.width = tc.height = Math.ceil(S * d); x2 = tc.getContext('2d'); x2.scale(d, d);
-      for (var k = 0; k <= N; k++) { var u = k / N; yolN.push([8 + (hx - 8) * u, 68 + (hy - 68) * u + Math.sin(u * Math.PI) * 9, 0.8 + 8.4 * u]); }
+      for (var k = 0; k <= N; k++) { var u = k / N; yolN.push([8 + (hx - 8) * u, 68 + (hy - 68) * u + Math.sin(u * Math.PI) * 9, 0.8 + izE * u]); }
       var serit = function (kat) {
         x2.beginPath();
         yolN.forEach(function (p, i) { var a = yolN[Math.max(0, i - 1)], z = yolN[Math.min(N, i + 1)], tx = z[0] - a[0], ty = z[1] - a[1], L = Math.hypot(tx, ty) || 1; var px = p[0] - ty / L * p[2] * kat, py = p[1] + tx / L * p[2] * kat; if (i) x2.lineTo(px, py); else x2.moveTo(px, py); });
@@ -2580,7 +2607,7 @@
       var mg = x2.createLinearGradient(8, 68, hx, hy); mg.addColorStop(0, 'rgba(0,0,0,0)'); mg.addColorStop(0.4, 'rgba(0,0,0,.4)'); mg.addColorStop(1, 'rgba(0,0,0,1)');
       x2.fillStyle = mg; x2.fillRect(0, 0, S, S);
       c.drawImage(tc, 0, 0, tc.width / d, tc.height / d);
-      G.kahramanCiz(c, hx, hy, 11, 0.6, G.gorunumIle({}), { x: 0.6, y: -0.6 });
+      G.kahramanCiz(c, hx, hy, 11, 0.6, G.gorunumIle(sadeResim ? sadeEk() : {}), { x: 0.6, y: -0.6 });
       return true;
     }
     if (it.tur === 'govde') {
@@ -2606,7 +2633,23 @@
   function resimBas(cv, it, px) { var S = 76, d = px / S, c; cv.width = cv.height = px; c = cv.getContext('2d'); c.scale(d, d); resimCiz(c, S, it, d); }
   // Market ve Koleksiyon kartlarının resmi: tuvale doğrudan çizilir (büyük resmi PNG'ye çevirmek yavaş). Ekranda görünen kart hemen, öbürleri yaklaşınca
   function kartResim(it) { var r = rozetDosya(it); return r ? '<img src="' + r + '" alt="">' : '<canvas data-res="' + it.id + '" width="76" height="76" aria-hidden="true"></canvas>'; }
+  // Ürünün tamamı kutuya sığar: çizimin mürekkep sınırı bir kez ölçülür (76'lık çizim alanının birimiyle, taşan yanlar dahil), sonra her yanda 8 px pay kalacak boyda çizilir
+  var RES_SINIR = {}, RES_PAY = 8;
+  function resSinir(it) {
+    if (RES_SINIR[it.id]) return RES_SINIR[it.id];
+    var o = 40, k = 2, N = (76 + 2 * o) * k, cv = document.createElement('canvas'), c, D, x0 = N, y0 = N, x1 = -1, y1 = -1; cv.width = cv.height = N; c = cv.getContext('2d', { willReadFrequently: true });
+    c.scale(k, k); c.translate(o, o); sadeResim = true; try { c.save(); resimCiz(c, 76, it, k); c.restore(); } finally { sadeResim = false; }
+    D = c.getImageData(0, 0, N, N).data; for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) if (D[(y * N + x) * 4 + 3] > 70) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    return (RES_SINIR[it.id] = x1 < 0 ? [0, 0, 76, 76] : [x0 / k - o, y0 / k - o, (x1 + 1) / k - o, (y1 + 1) / k - o]);
+  }
+  function resimSigdir(cv, it) {
+    var s = getComputedStyle(cv), w = parseFloat(s.width) || 0, h = parseFloat(s.height) || 0, o = ekranOrani(), im = w + 'x' + h + 'x' + o; if (!(w > 0 && h > 0) || cv.dataset.px === im) return; cv.dataset.px = im;
+    var B = resSinir(it), pay = Math.min(RES_PAY, Math.max(7, h * 0.1)), k = Math.min((w - 2 * pay) / (B[2] - B[0]), (h - 2 * pay) / (B[3] - B[1])), c;
+    cv.width = Math.round(w * o); cv.height = Math.round(h * o); c = cv.getContext('2d'); c.scale(o, o); c.translate(w / 2 - k * (B[0] + B[2]) / 2, h / 2 - k * (B[1] + B[3]) / 2); c.scale(k, k);
+    sadeResim = true; try { resimCiz(c, 76, it, o * k); } finally { sadeResim = false; }
+  }
   function kartResimBas(cv) {
+    if (CILA) { var ci = window.KuyuEkonomi.item(cv.dataset.res); if (ci) resimSigdir(cv, ci); return; }
     var s = getComputedStyle(cv), px = Math.ceil(Math.min(parseFloat(s.width) || 0, parseFloat(s.height) || 0) * ekranOrani() - 0.01), it = window.KuyuEkonomi.item(cv.dataset.res);
     if (!it || !(px > 0) || cv.dataset.px === String(px)) return; cv.dataset.px = px; resimBas(cv, it, px);
   }
@@ -2623,10 +2666,10 @@
   var resimBoyT = 0;
   window.addEventListener('resize', function () { clearTimeout(resimBoyT); resimBoyT = setTimeout(function () { ['m3Ic', 'kolIzgara'].forEach(kartResimleri); }, 200); });
   function resimCiz(c, S, it, d) {
-    if (it.tur === 'kombo') { window.KuyuOdulCiz.kombo(c, it.renk, S * 0.64, S * 0.32, 0.62, -0.78, 0.8, 12); G.kahramanCiz(c, S * 0.64, S * 0.32, 12, 0.6, G.gorunumIle({}), { x: 0.5, y: -0.6 }); return; }
+    if (it.tur === 'kombo') { window.KuyuOdulCiz.kombo(c, it.renk, S * 0.64, S * 0.32, 0.62, -0.78, 0.8, 12); G.kahramanCiz(c, S * 0.64, S * 0.32, 12, 0.6, G.gorunumIle(sadeResim ? sadeEk() : {}), { x: 0.5, y: -0.6 }); return; }
     if (YENI && resimYeni(c, S, it, d)) return;
     if (it.tur === 'kanca') { c.translate(S / 2, S / 2 + 4); c.scale(3, 3); G.kancaCiz(c, it.renk, '#e6eeec', -Math.PI / 2); }
-    else if (it.tur === 'cerceve') { G.kahramanCiz(c, S / 2, S / 2 + 6, 17, 0.6, G.gorunumIle({ cerceve: it.id }), { x: 0.2, y: -0.3 }); if (it.renk && window.KuyuKarakter) window.KuyuKarakter.cerceve(c, it.renk, S * 0.17, S * 0.15, S * 0.66, 0.6); } // v0.99.60
+    else if (it.tur === 'cerceve') { G.kahramanCiz(c, S / 2, S / 2 + 6, 17, 0.6, G.gorunumIle(sadeResim ? sadeEk(it) : { cerceve: it.id }), { x: 0.2, y: -0.3 }); if (it.renk && window.KuyuKarakter) window.KuyuKarakter.cerceve(c, it.renk, S * 0.17, S * 0.15, S * 0.66, 0.6); } // v0.99.60
     else if (it.tur === 'rozet') { if (it.renk && window.KuyuKarakter) window.KuyuKarakter.rozet(c, it.renk, S / 2, S * 0.4, S * 0.27, 0.6); else { c.setLineDash([5, 5]); c.strokeStyle = 'rgba(255,244,220,.5)'; c.lineWidth = 3; c.beginPath(); for (var hx = 0; hx < 6; hx++) { var ha = hx / 6 * 6.283 - Math.PI / 2; c.lineTo(S / 2 + Math.cos(ha) * 20, S / 2 + Math.sin(ha) * 20); } c.closePath(); c.stroke(); } }
     else if (it.tur === 'ip' && it.renk === 'kuzey') { var kg = c.createLinearGradient(16, 14, 60, 62); ['#5fffb0', '#2fd3c0', '#8f7dff', '#ff7ad9'].forEach(function (k, i) { kg.addColorStop(i / 3, k); }); c.strokeStyle = kg; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(16, 14); c.bezierCurveTo(60, 26, 16, 50, 60, 62); c.stroke(); }
     else if (it.tur === 'ip') { c.strokeStyle = G.renk(it.renk, 900); c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(16, 14); c.bezierCurveTo(60, 26, 16, 50, 60, 62); c.stroke(); }
@@ -2785,7 +2828,7 @@
     $('kolSay').innerHTML = '<b>' + ozel.filter(function (it) { return sahipMi(it.id); }).length + '</b> / ' + ozel.length;
     var liste = KAT.filter(function (it) { return it.tur === kolTur; }).sort(function (a, b) { return (NAD_SIRA[EK.nadirlik(a)] - NAD_SIRA[EK.nadirlik(b)]) || ((a.fiyat || 0) - (b.fiyat || 0)); });
     if (!kolSecili || !EK.item(kolSecili) || EK.item(kolSecili).tur !== kolTur) kolSecili = kus[kolTur];
-    var sx = $('kolIzgara').scrollLeft, cx = $('kolSekmeler').scrollLeft;
+    var sx = $('kolIzgara').scrollLeft, sy = $('kolIzgara').scrollTop, cx = $('kolSekmeler').scrollLeft;
     $('kolSekmeler').innerHTML = Object.keys(EK.TURLER).map(function (t) {
       var y = kolTurYeni(t);
       return '<button type="button" class="m3-cip" role="tab" data-kol="' + t + '" aria-selected="' + (t === kolTur) + '"' + (y ? ' aria-label="' + tx('{t}, yeni eşya var', { t: turAd(t) }) + '"' : '') + '>' + turIk(t) + '<span>' + turAd(t) + '</span>' + (y ? '<i class="g-rozet-nokta" aria-hidden="true"></i>' : '') + '</button>';
@@ -2793,12 +2836,26 @@
     $('kolIzgara').setAttribute('aria-label', turAd(kolTur));
     var bos = (kolTur === 'cerceve' || kolTur === 'rozet') && !liste.some(function (x) { return x.fiyat !== 0 && sahipMi(x.id); }) ? '<p class="k3-bos">' + tx(OD ? 'Rank çerçevesi ve rozeti ilk Ranked maçınla gelir.' : kolTur === 'cerceve' ? 'Henüz çerçeven yok. Çerçeve ve rozetler sezon şeridinden gelir.' : 'Henüz rozetin yok. Çerçeve ve rozetler sezon şeridinden gelir.') + '</p>' : '';
     $('kolIzgara').innerHTML = liste.map(k3Kart).join('') + bos;
-    $('kolIzgara').scrollLeft = sx; $('kolSekmeler').scrollLeft = cx; kartResimleri('kolIzgara');
+    $('kolIzgara').scrollLeft = sx; $('kolIzgara').scrollTop = sy; $('kolSekmeler').scrollLeft = cx; kartResimleri('kolIzgara'); if (CILA) cipGor($('kolSekmeler'), cx);
     var it = EK.item(kolSecili); if (it) $('k3Bilgi').innerHTML = k3Bilgi(it);
     if (current === 'ekKoleksiyon') k3Olcu();
   }
-  function k3SecGor() {
+  // Izgarada en üstte hep tam sıra durur: alt pay, son konum da bir sıra başına denk gelsin diye ayarlanır; seçilen kart bütünüyle görünür alana kayar
+  function k3Izgara() { return $('ekKoleksiyon').classList.contains('izgara'); }
+  function k3IzgaraGor(yumusak) {
+    var g = $('kolIzgara'), K = [].slice.call(g.querySelectorAll('.k3-kart')), boy = g.clientHeight, T = [], s = null, son = 0, PAY = 8; if (!K.length || !boy) return;
+    g.style.paddingBottom = '14px'; var gt = g.getBoundingClientRect().top - g.scrollTop;
+    K.forEach(function (k) { var r = k.getBoundingClientRect(), t = r.top - gt, a = t + r.height; if (!T.length || t - T[T.length - 1] > 4) T.push(t); son = Math.max(son, a); if (k.getAttribute('aria-selected') === 'true') s = [t, a]; });
+    var bos = g.querySelector('.k3-bos'); if (bos) son = Math.max(son, bos.getBoundingClientRect().bottom - gt);
+    var enCok = son + 14 - boy, ust = T.filter(function (t) { return t - PAY >= enCok - 1; })[0]; if (enCok > 1 && ust != null) g.style.paddingBottom = Math.ceil(14 + ust - PAY - enCok) + 'px';
+    if (!s) return; var y = g.scrollTop, hedef = y;
+    if (s[0] - PAY < y - 1) hedef = s[0] - PAY; else if (s[1] + 6 > y + boy) { hedef = T.filter(function (t) { return s[1] + 6 <= t - PAY + boy; })[0]; if (hedef == null || hedef > s[0]) hedef = s[0]; hedef -= PAY; }
+    if (Math.abs(hedef - y) > 1) g.scrollTo({ top: hedef, behavior: yumusak && !reduceMotion ? 'smooth' : 'auto' });
+  }
+  function k3SecGor(yumusak) {
+    if (k3Izgara()) { k3IzgaraGor(yumusak); cipGor($('kolSekmeler')); return; }
     var s = document.querySelector('#kolIzgara [aria-selected="true"]'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (CILA) { cipGor($('kolSekmeler')); return; }
     var c = document.querySelector('#kolSekmeler [aria-selected="true"]'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   // sahnenin yeri (ekran koordinatı): r 390×844'te ~78, kısa ekranda küçülür (en az 28)
@@ -2806,7 +2863,8 @@
     var K = $('ekKoleksiyon'), S = $('k3Sahne'); if (!K || !S || K.hidden) return;
     var kr = K.getBoundingClientRect(), sr = S.getBoundingClientRect(), kt = sr.top - kr.top, kh = sr.height;
     if (kh < 10) return;
-    var r = Math.round(Math.max(28, Math.min(78, kh * 0.27, kr.width * 0.2, (kh - 30) / 3.48))), cy = kt + kh - r * 1.32, ay = kt + 14; // v0.99.80: en uzun başlık (silindir, bere) ile halka arasında görünür ip kalsın
+    var iz = k3Izgara() && kh < 190 ? 12 : 0; // kısa ekranda ızgara: kanca başlık satırına biraz sokulur, karakter büyük kalır
+    var r = Math.round(Math.max(28, Math.min(78, iz ? 78 : kh * 0.27, kr.width * 0.2, (kh - 30 + iz) / 3.48))), cy = kt + kh - r * 1.32, ay = kt + 14 - iz; // v0.99.80: en uzun başlık (silindir, bere) ile halka arasında görünür ip kalsın
     k3Yer = { ax: kr.width / 2, ay: ay, ip: Math.max(r * 1.6, cy - ay), r: r, kt: kt, kh: kh };
     var b = $('k3Cira'), d = Math.round(r * 2.6);
     b.style.width = b.style.height = d + 'px'; b.style.left = (kr.width / 2 - d / 2) + 'px'; b.style.top = (k3Yer.ay + k3Yer.ip - d / 2 - kt) + 'px';
@@ -2876,7 +2934,7 @@
   }
   function k3Kur() {
     var K = $('ekKoleksiyon');
-    K.classList.remove('askida'); K.classList.add('e3');
+    K.classList.remove('askida'); K.classList.add('e3'); if (CILA && !/[?&]izgara=0(&|$)/.test(location.search)) K.classList.add('izgara'); // Görev 98: üç sütunlu ızgara (?izgara=0: eski tek satır şerit)
     K.innerHTML = '<canvas class="k3-cv" id="k3Cv" aria-hidden="true"></canvas>' +
       '<div class="k3-ust"><h2>' + tx('Koleksiyon') + '</h2><span class="g3-hap k3-sayac" id="kolSay"></span></div>' +
       '<div class="k3-sahne" id="k3Sahne"><button type="button" class="k3-cira" id="k3Cira" aria-label="' + tx('Çıra') + '"></button></div>' +
@@ -2886,8 +2944,8 @@
     K.addEventListener('click', function (e) {
       var b = e.target.closest('[data-kol], [data-kol-id], [data-eylem], #k3Cira'); if (!b || !K.contains(b)) return;
       var EK = window.KuyuEkonomi, it = EK.item(kolSecili);
-      if (b.dataset.kol) { kolTur = b.dataset.kol; kolSecili = null; renderKol(); $('kolIzgara').scrollLeft = 0; k3SecGor(); return; }
-      if (b.dataset.kolId) { kolSecili = b.dataset.kolId; kolGordu(kolSecili); renderKol(); k3Itki = { t0: performance.now(), a: 0.18 }; return; }
+      if (b.dataset.kol) { kolTur = b.dataset.kol; kolSecili = null; renderKol(); $('kolIzgara').scrollLeft = 0; $('kolIzgara').scrollTop = 0; k3SecGor(); return; }
+      if (b.dataset.kolId) { kolSecili = b.dataset.kolId; kolGordu(kolSecili); renderKol(); if (k3Izgara()) k3IzgaraGor(true); k3Itki = { t0: performance.now(), a: 0.18 }; return; }
       if (b.id === 'k3Cira') { k3Itki = { t0: performance.now(), a: 0.3 }; return; }
       if (!it) return;
       var ey = b.dataset.eylem;
@@ -4019,6 +4077,7 @@
     if (pencereAcik('hakKatman')) { $('hakKapat').click(); return true; }
     if (OD && $('odulKatman') && pencereAcik('odulKatman')) { pencereKapat('odulKatman'); return true; }
     if (pencereAcik('altinKatman')) { altinKartKapat(); return true; }
+    if (pencereAcik('bilgiKatman')) { pencereKapat('bilgiKatman'); return true; }
     if (pencereAcik('sezonKatman')) { sezonAl(false); return true; }
     if ($('kuralKatman') && pencereAcik('kuralKatman')) { kuralKapat(); return true; } // v0.99.193
     if (pencereAcik('passKatman')) { pencereKapat('passKatman'); return true; } // v0.99.60
