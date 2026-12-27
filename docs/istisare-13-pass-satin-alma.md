@@ -382,14 +382,14 @@ Hepsi `?abone=1` arkasında ve göç 008'e bağlı. Anahtar yoksa ücretli şeri
 
 - **Köprü:** mağazaya giden her çağrı `KuyuMagaza.kopruKur({ magaza, fiyat, al, geriYukle, bekleyen, bitir })` ile verilen tek nesneden geçer (sözleşme dosyanın başında). Pakete eklenti gelince yalnız bu nesne yazılır.
 - **Yerelde deneme:** `node tools/sahte-sunucu.js` ve `python -m http.server 8766`, sonra `http://localhost:8766/?abone=1&online=yerel&ay=2027-01&magaza=google` (iPhone yazıları için `magaza=apple`; fiyat hâlleri `&fiyat=yok` ve `&fiyat=yavas`). Sahte fiyat örnektir, karar değildir. Sahte mağaza yayındaki adreste ve pakette kurulmaz.
-- **Kullanım koşulları:** `js/magaza-ekran.js` → `KOSUL` boş. Adres yazılana kadar pakette satış düğmesi çıkmaz; bağlantının yeri hazır.
+- **Kullanım koşulları:** `js/magaza-ekran.js` → `KOSUL` boş (`terms.html`'de satış maddesi yok). Adres yazılana kadar pakette satış düğmesi çıkmaz; bağlantının yeri hazır.
 - **Tasarımdan farklar:**
   - Durum yazısı varken kartın getirdikleri listesi gizlenir, 700 px'ten kısa ekranda listenin üçüncü maddesi de çıkmaz (360×640'ta kaydırmasız sığsın).
   - Ana ekranda ödeme sorunu iki sözcüklük etikettir ("Ödeme sorunu"); uzun cümle sezon şeridinde ve pencerede.
   - Doğrulanmamış ya da askıda bir alım varken "Abone ol" çıkmaz: ikinci kez para alınmasın.
   - Ön sezonda (Aralık) satış yok.
-- **Koşullar taslağı (v0.99.186, Görev 87):** `terms.html` yayında ama taslak; oyundan ve gizlilik sayfasından bağlantı yok, pakete girmez, `KOSUL` boş. Törehan'ın onayı ve hukukçu denetimi bekleniyor; doldurulacaklar sayfanın sonunda. Apple, kendi koşullarını yazandan asgari içerik ve ad, adres, telefon, e-posta istiyor ([kaynak](https://www.apple.com/legal/internet-services/itunes/dev/minterms/)).
-- **Kalan:** gerçek eklenti, `terms.html` onayı ve bağlanması, `privacy.html`'de abonelik verisi (§7), web'deki "Mağaza sürümünde" yazılarının satış açılınca kalkması.
+- **Koşullar (v0.99.199, Görev 99, Törehan 27/12):** `terms.html` yürürlükte; Ayarlar'dan ve gizlilik sayfasından bağlı, pakete girer. Hukukçu denetiminden geçmedi. Satış maddeleri çıkarıldı ("şu an gerçek parayla satış yok"), bu yüzden `KOSUL` boş kalır ve satış açılamaz. Satıştan önce yazılacaklar: abonelik maddeleri (taslağı git geçmişinde, `git show d3ba34b:terms.html` 6. ve 7. madde), cayma hakkı metni, şirketin yasal adı, adresi ve telefonu, kapanıştan önceki duyuru süresi, uygulanacak hukuk ve yetkili merci; sonra hukukçu denetimi ve `KOSUL = 'terms.html'`. Apple, kendi koşullarını yazandan asgari içerik ve ad, adres, telefon, e-posta istiyor ([kaynak](https://www.apple.com/legal/internet-services/itunes/dev/minterms/)).
+- **Kalan:** gerçek eklenti, `terms.html`'in satış maddeleri ve hukukçu denetimi, `privacy.html`'de abonelik verisi (§7), web'deki "Mağaza sürümünde" yazılarının satış açılınca kalkması.
 - Test: `node tools/magaza-ekran-test.js`.
 
 ### Sunucu

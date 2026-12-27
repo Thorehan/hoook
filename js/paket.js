@@ -102,7 +102,7 @@
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('a[href]');
     if (!a || (a.target !== '_blank' && !/^https?:/i.test(a.getAttribute('href')))) return;
-    var url = new URL(a.getAttribute('href'), KOK).href; // privacy.html → herkese açık gizlilik sayfası
+    var url = new URL(a.getAttribute('href'), KOK).href; // privacy.html, terms.html → herkese açık sayfalar
     e.preventDefault();
     if (P.Browser && P.Browser.open) P.Browser.open({ url: url }); else W.open(url, '_system');
   }, true);

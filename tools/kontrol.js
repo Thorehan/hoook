@@ -44,6 +44,12 @@ for (const r of refs) {
 const silS = fs.readFileSync(path.join(root, 'hesap-sil.html'), 'utf8'), silB = [...silS.matchAll(/<script src="([^"?]+)(?:\?v=([\d.]+))?"/g)];
 if (!silB.length || silB.some(m => !versions.has(m[2]) || !fs.existsSync(path.join(root, m[1])))) fail('hesap-sil.html betikleri: dosya yok ya da sürüm etiketi farklı');
 if (/<(?:script|link|img)[^>]+https?:/.test(silS)) fail('hesap-sil.html başka bir sunucudan dosya yüklüyor');
+// 2c) kullanım koşulları (v0.99.199, Görev 99): oyundan ve gizlilik sayfasından bağlı, iki dilde aynı madde sayısı, boş yer tutucu ve e-posta yok
+{ const ks = fs.readFileSync(path.join(root, 'terms.html'), 'utf8'), gz = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8'), govde = ks.slice(ks.indexOf('</style>')), [en, tr] = govde.split('id="tr"');
+  if (!html.includes('href="terms.html"') || !gz.includes('href="terms.html#en"') || !gz.includes('href="terms.html#tr"') || !en.includes('privacy.html#en') || !tr.includes('privacy.html#tr')) fail('kullanım koşulları bağlantısı eksik (index.html, privacy.html, terms.html)');
+  if (/class="yer"|\[[^\]]*\]|TODO|doldurul|taslak|\bdraft\b|noindex/i.test(ks.slice(0, ks.indexOf('<style>')) + govde)) fail('terms.html içinde boş yer tutucu ya da taslak yazısı var');
+  if (/@/.test(govde)) fail('terms.html içinde e-posta adresi var (iletişim gizlilik sayfasında)');
+  if ((en.match(/<h3>/g) || []).length !== 15 || (tr.match(/<h3>/g) || []).length !== 15) fail('terms.html: iki dilde 15 madde olmalı'); }
 // 3) servis çalışanı listesindeki her dosya diskte mi
 for (const m of sw.matchAll(/'([^'\s]+\.(?:js|css|html|webmanifest|png|webp|woff2))'/g)) {
   if (!fs.existsSync(path.join(root, m[1]))) fail(`sw.js listesindeki ${m[1]} diskte yok`);

@@ -219,6 +219,7 @@
   var ab = $('aboneSatir'), abB = $('aboneBtn'), abY = $('aboneYazi'); if (ab) { ab.className = 'tk-satir'; ab.innerHTML = window.KuyuIkon.e('pass', 34) + '<b></b>'; ab.querySelector('b').append(tx('Sezon kartı'), abY); abB.className = 'tk-kucuk'; ab.appendChild(abB); hs.after(ab); } // yalnız ?abone=1
   $('tamEkranBtn').className = 'tk-kucuk'; $('tkEkran').appendChild($('tamEkranBtn'));
   var gz = $('gizlilikBtn'), vb = $('hesapVeriBtn'); gz.className = 'tk-satir'; gz.innerHTML = ik('gizli') + '<b>Gizlilik politikası</b>' + OK; yeni.querySelector('.tk-obek:last-child').appendChild(gz);
+  var ks = $('kosulBtn'); ks.className = 'tk-satir'; ks.innerHTML = ik('kosul') + '<b>Kullanım koşulları</b>' + OK; gz.parentNode.insertBefore(ks, gz); // v0.99.199
   var rg = $('reklamGizlilikBtn'); if (rg) { rg.className = 'tk-satir'; rg.innerHTML = ik('gizli') + '<b>' + rg.textContent + '</b>' + OK; gz.after(rg); } // yalnız mağaza paketinde (v0.99.177)
   if (vb) { vb.className = 'tk-veri'; yeni.appendChild(vb); }
   yeni.appendChild(eski.querySelector('.surum'));

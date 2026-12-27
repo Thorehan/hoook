@@ -353,7 +353,8 @@
       istat: d('M7 27h9v14H7z', KR) + d('M19.500 17h9v24h-9z', TU) + d('M32 7.500h9V41h-9z', AM),
       yedek: d('M7 27h9q1 5 8 5t8-5h9v9q0 5-5 5H12q-5 0-5-5z', KR) + l('M24 7v15M17 16l7 7 7-7', AM, 4),
       anonim: d('M8 10h32q3 0 3 3v22q0 3-3 3H8q-3 0-3-3V13q0-3 3-3z', KR) + l('M11.500 29l7-7 6 5 11-11', TU, 3.6),
-      gizli: d('M24 6l16 5-1 14c-1 8-6 13-15 17-9-4-14-9-15-17L8 11z', TU) + '<circle cx="24" cy="21" r="4" fill="' + K + '"/>' + i('M24 23v7') };
+      gizli: d('M24 6l16 5-1 14c-1 8-6 13-15 17-9-4-14-9-15-17L8 11z', TU) + '<circle cx="24" cy="21" r="4" fill="' + K + '"/>' + i('M24 23v7'),
+      kosul: d('M12 5h17l8 8v27q0 3-3 3H12q-3 0-3-3V8q0-3 3-3z', KR) + i('M16 19h15M16 26h15M16 33h9') };
     Object.keys(A).forEach(function (a) { O['a-' + a] = '<svg class="tk-ik" viewBox="3 2.500 42 43" aria-hidden="true">' + A[a] + '</svg>'; });
   })();
   (function () { // alt panel ve yan halkalar (js/takim.js, v0.99.161–167): 24 birim, tek kalınlıkta çizgi
@@ -569,7 +570,7 @@
     ates: 'ates', altin: 'altin', yildiz: 'yildiz', kilit: 'kilit', saat: 'saat', video: 'video', kanca: 'kanca', akis: 'akis', tik: 'tik', oyna: 'oyna', market: 'market', profil: 'profil', metre: 'metre', hiz: 'hiz', geri: 'geri', bastan: 'bastan', ev: 'ev', yeni: 'yeni' };
   var CO = { kar: 'kar', ors: 'ors', cicek: 'cicek', calarsaat: 'calarsaat', petek: 'petek', sezon: 'fener', 'm-tam': 'tam', 'm-akis': 'akis', 'm-hiz': 'hiz', 'm-metre': 'metre', 'm-sure': 'saat', 'm-gorev': 'tik', 'm-basarim': 'basarim', 'b-rozet': 'basarim', 's-su': 'su', 's-kuyu': 'kuyu', 's-degis': 'degis', 'y-yildiz': 'yildiz', 'oda-tac': 'tac', 'geri-t': 'geri',
     'hr-fener': 'fener', 'hr-tac': 'tacBos', 'hr-tacDolu': 'tac', 'hr-gunes': 'gunes', 'hr-kagit': 'kagit', 'h-yukari': 'yukari', 'h-yildiz': 'yildiz', 'h-geri': 'geri', 'h-kalem': 'kalem', 'h-arkadas': 'arkadas', 'h-market': 'market', 'h-dolap': 'dolap', 'h-oyna': 'oyna', 'h-kupa': 'kupa', 'h-profil': 'profil' };
-  Object.keys(O).forEach(function (a) { var m = /^[ap]-(.+)$/.exec(a); if (m) CO[a] = m[1]; });
+  Object.keys(O).forEach(function (a) { var m = /^[ap]-(.+)$/.exec(a); if (m) CO[a] = m[1]; }); CO['a-kosul'] = 'kagit';
   var CTUR = { karakter: 'karakter', govde: 'renk', bas: 'bas', yuz: 'yuz', atki: 'atki', kanca: 'kanca', ip: 'ip', iz: 'iz', alev: 'alev', cerceve: 'cerceve', rozet: 'rozet', kombo: 'kombo' };
   var FAD = { ates: 1, atesbocegi: 1, altin: 1, sikke: 1, gunluk: 1, haftalik: 1, gorev: 1, koleksiyon: 1, market: 1, yarisma: 1, profil: 1, ayarlar: 1, disli: 1, pass: 1, oyna: 1, oynat: 1 };
   function cVar(ad, aile, tur) { return aile !== 'eski' && CAD[ad] && (AILE === 'c' || FEN && FAD[ad] && tur !== 'd'); }

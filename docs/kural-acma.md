@@ -27,7 +27,7 @@ Törehan'ın kararı (25/12): çıkış yeni oynanışla olacak: **kanca 2** (`d
 | **Sarnıç 167–206** gizli. Kanca 2 ile bitiyor, hız 2 ile 3★ ölçülmedi; ancak Sarnıç açılırsa gerekir. | 🔧 O, çıkışı bağlamaz |
 | **Hata yapan oyuncu daha çok yanıyor:** geçme oranı 1–6'da %10 hatalı akışta %100 → %83, 47–76'da %25 hatalı temkinlide %78 → %67. Ortalama ve iyi oyuncuda fark birkaç puan. | Telefonda bakılacak |
 | **Nişan metinleri** iki dilde hazır, kuralla birlikte değişir (`js/dil.js` → `K2M`, `H2M`). Hız halkası kartı hız 2'de "Tutun ve bırak: hep yukarı fırlarsın." (v0.99.193). | ✅ |
-| **İşaretler:** `?isaret=1` (her yerde) ile `?isaret=0` (yalnız 1–6). Kazanan öntanımlı olur, tek satır. | ❓ 1 |
+| **İşaretler:** her yerde (Törehan, 27/12); nişan çizgisi yalnız 1–6 ve derslerde. `?isaret=0` karşılaştırma için kalır. | ✅ v0.99.199 |
 | **Eski oyuncuya haber** (karar verildi: tek kart): ilerlemesi olan oyuncuya açılıştan sonraki ilk ana ekranda bir kez "Kanca değişti": üç çizimli satır, "Tamam" ve isteğe bağlı "Dersleri gör". Pencere sırasının başında; günlük giriş ondan sonra gelir. Yeni oyuncu görmez (`save.seen.kural`). Bugün kanca 2 deneme olduğu için hiç çıkmaz (`KuyuGorunum.haber`). | ✅ v0.99.193 |
 | **Dersler** (karar verildi: zorunlu değil): yalnız yeni oyuncuda kendiliğinden açılır. Eski oyuncuya (`save.yaris.eski`) ilk yarıştan önce bir kez teklif edilir, atlanabilir; atlarsa Yarışma şeridinde "Dersler n/7" düğmesi kalır. Yarış kapalıyken haber kartından açılan dersler 6 tanedir (yedincisi yarışın kendisi). | ✅ v0.99.193 |
 
@@ -109,11 +109,11 @@ Törehan'ın kararı (25/12): çıkış yeni oynanışla olacak: **kanca 2** (`d
 4. Kalıcı giriş Ranked ile aynı gün açılır.
 5. Sıra: önce kanca 2 ve hız 2 tek başına, yarış hazır olunca ayrıca.
 6. Yarış ödülü gerçek cüzdana: Sıradan 12 / 8 / 6, Ranked 18 / 12 / 9 (galip / berabere / yenik).
+7. Hedef halka işareti her yerde (27/12); "yalnız ilk 6 bölüm" düştü.
 
 **Açık:**
 
-1. İşaretler her yerde mi, yalnız ilk 6 bölümde mi? (telefon denemesi, §156)
-2. Bot Ranked ve altın ne olacak? Karar verilene dek yarış açılmaz.
+1. Bot Ranked ve altın ne olacak? Karar verilene dek yarış açılmaz.
 
 ## 10. `kural-ac` dalı
 

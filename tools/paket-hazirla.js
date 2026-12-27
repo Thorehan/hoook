@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
 const kok = path.join(__dirname, '..'), hedef = path.join(kok, 'www');
 const R = require('../js/reklam.js');
 
-const DAHIL = ['index.html', 'privacy.html', 'manifest.webmanifest', 'css', 'js', 'assets', 'fonts']; // fonts: v0.99.73
+const DAHIL = ['index.html', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'css', 'js', 'assets', 'fonts']; // fonts: v0.99.73
 // hesap-sil.js yalnız web'deki hesap-sil.html'in dosyası; o sayfa, sw.js ve vitrin/ pakete girmez (denetim: tools/paket-denetle.js)
 const HARIC = /(^|[\\/])(\.DS_Store|Thumbs\.db|dev\.html|hesap-sil\.js)$/;
 

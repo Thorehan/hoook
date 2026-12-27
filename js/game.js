@@ -2848,8 +2848,8 @@
   })();
   // Sol ve sağ dokunuşun kancayı nereye atacağı: sol hedef turkuaz, sağ hedef sarı halka ve ok.
   var COL_SOL = '#2fb3a6', COL_SAG = '#f2b23a';
-  var K2_CIZGI_SON = 6; // Kanca 2: nişan yardımı (çizgi; v0.99.106: halka işaretleri, × ve sıradaki halka önizlemesi) yalnız Hikâye'nin ilk 6 bölümünde
-  var ISARET_HER = K2 && !!(window.KuyuGorunum && window.KuyuGorunum.isaret); // v0.99.192: ?isaret=1, işaretler her yerde (çizgi değil)
+  var K2_CIZGI_SON = 6; // Kanca 2: nişan çizgisi yalnız Hikâye'nin ilk 6 bölümünde ve derslerde
+  var ISARET_HER = K2 && !!(window.KuyuGorunum && window.KuyuGorunum.isaret); // v0.99.199: halka işaretleri, × ve sıradaki halka önizlemesi her yerde (?isaret=0: çizgiyle birlikte)
   function nisanYardim() { return !K2 || (mode === 'level' && levelNo <= K2_CIZGI_SON) || dersYardim(); }
   // v0.99.112: öğretim derslerinde açık; son derste kuyunun yarısı geçilince kapanır (düşünce geri açılmaz)
   function dersYardim() {
@@ -2980,10 +2980,11 @@
     ctx.fillStyle = COL.gok; ctx.fillText(dl('dokun: kurtarma kancası'), sim.p.x, sim.p.y - 30);
   }
   function marker(m, color, dir, t) {
-    var pulse = 1 + 0.08 * Math.sin(t / 180);
+    // v0.99.199: kanca 2'de işaret koşunun sonuna dek görünür; göz yormasın diye halka büyüyüp küçülmez, dönmez, biraz daha incedir
+    var pulse = ISARET_HER ? 1 : 1 + 0.08 * Math.sin(t / 180);
     ctx.save();
-    ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.globalAlpha = 0.9;
-    ctx.setLineDash([5, 4]); ctx.lineDashOffset = -t / 60;
+    ctx.strokeStyle = color; ctx.lineWidth = ISARET_HER ? 1.8 : 2.2; ctx.globalAlpha = ISARET_HER ? 0.8 * ctx.globalAlpha : 0.9;
+    ctx.setLineDash([5, 4]); ctx.lineDashOffset = ISARET_HER ? 0 : -t / 60;
     ctx.beginPath(); ctx.arc(m.x, m.y, 17 * pulse, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
     arrow(m.x, m.y, color, dir);

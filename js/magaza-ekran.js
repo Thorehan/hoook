@@ -2,7 +2,7 @@
    Yeni ekran yok: her hâl bugünkü sezon kartı penceresinde (#passKatman) görünür. Akış ve köprü js/magaza.js'te, hak kuralları js/pass.js'te.
    - gorunum(): hangi hâlde ne yazar (DOM yok; tools/magaza-ekran-test.js okur). Fiyat yalnız mağazanın verdiği yazıdır.
    - Mağaza adı yalnız abonelik bu cihazın mağazasındaysa yazılır; öbür mağazanın adı hiçbir yazıda geçmez. Web'de ad ve satın alma yok.
-   - KOSUL: Kullanım koşulları sayfasının adresi. Sayfa henüz yok; dolana kadar gerçek mağazayla satış açılmaz (sahte mağazada bağlantı "hazırlanıyor" der). */
+   - KOSUL: Kullanım koşullarının satış bölümü hazır olunca sayfanın adresi. terms.html v0.99.199'da Ayarlar'a bağlandı ama satış maddeleri yok; burası dolana kadar gerçek mağazayla satış açılmaz (sahte mağazada bağlantı "hazırlanıyor" der). */
 (function (root) {
   'use strict';
   var KOSUL = null, GIZLILIK = 'privacy.html';

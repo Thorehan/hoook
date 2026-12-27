@@ -52,7 +52,7 @@
     def.kapisma = 'tirman'; def.id = 'ogretim' + n; def.name = D.ad; def.ogretim = n;
     if (D.suzul) def.suzul = true;
     def.isaretY = def.start[1] - (def.start[1] - def.bitisY) * D.isaretPay; // Çıra bu yüksekliği geçince nişan yardımı kapanır
-    // v0.99.192: ?isaret=1'de işaretler kuyunun sonuna dek kalır, yarıda yalnız çizgi biter
+    // v0.99.199: işaretler kuyunun sonuna dek kalır, yarıda yalnız çizgi biter (?isaret=0: ikisi de biter)
     var ISR = typeof window !== 'undefined' && !!(window.KuyuGorunum && window.KuyuGorunum.isaret);
     def.yazilar = (D.yazi || []).map(function (y) { return { x: y[1], y: taban - y[0], m: ISR && y[2] === ISARET_YOK ? 'Buradan sonra çizgi yok: halkalara bak.' : y[2] }; });
     return def;

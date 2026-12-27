@@ -65,13 +65,14 @@
     yaris = localStorage.getItem('hoook.yaris') === '2';
     if (yaris) { hiz = true; kanca = true; }
   } catch (e) {}
-  // v0.99.192 (Görev 93, docs/kural-acma.md): ?isaret=1 kanca 2 açıkken halka işaretlerini, boş yandaki ×'i ve sıradaki halka önizlemesini her
-  // yerde gösterir (localStorage 'hoook.isaret'); nişan çizgisi yine yalnız Hikâye 1–6'da ve derslerde. ?isaret=0 kapatır. Kanca 2 kapalıyken etkisi yok.
-  var isaret = false;
+  // v0.99.199 (Görev 99, Törehan 27/12; önce v0.99.192 denemesi, docs/kural-acma.md): kanca 2'de halka işaretleri, boş yandaki × ve sıradaki halka
+  // önizlemesi her yerde; nişan çizgisi yine yalnız Hikâye 1–6'da ve derslerde. Karşılaştırma: ?isaret=0 işaretleri de 1–6 ile derslerde bırakır (bu
+  // cihazda kalır, localStorage 'hoook.isaret' = '0'), ?isaret=1 geri açar. Kanca 2 kapalıyken etkisi yok.
+  var isaret = kanca;
   try {
     var mi = /[?&]isaret=(1|0)(&|$)/.exec(location.search);
-    if (mi) { if (mi[1] === '0') localStorage.removeItem('hoook.isaret'); else localStorage.setItem('hoook.isaret', '1'); }
-    isaret = kanca && localStorage.getItem('hoook.isaret') === '1';
+    if (mi) { if (mi[1] === '1') localStorage.removeItem('hoook.isaret'); else localStorage.setItem('hoook.isaret', '0'); }
+    isaret = kanca && localStorage.getItem('hoook.isaret') !== '0';
   } catch (e) {}
   // v0.99.141 (Görev 62 · 2c, docs/kalici-giris.md): ?giris=1 kalıcı girişi (Google'a bağlama, kaydın hesapta durması) bu cihazda açar
   // (localStorage 'hoook.giris'), ?giris=0 kapatır. Kapalıyken hiçbir ekranı görünmez, hesap uçlarına istek gitmez. Okuyan: js/hesap.js.
