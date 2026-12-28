@@ -1649,6 +1649,24 @@
   }
 
   // ---------- çizim ----------
+  // Görev 100-E: duvarda sönük oyuklar; içinden görünen derin duvar öndekinden yavaş kayar (ikinci derinlik katmanı; ?derinlik=0 kapalı).
+  // Oyuk duvardan koyudur: halka, ateşböceği ve işaretin karşıtlığı düşmez. Kule'nin penceresi, Sarnıç'ın kemeri kendi derinliğini verir.
+  var DERIN = !/[?&]derinlik=0(&|$)/.test(location.search), DERIN_KAT = 0.7;
+  function drawOyuk(bi, ti, top, kay) {
+    var B = BOLGELER[bi]; if (ti % 2 || B.id === 'kule' || B.id === 'sarnic') return;
+    var h = ((ti * 2654435761) >>> 0) % 1000 / 1000, w = 58 + h * 22, b = 96 + h * 34, x = (ti / 2) % 2 ? CFG.W - 62 - w : 62, y = top + 60 + h * 70, r = w / 2, img = bricks[bi] || brick;
+    var Y = sim.def.yazilar || [], vh = viewH / K, pf = reduceMotion ? 1 : PARALAKS;
+    for (var i = 0; i < Y.length; i++) { var yp = Y[i].y - (Y[i].y - vh * 0.5) * (1 - pf); if (yp > y - 36 && yp < y + b + 36) return; } // duvar yazısının yanına oyuk konmaz
+    function yol() { ctx.beginPath(); ctx.moveTo(x, y + b); ctx.lineTo(x, y + r); ctx.arc(x + r, y + r, r, Math.PI, 0); ctx.lineTo(x + w, y + b); ctx.closePath(); }
+    ctx.save(); yol(); ctx.clip();
+    for (var d = Math.floor((y - kay) / 240) * 240; d + kay < y + b; d += 240) ctx.drawImage(img, 0, d + kay, CFG.W, 240);
+    ctx.fillStyle = 'rgba(4,7,8,0.5)'; ctx.fillRect(x, y, w, b);
+    var g = ctx.createLinearGradient(0, y, 0, y + b * 0.6); g.addColorStop(0, 'rgba(2,4,5,0.55)'); g.addColorStop(1, 'rgba(2,4,5,0)');
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, b);
+    ctx.restore();
+    ctx.save(); yol(); ctx.globalAlpha = 0.5; ctx.lineWidth = 3; ctx.strokeStyle = B.kenar; ctx.stroke();
+    ctx.fillStyle = B.kenar; ctx.fillRect(x - 5, y + b - 1, w + 10, 4); ctx.restore();
+  }
   function drawBackground(t) {
     // arka duvar (tuğla + dekor) halkalardan biraz yavaş kayar: derinlik. Bölge dokusu paralaks uzayında sabit (kayarken dokular değişmez)
     var tileH = 240, vh = viewH / K, pf = reduceMotion ? 1 : PARALAKS, pc = cam * pf, start = Math.floor(pc / tileH) * tileH;
@@ -1657,6 +1675,7 @@
     for (var y = start; y < pc + vh + tileH; y += tileH) ctx.drawImage(bricks[bolgeY((y + tileH / 2) / pf)] || brick, 0, Math.round((y - pc) * K * DPR));
     ctx.restore();
     ctx.save(); ctx.translate(0, cam - pc);
+    if (DERIN) for (var y3 = start - tileH; y3 < pc + vh + tileH; y3 += tileH) drawOyuk(bolgeY((y3 + tileH / 2) / pf), Math.round(y3 / tileH), y3, pc - cam * (reduceMotion ? 1 : DERIN_KAT));
     for (var y2 = start; y2 < pc + vh + tileH; y2 += tileH) { var bi = bolgeY((y2 + tileH / 2) / pf); if (bi) drawDecor(bi, Math.round(y2 / tileH), y2, t); }
     if (sim.def.yazilar && ogMod() !== 1) drawYazilar(vh, pf, pc); // v0.99.67: rehber açıkken 1. bölümün duvar yazıları yok
     ctx.restore();

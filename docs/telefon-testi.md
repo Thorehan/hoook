@@ -495,6 +495,11 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 167. Duvar derinliği (v0.99.204, 1 dk)
+- [ ] Taş, Maden ve Kristal kuyuda duvarda sönük oyuklar var, içleri öndeki duvardan yavaş kayıyor: kuyu daha derin hissettiriyor mu?
+- [ ] Oyuklar halkayla karışıyor mu, göz yoruyor ya da koşuyu ağırlaştırıyor mu?
+- [ ] Karşılaştırmak için eski hâl: https://thorehan.github.io/hoook/?derinlik=0
+
 ## 166. Hız görünümü ve tutunma (v0.99.203, 2 dk)
 - [ ] Hızlanınca izin ve atkının uzaması, akış 3'ten sonra arkadaki ince çizgiler: hızı hissettiriyor mu, göz yoruyor mu?
 - [ ] Halkaya tutununca ekran artık titremiyor. Tek ince çember yetiyor mu, tutunduğun belli mi?
