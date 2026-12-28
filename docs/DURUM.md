@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.202)
+## Son durum (v0.99.203)
 
+- **v0.99.203** (28/12/2026): **Hız ve tutunma daha okunur** (Törehan onayladı, 28/12). Hızlandıkça iz ve atkının uçları uzar, yavaşlayınca toplanır; akış 3'ten başlayarak Çıra'nın arkasında dört ince çizgi görünür. Halkaya tutununca kısa parlama ve akışın renginde tek ince çember var; ekran titremesi kalktı. Büyüme ve kamera oyunu yok, hız ve kural aynı. Hareket azaltmada yalnız sabit iz ve parlama. `?his=0` eski hâli, titreme dahil, geri getirir.
 - **v0.99.202** (28/12/2026): **Ekran geçişleri tek süre.** Sayfa değişimi, pencereler, alttan açılan sayfalar, duraklatma, sonuç ve oyun içi kartlar aynı 160 ms'de, aynı eğriyle kayıp solarak açılır ve kapanır (önce 200–420 ms arasında değişiyordu). Kapanan pencere dokunuşu daha erken bırakır. Büyüme yok; hareket azaltmada anında. Askıda takımının ipten inen penceresi, bildirimler ve eski görünüş aynı.
 - **v0.99.201** (27/12/2026): **Koşuda aynı anda tek yazı.** "AKIŞ", "TAM!", "erken!", zincir sayısı ve uyarılar artık üst üste birikmez: yenisi gelince eskisi hızla söner. Sıra: uyarı, akış, TAM, zincir, erken; küçük bir yazı önemli olanı en az 0,4 sn bozmaz. Açık bir bildirim varsa yazı onun üstüne binmez. Puan, ses, kıvılcım ve titreşim aynı.
 - **v0.99.200** (27/12/2026): **Koşular arası bekleme kısaldı.** Sonuç kartındaki "Bölüm N ›" düğmesinden yeni bölüme ~0,45–0,65 sn (önce 1,55–1,8 sn): haritadaki atlama duruyor, hızlandı. Düşüş ve bitiş anına dokunmak beklemeyi keser (düşüşte ilk 0,25 sn, bitişte ilk 0,45 sn korumalı); dokunulmazsa süreler eskisi gibi. Bota karşı rövanşta maç kartına dokununca maç hemen başlar ("Dokun, hemen başla"); arkadaş odası, canlı maç ve Ranked aynı. Oynanış, ödül ve kayıt aynı.

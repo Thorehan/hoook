@@ -495,6 +495,11 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 166. Hız görünümü ve tutunma (v0.99.203, 2 dk)
+- [ ] Hızlanınca izin ve atkının uzaması, akış 3'ten sonra arkadaki ince çizgiler: hızı hissettiriyor mu, göz yoruyor mu?
+- [ ] Halkaya tutununca ekran artık titremiyor. Tek ince çember yetiyor mu, tutunduğun belli mi?
+- [ ] Karşılaştırmak için eski hâl: https://thorehan.github.io/hoook/?his=0
+
 ## 165. Ekran geçişleri (v0.99.202, 1 dk)
 - [ ] Alt sekmeler arasında gez, bir pencere ve bir eşya aç kapat, koşuyu duraklat: hepsi aynı hızda mı, yeterince çabuk mu?
 - [ ] Hızlı mı geldi, gözden kaçan bir şey oldu mu? Pencere kapanır kapanmaz arkadaki düğmeye basınca çalışıyor mu?

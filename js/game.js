@@ -284,7 +284,7 @@
     if (yavas > 0) { yavas = Math.max(0, yavas - dt); return 1 - 0.4 * Math.sin(Math.PI * (1 - yavas / YAVAS_SURE)); }
     return 1;
   }
-  function hisSifirla() { durak = 0; yavas = 0; nefes = 0; vurgu = null; ezil = null; }
+  function hisSifirla() { durak = 0; yavas = 0; nefes = 0; vurgu = null; ezil = null; hizSifirla(); }
   // Tatmin anları (v0.68, İstişare 3 Aşama B): kovaya varış, fener yanması, uzun akış, düşüş ve dönüş. Yalnız görüntü ve ses.
   var anlar = null, kenarIsi = 0, UNVAN = ['Isındın!', 'Yanıyorsun!', 'KOR!'];
   var akisParla = false; // v0.99.19: akış hedefine varınca üst paneldeki akış rozeti bir kez parlar
@@ -1491,7 +1491,7 @@
         if (e.what !== 'box' && kpMin < KP_ESIK && lastT - kpT > 3000 && sim.status === 'play') kilPayi(); // v0.99.7
         kpMin = Infinity;
         if (e.what !== 'box') ogTutun(e); // v0.99.67: adım adım el
-        SFX.attach(); shake = Math.max(shake, 3); buzz(e.what === 'box' ? TIT.kutu : TIT.tutun);
+        SFX.attach(); if (!HIS) shake = Math.max(shake, 3); buzz(e.what === 'box' ? TIT.kutu : TIT.tutun);
         burst(e.x, e.y, 8, e.what === 'wood' || e.what === 'box' ? COL.ahsap : COL.bakir, 140, 0.4);
         // tutunma vurgusu: halka parlar ve titrer, Çıra ipe doğru esner
         var rp0 = sim.rope && sim.rope.kind === 'anchor' ? sim.rope : null;
@@ -1517,7 +1517,8 @@
         var pts = Math.min(e.combo, CFG.COMBO_CAP) * CFG.COMBO_PTS;
         if (e.ek) { dalga(e.x, e.y, 'rgba(255,211,106,0.95)', CFG.RING_R + 2, CFG.RING_R + 22, 0.35, 3); tone(akisNota(e.combo) * 2, 0.12, 'sine', 0.03); } // v0.99.72 deneme: fırlatmayla gelen ek akış
         floatText(e.x, e.y - 16, dl('AKIŞ x{n}', { n: e.combo }) + (e.ek ? ' (+' + e.ek + ')' : '') + (mode === 'endless' ? '  +' + pts : ''), e.combo >= 8 ? COL.atesbocegi : COL.gok, 13 + Math.min(e.combo, 10), 'mini', 3);
-        if (!YAZI) dalga(e.x, e.y, e.combo >= 8 ? COL.atesbocegi : COL.gok, CFG.RING_R, CFG.RING_R + 10 + Math.min(e.combo, 12) * 1.5, 0.3, 2);
+        if (HIS) akisCember = { t: lastT, c: e.combo >= 8 ? COL.atesbocegi : COL.gok }; // tutunma çemberi akışın rengini alır, ikinci çember yok
+        else if (!YAZI) dalga(e.x, e.y, e.combo >= 8 ? COL.atesbocegi : COL.gok, CFG.RING_R, CFG.RING_R + 10 + Math.min(e.combo, 12) * 1.5, 0.3, 2);
       } else if (e.type === 'comboBreak') { if (e.combo >= 3) SFX.kopus(e.combo); floatText(sim.p.x, sim.p.y - 26, dl('akış bitti ({w})', { w: dl(e.why) }), '#8fa09c', 12, 'mini', 4); if (e.combo >= 2) rozetKopus(); }
       else if (e.type === 'basDus') { burst(e.x, e.y, 7, '#c9a27a', 90, 0.45, 260); } // başlangıç çengeli düştü (v0.83)
       else if (e.type === 'slip') { SFX.slip(); buzz(30); floatText(sim.p.x, sim.p.y - 24, 'el kaydı!', COL.kahraman, 15, 'mini', 4); burst(sim.p.x, sim.p.y - CFG.R, 8, '#ffd36a', 140, 0.35, 260); }
@@ -2412,6 +2413,7 @@
   // Tutunma vurgusu (v0.67): tutunulan halka bir an parlar, hafifçe titrer ve dışa bir ışık halkası yayar.
   function drawVurgu(t) {
     if (!vurgu) return;
+    if (HIS) return drawTutun(t);
     var e = (t - vurgu.t0) / 1000, D = 0.38;
     if (e > D || e < 0) { vurgu = null; return; }
     var k = 1 - e / D, x = vurgu.rp ? vurgu.rp.x : vurgu.x, y = vurgu.rp ? vurgu.rp.y : vurgu.y;
@@ -2422,6 +2424,67 @@
     ctx.globalAlpha = 0.5 * k; ctx.lineWidth = 2; ctx.strokeStyle = '#ffd9a0';
     ctx.beginPath(); ctx.arc(x, y, CFG.RING_R + 3 + (1 - k) * 22, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
+  }
+  // Görev 101-G: kısa parlama (70 ms tam, 50 ms'de söner) ve tek ince çember (120 ms, 1,25 px); titreme yok. Hareket azaltmada yalnız parlama.
+  function drawTutun(t) {
+    var e = t - vurgu.t0; if (e > 120 || e < 0) { vurgu = null; return; }
+    var x = vurgu.rp ? vurgu.rp.x : vurgu.x, y = vurgu.rp ? vurgu.rp.y : vurgu.y, k = e / 120;
+    ctx.save();
+    ctx.globalAlpha = 0.8 * (e < 70 ? 1 : 1 - (e - 70) / 50); ctx.lineWidth = 2.5; ctx.strokeStyle = vurgu.ahsap ? '#ffe2b0' : '#fff2d6';
+    ctx.beginPath(); ctx.arc(x, y, CFG.RING_R - 1, 0, Math.PI * 2); ctx.stroke();
+    if (!reduceMotion) {
+      ctx.globalAlpha = 0.4 * (1 - k); ctx.lineWidth = 1.25; ctx.strokeStyle = akisCember && akisCember.t === vurgu.t0 ? akisCember.c : '#ffd9a0';
+      ctx.beginPath(); ctx.arc(x, y, CFG.RING_R + 3 + (1 - (1 - k) * (1 - k)) * 11, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // ---------- hız görünümü (Görev 100-D ve 101-G; ?his=0 bugünkü hâl) ----------
+  // Tek ölçü: hk (0 yavaş … 1 hızlı, yumuşatılmış). İz ve atkı uçları hızla uzar, yavaşlayınca toplanır; akış 3'ten başlayarak arkada dört
+  // ince çizgi, akış bozulunca söner. Yalnız çizim: gövde, kamera ve fizik aynı. Hareket azaltmada iz sabit boyda, uç ve çizgi yok.
+  var HIS = !/[?&]his=0(&|$)/.test(location.search); // ?his=0: iki çember, uzun parlama ve tutunma titremesi geri gelir
+  var akisCember = null;
+  var hk = 0, hkX = 0, hkY = 0, cizgiA = 0, HIZ_ALT = 350, HIZ_UST = 1150, IZ_ADIM = 1000 / 60;
+  function hizGuncelle(dt) {
+    var p = sim.p, vx = (p.x - p.px) / CFG.DT, vy = (p.y - p.py) / CFG.DT, v = Math.hypot(vx, vy), q = 1 - Math.exp(-dt * 9), oyna = sim.status === 'play' && !reduceMotion;
+    hk += ((oyna ? Math.min(1, Math.max(0, (v - HIZ_ALT) / (HIZ_UST - HIZ_ALT))) : 0) - hk) * q;
+    if (v > 1) { hkX += (vx / v - hkX) * q; hkY += (vy / v - hkY) * q; }
+    cizgiA += ((oyna && sim.combo >= 3 ? 1 : 0) - cizgiA) * (1 - Math.exp(-dt * 10));
+  }
+  function hizSifirla() { hk = 0; hkX = 0; hkY = 0; cizgiA = 0; }
+  function drawHizCizgi() {
+    var g = cizgiA * hk; if (g < 0.05 || hizIz > 0 || komboKal > 0) return; // hız halkasının ve kombonun kendi izi varken yinelenmez
+    var p = sim.p, n = Math.hypot(hkX, hkY) || 1, ux = hkX / n, uy = hkY / n;
+    ctx.save(); ctx.globalAlpha = 0.3 * g; ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.strokeStyle = '#ffe9c4'; ctx.beginPath();
+    for (var i = 0; i < 4; i++) {
+      var o = [-21, -13, 13, 21][i], b = CFG.R + (i % 3 ? 4 : 12), L = 12 + 20 * hk - (i % 3 ? 0 : 6), x = p.x - uy * o - ux * b, y = p.y + ux * o - uy * b;
+      ctx.moveTo(x, y); ctx.lineTo(x - ux * L, y - uy * L);
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  // İz noktaları zamana göre örneklenir (1/60 sn aralık): 120 Hz ekranda da aynı boy. Taban sayı eskisiyle aynı, hızla en çok 4 nokta uzar
+  function izNoktalari(t, taban) {
+    var N = taban + Math.round(4 * hk), L = [], j = 0;
+    for (var i = 0; i < N; i++) {
+      var h = t - i * IZ_ADIM; while (j < trail.length - 1 && trail[j + 1].t > h) j++;
+      if (j >= trail.length - 1) { if (!i && trail.length) L.push(trail[0]); break; }
+      var a = trail[j], b = trail[j + 1], k = a.t > b.t ? Math.min(1, Math.max(0, (a.t - h) / (a.t - b.t))) : 0;
+      L.push({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
+    }
+    return L;
+  }
+  // Atkının iki ucu gövdenin arkasında: yavaşken gövdenin ardında saklı, hızlanınca geriye uzar. Pelerin, kanat ve ödül sırtlıklarında çizilmez
+  function drawAtkiUc(t) {
+    var g = look(); if (hk < 0.05 || (g.atkiSekil && g.atkiSekil !== 'atki')) return;
+    var p = sim.p, n = Math.hypot(hkX, hkY) || 1, ux = -hkX / n, uy = -hkY / n, B = CFG.R * 0.8 + 17 * hk;
+    ctx.fillStyle = scarfCol(t); ctx.strokeStyle = 'rgba(8,13,14,0.55)'; ctx.lineWidth = 1; ctx.lineJoin = 'round';
+    for (var i = 0; i < 2; i++) {
+      var s = i ? 1 : -1, L = B - i * 5, w = Math.sin(t * 0.016 + i * 1.7) * 2.6 * hk, x = p.x, y = p.y + 4, nx = -uy, ny = ux, y0 = s * 3, y1 = s * 5 + w;
+      ctx.beginPath(); ctx.moveTo(x + nx * (y0 - 2.2), y + ny * (y0 - 2.2));
+      ctx.quadraticCurveTo(x + ux * L * 0.55 + nx * (y0 - 2 - w * 0.5), y + uy * L * 0.55 + ny * (y0 - 2 - w * 0.5), x + ux * L + nx * (y1 - 1.6), y + uy * L + ny * (y1 - 1.6));
+      ctx.lineTo(x + ux * L + nx * (y1 + 1.6), y + uy * L + ny * (y1 + 1.6));
+      ctx.quadraticCurveTo(x + ux * L * 0.55 + nx * (y0 + 2 - w * 0.5), y + uy * L * 0.55 + ny * (y0 + 2 - w * 0.5), x + nx * (y0 + 2.2), y + ny * (y0 + 2.2));
+      ctx.closePath(); ctx.stroke(); ctx.fill();
+    }
   }
   // TAM bölgesi (v0.67): ip kısalırken halkaya doğru daralan altın bir çember; TAM penceresine girince halka parlar.
   // Yalnız gösterge: TAM kuralı motorda (engine.js → detach) aynı kalır.
@@ -2802,7 +2865,8 @@
   function drawHero(t) {
     var p = sim.p, vx = p.x - p.px, vy = p.y - p.py;
     var sp = Math.sqrt(vx * vx + vy * vy);
-    trail.unshift({ x: p.x, y: p.y }); if (trail.length > (sim.alev ? 10 : 7)) trail.pop();
+    if (HIS) { trail.unshift({ x: p.x, y: p.y, t: t }); while (trail.length > 2 && t - trail[trail.length - 1].t > 260) trail.pop(); }
+    else { trail.unshift({ x: p.x, y: p.y }); if (trail.length > (sim.alev ? 10 : 7)) trail.pop(); }
     var hot = sim.combo >= 2, alev = sim.alev || 0;
     drawGucEtki(p, t);
     if (kenarIsi > 0.05) parilti(p.x, p.y, CFG.R * (2.6 + kenarIsi), alev ? '255,170,80' : '255,211,106', 0.16 * kenarIsi); // uzun akışta alev büyür
@@ -2814,14 +2878,17 @@
       else if (ye < 0) yS = 0.2;
       else { var yk = Math.min(1, ye / 0.4), c1 = 1.70158; yS = Math.max(0.2, 1 + (c1 + 1) * Math.pow(yk - 1, 3) + c1 * Math.pow(yk - 1, 2)); parilti(p.x, p.y, CFG.R * (2 + 4 * yk), '255,200,120', 0.5 * (1 - yk)); }
     }
-    if (trail.length > 2) {
+    var iz = trail, izT = sim.alev ? 10 : 7, izK = 0.55;
+    if (HIS) { iz = izNoktalari(t, izT); izK = 0.55 * (izT - 1) / Math.max(izT - 1, iz.length - 1); } // uzayan iz aynı incelikte biter
+    if (iz.length > 2) {
       ctx.strokeStyle = alev ? alevRenk(alev) : hot ? COL.atesbocegi : trailCol(t); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      for (var i = 1; i < trail.length; i++) {
-        ctx.lineWidth = (alev ? 6 + alev : hot ? 6 : 5) + (I10 ? Math.min(1.5, kenarIsi * 0.75) : 0) - i * 0.55; // v0.99.19: akış kademesiyle iz kalınlaşır
+      for (var i = 1; i < iz.length; i++) {
+        ctx.lineWidth = (alev ? 6 + alev : hot ? 6 : 5) + (I10 ? Math.min(1.5, kenarIsi * 0.75) : 0) - i * izK; // v0.99.19: akış kademesiyle iz kalınlaşır
         if (ctx.lineWidth <= 0) break;
-        ctx.beginPath(); ctx.moveTo(trail[i - 1].x, trail[i - 1].y + 3); ctx.lineTo(trail[i].x, trail[i].y + 3 + i * 0.6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(iz[i - 1].x, iz[i - 1].y + 3); ctx.lineTo(iz[i].x, iz[i].y + 3 + i * 0.6); ctx.stroke();
       }
     }
+    if (HIS && yS > 0.5) drawAtkiUc(t);
     var st = Math.min(0.25, sp / 40), ang = Math.atan2(vy, vx);
     var kirp = Math.floor(t / 2600) % 3 === 0 && t % 2600 < 110;
     if (KK && yS > 0.5) KK.ciz(ctx, p.x, p.y, CFG.R, t / 1000, look(), aim, 'arka'); // pelerin, kanat
@@ -3248,6 +3315,7 @@
     var vh = viewH / K;
     for (var i = 0; i < sim.rects.length; i++) drawRect(sim.rects[i]);
     sim.buttons.forEach(drawButton);
+    if (HIS) { hizGuncelle(dt); drawHizCizgi(); } // halkaların ve işaretlerin arkasında
     drawAkintilar(t, vh);
     drawCarklar(t, vh);
     sim.rings.forEach(function (r) { if (r.yuzen) drawYuzenRay(r, vh); else if (r.makara) drawMakaraRay(r, vh); });
