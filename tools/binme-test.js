@@ -122,7 +122,7 @@ const OLC = `(()=>{const L=[],E=document.getElementById('kart'),K=document.getEl
       if (!EKR || EKR.includes('mini')) for (const [w, h] of [[390, 844], [360, 640]]) for (const kip of ['KuyuGame.startLevel(20)', 'KuyuGame.startDaily()']) { await P.boy(w, h);
         { await bas(P); await P.e(`${DN.GORULDU};${kip};1`); await bek(600); await P.e(DN.MINI_KUR + ';1'); const o = JSON.parse(await P.e(DN.miniDizi)); ok(o.n > 90 && !o.bos, `${gr} mini dizi çizilmedi ${JSON.stringify(o)}`);
           ok(o.cok === 1, `${gr} ${dil} ${w}×${h}: aynı anda ${o.cok} mini yazı`); ok(/AKIŞ|FLOW/i.test(o.a) && o.b && o.b !== o.a, `${gr} mini öncelik: "${o.a}" → "${o.b}"`);
-          const q = JSON.parse(await P.e(DN.miniBildirim)); ok(q.n > 0 && q.h > 20, `${gr} mini bildirim çizilmedi ${JSON.stringify(q)}`); ok(!q.L.length, `${gr} ${dil} ${w}×${h}: "${q.L}" bildirime biniyor`); }
+          const q = JSON.parse(await P.e(DN.miniBildirim)); ok(q.n > 0 && q.yeni && q.h > 20, `${gr} mini bildirim çizilmedi ${JSON.stringify(q)}`); ok(!q.L.length, `${gr} ${dil} ${w}×${h}: "${q.L}" bildirime biniyor`); }
         for (const [ad, ol] of DN.MINI) for (const ust of [false, true]) { await bas(P); await P.e(`${DN.GORULDU};${kip};1`); await bek(600); await P.e(DN.MINI_KUR + ';1'); const o = JSON.parse(await P.e(DN.miniAn(ol, ust))); ok(o.n > 0, `${gr} mini "${ad}" çizilmedi`); for (const [k, m] of o.L) IHLAL.push([gr, dil, 'mini: ' + ad + (ust ? ' (üst kenarda)' : ''), w + '×' + h, 'bildirim', k, m]); if (o.L.length) await cek(P, `${gr}-mini-${DN.MINI.findIndex(z => z[0] === ad)}-${ust ? 'ust' : 'orta'}-${w}x${h}`); } }
       ok(!P.js.length, gr + ' ' + dil + ' bildirim konsol: ' + P.js.join(' ; ').slice(0, 500)); await P.kapat();
     }

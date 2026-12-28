@@ -56,7 +56,7 @@ html.takim :is(.tk-pen, #tk) button:focus-visible, html.takim :is(.tk-sayfa, #tk
 html.takim :is(.katman-ust, .tk-perde).pano:is(.tk-pen, #tk) { align-items: safe center; padding: 96px 20px 24px; overflow: hidden auto; scrollbar-width: none; -webkit-tap-highlight-color: transparent; }
 html.takim :is(.katman-ust, .tk-perde).pano:is(.tk-pen, #tk) > .kart { box-sizing: border-box; flex: none; display: block; width: 100%; max-width: 350px; max-height: none; margin: auto 0; padding: 0 16px 20px; overflow: visible; isolation: isolate; border: 0; border-radius: 14px; background: var(--tk-ahsap); box-shadow: var(--tk-ahsap-golge); color: var(--tk-krem);
   transform-origin: 50% -380px; animation: tkSal 900ms cubic-bezier(.35, 0, .35, 1) both; }
-html.takim :is(.katman-ust, .tk-perde).pano:is(.tk-pen, #tk).kapaniyor > .kart { animation: cPencereCik var(--c-t-cikis) var(--c-e-giris) both; }
+html.takim :is(.katman-ust, .tk-perde).pano:is(.tk-pen, #tk).kapaniyor > .kart { animation: cPencereCik var(--c-t-gecis) var(--c-e-gecis) both; }
 @keyframes tkSal { 0% { transform: rotate(-1.3deg); } 38% { transform: rotate(.7deg); } 70% { transform: rotate(-.25deg); } 100% { transform: none; } }
 html.takim :is(.katman-ust, .tk-perde).pano:is(.tk-pen, #tk) > .kart::before { content: none; } html.takim :is(.katman-ust, .tk-perde).pano:is(.tk-pen, #tk):focus { outline: none; } /* odak son çare olarak pencerenin kendisinde */
 html.takim :is(.katman-ust, .tk-perde).pano:is(.tk-pen, #tk) .pano-tabela { width: fit-content; min-width: 214px; max-width: calc(100% - 76px); padding-left: 18px; padding-right: 18px; margin: 0 auto; top: -24px; margin-bottom: -4px; }
@@ -915,6 +915,7 @@ html.takim .th-sil { display: inline-grid; overflow: hidden; } html.takim .th-si
 /* pencere ipten iner (260 ms), bir kez sallanır, durur; kapanınca yukarı çekilir. Yarıda dönerse kaldığı yerden (--p1) */
 @media (prefers-reduced-motion: no-preference) {
   html.takim.th-inis .katman-ust.pano:is(.tk-pen, #tk) > .kart { animation: tkIn 560ms linear both; }
+  html.takim.th-inis .katman-ust.pano:is(.tk-pen, #tk).kapaniyor { animation-duration: 220ms; } /* ipin çekilişi kadar: perde önce sönüp pencereyi yarıda silmesin */
   html.takim.th-inis .katman-ust.pano:is(.tk-pen, #tk).kapaniyor > .kart { animation: tkCek 220ms cubic-bezier(.5, 0, .8, .5) both; }
 }
 @keyframes tkIn { 0% { transform: translateY(var(--p1, -100vh)); animation-timing-function: cubic-bezier(.3, .1, .35, 1); } 46% { transform: none; animation-timing-function: ease-in-out; } 66% { transform: rotate(.8deg); animation-timing-function: ease-in-out; } 86% { transform: rotate(-.3deg); animation-timing-function: ease-in-out; } 100% { transform: none; } }

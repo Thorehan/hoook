@@ -5653,7 +5653,7 @@
     var k = $('duraklat'); clearTimeout(durKapaT);
     if (k.hidden || reduceMotion) { k.hidden = true; return; }
     k.classList.add('kapaniyor');
-    durKapaT = setTimeout(function () { k.hidden = true; k.classList.remove('kapaniyor'); }, 230);
+    durKapaT = setTimeout(function () { k.hidden = true; k.classList.remove('kapaniyor'); }, document.documentElement.classList.contains('cila') ? 170 : 230); // v0.99.202: 160 ms'lik kapanış (css/cila.css)
   }
   // Dişli: duraklatma panosunda ses ve titreşim anahtarları (Ayarlar'daki anahtarların aynısı)
   function durAyarGoster(acik) {

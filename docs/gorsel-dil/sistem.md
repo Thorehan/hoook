@@ -573,7 +573,7 @@ Törehan 14/12: yön **C · Fener ışığı** (vitrin `vitrin/asama6.html`, Gö
 
 - Başlığın solunda 44 px geri oku (`.ps-geri`), başlık okun 10 px sağında ve aynı çizgide. Ok ve telefonun geri tuşu bir üst sayfaya döner (İstatistikler → Ayarlar, Liste → harita, Sezon → Bugün, öbürleri → ana ekran).
 - Alt sayfada Oyna sekmesi seçili kalır.
-- İçeri girerken sağdan, dönerken soldan kayar (sekmelerdeki aynı 280 ms). Hareket azaltmada kayma yok. Koşudan gelen geçişler değişmedi.
+- İçeri girerken sağdan, dönerken soldan kayar (sekmelerle aynı; v0.99.202'den beri 160 ms, `--c-t-gecis`: sayfa, pencere ve kartların tek süresi). Hareket azaltmada kayma yok. Koşudan gelen geçişler değişmedi.
 - Yeni alt sayfa eklenirse `screens.js` → `UST` listesine yazılır.
 
 ## Yazı düzeni (v0.99.132, Görev 57, yalnız `?cila=1`)

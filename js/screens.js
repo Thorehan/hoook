@@ -310,6 +310,7 @@
   var toastT = null;
   // v0.99.100: Fener ışığı (html.cila, ?cila=1) açıkken bildirim solarak çıkar ve kısa bir ses verir (bugün sessiz bir an); kapalıyken aynı
   var CILA = !!(window.KuyuGorunum && window.KuyuGorunum.cila);
+  function gecisMs(eski) { return CILA && !(window.KuyuTakim && window.KuyuTakim.ACIK) ? 170 : eski; } // v0.99.202: kapanan pencere 160 ms'de söner (css/cila.css --c-t-gecis); Askıda takımında ip 220 ms çekilir
   // v0.99.153 (Görev 67, js/sira.js): duyurular pencere açıkken bekler. tur 'cevap': dokunuşun karşılığı, açık sayfanın üstünde de hemen
   // görünür (kilitli Ranked, yetmeyen ateşböceği); 'bekle': ödül yazısı; dokunuşla gelse de sırasını bekler, duyuruların önünde. Verilmezse dokunuş anında cevap sayılır.
   var dokunusta = false;
@@ -1555,7 +1556,7 @@
     var k = $(id); if (k.hidden) return; clearTimeout(k._kapaT); if (window.KuyuTakim) window.KuyuTakim.kapandi(k);
     if (reduceMotion) { k.hidden = true; return; }
     pencereSur(k, function () { k.classList.add('kapaniyor'); });
-    k._kapaT = setTimeout(function () { k.hidden = true; k.classList.remove('kapaniyor'); surBirak(k); }, 230);
+    k._kapaT = setTimeout(function () { k.hidden = true; k.classList.remove('kapaniyor'); surBirak(k); }, gecisMs(230));
   }
   function pencereAcik(id) { var k = $(id); return !k.hidden && !k.classList.contains('kapaniyor'); }
   // ---------- deneme hakkı penceresi (v0.64) ----------
@@ -2226,7 +2227,7 @@
     if (k.hidden) return; if (takim()) takim().kapandi(k);
     if (hemen === true || reduceMotion) { k.hidden = true; k.classList.remove('kapaniyor'); return; }
     pencereSur(k, function () { k.classList.add('kapaniyor'); });
-    urunKapTimer = setTimeout(function () { k.hidden = true; k.classList.remove('kapaniyor'); $('urunSayfa').style.transform = ''; }, 220);
+    urunKapTimer = setTimeout(function () { k.hidden = true; k.classList.remove('kapaniyor'); $('urunSayfa').style.transform = ''; }, gecisMs(220));
   }
   // aşağı çekerek kapatma: düğmeler dışında bir yerden tutulur; 90 px'ten fazla çekilirse kapanır, azsa geri yerine oturur
   var surukle = null;
@@ -3509,8 +3510,8 @@
     var odak = function () { var b = n && $('hrDuvar').querySelector('.hr-halka[data-n="' + n + '"]'); if (b && current === 'ekHarita') b.focus({ preventScroll: true }); };
     if (hemen === true || reduceMotion) { k.hidden = true; k.classList.remove('kapaniyor'); odak(); if (hemen !== true) hrGeriDon(); return; }
     pencereSur(k, function () { k.classList.add('kapaniyor'); });
-    hrKapT = setTimeout(function () { k.hidden = true; k.classList.remove('kapaniyor'); $('hrSayfa').style.transform = ''; odak(); }, 220);
-    setTimeout(hrGeriDon, 240); // v0.99: vazgeçildi: hiçbir şey hareket etmez, yalnız "Sıradakine dön" düğmesinin durumu güncellenir
+    hrKapT = setTimeout(function () { k.hidden = true; k.classList.remove('kapaniyor'); $('hrSayfa').style.transform = ''; odak(); }, gecisMs(220));
+    setTimeout(hrGeriDon, gecisMs(220) + 20); // v0.99: vazgeçildi: hiçbir şey hareket etmez, yalnız "Sıradakine dön" düğmesinin durumu güncellenir
   }
   $('hrDuvar').addEventListener('click', function (e) {
     var b = e.target.closest('.hr-halka'); if (!b || hrUcus) return;

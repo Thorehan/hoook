@@ -27,7 +27,7 @@ html.cila {
   --c-hale-bas: 0 0 0 1px rgba(255, 196, 128, .4), 0 6px 20px -10px rgba(255, 122, 47, .5);
   --c-perde: radial-gradient(70% 55% at 50% 48%, rgba(9, 7, 13, .55) 0%, rgba(5, 4, 8, .9) 100%);
   --c-r-dugme: 16px; --c-r-kart: 20px; --c-r-kucuk: 12px;
-  --c-t-dokun: 140ms; --c-t-kisa: 280ms; --c-t-giris: 420ms; --c-t-cikis: 220ms; --c-t-uzun: 1200ms; /* çıkış 220: sık pencereler kısa (pencereKapat 230 ms) */
+  --c-t-dokun: 140ms; --c-t-kisa: 280ms; --c-t-giris: 420ms; --c-t-cikis: 220ms; --c-t-uzun: 1200ms; --c-t-gecis: 160ms; --c-e-gecis: cubic-bezier(.25, .7, .3, 1); /* v0.99.202: sayfa, kart ve pencere açılıp kapanırken tek süre, tek eğri (js/screens.js GECIS_MS) */ /* çıkış 220: sık pencereler kısa (pencereKapat 230 ms) */
   --c-e-cikis: cubic-bezier(.25, .7, .3, 1); --c-e-giris: cubic-bezier(.45, 0, .7, .4); --c-e-sakin: cubic-bezier(.4, 0, .2, 1);
 }
 /* --g-* belirteçleri yalnız boyanan yüzeylerde C'ye döner (HUD da --g-* kullanır; orası değişmesin) */
@@ -79,8 +79,8 @@ html.cila .askida .kol-sekmeler button.bas, html.cila .askida .filtre button.bas
 @media (hover: hover) { html.cila .askida .kol-sekmeler button:hover, html.cila .askida .filtre button:hover { border-color: rgba(255, 214, 170, calc(.32 + var(--c-kk))); } }
 
 /* ---------- pencere kalıbı (ekran pencereleri .katman-ust): perde ortası açık koni; kart karanlıktan solarak 14 px yükselir ---------- */
-html.cila .katman-ust.pano, html.cila .katman-ust.alt-sayfa { background: var(--c-perde); animation: cSolGir var(--c-t-kisa) var(--c-e-sakin) both; }
-html.cila .katman-ust.pano.kapaniyor, html.cila .katman-ust.alt-sayfa.kapaniyor { animation: cSolCik var(--c-t-cikis) var(--c-e-giris) both; }
+html.cila .katman-ust.pano, html.cila .katman-ust.alt-sayfa { background: var(--c-perde); animation: cSolGir var(--c-t-gecis) var(--c-e-gecis) both; }
+html.cila .katman-ust.pano.kapaniyor, html.cila .katman-ust.alt-sayfa.kapaniyor { animation: cSolCik var(--c-t-gecis) var(--c-e-gecis) both; }
 /* --p0/--p1: yarıda kesilen açılma ya da kapanmanın o anki görünürlüğü ve yeri (js/screens.js pencereSur, v0.99.133); yoksa olağan başlangıç. İçerideki öğelere geçmez */
 @property --p0 { syntax: '*'; inherits: false; }
 @property --p1 { syntax: '*'; inherits: false; }
@@ -88,8 +88,8 @@ html.cila .katman-ust.pano.kapaniyor, html.cila .katman-ust.alt-sayfa.kapaniyor 
 @keyframes cSolCik { from { opacity: var(--p0, 1); } to { opacity: 0; } }
 html.cila .katman-ust.pano > .kart, html.cila #kutuKatman.e3 > .kart, html.cila #videoKatman.e3 > .kart {
   padding: 22px 18px 14px; border-radius: var(--c-r-kart); background: var(--c-kart); border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); color: var(--c-yazi);
-  transform-origin: 50% 50%; animation: cPencereGir var(--c-t-kisa) var(--c-e-cikis) both; }
-html.cila .katman-ust.pano.kapaniyor > .kart, html.cila #kutuKatman.e3.kapaniyor > .kart, html.cila #videoKatman.e3.kapaniyor > .kart { animation: cPencereCik var(--c-t-cikis) var(--c-e-giris) both; }
+  transform-origin: 50% 50%; animation: cPencereGir var(--c-t-gecis) var(--c-e-gecis) both; }
+html.cila .katman-ust.pano.kapaniyor > .kart, html.cila #kutuKatman.e3.kapaniyor > .kart, html.cila #videoKatman.e3.kapaniyor > .kart { animation: cPencereCik var(--c-t-gecis) var(--c-e-gecis) both; }
 @keyframes cPencereGir { from { opacity: var(--p0, 0); transform: translateY(var(--p1, 14px)); } to { opacity: 1; transform: none; } }
 @keyframes cPencereCik { from { opacity: var(--p0, 1); transform: translateY(var(--p1, 0px)); } to { opacity: 0; transform: translateY(8px); } }
 /* ip ve halkalar yerine kartın üst kenarında ince ışık çizgisi (solarak yanar) */
@@ -105,8 +105,8 @@ html.cila .katman-ust.pano .metin-btn, html.cila .katman-ust.alt-sayfa .metin-bt
 @media (hover: hover) { html.cila .katman-ust.pano .metin-btn:hover, html.cila .katman-ust.alt-sayfa .metin-btn:hover { color: var(--c-yazi); } }
 /* alt sayfa (ürün, Kapışma, haftalık rapor): alttan solarak kayar; tutamak loş */
 html.cila .katman-ust.alt-sayfa > .kart.urun-kart, html.cila #urunKatman.e3 > .kart.urun-kart { background: var(--c-kart); border: 1px solid var(--c-cizgi); border-bottom: 0; box-shadow: var(--c-ust-isik); color: var(--c-yazi);
-  animation: cSayfaGir var(--c-t-giris) var(--c-e-cikis) both; }
-html.cila .katman-ust.alt-sayfa.kapaniyor > .kart.urun-kart { animation: cSayfaCik var(--c-t-cikis) var(--c-e-giris) both; }
+  animation: cSayfaGir var(--c-t-gecis) var(--c-e-gecis) both; }
+html.cila .katman-ust.alt-sayfa.kapaniyor > .kart.urun-kart { animation: cSayfaCik var(--c-t-gecis) var(--c-e-gecis) both; }
 @keyframes cSayfaGir { from { opacity: var(--p0, 0); transform: translateY(var(--p1, 24px)); } to { opacity: 1; transform: none; } }
 @keyframes cSayfaCik { from { opacity: var(--p0, 1); transform: translateY(var(--p1, 0px)); } to { opacity: 0; transform: translateY(16px); } }
 html.cila .katman-ust.alt-sayfa > .kart.urun-kart::before { content: ''; display: block; position: absolute; left: 10%; right: 10%; top: -1px; width: auto; height: 2px; margin: 0; border-radius: 2px; box-shadow: none;
@@ -167,7 +167,7 @@ html.cila #altMenu.e2 button > .nokta, html.cila #altMenu.e2 button.oyna-sekme >
 /* ---------- sonuç kartı (#kart.o4s): kart solarak yükselir; yıldız arkasında ışık solar; satırlar çukur zemin ---------- */
 html.cila #oyunEkrani .katman.alt:has(> #kart.o4s) { background: radial-gradient(80% 60% at 50% 70%, rgba(9, 7, 13, .35) 0%, rgba(5, 4, 8, .72) 100%); }
 html.cila #oyunEkrani .katman.alt > #kart.o4s { position: relative; background: var(--c-kart); border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); color: var(--c-yazi);
-  animation: cPencereGir var(--c-t-giris) var(--c-e-cikis) both; }
+  animation: cPencereGir var(--c-t-gecis) var(--c-e-gecis) both; }
 html.cila #oyunEkrani .katman.alt > #kart.o4s::before { content: ''; display: block; position: absolute; left: 10%; right: 10%; top: -1px; height: 2px; border-radius: 2px; pointer-events: none;
   background: linear-gradient(90deg, rgba(255, 190, 120, 0), rgba(255, 190, 120, .9), rgba(255, 190, 120, 0)); animation: cSolGir var(--c-t-uzun) var(--c-t-kisa) var(--c-e-sakin) both; }
 html.cila #oyunEkrani #kart.o4s .sonuc-bas > span { color: var(--c-amber); }
@@ -423,8 +423,8 @@ html.cila #oyunEkrani #kapCik button:focus-visible, html.cila #kapKatman button:
 /* soru kartı: seçenekler loş ikincil (krem yerine) */
 html.cila #oyunEkrani #soruKatman .soru-secenek button { border-radius: var(--c-r-kucuk); font-size: 17px; line-height: 20px; }
 /* "Maçtan çık?" (Kapışma, koşu duraklar): ip ve eğik tabela yerine düz başlık; kart solarak yükselir */
-html.cila #oyunEkrani #kapCik { background: var(--c-perde); animation: cSolGir var(--c-t-kisa) var(--c-e-sakin) both; }
-html.cila #oyunEkrani #kapCik > .kart { padding: 22px 18px 14px; border-radius: var(--c-r-kart); transform-origin: 50% 50%; animation: cPencereGir var(--c-t-kisa) var(--c-e-cikis) both; }
+html.cila #oyunEkrani #kapCik { background: var(--c-perde); animation: cSolGir var(--c-t-gecis) var(--c-e-gecis) both; }
+html.cila #oyunEkrani #kapCik > .kart { padding: 22px 18px 14px; border-radius: var(--c-r-kart); transform-origin: 50% 50%; animation: cPencereGir var(--c-t-gecis) var(--c-e-gecis) both; }
 html.cila #oyunEkrani #kapCik .pano-tabela { max-width: 100%; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; transform: none; color: var(--c-yazi); font: 700 24px/28px var(--g-font-baslik); letter-spacing: 0; }
 html.cila #oyunEkrani #kapCik .pano-bilgi { color: var(--c-soluk); }
 html.cila #oyunEkrani #kapCik button.pano-dugme { font-size: 18px; }
@@ -445,7 +445,7 @@ html.cila .kp-tabela h2 { font: 700 24px/28px var(--g-font-baslik); letter-spaci
 html.cila .kp-tabela .kp-sure, html.cila .oda-durum p { color: var(--c-soluk); font-family: var(--g-font-govde); font-weight: 700; }
 html.cila .kp-vazgec { font-size: 20px; }
 html.cila .kp-oy, html.cila .oda-kart { background: var(--c-kart); border: 1px solid var(--c-cizgi); box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); color: var(--c-yazi); }
-html.cila .kp-oy { animation: cPencereGir var(--c-t-giris) var(--c-e-cikis) both; }
+html.cila .kp-oy { animation: cPencereGir var(--c-t-gecis) var(--c-e-gecis) both; }
 html.cila .kp-oy.kp-rakip { animation-delay: .12s; }
 html.cila .kp-oy .kp-civi, html.cila .oda-kart .kp-civi { display: none; }
 html.cila .kp-oy b, html.cila .oda-kart b { font: 700 20px/1.1 var(--g-font-baslik); letter-spacing: 0; }
@@ -1315,7 +1315,7 @@ html.cila #ekAcilis .ek-surum { color: var(--c-soluk); }
 
 /* ---------- kart: dil seçimi ve giriş aynı kalıp ---------- */
 html.cila #ekDil .giris-kart, html.cila #ekGiris .giris-kart { padding: 22px 18px 18px; border: 1px solid var(--c-cizgi-sicak); border-radius: var(--c-r-kart); background: radial-gradient(110% 60% at 50% 0%, rgba(255, 170, 90, .12) 0%, rgba(255, 140, 60, 0) 80%), var(--c-kart);
-  box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); transform: none; animation: cPencereGir var(--c-t-kisa) var(--c-e-sakin) both; }
+  box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); transform: none; animation: cPencereGir var(--c-t-gecis) var(--c-e-gecis) both; }
 html.cila #ekGiris .giris-kart::before, html.cila #ekGiris .giris-kart::after { content: none; }
 html.cila #ekDil .giris-kart h2, html.cila #ekGiris .giris-kart h2 { align-self: auto; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--c-yazi); font: 700 28px/30px var(--g-font-baslik); letter-spacing: 0; text-shadow: none; transform: none; }
 html.cila #ekDil .dil-alt, html.cila #ekGiris .giris-kart p { opacity: 1; color: var(--c-soluk); font: 600 15px/20px var(--g-font-govde); }
@@ -1992,3 +1992,8 @@ html.cila #ekKoleksiyon.e3 button.g-dugme.k3-eylem-d { font-size: 15px; line-hei
   html.cila #ekKoleksiyon.e3.izgara .k3-kart { gap: 3px; padding-bottom: 6px; }
   html.cila #ekKoleksiyon.e3.izgara .k3-kart .m3-res { aspect-ratio: 1 / .68; }
 }
+
+/* ---------- v0.99.202 · tek geçiş (Görev 100-F): sayfa değişimi, duraklatma, yeni öğe, sönme ve soru kartı da 160 ms ve aynı eğri.
+   Yalnız süre ve eğri: hareketin adı eski kuralda kalır, "hareket azaltma"nın animation: none kuralı bu yüzden geçerli kalır ---------- */
+html.cila .ekran:not([hidden]), html.cila #oyunEkrani .katman.pano, html.cila #oyunEkrani .katman.pano.kapaniyor, html.cila #duraklat.kapaniyor, html.cila #oyunEkrani #duraklat > .kart, html.cila #oyunEkrani #duraklat.kapaniyor > .kart, html.cila #oyunEkrani #yeniKatman > .kart.yeni-kart,
+html.cila #oyunEkrani #sonmeKatman > .kart.sonme-kart, html.cila #oyunEkrani #soruKatman > .kart.soru-kart { animation-duration: var(--c-t-gecis); animation-timing-function: var(--c-e-gecis); }
