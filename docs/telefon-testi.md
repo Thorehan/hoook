@@ -495,6 +495,12 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 169. Kart tonları (v0.99.206, 2 dk)
+- [ ] Bugün, Başarımlar, Market, Koleksiyon ve bölüm sonu kartında kartlar zeminden rahat ayrılıyor mu? Güneşte ve kısık ekranda da mı?
+- [ ] Turuncu yalnız basılacak düğmede, seçili olanda ve ödülde: nereye basılacağı daha çabuk seçiliyor mu?
+- [ ] Ana ekranda bölge satırı ("Maden · 4/18" gibi) arkasından ateşböceği geçerken okunuyor mu?
+- [ ] Karşılaştırmak için eski tonlar: https://thorehan.github.io/hoook/?ton=0
+
 ## 168. "Geç kaldın!" yazısı (v0.99.205, 2 dk)
 - [ ] Akış x3 ve üstündeyken halkada fazla bekleyip bırak: küçük, gri "geç kaldın!" çıkıyor. Akışın neden bozulduğunu anlatıyor mu?
 - [ ] Bir koşuda en çok 2 kez çıkıyor: yeterli mi, yoksa yine de yoruyor mu?

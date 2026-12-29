@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.205)
+## Son durum (v0.99.206)
 
+- **v0.99.206** (29/12/2026): **Kartlar üç basamak koyu ton.** Çukur, kart ve yükseltilmiş kart birbirinden ayrılıyor, üst iç kenarda ince beyaz ışık var; turuncu yalnız eylemde ve ödülde. Bugün, Başarımlar, Market, Koleksiyon ve bölüm sonu kartı (iki görünüş). Ana ekrandaki bölge satırı daha açık renk. `?ton=0` kapatır.
 - **v0.99.205** (28/12/2026): **Akışın neden bozulduğu söyleniyor.** Akış x3 ve üstündeyken halkada fazla bekleyip bırakınca Çıra'nın yanında küçük, gri "geç kaldın!" çıkar ("erken!"in eşi). Koşuda en çok 2 kez; kural aynı. `?gec=0` kapatır.
 - **v0.99.204** (28/12/2026): **Kuyunun duvarı derinleşti** (Törehan onayladı, 28/12). Taş, Maden ve Kristal kuyuda duvarda sönük oyuklar var; içlerinden görünen derin duvar öndekinden yavaş kayar. Oyuklar duvardan koyu, halkalar öne çıkar; duvar yazısının yanına konmaz. Kule ve Sarnıç aynı. Hareket azaltmada kaymaz. `?derinlik=0` kapatır.
 - **v0.99.203** (28/12/2026): **Hız ve tutunma daha okunur** (Törehan onayladı, 28/12). Hızlandıkça iz ve atkının uçları uzar, yavaşlayınca toplanır; akış 3'ten başlayarak Çıra'nın arkasında dört ince çizgi görünür. Halkaya tutununca kısa parlama ve akışın renginde tek ince çember var; ekran titremesi kalktı. Büyüme ve kamera oyunu yok, hız ve kural aynı. Hareket azaltmada yalnız sabit iz ve parlama. `?his=0` eski hâli, titreme dahil, geri getirir.

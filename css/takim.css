@@ -991,3 +991,8 @@ html.takim:is(*, #tk.a.b) #oyunEkrani #kart.sk:not(.kap-b) > .seri-odul { justif
 /* Görev 97: bu sayfada halat çubuk 12 px (okunsun) */
 html.takim:is(*, #tk.a.b) #ekGorevler .bs-cu .cubuk { background: var(--tk-halka-kul) 100% 0 / 24px 24px no-repeat, linear-gradient(#0e0914 0 1px, #1a1520 1px 9px, #0e0914 9px) 0 7px / calc(100% - 22px) 10px no-repeat; }
 html.takim:is(*, #tk.a.b) #ekGorevler .bs-cu .cubuk > i { background: linear-gradient(var(--tk-k) 0 1.5px, transparent 1.5px 10.5px, var(--tk-k) 10.5px) 0 6px / calc(100% - 6px) 12px no-repeat, repeating-linear-gradient(50deg, #b98a4a 0 1.2px, #ffd98c 1.2px 7px) 0 6px / calc(100% - 6px) 12px no-repeat; }
+
+/* ---------- Görev 101-H · üç basamak kart tonu, Askıda takımı (html.ton; ?ton=0 kapatır): css/cila.css'in sonundaki kuralın eşi ---------- */
+html.takim.ton :is(#ekGorevler, #ekDolap, #ekKoleksiyon), html.takim.ton #oyunEkrani #kart {
+  --tk-ahsap: linear-gradient(180deg, #211f2a 0%, #191722 100%); --tk-kenar: 0 0 0 1px rgba(238, 232, 244, .15); --tk-ahsap-golge: var(--tk-kenar), inset 0 1px 0 rgba(255, 255, 255, .11);
+  --tk-iki: linear-gradient(180deg, #34313f, #292632); }

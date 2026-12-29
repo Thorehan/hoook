@@ -1997,3 +1997,15 @@ html.cila #ekKoleksiyon.e3 button.g-dugme.k3-eylem-d { font-size: 15px; line-hei
    Yalnız süre ve eğri: hareketin adı eski kuralda kalır, "hareket azaltma"nın animation: none kuralı bu yüzden geçerli kalır ---------- */
 html.cila .ekran:not([hidden]), html.cila #oyunEkrani .katman.pano, html.cila #oyunEkrani .katman.pano.kapaniyor, html.cila #duraklat.kapaniyor, html.cila #oyunEkrani #duraklat > .kart, html.cila #oyunEkrani #duraklat.kapaniyor > .kart, html.cila #oyunEkrani #yeniKatman > .kart.yeni-kart,
 html.cila #oyunEkrani #sonmeKatman > .kart.sonme-kart, html.cila #oyunEkrani #soruKatman > .kart.soru-kart { animation-duration: var(--c-t-gecis); animation-timing-function: var(--c-e-gecis); }
+
+/* ---------- Görev 101-H · üç basamak kart tonu (html.ton; ?ton=0 kapatır): çukur < kart < yükseltilmiş kart, üst iç kenarda 1 px beyaz ışık.
+   Turuncu yalnız eylemde (ana düğme, seçili) ve ödülde. Kapsam: Bugün ve Başarımlar, Market, Koleksiyon, bölüm sonu kartı; ana ekran ve koşu içi gösterge değişmez ---------- */
+html.cila.ton #ekGorevler, html.cila.ton #ekDolap, html.cila.ton #ekKoleksiyon, html.cila.ton #oyunEkrani #kart.o4s {
+  --c-cukur: #100e15; --c-kart: linear-gradient(180deg, #1e1c26 0%, #181620 100%); --c-kart-alt: #181620; --c-kart-2: #272430; --c-ray: #2b2834;
+  --c-cizgi: rgba(238, 232, 244, calc(.11 + var(--c-kk))); --c-ust-isik: inset 0 1px 0 rgba(255, 255, 255, .11); }
+html.cila.ton #ekGorevler .bugun-satir.gidilir, html.cila.ton #ekDolap.e3 .m3-hafta { background: var(--c-kart-2); border-color: var(--c-cizgi); box-shadow: 0 2px 0 var(--c-zemin), var(--c-ust-isik); }
+html.cila.ton #ekDolap.e3 .m3-bas h3, html.cila.ton #oyunEkrani #kart.o4s .sonuc-bas > span { color: var(--c-yazi); }
+html.cila.ton #ekDolap.e3 .m3-hafta .mh-ust { color: var(--c-sekme-yazi); }
+/* ana ekrandaki bölge satırı (iki görünüş): yalnız renk; arkasından bir ateşböceği geçerken de 4,5'in üstünde */
+html.cila.ton #ekAna.e2 #dokunBolge { color: #e6d9c5; }
+html.cila.ton #ekKoleksiyon.e3 .k3-kilit.sende { border-color: var(--c-cizgi); }

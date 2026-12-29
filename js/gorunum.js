@@ -36,6 +36,7 @@
   } catch (e) { /* depo kapalı: adres geçerli, yoksa Fener */ }
   if (cila) {
     document.documentElement.classList.add('cila');
+    if (!/[?&]ton=0(&|$)/.test(location.search)) document.documentElement.classList.add('ton'); // Görev 101-H: üç basamak kart tonu; ?ton=0 önceki tonlar
     // ayrıştırıcıya yazılır: arayuz.css'ten sonra gelir ve ilk boyamayı bekletir (sonradan eklenen bağlantıda bir kare eski görünüş kalabilirdi).
     // Dosya alınamazsa (kopan ağ, önbellekte yok) oyun bu açılışta bir önceki görünüşle çalışır; yarım Fener görünmez.
     var sv = /[?&]v=([\d.]+)/.exec((document.currentScript && document.currentScript.src) || '');
