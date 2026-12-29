@@ -495,6 +495,11 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 170. Bölüm ağacındaki adım (v0.99.207, 1 dk)
+- [ ] Bir bölümü bitirip "sıradaki"ye bas: Çıra'nın ağaçta yeni halkaya atladığı rahat görülüyor mu, bekletiyor mu?
+- [ ] Aynı anda ağaca dokun: bölüm hemen başlıyor mu?
+- [ ] Bölümde düşüp "Tekrar"a bas: eskisi kadar hızlı mı?
+
 ## 169. Kart tonları (v0.99.206, 2 dk)
 - [ ] Bugün, Başarımlar, Market, Koleksiyon ve bölüm sonu kartında kartlar zeminden rahat ayrılıyor mu? Güneşte ve kısık ekranda da mı?
 - [ ] Turuncu yalnız basılacak düğmede, seçili olanda ve ödülde: nereye basılacağı daha çabuk seçiliyor mu?

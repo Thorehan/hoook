@@ -44,11 +44,13 @@ for (const yol of YOL) {
 // 3. yedek: harita bir gün yine çizilemezse boş duvar kalmaz
 { const P = sayfa('', {}), s = P.G.save(), asil = P.G.yildizHtml; P.kos(200); ilerle(s, 4); P.G.yildizHtml = () => { throw new Error('deneme'); };
   P.S.ileri(4, 5); P.kos(100); ok(!P.bul('oyunEkrani').hidden && P.bul('baslik').textContent.startsWith('5.'), 'çizim hatasında sıradaki bölüm yine başlar'); P.G.yildizHtml = asil; }
-// 4. koşular arası (v0.99.200, Görev 100-A): "Bölüm N ›" yarım saniyede başlatır; düşüş ve bitiş anı dokununca kısalır, dokunulmazsa eskisi gibi
+// 4. koşular arası (v0.99.200, Görev 100-A; v0.99.207, Görev 105): "Bölüm N ›" ağacı ~1,5 sn gösterip başlatır, dokununca hemen; düşüş ve bitiş anı dokununca kısalır, dokunulmazsa eskisi gibi
 { const P = sayfa('', {}), s = P.G.save(), D = P.W.KuyuDebug, dok = id => (P.bul(id)._d.pointerdown || []).forEach(f => f.call(P.bul(id), { pointerId: 1, pointerType: 'touch', clientX: 100, clientY: 300, preventDefault() {}, stopPropagation() {} }));
   P.kos(200); ilerle(s, 60); s.seen = new Proxy({}, { get: () => true }); s.finaller = s.seen; s.bolgeler = s.seen; s.notlar = s.notlar || {};
   { const d = P.W.document, asil = d.querySelector; d.querySelector = x => x === '#oyunEkrani .serit' ? { getBoundingClientRect: () => ({ top: 0, bottom: 80 }) } : asil.call(d, x); } // sahte sayfada üst panel yok
-  P.S.ileri(20, 21); P.kos(600); ok(!P.bul('oyunEkrani').hidden && P.bul('baslik').textContent.startsWith('21.'), 'sıradaki bölüm 0,6 sn içinde açık');
+  P.S.ileri(20, 21); P.kos(600); ok(P.gorunen().join() === 'ekHarita', 'sıradaki bölüm: 0,6 sn\'de ağaç hâlâ ekranda (' + P.gorunen() + ')');
+  P.kos(1200); ok(!P.bul('oyunEkrani').hidden && P.bul('baslik').textContent.startsWith('21.'), 'sıradaki bölüm 1,8 sn içinde açık');
+  P.S.ileri(21, 22); P.kos(200); dok('ekHarita'); P.kos(60); ok(!P.bul('oyunEkrani').hidden && P.bul('baslik').textContent.startsWith('22.'), 'sıradaki bölüm: ağaca dokununca hemen açık');
   const bitir = (gir, hal) => { gir(); P.kos(400); const q = D.state().sim; q.status = hal; q.rope = q.hook = null; q.events.push(hal === 'won' ? { type: 'won', bitis: !q.goal } : { type: 'dead', why: 'düşüş' }); return q; };
   const bolum = () => P.G.startLevel(20), gunluk = () => { delete s.hak; P.G.startDaily(); }, kart = () => !P.bul('katman').hidden;
   let q = bitir(bolum, 'dead'); P.kos(200); dok('oyun'); P.kos(60); ok(D.state().sim === q, 'düşüş: ilk 0,25 sn dokunuş sayılmaz'); P.kos(80); dok('oyun'); P.kos(60); ok(D.state().sim !== q && D.state().sim.status === 'play', 'düşüş: dokununca hemen yeni deneme');

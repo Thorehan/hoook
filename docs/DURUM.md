@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.206)
+## Son durum (v0.99.207)
 
+- **v0.99.207** (30/12/2026): **Sıradaki bölüme geçerken bölüm ağacı yeniden okunuyor.** Çıra'nın bir üst halkaya atlayışı ekranda 1,5 sn kalıyor (v0.99.200 bunu 0,4 sn'ye indirmişti). Beklemek istemeyen dokunup hemen geçer; "Tekrar" ve rövanş hızlı kalır.
 - **v0.99.206** (29/12/2026): **Kartlar üç basamak koyu ton.** Çukur, kart ve yükseltilmiş kart birbirinden ayrılıyor, üst iç kenarda ince beyaz ışık var; turuncu yalnız eylemde ve ödülde. Bugün, Başarımlar, Market, Koleksiyon ve bölüm sonu kartı (iki görünüş). Ana ekrandaki bölge satırı daha açık renk. `?ton=0` kapatır.
 - **v0.99.205** (28/12/2026): **Akışın neden bozulduğu söyleniyor.** Akış x3 ve üstündeyken halkada fazla bekleyip bırakınca Çıra'nın yanında küçük, gri "geç kaldın!" çıkar ("erken!"in eşi). Koşuda en çok 2 kez; kural aynı. `?gec=0` kapatır.
 - **v0.99.204** (28/12/2026): **Kuyunun duvarı derinleşti** (Törehan onayladı, 28/12). Taş, Maden ve Kristal kuyuda duvarda sönük oyuklar var; içlerinden görünen derin duvar öndekinden yavaş kayar. Oyuklar duvardan koyu, halkalar öne çıkar; duvar yazısının yanına konmaz. Kule ve Sarnıç aynı. Hareket azaltmada kaymaz. `?derinlik=0` kapatır.
