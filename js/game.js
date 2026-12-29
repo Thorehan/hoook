@@ -1369,6 +1369,17 @@
     }
     floaters.push(f);
   }
+  // Geç bırakış: ip sarıldıktan 0,25 sn sonra bırakınca akış sürmez, sonraki tutunuşta 1'den başlar. Kural aynı, yalnız söylenir (?gec=0 kapatır).
+  // Seyrek: akış x3 ve üstü bozulunca, koşuda en çok 2 kez. Sönmekte olan yazı beklenmeden kalkar; ekrandaki yazı daha yeniyse bu çıkmaz ve sayılmaz.
+  var GEC = !/[?&]gec=0(&|$)/.test(location.search), GEC_EN_COK = 2;
+  function gecYaz() {
+    if ((sim.gecSay || 0) >= GEC_EN_COK) return;
+    var once = floaters.length ? floaters[floaters.length - 1] : null; floatText(sim.p.x, sim.p.y - 24, 'geç kaldın!', '#8fa09c', 13, 'mini', 0);
+    if (!floaters.length || floaters[floaters.length - 1] === once) return;
+    sim.gecSay = (sim.gecSay || 0) + 1;
+    for (var i = floaters.length - 1; i >= 0; i--) if (floaters[i].cik !== null) floaters.splice(i, 1);
+    burst(sim.p.x, sim.p.y, 5, 'rgba(143,160,156,0.8)', 60, 0.35, 40);
+  }
   // Öncelik (once): 4 uyarı (akış bitti, el kaydı, su, fener) · 3 akış · 2 TAM · 1 zincir ve küçük kazanç · 0 erken, boş yan. Yeni yazı eskisinin
   // yerini alır; önceliği düşükse ekrandakinin en az MINI_EN_AZ sn görünmesi beklenir, o ana denk gelen küçük yazı hiç çıkmaz. Yalnız çizim:
   // puan, ses, kıvılcım ve titreşim aynı. Yerini bırakan yazı MINI_CIK içinde söner.
@@ -1481,6 +1492,7 @@
         floatText(e.x, e.y + 40, 'TAM KOVA!', '#ffd36a', 18);
       }
       else if (e.type === 'erken') { if (sim.combo >= 2) { floatText(e.x, e.y - 24, 'erken!', '#8fa09c', 13, 'mini', 0); burst(e.x, e.y, 5, 'rgba(143,160,156,0.8)', 60, 0.35, 40); } }
+      else if (GEC && e.type === 'release' && !e.chain && !e.box && sim.combo >= 3 && !ev.some(function (o) { return o.type === 'erken'; })) gecYaz();
       else if (e.type === 'kilit') tone(180, 0.05, 'square', 0.025);
       else if (e.type === 'missShot') { if (mode === 'level') sk.bos = sim.t; ogYanlis('bos'); tone(300, 0.08, 'triangle', 0.04, 200); floatText(sim.p.x + (aim.x < 0 ? -30 : 30), sim.p.y - 26, 'bu tarafta yok', '#8fa09c', 12, 'mini', 0); burst(sim.p.x + (aim.x < 0 ? -44 : 44), sim.p.y - 52, 7, 'rgba(143,160,156,0.85)', 80, 0.45, 90); }
       else if (e.type === 'boost') { SFX.combo(8); if (!firlatHisBas(e.x, e.y, 0.8, '111,211,255')) buzz(15); burst(e.x, e.y + 8, 12, '#6fd3ff', 180, 0.45, 200); floatText(e.x, e.y - 30, 'HIZ!', '#6fd3ff', 18); hizIz = reduceMotion ? 0 : 0.6; hizIzRenk = '111,211,255'; dalga(e.x, e.y, 'rgba(111,211,255,0.9)', 12, 44, 0.35, 3); }

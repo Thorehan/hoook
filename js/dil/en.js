@@ -768,6 +768,7 @@
     'ZİNCİR! +{n}': 'CHAIN! +{n}',
     'TAM KOVA!': 'PERFECT BUCKET!',
     'erken!': 'too early!',
+    'geç kaldın!': 'too late!',
     'bu tarafta yok': 'nothing on this side',
     'HIZ!': 'SPEED!',
     'kurtarma kancası': 'rescue hook',

@@ -495,6 +495,11 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 168. "Geç kaldın!" yazısı (v0.99.205, 2 dk)
+- [ ] Akış x3 ve üstündeyken halkada fazla bekleyip bırak: küçük, gri "geç kaldın!" çıkıyor. Akışın neden bozulduğunu anlatıyor mu?
+- [ ] Bir koşuda en çok 2 kez çıkıyor: yeterli mi, yoksa yine de yoruyor mu?
+- [ ] Karşılaştırmak için yazısız hâl: https://thorehan.github.io/hoook/?gec=0
+
 ## 167. Duvar derinliği (v0.99.204, 1 dk)
 - [ ] Taş, Maden ve Kristal kuyuda duvarda sönük oyuklar var, içleri öndeki duvardan yavaş kayıyor: kuyu daha derin hissettiriyor mu?
 - [ ] Oyuklar halkayla karışıyor mu, göz yoruyor ya da koşuyu ağırlaştırıyor mu?
