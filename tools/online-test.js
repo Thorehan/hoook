@@ -230,6 +230,14 @@ O.gonder({}, H, 'A', 10, 5).then(() => ok(false, 'kapalıyken gönderilmemeli'),
   ok(KUR.db.prepare('SELECT COUNT(*) AS n FROM olay_oyuncu').get().n === 1, 'günlük etkin oyuncu (anonim kimlik)');
   let yo = await fetch(url + '/olay', { method: 'POST', body: JSON.stringify({ sayaclar: [['b_gecis', 1, 1, 0, 0]] }) });
   ok(yo.status === 401, 'kimliksiz ölçüm 401');
+  { // v0.99.208 (Görev 102): koşu sürerken gönderilmez, bitince gider; durum okunamazsa eskisi gibi gider
+    const gf = global.fetch, bek = ms => new Promise(r => setTimeout(r, ms)); let n = 0, hal = true; global.fetch = (u, o) => { if (/\/olay$/.test(u)) n++; return gf(u, o); };
+    ileri(); O.kosuda = () => hal; O.olay('b_gecis', 7, 20, 1); await bek(2600); ok(n === 0 && kuyruk('kuyu.olay')['b_gecis:7'], 'koşu sürerken ölçüm gönderilmez, cihazda bekler: ' + n);
+    hal = false; await bek(1200); ok(n === 1 && !kuyruk('kuyu.olay')['b_gecis:7'], 'koşu bitince bir kez gider: ' + n);
+    ileri(); hal = true; globalThis.document = { hidden: true }; O.olay('b_gecis', 7, 20, 1); await bek(2200); delete globalThis.document; ok(n === 2, 'sayfa gizliyken beklemez: ' + n);
+    ileri(); O.kosuda = () => { throw new Error('x'); }; O.olay('b_gecis', 7, 20, 1); await bek(2200); ok(n === 3, 'durum okunamazsa eskisi gibi gider: ' + n);
+    delete O.kosuda; global.fetch = gf; ileri();
+  }
   await denemeTesti(url);
   localStorage.setItem('kuyu.online', JSON.stringify({ url, firebase: 'deneme', kimlikUrl: url, yenileUrl: url }));
   // oturum yenileme

@@ -309,7 +309,13 @@
     if (dg && o[0] >= D_SAYI_EN) return;
     o[0]++; o[1] += Math.max(0, Math.round(sure || 0)); o[2] += Math.max(0, Math.min(100, Math.round((ilerleme || 0) * 100)));
     yaz(Q, q);
-    clearTimeout(olayT); olayT = setTimeout(olayGonder, Math.max(1500, 20000 - (Date.now() - olaySon))); if (olayT && olayT.unref) olayT.unref();
+    olayKur(Math.max(1500, 20000 - (Date.now() - olaySon)));
+  }
+  // v0.99.208 (Görev 102): koşu sürerken istek atılmaz; koşu bitince, duraklatınca ya da sayfa gizlenince gider. api.kosuda'yı game.js verir (yoksa eskisi gibi).
+  function olayKur(ms) { clearTimeout(olayT); olayT = setTimeout(olayZaman, ms); if (olayT && olayT.unref) olayT.unref(); }
+  function olayZaman() {
+    var k = false; try { k = !!api.kosuda && api.kosuda() && !(typeof document !== 'undefined' && document.hidden); } catch (e) { k = false; }
+    if (k) olayKur(500); else olayGonder();
   }
   // yalnız deneme oyuncusunda sayılan olaylar (d_*, ds_*, dm_*, dq_*, n?_*); etiketsiz cihazda hiçbir şey yapmaz
   function denemeOlay(tur, bolum, sure, ilerleme) { if (denemeGrup()) olay(tur, bolum, sure, ilerleme); }

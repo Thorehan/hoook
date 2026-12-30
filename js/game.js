@@ -112,6 +112,7 @@
   })();
   GOREV.ensure(save);
   EKO.ensure(save);
+  if (ONLINE) ONLINE.kosuda = function () { return !paused && !!sim && !resultShown && !$('oyunEkrani').hidden; }; // v0.99.208: ölçüm koşu sürerken gönderilmez
   if (ONLINE && ONLINE.olay) ONLINE.olay('acilis', 0); // v0.99.10: ölçüm (kapalıysa hiçbir şey yapmaz)
   if (ONLINE && ONLINE.olay && YENI_KAYIT) ONLINE.olay('yeni', 0); // v0.99.65: ilk açılış (huni: yeni → b_ilk 1, 3, 5, 10)
   // v0.99.86 (Görev 24, kapalı deneme): ?deneme=<etiket> ile gelen cihaz (js/online.js → denemeKur). Etiketsizse DNM null ve aşağıdaki

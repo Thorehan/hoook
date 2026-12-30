@@ -65,7 +65,7 @@ Firebase kimlik belgesi (anonim hesap; e-posta yok), oyuncu adı, puan, metre ve
 ## Ölçüm (v0.99.10, İstişare 7/8 · P1)
 
 Bölüm bölüm deneme, geçme, sönme ve bırakma sayaçları; günlük etkin oyuncu ve ertesi gün dönüş. Kişisel veri, çerez ve üçüncü taraf yok:
-oyun deneme sonuçlarını cihazda toplar, en çok 20 sn'de bir tek istekte kendi Worker'ımıza (`POST /olay`) gönderir; sunucu yalnız
+oyun deneme sonuçlarını cihazda toplar, en çok 20 sn'de bir, koşu sürmezken (v0.99.208) tek istekte kendi Worker'ımıza (`POST /olay`) gönderir; sunucu yalnız
 gün × olay × bölüm toplamlarını (`olay_sayac`) ve günlük (gün, anonim kimlik) çiftini (`olay_oyuncu`) tutar.
 
 **30/11/2026'da açıldı (v0.99.11):** tablolar kuruldu, Worker yayınlandı (sürüm b1a271cf), `AYAR.olcum` açık, Ayarlar'da "Anonim istatistik" anahtarı (varsayılan açık; kapatınca hiçbir şey gönderilmez, cihazdaki sayaçlar silinir). Yerelde (localhost:8766) denerken olaylar gerçek sunucuya gider: Ayarlar'dan kapat ya da `?olcum_gonder=0`.
