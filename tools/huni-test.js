@@ -1,4 +1,4 @@
-// Görev 102: bırakma hunisi sayaçları (js/online.js). Uydurma oyuncular 12 gün oynar; sunucudaki toplamlardan çıkan huni gerçekle aynı olmalı.
+// Görev 102: bırakma hunisi ve ilk oturum sayaçları (js/online.js). Uydurma oyuncular 12 gün oynar; sunucudaki toplamlardan çıkan huni gerçekle aynı olmalı.
 // Kullanım: node tools/huni-test.js [başka bir kopyanın kökü]
 'use strict';
 const fs = require('fs'), path = require('path'), KOK = process.argv[2] || path.join(__dirname, '..');
@@ -18,7 +18,7 @@ function dunya(kayip) { // kayip: uygulama kapanırken gönderilememe olasılı�
     for (let d = 0; d < 12; d++) {
       if (d && R() < 0.45) continue;
       an = Date.UTC(2027, 0, 4 + d, 6) + Math.floor(R() * 6 * 36e5);
-      O.huniGun();
+      if (!d) O.ilkKur(); O.huniGun();
       if (biliyor && biliyor.g !== gun()) { const f = (Date.parse(gun()) - Date.parse(biliyor.g)) / 864e5; if (f <= 7) art(don, biliyor.g + '|' + biliyor.b + '|' + f); biliyor = null; }
       yolla();
       const tur = Math.floor(R() * 5);
@@ -34,13 +34,17 @@ function dunya(kayip) { // kayip: uygulama kapanırken gönderilememe olasılı�
   ok(Object.keys(kal).length > 50 && Object.keys(don).length > 50, 'deneme boş değil');
 }
 dunya(0); dunya(0.4); dunya(0.9);
+// ilk oturum: yalnız yeni oyuncuda, birer kez
+kasa = { 'kuyu.online': AYAR }; an = Date.UTC(2027, 0, 4, 9); O.ilkAdim('kosu'); ok(!Object.keys(kuyruk()).length, 'eski oyuncuda ilk adım sayılmaz');
+O.ilkKur(); O.ilkAdim('kosu'); O.ilkAdim('kosu'); O.ilkAdim('gunluk'); O.huniGun(); ok(kuyruk()['i_kosu:0'][0] === 1 && kuyruk()['i_gunluk:0'][0] === 1 && !Object.keys(kuyruk()).some(k => /^i_don/.test(k)), 'adımlar bir kez, aynı gün dönüş yok');
+an += 3 * 864e5; O.huniGun(); O.huniGun(); an += 864e5; O.huniGun(); ok(kuyruk()['i_don:3'][0] === 1 && Object.keys(kuyruk()).filter(k => /^i_don/.test(k)).length === 1, 'ilk dönüş bir kez, kaç gün sonra olduğuyla');
 // saat geri alınırsa ve 7 günden sonra dönülürse "döndü" yok
 kasa = { 'kuyu.online': AYAR }; O.huniBolum(9); delete kasa['kuyu.olay']; an -= 2 * 864e5; O.huniGun(); ok(!Object.keys(kuyruk()).length, 'saat geri alınınca sayılmaz');
 O.huniBolum(9); delete kasa['kuyu.olay']; an += 8 * 864e5; O.huniGun(); ok(!Object.keys(kuyruk()).length, '7 günden sonra sayılmaz');
 // istatistik kapalıyken hiçbir şey yazılmaz, biriken silinir; deneme grubu huniye girmez
-O.huniBolum(9); O.olcumIzin(false); ok(!kasa['kuyu.olay'] && !kasa['kuyu.olcum.son'], 'kapatınca biriken silinir');
-O.huniBolum(10); O.huniGun(); ok(!kasa['kuyu.olay'] && !kasa['kuyu.olcum.son'], 'kapalıyken yazılmaz');
+O.huniBolum(9); O.ilkKur(); O.olcumIzin(false); ok(!kasa['kuyu.olay'] && !kasa['kuyu.olcum.son'] && !kasa['kuyu.olcum.ilk'], 'kapatınca biriken silinir');
+O.huniBolum(10); O.ilkKur(); O.ilkAdim('kosu'); O.huniGun(); ok(!kasa['kuyu.olay'] && !kasa['kuyu.olcum.son'] && !kasa['kuyu.olcum.ilk'], 'kapalıyken yazılmaz');
 kasa = { 'kuyu.online': AYAR }; O.denemeKur('?deneme=d1'); O.huniBolum(3); ok(!kasa['kuyu.olcum.son'] && !kasa['kuyu.olay'], 'deneme grubu huniye girmez');
 Date.now = gercek;
 if (bad) { console.log(bad + ' hata / ' + say + ' denetim'); process.exit(1); }
-console.log('Tamam: bırakma hunisi sayaçları, ' + say + ' denetim'); process.exit(0);
+console.log('Tamam: bırakma hunisi ve ilk oturum sayaçları, ' + say + ' denetim'); process.exit(0);

@@ -115,7 +115,7 @@
   if (ONLINE) ONLINE.kosuda = function () { return !paused && !!sim && !resultShown && !$('oyunEkrani').hidden; }; // v0.99.208: ölçüm koşu sürerken gönderilmez
   if (ONLINE && ONLINE.olay) ONLINE.olay('acilis', 0); // v0.99.10: ölçüm (kapalıysa hiçbir şey yapmaz)
   if (ONLINE && ONLINE.olay && YENI_KAYIT) ONLINE.olay('yeni', 0); // v0.99.65: ilk açılış (huni: yeni → b_ilk 1, 3, 5, 10)
-  if (ONLINE && ONLINE.huniGun) ONLINE.huniGun(); // Görev 102: bırakma hunisi
+  if (ONLINE && ONLINE.huniGun) { if (YENI_KAYIT) ONLINE.ilkKur(); ONLINE.huniGun(); } // Görev 102: bırakma hunisi, ilk oturum
   // v0.99.86 (Görev 24, kapalı deneme): ?deneme=<etiket> ile gelen cihaz (js/online.js → denemeKur). Etiketsizse DNM null ve aşağıdaki
   // deneme çağrılarının hiçbiri çalışmaz. Yalnız ölçüm ve koşu dışı soru kartı; oyun mantığı aynı.
   var DNM = ONLINE && ONLINE.denemeGrup && ONLINE.denemeGrup() ? ONLINE : null;
@@ -748,6 +748,8 @@
       var oTop = mode === 'level' && sim.goal ? sim.startY - sim.goal.y : 0;
       ONLINE.olay((mode === 'level' ? 'b_' : dailyKey ? 'g_' : 'h_') + tur, mode === 'level' ? levelNo : 0, sim.t,
         tur === 'gecis' ? 1 : oTop > 0 ? Math.max(0, Math.min(1, (sim.startY - sim.p.y) / oTop)) : 0);
+      if (tur !== 'terk') ONLINE.ilkAdim('kosu');
+      if (mode !== 'level' && dailyKey) ONLINE.ilkAdim('gunluk');
     }
     var c = { t: sim.t, boosts: sim.boosts, gates: sim.gates, springs: sim.springs, portals: sim.portals, swings: sim.swings,
       misses: sim.misses, rescues: sim.rescues, slips: sim.slips, shots: sim.shots };
@@ -3991,6 +3993,7 @@
     var tip = ag ? (ag.canli ? 'kc' : 'ko') : kapAyar.ranked ? 'kr' : 'ks';
     var tur = bas ? 'basla' : s && s.neden === 'terk' && s.kazanan === 'rakip' ? 'terk' : 'bitti';
     ONLINE.olay(tip + '_' + tur, Math.max(0, KAP.MODLAR.indexOf(kap.mod)), bas ? 0 : (s ? s.sure : M.t) || 0, !bas && s && s.kazanan === 'oy' ? 1 : 0);
+    if (!bas) ONLINE.ilkAdim('kapisma');
   }
   function kapOlay(tur, sn) { if (ONLINE && ONLINE.olay && KAP) ONLINE.olay(tur, Math.max(0, KAP.MODLAR.indexOf(kap ? kap.mod : 'yaris')), Math.max(0, sn | 0)); }
   // Askıda Çıra (rakip aranıyor; arkadaş odası "kuruluyor"): halat tepedeki askı noktasından uca tek parça çizilir,
