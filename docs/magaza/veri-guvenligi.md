@@ -11,6 +11,7 @@
 |---|---|---|---|
 | Anonim kullanıcı kimliği | Firebase | Ölçüm açıkken ilk açılıştan hemen sonra; kapalıysa ilk çevrimiçi işte | Oyuncu silene kadar |
 | Oynanış sayaçları (gün, tür, bölüm; kimliksiz toplam) | Worker `/olay` | Anonim istatistik açıkken | Süresiz (kişiye bağlı değil) |
+| Bırakma ve ilk oturum sayaçları (Görev 102; `s_*`, `i_*`, kimliksiz toplam) | Worker `/olay` | Anonim istatistik açıkken | Süresiz (kişiye bağlı değil). Son bölüm ve gün yalnız cihazda; mağaza bildiriminde yeni veri türü yok |
 | O gün oynadı işareti (gün + kimlik) | `olay_oyuncu` | aynı | 60 gün |
 | Takma ad, puan, metre + kimlik | `skorlar` | Günlük ya da Haftalık bitince | 60 gün |
 | Son gönderim zamanı + kimlik | `gonderim` | aynı | 60 gün |

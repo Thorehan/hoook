@@ -350,9 +350,37 @@
   }
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', function () { if (document.hidden) olayGonder(); });
 
+  // ---------- bırakma hunisi (Görev 102) ----------
+  // Cihaz yalnız bugünün son Hikâye bölümünü (SON) bilir; sunucuya kimliksiz toplam sayaç gider:
+  // s_gir (bölüm bugünün son bölümü oldu), s_cik (artık değil), s_d1…s_d7 (o bölümde kalan oyuncu 1…7 gün sonra döndü). Bir günün
+  // gir − cik toplamı o gün o bölümde kalanlardır.
+  var SON = 'kuyu.olcum.son';
+  function huniAcik() { return olcumAcik() && !pilotAcik() && !denemeGrup(); }
+  function trGun() { return new Date(Date.now() + 108e5).toISOString().slice(0, 10); } // sunucunun günü (gunKey) ile aynı
+  // Günü geçmiş ve gönderilememiş gir/cik satırları silinir (yanlış güne yazılmasın). Döner: sunucunun o oyuncu için bildiği son bölüm ya da null
+  function huniTemizle(b) {
+    var q = oku(OLAY) || {}, net = {}, L = Object.keys(q).filter(function (k) { return /^s_(gir|cik):/.test(k); });
+    if (!L.length) return b;
+    L.forEach(function (k) { var n = k.slice(6); net[n] = (net[n] || 0) + (k.charAt(2) === 'g' ? 1 : -1) * q[k][0]; delete q[k]; });
+    yaz(OLAY, q);
+    var eski = Object.keys(net).filter(function (n) { return net[n] < 0; })[0];
+    return eski != null ? +eski : net[b] > 0 ? null : b;
+  }
+  function huniGun() { // açılışta ve bölüm başında: gün değiştiyse dün kalınan bölüme "döndü"
+    if (!huniAcik()) return;
+    var g = trGun(), s = oku(SON), f, b;
+    if (s && s.g !== g) { f = gunFark(s.g, g); b = huniTemizle(s.b); yaz(SON, null); if (b != null && f >= 1 && f <= 7) olay('s_d' + f, b); }
+  }
+  function huniBolum(n) { // Hikâye bölümü başladı
+    if (!huniAcik()) return;
+    huniGun(); var s = oku(SON); if (s && s.b === n) return;
+    if (s) olay('s_cik', s.b);
+    yaz(SON, { g: trGun(), b: n }); olay('s_gir', n);
+  }
+
   // Ayarlar'daki "Anonim istatistik" anahtarı: kapatınca hiçbir şey gönderilmez, cihazda biriken sayaçlar silinir
   function olcumIzin(ac) {
-    try { if (ac) localStorage.removeItem('kuyu.olcum.kapali'); else { localStorage.setItem('kuyu.olcum.kapali', '1'); yaz(OLAY, null); yaz(OLAY_D, null); yaz(OLAY_P, null); } } catch (e) {}
+    try { if (ac) localStorage.removeItem('kuyu.olcum.kapali'); else { localStorage.setItem('kuyu.olcum.kapali', '1'); yaz(OLAY, null); yaz(OLAY_D, null); yaz(OLAY_P, null); yaz(SON, null); } } catch (e) {}
     return olcumAcik();
   }
   function olcumIzinli() { try { return localStorage.getItem('kuyu.olcum.kapali') !== '1'; } catch (e) { return true; } }
@@ -416,7 +444,7 @@
   // js/hesap.js'in kullandığı iç kısım (bağlama, kayıt eşitleme, silme)
   var ic = { getir: getir, adres: adres, yap: yap, yenileIste: function (o) { return yenileIste(ayar(), o); }, oturumOku: function () { return oku(OTURUM); }, oturumYaz: function (o) { yaz(OTURUM, o); },
     senSil: function () { yaz(SEN_DEPO, null); sonSen = {}; }, kapat: function (k) { kapali = !!k; }, KIMLIK_URL: KIMLIK_URL };
-  var api = { ic: ic, rankedAcik: rankedAcik, rankedGirisVar: rankedGirisVar, rankedBelge: rankedBelge, rankedOku: rankedOku, hesapOzet: hesapOzet, olcumIzin: olcumIzin, olcumIzinli: olcumIzinli, olay: olay, olayGonder: olayGonder, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, yerelKilit: yerelKilit, paketMi: paketMi, PAKET_ADRES: PAKET_ADRES, kancaAcik: kancaAcik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
+  var api = { ic: ic, rankedAcik: rankedAcik, rankedGirisVar: rankedGirisVar, rankedBelge: rankedBelge, rankedOku: rankedOku, hesapOzet: hesapOzet, olcumIzin: olcumIzin, olcumIzinli: olcumIzinli, olay: olay, olayGonder: olayGonder, huniGun: huniGun, huniBolum: huniBolum, olcumAcik: olcumAcik, AYAR: AYAR, YEREL: YEREL, ayar: ayar, ayarBaglanti: ayarBaglanti, acik: acik, yerelKilit: yerelKilit, paketMi: paketMi, PAKET_ADRES: PAKET_ADRES, kancaAcik: kancaAcik, kimlik: kimlik, temizAd: temizAd, oturum: oturum,
     gonder: gonder, tablo: tablo, ozet: ozet, tamTablo: tamTablo, benim: benim, meydanKodla: meydanKodla, meydanCoz: meydanCoz, meydanBaglanti: meydanBaglanti,
     denemeEtiket: denemeEtiket, denemeKur: denemeKur, denemeGrup: denemeGrup, denemeDurum: denemeDurum, denemeGonderilir: denemeGonderilir, denemeOlay: denemeOlay,
     denemeOturum: denemeOturum, denemeBolum: denemeBolum, denemeGecti: denemeGecti, denemeSoru: denemeSoru, denemeYanit: denemeYanit, SORULAR: SORULAR,

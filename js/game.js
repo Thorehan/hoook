@@ -115,6 +115,7 @@
   if (ONLINE) ONLINE.kosuda = function () { return !paused && !!sim && !resultShown && !$('oyunEkrani').hidden; }; // v0.99.208: ölçüm koşu sürerken gönderilmez
   if (ONLINE && ONLINE.olay) ONLINE.olay('acilis', 0); // v0.99.10: ölçüm (kapalıysa hiçbir şey yapmaz)
   if (ONLINE && ONLINE.olay && YENI_KAYIT) ONLINE.olay('yeni', 0); // v0.99.65: ilk açılış (huni: yeni → b_ilk 1, 3, 5, 10)
+  if (ONLINE && ONLINE.huniGun) ONLINE.huniGun(); // Görev 102: bırakma hunisi
   // v0.99.86 (Görev 24, kapalı deneme): ?deneme=<etiket> ile gelen cihaz (js/online.js → denemeKur). Etiketsizse DNM null ve aşağıdaki
   // deneme çağrılarının hiçbiri çalışmaz. Yalnız ölçüm ve koşu dışı soru kartı; oyun mantığı aynı.
   var DNM = ONLINE && ONLINE.denemeGrup && ONLINE.denemeGrup() ? ONLINE : null;
@@ -832,6 +833,7 @@
     $('baslik').textContent = noYazi(levelNo) + '. ' + (sarnicMi(levelNo) ? dl(def.name) : def.name) + (def.ikinci ? ' · ikinci yolculuk' : '');
     levelBolge = def.bolge || 0;
     reset();
+    if (ONLINE && ONLINE.huniBolum && !firlatKosu()) ONLINE.huniBolum(levelNo); // Görev 102
     if (def.ikinci) ikinciDuyur(levelBolge); else bolgeDuyur(levelBolge);
     if (sarnicMi(levelNo)) sarnicKisimDuyur(levelNo);
     MZ.sahne(BOLGELER[levelBolge].id);
