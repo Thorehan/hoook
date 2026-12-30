@@ -5,6 +5,7 @@
 // v0.99.65 (Görev 7): Windows'ta kabuk kullanılmaz (eskiden shell: true ile SQL tırnaksız gidiyor, ">=" yönlendirme sayılıp
 // sunucu/ altında başıboş dosya oluşuyordu): npx, Node ile doğrudan (npm'in npx-cli.js'i) çağrılır. Yalnız SELECT; yazma yok.
 // Yeni bölümler: yeni oyuncu hunisi (yeni → b_ilk 1, 3, 5, 10), sönme kartı (sk_*, v0.99.66), öğretim (og_*, v0.99.67), Kapışma (ks/kr/kc/ko), pass, canlı eşleşme, tür özeti.
+//   node tools/olcum-rapor.js 14 --sayfa [rapor.html]   (Görev 102: tek dosyalık sayfa, tools/olcum-sayfa.js; varsayılan olcum-rapor.html, depoya girmez)
 // v0.99.86 (Görev 24): kapalı deneme grubu huni raporu (olay_grup tablosu, gün yok; docs/kapali-deneme.md):
 //   node tools/olcum-rapor.js --grup d1
 //   node tools/olcum-rapor.js --grup d1 --dosya ornek.json   (deneme için: [ {results: grup sayaçları} ]; tools/deneme-test.js)
@@ -25,7 +26,7 @@ function wrangler(args) {
 }
 function sorgu(sql) {
   if (!/^\s*SELECT\b/i.test(sql)) throw new Error('rapor yalnız SELECT çalıştırır');
-  if (dosya) return JSON.parse(fs.readFileSync(dosya, 'utf8'))[sql.startsWith('SELECT tur') ? 0 : 1].results;
+  if (dosya) return JSON.parse(fs.readFileSync(dosya, 'utf8'))[sql.startsWith('SELECT tur') ? 0 : sql.startsWith('SELECT gun, tur') ? 2 : 1].results;
   let out;
   try { out = wrangler(['d1', 'execute', 'hoook-skor', '--remote', '--json', '--command', sql]); }
   catch (e) { console.error('wrangler hatası:\n' + String(e.stderr || e.message).split('\n').slice(0, 12).join('\n')); process.exit(1); }
@@ -42,7 +43,14 @@ if (grupI > 0) {
 }
 
 const sayac = sorgu(`SELECT tur, bolum, SUM(sayi) AS n, SUM(sure) AS s, SUM(ilerleme) AS il FROM olay_sayac WHERE gun >= date('now', '-${GUN} days') GROUP BY tur, bolum`);
-const oyuncu = sorgu(`SELECT gun, uid FROM olay_oyuncu WHERE gun >= date('now', '-${GUN + 1} days')`);
+const sayfaI = process.argv.indexOf('--sayfa');
+const oyuncu = sorgu(`SELECT gun, uid FROM olay_oyuncu WHERE gun >= date('now', '-${GUN + (sayfaI > 0 ? 8 : 1)} days')`);
+if (sayfaI > 0) {
+  const huni = sorgu(`SELECT gun, tur, bolum, SUM(sayi) AS n FROM olay_sayac WHERE tur GLOB 's_*' AND gun >= date('now', '-${GUN + 8} days') GROUP BY gun, tur, bolum`);
+  const hedef = path.resolve(/\.html$/.test(process.argv[sayfaI + 1] || '') ? process.argv[sayfaI + 1] : 'olcum-rapor.html');
+  fs.writeFileSync(hedef, require('./olcum-sayfa.js').sayfa({ gunSayi: GUN, bugun: new Date(Date.now() + 108e5).toISOString().slice(0, 10), sayac, oyuncu, huni }));
+  console.log('Sayfa yazıldı: ' + hedef); process.exit(0);
+}
 
 // bölüm bölüm: deneme = geçiş + ölüm + terk
 const B = {};

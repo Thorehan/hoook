@@ -237,6 +237,9 @@ O.gonder({}, H, 'A', 10, 5).then(() => ok(false, 'kapalıyken gönderilmemeli'),
     ileri(); hal = true; globalThis.document = { hidden: true }; O.olay('b_gecis', 7, 20, 1); await bek(2200); delete globalThis.document; ok(n === 2, 'sayfa gizliyken beklemez: ' + n);
     ileri(); O.kosuda = () => { throw new Error('x'); }; O.olay('b_gecis', 7, 20, 1); await bek(2200); ok(n === 3, 'durum okunamazsa eskisi gibi gider: ' + n);
     delete O.kosuda; global.fetch = gf; ileri();
+    // v0.99.209 (Görev 102): sunucu huni ve ilk oturum sayaçlarını tanır; tanımsız s_d8 atılır
+    ['s_gir:7', 's_cik:7', 's_d1:7', 's_d7:7', 's_d8:7', 'i_kosu:0', 'i_gunluk:0', 'i_kapisma:0', 'i_don:3'].forEach(k => O.olay(k.split(':')[0], +k.split(':')[1])); ok(await O.olayGonder() === true, 'yeni sayaçlar gider');
+    ok(KUR.db.prepare("SELECT tur FROM olay_sayac WHERE tur GLOB 's_[gcd]*' OR tur GLOB 'i_*' ORDER BY tur").all().map(r => r.tur).join() === 'i_don,i_gunluk,i_kapisma,i_kosu,s_cik,s_d1,s_d7,s_gir', 'sunucu yeni sayaçları yazar, tanımsızı atar'); ileri();
   }
   await denemeTesti(url);
   localStorage.setItem('kuyu.online', JSON.stringify({ url, firebase: 'deneme', kimlikUrl: url, yenileUrl: url }));

@@ -76,6 +76,11 @@ gün × olay × bölüm toplamlarını (`olay_sayac`) ve günlük (gün, anonim 
 3. `js/online.js` → `AYAR` içine `olcum: true` ekle, sürümü artırıp yayınla. (Önce denemek için tek cihazda `?olcum_gonder=1`.)
 4. Gizlilik metnine (Ayarlar) bir cümle: "Hangi bölümün zorlandığını görmek için anonim oyun istatistikleri toplanır; kişisel veri yok."
 
+**Rapor sayfası (v0.99.209, Görev 102):** `node tools/olcum-rapor.js 14 --sayfa` → `olcum-rapor.html` (tek dosya, telefon genişliği; depoya girmez, dış kaynak ve kimlik yok).
+Bırakma hunisi: `s_gir` (bölüm o gün oynanan son Hikâye bölümü oldu), `s_cik` (artık değil), `s_d1`…`s_d7` (o bölümde kalan oyuncu 1…7 gün sonra döndü). Bir günün
+gir − cik toplamı o gün o bölümde kalanlardır; son bölüm ve gün yalnız cihazda durur. İlk oturum: `i_kosu`, `i_gunluk`, `i_kapisma`, `i_don` (yeni oyuncuda birer kez).
+Sayaç adları v0.99.209 Worker'ında; istemci bunları sonraki sürümlerden başlayarak gönderir. Sapma: son gönderimden sonraki 20 sn içinde çıkıp dönmeyen oyuncu eksik sayılır.
+
 **Rapor:** `node tools/olcum-rapor.js [gün]` (varsayılan 7 gün; `sunucu/` klasöründe `npx wrangler@4 login` bir kez). Bölüm bölüm geçme oranı,
 ortalama süre, ölümde bölümün neresinde kalındığı, bırakma; en çok takılınan bölümler; günlük etkin oyuncu, ertesi gün dönüş; Günlük ve Haftalık koşular.
 `olay_oyuncu` 60 günden eski satırlar silinebilir: `DELETE FROM olay_oyuncu WHERE gun < date('now','-60 days')`.
