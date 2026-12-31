@@ -173,12 +173,13 @@
   function adres(yol) { return ayar().url.replace(/\/$/, '') + yol; }
   // tahta: 'h-2026-11-09' (Haftalık Kuyu, pazartesi tarihi) ya da 'g-2026-11-11' (Günlük Kuyu).
   // Sunucu kabul ederse true (puan eskisinden kötüyse yazılmaz ama yine true), reddederse false; ağ hatasında reddedilir.
-  function gonder(save, tahta, ad, puan, metre) {
+  // kayit: koşunun dokunuş kaydı (js/kayit.js → KosuYazici.paket; Görev 106-B), sunucu koşuyu yeniden oynatıp puanı doğrular
+  function gonder(save, tahta, ad, puan, metre, kayit) {
     if (pilotAcik()) return Promise.reject(new Error('pilot')); // v0.99.92: pilot kaydı skor tablosuna gitmez
     return oturum().then(function (o) {
       return getir(adres('/skor'), {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + o.belge },
-        body: JSON.stringify({ tahta: tahta, ad: temizAd(ad), puan: Math.max(0, Math.floor(puan)), metre: Math.max(0, Math.floor(metre || 0)) })
+        body: JSON.stringify({ tahta: tahta, ad: temizAd(ad), puan: Math.max(0, Math.floor(puan)), metre: Math.max(0, Math.floor(metre || 0)), k: kayit })
       });
     }).then(function (y) {
       if (y.kod === 200) { sonSen[tahta] = { sira: y.veri.sira, toplam: y.veri.toplam, puan: y.veri.puan, ad: y.veri.ad }; senSakla(tahta, sonSen[tahta]); return true; }

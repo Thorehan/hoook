@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.212)
+## Son durum (v0.99.213)
 
+- **v0.99.213** (31/12/2026): Günlük ve Haftalık'ta puan gönderilirken koşunun dokunuş kaydı da gider; sunucu koşuyu yeniden oynatıp yalnız sayar (Görev 106-B). Puan, sıra ve oynanış aynı. Gizlilik metni (TR, EN) kaydı anlatıyor.
 - **v0.99.212** (31/12/2026): Sıralama koşusunu sunucuda doğrulamanın ilk adımı (Görev 106-B): Günlük ve Haftalık 04/01/2027'den itibaren her telefonda aynı hesapla çalışır, kuyuların yeri aynı. Sunucu tarafı yalnız sayar; Worker dağıtımı ve göç 010 gerekir.
 - **v0.99.211** (30/12/2026): İlk oturum adımları: ilk koşu, ilk Günlük, ilk Kapışma ve ilk dönüş, yeni oyuncuda birer kez, kimliksiz toplam sayaçlarla (Görev 102-C). Oynanış aynı.
 - **v0.99.210** (30/12/2026): Bırakma hunisi: Hikâye bölümlerinde kalınan ve sonra dönülen yer, kimliksiz toplam sayaçlarla (Görev 102-B); gizlilik metni güncellendi. Oynanış aynı.

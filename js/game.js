@@ -870,7 +870,7 @@
     var b = sonrakiNo();
     if (!b || (PILOT && !acikMi(b))) { goLevels(); return; } // v0.99.92: pilotun kapısı kapalıysa haritaya
     if (!(window.KuyuScreens && window.KuyuScreens.ileri)) { startLevel(b); return; }
-    istatBitir('terk'); closePause(); paused = true; if (sim) E.release(sim);
+    istatBitir('terk'); closePause(); paused = true; if (sim) birakK();
     window.KuyuScreens.ileri(levelNo, b);
   }
   // Yeni bir bölgeye ilk girişte oyunu durdurmayan kısa duyuru (bölge başına bir kez)
@@ -916,6 +916,11 @@
   // açıldığı gün geçerli kurala göre kurulur.
   // u: endlessUretici() (aynı tohumla yeniden kurulabilir: koşu başı tanıtımının gölge taraması, js/tanitim.js)
   var sonsuzUret = null;
+  // Görev 106-B: sıralama koşusunun dokunuş kaydı (js/kayit.js → KosuYazici); /skor ile gider, sunucu koşuyu yeniden oynatır. Yalnız Günlük ve
+  // Haftalık, açı hesabı her tarayıcıda aynı olduğu günden (def.trig). null: kayıt yok, oyun aynı.
+  var kosu = null, KY = window.KuyuKayit || null;
+  function kosuKur() { kosu = KY && mode === 'endless' && !meydan && (dailyKey || weekKey) && def.trig ? new KY.KosuYazici((K2 ? 1 : 0) + (H2 ? 2 : 0)) : null; }
+  function birakK() { if (kosu) kosu.birak(); E.release(sim); }
   function newEndlessDef(u) {
     var d = (u || endlessUretici())();
     // v0.96: Günlük Kuyu 28/11'den itibaren bitişli (500 m; js/ekonomi.js → GUN_BITIS); Günlük meydan okuması açıldığı güne göre
@@ -974,7 +979,7 @@
     var g = gecis; if (!g) return;
     gecis = null; $('oyunEkrani').classList.remove('gecis-hud', 'gecis-cik');
     if (g.yon > 0) { cam = g.camRef; camV = 0; lastT = 0; acc = 0; if (!sessiz) { ogKosu(); kosuBasiBak(); } }
-    else if (sim) E.release(sim);
+    else if (sim) birakK();
     if (window.KuyuScreens && window.KuyuScreens.gecisSon) window.KuyuScreens.gecisSon(g, !!sessiz);
   }
   // Ana ekranın arka planı: sıradaki bölümün başlangıç sahnesi, geçişin ilk karesindeki kamerayla (camTarget + D). Düşük çözünürlükte
@@ -1029,6 +1034,7 @@
     // v0.99.72: fırlatma denemesinde Hikâye akış hedefi adayın çarpanıyla (def'in kopyası; bölüm önbelleği ve harita aynı)
     if (mode === 'level' && FIRLAT_ADAY && FIRLAT_ADAY.akisHedef && FIRLAT_ADAY.akisHedef !== 1 && def && def.flow && !def._firlatHedef) def = Object.assign({}, def, { flow: Math.round(def.flow * FIRLAT_ADAY.akisHedef), _firlatHedef: def.flow });
     if (mode === 'kapisma') { kapTezBak(); kapKur(); } else sim = E.createSim(def); // v0.99.31: Kapışma'da sim maçın oyuncu tarafı
+    kosuKur();
     if (mode === 'level' && FIRLAT_ADAY && sim) sim.firlat = FIRLAT_ADAY; // v0.99.72: fırlatma denemesi yalnız Hikâye (bot maçında kapKur → KAP.Mac)
     if (dnmBolum()) DNM.denemeBolum(levelNo); // v0.99.86: d_basla (her deneme), d_ilk (bölüme ilk başlayış)
     firlatHisSifirla();
@@ -3638,7 +3644,7 @@
     else if (sim.status === 'play') {
       acc += dt * zamanOlcek(dt);
       var n = 0;
-      while (acc >= CFG.DT && n < 8) { E.step(sim); acc -= CFG.DT; n++; if (sim.status !== 'play') break; }
+      while (acc >= CFG.DT && n < 8) { E.step(sim); if (kosu) kosu.adim(); acc -= CFG.DT; n++; if (sim.status !== 'play') break; }
       if (n === 8) acc = 0;
       if (bekleyen) bekleyeniAt();
       if (HY) HY.ornekle(hayaletKayit, sim);
@@ -4756,7 +4762,7 @@
     var b = $('dolapKisaBtn'); if (!b) return;
     b.onclick = function () {
       // oyundan çıkarken döngüyü durdur (goHome gibi); yoksa gizli tuvale çizmeye devam eder
-      closePause(); paused = true; if (sim) E.release(sim);
+      closePause(); paused = true; if (sim) birakK();
       if (window.KuyuScreens && window.KuyuScreens.dolap) window.KuyuScreens.dolap(b.dataset.urun);
     };
   }
@@ -5116,17 +5122,17 @@
   }
   // Skoru gönder, sonra listeyi çek: ilk 5 ve kendi sıran. Ağ yoksa sessizce tek satır not.
   function skorTablosu(tahta, puan, metre) {
-    var kosu = sim, ad = (save.profile && save.profile.name) || 'Tırmanıcı';
-    function yaz(html) { var el = $('skorTablo'); if (el && sim === kosu) el.innerHTML = html; }
+    var kayit = kosu && KY ? kosu.paket() : undefined, kosuS = sim, ad = (save.profile && save.profile.name) || 'Tırmanıcı';
+    function yaz(html) { var el = $('skorTablo'); if (el && sim === kosuS) el.innerHTML = html; }
     function tabloAc() { // v0.89: tam tablo Sıralama sekmesinde; oyundan çıkarken döngü durur (Market kısayolu gibi)
-      closePause(); paused = true; if (sim) E.release(sim);
+      closePause(); paused = true; if (sim) birakK();
       if (window.KuyuScreens && window.KuyuScreens.tablo) window.KuyuScreens.tablo(tahta.charAt(0) === 'h' ? 'haftalik' : 'gunluk');
     }
-    var hf = tahta.charAt(0) === 'h', sade = S2() ? function (html) { var el = $('skorTablo'); el = el && sim === kosu && el.querySelector('.s2-t span'); if (el) el.innerHTML = html; } : null; // S2: düğme yerinde kalır, yalnız yazısı değişir (basılan düğme elden kaçmasın)
+    var hf = tahta.charAt(0) === 'h', sade = S2() ? function (html) { var el = $('skorTablo'); el = el && sim === kosuS && el.querySelector('.s2-t span'); if (el) el.innerHTML = html; } : null; // S2: düğme yerinde kalır, yalnız yazısı değişir (basılan düğme elden kaçmasın)
     if (sade && $('tamTabloBtn')) $('tamTabloBtn').onclick = tabloAc;
     if (MAKARA_DENEME) { (sade || yaz)('<b>' + dl('Makara denemesi: skor tabloya gönderilmedi.') + '</b>'); return; } // v0.99.57: varsayılandan farklı makara ayarıyla (v0.99.59: ?makara=0) koşu tabloyu karıştırmasın
     if (PILOT) { (sade || yaz)('<b>' + dl('Pilot: skor tabloya gönderilmedi.') + '</b>'); return; } // v0.99.92: pilot kaydı gerçek tabloya gitmez
-    ONLINE.gonder(save, tahta, ad, puan, metre).then(function () { persist(); return ONLINE.tablo(tahta, 100); }).then(function (rows) {
+    ONLINE.gonder(save, tahta, ad, puan, metre, kayit).then(function () { persist(); return ONLINE.tablo(tahta, 100); }).then(function (rows) {
       var oz = ONLINE.ozet(rows, ONLINE.kimlik(save), 5);
       if (hf && window.KuyuScreens && window.KuyuScreens.yapayVar(rows.length)) { // v0.99.179 (Görev 82): Sıralama'da yapay rakipler de sayılır; burada başka bir sıra yazılmaz, yalnız puan
         var enIyi = dl('Bu haftaki en iyin {p}', { p: Math.max(puan, (oz.liste.filter(function (r) { return r.ben; })[0] || {}).puan || 0) });
@@ -5147,7 +5153,7 @@
     istatBitir('terk');
     closePause();
     paused = true;
-    if (sim) E.release(sim);
+    if (sim) birakK();
     // v0.87: Hikâye bölümünden haritaya (Çıra'nın atlaması orada görülür); kısa deneme bölümünden listeye (deneme grubu orada)
     if (window.KuyuScreens && window.KuyuScreens.levels) window.KuyuScreens.levels(); else goHome();
   }
@@ -5164,7 +5170,7 @@
     closePause();
     paused = true;
     if (don) { $('oyunEkrani').classList.add('gecis-cik'); gecisKur({ D: 0.32 }, -1); return; } // ana ekran dönüşün sonunda açılır (screens.js → gecisSon)
-    if (sim) E.release(sim);
+    if (sim) birakK();
     if (window.KuyuScreens) window.KuyuScreens.home();
   }
 
@@ -5818,6 +5824,7 @@
     // Çıra'nın altındaki halkaya değince kanca aşağı ya da öbür yana gitmesin, çizginin gösterdiğine gitsin. Fare ve kalemde hedefin
     // üstüne basmak bugünkü gibi o hedefi alır. pointerType boş ya da bilinmeyen: dokunmatik. Motor aynı (E.aim dokunuş yerisiz).
     var hassas = !K2 && (ev.pointerType === 'mouse' || ev.pointerType === 'pen'); // Kanca 2: hiçbir aygıtta yok
+    if (kosu) { if (hassas) w = kosu.hassas(sim.p, w.x, w.y, f); else kosu.dokun(f); }
     var tgt = hassas ? E.aim(sim, f, w.x, w.y) : E.aim(sim, f);
     dnmBasis(f); // v0.99.86: kapalı deneme nişan sayacı (atış, 200 ms'de hedef değişti)
     // Tutunurken yukarıda hedef yoksa ip bırakılmaz ve aşağı atılmaz; parmak kalkınca yine bırakılır.
@@ -5852,7 +5859,7 @@
     if (!bekleyen || !sim || sim.status !== 'play') { bekleyen = null; return; }
     var a = bekleyen.k2 ? E.k2Bekle(sim, bekleyen.k2) : E.aim(sim, bekleyen.f), vy = (sim.p.y - sim.p.py) / CFG.DT;
     if (!a || (!bekleyen.k2 && a.bekle && sim.t < bekleyen.son && vy < 0)) return; // Kanca 2: hedef basışta sabit, en çok K2_BEKLE_SN
-    bekleyen = null;
+    bekleyen = null; if (kosu) kosu.karar();
     var dx = a.x - sim.p.x, dy = a.y - sim.p.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
     aim = { x: dx / d, y: dy / d };
     dnmAtis(a); // v0.99.86: aşağı atış sayacı (bekleyen atış)
@@ -5863,7 +5870,7 @@
   function up(ev) {
     if (ev.pointerId !== active) return;
     active = null;
-    if (mode === 'kapisma' && kap) kap.mac.birak(); else { ogBirakti(); dnmKisa(); E.release(sim); }
+    if (mode === 'kapisma' && kap) kap.mac.birak(); else { ogBirakti(); dnmKisa(); birakK(); }
   }
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
@@ -5900,7 +5907,7 @@
     // test: döngü durmuşken (gizli panel) motoru n adım ilerletip bir kare çizer. t gerçek saatle (performance.now() ve sonrası) verilmeli: ileri bir t, gerçek döngüde eksi dt verir ve kamerayı bozar
     kare: function (n, t) {
       if (mode === 'kapisma' && kap && kap.faz === 'mac') { for (var j = 0; j < (n || 0) && !kap.mac.bitti; j++) kap.mac.adim(); kap.sonT = kap.mac.bitti ? 9 : 0; if (kap.mac.bitti && !resultShown) kapSonuc(); }
-      else for (var i = 0; i < (n || 0) && sim.status === 'play'; i++) E.step(sim);
+      else for (var i = 0; i < (n || 0) && sim.status === 'play'; i++) { E.step(sim); if (kosu) kosu.adim(); }
       lastT = t || lastT; handleEvents(); if (!paused && mode !== 'kapisma') etiketKare(); kameraIlerlet(1 / 60); render(t || lastT, 1 / 60); updateHud(); },
     kapisma: function () { return kap; },
     gecis: function () { return gecis; }, // v0.99.74 test: OYNA geçişinin durumu

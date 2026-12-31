@@ -159,6 +159,9 @@ const OTURUM = 'kuyu.oturum';
 const oyuncu = o => { if (o) kasa[OTURUM] = o; else delete kasa[OTURUM]; };
 
 ok(!O.acik(), 'ayar boşken online kapalı');
+// Görev 106-B: koşu kaydı gövdede k alanıyla gider, kayıtsız gönderimde alan hiç yoktur; iki dilde gizlilik metni bunu söyler
+{ const kod = require('fs').readFileSync(require('path').join(__dirname, '../js/online.js'), 'utf8'), gz = require('fs').readFileSync(require('path').join(__dirname, '../privacy.html'), 'utf8');
+  ok(/k: kayit \}\)/.test(kod) && !('k' in JSON.parse(JSON.stringify({ k: undefined }))), 'kayıt k alanıyla gider'); ok(/<b>Score check\.<\/b>[^\n]*touch record/.test(gz) && /<b>Puan denetimi\.<\/b>[^\n]*dokunuş kaydını/.test(gz), 'gizlilik metni sıralama kaydını iki dilde anlatır'); }
 O.gonder({}, H, 'A', 10, 5).then(() => ok(false, 'kapalıyken gönderilmemeli'), () => {}).then(belgeTesti).then(() => new Promise(r => sunucu.listen(0, r))).then(async () => {
   const port = sunucu.address().port, url = 'http://localhost:' + port;
   localStorage.setItem('kuyu.online', JSON.stringify({ url, firebase: 'deneme', kimlikUrl: url, yenileUrl: url }));
