@@ -42,3 +42,12 @@ new_sqlite_classes = ["Oda"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Kuyruk"]
+
+# Sıralama koşusunu yeniden oynatma (Görev 106-B, src/kosu.js): tek nesne ('genel'), iş alarmla dilim dilim. Kapatmak: [vars] KOSU_SAY = "0"
+[[durable_objects.bindings]]
+name = "KOSU"
+class_name = "Kosu"
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Kosu"]

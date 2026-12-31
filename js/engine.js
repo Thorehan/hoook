@@ -179,12 +179,15 @@
     }
     return { sin: sin, cos: function (x) { return sin(x + H); } };
   })();
+  // Görev 106-B: def.trig (Günlük ve Haftalık, js/gen.js → TAHTA_GUN) aynı hesabı kullanır; sıralama koşusu da sunucuda oynatılabilsin diye.
+  function matOf(def) { return def.yaris === true || def.trig === true ? TRIG : Math; }
+  var UP_TAN = 0.9999999999999999; // tan(UP_ANGLE = 45°), sayı olarak yazılı: tarayıcının tan'ı kullanılmaz
 
   // Sarkaç halka: (x, y) salınımın en alt noktası, pim onun SARKAC_L üstünde. Faz konumdan türetilir (deterministik).
-  // yaris (yalnız def.yaris kuyuları): açı hesabı TRIG ile, her tarayıcıda aynı sonuç (aşağıda)
-  function makeSwing(o, yaris) {
+  // M: hesap işlevleri (matOf); TRIG ise açı hesabı her tarayıcıda aynı
+  function makeSwing(o, M) {
     o.sw = { px: o.x, py: o.y - CFG.SARKAC_L, ph: ((o.x * 7 + o.y * 13) % 628) / 100 };
-    if (yaris === true) o.sw.trig = TRIG;
+    if (M === TRIG) o.sw.trig = TRIG;
     swingAt(o, 0);
     return o;
   }
@@ -195,15 +198,16 @@
   }
 
   // Döner çark (v0.70): (cx, cy) merkezli, CARK_R yarıçaplı çemberde dönen halkalar. Açı zamandan (deterministik).
-  function makeCark(o, cx, cy, k, yon) {
+  function makeCark(o, cx, cy, k, yon, M) {
     o.cark = { cx: cx, cy: cy, a0: k * 2 * Math.PI / CFG.CARK_N + ((cx * 3 + cy * 5) % 628) / 100, w: (yon < 0 ? -1 : 1) * 2 * Math.PI / CFG.CARK_T };
+    if (M === TRIG) o.cark.trig = TRIG;
     carkAt(o, 0);
     return o;
   }
   function carkAt(o, t) {
-    var a = o.cark.a0 + o.cark.w * t;
-    o.x = o.cark.cx + CFG.CARK_R * Math.cos(a);
-    o.y = o.cark.cy + CFG.CARK_R * Math.sin(a);
+    var M = o.cark.trig || Math, a = o.cark.a0 + o.cark.w * t;
+    o.x = o.cark.cx + CFG.CARK_R * M.cos(a);
+    o.y = o.cark.cy + CFG.CARK_R * M.sin(a);
   }
   // Yüzen halka (Sarnıç, Paket 1): yeri yalnız suyun yüksekliğinden (zaman ve rastgele sayı yok). Su dinlenme yerinin altındaysa
   // taş çıkıntıda durur; su gelince suyun YUZEN_PAY üstünde yükselir; tavanda durur. Asılı yeri suya girecekse batıktır: tutulmaz.
@@ -232,7 +236,7 @@
     if (m.pencere && !once) s.events.push({ type: 'makaraPencere', x: o.x, y: o.y });
     if (tut && m.v > 0) s.makaraSure = (s.makaraSure || 0) + dt; // taşınma süresi (ölçüm)
   }
-  function carkVy(o, t) { return CFG.CARK_R * o.cark.w * Math.cos(o.cark.a0 + o.cark.w * t); }
+  function carkVy(o, t) { return CFG.CARK_R * o.cark.w * (o.cark.trig || Math).cos(o.cark.a0 + o.cark.w * t); }
 
   function rect(a) { return { x: a[0], y: a[1], w: a[2], h: a[3], type: a[4], dir: a[5] || 'u' }; }
 
@@ -255,13 +259,13 @@
         if (r[2] === 'yay') o.yay = r[3] || 0; // okun dikeyden açısı (derece, eksi sol)
         if (r[2] === 'gecit') o.gecitId = r[3];  // geçit girişi; çıkışı aynı numaralı 'cikis'
         if (r[2] === 'cikis') o.cikisId = r[3];
-        if (r[2] === 'sarkac') { o.sarkac = true; makeSwing(o, def.yaris === true); if (def.ayna) { o.sw.ph = (((CFG.W - r[0]) * 7 + r[1] * 13) % 628) / 100 + Math.PI; swingAt(o, 0); } } // v0.99.6: ayna = asıl bölümün yansıması
+        if (r[2] === 'sarkac') { o.sarkac = true; makeSwing(o, matOf(def)); if (def.ayna) { o.sw.ph = (((CFG.W - r[0]) * 7 + r[1] * 13) % 628) / 100 + Math.PI; swingAt(o, 0); } } // v0.99.6: ayna = asıl bölümün yansıması
         if (r[2] === 'fener') o.fener = true; // Hikâye kontrol noktası (v0.57)
         if (r[2] === 'yuzen') o.yuzen = { y0: r[1], tavan: r[3] != null ? r[3] : -1e9 }; // yüzen halka (Sarnıç): [x, dinlenme y, 'yuzen', tavan y]
         if (r[2] === 'kor') o.kor = true; // kor halka (v0.69): 1,5 sn sonra söner ve bırakır
         if (r[2] === 'makara') o.makara = { alt: r[1], ust: r[3] != null ? r[3] : r[1] - 300, v: 0, pencere: false, pay: r[4] || 0 }; // makara (Sarnıç): [x, ray dibi y, 'makara', ray tepesi y, doğru an payı (yoksa MAKARA_PENCERE)]
         if (r[2] === 'cark') { // döner çark halkası (v0.70): [merkez x, merkez y, 'cark', sıra, yön]
-          makeCark(o, r[0], r[1], r[3] || 0, r[4] || 1);
+          makeCark(o, r[0], r[1], r[3] || 0, r[4] || 1, matOf(def));
           if (def.ayna) { o.cark.a0 = Math.PI - ((r[3] || 0) * 2 * Math.PI / CFG.CARK_N + (((CFG.W - r[0]) * 3 + r[1] * 5) % 628) / 100); o.cark.w = -o.cark.w; carkAt(o, 0); }
         }
         return o;
@@ -727,7 +731,7 @@
     // yalnız az önce bıraktığın halkanın hâlâ üstündeyken: daha aşağı düştüysen yakındaki halka kurtarır (uzun ipin sarkacı suya indirmesin)
     if (!s.lastAnchor || s.p.y >= s.lastAnchor.y + 30) return null;
     if ((s.p.y - s.p.py) / CFG.DT > CFG.GEC_VY) return null; // yalnız tepe noktasının hemen ardında (düşüş hızlanmadan)
-    var p = s.p, list = candidates(s, CFG.HOOK_MAX + CFG.GEC_EK), en = null, slope = Math.tan(CFG.UP_ANGLE * Math.PI / 180);
+    var p = s.p, list = candidates(s, CFG.HOOK_MAX + CFG.GEC_EK), en = null, slope = UP_TAN;
     for (var i = 0; i < list.length; i++) {
       var c = list[i], dx = c.x - p.x, rise = p.y - c.y;
       if (c.ref === ignore || c.d <= CFG.HOOK_MAX - 4 || c.kind === 'box') continue;
@@ -756,11 +760,11 @@
     // Ekran ikiye bölünür: sol yarı sol, sağ yarı sağ. Taraf seçimi oyuncunun kararıdır.
     var side = f < 0.5 ? -1 : 1;
     var th = (side < 0 ? -120 : -60) * Math.PI / 180;
-    var dirX = Math.cos(th), dirY = Math.sin(th);
+    var M = matOf(s.def), dirX = M.cos(th), dirY = M.sin(th);
     // "Yukarı" asılı olduğun noktaya göre ölçülür: aynı yükseklikteki yan halka yukarı sayılmaz.
     var refY = s.rope && s.rope.kind === 'anchor' ? s.rope.y : p.y;
     var holding = s.rope && s.rope.kind === 'anchor';
-    var refX = holding ? s.rope.x : p.x, slope = Math.tan(CFG.UP_ANGLE * Math.PI / 180);
+    var refX = holding ? s.rope.x : p.x, slope = UP_TAN;
     // Yukarıdakiler ikiye ayrılır: dik (gerçekten yukarı) ve sığ (neredeyse aynı hizada, yanda).
     // Yandaki yakın hedef, aynı taraftaki daha yukarıdaki hedefin önüne geçmesin.
     var upSide = [], flatSide = [], downSide = [], anyReach = false;
@@ -819,7 +823,7 @@
   function k2Hedef(c, f) { return { x: c.x, y: c.y, kind: c.kind, ref: c.ref, tier: 0, assisted: true, f: f, k2: true }; }
   function k2Bos(s, f) {
     var th = (f < 0.5 ? -120 : -60) * Math.PI / 180;
-    var M = s.def.yaris === true ? TRIG : Math;
+    var M = matOf(s.def);
     return { x: s.p.x + M.cos(th) * CFG.HOOK_MAX, y: s.p.y + M.sin(th) * CFG.HOOK_MAX, kind: 'none', miss: true, assisted: false, f: f, k2: true };
   }
   function aimK2(s, f) {
@@ -973,11 +977,11 @@
       var sg = s.rings[i];
       if (sg.carkKur && !sg.cark) { // Sonsuz/Günlük üreticisi çarkı işaretler (v0.70): halka merkez olur, üç halka kurulur
         var ccx = sg.x, ccy = sg.y;
-        makeCark(sg, ccx, ccy, 0, sg.carkKur);
-        for (var ck = 1; ck < CFG.CARK_N; ck++) s.rings.push(makeCark({ x: ccx, y: ccy, ff: false, hiz: false, kapi: false, firlat: false }, ccx, ccy, ck, sg.carkKur));
+        makeCark(sg, ccx, ccy, 0, sg.carkKur, matOf(s.def));
+        for (var ck = 1; ck < CFG.CARK_N; ck++) s.rings.push(makeCark({ x: ccx, y: ccy, ff: false, hiz: false, kapi: false, firlat: false }, ccx, ccy, ck, sg.carkKur, matOf(s.def)));
       }
       if (s.h2 && s.endless && s.h2.hizAra > 0 && !sg.h2Bak && !s.def.yaris) h2Seyrelt(s, sg); // tırmanma yarışında (js/yaris.js) hız halkaları elle yerleşir
-      if (sg.sarkac && !sg.sw) makeSwing(sg);
+      if (sg.sarkac && !sg.sw) makeSwing(sg, matOf(s.def));
       if (sg.yuzen) yuzenAt(s, sg);
       else if (sg.makara) makaraAdim(s, sg, dt);
       else if (sg.sw) swingAt(sg, s.t);
@@ -1258,7 +1262,7 @@
   }
 
   function launchSpring(s, rg) {
-    var M = s.def.yaris === true ? TRIG : Math, a = rg.yay * Math.PI / 180, vx = M.sin(a) * CFG.YAY_V, vy = -M.cos(a) * CFG.YAY_V, p = s.p;
+    var M = matOf(s.def), a = rg.yay * Math.PI / 180, vx = M.sin(a) * CFG.YAY_V, vy = -M.cos(a) * CFG.YAY_V, p = s.p;
     detach(s, 'yay');               // asılı kalma 0: zincir sürer
     p.px = p.x - vx * CFG.DT; p.py = p.y - vy * CFG.DT;
     s.springs++;

@@ -68,5 +68,14 @@ if (!fs.existsSync(path.join(root, 'fonts', 'OFL.txt'))) fail('fonts/OFL.txt (ya
 const man = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 for (const ic of man.icons) if (!fs.existsSync(path.join(root, ic.src))) fail(`manifest simgesi ${ic.src} yok`);
 
+// 5) koşu doğrulama motorunun özeti (Görev 106-B): js/kayit.js → KOSU_MOTOR, motorun, kuyu üreticisinin ve kaydın kod özetidir (yorumlar sayılmaz).
+// Bu dosyalardan biri değişince "node tools/kontrol.js --motor" yeni özeti yazar ve Worker da yeniden dağıtılır; dağıtılana dek yeni sayfanın
+// koşuları sunucuda "motor-farkli" sayılır, yanlış yakalanmaz.
+{ const yol = path.join(root, 'js/kayit.js'), al = f => fs.readFileSync(path.join(root, 'js', f), 'utf8').replace(/\r/g, ''), RE = /KOSU_MOTOR = '([0-9a-f]+)'/;
+  const kod = ['engine.js', 'gen.js', 'kayit.js'].map(al).join('\n').replace(RE, '').split('\n').map(l => l.replace(/(^|\s)\/\/.*$/, '').trim()).filter(Boolean).join('\n');
+  const oz = require('crypto').createHash('sha256').update(kod).digest('hex').slice(0, 8), src = fs.readFileSync(yol, 'utf8');
+  if (process.argv.includes('--motor')) { fs.writeFileSync(yol, src.replace(RE, "KOSU_MOTOR = '" + oz + "'")); console.log('KOSU_MOTOR = ' + oz); }
+  else if ((RE.exec(src) || [])[1] !== oz) fail('js/kayit.js KOSU_MOTOR eski: "node tools/kontrol.js --motor" ile yenile (Worker da yeniden dağıtılmalı)'); }
+
 console.log(bad ? `${bad} hata` : `Tamam: sözdizimi, ${refs.length} sayfa bağlantısı, servis çalışanı listesi, manifest simgeleri, sürüm etiketi ${[...versions][0]}`);
 process.exit(bad ? 1 : 0);

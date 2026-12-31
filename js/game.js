@@ -656,12 +656,6 @@
   var GUN_KAYMA = 3 * 3600 * 1000; // UTC+3
   function todayKey() { return new Date(Date.now() + GUN_KAYMA).toISOString().slice(0, 10); }
   function prevKey(key) { var d = new Date(key + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
-  function tohum(str) {
-    var h = 2166136261 >>> 0;
-    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-    return h;
-  }
-  function dailySeed(key) { return tohum('kuyu-gunluk-' + key); }
   // ---------- Haftalık Kuyu (v0.54) ----------
   // Hafta pazartesi başlar (İstanbul saati); anahtar o pazartesinin tarihi. Herkes aynı tohumu oynar.
   var weekKey = null;
@@ -917,26 +911,13 @@
     // günün kuralı: koşu başında oyunu durdurmayan kısa kart
     if (kural && window.KuyuScreens && window.KuyuScreens.hikaye) window.KuyuScreens.hikaye(dl('Günün kuralı · {k}', { k: kural.ad }), kural.metin, 3800);
   }
-  // Kor halka (v0.69) yarışma modlarına yeni günden/haftadan itibaren girer: o gün ya da hafta oynanmış kuyular değişmez.
-  // Meydan okuma bağlantısı tarih taşımaz: açıldığı gün geçerli kurala göre kurulur.
-  var KOR_GUNLUK = '2026-11-24', KOR_HAFTALIK = '2026-11-30';
-  // v0.99.30: parlak zincir halkalarda (Hikâye v0.99.29 düzeltmesi) Günlük'te 06/12'den, Haftalık'ta 07/12 haftasından
-  var ZINCIR_GUNLUK = '2026-12-06', ZINCIR_HAFTALIK = '2026-12-07';
-  // v0.99.53 (Sarnıç, plan §6): makara Günlük'e yeni günden girer (Haftalık'a girmez); bayrak arkasında (SARNIC_YAYIN). Yayına açılırken
-  // MAKARA_GUNLUK açılış gününün ertesine çekilir: o günden önceki Günlük tohumları makarasız, birebir aynı kalır.
-  var MAKARA_GUNLUK = '2026-12-08'; // v0.99.59: açılış 07/12, Günlük'te ertesi günden; 07/12 ve önceki tohumlar aynı (tools/makara-gunluk-test.js)
-  var MAKARA_ARA_GUNLUK = 10; // v0.99.57: Günlük'te makara deneme aralığı (düğüm; ölçüm tools/makara-mod-olcum.js)
-  function korAyar(key, bas, zbas, mbas) { var k = key || todayKey(), y = k >= bas; return { kor: y, cark: y, akinti: y, zincirHalka: !!zbas && k >= zbas, makara: MAKARA_YAYIN && !!mbas && k >= mbas, makaraAra: MAKARA_ARA_GUNLUK }; } // kor halka (v0.69), döner çark (v0.70) ve akıntı sütunu (v0.71) aynı tarihten
-  // Halka ustalığı (v0.90) ustalık payına yeni günden (Günlük) ve yeni haftadan (Haftalık) itibaren katılır: o gün/hafta oynanmış puanlar aynı ölçüyle kalır
-  var HALKA_GUNLUK = '2026-11-26', HALKA_HAFTALIK = '2026-11-30';
-  // Giriş tamponu basılan tarafı saklar (v0.99.50, Fable 06/12): Günlük 07/12'den, Haftalık 07/12 haftasından; eski gün ve hafta eski davranışta
-  var TAMPON_GUNLUK = '2026-12-07', TAMPON_HAFTALIK = '2026-12-07';
+  // Günlük ve Haftalık kuyusu, yeniliklerin gün gün açılışı (kor halka, zincir, makara, halka ustalığı, giriş tamponu, aynı açı hesabı):
+  // js/gen.js → tahtaKuyu ve TAHTA_GUN (Görev 106-B: skor sunucusu da aynı işlevle kurar). Meydan okuma bağlantısı tarih taşımaz:
+  // açıldığı gün geçerli kurala göre kurulur.
   // u: endlessUretici() (aynı tohumla yeniden kurulabilir: koşu başı tanıtımının gölge taraması, js/tanitim.js)
   var sonsuzUret = null;
   function newEndlessDef(u) {
     var d = (u || endlessUretici())();
-    d.halkaUstalik = dailyKey ? dailyKey >= HALKA_GUNLUK : weekKey ? weekKey >= HALKA_HAFTALIK : meydan ? (meydan.tur === 'h' ? haftaKey() >= HALKA_HAFTALIK : todayKey() >= HALKA_GUNLUK) : true;
-    if (!(dailyKey ? dailyKey >= TAMPON_GUNLUK : weekKey ? weekKey >= TAMPON_HAFTALIK : meydan ? (meydan.tur === 'h' ? haftaKey() >= TAMPON_HAFTALIK : todayKey() >= TAMPON_GUNLUK) : true)) d.tamponEski = true;
     // v0.96: Günlük Kuyu 28/11'den itibaren bitişli (500 m; js/ekonomi.js → GUN_BITIS); Günlük meydan okuması açıldığı güne göre
     var gk = dailyKey || (meydan && meydan.tur !== 'h' ? todayKey() : null);
     if (gk && EKO.gunBitisli(gk)) d.bitisM = EKO.GUN_BITIS.metre;
@@ -944,11 +925,10 @@
   }
   function endlessUretici() { // her çağrıda yeni ayar nesnesi (üretici ayarı değiştirse de gölge ve gerçek ayrı)
     var md = meydan, dk = dailyKey, wk = weekKey;
-    if (md) return md.tur === 'h' ? function () { return GEN.createHaftalik(md.seed, korAyar(haftaKey(), KOR_HAFTALIK, ZINCIR_HAFTALIK)); } : function () { return GEN.createEndless(md.seed, null, korAyar(todayKey(), KOR_GUNLUK, ZINCIR_GUNLUK, MAKARA_GUNLUK)); };
-    if (dk) return function () { return GEN.createEndless(dailySeed(dk), GEN.gunKurali(dk), korAyar(dk, KOR_GUNLUK, ZINCIR_GUNLUK, MAKARA_GUNLUK)); };
-    if (wk) return function () { return GEN.createHaftalik(tohum('kuyu-haftalik-' + wk), korAyar(wk, KOR_HAFTALIK, ZINCIR_HAFTALIK)); };
+    if (md) return function () { return md.tur === 'h' ? GEN.tahtaKuyu('h', haftaKey(), { seed: md.seed }) : GEN.tahtaKuyu('g', todayKey(), { seed: md.seed, makara: MAKARA_YAYIN }); };
+    if (dk || wk) return function () { return dk ? GEN.tahtaKuyu('g', dk, { makara: MAKARA_YAYIN }) : GEN.tahtaKuyu('h', wk); };
     var sd = (Date.now() ^ (Math.random() * 1e9)) >>> 0, kr = sarkitDeneme ? GEN.KURAL_SARKIT : null; // serbest koşu: tohum bir kez seçilir
-    return function () { return GEN.createEndless(sd, kr, { kor: true, cark: true, akinti: true, zincirHalka: true }); };
+    return function () { var d = GEN.createEndless(sd, kr, { kor: true, cark: true, akinti: true, zincirHalka: true }); d.halkaUstalik = true; d.trig = true; return d; };
   }
   // ---------- OYNA geçişi B (v0.99.74, görsel dil Aşama 2; docs/gorsel-dil/sistem.md §10) ----------
   // Ana ekrandan girişte kamera kuyunun dibinden (camTarget + D) bölümün başına kayar. Bu sürede Çıra'yı ve ipini ana ekranın

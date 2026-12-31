@@ -77,7 +77,7 @@ function motorTesti() {
   const G0 = require('../js/gen.js'), yr = [1, 2, 3, 4].map(t => E.createSim(Y.kuyu(t)).rings.filter(g => g.sw)).flat(), hk = []; for (let i = 1; i <= 83; i++) hk.push(...E.createSim(G0.createKisa(i)).rings.filter(g => g.sw));
   ok(yr.length > 2 && yr.every(g => g.sw.trig === E.TRIG) && hk.length > 10 && hk.every(g => !('trig' in g.sw)), 'yarış sarkaçları kendi sin/cos\'uyla (' + yr.length + '), Hikâye sarkaçları Math ile (' + hk.length + ')');
   const kod = fs.readFileSync(path.join(__dirname, '../js/engine.js'), 'utf8');
-  ok((kod.match(/=== true \? TRIG : Math/g) || []).length === 2 && /o\.sw\.trig \|\| Math/.test(kod) && /makeSwing\(o, def\.yaris === true\)/.test(kod), 'kendi sin/cos\'u yalnız def.yaris ile');
+  ok(/function matOf\(def\) \{ return def\.yaris === true \|\| def\.trig === true \? TRIG : Math; \}/.test(kod) && (kod.match(/\? TRIG : Math/g) || []).length === 1 && /o\.sw\.trig \|\| Math/.test(kod), 'kendi sin/cos\'u yalnız def.yaris ya da def.trig ile');
   let kok; try { kok = fs.mkdtempSync(path.join(os.tmpdir(), 'hoook-kayit-')); const t = execFileSync('git', ['archive', '--format=tar', ESKI, 'js'], { cwd: path.join(__dirname, '..'), maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
     if (spawnSync('tar', ['-xf', '-'], { cwd: kok, input: t }).status !== 0) throw new Error('tar'); } catch (e) { console.log('  atlandı: eski motorla karşılaştırma (' + e.message + ')'); return; }
   // aynı girdiler (yalnız rastgele sayı ve adım numarasından) iki motorda; her adımda konum, ip ve olay sayısı

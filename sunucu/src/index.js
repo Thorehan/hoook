@@ -3,7 +3,8 @@
 // Uçlar:
 //   GET  /tablo?tahta=h-2026-11-23&n=100   → { satirlar: [{ ad, puan, metre }], toplam }   (giriş gerekmez; &kim=1: satırın kısa özeti, bildir.js)
 //   POST /ad/bildir { tahta, kim }         → { ok }                                     (sıralamadaki adı bildirme; bildir.js, göç 009)
-//   POST /skor  { tahta, ad, puan, metre } → { yazildi, sira, toplam, puan }             (Firebase kimlik belgesi gerekir)
+//   POST /skor  { tahta, ad, puan, metre, k? } → { yazildi, sira, toplam, puan }         (Firebase kimlik belgesi gerekir; k: koşu kaydı, kosu.js)
+//   GET  /skor/saglik                      → koşu doğrulamanın kimliksiz toplu sayımı (kosu.js, göç 010)
 //   POST /olay  { sayaclar: [[tur, bolum, sayi, sure, ilerleme], …] } → { ok }         (ölçüm; kimlik gerekir, 20 sn'de bir)
 //
 //   /hesap/…                               → bağlı oyuncunun kaydı, hesap silme (hesap.js)
@@ -12,7 +13,7 @@
 // açık anahtarlarıyla (RS256) denetlenir; oyuncu kimliği belgenin "sub" alanıdır. Listede kimlik dönmez.
 // Kurallar: oyuncu başına tahtada tek satır, yalnız daha iyi puan yazılır (ad her gönderimde güncellenir);
 // yalnız şu anki gün/hafta tahtasına yazılır (bitişten sonra 30 dk pay); oyuncu başına 5 sn'de bir gönderim.
-// Puan henüz doğrulanmıyor (Aşama 2: dokunuş günlüğü + engine.js ile yeniden oynatma).
+// Puan: koşu kaydı sunucuda yeniden oynatılır, şimdilik yalnız sayılır (Görev 106-B, kosu.js).
 
 import { temizAd } from './ad.js';
 import AG from '../../js/kapisma-ag.js'; // v0.99.56: /oda/saglik protokol listesi
@@ -21,7 +22,8 @@ import { ODA_AD } from './kuyruk-cekirdek.js';
 import { belgeDogrula, belgeOku } from './kimlik.js';
 import { hesapYol, hesapTemizle } from './hesap.js';
 import { tabloVar, rankOku, gecenOku, sezonAy, gorunum } from './tirman-rank.js';
-import { golgeOku } from './golge.js';
+import { golgeOku, aile } from './golge.js';
+import { kosuGonder, kosuOku, kosuTemizle, GOVDE_UST } from './kosu.js'; // göç 010 (Görev 106-B)
 import { aboneYol, aboneGunluk } from './abone.js'; // göç 008 (İstişare 13)
 import { satirlar, adBildir, bildirTemizle } from './bildir.js'; // göç 009 (Görev 81)
 import { odulVar, kazanOku, odulAktar, odulTemizle } from './tirman-odul.js';
@@ -63,12 +65,12 @@ async function tablo(url, env) {
   return json({ satirlar: L, toplam: t ? t.n : 0 });
 }
 
-async function skor(istek, env, dogrula, simdi) {
+async function skor(istek, env, dogrula, simdi, ertele) {
   const yetki = istek.headers.get('Authorization') || '';
   const uid = yetki.startsWith('Bearer ') ? await dogrula(yetki.slice(7)) : null;
   if (!uid) return json({ hata: 'kimlik' }, 401);
   let b;
-  try { const ham = await istek.text(); if (ham.length > 2048) return json({ hata: 'büyük' }, 413); b = JSON.parse(ham); } catch (e) { return json({ hata: 'gövde' }, 400); }
+  try { const ham = await istek.text(); if (ham.length > GOVDE_UST) return json({ hata: 'büyük' }, 413); b = JSON.parse(ham); } catch (e) { return json({ hata: 'gövde' }, 400); }
   const tahta = String(b.tahta || ''), puan = Math.floor(+b.puan), metre = Math.floor(+b.metre || 0), ad = temizAd(b.ad);
   if (!TAHTA.test(tahta) || !(puan >= 0 && puan <= PUAN_UST) || !(metre >= 0 && metre <= METRE_UST)) return json({ hata: 'değer' }, 400);
   if (!acikTahtalar(simdi).has(tahta)) return json({ hata: 'tahta kapalı' }, 409);
@@ -82,6 +84,7 @@ async function skor(istek, env, dogrula, simdi) {
   if (yazildi) await env.DB.prepare('INSERT INTO skorlar (tahta, uid, ad, puan, metre, zaman) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(tahta, uid) DO UPDATE SET ad = excluded.ad, puan = excluded.puan, metre = excluded.metre, zaman = excluded.zaman')
     .bind(tahta, uid, ad, puan, metre, simdi).run();
   else await env.DB.prepare('UPDATE skorlar SET ad = ? WHERE tahta = ? AND uid = ?').bind(ad, tahta, uid).run();
+  if (yazildi) { const is = kosuGonder(env, tahta, puan, metre, b.k, aile(istek.headers.get('User-Agent')), gunKey(simdi)); if (ertele) ertele(is); else await is; } // yanıtı bekletmez
 
   const ben = await env.DB.prepare('SELECT puan, zaman FROM skorlar WHERE tahta = ? AND uid = ?').bind(tahta, uid).first();
   const ust = await env.DB.prepare('SELECT COUNT(*) AS n FROM skorlar WHERE tahta = ? AND (puan > ? OR (puan = ? AND zaman < ?))').bind(tahta, ben.puan, ben.puan, ben.zaman).first();
@@ -165,6 +168,7 @@ async function temizle(env, simdi, zorla) {
   try { await odulAktar(env, eski, simdi); } catch (e) { aktarildi = false; hata++; }
   try { await odulTemizle(env, simdi); } catch (e) { hata++; }
   try { await bildirTemizle(env, simdi); } catch (e) { hata++; } // göç 009: 60 günden eski ad bildirimleri
+  try { await kosuTemizle(env, gunKey(simdi - SAKLA_GOLGE_GUN * 864e5)); } catch (e) { hata++; } // göç 010
   try { await hesapTemizle(env, simdi); } catch (e) { hata++; } // göç 006: 30 günü dolan çakışma yedekleri
   for (const [sql, v] of [
     ['DELETE FROM olay_oyuncu WHERE gun < ?', sinir],
@@ -317,7 +321,8 @@ export async function isle(istek, env, ek) {
     else if (istek.method === 'GET' && odaYol) yanit = (await odaKapi(istek, env, odaYol[1], simdi)) || json({ var: true });
     else if (istek.method === 'GET' && url.pathname === '/tablo') yanit = await tablo(url, env);
     else if (istek.method === 'POST' && url.pathname === '/ad/bildir') yanit = await bildirYol(istek, env, dogrula, simdi);
-    else if (istek.method === 'POST' && url.pathname === '/skor') yanit = await skor(istek, env, dogrula, ek.simdi || Date.now());
+    else if (istek.method === 'POST' && url.pathname === '/skor') yanit = await skor(istek, env, dogrula, ek.simdi || Date.now(), ek.ertele);
+    else if (istek.method === 'GET' && url.pathname === '/skor/saglik') yanit = json(await kosuOku(env));
     else if (istek.method === 'POST' && url.pathname === '/olay') yanit = await olay(istek, env, dogrula, ek.simdi || Date.now());
     else yanit = json({ hata: 'yok' }, 404);
   } catch (e) { yanit = json({ hata: 'sunucu' }, 500); }
@@ -328,8 +333,9 @@ export async function isle(istek, env, ek) {
 export { temizAd, acikTahtalar, belgeDogrula };
 export { Oda } from './oda.js';
 export { Kuyruk } from './kuyruk.js';
+export { Kosu } from './kosu.js';
 // scheduled (v0.99.116): günlük saklama temizliği; ölçüm gönderimi gelmese de çalışır
 export default {
-  fetch: (istek, env) => isle(istek, env),
+  fetch: (istek, env, ctx) => isle(istek, env, { ertele: s => ctx.waitUntil(s) }),
   scheduled: (olay, env, ctx) => { const t = olay.scheduledTime || Date.now(); ctx.waitUntil(temizle(env, t, true).then(async h => h + await aboneGunluk(env, t))); }
 };

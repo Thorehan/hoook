@@ -158,6 +158,25 @@ Ters sırada bozulan yok: tablolar yokken sınırlar ve bağlı hesap eskisi gib
 
 Ters sırada bozulan yok: tablolar yokken `/abone` uçları 503 döner. Ayrıntı [istisare-13-pass-satin-alma.md](istisare-13-pass-satin-alma.md) §15.
 
+## Koşu doğrulama · göç 010 (Görev 106-B)
+
+Günlük ve Haftalık'ta puan oyuncunun cihazında hesaplanır. Sahte puanı ayırmak için koşunun dokunuş kaydı `/skor` ile gelir, sunucu koşuyu aynı motorla yeniden oynatır. **Bugün yalnız sayar:** tabloya, puana ve oyuncuya karışmaz.
+
+- **Aynı hesap:** `js/gen.js` → `TAHTA_GUN.*.trig` gününden (04/01/2027 pazartesi) itibaren Günlük ve Haftalık, tarayıcının sin ve cos'u yerine motorun kendi hesabını kullanır. Kuyuların yerleşimi aynıdır. Kuyu iki tarafta aynı işlevle kurulur (`tahtaKuyu`). Hikâye bugünkü hesapta kalır.
+- **Kayıt** (`js/kayit.js` → `KosuYazici`): hangi motor adımında ne yapıldı (sağ, sol, bekleyen atışın kararı, bırakış; farede dokunulan yer). Konum, saat ve kimlik yok. 35 saniyelik koşu yaklaşık 200–300 harf, sınır 12.000. Günlük ve Haftalık'ta "Devam" olmadığı için kayıtta da yok.
+- **Oynatma** (`sunucu/src/kosu.js`): yalnız oyuncunun o tahtadaki en iyisini geçen gönderim oynatılır, bu yüzden örnekleme gerekmez. Tek nesne sırayla, alarmla küçük dilimlerde çalışır. Cloudflare belgelerinde ücretsiz planda nesnenin işlemci sınırı açık yazmadığı için dilimin boyunu kendisi bulur: temiz geçen dilimden sonra büyütür, yarıda kesilirse yarıya iner.
+- **Sayım:** `GET /skor/saglik` (kimliksiz toplam). `tuttu` · `tutmadi` (bitis, metre, puan) · `kayit-yok` (eski, uzun, bozuk, dolu) · `motor-farkli` · `oynatilamadi`.
+- **Motor değişince:** `engine.js`, `gen.js` ya da `kayit.js` kodu değişirse `tools/kontrol.js` durur; `node tools/kontrol.js --motor` özeti yeniler ve Worker da yeniden dağıtılır. Dağıtılana dek yeni sayfanın koşuları `motor-farkli` sayılır.
+
+`sunucu/` klasöründe, bu sırayla:
+
+1. `npx wrangler@4 d1 execute hoook-skor --remote --file=goc/010-kosu.sql` (yalnız bir yeni tablo ekler, iki kez koşsa da olur)
+2. `npx wrangler@4 deploy` (yeni nesne sınıfı `Kosu`, geçiş etiketi `v3`)
+3. `/skor/saglik` yanıtında `"tablo":true` ve `"nesne":true` olmalı; `/tablo` ve `/oda/saglik` eskisi gibi.
+4. Kaydı gönderen istemci bundan **sonra** yayınlanır: eski Worker 2 KB'tan büyük gövdeyi reddeder, skor kaybolur.
+
+Kapatmak: `[vars]` içine `KOSU_SAY = "0"`. Test: `node tools/kosu-test.js`.
+
 ## Yerelde Worker
 
 Üretim ayarında (`wrangler.toml` → `KOKENLER`) yalnız yayındaki sayfa izinli. Yerel sayfa (`http://localhost:8766`) gerçek Worker'ın yanıtlarını okuyamaz. `npm run yerel` (`sunucu/`) kökeni komut satırından verir; `tools/sahte-sunucu.js` kendi listesini kullanır.

@@ -60,8 +60,9 @@ try {
   let ayni = true; for (let t = 1; t <= 60; t++) if (j(M.exports.kuyu(t)) !== j(YR.kuyu(t))) ayni = false; ok(ayni, 'yarış kuyuları (60 tohum) v0.99.111 ile aynı');
   const suzulsuz = k => k.replace(/\r\n/g, '\n').replace(/^ *K2_SUZUL_V: \d+,.*$/m, ''); // v0.99.130: yalnız süzülüş varsayılanı değişti (460 → 0)
   // v0.99.134: yarış kuyularının kendi sin/cos'u (TRIG) çıkarılınca kalanı aynı mı; davranış karşılaştırması tools/kayit-test.js'te
-  const trigsiz = s => s.replace(/  \/\/ Yarış kuyularının sin ve cos'u[^]*?\n  \}\)\(\);\n\n/, '').replace(/  \/\/ yaris \(yalnız def\.yaris kuyuları\).*\n/, '').replace('makeSwing(o, yaris) {', 'makeSwing(o) {').replace(/    if \(yaris === true\) o\.sw\.trig = TRIG;\n/, '')
-    .replace('var M = o.sw.trig || Math, th =', 'var th =').replace('makeSwing(o, def.yaris === true);', 'makeSwing(o);').replace(/    var M = s\.def\.yaris === true \? TRIG : Math;\n/, '').replace('var M = s.def.yaris === true ? TRIG : Math, a =', 'var a =').replace('TRIG: TRIG, ', '').replace(/\bM\.(sin|cos)\(/g, 'Math.$1(');
+  const trigsiz = s => s.replace(/  \/\/ Yarış kuyularının sin ve cos'u[^]*?\n  \}\)\(\);\n/, '').replace(/  \/\/ Görev 106-B: def\.trig[^]*?var UP_TAN = .*\n\n/, '').replace(/  \/\/ M: hesap işlevleri.*\n/, '')
+    .replace(/, (?:matOf\((?:s\.)?def\)|M)\)( \{|;|\))/g, ')$1').replace(/    if \(M === TRIG\) o\.\w+\.trig = TRIG;\n/g, '').replace('(o.cark.trig || Math).cos(', 'Math.cos(').replace('TRIG: TRIG, ', '').replace(/\bUP_TAN\b/g, 'Math.tan(CFG.UP_ANGLE * Math.PI / 180)')
+    .replace(/var M = (?:matOf\(s\.def\)|o\.\w+\.trig \|\| Math), /g, 'var ').replace(/ *var M = matOf\(s\.def\);\n/g, '').replace(/\bM\.(sin|cos)\(/g, 'Math.$1(');
   ok(suzulsuz(al('js/engine.js')) === suzulsuz(trigsiz(lf('js/engine.js'))), 'motor v0.99.111 ile aynı (süzülüş varsayılanı ve yarış sin/cos\'u dışında)');
 } catch (e) { atlanan++; console.log('atlandı: v0.99.111 karşılaştırması (git ya da etiket yok)'); }
 console.log(bad ? bad + ' hata / ' + say : 'Tamam: öğretim yolu, ' + say + ' denetim' + (atlanan ? ', ' + atlanan + ' atlandı' : ''));

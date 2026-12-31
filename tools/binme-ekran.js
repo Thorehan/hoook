@@ -117,7 +117,7 @@ const esikNe = y => y.pasif ? ESIK.pasif : y.f >= 24 || y.f >= 18.66 && y.k >= 7
 const BOZUK = `(()=>{const L=[],R=/undefined|\\bNaN\\b|\\bnull\\b|\\[object /,W=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
  for(let n;n=W.nextNode();){const t=n.nodeType===3,x=t?n.parentElement:n;if(x.closest('script,style')||!x.getClientRects().length)continue;const m=t?n.data:n.getAttribute('aria-label')||'';if(R.test(m))L.push(['bozuk metin',(x.id||x.className||x.tagName)+'',m.trim().slice(0,40)])}return JSON.stringify(L)})()`;
 // bir ekranın o anki hâli: ihlaller [tür, öğe, ölçü]
-async function olc(e, S, o) {
+async function olcBir(e, S, o) {
   if (o && o.once) await e(`document.getElementById('olcBild')||document.head.insertAdjacentHTML('beforeend','<style id="olcBild">#bildirim{display:none!important}</style>');1`); // ölçüm arasında gelen bildirim yazıyı örtmesin; bildirimlerin kendi bölümü var
   const r = JSON.parse(await e(`${OLC}(${JSON.stringify(o || {})})`)); await new Promise(z => setTimeout(z, 60));
   const al = async () => png(Buffer.from((await S('Page.captureScreenshot', { format: 'png' })).data, 'base64')), im = await al(); let gz = null;
@@ -126,6 +126,14 @@ async function olc(e, S, o) {
     if (k != null && k < s - .05) r.L.push([y.pasif ? 'karşıtlık (kilitli)' : 'karşıtlık', y.s, k.toFixed(1) + ' < ' + s + ' · ' + y.f + ' px']); }
   await e(GERI); r.L.push(...JSON.parse(await e(BOZUK)));
   const g = new Set(); return r.L.filter(x => { const a = x.join('|'); if (g.has(a)) return false; g.add(a); return true; });
+}
+// Karşıtlık bir anlık görüntüden okunur: bilgisayar yavaşken kart daha açılırken yakalanabilir. Eksik çıkarsa 0,7 sn sonra bütün ölçüm bir kez daha
+// yapılır; süren eksik hatadır, geçen eksik "geçici" diye yazılır (saklanmaz)
+async function olc(e, S, o) {
+  const K = x => /^karşıtlık/.test(x[0]), A = await olcBir(e, S, o); if (!A.some(K)) return A;
+  await new Promise(z => setTimeout(z, 700)); const B = await olcBir(e, S, o), surer = new Set(B.filter(K).map(x => x[1]));
+  for (const x of A) if (K(x) && !surer.has(x[1])) console.log('  geçici ' + x.join(' · '));
+  return A.filter(x => !K(x)).concat(B.filter(K));
 }
 // ---------- bildirimler: aynı anda gelebilenlerin hepsi birlikte tetiklenir ----------
 // Yağmur: görev, madalya, sezon kademesi, rekor, ışık, kademeli açılış, çevrimdışı, ad bildirimi sonucu; üstüne Hikâye kartı ve pencereler

@@ -25,7 +25,23 @@
     };
   }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-  function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  // Görev 106-B: kuyu her tarayıcıda aynı üretilsin. hypot: Chrome'un Math.hypot'uyla aynı adımlar (büyüğe bölüp toplama), sonuç bit bit aynı;
+  // atan2Der: iki yönün açısı (derece), yalnız + − × ÷. İkisi de tarayıcının kendi hesabını kullanmaz.
+  function hypot(a, b) {
+    a = Math.abs(a); b = Math.abs(b); var m = a > b ? a : b; if (!(m > 0)) return m;
+    var n = a / m, t = n * n; n = b / m; return Math.sqrt(t + n * n) * m;
+  }
+  function atan2Der(y, x) {
+    var a = Math.abs(y), b = Math.abs(x), ters = a > b, z = Math.max(a, b) ? Math.min(a, b) / Math.max(a, b) : 0, ek = z > 0.4142135623730951, w, r = 0, i;
+    if (ek) z = (z - 1) / (z + 1);
+    w = z * z; for (i = 41; i > 0; i -= 2) r = 1 / i - w * r;
+    r = r * z * 57.29577951308232 + (ek ? 45 : 0); if (ters) r = 90 - r; if (x < 0) r = 180 - r;
+    return y < 0 ? -r : r;
+  }
+  // −75°…75°, 15° arayla sin ve cos (sarkaç payı denetimi)
+  var YAY_SIN = [-0.9659258262890683, -0.8660254037844386, -0.7071067811865475, -0.49999999999999994, -0.25881904510252074, 0, 0.25881904510252074, 0.49999999999999994, 0.7071067811865475, 0.8660254037844386, 0.9659258262890683];
+  var YAY_COS = [0.25881904510252074, 0.5000000000000001, 0.7071067811865476, 0.8660254037844387, 0.9659258262890683, 1, 0.9659258262890683, 0.8660254037844387, 0.7071067811865476, 0.5000000000000001, 0.25881904510252074];
+  function dist(a, b) { return hypot(a.x - b.x, a.y - b.y); }
   function lerp(a, b, t) { return a + (b - a) * t; }
 
   // Düğümün tutunma noktası ve oyuncunun asılı kalacağı yaklaşık yer
@@ -59,14 +75,14 @@
     for (var i = 0; i <= 24; i++) {
       var t = i / 24, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
       var cx = clamp(x, rc.x, rc.x + rc.w), cy = clamp(y, rc.y, rc.y + rc.h);
-      var d = Math.hypot(x - cx, y - cy);
+      var d = hypot(x - cx, y - cy);
       if (d < best) best = d;
     }
     return best;
   }
   function rectPointDist(rc, p) {
     var cx = clamp(p.x, rc.x, rc.x + rc.w), cy = clamp(p.y, rc.y, rc.y + rc.h);
-    return Math.hypot(p.x - cx, p.y - cy);
+    return hypot(p.x - cx, p.y - cy);
   }
 
   // Ana yol: önceki asılma noktasından sonraki tutunma noktasına giden parçalar. Akışla oynayan
@@ -91,9 +107,9 @@
       // sarkaç payı: halkanın altında ip boyu kadar savrulma yayı
       if (rc.type === 'k') {
         for (var th = -75; th <= 75; th += 15) {
-          var rad = th * Math.PI / 180;
+          var ts = YAY_SIN[(th + 75) / 15], tc = YAY_COS[(th + 75) / 15];
           for (var L = 60; L <= 150; L += 45) {
-            if (rectPointDist(rc, { x: a.x + Math.sin(rad) * L, y: a.y + Math.cos(rad) * L }) < 26) return false;
+            if (rectPointDist(rc, { x: a.x + ts * L, y: a.y + tc * L }) < 26) return false;
           }
         }
       }
@@ -154,7 +170,7 @@
       if (d1 < 120 || d1 > REACH) continue;
       if (dist(c, t) < 80) continue;
       if (next && dist({ x: c.x, y: c.y + MIN }, next) > REACH - 8) continue;
-      var crowded = rings.some(function (rg) { return Math.hypot(rg.x - c.x, rg.y - c.y) < 70; });
+      var crowded = rings.some(function (rg) { return hypot(rg.x - c.x, rg.y - c.y) < 70; });
       if (crowded) continue;
       return { x: Math.round(c.x), y: Math.round(c.y) };
     }
@@ -168,7 +184,7 @@
   var GATE_FR = 0.4;
   function gateOn(from, to, rings) {
     var g = { x: Math.round(lerp(from.x, to.x, GATE_FR)), y: Math.round(lerp(from.y, to.y, GATE_FR)) };
-    if (rings.some(function (rg) { return Math.hypot(rg.x - g.x, rg.y - g.y) < 50; })) return null;
+    if (rings.some(function (rg) { return hypot(rg.x - g.x, rg.y - g.y) < 50; })) return null;
     return g;
   }
 
@@ -189,7 +205,7 @@
   // (dikeyden en çok 40°). Karar noktası olmayan halkalar, en az 4 adım arayla; rastgele sayı kullanmaz.
   var YAY_GAP = 4;
   function yayAngle(from, to) {
-    var a = Math.atan2(to.x - from.x, from.y - to.y) * 180 / Math.PI;
+    var a = atan2Der(to.x - from.x, from.y - to.y);
     return Math.round(clamp(a, -40, 40));
   }
 
@@ -236,7 +252,7 @@
       return s.rope && s.rope.ref === g1 ? s : null;
     }
     function bul(s) { for (var q = 0; q < s.rings.length; q++) { var g = s.rings[q]; if (g.x === b2.x && g.y === b2.y) return g; } return null; }
-    function menzil(s, g) { return Math.hypot(g.x - s.p.x, g.y - s.p.y) <= C.HOOK_MAX - 6 && E.reachable(s, { x: g.x, y: g.y, kind: 'ring', ref: g }, E.currentIgnore(s)); }
+    function menzil(s, g) { return hypot(g.x - s.p.x, g.y - s.p.y) <= C.HOOK_MAX - 6 && E.reachable(s, { x: g.x, y: g.y, kind: 'ring', ref: g }, E.currentIgnore(s)); }
     var s = sahne(); if (!s) return false;
     var g2 = bul(s);
     for (var t = 0; t < 240; t++) { E.step(s); if (s.rope && s.rope.len <= C.MIN_LEN + 0.5 && menzil(s, g2)) return false; }
@@ -254,7 +270,7 @@
   }
   function noktaHat(p, a, b) {
     var dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1, t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / L, 0, 1);
-    return Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t));
+    return hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t));
   }
   // hatlar: ana yolun ve alternatif yolların kanca hatları; ayrım halkaları bunların üstüne düşüp kancayı kesmesin
   function hattaMi(c, hatlar) { return hatlar.some(function (h) { return noktaHat(c, h[0], h[1]) < 40; }); }
@@ -283,7 +299,7 @@
         if (dist({ x: c.x, y: c.y + MIN }, tk) > REACH - 8) continue; // ana yola bağlansın
         if (dist(c, tk) < 90) continue;
         if (hattaMi(c, hatlar)) continue;
-        if (all.some(function (rg) { return Math.hypot(rg.x - c.x, rg.y - c.y) < (rg.sarkac ? 150 : 70); })) continue; // sarkaç salınır: geniş pay
+        if (all.some(function (rg) { return hypot(rg.x - c.x, rg.y - c.y) < (rg.sarkac ? 150 : 70); })) continue; // sarkaç salınır: geniş pay
         var puan = Math.abs(c.y - onceki.y);
         if (!best || puan < best.puan) best = { x: Math.round(c.x), y: Math.round(c.y), puan: puan };
       }
@@ -477,9 +493,9 @@
     if (!E) return false;
     var C = E.CFG;
     function run(s, sec, until) { for (var n = 0, m = Math.round(sec / C.DT); n < m && s.status === 'play'; n++) { E.step(s); if (until && until()) return; } }
-    function hiz(p) { return Math.hypot(p.x - p.px, p.y - p.py) / C.DT; }
+    function hiz(p) { return hypot(p.x - p.px, p.y - p.py) / C.DT; }
     function halka(s, x, y) { for (var q = 0; q < s.rings.length; q++) { var g = s.rings[q]; if ((g.sw ? g.sw.px === x && Math.abs(g.sw.py + C.SARKAC_L - y) < 1 : g.x === x && g.y === y)) return g; } return null; }
-    function menzil(s, g) { return Math.hypot(g.x - s.p.x, g.y - s.p.y) <= C.HOOK_MAX - 6 && E.reachable(s, { x: g.x, y: g.y, kind: 'ring', ref: g }, E.currentIgnore(s)); }
+    function menzil(s, g) { return hypot(g.x - s.p.x, g.y - s.p.y) <= C.HOOK_MAX - 6 && E.reachable(s, { x: g.x, y: g.y, kind: 'ring', ref: g }, E.currentIgnore(s)); }
     function bas(s, x, y) {
       var g = halka(s, x, y);
       if (g && g.sw) for (var q = 0; q < 400 && s.status === 'play' && !menzil(s, g); q++) E.step(s);
@@ -554,7 +570,7 @@
   // ayar.cark (v0.70): döner çark da çıkar (her 11 ana halkada en çok bir; aynı tarihlerden). Motor çarkı ilk adımda kurar.
   // ayar.akinti (v0.71): akıntı sütunu da çıkar (her 13 düğümde en çok bir; aynı tarihlerden).
   var KOR_ARA = 7, CARK_ARA = 11, CARK_R = 50, AKINTI_ARA = 13;
-  function akintiUzak(a, x, y) { var dx = Math.max(a.x - x, 0, x - (a.x + a.w)), dy = Math.max(a.y - y, 0, y - (a.y + a.h)); return Math.hypot(dx, dy); }
+  function akintiUzak(a, x, y) { var dx = Math.max(a.x - x, 0, x - (a.x + a.w)), dy = Math.max(a.y - y, 0, y - (a.y + a.h)); return hypot(dx, dy); }
   function createEndless(seed, kural, ayar) {
     var r = rng(seed >>> 0), korAcik = !!(ayar && ayar.kor), carkAcik = !!(ayar && ayar.cark), akintiAcik = !!(ayar && ayar.akinti);
     var sarkitAcik = !!(kural && kural.id === 'sarkit'); // v0.99.21: rastgele sayı çekmez
@@ -610,7 +626,7 @@
       if (Math.abs(c - st.lastDal) < 3 || (st.lastZincir != null && c >= st.lastZincir - 1 && c <= st.lastZincir + 3)) return;
       var a = hangOf(nd[c - 1]), b = target(nd[c]);
       var p = { x: Math.round(lerp(a.x, b.x, 0.55)), y: Math.round(lerp(a.y, b.y, 0.55)) };
-      if (s.rings.some(function (g) { return Math.hypot(g.x - p.x, g.y - p.y) < 50; })) return;
+      if (s.rings.some(function (g) { return hypot(g.x - p.x, g.y - p.y) < 50; })) return;
       st.gucN = (st.gucN || 0) + 1;
       var tur = GUC_SIRA[(st.gucN - 1) % GUC_SIRA.length];
       s.gucler.push({ x: p.x, y: p.y, tur: tur, got: false });
@@ -629,7 +645,7 @@
           var tj = target(nd[j]);
           var rg = nd[j].kind === 'ring' ? s.rings.filter(function (g) { return g.x === tj.x && g.y === tj.y; })[0] : null;
           if (!rg || rg.yay != null || rg.sarkac || rg.sw || rg.kor || rg.carkKur || rg.cark || rg.kapi || rg.ff || rg.hiz || rg.gecit || rg.cikis || rg.firlat || rg.sarkit || rg.zincir != null) return;
-          if (s.rings.some(function (g) { return (g.ff || g.hiz || g.firlat || g.gecit) && Math.hypot(g.x - rg.x, g.y - rg.y) < 140; })) return;
+          if (s.rings.some(function (g) { return (g.ff || g.hiz || g.firlat || g.gecit) && hypot(g.x - rg.x, g.y - rg.y) < 140; })) return;
           noktalar.push(rg);
         }
         st.zincirN = (st.zincirN || 0) + 1;
@@ -640,7 +656,7 @@
       for (var j = c; j < c + 3; j++) {
         var a = hangOf(nd[j - 1]), b = target(nd[j]);
         var p = { x: Math.round(lerp(a.x, b.x, 0.5)), y: Math.round(lerp(a.y, b.y, 0.5)) };
-        if (s.rings.some(function (g) { return Math.hypot(g.x - p.x, g.y - p.y) < 45; })) return;
+        if (s.rings.some(function (g) { return hypot(g.x - p.x, g.y - p.y) < 45; })) return;
         noktalar.push(p);
       }
       st.zincirN = (st.zincirN || 0) + 1;
@@ -678,10 +694,10 @@
       [-90, 90, -120, 120].forEach(function (ox) { dene.push({ x: t.x + ox, y: t.y + 10 }); });
       [30, 330].forEach(function (wx) { [0, 30, -30, 60, 90].forEach(function (oy) { dene.push({ x: wx, y: t.y + oy, duvar: true }); }); });
       for (var i = 0; i < dene.length; i++) {
-        var g = { x: Math.round(dene[i].x), y: Math.round(dene[i].y) }, d = Math.hypot(g.x - from.x, g.y - from.y);
+        var g = { x: Math.round(dene[i].x), y: Math.round(dene[i].y) }, d = hypot(g.x - from.x, g.y - from.y);
         if (g.x < (dene[i].duvar ? 24 : 40) || g.x > (dene[i].duvar ? 336 : 320) || d < 150 || d > REACH - 20) continue;
-        if (s.rings.some(function (o) { var ox = o.sw ? o.sw.px : o.cark ? o.cark.cx : o.x, oy = o.sw ? o.sw.py + 100 : o.cark ? o.cark.cy : o.y; return Math.hypot(ox - g.x, oy - g.y) < (o.cark || o.carkKur ? 100 : 60); })) continue;
-        if (s.fireflies.some(function (o) { return Math.hypot(o.x - g.x, o.y - g.y) < 50; })) continue;
+        if (s.rings.some(function (o) { var ox = o.sw ? o.sw.px : o.cark ? o.cark.cx : o.x, oy = o.sw ? o.sw.py + 100 : o.cark ? o.cark.cy : o.y; return hypot(ox - g.x, oy - g.y) < (o.cark || o.carkKur ? 100 : 60); })) continue;
+        if (s.fireflies.some(function (o) { return hypot(o.x - g.x, o.y - g.y) < 50; })) continue;
         s.rings.push(g);
         if (makaraYap(s, g, c)) { g.yan = true; st.makaraYan = (st.makaraYan || 0) + 1; return true; }
         s.rings.pop();
@@ -697,7 +713,7 @@
           || (s.gucler || []).some(function (o) { return Math.abs(o.x - g.x) < 50 && o.y > ust - 50 && o.y < g.y; })
           || s.fireflies.some(function (o) { return !o.ring && Math.abs(o.x - g.x) < 50 && o.y > ust - 50 && o.y < g.y; });
         if (dolu) continue;
-        var sonra = s.rings.some(function (o) { return !o.sw && o.y < ust - 40 && Math.hypot(o.x - g.x, o.y - ust) <= REACH - 40; });
+        var sonra = s.rings.some(function (o) { return !o.sw && o.y < ust - 40 && hypot(o.x - g.x, o.y - ust) <= REACH - 40; });
         if (!sonra) continue;
         g.makara = { alt: g.y, ust: ust, v: 0, pencere: false, pay: 0 }; g.hiz = false;
         st.lastMakara = c; st.makaraN = (st.makaraN || 0) + 1;
@@ -807,7 +823,7 @@
           st.prevRing.kor = true; st.lastKor = kPrev; // kor halka: sonraki halka sarkaç olmaz (yukarıdaki koşul)
         } else if (carkAcik && st.prevRing && !altNow && !st.altPrev && !portalHere && kPrev >= 10 && kPrev - st.lastCark >= CARK_ARA && st.lastSw !== kPrev - 1
           && st.prevRing.x >= 70 && st.prevRing.x <= 290 && dist({ x: st.prevRing.x, y: st.prevRing.y - CARK_R + MIN }, t) <= REACH - 10
-          && !s.rings.some(function (rg) { return rg !== st.prevRing && Math.hypot(rg.x - st.prevRing.x, rg.y - st.prevRing.y) < CARK_R + 34; })
+          && !s.rings.some(function (rg) { return rg !== st.prevRing && hypot(rg.x - st.prevRing.x, rg.y - st.prevRing.y) < CARK_R + 34; })
           && !(s.akintilar || []).some(function (a) { return akintiUzak(a, st.prevRing.x, st.prevRing.y) < CARK_R + 24; })) {
           st.prevRing.carkKur = (st.prevRing.x + st.prevRing.y) % 2 ? 1 : -1; st.lastCark = kPrev; // döner çark: motor ilk adımda üç halkayı kurar
         }
@@ -1223,7 +1239,7 @@
     });
     // ateşböceği zinciri (v0.61): üç ardışık kanca hattının ortasında parlak ateşböcekleri; akış kopmadan toplanınca sayılır
     var zincirler = [], zN = 0, gucler = [];
-    function bos(p, pay) { return !tumHalkalar().some(function (g) { return Math.hypot(g.x - p.x, g.y - p.y) < pay; }) && !zincirler.some(function (z) { return Math.hypot(z[0] - p.x, z[1] - p.y) < pay; }) && !gucler.some(function (z) { return Math.hypot(z[0] - p.x, z[1] - p.y) < pay; }); }
+    function bos(p, pay) { return !tumHalkalar().some(function (g) { return hypot(g.x - p.x, g.y - p.y) < pay; }) && !zincirler.some(function (z) { return hypot(z[0] - p.x, z[1] - p.y) < pay; }) && !gucler.some(function (z) { return hypot(z[0] - p.x, z[1] - p.y) < pay; }); }
     bolmeler.forEach(function (bm) {
       // v0.99.29 (Törehan 05/12: "sıralı ateşböceği dizilimleri aşırı zor toplanıyor ya da toplanamıyor"): zincir artık
       // kanca hattının ortasında değil, ana yolun üç ardışık düz halkasının üstünde. Oyuncu o halkalara zaten tutunur;
@@ -1275,8 +1291,8 @@
         var once = nodes[j - 1].kind === 'ring' ? halkaNesne(nodes[j - 1]) : null, sonra = nodes[j + 1].kind === 'ring' ? halkaNesne(nodes[j + 1]) : null;
         if ((once && (once.sarkac || once.cark)) || (sonra && (sonra.sarkac || sonra.yay != null || sonra.kor))) return false;
         var c = { x: o.x, y: o.y };
-        if (tumHalkalar().some(function (g) { return g !== o && !(g.x === o.x && g.y === o.y) && Math.hypot(g.x - c.x, g.y - c.y) < CR + 34; })) return false;
-        if (zincirler.some(function (z) { return Math.hypot(z[0] - c.x, z[1] - c.y) < CR + 30; }) || gucler.some(function (z) { return Math.hypot(z[0] - c.x, z[1] - c.y) < CR + 30; })) return false;
+        if (tumHalkalar().some(function (g) { return g !== o && !(g.x === o.x && g.y === o.y) && hypot(g.x - c.x, g.y - c.y) < CR + 34; })) return false;
+        if (zincirler.some(function (z) { return hypot(z[0] - c.x, z[1] - c.y) < CR + 30; }) || gucler.some(function (z) { return hypot(z[0] - c.x, z[1] - c.y) < CR + 30; })) return false;
         o.cark = (o.x + o.y) % 2 ? 1 : -1; carklar.push(j); return true;
       });
     });
@@ -1284,7 +1300,7 @@
     // yukarısına); akışla o halkadan bırakan atılmadan süzülür, iki halkayı atlar (kestirme). Çarkların
     // çevresinden ve başka sütundan uzak. Rastgele sayı çekmez ve en son eklenir: mevcut yerleşim değişmez.
     var AW = 80, akintilar = [];
-    function rectUzak(rx, ry, rw, rh, px, py) { var dx = Math.max(rx - px, 0, px - (rx + rw)), dy = Math.max(ry - py, 0, py - (ry + rh)); return Math.hypot(dx, dy); }
+    function rectUzak(rx, ry, rw, rh, px, py) { var dx = Math.max(rx - px, 0, px - (rx + rw)), dy = Math.max(ry - py, 0, py - (ry + rh)); return hypot(dx, dy); }
     bolmeler.forEach(function (bm) {
       dagit(bm, bm.B.akinti || 0, 4, function (j) {
         for (var q = j; q <= j + 3; q++) if (!nodes[q] || nodes[q].makara || nodes[q].fener || nodes[q].kutu || portalAt[q]) return false;
@@ -1360,7 +1376,28 @@
     }, ek);
   }
 
-  var api = { AYNA_BOLGE: AYNA_BOLGE, KARANLIK_BOLGE: KARANLIK_BOLGE, createBolum: createBolum, createKisa: createKisa, createKisaIkinci: createKisaIkinci, HAFTALIK_SU: HAFTALIK_SU, createHaftalik: createHaftalik, ENDLESS_WATER: { base: 38, perM: 0.3, perS: 0, cap: 300 }, createLevel: createLevel, bolumSuyu: bolumSuyu, createEndless: createEndless, KURALLAR: KURALLAR, KURAL_SARKIT: KURAL_SARKIT, ZINCIR_AYAR: ZINCIR_AYAR, gunKurali: gunKurali, target: target, hangOf: hangOf, ffAlternative: ffAlternative, rng: rng };
+  // ---------- sıralama kuyuları (Görev 106-B) ----------
+  // Günlük (g) ve Haftalık (h) kuyusu: tohum tarihten, yenilikler TAHTA_GUN'deki günden itibaren (haftalıkta o pazartesi başlayan haftadan);
+  // önceki günlerin kuyusu ve puanı değişmez. Oyun (js/game.js) ve skor sunucusu (koşuyu yeniden oynatır) aynı işlevi kullanır.
+  //   kor: kor halka, döner çark, akıntı (v0.69–0.71) · zincir: parlak zincir (v0.99.30) · makara: yalnız Günlük (v0.99.59)
+  //   halka: halka ustalığı puana katılır (v0.90) · tampon: giriş tamponu basılan yanı saklar (v0.99.50)
+  //   trig: açı hesabı her tarayıcıda aynı (js/engine.js → matOf); kuyu yerleşimi aynı, koşu sunucuda birebir oynatılabilir
+  var TAHTA_GUN = {
+    g: { kor: '2026-11-24', zincir: '2026-12-06', makara: '2026-12-08', halka: '2026-11-26', tampon: '2026-12-07', trig: '2027-01-04' },
+    h: { kor: '2026-11-30', zincir: '2026-12-07', makara: null, halka: '2026-11-30', tampon: '2026-12-07', trig: '2027-01-04' }
+  };
+  var MAKARA_ARA_GUNLUK = 10; // v0.99.57: Günlük'te makara deneme aralığı (düğüm; ölçüm tools/makara-mod-olcum.js)
+  function tahtaTohum(tur, key) { var m = (tur === 'h' ? 'kuyu-haftalik-' : 'kuyu-gunluk-') + key, h = 2166136261 >>> 0; for (var i = 0; i < m.length; i++) { h ^= m.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
+  // o.seed: meydan okuma (tohum bağlantıdan, günün kuralı yok) · o.makara === false: makara kapalı (?makara=0)
+  function tahtaKuyu(tur, key, o) {
+    o = o || {}; var B = TAHTA_GUN[tur], y = key >= B.kor, md = o.seed != null, seed = md ? o.seed : tahtaTohum(tur, key);
+    var A = { kor: y, cark: y, akinti: y, zincirHalka: key >= B.zincir, makara: o.makara !== false && !!B.makara && key >= B.makara, makaraAra: MAKARA_ARA_GUNLUK };
+    var d = tur === 'h' ? createHaftalik(seed, A) : createEndless(seed, md ? null : gunKurali(key), A);
+    d.halkaUstalik = key >= B.halka; if (key < B.tampon) d.tamponEski = true; d.trig = key >= B.trig;
+    return d;
+  }
+
+  var api = { TAHTA_GUN: TAHTA_GUN, tahtaTohum: tahtaTohum, tahtaKuyu: tahtaKuyu, MAKARA_ARA_GUNLUK: MAKARA_ARA_GUNLUK, AYNA_BOLGE: AYNA_BOLGE, KARANLIK_BOLGE: KARANLIK_BOLGE, createBolum: createBolum, createKisa: createKisa, createKisaIkinci: createKisaIkinci, HAFTALIK_SU: HAFTALIK_SU, createHaftalik: createHaftalik, ENDLESS_WATER: { base: 38, perM: 0.3, perS: 0, cap: 300 }, createLevel: createLevel, bolumSuyu: bolumSuyu, createEndless: createEndless, KURALLAR: KURALLAR, KURAL_SARKIT: KURAL_SARKIT, ZINCIR_AYAR: ZINCIR_AYAR, gunKurali: gunKurali, target: target, hangOf: hangOf, ffAlternative: ffAlternative, rng: rng };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KuyuGen = api;
 })(typeof window !== 'undefined' ? window : this);
