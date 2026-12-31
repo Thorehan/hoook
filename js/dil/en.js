@@ -2102,6 +2102,7 @@
     'Bu bölüm {n} geçilince açılır': 'This level opens after level {n}',
     '{a} / {b} altın': '{a} / {b} gold',
     'Sıralama nasıl işler': 'How the leaderboard works',
+    'Ahşaba çarp: yukarı zıplarsın.': 'Hit the wood to bounce up.',
     'İnternet yok. Puanların bu cihazda durur; bağlantı gelince sıralama açılır.': 'No internet. Your scores stay on this device; the leaderboard opens when you are back online.'
   });
 })(typeof window !== 'undefined' ? window : this);

@@ -29,9 +29,11 @@
   // v0.99.92 (Görev 26): ilk bölge pilotu (?pilot=1, js/pilot.js). Pilot kendi kaydında ('kuyu.pilot') yeni bir oyuncu gibi başlar;
   // gerçek kayda ('kuyu.v2'), hayalete ve cüzdana dokunmaz. Kayıt taşımaları pilotta çalışmaz (hikayeV en günceliyle başlar).
   var PILOT = window.KuyuPilot && window.KuyuPilot.ACIK ? window.KuyuPilot : null;
+  var P2 = window.KuyuPilot2 && window.KuyuPilot2.ACIK ? window.KuyuPilot2 : null; // Görev 109 (?pilot2=1, js/pilot2.js): PILOT'un yerine geçer; sekme adımı ve eğimli tahta
+  function motorAdim() { if (P2) P2.adim(E, sim); else E.step(sim); }
   var KEY = PILOT ? PILOT.ANAHTAR : 'kuyu.v2', ASIL_KEY = KEY;
   if (K2D) {
-    KEY = PILOT ? 'kuyu.kanca2.pilot' : 'kuyu.kanca2';
+    KEY = P2 ? 'kuyu.kanca2.pilot2' : PILOT ? 'kuyu.kanca2.pilot' : 'kuyu.kanca2';
     try { if (!localStorage.getItem(KEY) && localStorage.getItem(ASIL_KEY)) localStorage.setItem(KEY, localStorage.getItem(ASIL_KEY)); } catch (e) {}
   }
   var save = { best: {}, last: 1, mute: false, haptics: true, endless: { score: 0, meters: 0, combo: 0 }, maxLevel: 1, profile: null, stats: { maxSpeed: 0, bestReward: 0 }, seen: {} };
@@ -671,7 +673,7 @@
   // Sıralı ilerleme (v0.94, İstişare 7 Faz 1): bölüm açıksa geçilmiştir ya da önceki bölüm geçilmiştir (1. bölüm hep açık).
   // Bölüm atlama yok; kilitli bölüme her girişte (harita, liste, bağlantı) sıradaki bölüm açılır.
   function acikMi(n) {
-    n = Math.floor(n) || 1; if (n <= 1) return true; var b = save.best || {};
+    n = Math.floor(n) || 1; if (n <= 1 || (P2 && n <= P2.HEPSI)) return true; var b = save.best || {};
     if (sarnicMi(n)) return sarnicAcik() && (n === SARNIC_ILK || !!(b[n] && b[n].done) || !!(b[n - 1] && b[n - 1].done)); // v0.99.51: Sarnıç kendi içinde sıralı, 83'ten sonra
     if (PILOT && !(b[n] && b[n].done) && pilotKapiEksik(n) > 0) return false; // v0.99.92: pilotun yıldız kapısı (sıralı ilerlemeye ek)
     return !!(b[n] && b[n].done) || !!(b[n - 1] && b[n - 1].done);
@@ -1622,6 +1624,9 @@
         dalga(e.x2, e.y2, 'rgb(' + GECIT_COL + ')', 46, 10, 0.35, 4); dalga(e.x, e.y, 'rgb(' + GECIT_COL + ')', 10, 40, 0.3, 3);
         trail = [];
       }
+      else if (e.type === 'sekme') { // Görev 109: kısa tahta/taş tıkırtısı ve üç dört kıvılcım; sarsıntı ve yazı yok
+        tone(e.tahta ? 300 : 210, 0.1, 'triangle', 0.05, e.tahta ? 460 : 250); buzz(8); burst(e.x - e.yon * 8, e.y, 4, e.tahta ? COL.ahsap : 'rgba(214,226,222,0.8)', 90, 0.28, 200);
+      }
       else if (e.type === 'yay') {
         tone(220, 0.22, 'triangle', 0.08, 880); buzz(18); shake = Math.max(shake, 3);
         burst(e.x, e.y, 12, 'rgb(' + YAY_COL + ')', 200, 0.45, 300); floatText(e.x, e.y - 22, 'YAY!', 'rgb(' + YAY_COL + ')', 17); dalga(e.x, e.y, 'rgb(' + YAY_COL + ')', 10, 38, 0.3, 3);
@@ -1719,6 +1724,36 @@
     }
   }
 
+  // Görev 109 pilotu: eğimli tahta. İnce tahta, iki ucunda küçük çivi; vurulunca kısa süre açılır (hareket ve büyüme yok)
+  // Eğimli tahta (Görev 109): duvar panelinden ayrılsın ve "sektirir" diye okunsun: ince bir sırtlığa iki yayla bağlı tahta, sekilen yüzünde sakin bir ışık çizgisi.
+  // Kendiliğinden hareket etmez; yalnız çarpınca 0,25 sn içeri esner.
+  function drawEgik(vh) {
+    (sim.def.egik || []).forEach(function (e) {
+      if (e[1] < cam - 50 || e[1] > cam + vh + 50) return;
+      var u = P2.uclar(e), v = sim.sek && sim.sek.son === e ? Math.max(0, 1 - (sim.t - sim.sek.t) / 0.25) : 0;
+      var dx = u[2] - u[0], dy = u[3] - u[1], b = Math.hypot(dx, dy), nx = -dy / b, ny = dx / b; if (nx * e[2] < 0) { nx = -nx; ny = -ny; } // n: sekilen yüzün yönü
+      var es = -4 * v; function cz(renk, w, o, a, z) { ctx.strokeStyle = renk; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(u[0] + dx * a + nx * o, u[1] + dy * a + ny * o); ctx.lineTo(u[0] + dx * z + nx * o, u[1] + dy * z + ny * o); ctx.stroke(); }
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      cz(COL.ahsapKoyu, 4, -14, 0.1, 0.9);
+      ctx.strokeStyle = 'rgba(214,226,222,0.75)'; ctx.lineWidth = 1.6;
+      [0.24, 0.76].forEach(function (k) { ctx.beginPath(); for (var m = 0; m <= 6; m++) { var o = -13 + (9 + es) * m / 6, y = k * b + (m === 0 || m === 6 ? 0 : m % 2 ? 4 : -4); ctx[m ? 'lineTo' : 'moveTo'](u[0] + dx / b * y + nx * o, u[1] + dy / b * y + ny * o); } ctx.stroke(); });
+      cz(COL.ahsapKoyu, 11, es, 0, 1); cz(COL.ahsap, 8, es, 0, 1);
+      ctx.globalAlpha = 0.55 + 0.45 * v; cz(COL.atesbocegi, 2, es + 4.5, 0.04, 0.96); ctx.globalAlpha = 1;
+      ctx.restore();
+    });
+  }
+  // Duvar paneli "sektirir" işareti (Görev 109): yüzünde sakin bir ışık çizgisi ve iki ince yukarı ok. Kendiliğinden hareket etmez; çarpınca 0,3 sn parlar.
+  function drawPanelSek(vh) {
+    sim.rects.forEach(function (r) {
+      if (r.type !== 'w' || r.wall || r.h <= r.w || r.y > cam + vh + 10 || r.y + r.h < cam - 10) return;
+      var sol = r.x < CFG.W / 2, x = sol ? r.x + r.w : r.x, y = r.y + r.h / 2, n = sol ? 1 : -1, v = sim.sek && sim.sek.son === r ? Math.max(0, 1 - (sim.t - sim.sek.t) / 0.3) : 0;
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = COL.atesbocegi;
+      ctx.globalAlpha = 0.6 + 0.4 * v; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + n * 1.5, r.y + 5); ctx.lineTo(x + n * 1.5, r.y + r.h - 5); ctx.stroke();
+      ctx.globalAlpha = 0.5 + 0.5 * v; ctx.lineWidth = 1.8;
+      [-5, 7].forEach(function (o) { ctx.beginPath(); ctx.moveTo(x + n * 6, y + o + 5); ctx.lineTo(x + n * 11, y + o); ctx.lineTo(x + n * 16, y + o + 5); ctx.stroke(); });
+      ctx.restore();
+    });
+  }
   function drawRect(r) {
     var vh = viewH / K;
     var RB = BOLGELER[bolgeY(r.wall ? cam + vh / 2 : r.y)];
@@ -3336,6 +3371,7 @@
     drawBitis(t);
     var vh = viewH / K;
     for (var i = 0; i < sim.rects.length; i++) drawRect(sim.rects[i]);
+    if (P2) { drawEgik(vh); drawPanelSek(vh); }
     sim.buttons.forEach(drawButton);
     if (HIS) { hizGuncelle(dt); drawHizCizgi(); } // halkaların ve işaretlerin arkasında
     drawAkintilar(t, vh);
@@ -3644,7 +3680,7 @@
     else if (sim.status === 'play') {
       acc += dt * zamanOlcek(dt);
       var n = 0;
-      while (acc >= CFG.DT && n < 8) { E.step(sim); if (kosu) kosu.adim(); acc -= CFG.DT; n++; if (sim.status !== 'play') break; }
+      while (acc >= CFG.DT && n < 8) { motorAdim(); if (kosu) kosu.adim(); acc -= CFG.DT; n++; if (sim.status !== 'play') break; }
       if (n === 8) acc = 0;
       if (bekleyen) bekleyeniAt();
       if (HY) HY.ornekle(hayaletKayit, sim);
@@ -5907,7 +5943,7 @@
     // test: döngü durmuşken (gizli panel) motoru n adım ilerletip bir kare çizer. t gerçek saatle (performance.now() ve sonrası) verilmeli: ileri bir t, gerçek döngüde eksi dt verir ve kamerayı bozar
     kare: function (n, t) {
       if (mode === 'kapisma' && kap && kap.faz === 'mac') { for (var j = 0; j < (n || 0) && !kap.mac.bitti; j++) kap.mac.adim(); kap.sonT = kap.mac.bitti ? 9 : 0; if (kap.mac.bitti && !resultShown) kapSonuc(); }
-      else for (var i = 0; i < (n || 0) && sim.status === 'play'; i++) { E.step(sim); if (kosu) kosu.adim(); }
+      else for (var i = 0; i < (n || 0) && sim.status === 'play'; i++) { motorAdim(); if (kosu) kosu.adim(); }
       lastT = t || lastT; handleEvents(); if (!paused && mode !== 'kapisma') etiketKare(); kameraIlerlet(1 / 60); render(t || lastT, 1 / 60); updateHud(); },
     kapisma: function () { return kap; },
     gecis: function () { return gecis; }, // v0.99.74 test: OYNA geçişinin durumu

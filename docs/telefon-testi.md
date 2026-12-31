@@ -495,6 +495,13 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
+## 171. Pilot 2: ahşap panele çarp, zıpla (v0.99.215, 5 dk)
+Bağlantı: https://thorehan.github.io/hoook/?pilot2=1 (kendi kaydın değişmez; ilk 10 bölüm açık)
+- [ ] 1. bölüm: sol duvardaki ahşap panele, sağındaki halkadan erken bırakıp basmadan uç. Çarpıp yukarı zıplıyor musun? Açı artık doğal mı?
+- [ ] 4, 5, 6 ve 9: panelden sekince basmadan bekle, karşı duvardaki panele de çarpıyor musun? Duvardan duvara çıkmak hoş mu?
+- [ ] Panele bakınca "buraya çarpılır" diye anlaşılıyor mu (ışık çizgisi ve iki küçük ok)?
+- [ ] 2, 6, 8 ve 10'da ortada bir de yaylı eğik tahta var. Panel mi, tahta mı, ikisi mi kalsın?
+
 ## 170. Bölüm ağacındaki adım (v0.99.207, 1 dk)
 - [ ] Bir bölümü bitirip "sıradaki"ye bas: Çıra'nın ağaçta yeni halkaya atladığı rahat görülüyor mu, bekletiyor mu?
 - [ ] Aynı anda ağaca dokun: bölüm hemen başlıyor mu?

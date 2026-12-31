@@ -198,7 +198,7 @@ ok(C.K2_BEKLE_SN === 0.08 && C.K2_YAKIN_V === C.NEAR_V && C.K2_YUKARI === 30 && 
   ok(istek.length === 0, 'hiç istek çıkmadı (' + istek.length + ')'); ok(JSON.stringify(kasa) === once, 'bekleyen ölçüm kuyruğuna ve deneme kaydına yazılmadı');
   delete process.env.KANCA; ok(O.acik() && O.olcumAcik(), 'kapalıyken online bugünkü gibi açık'); await red(O.tablo('g-2026-12-15', 10)); ok(istek.length === 1, 'kapalıyken istek çıkar (yakalandı): kilit denetimi boşuna değil');
   const g = lf('js/game.js'), od = lf('js/oda.js'), ca = lf('js/canli.js');
-  ok(/KEY = PILOT \? 'kuyu\.kanca2\.pilot' : 'kuyu\.kanca2'/.test(g) && !/localStorage\.setItem\((ASIL_KEY|'kuyu\.)/.test(g) && /if \(K2D\) HY = null/.test(g), 'kayıt ayrı anahtarda, gerçek kayda ve hayalete yazan yol yok');
+  ok(/KEY = P2 \? 'kuyu\.kanca2\.pilot2' : PILOT \? 'kuyu\.kanca2\.pilot' : 'kuyu\.kanca2'/.test(g) && !/localStorage\.setItem\((ASIL_KEY|'kuyu\.)/.test(g) && /if \(K2D\) HY = null/.test(g), 'kayıt ayrı anahtarda, gerçek kayda ve hayalete yazan yol yok');
   // v0.99.193 (Görev 94): yeni kural kartı: denemede ve kapalıyken hiç yok; kurallar asıl oyunda geçerliyken yalnız ilerlemesi olana, bir kez
   { const gg = lf('js/gorunum.js'), ek = lf('js/screens.js'), EN = lf('js/dil/en.js');
     ok(/var kuralDeneme = (kanca|yaris), haber = hiz && !kuralDeneme;/.test(gg), 'haber: yalnız kurallar deneme değilken');
