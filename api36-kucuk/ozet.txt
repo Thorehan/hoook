@@ -1,0 +1,13 @@
+EMULATOR KAPANDI (uygulama hatası değil)
+LAB BASLA 360x604 webview 133.0.6943.137 android 16
+LAB EKRAN ana tasma 0
+LAB EKRAN harita tasma 0
+LAB EKRAN yarisma tasma 0
+LAB EKRAN market tasma 0
+LAB EKRAN koleksiyon tasma 0
+LAB EKRAN profil tasma 0
+LAB EKRAN gorevler tasma 0
+LAB EKRAN ayarlar tasma 0
+LAB EKRAN kosu tasma 0
+LAB FARK g-2027-01-03 9745/9745 adım 3056/3056
+LAB FARK g-2027-01-01 9746/9746 adım 3050/3050

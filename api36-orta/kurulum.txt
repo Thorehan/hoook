@@ -1,0 +1,20 @@
+++ tail -1
+++ ls -d /usr/local/lib/android/sdk/cmdline-tools/latest/bin
++ B=/usr/local/lib/android/sdk/cmdline-tools/latest/bin
++ G='system-images;android-36;google_apis;x86_64'
++ yes
++ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --install emulator platform-tools 'system-images;android-36;google_apis;x86_64'
+yes: standard output: Broken pipe
++ echo no
++ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/avdmanager create avd -n lab -k 'system-images;android-36;google_apis;x86_64'
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       [=========                              ] 25% Fetch remote repository...        [=======================================] 100% Fetch remote repository...       
+Auto-selecting single ABI x86_64
+Do you wish to create a custom hardware profile? [no] + timeout 600 adb wait-for-device
++ nohup /usr/local/lib/android/sdk/emulator/emulator -avd lab -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -feature -Vulkan -memory 3072 -cores 3 -no-metrics
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
++ timeout 600 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
++ adb shell wm size 1080x2340
++ adb shell wm density 420
++ adb shell input keyevent 82
++ sleep 10
