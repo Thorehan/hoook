@@ -1,0 +1,109 @@
+== api30-kucuk/
+-- deneme 1
+LAB BASLA 320x616 webview 83.0.4103.106 android 11
+LAB EKRAN ana tasma 0
+LAB EKRAN harita tasma 0
+LAB EKRAN yarisma tasma 0
+LAB EKRAN market tasma 8
+LAB EKRAN koleksiyon tasma 13
+LAB EKRAN profil tasma 0
+LAB EKRAN gorevler tasma 0
+LAB EKRAN ayarlar tasma 0
+LAB EKRAN kosu tasma 0
+LAB OZET android 11 webview 83.0.4103.106 ekran 320x616 | hesap kendi 24/24 tarayici 24/24 | kosu won 500m kare 50/100ms | tasma 21 | hata 0
+LAB BITTI
+== api30-orta/
+-- deneme 1
+LAB BASLA 244x464 webview 83.0.4103.106 android 11
+LAB EKRAN ana tasma 6
+LAB EKRAN harita tasma 2
+LAB EKRAN yarisma tasma 3
+LAB EKRAN market tasma 5
+LAB EKRAN koleksiyon tasma 4
+LAB EKRAN profil tasma 0
+LAB EKRAN gorevler tasma 0
+LAB EKRAN ayarlar tasma 0
+LAB EKRAN kosu tasma 0
+LAB OZET android 11 webview 83.0.4103.106 ekran 244x464 | hesap kendi 24/24 tarayici 24/24 | kosu won 500m kare 33/67ms | tasma 20 | hata 0
+LAB BITTI
+== api33-kucuk/
+-- deneme 1
+EMULATOR KAPANDI (uygulama hatası değil)
+LAB BASLA 360x616 webview 109.0.5414.123 android 13
+-- deneme 2
+EMULATOR KAPANDI (uygulama hatası değil)
+LAB BASLA 360x616 webview 109.0.5414.123 android 13
+-- deneme 3
+EMULATOR KAPANDI (uygulama hatası değil)
+LAB BASLA 360x616 webview 109.0.5414.123 android 13
+== api33-orta/
+-- deneme 1
+EMULATOR KAPANDI (uygulama hatası değil)
+LAB BASLA 412x708 webview 109.0.5414.123 android 13
+-- deneme 2
+LAB BASLA 412x708 webview 109.0.5414.123 android 13
+LAB EKRAN ana tasma 0
+LAB EKRAN harita tasma 0
+LAB EKRAN yarisma tasma 0
+LAB EKRAN market tasma 0
+LAB EKRAN koleksiyon tasma 0
+LAB EKRAN profil tasma 0
+LAB EKRAN gorevler tasma 0
+LAB EKRAN ayarlar tasma 0
+LAB EKRAN kosu tasma 0
+LAB OZET android 13 webview 109.0.5414.123 ekran 412x708 | hesap kendi 24/24 tarayici 24/24 | kosu won 500m kare 67/133ms | tasma 0 | hata 0
+LAB BITTI
+== api36-kucuk/
+-- deneme 1
+EMULATOR KAPANDI (uygulama hatası değil)
+LAB BASLA 360x604 webview 133.0.6943.137 android 16
+-- deneme 2
+EMULATOR KAPANDI (uygulama hatası değil)
+LAB BASLA 360x604 webview 133.0.6943.137 android 16
+LAB EKRAN ana tasma 0
+-- deneme 3
+EMULATOR KAPANDI (uygulama hatası değil)
+LAB BASLA 360x604 webview 133.0.6943.137 android 16
+== api36-orta/
+-- deneme 1
+EMULATOR KAPANDI (uygulama hatası değil)
+LAB BASLA 412x684 webview 133.0.6943.137 android 16
+LAB EKRAN ana tasma 0
+LAB EKRAN harita tasma 0
+LAB EKRAN yarisma tasma 0
+LAB EKRAN market tasma 0
+LAB EKRAN koleksiyon tasma 0
+LAB EKRAN profil tasma 0
+LAB EKRAN gorevler tasma 0
+LAB EKRAN ayarlar tasma 0
+LAB EKRAN kosu tasma 0
+LAB FARK g-2027-01-03 9745/9745 adım 3056/3056
+LAB FARK g-2027-01-01 9746/9746 adım 3050/3050
+-- deneme 2
+EMULATOR KAPANDI (uygulama hatası değil)
+LAB BASLA 412x699 webview 133.0.6943.137 android 16
+LAB EKRAN ana tasma 0
+LAB EKRAN harita tasma 0
+LAB EKRAN yarisma tasma 0
+LAB EKRAN market tasma 0
+LAB EKRAN koleksiyon tasma 0
+LAB EKRAN profil tasma 0
+LAB EKRAN gorevler tasma 0
+LAB EKRAN ayarlar tasma 0
+LAB EKRAN kosu tasma 0
+LAB FARK g-2027-01-03 9745/9745 adım 3056/3056
+LAB FARK g-2027-01-01 9746/9746 adım 3050/3050
+-- deneme 3
+EMULATOR KAPANDI (uygulama hatası değil)
+LAB BASLA 412x684 webview 133.0.6943.137 android 16
+LAB EKRAN ana tasma 0
+LAB EKRAN harita tasma 0
+LAB EKRAN yarisma tasma 0
+LAB EKRAN market tasma 0
+LAB EKRAN koleksiyon tasma 0
+LAB EKRAN profil tasma 0
+LAB EKRAN gorevler tasma 0
+LAB EKRAN ayarlar tasma 0
+LAB EKRAN kosu tasma 0
+LAB FARK g-2027-01-03 9745/9745 adım 3056/3056
+LAB FARK g-2027-01-01 9746/9746 adım 3050/3050

@@ -1,0 +1,12 @@
+LAB BASLA 244x464 webview 83.0.4103.106 android 11
+LAB EKRAN ana tasma 6
+LAB EKRAN harita tasma 2
+LAB EKRAN yarisma tasma 3
+LAB EKRAN market tasma 5
+LAB EKRAN koleksiyon tasma 4
+LAB EKRAN profil tasma 0
+LAB EKRAN gorevler tasma 0
+LAB EKRAN ayarlar tasma 0
+LAB EKRAN kosu tasma 0
+LAB OZET android 11 webview 83.0.4103.106 ekran 244x464 | hesap kendi 24/24 tarayici 24/24 | kosu won 500m kare 33/67ms | tasma 20 | hata 0
+LAB BITTI

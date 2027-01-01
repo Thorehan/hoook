@@ -1,0 +1,4 @@
+               total        used        free      shared  buff/cache   available
+Mem:           15701        1139        8553          47        6381       14561
+Swap:           3071           0        3071
+[  334.016885] RenderThread[3191]: segfault at 55ac35d14c00 ip 000055acafb12c40 sp 00007fc930466ca0 error 4 likely on CPU 0 (core 0, socket 0)
