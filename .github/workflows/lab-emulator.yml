@@ -1,0 +1,80 @@
+# Emülatörde deneme (Görev 108). Yalnız lab/calis dalına push ile başlar; main'e, sayfaya ve mağazaya dokunmaz. Gizli değer ve imza anahtarı yok.
+# Sonuç (görüntüler, özet) her koşuda yeni bir lab/sonuc-N dalına yazılır: yetkisiz okunur. Yazma yetkisi yalnız son iştedir; o iş uygulama kodu çalıştırmaz.
+name: Lab emülatör
+on:
+  push:
+    branches: [lab/calis]
+permissions:
+  contents: read
+concurrency: { group: lab, cancel-in-progress: true }
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - name: Reklam, giriş ve satın alma eklentilerini paketten çıkar
+        run: npm uninstall @capacitor-community/admob @capgo/capacitor-social-login @capgo/native-purchases
+      - run: node tools/paket-hazirla.js && node tools/lab-kosu.js www/js/lab-kosu.js && node tools/lab-paket.js --kip
+      - run: npx cap sync android
+      - name: Eklentiler gerçekten yok
+        run: "! grep -riE 'admob|social-login|native-purchases' android/capacitor.settings.gradle android/app/capacitor.build.gradle android/app/src/main/assets/capacitor.plugins.json"
+      - run: bash ./gradlew assembleDebug --no-daemon --stacktrace "-Dorg.gradle.jvmargs=-Xmx4g"
+        working-directory: android
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: apk, path: android/app/build/outputs/apk/debug/app-debug.apk, if-no-files-found: error, retention-days: 3 }
+  dene:
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 33, 36]
+        ekran: [{ ad: kucuk, boyut: 720x1280, dpi: 320 }, { ad: orta, boyut: 1080x2340, dpi: 420 }]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: apk, path: apk }
+      - name: KVM izni
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: Emülatörü kur ve aç
+        run: |
+          B=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); G="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          yes | $B/sdkmanager --install emulator platform-tools "$G" > /dev/null
+          echo no | $B/avdmanager create avd -n lab -k "$G"
+          nohup $ANDROID_HOME/emulator/emulator -avd lab -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
+          timeout 600 adb wait-for-device; timeout 600 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+          adb shell wm size ${{ matrix.ekran.boyut }}; adb shell wm density ${{ matrix.ekran.dpi }}; adb shell input keyevent 82; sleep 10
+      - run: bash tools/lab-calis.sh apk/app-debug.apk sonuc/api${{ matrix.api }}-${{ matrix.ekran.ad }}
+      - if: always()
+        run: tail -30 emulator.log
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "sonuc-api${{ matrix.api }}-${{ matrix.ekran.ad }}", path: sonuc, retention-days: 3 }
+  yaz:
+    needs: dene
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: sonuc-*, path: sonuc, merge-multiple: true }
+      - name: yeni lab/sonuc-N dalına yaz (var olan dala dokunmaz)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd sonuc && git init -q -b lab-sonuc && echo "$GITHUB_SHA" > kaynak.txt
+          for d in */; do echo "== $d"; cat "$d/ozet.txt" 2>/dev/null; done | tee OZET.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          git add -A && git -c "user.name=github-actions[bot]" -c user.email=lab@localhost commit -q -m "Lab sonucu"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/lab/sonuc-$GITHUB_RUN_NUMBER"
