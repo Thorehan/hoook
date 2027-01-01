@@ -28,8 +28,9 @@ Play Store ve App Store; oyun İngilizce + seçilebilir diller, ilk girişte dil
 5. **İstişare 7'nin bekleyenleri** (`docs/istisare-7-ilerleme.md` §6b): 1000 bölüm ve kuyu paketleri (6. soru), yeni halka adayları (8. soru).
 6. **Not:** online skor tablosu açık; yerelde Günlük/Haftalık denerken puan gerçek tabloya gider (sunucu yalnız açık tahtayı kabul eder). Denerken sayfada `KuyuOnline.gonder` kapatılır (`CLAUDE.md` §3).
 
-## Son durum (v0.99.215)
+## Son durum (v0.99.216)
 
+- **v0.99.216** (01/01/2027): **Pilot 2, kor tutuşsun ve zor geçitler** (Görev 109-A2 + B + C, yalnız `?pilot2=1`, varsayılan kapalı): sekme ve eğimli tahta kalktı; ışık çizgili ahşaba değen Çıra tutuşur, sıradaki kancası uzağa yetişir. Hikâye 1–10'da bölüm başına bir zor geçit ve altında fener; zorluk üç basamakta artar. Herkesin oyunu aynı (`docs/pilot2.md`).
 - **v0.99.215** (31/12/2026): **Pilot 2, duvar paneli** (Görev 109-A, yalnız `?pilot2=1`, varsayılan kapalı): duvardaki dik ahşap panele ipsiz çarpınca güçlü sekilir; ilk 10 bölümün her birinde uçuş yolunun vardığı yerde en az bir panel, 4, 5, 6 ve 9'da karşılıklı iki panelle zincir. Eğimli tahta ikincil (2, 6, 8, 10). Herkesin oyunu aynı (`docs/pilot2.md`).
 - **v0.99.213** (31/12/2026): Günlük ve Haftalık'ta puan gönderilirken koşunun dokunuş kaydı da gider; sunucu koşuyu yeniden oynatıp yalnız sayar (Görev 106-B). Puan, sıra ve oynanış aynı. Gizlilik metni (TR, EN) kaydı anlatıyor.
 - **v0.99.212** (31/12/2026): Sıralama koşusunu sunucuda doğrulamanın ilk adımı (Görev 106-B): Günlük ve Haftalık 04/01/2027'den itibaren her telefonda aynı hesapla çalışır, kuyuların yeri aynı. Sunucu tarafı yalnız sayar; Worker dağıtımı ve göç 010 gerekir.

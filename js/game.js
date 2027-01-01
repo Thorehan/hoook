@@ -29,7 +29,7 @@
   // v0.99.92 (Görev 26): ilk bölge pilotu (?pilot=1, js/pilot.js). Pilot kendi kaydında ('kuyu.pilot') yeni bir oyuncu gibi başlar;
   // gerçek kayda ('kuyu.v2'), hayalete ve cüzdana dokunmaz. Kayıt taşımaları pilotta çalışmaz (hikayeV en günceliyle başlar).
   var PILOT = window.KuyuPilot && window.KuyuPilot.ACIK ? window.KuyuPilot : null;
-  var P2 = window.KuyuPilot2 && window.KuyuPilot2.ACIK ? window.KuyuPilot2 : null; // Görev 109 (?pilot2=1, js/pilot2.js): PILOT'un yerine geçer; sekme adımı ve eğimli tahta
+  var P2 = window.KuyuPilot2 && window.KuyuPilot2.ACIK ? window.KuyuPilot2 : null; // Görev 109 (?pilot2=1, js/pilot2.js): PILOT'un yerine geçer; tutuşma ve zor geçit adımı
   function motorAdim() { if (P2) P2.adim(E, sim); else E.step(sim); }
   var KEY = PILOT ? PILOT.ANAHTAR : 'kuyu.v2', ASIL_KEY = KEY;
   if (K2D) {
@@ -1624,8 +1624,13 @@
         dalga(e.x2, e.y2, 'rgb(' + GECIT_COL + ')', 46, 10, 0.35, 4); dalga(e.x, e.y, 'rgb(' + GECIT_COL + ')', 10, 40, 0.3, 3);
         trail = [];
       }
-      else if (e.type === 'sekme') { // Görev 109: kısa tahta/taş tıkırtısı ve üç dört kıvılcım; sarsıntı ve yazı yok
-        tone(e.tahta ? 300 : 210, 0.1, 'triangle', 0.05, e.tahta ? 460 : 250); buzz(8); burst(e.x - e.yon * 8, e.y, 4, e.tahta ? COL.ahsap : 'rgba(214,226,222,0.8)', 90, 0.28, 200);
+      else if (e.type === 'tutus') { // Görev 109: panele değdi, kor tutuştu: kısa sıcak ses, üç dört kıvılcım; sarsıntı ve yazı yok
+        tone(190, 0.22, 'triangle', 0.045, 330); buzz(8); burst(e.x, e.y, 5, '#ffb066', 80, 0.35, -60);
+      }
+      else if (e.type === 'kopan') { tone(180, 0.14, 'triangle', 0.05, 110); buzz(10); burst(e.x, e.y, 6, COL.ahsap, 90, 0.4, 420); }
+      else if (e.type === 'gecit') { // zor geçit geçildi: kısa ve sakin ışık, iki nota; yazı yok
+        [523, 784].forEach(function (f, i) { setTimeout(function () { tone(f, 0.32, 'sine', 0.045); }, i * 90); }); buzz(12);
+        dalga(e.x, e.y, 'rgba(255,211,106,0.8)', 12, 60, 0.6, 2.5);
       }
       else if (e.type === 'yay') {
         tone(220, 0.22, 'triangle', 0.08, 880); buzz(18); shake = Math.max(shake, 3);
@@ -1724,47 +1729,40 @@
     }
   }
 
-  // Görev 109 pilotu: eğimli tahta. İnce tahta, iki ucunda küçük çivi; vurulunca kısa süre açılır (hareket ve büyüme yok)
-  // Eğimli tahta (Görev 109): duvar panelinden ayrılsın ve "sektirir" diye okunsun: ince bir sırtlığa iki yayla bağlı tahta, sekilen yüzünde sakin bir ışık çizgisi.
-  // Kendiliğinden hareket etmez; yalnız çarpınca 0,25 sn içeri esner.
-  function drawEgik(vh) {
-    (sim.def.egik || []).forEach(function (e) {
-      if (e[1] < cam - 50 || e[1] > cam + vh + 50) return;
-      var u = P2.uclar(e), v = sim.sek && sim.sek.son === e ? Math.max(0, 1 - (sim.t - sim.sek.t) / 0.25) : 0;
-      var dx = u[2] - u[0], dy = u[3] - u[1], b = Math.hypot(dx, dy), nx = -dy / b, ny = dx / b; if (nx * e[2] < 0) { nx = -nx; ny = -ny; } // n: sekilen yüzün yönü
-      var es = -4 * v; function cz(renk, w, o, a, z) { ctx.strokeStyle = renk; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(u[0] + dx * a + nx * o, u[1] + dy * a + ny * o); ctx.lineTo(u[0] + dx * z + nx * o, u[1] + dy * z + ny * o); ctx.stroke(); }
-      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      cz(COL.ahsapKoyu, 4, -14, 0.1, 0.9);
-      ctx.strokeStyle = 'rgba(214,226,222,0.75)'; ctx.lineWidth = 1.6;
-      [0.24, 0.76].forEach(function (k) { ctx.beginPath(); for (var m = 0; m <= 6; m++) { var o = -13 + (9 + es) * m / 6, y = k * b + (m === 0 || m === 6 ? 0 : m % 2 ? 4 : -4); ctx[m ? 'lineTo' : 'moveTo'](u[0] + dx / b * y + nx * o, u[1] + dy / b * y + ny * o); } ctx.stroke(); });
-      cz(COL.ahsapKoyu, 11, es, 0, 1); cz(COL.ahsap, 8, es, 0, 1);
-      ctx.globalAlpha = 0.55 + 0.45 * v; cz(COL.atesbocegi, 2, es + 4.5, 0.04, 0.96); ctx.globalAlpha = 1;
-      ctx.restore();
+  // Duvar paneli (Görev 109, ?pilot2=1): yüzünde sakin, kor rengi bir ışık çizgisi. Hareket etmez; Çıra değip tutuşunca 0,4 sn parlar.
+  function drawPanelKor(vh) {
+    sim.rects.forEach(function (r) {
+      if (!P2.panelMi(sim, r) || r.y > cam + vh + 10 || r.y + r.h < cam - 10) return;
+      var sol = r.x < CFG.W / 2, x = (sol ? r.x + r.w : r.x) + (sol ? 1.5 : -1.5), v = sim.tutus && sim.tutus.son === r ? Math.max(0, 1 - (sim.t - sim.tutus.sonT) / 0.4) : 0;
+      ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = '#ffb066'; ctx.globalAlpha = 0.5 + 0.5 * v; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, r.y + 5); ctx.lineTo(x, r.y + r.h - 5); ctx.stroke(); ctx.restore();
     });
   }
-  // Duvar paneli "sektirir" işareti (Görev 109): yüzünde sakin bir ışık çizgisi ve iki ince yukarı ok. Kendiliğinden hareket etmez; çarpınca 0,3 sn parlar.
-  function drawPanelSek(vh) {
-    sim.rects.forEach(function (r) {
-      if (r.type !== 'w' || r.wall || r.h <= r.w || r.y > cam + vh + 10 || r.y + r.h < cam - 10) return;
-      var sol = r.x < CFG.W / 2, x = sol ? r.x + r.w : r.x, y = r.y + r.h / 2, n = sol ? 1 : -1, v = sim.sek && sim.sek.son === r ? Math.max(0, 1 - (sim.t - sim.sek.t) / 0.3) : 0;
-      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = COL.atesbocegi;
-      ctx.globalAlpha = 0.6 + 0.4 * v; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + n * 1.5, r.y + 5); ctx.lineTo(x + n * 1.5, r.y + r.h - 5); ctx.stroke();
-      ctx.globalAlpha = 0.5 + 0.5 * v; ctx.lineWidth = 1.8;
-      [-5, 7].forEach(function (o) { ctx.beginPath(); ctx.moveTo(x + n * 6, y + o + 5); ctx.lineTo(x + n * 11, y + o); ctx.lineTo(x + n * 16, y + o + 5); ctx.stroke(); });
-      ctx.restore();
+  // Kopan halka (109-B): ince çatlaklar; tutununca kalan süreyi gösteren ince yay
+  function drawKopan(vh) {
+    var g = sim.def.gecit, kk = g && g.kk && !(sim.gec && sim.gec.gecti); if (!g || g.tur !== 'kopan' && !kk) return; // kk: kalkış halkası da atlayınca kopar, aynı çatlak
+    ctx.save(); ctx.lineCap = 'round';
+    sim.rings.forEach(function (r) {
+      var kal = kk && Math.abs(r.y - g.k[1]) < 2 && Math.abs(r.x - g.k[0]) < 2; if (!kal && (g.tur !== 'kopan' || r.y >= g.k[1] - 5 || r.y <= g.u[1] + 5) || r.y < cam - 30 || r.y > cam + vh + 30) return;
+      ctx.strokeStyle = '#0d1512'; ctx.lineWidth = 2;
+      [0.5, 2.4, 4.4].forEach(function (a) { ctx.beginPath(); ctx.moveTo(r.x + Math.cos(a) * 6, r.y + Math.sin(a) * 6); ctx.lineTo(r.x + Math.cos(a + 0.22) * 12, r.y + Math.sin(a + 0.22) * 12); ctx.stroke(); });
+      var b = sim.gec && sim.gec.bas; if (!b || b.ring !== r) return;
+      ctx.strokeStyle = COL.atesbocegi; ctx.globalAlpha = 0.8; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(r.x, r.y, 16, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, 1 - (sim.t - b.t) / (g.sn || P2.AYAR.KOPAN))); ctx.stroke(); ctx.globalAlpha = 1;
     });
+    ctx.restore();
   }
   function drawRect(r) {
     var vh = viewH / K;
     var RB = BOLGELER[bolgeY(r.wall ? cam + vh / 2 : r.y)];
     if (r.wall) { ctx.fillStyle = RB.duvar; ctx.fillRect(r.x, cam - 10, r.w, vh + 20); return; }
     if (r.y > cam + vh + 10 || r.y + r.h < cam - 10) return;
-    if (r.type === 's') {
+    var kor = !!P2 && P2.panelMi(sim, r); // pilot 2: kor paneli motor için taş, çizimde ahşap
+    if (r.type === 's' && !kor) {
       ctx.fillStyle = RB.duvar; ctx.fillRect(r.x, r.y, r.w, r.h);
       ctx.fillStyle = RB.kenar; ctx.fillRect(r.x, r.y, r.w, Math.min(3, r.h));
       ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1;
       ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
-    } else if (r.type === 'w') {
+    } else if (r.type === 'w' || kor) {
       ctx.fillStyle = COL.ahsap; ctx.fillRect(r.x, r.y, r.w, r.h);
       ctx.strokeStyle = COL.ahsapKoyu; ctx.lineWidth = 1;
       var vert = r.h > r.w;
@@ -2927,6 +2925,7 @@
     var hot = sim.combo >= 2, alev = sim.alev || 0;
     drawGucEtki(p, t);
     if (kenarIsi > 0.05) parilti(p.x, p.y, CFG.R * (2.6 + kenarIsi), alev ? '255,170,80' : '255,211,106', 0.16 * kenarIsi); // uzun akışta alev büyür
+    if (P2 && sim.tutus && sim.tutus.bas !== null) parilti(p.x, p.y, CFG.R * 2.9, '255,176,102', 0.3 * Math.min(1, (P2.AYAR.TUTUS_SN - (sim.t - sim.tutus.bas)) / 0.3 + 0.15)); // pilot 2: tutuşan Çıra'nın hâlesi biraz sıcak; süre dolarken söner
     if (alev || alevBoy > 0.05) drawAlev(p, t, alev);
     var yS = 1;
     if (anlar.yanma) { // fenerden dönüş: kor kıvılcımdan büyür
@@ -3371,13 +3370,14 @@
     drawBitis(t);
     var vh = viewH / K;
     for (var i = 0; i < sim.rects.length; i++) drawRect(sim.rects[i]);
-    if (P2) { drawEgik(vh); drawPanelSek(vh); }
+    if (P2) drawPanelKor(vh);
     sim.buttons.forEach(drawButton);
     if (HIS) { hizGuncelle(dt); drawHizCizgi(); } // halkaların ve işaretlerin arkasında
     drawAkintilar(t, vh);
     drawCarklar(t, vh);
     sim.rings.forEach(function (r) { if (r.yuzen) drawYuzenRay(r, vh); else if (r.makara) drawMakaraRay(r, vh); });
     sim.rings.forEach(function (r) { if (r.y > cam - 30 - (r.sw ? CFG.SARKAC_L : 0) && r.y < cam + vh + 30 + (r.yuzen ? 50 : 0)) { if (r.kapi) { drawGate(r, t); return; } if (r.gecit || r.cikis) { drawPortal(r, t); return; } if (r.sw) drawSwingChain(r); drawCekim(r, t); if (r.yuzen) drawYuzen(r, t); else if (r.makara) drawMakaraHalka(r, t); else drawRing(r.x, r.y); if (r.kor) drawKorHalka(r, t); if (r.cark) drawCarkHalka(r); if (r.yay != null) drawSpringRing(r, t); if (r.ff && !r.got) { drawFireflyRing(r, t); if (r === notHalka && notAktif) drawNot(r, t); } if (r.hiz) drawSpeedRing(r, t); if (r.firlat) drawFirlatRing(r, t); if (r.fener) drawFener(r, t); } });
+    if (P2) drawKopan(vh);
     if (sim.def.kural === 'sarkit') drawSarkitlar(vh);
     sim.fireflies.forEach(function (f) { if (f.y > cam - 20 && f.y < cam + vh + 20) drawFirefly(f, t); });
     sim.boxes.forEach(drawBox);
@@ -3672,6 +3672,7 @@
   function frame(t) {
     requestAnimationFrame(frame);
     if (gecis && sim && !$('oyunEkrani').hidden) { var dtg = Math.min(0.05, (t - (lastT || t)) / 1000); lastT = t; gecisKare(t, dtg); return; } // v0.99.74: OYNA geçişi (motor beklemede; düzen okunmaz)
+    if (P2 && !(mode === 'level' && sim && sim.tutus && sim.tutus.bas !== null)) P2.sifirla(); // pilot 2: uzayan menzil yalnız alevliyken
     if (paused || !sim) { lastT = 0; return; }
     // oyun ekranı gizliyse (menüye başka yoldan geçildi) çizme ve ilerleme: boyutu 0 tuvale çizim hata verir, pil harcar
     if (canvas.offsetParent === null) { lastT = 0; return; }
@@ -3697,7 +3698,7 @@
       }
     } else if (sim.status === 'dead' && deadT !== null) {
       deadT += dt;
-      if (mode === 'level' && deadT > 0.75) {
+      if (mode === 'level' && deadT > (P2 && sim.kontrol ? 0.4 : 0.75)) { // pilot 2: fenerden dönüş çabuk
         if (sim.def.fenerli && E.fenerDon(sim)) { deaths++; deadT = null; acc = 0; perde = 1; trail = []; bekleyen = null; } // son yanan fenerden
         else { istatBitir('olum'); deaths++; if (sonmeKartBak()) deadT = null; else { var skN = skNeden(), skW = sk.why; reset(); sonmeHatirBak(skN, skW); } } // v0.99.66: sönme kartı, 3. sönmede hatırlatma
       }

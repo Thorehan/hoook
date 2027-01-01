@@ -495,12 +495,18 @@ Yeni kayıtla (Ayarlar'dan ilerlemeyi sıfırla ya da gizli sekme).
 - [ ] Hikâye'de bir bölüm bitir, not kartı açıkken hemen Kapışma → Sıradan → mod seç: maç kartı ve sayım notun altında kalmıyor mu (not kapanıyor mu)? Arkadaşla → oda kur için de aynısı.
 - [ ] İngilizce seçiliyken kartta "New" mi yazıyor?
 
-## 171. Pilot 2: ahşap panele çarp, zıpla (v0.99.215, 5 dk)
+## 172. Pilot 2: kor tutuşsun, zor geçitler (v0.99.216, 8 dk)
 Bağlantı: https://thorehan.github.io/hoook/?pilot2=1 (kendi kaydın değişmez; ilk 10 bölüm açık)
-- [ ] 1. bölüm: sol duvardaki ahşap panele, sağındaki halkadan erken bırakıp basmadan uç. Çarpıp yukarı zıplıyor musun? Açı artık doğal mı?
-- [ ] 4, 5, 6 ve 9: panelden sekince basmadan bekle, karşı duvardaki panele de çarpıyor musun? Duvardan duvara çıkmak hoş mu?
-- [ ] Panele bakınca "buraya çarpılır" diye anlaşılıyor mu (ışık çizgisi ve iki küçük ok)?
-- [ ] 2, 6, 8 ve 10'da ortada bir de yaylı eğik tahta var. Panel mi, tahta mı, ikisi mi kalsın?
+- [ ] 3. bölüm: fenerin üstünde, soldaki ışık çizgili ahşaba basmadan değ. Çıra tutuşuyor ve sıradaki halkaya daha uzaktan yetişiyor: bunu yazıyı okumadan anladın mı?
+- [ ] Panele değmek kor gibi mi hissettiriyor, yoksa hâlâ top gibi mi?
+- [ ] 7, 8 ve 9'da iki çeşit ahşap var: ışık çizgili olan tutuşturur, çizgisiz olan kanca tutar. Ayırt edebildin mi?
+- [ ] 8, 9 ve 10'da geçidi kaçırınca düşüp fenerden sürüyorsun. Dönüş çabuk mu, haklı mı geliyor?
+- [ ] 4'ten sonra çatlak halkalar kopuyor. Kopacağı önceden anlaşılıyor mu, çok mu hızlı?
+- [ ] 1'den 10'a zorluk düzenli artıyor mu? 10'u bitirince "başardım" dedin mi?
+- [ ] Hangi bölümün geçidi fazla zor ya da fazla kolay? Numarasını yaz.
+
+## 171. Pilot 2: panelden sekme (v0.99.215)
+- [x] Denendi (01/01/2027): top gibi sekme istenmedi, kaldırıldı. Yerine 172.
 
 ## 170. Bölüm ağacındaki adım (v0.99.207, 1 dk)
 - [ ] Bir bölümü bitirip "sıradaki"ye bas: Çıra'nın ağaçta yeni halkaya atladığı rahat görülüyor mu, bekletiyor mu?
