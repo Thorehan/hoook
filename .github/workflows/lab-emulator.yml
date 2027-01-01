@@ -32,7 +32,7 @@ jobs:
   dene:
     needs: apk
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -58,10 +58,20 @@ jobs:
           B=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); G="system-images;android-${{ matrix.api }};google_apis;x86_64"
           yes | $B/sdkmanager --install emulator platform-tools "$G" > /dev/null
           echo no | $B/avdmanager create avd -n lab -k "$G"
-          nohup $ANDROID_HOME/emulator/emulator -avd lab -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -feature -Vulkan -memory 3072 -cores 3 -no-metrics > emulator.log 2>&1 &
-          timeout 600 adb wait-for-device; timeout 600 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+          cat > ac.sh <<'AC'
+          pkill -9 qemu || true; rm -f $HOME/.android/avd/lab.avd/*.lock; adb kill-server || true
+          nohup $ANDROID_HOME/emulator/emulator -avd lab -wipe-data -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -feature -Vulkan -memory 3072 -cores 3 -no-metrics > emulator.log 2>&1 &
+          timeout 300 adb wait-for-device; timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
           adb shell wm size ${{ matrix.ekran.boyut }}; adb shell wm density ${{ matrix.ekran.dpi }}; adb shell input keyevent 82; sleep 10
-      - run: bash tools/lab-calis.sh apk/app-debug.apk "$CIKTI"
+          AC
+          bash ac.sh
+      - name: Dene (emülatörün kendisi kapanırsa yeniden aç, en çok 3 kez)
+        run: |
+          for n in 1 2 3; do
+            K=0; bash tools/lab-calis.sh apk/app-debug.apk "$CIKTI/d$n" || K=$?
+            { echo "-- deneme $n"; cat "$CIKTI/d$n/ozet.txt"; } >> "$CIKTI/ozet.txt"
+            [ $K = 0 ] && exit 0; grep -q "EMULATOR KAPANDI" "$CIKTI/d$n/ozet.txt" || exit 1; [ $n = 3 ] || bash ac.sh
+          done; exit 1
       - if: always()
         run: "tail -40 emulator.log | tee \"$CIKTI/emulator.txt\"; tail -40 \"$CIKTI/kurulum.txt\" > k.txt; mv k.txt \"$CIKTI/kurulum.txt\""
       - if: always()
