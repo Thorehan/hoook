@@ -58,7 +58,7 @@ jobs:
           B=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); G="system-images;android-${{ matrix.api }};google_apis;x86_64"
           yes | $B/sdkmanager --install emulator platform-tools "$G" > /dev/null
           echo no | $B/avdmanager create avd -n lab -k "$G"
-          nohup $ANDROID_HOME/emulator/emulator -avd lab -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > emulator.log 2>&1 &
+          nohup $ANDROID_HOME/emulator/emulator -avd lab -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -feature -Vulkan -memory 3072 -cores 3 -no-metrics > emulator.log 2>&1 &
           timeout 600 adb wait-for-device; timeout 600 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
           adb shell wm size ${{ matrix.ekran.boyut }}; adb shell wm density ${{ matrix.ekran.dpi }}; adb shell input keyevent 82; sleep 10
       - run: bash tools/lab-calis.sh apk/app-debug.apk "$CIKTI"
